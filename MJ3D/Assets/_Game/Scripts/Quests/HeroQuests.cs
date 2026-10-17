@@ -72,6 +72,12 @@ namespace Ashvale.Quests
                 EventBus.Publish(new XpGainedEvent { amount = r.xp, position = transform.position + Vector3.up * 2f });
             }
             UIMessageEvent.Show("Quest complete: " + def.title + (r.gold > 0 ? "  +" + r.gold + " gold" : ""), new Color(0.95f, 0.85f, 0.55f));
+            if (def.endsChapter)
+            {
+                var s = World.GameSession.Current;
+                if (s != null) s.Flags.Set(Dialogue.StoryFlags.ChapterDone, true);
+                EventBus.Publish(new ChapterEndedEvent { chapter = 1 });
+            }
             return true;
         }
 

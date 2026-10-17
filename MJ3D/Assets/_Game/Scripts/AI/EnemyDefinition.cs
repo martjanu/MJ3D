@@ -3,6 +3,9 @@ using UnityEngine;
 
 namespace Ashvale.AI
 {
+    /// <summary>Special behaviours layered on top of the standard brain.</summary>
+    public enum EnemyRole { None, Scavenger, Captain, Golem }
+
     /// <summary>All tunable data for one enemy type. One asset per type (Giant Rat, Skeleton Warrior...).</summary>
     [CreateAssetMenu(fileName = "Enemy", menuName = "Ashvale/Enemy")]
     public class EnemyDefinition : ScriptableObject
@@ -48,6 +51,17 @@ namespace Ashvale.AI
         [Header("Ranged")]
         [Range(2f, 40f)] public float projectileSpeed = 14f;
         public Color projectileColor = new Color(0.9f, 0.85f, 0.7f);
+
+        [Header("Special role")]
+        public EnemyRole role = EnemyRole.None;
+        [Tooltip("Captain: allies within this radius get the bonuses below while the captain lives.")]
+        [Range(0f, 20f)] public float auraRadius = 8f;
+        [Range(0f, 1f)] public float auraDamageBonus = 0.25f;
+        [Range(0f, 1f)] public float auraSpeedBonus = 0.15f;
+        [Tooltip("Scavenger: speed multiplier while fleeing with loot.")]
+        [Range(1f, 3f)] public float fleeSpeedMultiplier = 1.6f;
+        [Tooltip("Scavenger: how long it runs before it settles down (seconds).")]
+        [Range(1f, 20f)] public float fleeSeconds = 7f;
 
         [Header("Rewards")]
         [Min(0)] public int xp = 5;

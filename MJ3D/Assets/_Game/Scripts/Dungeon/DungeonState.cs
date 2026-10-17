@@ -13,6 +13,10 @@ namespace Ashvale.Dungeon
         public readonly HashSet<int> takenKeys = new HashSet<int>();
         public readonly HashSet<int> gatheredNodes = new HashSet<int>();
         public readonly HashSet<int> revealedSecrets = new HashSet<int>();
+        /// <summary>Lights the hero set down on this floor (item id + world position).</summary>
+        public readonly List<KeyValuePair<string, Vector3>> lanterns = new List<KeyValuePair<string, Vector3>>();
+        /// <summary>Cell indices (y * width + x) seen while carrying the map.</summary>
+        public readonly HashSet<int> explored = new HashSet<int>();
         public int visits;
         public int totalEnemies;
         public bool cleared;   // once 100%, the floor stays empty for good

@@ -89,6 +89,12 @@ namespace Ashvale.Dungeon
         public Items.ItemDefinition keyItem;
         public Items.ItemDefinition oreItem, herbItem, crystalItem;
 
+        [Header("Light & map")]
+        [Tooltip("Cells around the hero revealed on the map each tick (while owning a map).")]
+        [Range(2, 12)] public int exploreRadius = 6;
+        public Color ambientLight = new Color(0.07f, 0.075f, 0.09f);
+        [Range(0f, 1f)] public float sunIntensity = 0.04f;
+
         [Header("Respawn")]
         [Tooltip("Each time you come back to a floor that isn't fully cleared, this share of the survivors' number returns.")]
         [Range(0f, 1f)] public float regrowth = 0.1f;

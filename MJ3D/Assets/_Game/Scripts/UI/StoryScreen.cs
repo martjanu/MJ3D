@@ -1,0 +1,208 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Dialogue;
+using Ashvale.Quests;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Full-screen story card in the Gilded Dusk style: the chapter intro when a new game begins and the
+    /// chapter ending (with the run's statistics) after the final quest is turned in. Pauses the game.
+    /// </summary>
+    public class StoryScreen : MonoBehaviour
+    {
+        const float W = 760f, X = 64f, ColW = W - 2f * X;
+
+        RectTransform root, card;
+        Image overlay;
+        Text kicker, title, subtitle, body, stats;
+        MenuGroup group;
+        readonly List<MenuItemView> buttons = new List<MenuItemView>();
+        float openedAt;
+        float previousTimeScale = 1f;
+
+        public static bool IsOpen { get; private set; }
+
+        void Start()
+        {
+            var canvas = MenuStyle.CreateCanvas("Story Canvas", 40, transform);
+            overlay = UIFactory.Image("Story Overlay", canvas.transform, new Color(0.02f, 0.02f, 0.035f, 0.92f), true);
+            root = overlay.rectTransform;
+            UIFactory.Fill(root);
+
+            var c = UIFactory.Image("Card", root, new Color(0f, 0f, 0f, 0f));
+            card = c.rectTransform;
+            card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+            card.sizeDelta = new Vector2(W, 620f);
+            card.anchoredPosition = Vector2.zero;
+            MenuStyle.Frame(card, 0.45f, 0f);
+            MenuStyle.Crest(card, W / 2f - 22f, 22f, 44f);
+
+            kicker = MenuStyle.Label("Kicker", card, "", MenuStyle.Display, 14, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
+            MenuStyle.At(kicker, 0f, 78f, W, 22f);
+            title = MenuStyle.Label("Title", card, "", MenuStyle.Display, 40, MenuStyle.Gold, TextAnchor.MiddleCenter);
+            title.fontStyle = FontStyle.Bold;
+            MenuStyle.At(title, 0f, 102f, W, 54f);
+            MenuStyle.Ornament(card, X + 120f, 164f, ColW - 240f, MenuStyle.GoldLine);
+            subtitle = MenuStyle.Label("Subtitle", card, "", MenuStyle.BodyItalic, 22, MenuStyle.TextBody, TextAnchor.MiddleCenter);
+            MenuStyle.At(subtitle, 0f, 176f, W, 30f);
+
+            body = MenuStyle.Label("Body", card, "", MenuStyle.Body, 20, MenuStyle.TextBody, TextAnchor.UpperCenter);
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.12f;
+            MenuStyle.At(body, X, 222f, ColW, 220f);
+
+            stats = MenuStyle.Label("Stats", card, "", MenuStyle.Body, 19, MenuStyle.TextBright, TextAnchor.UpperCenter);
+            stats.supportRichText = true;
+            stats.lineSpacing = 1.15f;
+            MenuStyle.At(stats, X, 330f, ColW, 180f);
+
+            var hint = MenuStyle.KeyHint(card, "ENTER", "CONTINUE");
+            hint.anchorMin = hint.anchorMax = new Vector2(1f, 0f);
+            hint.pivot = new Vector2(1f, 0f);
+            hint.anchoredPosition = new Vector2(-28f, 22f);
+
+            root.gameObject.SetActive(false);
+        }
+
+        void OnEnable()
+        {
+            EventBus.Subscribe<ChapterEndedEvent>(OnChapterEnded);
+            EventBus.Subscribe<SceneEnteredEvent>(OnSceneEntered);
+        }
+
+        void OnDisable()
+        {
+            EventBus.Unsubscribe<ChapterEndedEvent>(OnChapterEnded);
+            EventBus.Unsubscribe<SceneEnteredEvent>(OnSceneEntered);
+        }
+
+        void OnSceneEntered(SceneEnteredEvent e)
+        {
+            var s = GameSession.Current;
+            if (s == null || s.LastArrivalId != GameSession.ArriveNewGame || s.Flags.Has(StoryFlags.Intro)) return;
+            StartCoroutine(ShowIntroSoon());
+        }
+
+        System.Collections.IEnumerator ShowIntroSoon()
+        {
+            yield return new WaitForSecondsRealtime(0.9f);
+            var s = GameSession.Current;
+            if (s == null || s.Flags.Has(StoryFlags.Intro)) yield break;
+            s.Flags.Set(StoryFlags.Intro, true);
+            ShowIntro(s.HeroName);
+        }
+
+        public void ShowIntro(string heroName)
+        {
+            Show("CHAPTER I", "ASHVALE", "The Mossfang Hollow",
+                "The cart leaves you at the edge of Ashvale with a dented sword, a few coins and a letter of introduction nobody asked for. " +
+                "Below the village, the old mine they call the Mossfang Hollow has started breathing again: rats the size of dogs, " +
+                "bones that walk, and something deeper that spins.\n\n" +
+                "The Adventurers' Guild takes anyone who can pay the registration fee, " + heroName + ". Lira keeps the ledger. Brannoc keeps the work.",
+                null,
+                new[] { "Begin" }, new System.Action[] { Close });
+        }
+
+        void OnChapterEnded(ChapterEndedEvent e) => StartCoroutine(ShowEndingSoon());
+
+        System.Collections.IEnumerator ShowEndingSoon()
+        {
+            yield return new WaitForSecondsRealtime(1.5f);
+            ShowEnding();
+        }
+
+        public void ShowEnding()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All) { total++; if (q.State == QuestState.TurnedIn) turnedIn++; }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days in Ashvale", s.Clock.Day.ToString(), soft, gold) +
+                Row("Time played", PlayTime(st.PlaySeconds), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deepest floor", st.DeepestFloor.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) +
+                Row("Gold earned", st.GoldEarned.ToString(), soft, gold) +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Guild rank", s.Quests.CurrentRank.ToString(), soft, gold);
+            Show("CHAPTER I · COMPLETE", "THE HOLLOW IS QUIET", "Ashvale sleeps easier tonight",
+                "The Spider Queen is dead and Brannoc has written it in the guild ledger in his careful, ugly hand. " +
+                "The south gate is open. The road beyond it leads to other towns, other holes in the ground — and that is a story for Chapter II.\n\n" +
+                "Thank you for playing.",
+                lines,
+                new[] { "Keep playing", "Quit to title" },
+                new System.Action[] { Close, () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
+        static string Row(string label, string value, string labelHex, string valueHex) =>
+            "<color=#" + labelHex + ">" + label + "</color>   <color=#" + valueHex + "><b>" + value + "</b></color>\n";
+
+        static string PlayTime(float seconds)
+        {
+            int m = Mathf.FloorToInt(seconds / 60f);
+            return m >= 60 ? (m / 60) + " h " + (m % 60) + " min" : m + " min";
+        }
+
+        void Show(string kickerText, string titleText, string subtitleText, string bodyText, string statsText, string[] labels, System.Action[] actions)
+        {
+            if (root == null) return;
+            IsOpen = true;
+            openedAt = Time.unscaledTime;
+            previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
+            Time.timeScale = 0f;
+            GameInput.GameplayBlocked = true;
+            root.gameObject.SetActive(true);
+            kicker.text = MenuStyle.Spaced(kickerText);
+            title.text = MenuStyle.Spaced(titleText);
+            subtitle.text = subtitleText;
+            body.text = bodyText;
+            bool hasStats = !string.IsNullOrEmpty(statsText);
+            stats.gameObject.SetActive(hasStats);
+            stats.text = statsText ?? "";
+            float bodyH = hasStats ? 100f : 220f;
+            MenuStyle.At(body, X, 222f, ColW, bodyH);
+            float y = hasStats ? 520f : 470f;
+            card.sizeDelta = new Vector2(W, hasStats ? 640f : 580f);
+
+            foreach (var b in buttons) if (b != null) Destroy(b.gameObject);
+            buttons.Clear();
+            group = new MenuGroup();
+            float bw = 240f, gap = 24f;
+            float x0 = (W - (labels.Length * bw + (labels.Length - 1) * gap)) / 2f;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var action = actions[i];
+                var item = MenuStyle.MenuItem(card, labels[i], x0 + i * (bw + gap), y, bw, action, 20);
+                buttons.Add(item);
+                group.Add(item);
+            }
+            group.SelectFirst();
+        }
+
+        void Update()
+        {
+            if (!IsOpen || group == null) return;
+            if (Time.unscaledTime - openedAt < 0.4f) return;
+            group.Tick();
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            Time.timeScale = previousTimeScale;
+            GameInput.GameplayBlocked = false;
+            root.gameObject.SetActive(false);
+        }
+
+        void OnDestroy() { if (IsOpen) { Time.timeScale = previousTimeScale; GameInput.GameplayBlocked = false; } }
+    }
+}

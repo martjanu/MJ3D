@@ -68,6 +68,7 @@ namespace Ashvale.Save
         static void CaptureInventory(HeroInventory inv, InventoryData d)
         {
             d.gold = inv.Bag.Gold;
+            d.capacity = inv.Bag.Capacity;
             d.bag.Clear(); d.worn.Clear();
             for (int i = 0; i < inv.Bag.Capacity; i++)
                 if (inv.Bag[i] != null) d.bag.Add(new SlotItemData { slot = i, item = ToData(inv.Bag[i]) });
@@ -107,6 +108,8 @@ namespace Ashvale.Save
                 fd.takenKeys.AddRange(f.takenKeys); fd.takenKeys.Sort();
                 fd.gatheredNodes.AddRange(f.gatheredNodes); fd.gatheredNodes.Sort();
                 fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
+                foreach (var l in f.lanterns) { fd.lanternItems.Add(l.Key); fd.lanternPos.Add(l.Value.x); fd.lanternPos.Add(l.Value.y); fd.lanternPos.Add(l.Value.z); }
+                fd.explored.AddRange(f.explored); fd.explored.Sort();
                 d.floors.Add(fd);
             }
             d.floors.Sort((a, b) => a.floor.CompareTo(b.floor));
@@ -129,6 +132,10 @@ namespace Ashvale.Save
                 if (fd.takenKeys != null) foreach (var c in fd.takenKeys) f.takenKeys.Add(c);
                 if (fd.gatheredNodes != null) foreach (var c in fd.gatheredNodes) f.gatheredNodes.Add(c);
                 if (fd.revealedSecrets != null) foreach (var c in fd.revealedSecrets) f.revealedSecrets.Add(c);
+                if (fd.lanternItems != null && fd.lanternPos != null)
+                    for (int i = 0; i < fd.lanternItems.Count && i * 3 + 2 < fd.lanternPos.Count; i++)
+                        f.lanterns.Add(new KeyValuePair<string, Vector3>(fd.lanternItems[i], new Vector3(fd.lanternPos[i * 3], fd.lanternPos[i * 3 + 1], fd.lanternPos[i * 3 + 2])));
+                if (fd.explored != null) foreach (var c in fd.explored) f.explored.Add(c);
             }
             return s;
         }
@@ -162,7 +169,7 @@ namespace Ashvale.Save
                     var it = FromData(s.item, db);
                     if (it != null) worn.Add(it);
                 }
-                inv.RestoreContents(d.inventory.gold, bag, worn);
+                inv.RestoreContents(d.inventory.gold, bag, worn, d.inventory.capacity);
             }
 
             if (hero.TryGetComponent(out HeroProgression prog)) prog.RestoreKills(h.killIds, h.killCounts);

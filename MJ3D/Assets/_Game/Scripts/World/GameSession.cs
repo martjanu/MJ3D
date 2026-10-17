@@ -51,6 +51,8 @@ namespace Ashvale.World
         public DungeonState Dungeon { get; private set; }
         /// <summary>Where the hero should appear in the scene being loaded (null = scene default).</summary>
         public string ArrivalId { get; private set; }
+        /// <summary>The arrival id of the most recent scene entry (kept after <see cref="Arrived"/>).</summary>
+        public string LastArrivalId { get; private set; }
         public bool IsTraveling { get; private set; }
         /// <summary>The name the player gave the hero (New Game).</summary>
         public string HeroName { get; set; } = "Adventurer";
@@ -97,7 +99,11 @@ namespace Ashvale.World
             Clock = new GameClock(survivalConfig.dayLengthSeconds, survivalConfig.startHour, survivalConfig.dayStartHour, survivalConfig.nightStartHour);
         }
 
-        void Update() => PublishNewDays(Clock.Tick(Time.deltaTime));
+        void Update()
+        {
+            PublishNewDays(Clock.Tick(Time.deltaTime));
+            if (Hero.Current != null && Time.timeScale > 0f) Statistics.PlaySeconds += Time.deltaTime;
+        }
 
         /// <summary>Jump the clock forward (collapsing, sleeping, working at the inn).</summary>
         public void SkipHours(float hours) => PublishNewDays(Clock.AdvanceHours(hours));
@@ -178,6 +184,7 @@ namespace Ashvale.World
         public void Arrived(string title, string subtitle)
         {
             IsTraveling = false;
+            LastArrivalId = ArrivalId;
             ArrivalId = null;
             EventBus.Publish(new SceneEnteredEvent { title = title, subtitle = subtitle });
         }

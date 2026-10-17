@@ -3,11 +3,12 @@ using UnityEngine.UI;
 
 namespace Ashvale.UI
 {
-    /// <summary>Helpers to build placeholder uGUI in code (styling comes with the art pass).</summary>
+    /// <summary>Helpers to build uGUI in code. Shared primitives carry the Gilded Dusk style (see MenuStyle).</summary>
     public static class UIFactory
     {
         static Font font;
-        public static Font Font => font != null ? font : (font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        /// <summary>Default text font: the Gilded Dusk body serif, falling back to the built-in font.</summary>
+        public static Font Font => MenuStyle.Body != null ? MenuStyle.Body : (font != null ? font : (font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")));
 
         public static Canvas CreateCanvas(string name, int sortingOrder, Transform parent = null)
         {
@@ -59,7 +60,7 @@ namespace Ashvale.UI
             var t = rt.gameObject.AddComponent<Text>();
             t.font = Font;
             t.text = value;
-            t.fontSize = size;
+            t.fontSize = Mathf.RoundToInt(size * 1.1f);   // the serif runs small for its point size
             t.color = color;
             t.alignment = align;
             t.raycastTarget = false;
@@ -71,10 +72,10 @@ namespace Ashvale.UI
             return t;
         }
 
-        public static readonly Color PanelColor = new Color(0.08f, 0.07f, 0.06f, 0.92f);
-        public static readonly Color HeaderColor = new Color(0.22f, 0.17f, 0.11f, 1f);
-        public static readonly Color ButtonColor = new Color(0.32f, 0.25f, 0.16f, 1f);
-        public static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.55f);
+        public static readonly Color PanelColor = MenuStyle.InkSolid;
+        public static readonly Color HeaderColor = new Color(0.06f, 0.065f, 0.1f, 1f);
+        public static readonly Color ButtonColor = new Color(0.09f, 0.095f, 0.14f, 1f);
+        public static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.5f);
 
         /// <summary>Clickable button with a centred label.</summary>
         public static Button Button(string name, Transform parent, string label, int fontSize, System.Action onClick)
@@ -82,12 +83,18 @@ namespace Ashvale.UI
             var img = Image(name, parent, ButtonColor, true);
             var b = img.gameObject.AddComponent<Button>();
             var colors = b.colors;
-            colors.normalColor = new Color(0.82f, 0.82f, 0.82f);
-            colors.highlightedColor = Color.white;
-            colors.selectedColor = new Color(0.82f, 0.82f, 0.82f);
-            colors.pressedColor = new Color(0.6f, 0.6f, 0.6f);
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.6f, 1.5f, 1.3f);
+            colors.selectedColor = Color.white;
+            colors.pressedColor = new Color(0.7f, 0.7f, 0.7f);
             b.colors = colors;
-            var t = Text("Label", img.transform, label, fontSize, Color.white);
+            var edge = Image("Edge", img.transform, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.55f));
+            Fill(edge.rectTransform);
+            var inner = Image("Inner", edge.transform, ButtonColor);
+            Fill(inner.rectTransform, 1f);
+            var t = Text("Label", img.transform, label, fontSize, MenuStyle.TextBright);
+            t.font = MenuStyle.Display != null ? MenuStyle.Display : Font;
+            t.fontSize = Mathf.RoundToInt(fontSize * 0.9f);
             Fill(t.rectTransform);
             if (onClick != null) b.onClick.AddListener(() => onClick());
             return b;
@@ -103,25 +110,33 @@ namespace Ashvale.UI
             root = Rect(name, parent, anchor, pivot, pos, size);
             var bg = Image("Background", root, PanelColor, true);
             Fill(bg.rectTransform);
-            var outline = bg.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0.55f, 0.42f, 0.25f, 0.9f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            MenuStyle.Frame(root, 0.55f, 6f);
 
-            var header = Image("Header", root, HeaderColor);
-            var hr = header.rectTransform;
-            hr.anchorMin = new Vector2(0f, 1f); hr.anchorMax = new Vector2(1f, 1f); hr.pivot = new Vector2(0.5f, 1f);
-            hr.offsetMin = new Vector2(0f, -40f); hr.offsetMax = Vector2.zero;
-            titleText = Text("Title", header.transform, title, 22, new Color(1f, 0.92f, 0.75f));
+            var header = Rect("Header", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            header.anchorMin = new Vector2(0f, 1f); header.anchorMax = new Vector2(1f, 1f); header.pivot = new Vector2(0.5f, 1f);
+            header.offsetMin = new Vector2(0f, -46f); header.offsetMax = Vector2.zero;
+            titleText = Text("Title", header, MenuStyle.Spaced(title.ToUpperInvariant()), 18, MenuStyle.Gold);
+            titleText.font = MenuStyle.Display != null ? MenuStyle.Display : Font;
+            titleText.fontSize = 19;
+            titleText.fontStyle = FontStyle.Bold;
             Fill(titleText.rectTransform);
+            titleText.rectTransform.offsetMin = new Vector2(0f, -6f);
+            var rule = Image("Rule", root, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.6f));
+            var rr = rule.rectTransform;
+            rr.anchorMin = new Vector2(0f, 1f); rr.anchorMax = new Vector2(1f, 1f); rr.pivot = new Vector2(0.5f, 1f);
+            rr.offsetMin = new Vector2(26f, -47f); rr.offsetMax = new Vector2(-26f, -46f);
+            var diamond = MenuStyle.Diamond("Rule Diamond", root, 8f, MenuStyle.GoldLine);
+            diamond.anchorMin = diamond.anchorMax = new Vector2(0.5f, 1f); diamond.pivot = new Vector2(0.5f, 0.5f);
+            diamond.anchoredPosition = new Vector2(0f, -46.5f);
 
-            var close = Button("Close", header.transform, "X", 20, onClose);
+            var close = Button("Close", header, "X", 16, onClose);
             var cr = (RectTransform)close.transform;
             cr.anchorMin = cr.anchorMax = new Vector2(1f, 0.5f); cr.pivot = new Vector2(1f, 0.5f);
-            cr.anchoredPosition = new Vector2(-6f, 0f); cr.sizeDelta = new Vector2(30f, 30f);
+            cr.anchoredPosition = new Vector2(-12f, 0f); cr.sizeDelta = new Vector2(28f, 28f);
 
             var content = Rect("Content", root, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             content.anchorMin = Vector2.zero; content.anchorMax = Vector2.one;
-            content.offsetMin = new Vector2(14f, 14f); content.offsetMax = new Vector2(-14f, -52f);
+            content.offsetMin = new Vector2(14f, 14f); content.offsetMax = new Vector2(-14f, -56f);
             return content;
         }
 
@@ -153,8 +168,10 @@ namespace Ashvale.UI
         {
             this.prefix = prefix;
             Root = UIFactory.Rect(name, parent, anchor, pivot, pos, size);
-            var bg = UIFactory.Image("Background", Root, new Color(0f, 0f, 0f, 0.65f));
-            UIFactory.Fill(bg.rectTransform);
+            var edge = UIFactory.Image("Edge", Root, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.5f));
+            UIFactory.Fill(edge.rectTransform);
+            var bg = UIFactory.Image("Background", Root, new Color(0.02f, 0.02f, 0.035f, 0.85f));
+            UIFactory.Fill(bg.rectTransform, 1f);
             var f = UIFactory.Image("Fill", Root, fillColor);
             fill = UIFactory.Fill(f.rectTransform, 2f);
             FillImage = f;

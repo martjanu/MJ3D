@@ -91,6 +91,39 @@ MonoBehaviour:
     maxFloor: 4
     weight: 0.6
     extraPerFloor: 0.2
+  - name: Goblin raiders
+    members:
+    - enemy: {fileID: 11400000, guid: 7f2a8899bf44ed14e8facfb1b0730e07, type: 2}
+      min: 2
+      max: 3
+    minFloor: 1
+    maxFloor: 3
+    weight: 1.8
+    extraPerFloor: 0.3
+  - name: Skeleton warband
+    members:
+    - enemy: {fileID: 11400000, guid: 1a8881b210c6d5d40974877d55ba4d1d, type: 2}
+      min: 1
+      max: 1
+    - enemy: {fileID: 11400000, guid: faf52a64e78b14140b03f2bcf126aa01, type: 2}
+      min: 2
+      max: 3
+    - enemy: {fileID: 11400000, guid: ca73801a24e3066438b3efeb7e73a588, type: 2}
+      min: 0
+      max: 1
+    minFloor: 3
+    maxFloor: 4
+    weight: 1.2
+    extraPerFloor: 0.3
+  - name: Bone golem (rare)
+    members:
+    - enemy: {fileID: 11400000, guid: a224c0f299182a64493a26970b345bbd, type: 2}
+      min: 1
+      max: 1
+    minFloor: 3
+    maxFloor: 4
+    weight: 0.35
+    extraPerFloor: 0
   floors:
   - packsMin: 5
     packsMax: 6

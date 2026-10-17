@@ -77,6 +77,7 @@ namespace Ashvale.Save
     public class InventoryData
     {
         public int gold;
+        public int capacity;   // 0 = config default
         public List<SlotItemData> bag = new List<SlotItemData>();
         public List<SlotItemData> worn = new List<SlotItemData>();
     }
@@ -98,6 +99,9 @@ namespace Ashvale.Save
         public List<int> takenKeys = new List<int>();
         public List<int> gatheredNodes = new List<int>();
         public List<int> revealedSecrets = new List<int>();
+        public List<string> lanternItems = new List<string>();
+        public List<float> lanternPos = new List<float>();   // x,y,z triples
+        public List<int> explored = new List<int>();
     }
 
     [Serializable]
@@ -122,5 +126,6 @@ namespace Ashvale.Save
     public class StatisticsData
     {
         public int enemiesKilled, deaths, deepestFloor, goldEarned;
+        public float playSeconds;
     }
 }

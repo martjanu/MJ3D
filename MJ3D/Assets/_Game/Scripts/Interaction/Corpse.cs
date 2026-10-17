@@ -53,6 +53,14 @@ namespace Ashvale.Interaction
             MarkEmptyIfDone();
         }
 
+        /// <summary>Drop one more item into the corpse (stolen goods, quest items).</summary>
+        public void AddItem(ItemInstance it)
+        {
+            if (it == null) return;
+            items.Add(it); emptied = false;
+            Changed?.Invoke();
+        }
+
         public void Interact(Hero hero) => EventBus.Publish(new OpenLootEvent { corpse = this });
 
         /// <summary>Move one entry into the hero's bag (as much of the stack as fits).</summary>

@@ -74,6 +74,23 @@ namespace Ashvale.Items
         [Tooltip("Scroll of Teleportation: back to town, only from a safe zone.")]
         public bool teleportsToTown;
 
+        [Header("Light source (off-hand)")]
+        [Tooltip("0 = not a light. Point-light range while carried.")]
+        [Min(0)] public float lightRange;
+        [Min(0)] public float lightIntensity = 1.2f;
+        public Color lightColor = new Color(1f, 0.8f, 0.55f);
+        [Tooltip("Seconds of real time it burns while carried in the dungeon (uses durability as fuel). 0 = never burns out.")]
+        [Min(0)] public float burnSeconds;
+        [Tooltip("Can be set down on the floor (L) and picked up again.")]
+        public bool placeable;
+
+        [Header("Map & bags")]
+        [Tooltip("Owning this item reveals the dungeon map around the hero.")]
+        public bool revealsMap;
+        [Tooltip("Using this permanently adds bag slots (consumed).")]
+        [Min(0)] public int bagSlots;
+
+        public bool IsLight => lightRange > 0f;
         public bool IsEquippable => slot != EquipSlot.None;
         public bool IsStackable => maxStack > 1;
         public bool IsConsumable => category == ItemCategory.Consumable;

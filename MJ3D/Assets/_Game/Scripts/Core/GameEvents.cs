@@ -22,6 +22,8 @@ namespace Ashvale.Core
 
     /// <summary>A new in-game day started (shop refresh, day counter, statistics).</summary>
     public struct DayPassedEvent { public int day; }
+    /// <summary>The chapter's final quest was turned in.</summary>
+    public struct ChapterEndedEvent { public int chapter; }
 
     /// <summary>Ask the screen fade to go dark or clear (collapsing, sleeping).</summary>
     public struct FadeRequestEvent { public bool dark; }

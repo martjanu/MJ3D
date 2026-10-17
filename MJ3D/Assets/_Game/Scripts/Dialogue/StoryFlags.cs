@@ -8,6 +8,7 @@ namespace Ashvale.Dialogue
         public const string Registered = "guild_registered";
         public const string MetBrannoc = "met_brannoc";
         public const string Intro = "intro_done";
+        public const string ChapterDone = "chapter1_done";
 
         readonly HashSet<string> flags = new HashSet<string>();
 

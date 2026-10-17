@@ -20,6 +20,9 @@ namespace Ashvale.World
         public float range = 2.5f;
         [Tooltip("Only usable once registered at the guild (the dungeon entrance).")]
         public bool requiresRegistration;
+        [Tooltip("If set and this story flag is on, the open message is shown instead (the south gate after the chapter).")]
+        public string openFlag;
+        [TextArea] public string openMessage;
 
         public float InteractRange => range;
         public Vector3 InteractPoint => transform.position;
@@ -33,6 +36,7 @@ namespace Ashvale.World
                 return;
             }
             if (kind == Kind.Travel && GameSession.Current != null) GameSession.Current.Travel(targetScene, arrivalId);
+            else if (!string.IsNullOrEmpty(openFlag) && GameSession.Current != null && GameSession.Current.Flags.Has(openFlag) && !string.IsNullOrEmpty(openMessage)) UIMessageEvent.Show(openMessage, new Color(0.95f, 0.85f, 0.55f));
             else if (!string.IsNullOrEmpty(message)) UIMessageEvent.Show(message);
         }
     }

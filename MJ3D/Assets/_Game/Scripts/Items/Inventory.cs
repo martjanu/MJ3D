@@ -9,7 +9,19 @@ namespace Ashvale.Items
     /// </summary>
     public class Inventory
     {
-        readonly ItemInstance[] slots;
+        ItemInstance[] slots;
+        public const int MaxCapacity = 60;
+
+        /// <summary>Add slots (bags). Returns how many were actually added.</summary>
+        public int Grow(int extra)
+        {
+            int target = Mathf.Min(MaxCapacity, slots.Length + Mathf.Max(0, extra));
+            int added = target - slots.Length;
+            if (added <= 0) return 0;
+            Array.Resize(ref slots, target);
+            Changed?.Invoke();
+            return added;
+        }
 
         public int Capacity => slots.Length;
         public int Gold { get; private set; }

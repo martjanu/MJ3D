@@ -59,5 +59,7 @@ namespace Ashvale.Quests
         public string requires;
         [Tooltip("Needs this story flag first (empty = none).")]
         public string requiresFlag;
+        [Tooltip("Turning this quest in ends the chapter (ending screen, south gate opens).")]
+        public bool endsChapter;
     }
 }

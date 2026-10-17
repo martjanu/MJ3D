@@ -391,6 +391,8 @@ namespace Ashvale.EditorTools
             var door = Interactable(g, "Gate Use", new Vector3(24f, 0f, -40.8f), new Vector3(6f, 3f, 1.4f));
             var dw = door.AddComponent<Doorway>();
             dw.message = "The road south leads to other towns. The gate stays shut until the chapter is done.";
+            dw.openFlag = Ashvale.Dialogue.StoryFlags.ChapterDone;
+            dw.openMessage = "The gate stands open. The road south leads on to other towns \u2014 to be continued in Chapter II.";
             Plate(g, "South Gate", new Vector3(24f, 6f, -42f));
         }
 

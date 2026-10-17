@@ -10,16 +10,17 @@ namespace Ashvale.Save
         public int Deaths { get; set; }
         public int DeepestFloor { get; set; }
         public int GoldEarned { get; set; }
+        public float PlaySeconds { get; set; }
 
         public StatisticsData ToData() => new StatisticsData
         {
-            enemiesKilled = EnemiesKilled, deaths = Deaths, deepestFloor = DeepestFloor, goldEarned = GoldEarned
+            enemiesKilled = EnemiesKilled, deaths = Deaths, deepestFloor = DeepestFloor, goldEarned = GoldEarned, playSeconds = PlaySeconds
         };
 
         public void FromData(StatisticsData d)
         {
             if (d == null) return;
-            EnemiesKilled = d.enemiesKilled; Deaths = d.deaths; DeepestFloor = d.deepestFloor; GoldEarned = d.goldEarned;
+            EnemiesKilled = d.enemiesKilled; Deaths = d.deaths; DeepestFloor = d.deepestFloor; GoldEarned = d.goldEarned; PlaySeconds = d.playSeconds;
         }
     }
 }

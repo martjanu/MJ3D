@@ -28,6 +28,8 @@ GameObject:
   - component: {fileID: 681502313998009615}
   - component: {fileID: 4751332338637007959}
   - component: {fileID: 8885096849541045159}
+  - component: {fileID: 2894868993664674551}
+  - component: {fileID: 1221407832666999181}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -293,6 +295,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3046d0c8854eecc48adad343197db55c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.UI.BossBar
+--- !u!114 &2894868993664674551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674864677427100944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edb4a7887daa4b14ca56ffa84f1da244, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.UI.MapWindow
+--- !u!114 &1221407832666999181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674864677427100944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bfb799edc6f6ab4199210f827d42caf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.UI.StoryScreen
 --- !u!1 &1316562535349538380
 GameObject:
   m_ObjectHideFlags: 0
@@ -727,6 +753,7 @@ GameObject:
   - component: {fileID: 3766493447800386059}
   - component: {fileID: 5072541723211183465}
   - component: {fileID: 9087074355103831127}
+  - component: {fileID: 7416910396595621809}
   m_Layer: 10
   m_Name: Hero
   m_TagString: Player
@@ -982,6 +1009,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a099b373919c5f8459fcb59b8fcdfbd5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.HeroQuests
+--- !u!114 &7416910396595621809
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7094307720028327032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf5d0dac6d4e5494db682c2dcfb94ae7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Player.HeroLight
+  glowRange: 3.2
+  glowIntensity: 0.35
+  glowColor: {r: 0.6, g: 0.65, b: 0.8, a: 1}
 --- !u!1 &7791983494158624346
 GameObject:
   m_ObjectHideFlags: 0

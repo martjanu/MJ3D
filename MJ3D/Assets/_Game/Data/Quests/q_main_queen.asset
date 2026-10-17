@@ -32,3 +32,4 @@ MonoBehaviour:
     itemCount: 1
   requires: q_main_deeper
   requiresFlag: 
+  endsChapter: 1

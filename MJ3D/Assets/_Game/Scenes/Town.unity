@@ -372,6 +372,8 @@ MonoBehaviour:
   arrivalId: dungeon_top
   range: 2.6
   requiresRegistration: 1
+  openFlag: 
+  openMessage: 
 --- !u!65 &25648158
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1486,6 +1488,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &79925246
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5952,6 +5956,9 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: chapter1_done
+  openMessage: "The gate stands open. The road south leads on to other towns \u2014
+    to be continued in Chapter II."
 --- !u!65 &281547145
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7409,6 +7416,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &353620000
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -16164,6 +16173,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &861776984
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -20217,6 +20228,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &1067267754
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -32361,6 +32374,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &1773770171
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -37888,6 +37903,8 @@ MonoBehaviour:
   arrivalId: 
   range: 2.5
   requiresRegistration: 0
+  openFlag: 
+  openMessage: 
 --- !u!65 &2098475862
 BoxCollider:
   m_ObjectHideFlags: 0

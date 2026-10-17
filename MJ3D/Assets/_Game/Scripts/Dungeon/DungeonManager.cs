@@ -30,6 +30,7 @@ namespace Ashvale.Dungeon
         [SerializeField] int fixedSeed;
 
         public static DungeonManager Current { get; private set; }
+        public DungeonConfig Config => config;
         public DungeonState State { get; private set; }
         public int CurrentFloor { get; private set; }
         public FloorLayout Layout { get; private set; }
@@ -54,7 +55,11 @@ namespace Ashvale.Dungeon
             staging.SetParent(transform, false);
         }
 
-        void OnDestroy() { if (Current == this) Current = null; }
+        void OnDestroy()
+        {
+            EnemyAI.GlobalDamageMultiplier = 1f;
+            if (Current == this) Current = null;
+        }
 
         IEnumerator Start()
         {
@@ -114,9 +119,11 @@ namespace Ashvale.Dungeon
             SpawnProps();
             var diff = State.Floor(floor);
             bool first = diff.visits == 0;
-            if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth);
+            if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
             else diff.totalEnemies = Layout.enemies.Count;
             if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
+            SpawnPlacedLights(diff);
+            ApplyLighting();
             Debug.Log($"[Dungeon] Floor {floor} seed {Layout.seed} (attempt {Layout.attempts}): gen {genMs} ms, total {sw.ElapsedMilliseconds} ms, " +
                       $"{Layout.chambers.Count} chambers, {Layout.enemies.Count} enemies, {Layout.chests.Count} chests, safe zone {Layout.HasSafeZone}");
 
@@ -375,6 +382,8 @@ namespace Ashvale.Dungeon
 
         void Update()
         {
+            UpdateNight();
+            UpdateMap();
             if (!IsBossFloor || queen == null || queen.IsAwake || queen.IsDead || IsLoading) return;
             var hero = Hero.Current;
             if (hero == null) return;
@@ -383,6 +392,87 @@ namespace Ashvale.Dungeon
             {
                 queen.Wake();
                 arenaSealed = true;
+            }
+        }
+
+        // ---------------- light & map ----------------
+
+        float nextExplore;
+
+        /// <summary>Set a carried light down on the floor (remembered in the floor diff).</summary>
+        public void PlaceLight(ItemInstance item, Vector3 position)
+        {
+            SpawnPlacedLight(item, position);
+            State.Floor(CurrentFloor).lanterns.Add(new KeyValuePair<string, Vector3>(item.Definition.id, position));
+        }
+
+        void SpawnPlacedLight(ItemInstance item, Vector3 position)
+        {
+            var go = new GameObject("Placed " + item.Definition.displayName);
+            go.transform.SetParent(propsRoot, false);
+            go.transform.position = position;
+            go.AddComponent<PlacedLight>().Configure(item, CurrentFloor);
+        }
+
+        void SpawnPlacedLights(FloorDiff diff)
+        {
+            Services.TryGet(out GameDatabase db);
+            foreach (var l in diff.lanterns)
+            {
+                var def = db != null ? db.FindItem(l.Key) : null;
+                if (def == null) continue;
+                SpawnPlacedLight(new ItemInstance(def), l.Value);
+            }
+        }
+
+        /// <summary>While the hero owns a map, cells around them are marked explored (shown on Tab).</summary>
+        void UpdateMap()
+        {
+            if (IsLoading || Layout == null || Time.time < nextExplore) return;
+            nextExplore = Time.time + 0.25f;
+            var hero = Hero.Current;
+            if (hero == null || !HeroHasMap(hero)) return;
+            var diff = State.Floor(CurrentFloor);
+            int cx = Mathf.FloorToInt(hero.transform.position.x / Layout.cellSize);
+            int cy = Mathf.FloorToInt(hero.transform.position.z / Layout.cellSize);
+            int r = config.exploreRadius;
+            for (int y = cy - r; y <= cy + r; y++)
+                for (int x = cx - r; x <= cx + r; x++)
+                {
+                    if (x < 0 || y < 0 || x >= Layout.width || y >= Layout.height) continue;
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
+                    diff.explored.Add(y * Layout.width + x);
+                }
+        }
+
+        public static bool HeroHasMap(Hero hero)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv == null) return false;
+            foreach (var it in inv.AllItems()) if (it.Definition.revealsMap) return true;
+            return false;
+        }
+
+        void ApplyLighting()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = config.ambientLight;
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                if (l.type == LightType.Directional) l.intensity = config.sunIntensity;
+        }
+
+        bool IsNight => GameSession.Current != null && GameSession.Current.Clock != null && GameSession.Current.Clock.IsNight;
+        bool nightApplied;
+
+        /// <summary>At night the creatures of the Hollow hit harder; the HUD gets a warning when it turns.</summary>
+        void UpdateNight()
+        {
+            bool night = IsNight;
+            EnemyAI.GlobalDamageMultiplier = night ? config.nightDamageMultiplier : 1f;
+            if (night != nightApplied)
+            {
+                nightApplied = night;
+                if (night && !IsLoading) UIMessageEvent.Show("Night falls over the Hollow. The creatures grow bolder.", new Color(0.75f, 0.7f, 0.95f));
             }
         }
 

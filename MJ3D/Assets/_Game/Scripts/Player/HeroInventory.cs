@@ -165,8 +165,9 @@ namespace Ashvale.Player
         }
 
         /// <summary>Replace bag, gold and worn gear with saved contents (loading / death reset).</summary>
-        public void RestoreContents(int gold, List<KeyValuePair<int, ItemInstance>> bag, List<ItemInstance> worn)
+        public void RestoreContents(int gold, List<KeyValuePair<int, ItemInstance>> bag, List<ItemInstance> worn, int capacity = 0)
         {
+            if (capacity > Bag.Capacity) Bag.Grow(capacity - Bag.Capacity);
             overTime.Clear();
             warnedLow.Clear();
             for (int i = 0; i < Equipment.SlotCount; i++)
@@ -206,6 +207,53 @@ namespace Ashvale.Player
             else if (it.Definition.teachesSkill != null) ReadBook(index);
             else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
+            else if (it.Definition.bagSlots > 0) UseBag(index);
+            else if (it.Definition.revealsMap) UIMessageEvent.Show("Press Tab to study the map.");
+        }
+
+        /// <summary>Bags are consumed for permanent slots.</summary>
+        public bool UseBag(int index)
+        {
+            var it = Bag[index];
+            if (it == null || it.Definition.bagSlots <= 0) return false;
+            if (Bag.Capacity >= Inventory.MaxCapacity) { UIMessageEvent.Warn("You can't carry any more bags."); return false; }
+            Bag.RemoveAt(index, 1);
+            int added = Bag.Grow(it.Definition.bagSlots);
+            UIMessageEvent.Show("Your pack grows by " + added + " slots.", new Color(0.9f, 0.86f, 0.7f));
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>The light carried in the off-hand, if any.</summary>
+        public ItemInstance CarriedLight => Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
+
+        /// <summary>Burn fuel on the carried light. Returns true when it just burnt out.</summary>
+        public bool BurnLight(float amount)
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.Breakable) return false;
+            bool gone = it.Wear(amount);
+            if (gone)
+            {
+                Gear.Remove(it);
+                hero.Stats.RemoveModifiersFrom(it);
+                warnedLow.Remove(it);
+                UIMessageEvent.Warn("Your " + it.Definition.displayName + " burns out.");
+                OnContentsChanged();
+            }
+            else if (it.Durability01 <= 0.2f && warnedLow.Add(it)) UIMessageEvent.Warn(it.Definition.displayName + " is almost spent");
+            return gone;
+        }
+
+        /// <summary>Take the carried placeable light off (for setting it down). Null if none.</summary>
+        public ItemInstance TakeCarriedLight()
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.placeable) return null;
+            Gear.Remove(it);
+            hero.Stats.RemoveModifiersFrom(it);
+            OnContentsChanged();
+            return it;
         }
 
         public bool Consume(int index)

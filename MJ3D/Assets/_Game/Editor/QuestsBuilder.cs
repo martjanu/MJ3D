@@ -54,6 +54,7 @@ namespace Ashvale.EditorTools
                 "Return to Brannoc. Ashvale will want to hear it.", M3, null,
                 Rw(300, 400, 60, null, 0),
                 Obj(ObjectiveKind.KillBoss, BossId, 1, "Kill the Giant Spider Queen")));
+            list[list.Count - 1].endsChapter = true;
 
             // ---------------- side ----------------
             list.Add(Quest(S1, "Rats in the Barn", false, "Hobb",

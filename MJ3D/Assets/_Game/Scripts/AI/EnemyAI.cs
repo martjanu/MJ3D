@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ashvale.Combat;
 using Ashvale.Core;
+using Ashvale.Items;
 using Ashvale.Player;
 using UnityEngine;
 using UnityEngine.AI;
@@ -15,7 +16,7 @@ namespace Ashvale.AI
     [RequireComponent(typeof(NavMeshAgent), typeof(Damageable), typeof(StatusEffects))]
     public class EnemyAI : MonoBehaviour
     {
-        enum State { Idle, Chase, WindUp, Recover, Return, Dead }
+        enum State { Idle, Chase, WindUp, Recover, Return, Flee, Dead }
 
         [SerializeField] EnemyDefinition definition;
         [Tooltip("Optional: shown during the wind-up as a warning.")]
@@ -30,6 +31,13 @@ namespace Ashvale.AI
         public bool IsAggro => state == State.Chase || state == State.WindUp || state == State.Recover;
         /// <summary>True briefly before the hit lands (for UI/telegraphs).</summary>
         public bool IsWindingUp => state == State.WindUp;
+        /// <summary>Scavengers: the item snatched from the hero (returned through the corpse).</summary>
+        public ItemInstance Stolen { get; private set; }
+        /// <summary>True while a living captain's aura covers this enemy.</summary>
+        public bool IsRallied => Time.time < ralliedUntil;
+
+        /// <summary>Multiplies all enemy melee/ranged damage (the dungeon raises it at night).</summary>
+        public static float GlobalDamageMultiplier = 1f;
 
         const float ThinkInterval = 0.2f;
 
@@ -42,6 +50,8 @@ namespace Ashvale.AI
         Hero hero;
         AttackTokens tokens;
         float ringAngle;
+        float ralliedUntil, rallyDamage, rallySpeed, fleeEnd;
+        bool rallyAnnounced;
 
         void Awake()
         {
@@ -82,7 +92,7 @@ namespace Ashvale.AI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => All.Clear();
+        static void ResetStatics() { All.Clear(); GlobalDamageMultiplier = 1f; }
 
         void Update()
         {
@@ -95,7 +105,9 @@ namespace Ashvale.AI
                 if (state == State.WindUp) EndAttack(0.3f);
                 return;
             }
-            agent.speed = definition.moveSpeed * status.SpeedMultiplier;
+            float speedMul = status.SpeedMultiplier * (IsRallied ? 1f + rallySpeed : 1f) * (state == State.Flee ? definition.fleeSpeedMultiplier : 1f);
+            agent.speed = definition.moveSpeed * speedMul;
+            if (definition.role == EnemyRole.Captain && Time.time >= nextThink - ThinkInterval * 0.5f) Rally();
 
             bool heroAlive = hero != null && hero.IsAlive;
             Vector3 heroPos = heroAlive ? hero.transform.position : Vector3.zero;
@@ -110,7 +122,9 @@ namespace Ashvale.AI
                         nextThink = Time.time + ThinkInterval;
                         if (heroAlive && dist <= definition.aggroRange &&
                             CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask))
-                            Aggro(true);
+                        {
+                            if (Stolen != null) StartFlee(heroPos); else Aggro(true);
+                        }
                     }
                     break;
 
@@ -138,7 +152,8 @@ namespace Ashvale.AI
                     if (Time.time >= stateEnd)
                     {
                         if (heroAlive) Strike(heroPos, dist);
-                        EndAttack(definition.recovery);
+                        if (state == State.WindUp) EndAttack(definition.recovery);
+                        else if (telegraph != null) telegraph.enabled = false;   // the strike changed state (scavenger fled)
                     }
                     break;
 
@@ -147,6 +162,15 @@ namespace Ashvale.AI
                     {
                         if (tokens != null) tokens.Release(this);   // the slot is held through recovery
                         state = heroAlive ? State.Chase : State.Return;
+                    }
+                    break;
+
+                case State.Flee:
+                    if (Time.time >= stateEnd || (!agent.pathPending && agent.remainingDistance <= 0.6f && Time.time >= nextThink))
+                    {
+                        if (Time.time >= stateEnd || dist > definition.aggroRange * 1.5f) { state = State.Idle; home = transform.position; break; }
+                        nextThink = Time.time + ThinkInterval * 2f;
+                        MoveTo(FleePoint(heroPos));
                     }
                     break;
 
@@ -195,7 +219,8 @@ namespace Ashvale.AI
 
         void Strike(Vector3 heroPos, float dist)
         {
-            var info = DamageInfo.Simple(definition.attackDamage, definition.attackType, gameObject);
+            float dmg = definition.attackDamage * GlobalDamageMultiplier * (IsRallied ? 1f + rallyDamage : 1f);
+            var info = DamageInfo.Simple(dmg, definition.attackType, gameObject);
             info.knockback = definition.knockback;
             info.poisonPerSecond = definition.poisonPerSecond;
             info.poisonSeconds = definition.poisonSeconds;
@@ -214,6 +239,73 @@ namespace Ashvale.AI
             else if (dist <= definition.attackRange + Damageable.Radius + 1f)
             {
                 hero.Damageable.ApplyDamage(info);
+                if (definition.role == EnemyRole.Scavenger && Stolen == null && TrySteal()) StartFlee(heroPos);
+            }
+        }
+
+        // ---------- roles ----------
+
+        /// <summary>Goblin Scavenger: snatch one random non-quest stack from the bag and run.</summary>
+        bool TrySteal()
+        {
+            var inv = hero.GetComponent<HeroInventory>();
+            if (inv == null) return false;
+            var bag = inv.Bag;
+            var candidates = new List<int>();
+            for (int i = 0; i < bag.Capacity; i++)
+            {
+                var it = bag[i];
+                if (it == null || it.Definition.category == ItemCategory.Quest) continue;
+                candidates.Add(i);
+            }
+            if (candidates.Count == 0) return false;
+            int slot = candidates[Random.Range(0, candidates.Count)];
+            Stolen = bag.TakeAt(slot);
+            inv.NotifyChanged();
+            UIMessageEvent.Show(definition.displayName + " snatched your " + Stolen.Name + "!", new Color(1f, 0.6f, 0.4f));
+            return true;
+        }
+
+        void StartFlee(Vector3 heroPos)
+        {
+            if (tokens != null) tokens.Release(this);
+            state = State.Flee;
+            stateEnd = Time.time + definition.fleeSeconds;
+            nextThink = 0f;
+            MoveTo(FleePoint(heroPos));
+        }
+
+        Vector3 FleePoint(Vector3 heroPos)
+        {
+            Vector3 away = transform.position - heroPos; away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere; away.y = 0f;
+            away.Normalize();
+            for (int attempt = 0; attempt < 6; attempt++)
+            {
+                var dir = Quaternion.Euler(0f, Random.Range(-50f, 50f) * attempt / 3f, 0f) * away;
+                var target = transform.position + dir * Random.Range(8f, 14f);
+                if (NavMesh.SamplePosition(target, out var hit, 4f, NavMesh.AllAreas)) return hit.position;
+            }
+            return home;
+        }
+
+        /// <summary>Skeleton Captain: nearby allies hit harder and move faster while it lives.</summary>
+        void Rally()
+        {
+            float r2 = definition.auraRadius * definition.auraRadius;
+            for (int i = 0; i < All.Count; i++)
+            {
+                var o = All[i];
+                if (o == this || o.state == State.Dead) continue;
+                if ((o.transform.position - transform.position).sqrMagnitude > r2) continue;
+                o.ralliedUntil = Time.time + ThinkInterval * 2f;
+                o.rallyDamage = definition.auraDamageBonus;
+                o.rallySpeed = definition.auraSpeedBonus;
+            }
+            if (!rallyAnnounced && IsAggro)
+            {
+                rallyAnnounced = true;
+                UIMessageEvent.Show(definition.displayName + " rallies its warband!", new Color(0.9f, 0.8f, 0.6f));
             }
         }
 
@@ -255,6 +347,7 @@ namespace Ashvale.AI
 
         void OnDamaged(DamageResult r, DamageInfo info)
         {
+            if (Stolen != null && state != State.Flee && state != State.Dead) { StartFlee(hero != null ? hero.transform.position : transform.position); return; }
             if (state == State.Idle || state == State.Return) Aggro(true);
         }
 
@@ -280,6 +373,7 @@ namespace Ashvale.AI
             });
             if (!TryGetComponent(out Interaction.Corpse corpse)) corpse = gameObject.AddComponent<Interaction.Corpse>();
             corpse.Fill(definition.lootTable, definition.displayName);
+            if (Stolen != null) { corpse.AddItem(Stolen); Stolen = null; }
         }
     }
 }
