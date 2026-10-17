@@ -10,7 +10,7 @@ namespace Ashvale.Audio
         UiTick, UiConfirm, UiOpen, UiClose, DoorOpen, Lever, TrapSpikes, TrapGas, Stairs, BossRoar, Victory, Gather, Eat
     }
 
-    public enum MusicKind { None, Title, TownDay, TownNight, Cave, Boss }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss }
     public enum AmbienceKind { None, Village, Night, Cave }
 
     /// <summary>
@@ -121,19 +121,46 @@ namespace Ashvale.Audio
             switch (kind)
             {
                 case MusicKind.Title: return Pad("music_title", new[] { "57,60,64", "53,57,60", "55,59,62", "52,55,59" }, 5.5f, 0.28f, 0f, 1);
-                case MusicKind.TownDay: return Pad("music_town", new[] { "60,64,67", "57,60,64", "53,57,60", "55,59,62" }, 4.2f, 0.3f, 0.12f, 1);
+                case MusicKind.TownDay: return Pad("music_town", new[] { "60,64,67", "57,60,64", "53,57,60", "55,59,62" }, 4.2f, 0.3f, 0.12f, 1,
+                    "72:1,76:1,79:2,76:1,72:1,69:2,65:1,69:1,72:2,74:1,72:1,71:2,67:1,71:1,74:2,72:1,71:1,67:2", 3);
+                case MusicKind.TownDay2: return Pad("music_town2", new[] { "62,65,69", "58,62,65", "55,58,62", "57,60,64", "62,65,69", "60,64,67", "57,60,64", "57,61,64" }, 3.6f, 0.28f, 0.1f, 1,
+                    "69:1.5,74:0.5,72:1,69:1,65:2,67:1,69:1,70:2,69:1,67:1,65:2,62:1,65:1,67:2,69:1,67:1,65:2,64:1,65:1,69:2,72:1,69:1,67:2,65:1,64:1,62:2,64:1,65:1,64:2,61:1,64:1", 0);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
-                case MusicKind.Cave: return Pad("music_cave", new[] { "50,53,57", "46,50,53", "48,51,55", "45,48,52" }, 6.5f, 0.26f, 0.08f, 1);
+                case MusicKind.Cave: return Pad("music_cave", new[] { "50,53,57", "46,50,53", "48,51,55", "45,48,52" }, 6.5f, 0.26f, 0.08f, 1,
+                    "62:3,65:1,62:2,60:2.5,0:1.5,58:3,60:1,58:2,57:2.5,0:1.5", 0);
+                case MusicKind.CaveDeep: return Pad("music_cave_deep", new[] { "45,48,52", "44,47,51", "45,48,52", "43,46,50", "41,44,48", "44,47,50" }, 5.2f, 0.27f, 0.14f, 2,
+                    "57:2,56:2,57:1,55:3,0:2,53:2,56:1,57:3,0:2,50:2,51:2,53:1,50:3,0:2", 0);
                 case MusicKind.Boss: return Pad("music_boss", new[] { "50,53,56", "49,52,56", "50,53,56", "51,54,57" }, 2.2f, 0.34f, 0.3f, 2);
                 default: return null;
             }
         }
 
-        static AudioClip Pad(string name, string[] chords, float secondsPerChord, float amp, float pulse, int shape)
+        static AudioClip Pad(string name, string[] chords, float secondsPerChord, float amp, float pulse, int shape, string melody = null, int leadShape = 0)
         {
             float total = chords.Length * secondsPerChord;
             return Make(name, total, (d, r, rng) =>
             {
+                if (!string.IsNullOrEmpty(melody))
+                {
+                    // lead line: "midi:beats,..." (midi 0 = rest), one beat = a quarter of a chord; loops over the whole track
+                    float beat = secondsPerChord / 4f, t = 0f;
+                    var notes = melody.Split(',');
+                    int idx = 0;
+                    while (t < total - 0.05f)
+                    {
+                        var parts = notes[idx % notes.Length].Split(':'); idx++;
+                        int midi = int.Parse(parts[0]); float len = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture) * beat;
+                        if (midi > 0)
+                        {
+                            float hz = NoteHz(midi);
+                            Tone(d, r, t, len * 0.95f, hz, amp * 0.5f, 0.04f, len * 0.5f, leadShape);
+                            Tone(d, r, t, len * 0.95f, hz * 1.004f, amp * 0.18f, 0.06f, len * 0.5f, leadShape);
+                            // gentle echo
+                            Tone(d, r, t + beat * 0.75f, len * 0.8f, hz, amp * 0.14f, 0.05f, len * 0.4f, leadShape);
+                        }
+                        t += len;
+                    }
+                }
                 for (int c = 0; c < chords.Length; c++)
                 {
                     var notes = chords[c].Split(',');

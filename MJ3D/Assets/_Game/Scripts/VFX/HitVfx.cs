@@ -98,6 +98,7 @@ namespace Ashvale.VFX
             var go = new GameObject("Sparks " + i);
             go.transform.SetParent(transform, false);
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.loop = false; main.playOnAwake = false; main.duration = 0.4f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.42f);
@@ -127,6 +128,7 @@ namespace Ashvale.VFX
             var go = new GameObject("Puff " + i);
             go.transform.SetParent(transform, false);
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var main = ps.main;
             main.loop = false; main.playOnAwake = false; main.duration = 0.8f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);

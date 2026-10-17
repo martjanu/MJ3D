@@ -197,6 +197,8 @@ namespace Ashvale.World
             if (Current != null) return Current;
             var prefab = Resources.Load<GameObject>("GameRoot");
             if (prefab == null) { Debug.LogError("[GameSession] Resources/GameRoot prefab not found."); return null; }
+            // the title scene carries its own EventSystem for its menu; the rig brings the game one (disable first so the new one doesn't warn)
+            foreach (var es in FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsSortMode.None)) { es.enabled = false; Destroy(es.gameObject); }
             var go = Instantiate(prefab);
             go.name = "GameRoot";
             return go.GetComponent<GameSession>();
@@ -223,6 +225,7 @@ namespace Ashvale.World
             GameInput.GameplayBlocked = false;
             EventBus.Publish(new SceneLeavingEvent { targetScene = TitleScene });
             yield return new WaitForSecondsRealtime(fadeOutSeconds + 0.1f);
+            foreach (var es in GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>()) es.enabled = false;   // the title scene's one takes over
             SceneManager.LoadScene(TitleScene);
             Destroy(gameObject);
         }

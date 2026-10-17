@@ -91,7 +91,7 @@ namespace Ashvale.Audio
             GameSettings.Changed -= ApplyVolumes;
         }
 
-        void OnSceneChanged(Scene a, Scene b) { bossFight = false; nextCheck = 0f; }
+        void OnSceneChanged(Scene a, Scene b) { bossFight = false; currentFloor = 0; nextCheck = 0f; }
 
         void Start() => StartCoroutine(Prewarm());
 
@@ -127,8 +127,9 @@ namespace Ashvale.Audio
             MusicKind m; AmbienceKind a;
             var s = GameSession.Current;
             bool night = s != null && s.Clock != null && s.Clock.IsNight;
-            if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : MusicKind.Cave; a = AmbienceKind.Cave; }
-            else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : MusicKind.TownDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
+            bool dayParity = s != null && s.Clock != null && (s.Clock.Day % 2 == 0);
+            if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : (currentFloor >= 3 ? MusicKind.CaveDeep : MusicKind.Cave); a = AmbienceKind.Cave; }
+            else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : (dayParity ? MusicKind.TownDay2 : MusicKind.TownDay); a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.TitleScene) { m = MusicKind.Title; a = AmbienceKind.Night; }
             else { m = MusicKind.None; a = AmbienceKind.None; }
             SetMusic(m);
@@ -196,7 +197,8 @@ namespace Ashvale.Audio
         void OnPickup(ItemPickedUpEvent e) => Play(SfxKind.Pickup, 0.8f);
         void OnLevelUp(LevelUpEvent e) => Play(SfxKind.LevelUp);
         void OnQuest(QuestUpdatedEvent e) { if (e.objective < 0 && e.quest != null && e.quest.State == QuestState.Complete) Play(SfxKind.QuestDone); }
-        void OnFloor(FloorEnteredEvent e) => Play(SfxKind.Stairs, 0.7f);
+        int currentFloor;
+        void OnFloor(FloorEnteredEvent e) { currentFloor = e.floor; nextCheck = 0f; Play(SfxKind.Stairs, 0.7f); }
         void OnLoot(OpenLootEvent e) => Play(SfxKind.UiOpen, 0.7f);
         void OnChapterEnd(ChapterEndedEvent e) => Play(SfxKind.Victory);
 

@@ -14,4 +14,4 @@ Only free assets are used. Licences are kept next to the files.
 - All music, ambience and sound effects are synthesized at runtime by the game (Scripts/Audio/SynthClips.cs); no third-party audio.
 
 ## Creature models
-Rat, Cave Spider, Spider Queen, Ghost and Bone Golem meshes (`Art/Resources/Creatures/*.fbx`) were modelled from primitives in Blender 5.2 by script for this project. Original work, no third-party assets.
+Rat, Cave Spider, Spider Queen, Ghost and Bone Golem meshes (`Art/Resources/Creatures/*.fbx`) were modelled in Blender 5.2 by script (metaball bodies, skin-modifier limbs) for this project. Original work, no third-party assets.

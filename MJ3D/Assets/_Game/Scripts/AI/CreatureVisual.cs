@@ -66,23 +66,31 @@ namespace Ashvale.AI
             tail = Find(inst.transform, "Tail");
             bodyBase = body.localPosition;
             var block = new MaterialPropertyBlock();
-            // the FBX colours import lighter than authored (linear -> sRGB); the enemy's colour darkens the hide, details stay as authored
-            var hide = new Color(Mathf.Sqrt(tint.r), Mathf.Sqrt(tint.g), Mathf.Sqrt(tint.b), 1f) * 1.1f;
+            // the FBX colours import lighter than authored (linear -> sRGB); the enemy's colour darkens the hide, details stay as authored.
+            // Only material slots named as hide (Fur/Chitin/Stone/Ecto/Hide) are tinted; Eye/Fang/Mark/Pink/Shadow keep their colours.
+            var hide = Color.Lerp(tint, new Color(Mathf.Sqrt(tint.r), Mathf.Sqrt(tint.g), Mathf.Sqrt(tint.b), 1f), 0.5f); hide.a = 1f;
+            var ghostMat = kind == CreatureKind.Ghost ? Resources.Load<Material>("Materials/Ghost") : null;
             foreach (var rend in inst.GetComponentsInChildren<Renderer>())
             {
                 rend.shadowCastingMode = kind == CreatureKind.Ghost ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
-                string n = rend.name;
-                if (kind != CreatureKind.Ghost && !(n.StartsWith("Eye") || n.StartsWith("Fang") || n.StartsWith("Spike") || n.StartsWith("Mark") || n.StartsWith("Nose") || n.StartsWith("Ear") || n.StartsWith("Tail")))
+                var mats = rend.sharedMaterials;
+                bool swapped = false;
+                for (int mi = 0; mi < mats.Length; mi++)
                 {
-                    rend.GetPropertyBlock(block); block.SetColor("_BaseColor", hide); rend.SetPropertyBlock(block);
+                    if (mats[mi] == null) continue;
+                    if (!IsHideMaterial(mats[mi].name)) continue;
+                    if (ghostMat != null) { mats[mi] = ghostMat; swapped = true; continue; }
+                    rend.GetPropertyBlock(block, mi); block.SetColor("_BaseColor", hide); rend.SetPropertyBlock(block, mi);
                 }
-            }
-            if (kind == CreatureKind.Ghost)
-            {
-                var mat = Resources.Load<Material>("Materials/Ghost");
-                if (mat != null) foreach (var rend in inst.GetComponentsInChildren<Renderer>()) rend.sharedMaterial = mat;
+                if (swapped) rend.sharedMaterials = mats;
             }
             return true;
+        }
+
+        static bool IsHideMaterial(string n)
+        {
+            n = n.Replace(" (Instance)", "");
+            return n.StartsWith("Fur") || n.StartsWith("Chitin") || n.StartsWith("Stone") || n.StartsWith("Ecto") || n.StartsWith("Hide") || n.StartsWith("Pivot");
         }
 
         static Transform Find(Transform t, string name)

@@ -106,7 +106,6 @@ namespace Ashvale.EditorTools
                     if (w == null) continue;
                     if (w.transform.parent == facade) continue;   // tiles from an earlier run (already destroyed)
                     keptWalls.Add(w); keptNormals.Add(bi.wallNormals[i]);
-                    if (w.name == "Lintel") continue;
                     var centre = w.transform.localPosition; centre.y = 0f;
                     var size = w.transform.localScale;
                     var n = bi.wallNormals[i];
@@ -114,6 +113,14 @@ namespace Ashvale.EditorTools
                     float len = alongX ? size.x : size.z;
                     float thick = alongX ? size.z : size.x;
                     var outer = centre + n * (thick / 2f);
+                    if (w.name == "Lintel")
+                    {
+                        // the door column: plain tiles above the opening only (storey 2 and up), full building height
+                        float full = 0f; foreach (var ww in bi.walls) if (ww != null && ww.name != "Lintel" && ww.transform.parent != facade) full = Mathf.Max(full, ww.transform.localScale.y);
+                        foreach (var r in TileFace(facade, outer, n, Tile, full, wood, rng, false, 1))
+                        { tiles.Add(r); normals.Add(n); }
+                        continue;
+                    }
                     foreach (var r in TileFace(facade, outer, n, len, size.y, wood, rng, false))
                     { tiles.Add(r); normals.Add(n); }
                 }
@@ -153,7 +160,7 @@ namespace Ashvale.EditorTools
             return count;
         }
 
-        static List<Renderer> TileFace(Transform facade, Vector3 faceCentreLocal, Vector3 n, float length, float height, bool wood, System.Random rng, bool doorFace)
+        static List<Renderer> TileFace(Transform facade, Vector3 faceCentreLocal, Vector3 n, float length, float height, bool wood, System.Random rng, bool doorFace, int firstRow = 0)
         {
             var result = new List<Renderer>();
             var tangent = Vector3.Cross(Vector3.up, n).normalized;
@@ -163,7 +170,7 @@ namespace Ashvale.EditorTools
             int doorCol = doorFace ? cols / 2 : -1;
             var rot = Quaternion.LookRotation(Vector3.Cross(-n, Vector3.up), Vector3.up);   // tile wall face (local -x) -> outward normal
             for (int c = 0; c < cols; c++)
-                for (int r = 0; r < rows; r++)
+                for (int r = firstRow; r < rows; r++)
                 {
                     string piece;
                     bool win = r > 0 ? rng.NextDouble() < 0.5 : rng.NextDouble() < 0.3;
