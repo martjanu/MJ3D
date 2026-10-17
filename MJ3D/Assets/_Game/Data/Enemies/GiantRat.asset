@@ -30,11 +30,22 @@ MonoBehaviour:
   recovery: 0.4
   attackCooldown: 1.8
   knockback: 0.3
+  poisonPerSecond: 0
+  poisonSeconds: 0
   projectileSpeed: 14
   projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
   xp: 3
   masteryKills: 40
   lootTable: {fileID: 11400000, guid: 0146bed4b00bcf8489b805d4284da95a, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 1
   color: {r: 0.45, g: 0.32, b: 0.22, a: 1}
   bodyMaterial: {fileID: 2100000, guid: 0bfceafd20264b2409a3507458e658d3, type: 2}
   scale: 0.6

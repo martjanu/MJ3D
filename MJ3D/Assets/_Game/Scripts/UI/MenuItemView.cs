@@ -59,7 +59,7 @@ namespace Ashvale.UI
 
         public void Activate()
         {
-            if (interactable && gameObject.activeInHierarchy) onClick?.Invoke();
+            if (interactable && gameObject.activeInHierarchy) { Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.6f); onClick?.Invoke(); }
         }
     }
 
@@ -89,6 +89,7 @@ namespace Ashvale.UI
 
         public void Select(int i)
         {
+            if (i != index && i >= 0 && index >= 0) Audio.AudioDirector.Play(Audio.SfxKind.UiTick, 0.5f);
             for (int k = 0; k < items.Count; k++) items[k].Selected = k == i;
             index = i;
         }

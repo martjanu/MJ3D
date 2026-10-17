@@ -47,7 +47,7 @@ namespace Ashvale.Dungeon
 
         public void Open(bool announce)
         {
-            if (announce) UIMessageEvent.Show("The lock gives way. The passage is open.", new Color(0.95f, 0.85f, 0.55f));
+            if (announce) { UIMessageEvent.Show("The lock gives way. The passage is open.", new Color(0.95f, 0.85f, 0.55f)); Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 1f, 1f, transform.position); }
             Opened?.Invoke(this);
             Destroy(gameObject);
         }
@@ -72,6 +72,7 @@ namespace Ashvale.Dungeon
             var it = new ItemInstance(keyItem, 1) { Tag = keyId };
             if (inv.Add(it) <= 0) return;
             UIMessageEvent.Show("Found a key: " + it.Name, new Color(0.95f, 0.85f, 0.55f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.8f, 1.2f);
             Taken?.Invoke(this);
             Destroy(gameObject);
         }
@@ -110,6 +111,7 @@ namespace Ashvale.Dungeon
 
         void Fire(Damageable target)
         {
+            Audio.AudioDirector.Play(kind == TrapKind.Gas ? Audio.SfxKind.TrapGas : Audio.SfxKind.TrapSpikes, 1f, 1f, transform.position);
             armedAt = Time.time + rearm;
             if (kind == TrapKind.Spikes)
             {
@@ -150,6 +152,7 @@ namespace Ashvale.Dungeon
             var it = new ItemInstance(item, n);
             if (inv.Add(it) <= 0) return;
             UIMessageEvent.Show("Gathered " + n + " " + item.displayName, new Color(0.8f, 0.9f, 0.7f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.9f, 1f, transform.position);
             Gathered?.Invoke(this);
             Destroy(gameObject);
         }
@@ -175,6 +178,7 @@ namespace Ashvale.Dungeon
             if (announce)
             {
                 UIMessageEvent.Show("Stone grinds on stone: a hidden passage opens!", new Color(0.95f, 0.85f, 0.55f));
+            Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 1f, 0.7f, transform.position);
                 CombatFx.Burst(transform.position + Vector3.up, 2.5f, new Color(0.7f, 0.65f, 0.55f), 0.8f);
             }
             Revealed?.Invoke(this);
@@ -199,6 +203,7 @@ namespace Ashvale.Dungeon
             if (handle != null) handle.localRotation = Quaternion.Euler(-50f, 0f, 0f);
             if (target != null) target.Reveal(true);
             else UIMessageEvent.Show("The lever moves, but nothing seems to happen.");
+            Audio.AudioDirector.Play(Audio.SfxKind.Lever, 1f, 1f, transform.position);
         }
     }
 }

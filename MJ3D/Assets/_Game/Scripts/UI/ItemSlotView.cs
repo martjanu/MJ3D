@@ -26,7 +26,7 @@ namespace Ashvale.UI
             var rt = UIFactory.Rect(name, parent, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(size, size));
             var v = rt.gameObject.AddComponent<ItemSlotView>();
             v.frame = rt.gameObject.AddComponent<Image>();
-            v.frame.color = new Color(0.25f, 0.22f, 0.18f, 1f);
+            v.frame.color = new Color(0.38f, 0.32f, 0.2f, 0.55f);
             v.frame.raycastTarget = true;
             var bg = UIFactory.Image("Back", rt, UIFactory.SlotColor); UIFactory.Fill(bg.rectTransform, 2f);
             v.icon = UIFactory.Image("Icon", rt, Color.clear); UIFactory.Fill(v.icon.rectTransform, 6f);
@@ -49,7 +49,7 @@ namespace Ashvale.UI
             icon.color = has ? Color.Lerp(it.Definition.iconColor, Color.black, 0.25f) : Color.clear;
             label.text = has ? it.Definition.shortLabel : "";
             count.text = has && it.Count > 1 ? it.Count.ToString() : "";
-            frame.color = has && it.Rarity != Rarity.Common ? RarityInfo.Color(it.Rarity) : new Color(0.25f, 0.22f, 0.18f, 1f);
+            frame.color = has && it.Rarity != Rarity.Common ? RarityInfo.Color(it.Rarity) : new Color(0.38f, 0.32f, 0.2f, 0.55f);
             bool showDur = has && it.Definition.Breakable && it.Durability01 < 0.999f;
             durability.enabled = showDur;
             if (showDur)

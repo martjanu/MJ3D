@@ -46,6 +46,7 @@ namespace Ashvale.Economy
             if (inventory.Bag.Gold < price) { UIMessageEvent.Warn("Not enough gold."); return false; }
             if (!inventory.Bag.CanAddAll(unit)) { UIMessageEvent.Warn("Inventory full"); return false; }
             inventory.Bag.SpendGold(price);
+            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.9f);
             if (s.Count > 1) s.Count--; else shop.Items.RemoveAt(index);
             inventory.Add(unit);
             return true;
@@ -66,6 +67,7 @@ namespace Ashvale.Economy
             }
             else unit = inventory.Bag.TakeAt(bagIndex);
             inventory.Bag.AddGold(price);
+            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.9f, 1.1f);
             shop.Receive(unit, config.maxShopStock);
             return true;
         }

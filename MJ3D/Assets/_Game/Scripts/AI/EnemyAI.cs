@@ -31,6 +31,8 @@ namespace Ashvale.AI
         public bool IsAggro => state == State.Chase || state == State.WindUp || state == State.Recover;
         /// <summary>True briefly before the hit lands (for UI/telegraphs).</summary>
         public bool IsWindingUp => state == State.WindUp;
+        /// <summary>Raised when an attack wind-up starts (animation hook).</summary>
+        public event System.Action WindUpStarted;
         /// <summary>Scavengers: the item snatched from the hero (returned through the corpse).</summary>
         public ItemInstance Stolen { get; private set; }
         /// <summary>True while a living captain's aura covers this enemy.</summary>
@@ -207,6 +209,7 @@ namespace Ashvale.AI
             state = State.WindUp;
             stateEnd = Time.time + definition.windup;
             if (telegraph != null) telegraph.enabled = true;
+            WindUpStarted?.Invoke();
         }
 
         void EndAttack(float recovery)
@@ -239,7 +242,7 @@ namespace Ashvale.AI
             else if (dist <= definition.attackRange + Damageable.Radius + 1f)
             {
                 hero.Damageable.ApplyDamage(info);
-                if (definition.role == EnemyRole.Scavenger && Stolen == null && TrySteal()) StartFlee(heroPos);
+                if (definition.role == EnemyRole.Scavenger && Stolen == null && Random.value < 0.5f && TrySteal()) StartFlee(heroPos);
             }
         }
 
@@ -365,7 +368,8 @@ namespace Ashvale.AI
             foreach (var c in GetComponentsInChildren<Collider>()) c.gameObject.layer = Layers.Corpse;
             gameObject.layer = Layers.Corpse;
             Damageable.SetTint(new Color(0.35f, 0.35f, 0.35f));
-            transform.localScale = new Vector3(transform.localScale.x * 1.15f, transform.localScale.y * 0.35f, transform.localScale.z * 1.15f);
+            if (GetComponent<Player.CharacterAnimator>() == null && GetComponentInChildren<CreatureVisual>() == null)
+                transform.localScale = new Vector3(transform.localScale.x * 1.15f, transform.localScale.y * 0.35f, transform.localScale.z * 1.15f);
             EventBus.Publish(new EnemyKilledEvent
             {
                 enemyId = definition.id, displayName = definition.displayName, position = transform.position,

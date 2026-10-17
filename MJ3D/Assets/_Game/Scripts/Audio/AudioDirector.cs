@@ -1,0 +1,210 @@
+using System.Collections.Generic;
+using Ashvale.AI;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Dungeon;
+using Ashvale.Interaction;
+using Ashvale.Quests;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.Audio
+{
+    /// <summary>
+    /// Persistent audio brain: picks music and ambience from the scene, time of day and boss state,
+    /// crossfades between them, honours the volume settings and plays SFX for game events.
+    /// Lives on its own DontDestroyOnLoad object so the title screen has music too.
+    /// </summary>
+    public class AudioDirector : MonoBehaviour
+    {
+        public static AudioDirector Current { get; private set; }
+
+        AudioSource musicA, musicB, ambience;
+        AudioSource[] sfxPool;
+        int nextSfx;
+        MusicKind music = MusicKind.None;
+        AmbienceKind amb = AmbienceKind.None;
+        bool bossFight;
+        float musicTarget = 1f, musicFade = 1f;
+        AudioSource musicFront, musicBack;
+        float nextCheck;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Spawn()
+        {
+            if (Current != null) return;
+            var go = new GameObject("Audio Director");
+            DontDestroyOnLoad(go);
+            go.AddComponent<AudioDirector>();
+        }
+
+        void Awake()
+        {
+            if (Current != null && Current != this) { Destroy(gameObject); return; }
+            Current = this;
+            musicA = Source("Music A", true, 0f); musicB = Source("Music B", true, 0f);
+            ambience = Source("Ambience", true, 0f);
+            musicFront = musicA; musicBack = musicB;
+            sfxPool = new AudioSource[10];
+            for (int i = 0; i < sfxPool.Length; i++) sfxPool[i] = Source("Sfx " + i, false, 0f);
+        }
+
+        AudioSource Source(string name, bool loop, float spatial)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var s = go.AddComponent<AudioSource>();
+            s.loop = loop; s.playOnAwake = false; s.spatialBlend = spatial; s.dopplerLevel = 0f;
+            return s;
+        }
+
+        void OnEnable()
+        {
+            EventBus.Subscribe<DamageEvent>(OnDamage);
+            EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
+            EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Subscribe<ItemPickedUpEvent>(OnPickup);
+            EventBus.Subscribe<LevelUpEvent>(OnLevelUp);
+            EventBus.Subscribe<QuestUpdatedEvent>(OnQuest);
+            EventBus.Subscribe<FloorEnteredEvent>(OnFloor);
+            EventBus.Subscribe<BossEvent>(OnBoss);
+            EventBus.Subscribe<OpenLootEvent>(OnLoot);
+            EventBus.Subscribe<ChapterEndedEvent>(OnChapterEnd);
+            SceneManager.activeSceneChanged += OnSceneChanged;
+            GameSettings.Changed += ApplyVolumes;
+        }
+
+        void OnDisable()
+        {
+            EventBus.Unsubscribe<DamageEvent>(OnDamage);
+            EventBus.Unsubscribe<EnemyKilledEvent>(OnEnemyKilled);
+            EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Unsubscribe<ItemPickedUpEvent>(OnPickup);
+            EventBus.Unsubscribe<LevelUpEvent>(OnLevelUp);
+            EventBus.Unsubscribe<QuestUpdatedEvent>(OnQuest);
+            EventBus.Unsubscribe<FloorEnteredEvent>(OnFloor);
+            EventBus.Unsubscribe<BossEvent>(OnBoss);
+            EventBus.Unsubscribe<OpenLootEvent>(OnLoot);
+            EventBus.Unsubscribe<ChapterEndedEvent>(OnChapterEnd);
+            SceneManager.activeSceneChanged -= OnSceneChanged;
+            GameSettings.Changed -= ApplyVolumes;
+        }
+
+        void OnSceneChanged(Scene a, Scene b) { bossFight = false; nextCheck = 0f; }
+
+        void Start() => StartCoroutine(Prewarm());
+
+        /// <summary>Synthesize every clip early, one per frame, so no scene change or first hit stalls.</summary>
+        System.Collections.IEnumerator Prewarm()
+        {
+            foreach (MusicKind k in System.Enum.GetValues(typeof(MusicKind))) { SynthClips.Music(k); yield return null; }
+            foreach (AmbienceKind k in System.Enum.GetValues(typeof(AmbienceKind))) { SynthClips.Ambience(k); yield return null; }
+            foreach (SfxKind k in System.Enum.GetValues(typeof(SfxKind))) { SynthClips.Sfx(k); yield return null; }
+        }
+
+        // ---------------- music & ambience ----------------
+
+        void Update()
+        {
+            if (Time.unscaledTime >= nextCheck)
+            {
+                nextCheck = Time.unscaledTime + 0.5f;
+                Decide();
+            }
+            // crossfade
+            musicFade = Mathf.MoveTowards(musicFade, 1f, Time.unscaledDeltaTime / 2.5f);
+            float mv = GameSettings.MasterVolume * GameSettings.MusicVolume;
+            musicFront.volume = mv * musicFade;
+            musicBack.volume = mv * (1f - musicFade);
+            if (musicFade >= 1f && musicBack.isPlaying) musicBack.Stop();
+            ambience.volume = GameSettings.MasterVolume * GameSettings.EffectsVolume * 0.8f;
+        }
+
+        void Decide()
+        {
+            string scene = SceneManager.GetActiveScene().name;
+            MusicKind m; AmbienceKind a;
+            var s = GameSession.Current;
+            bool night = s != null && s.Clock != null && s.Clock.IsNight;
+            if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : MusicKind.Cave; a = AmbienceKind.Cave; }
+            else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : MusicKind.TownDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
+            else if (scene == GameSession.TitleScene) { m = MusicKind.Title; a = AmbienceKind.Night; }
+            else { m = MusicKind.None; a = AmbienceKind.None; }
+            SetMusic(m);
+            SetAmbience(a);
+        }
+
+        void SetMusic(MusicKind kind)
+        {
+            if (kind == music) return;
+            music = kind;
+            var clip = SynthClips.Music(kind);
+            var tmp = musicFront; musicFront = musicBack; musicBack = tmp;
+            musicFade = 0f;
+            musicFront.clip = clip;
+            if (clip != null) { musicFront.time = 0f; musicFront.Play(); } else musicFront.Stop();
+        }
+
+        void SetAmbience(AmbienceKind kind)
+        {
+            if (kind == amb) return;
+            amb = kind;
+            var clip = SynthClips.Ambience(kind);
+            ambience.clip = clip;
+            if (clip != null) ambience.Play(); else ambience.Stop();
+        }
+
+        void ApplyVolumes() { nextCheck = 0f; }
+
+        // ---------------- sfx ----------------
+
+        public static void Play(SfxKind kind, float volume = 1f, float pitch = 1f, Vector3? position = null)
+        {
+            if (Current == null) return;
+            Current.PlayInternal(kind, volume, pitch, position);
+        }
+
+        void PlayInternal(SfxKind kind, float volume, float pitch, Vector3? position)
+        {
+            var clip = SynthClips.Sfx(kind);
+            if (clip == null) return;
+            var s = sfxPool[nextSfx]; nextSfx = (nextSfx + 1) % sfxPool.Length;
+            s.Stop();
+            s.clip = clip;
+            s.pitch = pitch * Random.Range(0.96f, 1.04f);
+            s.volume = volume * GameSettings.MasterVolume * GameSettings.EffectsVolume;
+            if (position.HasValue) { s.transform.position = position.Value; s.spatialBlend = 0.5f; s.minDistance = 6f; s.maxDistance = 40f; }
+            else { s.transform.localPosition = Vector3.zero; s.spatialBlend = 0f; }
+            s.Play();
+        }
+
+        float lastHit;
+
+        void OnDamage(DamageEvent e)
+        {
+            if (e.immune) return;
+            if (e.targetIsPlayer) { Play(SfxKind.HurtHero, 0.8f, 1f, e.position); return; }
+            if (Time.unscaledTime - lastHit < 0.05f) return;   // AoE hits: one sound
+            lastHit = Time.unscaledTime;
+            if (e.type == DamageType.Physical) Play(e.crit ? SfxKind.HitCrit : SfxKind.HitPhysical, 0.9f, 1f, e.position);
+            else Play(SfxKind.HitMagic, 0.8f, e.type == DamageType.Fire ? 0.9f : 1.1f, e.position);
+        }
+
+        void OnEnemyKilled(EnemyKilledEvent e) => Play(SfxKind.EnemyDie, 0.9f, e.enemyId.Contains("rat") || e.enemyId.Contains("spiderling") ? 1.4f : 1f, e.position);
+        void OnPlayerDied(PlayerDiedEvent e) => Play(SfxKind.HeroDie);
+        void OnPickup(ItemPickedUpEvent e) => Play(SfxKind.Pickup, 0.8f);
+        void OnLevelUp(LevelUpEvent e) => Play(SfxKind.LevelUp);
+        void OnQuest(QuestUpdatedEvent e) { if (e.objective < 0 && e.quest != null && e.quest.State == QuestState.Complete) Play(SfxKind.QuestDone); }
+        void OnFloor(FloorEnteredEvent e) => Play(SfxKind.Stairs, 0.7f);
+        void OnLoot(OpenLootEvent e) => Play(SfxKind.UiOpen, 0.7f);
+        void OnChapterEnd(ChapterEndedEvent e) => Play(SfxKind.Victory);
+
+        void OnBoss(BossEvent e)
+        {
+            if (e.what == "wake") { bossFight = true; nextCheck = 0f; Play(SfxKind.BossRoar); }
+            else if (e.what == "phase") Play(SfxKind.BossRoar, 0.8f, 1.15f);
+            else if (e.what == "dead") { bossFight = false; nextCheck = 0f; Play(SfxKind.Victory); }
+        }
+    }
+}

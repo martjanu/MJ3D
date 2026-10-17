@@ -71,6 +71,7 @@ namespace Ashvale.Npc
         {
             talking = on;
             if (on && agent.isOnNavMesh) agent.ResetPath();
+            if (on && TryGetComponent(out Player.CharacterAnimator anim)) anim.Interact();
             if (!on) nextCheck = 0f;
         }
 

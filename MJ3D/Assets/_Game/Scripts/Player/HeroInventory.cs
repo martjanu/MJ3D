@@ -225,7 +225,7 @@ namespace Ashvale.Player
         }
 
         /// <summary>The light carried in the off-hand, if any.</summary>
-        public ItemInstance CarriedLight => Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
+        public ItemInstance CarriedLight => Gear != null && Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
 
         /// <summary>Burn fuel on the carried light. Returns true when it just burnt out.</summary>
         public bool BurnLight(float amount)
@@ -270,6 +270,7 @@ namespace Ashvale.Player
             if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : "Already full"); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
             if (food) survival.Eat(d.restoreHunger);
+            Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);
             if (d.overSeconds > 0f)
                 overTime.Add(new OverTime { hp = d.restoreHealth, mana = d.restoreMana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
             else

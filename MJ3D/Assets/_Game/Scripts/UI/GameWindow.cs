@@ -63,6 +63,7 @@ namespace Ashvale.UI
             if (Root == null) return;
             Root.gameObject.SetActive(true);
             Root.SetAsLastSibling();
+            Audio.AudioDirector.Play(Audio.SfxKind.UiOpen, 0.5f);
             open.Remove(this);
             open.Add(this);
             Refresh();
@@ -74,6 +75,7 @@ namespace Ashvale.UI
             Root.gameObject.SetActive(false);
             open.Remove(this);
             ItemTooltip.Hide();
+            Audio.AudioDirector.Play(Audio.SfxKind.UiClose, 0.5f);
         }
 
         protected virtual void OnDestroy() => open.Remove(this);

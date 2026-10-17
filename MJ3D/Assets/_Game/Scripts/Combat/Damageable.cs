@@ -79,6 +79,9 @@ namespace Ashvale.Combat
             {
                 var m = renderers[i].sharedMaterial;
                 baseColors[i] = m != null && m.HasProperty(BaseColorId) ? m.GetColor(BaseColorId) : Color.white;
+                if (block == null) block = new MaterialPropertyBlock();
+                renderers[i].GetPropertyBlock(block);
+                if (block.HasColor(BaseColorId)) baseColors[i] = block.GetColor(BaseColorId);   // pre-tinted visuals keep their tint
             }
             if (block == null) block = new MaterialPropertyBlock();
         }

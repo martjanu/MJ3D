@@ -80,6 +80,7 @@ namespace Ashvale.Interaction
         {
             if (Gold <= 0) return;
             inv.Bag.AddGold(Gold);
+            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.8f);
             UIMessageEvent.Show($"+{Gold} gold", new Color(1f, 0.85f, 0.3f));
             Gold = 0;
             Notify();

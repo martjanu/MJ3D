@@ -12,7 +12,7 @@ namespace Ashvale.Dungeon
     /// </summary>
     public static class FloorMeshBuilder
     {
-        const int Chunk = 16;
+        const int Chunk = 8;   // smaller wall chunks so the see-through fade hides less of the cave
 
         public static void Build(FloorLayout L, DungeonConfig cfg, Transform parent)
         {

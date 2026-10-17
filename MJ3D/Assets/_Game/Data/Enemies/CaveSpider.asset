@@ -28,7 +28,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 6
+  attackDamage: 5
   attackRange: 1.1
   windup: 0.45
   recovery: 0.4
@@ -38,9 +38,18 @@ MonoBehaviour:
   poisonSeconds: 4
   projectileSpeed: 16
   projectileColor: {r: 0.5, g: 0.9, b: 0.3, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
   xp: 9
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: c0dc338cecee6624e9387b9f07864e5f, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 2
   color: {r: 0.25, g: 0.2, b: 0.18, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 0.75

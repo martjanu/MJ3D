@@ -41,13 +41,15 @@ namespace Ashvale.Player
         {
             if (inv == null) return;
             inDungeon = DungeonManager.Current != null;
+            var session = World.GameSession.Current;
+            bool dark = inDungeon || (session != null && session.Clock != null && session.Clock.IsNight);
             var it = inv.CarriedLight;
             if (it != null)
             {
                 var d = it.Definition;
                 flicker += Time.deltaTime * 9f;
                 float f = d.burnSeconds > 0f ? 1f + Mathf.Sin(flicker) * 0.06f + Mathf.Sin(flicker * 2.7f) * 0.04f : 1f;
-                point.enabled = true;
+                point.enabled = dark;
                 point.range = d.lightRange;
                 point.intensity = d.lightIntensity * f;
                 point.color = d.lightColor;

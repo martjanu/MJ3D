@@ -27,6 +27,20 @@ namespace Ashvale.Dungeon
                 tele.localScale = new Vector3(d, 0.01f, d);
             }
 
+            if (def.visualPrefab != null)
+            {
+                foreach (var n in new[] { "Body", "Facing" }) { var c = e.transform.Find(n); if (c != null && c.TryGetComponent(out Renderer r)) r.enabled = false; }
+                var vis = Object.Instantiate(def.visualPrefab, e.transform);
+                vis.name = "Visual";
+                vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity; vis.transform.localScale = Vector3.one;
+                CharacterVisual.Tint(vis, def.visualTint);
+                if (e.GetComponent<Player.CharacterAnimator>() == null) e.gameObject.AddComponent<Player.CharacterAnimator>();
+            }
+            else if (def.creature != CreatureKind.None)
+            {
+                foreach (var n in new[] { "Body", "Facing" }) { var c = e.transform.Find(n); if (c != null && c.TryGetComponent(out Renderer r)) r.enabled = false; }
+                CreatureVisual.Build(def.creature, e.transform, def.color, 1f);
+            }
             e.Apply(def);
             e.transform.SetParent(parent, true);   // activates: Awake/OnEnable run with the final setup
             return e;

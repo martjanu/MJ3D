@@ -30,9 +30,21 @@ namespace Ashvale.Npc
             go.transform.position = spot != null ? spot.transform.position : Vector3.zero;
 
             float h = 1.8f * def.height;
-            var body = PropFactory.Primitive(PrimitiveType.Capsule, "Body", go.transform, new Vector3(0f, h / 2f, 0f), new Vector3(0.7f * def.height, h / 2f, 0.7f * def.height), def.bodyColor);
-            PropFactory.Primitive(PrimitiveType.Sphere, "Head", go.transform, new Vector3(0f, h + 0.12f, 0f), Vector3.one * 0.46f * def.height, Color.Lerp(def.bodyColor, new Color(0.95f, 0.8f, 0.68f), 0.7f));
-            PropFactory.Primitive(PrimitiveType.Cube, "Nose", go.transform, new Vector3(0f, h + 0.1f, 0.22f * def.height), new Vector3(0.08f, 0.08f, 0.12f), new Color(0.9f, 0.7f, 0.6f));
+            var visualPrefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
+            if (visualPrefab != null)
+            {
+                var vis = Object.Instantiate(visualPrefab, go.transform);
+                vis.name = "Visual";
+                vis.transform.localPosition = Vector3.zero; vis.transform.localScale = Vector3.one * def.height;
+                CharacterVisual.Tint(vis, def.bodyColor);
+                go.AddComponent<Player.CharacterAnimator>();
+            }
+            else
+            {
+                PropFactory.Primitive(PrimitiveType.Capsule, "Body", go.transform, new Vector3(0f, h / 2f, 0f), new Vector3(0.7f * def.height, h / 2f, 0.7f * def.height), def.bodyColor);
+                PropFactory.Primitive(PrimitiveType.Sphere, "Head", go.transform, new Vector3(0f, h + 0.12f, 0f), Vector3.one * 0.46f * def.height, Color.Lerp(def.bodyColor, new Color(0.95f, 0.8f, 0.68f), 0.7f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Nose", go.transform, new Vector3(0f, h + 0.1f, 0.22f * def.height), new Vector3(0.08f, 0.08f, 0.12f), new Color(0.9f, 0.7f, 0.6f));
+            }
 
             var col = go.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, h / 2f + 0.1f, 0f);

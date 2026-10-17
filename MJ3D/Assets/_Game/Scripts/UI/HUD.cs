@@ -1,5 +1,6 @@
 using Ashvale.Player;
 using Ashvale.Skills;
+using Ashvale.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,7 @@ namespace Ashvale.UI
         [SerializeField] Hero hero;
         [SerializeField] SkillCaster caster;
 
-        static readonly string[] Keys = { "Q", "W", "E", "R" };
+        static readonly GameAction[] SkillActions = { GameAction.Skill1, GameAction.Skill2, GameAction.Skill3, GameAction.Skill4 };
 
         UIBar health, mana, stamina, castBar, xp;
         Text levelLabel;
@@ -27,7 +28,7 @@ namespace Ashvale.UI
         class SkillSlotView
         {
             public Image frame, icon, cooldown;
-            public Text label, timer;
+            public Text label, timer, key;
             public SkillDefinition shown;
             public int lastSeconds = -1;
         }
@@ -37,6 +38,15 @@ namespace Ashvale.UI
             if (hero == null) hero = FindFirstObjectByType<Hero>();
             if (caster == null && hero != null) caster = hero.GetComponent<SkillCaster>();
             Build();
+            KeyBindings.Changed += OnKeysChanged;
+        }
+
+        void OnDestroy() { KeyBindings.Changed -= OnKeysChanged; }
+
+        void OnKeysChanged()
+        {
+            for (int i = 0; i < slots.Length; i++) slots[i].key.text = KeyBindings.Label(SkillActions[i]);
+            shownLevel = -1;
         }
 
         void Build()
@@ -54,7 +64,7 @@ namespace Ashvale.UI
             for (int i = 0; i < slots.Length; i++)
             {
                 var v = new SkillSlotView();
-                var rt = UIFactory.Rect("Slot " + Keys[i], root, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
+                var rt = UIFactory.Rect("Slot " + i, root, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
                     new Vector2(-total / 2f + i * (size + gap), 28f), new Vector2(size, size));
                 v.frame = UIFactory.Image("Frame", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.frame.rectTransform);
                 v.icon = UIFactory.Image("Icon", rt, Color.gray); UIFactory.Fill(v.icon.rectTransform, 5f);
@@ -62,8 +72,8 @@ namespace Ashvale.UI
                 v.cooldown = UIFactory.Image("Cooldown", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.cooldown.rectTransform, 5f);
                 v.cooldown.rectTransform.pivot = new Vector2(0.5f, 1f);
                 v.timer = UIFactory.Text("Timer", rt, "", 22, Color.white); UIFactory.Fill(v.timer.rectTransform);
-                var key = UIFactory.Text("Key", rt, Keys[i], 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperLeft);
-                UIFactory.Fill(key.rectTransform, 6f);
+                v.key = UIFactory.Text("Key", rt, KeyBindings.Label(SkillActions[i]), 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperLeft);
+                UIFactory.Fill(v.key.rectTransform, 6f);
                 slots[i] = v;
             }
 
@@ -94,7 +104,7 @@ namespace Ashvale.UI
             if (st.Level != shownLevel || st.UnspentPoints != shownPoints)
             {
                 shownLevel = st.Level; shownPoints = st.UnspentPoints;
-                levelLabel.text = shownPoints > 0 ? $"<color=#FFD24D>+{shownPoints} (C)</color>  Lv {shownLevel}" : $"Lv {shownLevel}";
+                levelLabel.text = shownPoints > 0 ? $"<color=#FFD24D>+{shownPoints} ({KeyBindings.Label(GameAction.Character)})</color>  Lv {shownLevel}" : $"Lv {shownLevel}";
             }
         }
 

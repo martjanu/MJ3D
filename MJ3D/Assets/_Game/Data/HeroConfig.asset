@@ -16,12 +16,12 @@ MonoBehaviour:
   pointsPerLevel: 3
   xpCurve:
     baseXp: 20
-    exponent: 1.5
+    exponent: 1.4
   firstKillMultiplier: 3
   formulas:
     healthBase: 70
     healthPerVitality: 10
-    healthPerLevel: 8
+    healthPerLevel: 12
     healthRegenBase: 0.25
     healthRegenPerVitality: 0.05
     manaBase: 35
@@ -58,7 +58,7 @@ MonoBehaviour:
     count: 1
     equipped: 1
   - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
-    count: 2
+    count: 3
     equipped: 0
   - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
     count: 1

@@ -267,7 +267,7 @@ namespace Ashvale.AI
             foreach (var c in GetComponentsInChildren<Collider>()) c.gameObject.layer = Layers.Corpse;
             gameObject.layer = Layers.Corpse;
             Damageable.SetTint(new Color(0.3f, 0.3f, 0.3f));
-            transform.localScale = new Vector3(transform.localScale.x * 1.1f, transform.localScale.y * 0.4f, transform.localScale.z * 1.1f);
+            if (GetComponentInChildren<CreatureVisual>() == null) transform.localScale = new Vector3(transform.localScale.x * 1.1f, transform.localScale.y * 0.4f, transform.localScale.z * 1.1f);
             foreach (var s in spiderlings) if (s != null && !s.IsDead) s.Damageable.Kill();
             EventBus.Publish(new EnemyKilledEvent { enemyId = definition.id, displayName = definition.displayName, position = transform.position, xp = definition.xp, masteryKills = 1 });
             EventBus.Publish(new BossEvent { boss = this, what = "dead" });

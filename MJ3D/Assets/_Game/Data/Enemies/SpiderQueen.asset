@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_spider_queen
   displayName: Giant Spider Queen
   tags: 12
-  maxHealth: 900
+  maxHealth: 650
   armor: 6
   resistances:
   - type: 1
@@ -28,19 +28,28 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 22
+  attackDamage: 15
   attackRange: 2.2
   windup: 0.7
   recovery: 0.4
-  attackCooldown: 1.6
+  attackCooldown: 1.8
   knockback: 0.5
   poisonPerSecond: 3
   poisonSeconds: 6
   projectileSpeed: 18
   projectileColor: {r: 0.5, g: 0.9, b: 0.3, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
   xp: 400
   masteryKills: 1
   lootTable: {fileID: 11400000, guid: 495170b6373eda744bfc94af2ef6d585, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 5
   color: {r: 0.2, g: 0.12, b: 0.18, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 2.6

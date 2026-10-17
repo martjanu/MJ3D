@@ -25,6 +25,8 @@ namespace Ashvale.Player
 
         public Damageable Target => target;
         public bool IsAttacking => winding;
+        /// <summary>Raised when a swing starts (for the animator / sounds).</summary>
+        public event System.Action Swung;
 
         /// <summary>Damage of one basic hit before variance, crit and the target's defenses.</summary>
         public float AttackDamage =>
@@ -106,6 +108,7 @@ namespace Ashvale.Player
             {
                 winding = true;
                 windupEnd = Time.time + cfg.attackWindup / Mathf.Max(0.5f, hero.Stats.Get(Stat.AttackSpeed));
+                Swung?.Invoke();
             }
         }
 

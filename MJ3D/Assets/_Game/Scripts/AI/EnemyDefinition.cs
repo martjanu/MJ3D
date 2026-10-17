@@ -69,6 +69,12 @@ namespace Ashvale.AI
         [Min(1)] public int masteryKills = 30;
         public Ashvale.Items.LootTable lootTable;
 
+        [Header("Look")]
+        [Tooltip("Optional character visual (Resources/Visuals/...). When set, the graybox body is hidden.")]
+        public GameObject visualPrefab;
+        public Color visualTint = Color.white;
+        [Tooltip("Built-in primitive creature used when no visual prefab is set.")]
+        public CreatureKind creature = CreatureKind.None;
         [Header("Placeholder look")]
         public Color color = Color.gray;
         [Tooltip("Optional body material (e.g. transparent for ghosts). Used by spawners.")]

@@ -166,9 +166,10 @@ namespace Ashvale.Dungeon
         {
             // Stairs
             var up = PropFactory.InteractableRoot("Stairs Up", propsRoot, Layout.CellToWorld(Layout.stairsUp), new Vector3(2.4f, 1.2f, 2.4f));
-            for (int i = 0; i < 3; i++)
-                PropFactory.Primitive(PrimitiveType.Cube, "Step " + i, up.transform, new Vector3(0f, 0.2f + i * 0.3f, -0.6f + i * 0.5f),
-                    new Vector3(2f, 0.4f + i * 0.6f, 0.6f), new Color(0.62f, 0.58f, 0.5f));
+            if (KitProps.Spawn("Stairs", up.transform, new Vector3(0f, 0f, 0.6f), 180f, 0.85f) == null)
+                for (int i = 0; i < 3; i++)
+                    PropFactory.Primitive(PrimitiveType.Cube, "Step " + i, up.transform, new Vector3(0f, 0.2f + i * 0.3f, -0.6f + i * 0.5f),
+                        new Vector3(2f, 0.4f + i * 0.6f, 0.6f), new Color(0.62f, 0.58f, 0.5f));
             var su = up.AddComponent<Stairs>(); su.direction = -1; su.manager = this;
 
             var down = PropFactory.InteractableRoot("Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
@@ -198,8 +199,11 @@ namespace Ashvale.Dungeon
             {
                 if (diff.lootedChests.Contains(c.id)) continue;
                 var root = PropFactory.InteractableRoot("Chest", propsRoot, Layout.CellToWorld(c.cell), new Vector3(1.2f, 1f, 0.9f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Box", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.5f, 0.32f, 0.15f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Lid", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.75f, 0.6f, 0.2f));
+                if (KitProps.Spawn("Chest", root.transform, Vector3.zero, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestyaw:" + c.id).Range(0f, 360f), 1.1f) == null)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Box", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.5f, 0.32f, 0.15f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Lid", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.75f, 0.6f, 0.2f));
+                }
                 var loot = root.AddComponent<Corpse>();
                 loot.Fill(fs.chestLoot, "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
                 int id = c.id, floor = CurrentFloor;
@@ -207,6 +211,7 @@ namespace Ashvale.Dungeon
             }
 
             SpawnFeatures(diff);
+            SpawnDecorations();
 
             // Safe zone campfire
             if (Layout.HasSafeZone)
@@ -215,11 +220,12 @@ namespace Ashvale.Dungeon
                 var sp = fire.AddComponent<ServicePoint>();
                 sp.serviceId = ServicePoint.Campfire;
                 sp.range = 2.2f;
-                for (int i = 0; i < 3; i++)
-                {
-                    var log = PropFactory.Primitive(PrimitiveType.Cylinder, "Log", fire.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.18f, 0.5f, 0.18f), new Color(0.35f, 0.22f, 0.1f));
-                    log.transform.localRotation = Quaternion.Euler(90f, i * 60f, 0f);
-                }
+                if (KitProps.Spawn("Campfire", fire.transform, Vector3.zero, 0f, 1.6f) == null)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var log = PropFactory.Primitive(PrimitiveType.Cylinder, "Log", fire.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.18f, 0.5f, 0.18f), new Color(0.35f, 0.22f, 0.1f));
+                        log.transform.localRotation = Quaternion.Euler(90f, i * 60f, 0f);
+                    }
                 PropFactory.Primitive(PrimitiveType.Sphere, "Flame", fire.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.45f, 0.6f, 0.45f), new Color(1f, 0.55f, 0.15f));
                 AddLight(fire.transform, new Color(1f, 0.6f, 0.3f), 3f, 10f);
                 var sz = fire.AddComponent<SafeZone>();
@@ -266,8 +272,11 @@ namespace Ashvale.Dungeon
             {
                 if (diff.takenKeys.Contains(k.id)) continue;
                 var root = PropFactory.InteractableRoot("Key " + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(0.8f, 0.8f, 0.8f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                if (KitProps.Spawn("Key", root.transform, new Vector3(0f, 0.3f, 0f), 0f, 1f) == null)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                }
                 AddLight(root.transform, new Color(1f, 0.85f, 0.4f), 1.2f, 3f);
                 var kp = root.AddComponent<KeyPickup>();
                 kp.keyId = k.keyId; kp.keyIndex = k.id; kp.keyItem = config.keyItem;
@@ -280,8 +289,9 @@ namespace Ashvale.Dungeon
                 var go = new GameObject("Trap " + t.id);
                 go.transform.SetParent(propsRoot, false);
                 go.transform.position = Layout.CellToWorld(t.cell);
-                var plate = PropFactory.Primitive(PrimitiveType.Cylinder, "Plate", go.transform, new Vector3(0f, 0.02f, 0f), new Vector3(1.8f, 0.02f, 1.8f),
-                    t.kind == TrapKind.Gas ? new Color(0.3f, 0.36f, 0.28f) : new Color(0.3f, 0.29f, 0.31f));
+                if (t.kind == TrapKind.Gas || KitProps.Spawn("Trap", go.transform, Vector3.zero, 0f, 1.4f) == null)
+                    PropFactory.Primitive(PrimitiveType.Cylinder, "Plate", go.transform, new Vector3(0f, 0.02f, 0f), new Vector3(1.8f, 0.02f, 1.8f),
+                        t.kind == TrapKind.Gas ? new Color(0.3f, 0.36f, 0.28f) : new Color(0.3f, 0.29f, 0.31f));
                 var trap = go.AddComponent<Trap>();
                 trap.kind = t.kind; trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
             }
@@ -294,13 +304,15 @@ namespace Ashvale.Dungeon
                 ItemDefinition item;
                 if (n.kind == NodeKind.Ore)
                 {
-                    PropFactory.Primitive(PrimitiveType.Cube, "Ore", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), new Color(0.45f, 0.4f, 0.38f)).transform.localRotation = Quaternion.Euler(0f, 30f, 0f);
+                    if (KitProps.Spawn("Ore", root.transform, Vector3.zero, nodeRng.Next(0, 360), 1f) == null)
+                        PropFactory.Primitive(PrimitiveType.Cube, "Ore", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), new Color(0.45f, 0.4f, 0.38f)).transform.localRotation = Quaternion.Euler(0f, 30f, 0f);
                     PropFactory.Primitive(PrimitiveType.Cube, "Vein", root.transform, new Vector3(0.1f, 0.55f, 0.3f), new Vector3(0.3f, 0.3f, 0.3f), new Color(0.75f, 0.55f, 0.3f));
                     item = config.oreItem;
                 }
                 else if (n.kind == NodeKind.Herb)
                 {
-                    for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Capsule, "Leaf", root.transform, new Vector3((i - 1) * 0.25f, 0.3f, (i % 2) * 0.2f), new Vector3(0.18f, 0.3f, 0.18f), new Color(0.35f, 0.65f, 0.3f));
+                    if (KitProps.Spawn("Herb", root.transform, Vector3.zero, nodeRng.Next(0, 360), 1f) == null)
+                        for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Capsule, "Leaf", root.transform, new Vector3((i - 1) * 0.25f, 0.3f, (i % 2) * 0.2f), new Vector3(0.18f, 0.3f, 0.18f), new Color(0.35f, 0.65f, 0.3f));
                     item = config.herbItem;
                 }
                 else
@@ -346,6 +358,47 @@ namespace Ashvale.Dungeon
                     handle.transform.localRotation = Quaternion.Euler(40f, 0f, 0f);
                     var lv = lever.AddComponent<Lever>();
                     lv.target = sw;
+                }
+            }
+        }
+
+        /// <summary>Purely visual clutter in chambers: barrels, pots, columns, banners, bones (seeded, no colliders).</summary>
+        void SpawnDecorations()
+        {
+            if (!KitProps.Has("Barrel")) return;
+            var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/decor");
+            string[] kinds = { "Barrel", "Pot", "Column", "Banner", "Stones", "Rocks", "Table" };
+            var used = new HashSet<Vector2Int>();
+            foreach (var e in Layout.enemies) used.Add(e.cell);
+            foreach (var c in Layout.chests) used.Add(c.cell);
+            foreach (var k in Layout.keys) used.Add(k.cell);
+            foreach (var n in Layout.nodes) used.Add(n.cell);
+            foreach (var t in Layout.traps) used.Add(t.cell);
+            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown);
+            var root = new GameObject("Decor").transform;
+            root.SetParent(propsRoot, false);
+            for (int ci = 0; ci < Layout.chambers.Count; ci++)
+            {
+                var ch = Layout.chambers[ci];
+                int count = rng.Range(0, 3);
+                for (int i = 0; i < count; i++)
+                {
+                    // against the chamber edge: walk from the centre outward until the next cell is wall
+                    float ang = rng.Range(0f, Mathf.PI * 2f);
+                    var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                    Vector2Int last = ch.center;
+                    for (int s = 1; s < 14; s++)
+                    {
+                        var c = new Vector2Int(Mathf.RoundToInt(ch.center.x + dir.x * s), Mathf.RoundToInt(ch.center.y + dir.y * s));
+                        if (!Layout.IsOpen(c)) break;
+                        last = c;
+                    }
+                    if (last == ch.center || used.Contains(last) || Layout.Distance(last) < 0) continue;
+                    used.Add(last);
+                    string kind = kinds[rng.Range(0, kinds.Length)];
+                    if (ci == Layout.arrivalChamber && (kind == "Column" || kind == "Banner")) kind = "Barrel";
+                    var pos = Layout.CellToWorld(last) + new Vector3(rng.Range(-0.4f, 0.4f), 0f, rng.Range(-0.4f, 0.4f));
+                    KitProps.Spawn(kind, root, pos, rng.Range(0f, 360f), kind == "Column" ? 1.2f : 1f);
                 }
             }
         }
