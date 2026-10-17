@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: Spiderling
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_spiderling
+  displayName: Spiderling
+  tags: 4
+  maxHealth: 16
+  armor: 0
+  resistances:
+  - type: 1
+    multiplier: 1.6
+  - type: 3
+    multiplier: 0.8
+  moveSpeed: 5.2
+  aggroRange: 20
+  leashRange: 30
+  packAlertRadius: 9
+  isRanged: 0
+  attackType: 0
+  attackDamage: 3
+  attackRange: 0.9
+  windup: 0.35
+  recovery: 0.4
+  attackCooldown: 1
+  knockback: 0.5
+  poisonPerSecond: 1
+  poisonSeconds: 3
+  projectileSpeed: 16
+  projectileColor: {r: 0.5, g: 0.9, b: 0.3, a: 1}
+  xp: 2
+  masteryKills: 30
+  lootTable: {fileID: 11400000, guid: 80c123c77c4d1844184322aa16217522, type: 2}
+  color: {r: 0.35, g: 0.3, b: 0.22, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 0.45

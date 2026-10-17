@@ -17,6 +17,9 @@ namespace Ashvale.Dungeon
         public float regenMultiplier = 4f;
 
         bool active;
+
+        /// <summary>The hero is by this fire and no enemy is near (teleport scrolls work).</summary>
+        public bool HeroResting => active;
         float nextCheck;
         bool enemiesNear;
 

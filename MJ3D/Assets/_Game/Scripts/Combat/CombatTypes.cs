@@ -33,6 +33,9 @@ namespace Ashvale.Combat
         public float rootSeconds;
         public float slowFactor;
         public float slowSeconds;
+        /// <summary>Poison: this much damage per second for poisonSeconds (stacks refresh, strongest wins).</summary>
+        public float poisonPerSecond;
+        public float poisonSeconds;
 
         public static DamageInfo Simple(float amount, DamageType type, GameObject source) => new DamageInfo
         {

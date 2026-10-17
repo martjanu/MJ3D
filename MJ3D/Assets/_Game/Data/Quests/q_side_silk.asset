@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_side_silk
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_side_silk
+  title: Spider Silk
+  description: Odo pays well for spider silk; the weavers in the next town can't
+    get enough. The spiders live on the lower floors.
+  main: 0
+  giver: Odo
+  turnInHint: Bring the silk to Odo.
+  objectives:
+  - kind: 1
+    key: item_spider_silk
+    count: 5
+    text: Collect spider silk
+  reward:
+    gold: 90
+    xp: 60
+    rankPoints: 15
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_main_bones
+  requiresFlag: 

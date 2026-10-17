@@ -13,6 +13,10 @@ namespace Ashvale.Items
     {
         public LootSettings lootSettings;
         public ItemDefinition[] items;
+        public Skills.SkillDefinition[] skills;
+        public Economy.ShopDefinition[] shops;
+        public Npc.NpcDefinition[] residents;
+        public Quests.QuestDefinition[] quests;
 
         Dictionary<string, ItemDefinition> byId;
 
@@ -26,6 +30,27 @@ namespace Ashvale.Items
                         if (it != null && !byId.ContainsKey(it.id)) byId.Add(it.id, it);
             }
             return id != null && byId.TryGetValue(id, out var d) ? d : null;
+        }
+
+        public Skills.SkillDefinition FindSkill(string id)
+        {
+            if (string.IsNullOrEmpty(id) || skills == null) return null;
+            foreach (var s in skills) if (s != null && s.id == id) return s;
+            return null;
+        }
+
+        public Economy.ShopDefinition FindShop(string id)
+        {
+            if (string.IsNullOrEmpty(id) || shops == null) return null;
+            foreach (var s in shops) if (s != null && s.id == id) return s;
+            return null;
+        }
+
+        public Quests.QuestDefinition FindQuest(string id)
+        {
+            if (string.IsNullOrEmpty(id) || quests == null) return null;
+            foreach (var q in quests) if (q != null && q.id == id) return q;
+            return null;
         }
 
         void OnValidate() => byId = null;

@@ -41,7 +41,8 @@ namespace Ashvale.Dungeon
                 var contentRng = new SeededRandom(masterSeed, key + "/content");
                 if (!BuildCave(cfg, layout, layoutRng)) { last = layout; continue; }
                 PlaceContent(cfg, layout, contentRng, hasSafeZone);
-                if (Validate(cfg, layout, hasSafeZone, out _)) return layout;
+                FloorFeatures.Place(cfg, layout, new SeededRandom(masterSeed, key + "/features"));
+                if (Validate(cfg, layout, hasSafeZone, out _) && FloorFeatures.ValidateKeys(layout, out _)) return layout;
                 last = layout;
             }
             return last;   // should not happen; tests sweep many seeds to make sure

@@ -12,12 +12,41 @@ namespace Ashvale.Combat
         [Tooltip("Seconds of stun immunity after a stun ends.")]
         [SerializeField, Range(0f, 3f)] float stunImmunity = 1f;
 
-        float stunUntil, rootUntil, slowUntil, stunImmuneUntil;
+        float stunUntil, rootUntil, slowUntil, stunImmuneUntil, poisonUntil;
         float slowFactor = 1f;
+        float poisonPerSecond;
+        GameObject poisonSource;
+        Damageable damageable;
+        float poisonAccumulated;
 
         public bool IsStunned => Time.time < stunUntil;
         public bool IsRooted => IsStunned || Time.time < rootUntil;
         public float SpeedMultiplier => Time.time < slowUntil ? slowFactor : 1f;
+        public bool IsPoisoned => Time.time < poisonUntil && poisonPerSecond > 0f;
+        public float PoisonSecondsLeft => Mathf.Max(0f, poisonUntil - Time.time);
+
+        void Awake() => damageable = GetComponent<Damageable>();
+
+        /// <summary>Damage over time; a stronger poison replaces a weaker one, the duration is refreshed.</summary>
+        public void ApplyPoison(float perSecond, float seconds, GameObject source)
+        {
+            if (perSecond <= 0f || seconds <= 0f) return;
+            if (perSecond >= poisonPerSecond || !IsPoisoned) { poisonPerSecond = perSecond; poisonSource = source; }
+            poisonUntil = Mathf.Max(poisonUntil, Time.time + seconds);
+        }
+
+        void Update()
+        {
+            if (!IsPoisoned || damageable == null || !damageable.IsAlive) return;
+            // Tick as whole points so damage numbers stay readable.
+            poisonAccumulated += poisonPerSecond * Time.deltaTime;
+            if (poisonAccumulated >= 1f)
+            {
+                int whole = Mathf.FloorToInt(poisonAccumulated);
+                poisonAccumulated -= whole;
+                damageable.ApplyDamage(new DamageInfo { amount = whole, type = DamageType.Necrotic, source = poisonSource, critMultiplier = 1f, hitPoint = transform.position });
+            }
+        }
 
         /// <summary>Raised when an action in progress should be cancelled (stun).</summary>
         public event Action Interrupted;
@@ -42,7 +71,7 @@ namespace Ashvale.Combat
             slowUntil = Mathf.Max(slowUntil, Time.time + seconds);
         }
 
-        public void ClearAll() { stunUntil = rootUntil = slowUntil = stunImmuneUntil = 0f; slowFactor = 1f; }
+        public void ClearAll() { stunUntil = rootUntil = slowUntil = stunImmuneUntil = poisonUntil = 0f; slowFactor = 1f; poisonPerSecond = 0f; poisonAccumulated = 0f; }
 
         void OnDisable() => ClearAll();
     }

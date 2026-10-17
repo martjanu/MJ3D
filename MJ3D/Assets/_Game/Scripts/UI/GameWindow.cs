@@ -15,6 +15,9 @@ namespace Ashvale.UI
         static int escFrame = -1;
         /// <summary>True while any window is open (later: block skill keys under typing fields, etc.).</summary>
         public static bool AnyOpen => open.Count > 0;
+        /// <summary>This frame's Esc press was already used (closed a window or the pause menu).</summary>
+        public static bool EscConsumedThisFrame => escFrame == Time.frameCount;
+        public static void ConsumeEsc() => escFrame = Time.frameCount;
 
         protected RectTransform Root { get; private set; }
         protected RectTransform Content { get; private set; }

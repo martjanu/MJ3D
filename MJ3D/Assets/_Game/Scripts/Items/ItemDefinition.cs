@@ -63,8 +63,16 @@ namespace Ashvale.Items
         [Min(0)] public float restoreHealth;
         [Min(0)] public float restoreMana;
         [Min(0)] public float restoreStamina;
+        [Tooltip("Food: share of the hunger bar restored (0.35 = 35%).")]
+        [Range(0f, 1f)] public float restoreHunger;
         [Tooltip("0 = instant; otherwise the restore is spread over this many seconds.")]
         [Min(0)] public float overSeconds;
+
+        [Header("Special use")]
+        [Tooltip("Skill book: reading it teaches this skill (the book is used up).")]
+        public Skills.SkillDefinition teachesSkill;
+        [Tooltip("Scroll of Teleportation: back to town, only from a safe zone.")]
+        public bool teleportsToTown;
 
         public bool IsEquippable => slot != EquipSlot.None;
         public bool IsStackable => maxStack > 1;

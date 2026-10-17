@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Quests;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Quest log (J) in the Gilded Dusk style: rank and progress at the top, then active quests (main
+    /// first) with their objectives, then finished ones. Hover an entry to read its description.
+    /// </summary>
+    public class QuestWindow : MonoBehaviour
+    {
+        const float W = 560f, H = 600f, X = 40f, ColW = W - 2f * X;
+
+        RectTransform root;
+        Text rank, body, empty;
+        readonly System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        bool dirty = true;
+
+        public static bool IsOpen { get; private set; }
+
+        void Start()
+        {
+            var canvas = MenuStyle.CreateCanvas("Quest Canvas", 25, transform);
+            var win = UIFactory.Image("Quest Log", canvas.transform, MenuStyle.InkSolid, true);
+            root = win.rectTransform;
+            root.anchorMin = root.anchorMax = new Vector2(0f, 0.5f);
+            root.pivot = new Vector2(0f, 0.5f);
+            root.sizeDelta = new Vector2(W, H);
+            root.anchoredPosition = new Vector2(40f, 20f);
+            MenuStyle.Frame(root, 0.55f, 7f);
+
+            var title = MenuStyle.Label("Title", root, MenuStyle.Spaced("QUESTS"), MenuStyle.Display, 24, MenuStyle.Gold, TextAnchor.MiddleCenter);
+            title.fontStyle = FontStyle.Bold;
+            MenuStyle.At(title, 0f, 24f, W, 36f);
+            var close = UIFactory.Button("Close", root, "X", 16, Close);
+            MenuStyle.At(close, W - 48f, 22f, 30f, 30f);
+            rank = MenuStyle.Label("Rank", root, "", MenuStyle.Display, 15, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
+            MenuStyle.At(rank, 0f, 60f, W, 24f);
+            MenuStyle.Ornament(root, X, 92f, ColW, MenuStyle.GoldLine);
+
+            body = MenuStyle.Label("Body", root, "", MenuStyle.Body, 18, MenuStyle.TextBody, TextAnchor.UpperLeft);
+            body.supportRichText = true;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.lineSpacing = 1.05f;
+            MenuStyle.At(body, X, 108f, ColW, H - 140f);
+
+            empty = MenuStyle.Label("Empty", root, "No quests yet. Talk to the people of Ashvale; work finds those who ask.", MenuStyle.BodyItalic, 18, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+            empty.horizontalOverflow = HorizontalWrapMode.Wrap;
+            MenuStyle.At(empty, X, 108f, ColW, 60f);
+
+            root.gameObject.SetActive(false);
+        }
+
+        void OnEnable() => EventBus.Subscribe<QuestUpdatedEvent>(OnQuest);
+        void OnDisable() => EventBus.Unsubscribe<QuestUpdatedEvent>(OnQuest);
+
+        void OnQuest(QuestUpdatedEvent e)
+        {
+            dirty = true;
+            var q = e.quest;
+            if (q == null) return;
+            if (e.objective >= 0 && q.State == QuestState.Active)
+            {
+                var o = q.Def.objectives[e.objective];
+                var l = GameSession.Current != null ? GameSession.Current.Quests : null;
+                if (l != null) UIMessageEvent.Show(q.Def.title + ": " + o.text + "  " + l.Progress(q, e.objective) + " / " + QuestLog.Required(o), new Color(0.9f, 0.86f, 0.7f));
+            }
+            else if (e.objective < 0 && q.State == QuestState.Complete)
+                UIMessageEvent.Show(q.Def.title + ": done. " + q.Def.turnInHint, new Color(0.95f, 0.85f, 0.55f));
+        }
+
+        void Update()
+        {
+            if (root == null) return;
+            if (GameInput.QuestsPressed) { if (IsOpen) Close(); else Open(); }
+            else if (IsOpen && GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); }
+            if (IsOpen && dirty) Refresh();
+        }
+
+        public void Open()
+        {
+            IsOpen = true;
+            root.gameObject.SetActive(true);
+            Refresh();
+        }
+
+        public void Close()
+        {
+            IsOpen = false;
+            root.gameObject.SetActive(false);
+        }
+
+        void Refresh()
+        {
+            dirty = false;
+            var s = GameSession.Current;
+            if (s == null) return;
+            var l = s.Quests;
+            rank.text = MenuStyle.Spaced("ADVENTURER RANK " + l.CurrentRank) + (l.PointsToNextRank > 0 ? "   ·   " + l.RankPoints + " / " + (l.RankPoints + l.PointsToNextRank) + " to rank " + (Rank)((int)l.CurrentRank + 1) : "");
+
+            var active = new List<QuestProgress>();
+            var done = new List<QuestProgress>();
+            foreach (var q in l.All) (q.State == QuestState.TurnedIn ? done : active).Add(q);
+            active.Sort((a, b) => a.Def.main == b.Def.main ? string.CompareOrdinal(a.Def.title, b.Def.title) : (a.Def.main ? -1 : 1));
+            empty.gameObject.SetActive(active.Count == 0 && done.Count == 0);
+
+            sb.Clear();
+            foreach (var q in active)
+            {
+                sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.Gold)).Append("><b>").Append(q.Def.title).Append("</b></color>");
+                sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>").Append(q.Def.main ? "main quest" : "side quest").Append(" · ").Append(q.Def.giver).Append("</i></color>\n");
+                for (int i = 0; i < q.Counts.Length; i++)
+                {
+                    var o = q.Def.objectives[i];
+                    bool ok = l.ObjectiveDone(q, i);
+                    sb.Append(ok ? "   <color=#8FD08F>✓</color>  " : "   ◆  ").Append(o.text);
+                    int req = QuestLog.Required(o);
+                    if (req > 1 || o.kind == ObjectiveKind.Collect) sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append('>').Append(l.Progress(q, i)).Append(" / ").Append(req).Append("</color>");
+                    sb.Append('\n');
+                }
+                if (q.State == QuestState.Complete) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextBright)).Append("><i>").Append(q.Def.turnInHint).Append("</i></color>\n");
+                sb.Append('\n');
+            }
+            if (done.Count > 0)
+            {
+                sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Finished</i></color>\n");
+                foreach (var q in done) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append(">✓  ").Append(q.Def.title).Append("</color>\n");
+            }
+            body.text = sb.ToString();
+        }
+    }
+}

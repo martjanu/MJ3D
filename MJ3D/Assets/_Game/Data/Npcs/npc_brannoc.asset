@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_brannoc
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_brannoc
+  displayName: Brannoc
+  title: Guildmaster
+  personality: Gruff ex-adventurer with a limp. Short sentences. Respects people
+    who come back alive.
+  bodyColor: {r: 0.45, g: 0.35, b: 0.3, a: 1}
+  height: 1.1
+  dialogue: {fileID: 11400000, guid: c489ad4184a5f6848988649059b11271, type: 2}
+  schedule:
+  - startHour: 7
+    spot: guild_board
+    activity: at the guild
+  - startHour: 19
+    spot: tavern_1
+    activity: at the tavern
+  - startHour: 23
+    spot: home_2
+    activity: at home
+  runsService: 

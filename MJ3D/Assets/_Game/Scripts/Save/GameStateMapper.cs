@@ -1,0 +1,187 @@
+using System.Collections.Generic;
+using Ashvale.Dungeon;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Skills;
+using Ashvale.Survival;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.Save
+{
+    /// <summary>
+    /// Copies live game state into <see cref="SaveData"/> and back. Used for the save file and for the
+    /// in-memory snapshot taken when entering the dungeon (the death reset).
+    /// </summary>
+    public static class GameStateMapper
+    {
+        // ---------------- capture ----------------
+
+        public static SaveData Capture(Hero hero, GameClock clock, DungeonState dungeon, GameStatistics stats)
+        {
+            var d = new SaveData { scene = SceneManager.GetActiveScene().name };
+            var dm = DungeonManager.Current;
+            d.floor = dm != null ? dm.CurrentFloor : 0;
+            if (clock != null) d.clockMinutes = clock.TotalMinutes;
+            if (hero != null)
+            {
+                var p = hero.transform.position;
+                d.posX = p.x; d.posY = p.y; d.posZ = p.z;
+                d.yaw = hero.transform.eulerAngles.y;
+                CaptureHero(hero, d.hero);
+                if (hero.TryGetComponent(out HeroInventory inv)) CaptureInventory(inv, d.inventory);
+                if (hero.TryGetComponent(out HeroSurvival sv) && sv.Needs != null)
+                {
+                    d.survival.satiety = sv.Needs.Satiety;
+                    d.survival.fatigue = sv.Needs.Fatigue;
+                }
+            }
+            d.dungeon = CaptureDungeon(dungeon);
+            if (stats != null) d.statistics = stats.ToData();
+            return d;
+        }
+
+        static void CaptureHero(Hero hero, HeroData h)
+        {
+            var st = hero.Stats;
+            h.level = st.Level; h.xp = st.Xp; h.unspentPoints = st.UnspentPoints;
+            h.attributes = st.CopyBaseAttributes();
+            h.health = hero.Damageable.Health.Current;
+            h.mana = hero.Mana.Current;
+            h.stamina = hero.Stamina.Current;
+            h.killIds.Clear(); h.killCounts.Clear();
+            if (hero.TryGetComponent(out HeroProgression prog))
+                foreach (var kv in prog.Kills) { h.killIds.Add(kv.Key); h.killCounts.Add(kv.Value); }
+            h.skillSlots.Clear();
+            h.learnedSkills.Clear();
+            if (hero.TryGetComponent(out SkillCaster caster))
+            {
+                foreach (var s in caster.Learned) if (s != null) h.learnedSkills.Add(s.id);
+                for (int i = 0; i < SkillCaster.SlotCount; i++)
+                {
+                    var s = caster.GetSlot(i);
+                    h.skillSlots.Add(s != null ? s.id : "");
+                }
+            }
+        }
+
+        static void CaptureInventory(HeroInventory inv, InventoryData d)
+        {
+            d.gold = inv.Bag.Gold;
+            d.bag.Clear(); d.worn.Clear();
+            for (int i = 0; i < inv.Bag.Capacity; i++)
+                if (inv.Bag[i] != null) d.bag.Add(new SlotItemData { slot = i, item = ToData(inv.Bag[i]) });
+            for (int i = 0; i < Equipment.SlotCount; i++)
+            {
+                var it = inv.Gear[(WornSlot)i];
+                if (it != null) d.worn.Add(new SlotItemData { slot = i, item = ToData(it) });
+            }
+        }
+
+        public static ItemData ToData(ItemInstance it) => new ItemData
+        {
+            id = it.Definition.id,
+            count = it.Count,
+            rarity = (int)it.Rarity,
+            durability = it.Definition.Breakable ? it.Durability : -1f,
+            upgrade = it.Upgrade,
+            tag = it.Tag,
+            affixes = new List<Stats.StatBonus>(it.Affixes)
+        };
+
+        public static DungeonData CaptureDungeon(DungeonState s)
+        {
+            var d = new DungeonData();
+            if (s == null) return d;
+            d.exists = true;
+            d.masterSeed = s.MasterSeed;
+            d.safeZoneFloors.AddRange(s.SafeZoneFloors);
+            d.safeZoneFloors.Sort();
+            foreach (var kv in s.Floors)
+            {
+                var f = kv.Value;
+                var fd = new FloorData { floor = kv.Key, visits = f.visits, totalEnemies = f.totalEnemies, cleared = f.cleared };
+                fd.killed.AddRange(f.killed); fd.killed.Sort();
+                fd.lootedChests.AddRange(f.lootedChests); fd.lootedChests.Sort();
+                fd.openedDoors.AddRange(f.openedDoors); fd.openedDoors.Sort();
+                fd.takenKeys.AddRange(f.takenKeys); fd.takenKeys.Sort();
+                fd.gatheredNodes.AddRange(f.gatheredNodes); fd.gatheredNodes.Sort();
+                fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
+                d.floors.Add(fd);
+            }
+            d.floors.Sort((a, b) => a.floor.CompareTo(b.floor));
+            return d;
+        }
+
+        // ---------------- apply ----------------
+
+        public static DungeonState RestoreDungeon(DungeonData d)
+        {
+            if (d == null || !d.exists) return null;
+            var s = new DungeonState(d.masterSeed, d.safeZoneFloors);
+            foreach (var fd in d.floors)
+            {
+                var f = s.Floor(fd.floor);
+                f.visits = fd.visits; f.totalEnemies = fd.totalEnemies; f.cleared = fd.cleared;
+                foreach (var k in fd.killed) f.killed.Add(k);
+                foreach (var c in fd.lootedChests) f.lootedChests.Add(c);
+                if (fd.openedDoors != null) foreach (var c in fd.openedDoors) f.openedDoors.Add(c);
+                if (fd.takenKeys != null) foreach (var c in fd.takenKeys) f.takenKeys.Add(c);
+                if (fd.gatheredNodes != null) foreach (var c in fd.gatheredNodes) f.gatheredNodes.Add(c);
+                if (fd.revealedSecrets != null) foreach (var c in fd.revealedSecrets) f.revealedSecrets.Add(c);
+            }
+            return s;
+        }
+
+        public static ItemInstance FromData(ItemData d, GameDatabase db)
+        {
+            var def = db != null ? db.FindItem(d.id) : null;
+            if (def == null) { Debug.LogWarning("[Save] Unknown item id '" + d.id + "' skipped."); return null; }
+            return new ItemInstance(def, d.count, (Rarity)d.rarity, d.affixes != null ? new List<Stats.StatBonus>(d.affixes) : null, d.durability, d.upgrade) { Tag = d.tag };
+        }
+
+        /// <summary>Put the hero exactly into the saved state (alive, stats, gear, bag, skills, needs).</summary>
+        public static void ApplyHero(SaveData d, Hero hero, GameDatabase db)
+        {
+            if (hero == null || d == null) return;
+            hero.ReviveForLoad();
+            var h = d.hero;
+            hero.Stats.SetState(h.level, h.xp, h.unspentPoints, h.attributes);
+
+            if (hero.TryGetComponent(out HeroInventory inv))
+            {
+                var bag = new List<KeyValuePair<int, ItemInstance>>();
+                foreach (var s in d.inventory.bag)
+                {
+                    var it = FromData(s.item, db);
+                    if (it != null) bag.Add(new KeyValuePair<int, ItemInstance>(s.slot, it));
+                }
+                var worn = new List<ItemInstance>();
+                foreach (var s in d.inventory.worn)
+                {
+                    var it = FromData(s.item, db);
+                    if (it != null) worn.Add(it);
+                }
+                inv.RestoreContents(d.inventory.gold, bag, worn);
+            }
+
+            if (hero.TryGetComponent(out HeroProgression prog)) prog.RestoreKills(h.killIds, h.killCounts);
+
+            if (hero.TryGetComponent(out SkillCaster caster) && h.skillSlots != null && h.skillSlots.Count > 0)
+            {
+                for (int i = 0; i < SkillCaster.SlotCount; i++)
+                    caster.SetSlot(i, i < h.skillSlots.Count && db != null ? db.FindSkill(h.skillSlots[i]) : null);
+                var known = new List<SkillDefinition>();
+                if (h.learnedSkills != null && db != null) foreach (var id in h.learnedSkills) { var s = db.FindSkill(id); if (s != null) known.Add(s); }
+                caster.RestoreLearned(known);
+            }
+
+            if (hero.TryGetComponent(out HeroSurvival sv)) sv.Restore(d.survival.satiety, d.survival.fatigue);
+
+            // Max values now include gear bonuses; set current values last.
+            hero.Damageable.Health.SetCurrent(Mathf.Max(1f, h.health));
+            hero.Mana.SetCurrent(h.mana);
+            hero.Stamina.SetCurrent(h.stamina);
+        }
+    }
+}

@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_selwyn
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_selwyn
+  nodes:
+  - id: turnin_q_side_ectoplasm
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ectoplasm
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Marvellous. Seventy gold and two mana potions. The friend thanks you. The
+      friend is me.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_side_ectoplasm
+      value: 0
+  - id: active_q_side_ectoplasm
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ectoplasm
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Ectoplasm, yes? Three. Ghosts. Holy Light. You know.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_side_ectoplasm
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ectoplasm
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Ectoplasm. Three jars... well, three handfuls. Ghosts leave it when they,
+      hm, stop. Don't ask what the potion is for. It's for a friend.
+    choices:
+    - text: Three handfuls of ectoplasm.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_side_ectoplasm
+        value: 0
+    - text: I'd rather not know.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Hm? Oh, a customer. Potions on the left, books on the... where did I put
+      the books. Ah. The spellbook, you know, the K key... no, that's not right,
+      you press K and it opens. Yes.
+    choices:
+    - text: Show me your wares.
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: shop_alchemist
+        value: 0
+    - text: How do skill books work?
+      next: books
+      conditions: []
+      effects: []
+    - text: Another time.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: books
+    entry: 0
+    entryConditions: []
+    line: Read one and the spell is yours for good; the book turns to dust, which
+      is why they cost what they cost. You can carry four spells at a time. Swap
+      them here in town, never in the caves... the caves don't like it.
+    choices:
+    - text: Understood.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

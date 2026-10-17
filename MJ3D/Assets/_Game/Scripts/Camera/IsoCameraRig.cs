@@ -52,7 +52,7 @@ namespace Ashvale.CameraSystem
         public float Yaw => yaw;
 
         /// <summary>Add camera shake (0..1). Hits add up; shake = trauma squared, decays over time.</summary>
-        public void AddTrauma(float amount) => trauma = Mathf.Clamp01(trauma + amount);
+        public void AddTrauma(float amount) { if (Core.GameSettings.ScreenShake) trauma = Mathf.Clamp01(trauma + amount); }
 
         void Start()
         {

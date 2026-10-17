@@ -1,0 +1,34 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ashvale.Npc
+{
+    /// <summary>A named place an NPC's schedule can send them to (counter, tavern table, home door, well).</summary>
+    public class NpcSpot : MonoBehaviour
+    {
+        public string id;
+        [Tooltip("Inside a building: the NPC is considered 'at work' here (counters open).")]
+        public bool indoors;
+
+        static readonly List<NpcSpot> all = new List<NpcSpot>();
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        public static NpcSpot Find(string id)
+        {
+            foreach (var s in all) if (s != null && s.id == id) return s;
+            return null;
+        }
+
+        void OnDrawGizmos()
+        {
+            Gizmos.color = new Color(1f, 0.6f, 0.2f);
+            Gizmos.DrawWireCube(transform.position + Vector3.up * 0.1f, new Vector3(0.6f, 0.2f, 0.6f));
+            Gizmos.DrawLine(transform.position + Vector3.up * 0.1f, transform.position + Vector3.up * 0.1f + transform.forward * 0.8f);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => all.Clear();
+    }
+}

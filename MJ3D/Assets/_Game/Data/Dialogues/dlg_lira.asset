@@ -1,0 +1,143 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_lira
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_lira
+  nodes:
+  - id: registered
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: 'Welcome back, {name}. Your registration is in order: rank F, Mossfang
+      Hollow. Brannoc has the postings, if you''re looking for work.'
+    choices:
+    - text: Anything new on the board?
+      next: board
+      conditions: []
+      effects: []
+    - text: Thanks, Lira.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: board
+    entry: 0
+    entryConditions: []
+    line: The board is Brannoc's business, and he does like to deliver bad news in
+      person. Ask him. And bring the paperwork back dry, please.
+    choices:
+    - text: I'll do that.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: cantpay
+    entry: 1
+    entryConditions:
+    - kind: 3
+      key: 
+      value: 20
+    line: Welcome to the Adventurers' Guild of Ashvale! Registration is twenty gold.
+      You... don't seem to have twenty gold. Marta at the inn pays for kitchen work,
+      if you're short.
+    choices:
+    - text: I'll come back with the gold.
+      next: 
+      conditions: []
+      effects: []
+    - text: Twenty gold for a piece of paper?
+      next: paper
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: paper
+    entry: 0
+    entryConditions: []
+    line: Twenty gold for the paper, the stamp, the register, and the guild sending
+      someone to drag your body out of the Hollow. It's a bargain, really.
+    choices:
+    - text: Fair enough.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: 'Welcome to the Adventurers'' Guild of Ashvale! New face... let me guess:
+      you''ve come for the Hollow. Registration is twenty gold. Name?'
+    choices:
+    - text: '{name}. Here''s the twenty gold.'
+      next: signed
+      conditions: []
+      effects:
+      - kind: 2
+        key: 
+        value: 20
+      - kind: 0
+        key: guild_registered
+        value: 0
+      - kind: 9
+        key: 
+        value: 10
+    - text: What's in the Hollow?
+      next: hollow
+      conditions: []
+      effects: []
+    - text: Not today.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hollow
+    entry: 0
+    entryConditions: []
+    line: 'Mossfang Hollow: caves under the hill north of town. Rats, bones that
+      walk, and lately things nobody comes back to describe. The guild seals it to
+      anyone unregistered. Twenty gold, and the seal opens for you.'
+    choices:
+    - text: Sign me up. Here's twenty gold.
+      next: signed
+      conditions:
+      - kind: 2
+        key: 
+        value: 20
+      effects:
+      - kind: 2
+        key: 
+        value: 20
+      - kind: 0
+        key: guild_registered
+        value: 0
+      - kind: 9
+        key: 
+        value: 10
+    - text: I'll think about it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: signed
+    entry: 0
+    entryConditions: []
+    line: Stamped and filed! {name}, adventurer, rank F. The cave entrance is north-east,
+      past the inn. Talk to Brannoc before you go down; he'll have a job for you.
+      And do come back up.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

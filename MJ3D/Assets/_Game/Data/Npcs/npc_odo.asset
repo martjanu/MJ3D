@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_odo
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_odo
+  displayName: Odo
+  title: General trader
+  personality: Chatty haggler. Everything has a price and a story. Buys anything.
+  bodyColor: {r: 0.4, g: 0.55, b: 0.4, a: 1}
+  height: 1
+  dialogue: {fileID: 11400000, guid: 1ead841e81a86b64a99a9c1bafa66361, type: 2}
+  schedule:
+  - startHour: 7.5
+    spot: trader_counter
+    activity: at the counter
+  - startHour: 20
+    spot: tavern_5
+    activity: at the tavern
+  - startHour: 23
+    spot: home_4
+    activity: at home
+  runsService: shop_trader

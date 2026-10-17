@@ -99,6 +99,7 @@ namespace Ashvale.Combat
                     if (info.stunSeconds > 0f) status.ApplyStun(info.stunSeconds);
                     if (info.rootSeconds > 0f) status.ApplyRoot(info.rootSeconds);
                     if (info.slowSeconds > 0f) status.ApplySlow(info.slowFactor, info.slowSeconds);
+                    if (info.poisonSeconds > 0f) status.ApplyPoison(info.poisonPerSecond, info.poisonSeconds, info.source);
                 }
                 if (info.knockback > 0f && info.source != null)
                 {
@@ -126,6 +127,14 @@ namespace Ashvale.Combat
             float healed = Health.Restore(amount);
             if (healed > 0f) EventBus.Publish(new HealEvent { position = transform.position + Vector3.up * 2f, amount = healed });
             return healed;
+        }
+
+        /// <summary>Instant death that skips armor and resistances (starving, collapsing next to monsters).</summary>
+        public void Kill()
+        {
+            if (!IsAlive) return;
+            Health.Drain(Health.Current);
+            Died?.Invoke();
         }
 
         /// <summary>Bring back to full health (respawn / reset).</summary>

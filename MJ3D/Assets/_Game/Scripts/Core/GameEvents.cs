@@ -19,4 +19,10 @@ namespace Ashvale.Core
 
     /// <summary>Raised when items enter the hero's bag (quests count "collect" objectives from this).</summary>
     public struct ItemPickedUpEvent { public string itemId; public int count; }
+
+    /// <summary>A new in-game day started (shop refresh, day counter, statistics).</summary>
+    public struct DayPassedEvent { public int day; }
+
+    /// <summary>Ask the screen fade to go dark or clear (collapsing, sleeping).</summary>
+    public struct FadeRequestEvent { public bool dark; }
 }

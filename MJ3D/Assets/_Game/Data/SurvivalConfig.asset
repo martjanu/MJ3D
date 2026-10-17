@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eae647318268cfb4a9c824e32ec65bec, type: 3}
+  m_Name: SurvivalConfig
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Survival.SurvivalConfig
+  dayLengthSeconds: 900
+  startHour: 8
+  dayStartHour: 6
+  nightStartHour: 20
+  secondsFullToStarved: 720
+  hungerPenaltyBelow: 0.25
+  hungryStaminaRegenPenalty: 0.5
+  hungerWarnings:
+  - 0.5
+  - 0.25
+  - 0.1
+  secondsRestedToCollapse: 720
+  fatiguePenaltyAbove: 0.75
+  tiredSlowdown: 0.15
+  overweightFatigueMultiplier: 1.5
+  fatigueWarnings:
+  - 0.5
+  - 0.75
+  - 0.9
+  vitalityResistPerPoint: 0.03
+  minRateFromVitality: 0.5
+  collapseHours: 6
+  fatigueAfterCollapse: 0.4
+  collapseEnemyRadius: 15
+  townRobberyChance: 0.35
+  robberyMinShare: 0.3
+  robberyMaxShare: 0.6
+  innRoomPrice: 10
+  mealPrice: 6
+  mealHunger: 0.6
+  breadPrice: 3
+  sleepHours: 8
+  sleepHungerRate: 0.5
+  workHours: 6
+  workFatigue: 0.25
+  workMealHunger: 0.3
+  campfireSleepHours: 6
+  campfireAmbushChance: 0.2
+  ambushDamage: 0.3
+  fatigueAfterAmbush: 0.3
+  bread: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+  rawMeat: {fileID: 11400000, guid: 1ab6f350596027c4cbdb6ec8de7b0d9e, type: 2}
+  cookedMeat: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}

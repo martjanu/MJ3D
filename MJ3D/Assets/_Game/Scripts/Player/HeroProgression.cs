@@ -21,6 +21,14 @@ namespace Ashvale.Player
 
         void Awake() => hero = GetComponent<Hero>();
 
+        /// <summary>Replace kill counts with saved ones.</summary>
+        public void RestoreKills(List<string> ids, List<int> counts)
+        {
+            kills.Clear();
+            if (ids == null || counts == null) return;
+            for (int i = 0; i < ids.Count && i < counts.Count; i++) kills[ids[i]] = counts[i];
+        }
+
         void OnEnable()
         {
             EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);

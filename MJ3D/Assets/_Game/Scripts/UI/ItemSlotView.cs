@@ -18,6 +18,8 @@ namespace Ashvale.UI
 
         public ItemInstance Item => item;
         public event Action<ItemSlotView> Clicked;
+        /// <summary>Pointer entered the slot (shops show prices for the hovered item).</summary>
+        public event Action<ItemSlotView> Hovered;
 
         public static ItemSlotView Create(string name, Transform parent, float size, string emptyLabel = "")
         {
@@ -61,7 +63,7 @@ namespace Ashvale.UI
 
         bool hovered;
 
-        public void OnPointerEnter(PointerEventData e) { hovered = true; if (item != null) ItemTooltip.Show(item); }
+        public void OnPointerEnter(PointerEventData e) { hovered = true; if (item != null) ItemTooltip.Show(item); Hovered?.Invoke(this); }
         public void OnPointerExit(PointerEventData e) { hovered = false; ItemTooltip.Hide(); }
         void OnDisable() { if (hovered) { hovered = false; ItemTooltip.Hide(); } }
 

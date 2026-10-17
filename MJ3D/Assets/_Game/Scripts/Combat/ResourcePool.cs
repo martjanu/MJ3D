@@ -66,6 +66,9 @@ namespace Ashvale.Combat
 
         public void Fill() { Current = Max; Changed?.Invoke(Current, Max); }
 
+        /// <summary>Set the current value directly (loading a save).</summary>
+        public void SetCurrent(float value) { Current = Mathf.Clamp(value, 0f, Max); Changed?.Invoke(Current, Max); }
+
         public void Tick(float deltaTime, float regenMultiplier = 1f)
         {
             if (RegenPerSecond > 0f && Current < Max && (Current > 0f || RegenWhenEmpty))

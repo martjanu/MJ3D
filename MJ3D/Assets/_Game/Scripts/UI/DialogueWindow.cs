@@ -1,0 +1,142 @@
+using Ashvale.Core;
+using Ashvale.Dialogue;
+using Ashvale.Npc;
+using Ashvale.Player;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Conversation panel (Gilded Dusk): the speaker's name and title, their line, and up to three
+    /// answers as menu items (mouse or 1/2/3 and arrows + Enter). Bottom of the screen so the villager
+    /// stays visible. Esc ends the talk.
+    /// </summary>
+    public class DialogueWindow : MonoBehaviour
+    {
+        const float W = 960f, H = 236f;
+
+        RectTransform root;
+        Text speaker, title, line;
+        MenuItemView[] answers = new MenuItemView[3];
+        MenuGroup group;
+        NpcBrain npc;
+        HeroDialogue hero;
+        float openedAt;
+
+        public static bool IsOpen { get; private set; }
+
+        void Start()
+        {
+            var canvas = MenuStyle.CreateCanvas("Dialogue Canvas", 30, transform);
+            var panel = UIFactory.Image("Dialogue", canvas.transform, MenuStyle.InkSolid, true);
+            root = panel.rectTransform;
+            root.anchorMin = root.anchorMax = new Vector2(0.5f, 0f);
+            root.pivot = new Vector2(0.5f, 0f);
+            root.sizeDelta = new Vector2(W, H);
+            root.anchoredPosition = new Vector2(0f, 96f);
+            MenuStyle.Frame(root, 0.55f, 6f);
+
+            speaker = MenuStyle.Label("Speaker", root, "", MenuStyle.Display, 20, MenuStyle.Gold);
+            speaker.fontStyle = FontStyle.Bold;
+            MenuStyle.At(speaker, 36f, 22f, 420f, 28f);
+            title = MenuStyle.Label("Title", root, "", MenuStyle.BodyItalic, 17, MenuStyle.TextMuted);
+            MenuStyle.At(title, 36f, 48f, 500f, 22f);
+            MenuStyle.Line("Rule", root, 36f, 74f, W - 72f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.45f));
+
+            line = MenuStyle.Label("Line", root, "", MenuStyle.Body, 21, MenuStyle.TextBody, TextAnchor.UpperLeft);
+            line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            line.lineSpacing = 1.05f;
+            MenuStyle.At(line, 36f, 84f, 470f, 130f);
+
+            group = new MenuGroup();
+            for (int i = 0; i < answers.Length; i++)
+            {
+                int idx = i;
+                answers[i] = group.Add(MenuStyle.MenuItem(root, "", 536f, 84f + i * 42f, 390f, () => Pick(idx), 19, 38f));
+                answers[i].Label.font = MenuStyle.Body;
+                answers[i].Label.fontStyle = FontStyle.Bold;
+                answers[i].Label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            }
+
+            root.gameObject.SetActive(false);
+        }
+
+        void OnEnable() => EventBus.Subscribe<TalkRequestedEvent>(OnTalk);
+        void OnDisable() => EventBus.Unsubscribe<TalkRequestedEvent>(OnTalk);
+
+        void OnTalk(TalkRequestedEvent e)
+        {
+            var h = Hero.Current;
+            if (h == null || e.npc == null || !h.TryGetComponent(out hero)) return;
+            if (!hero.Runner.Start(e.npc.Definition.dialogue))
+            {
+                UIMessageEvent.Show(e.npc.DisplayName + " has nothing to say right now.");
+                return;
+            }
+            npc = e.npc;
+            npc.SetTalking(true);
+            if (World.GameSession.Current != null) World.GameSession.Current.Quests.OnKeyEvent(Quests.ObjectiveKind.Talk, e.npc.Definition.id);
+            h.Movement.Stop();
+            h.Movement.AcceptInput = false;
+            foreach (var w in FindObjectsByType<GameWindow>(FindObjectsSortMode.None)) w.Close();
+            IsOpen = true;
+            openedAt = Time.unscaledTime;
+            root.gameObject.SetActive(true);
+            Refresh();
+        }
+
+        void Refresh()
+        {
+            var r = hero.Runner;
+            if (!r.IsActive) { Close(); return; }
+            speaker.text = npc.DisplayName;
+            string what = string.IsNullOrEmpty(npc.Activity.activity) ? "" : " · " + npc.Activity.activity;
+            title.text = (npc.Definition.title ?? "") + what;
+            line.text = r.Node.line.Replace("{name}", GameSessionName());
+            int n = r.Choices.Count;
+            for (int i = 0; i < answers.Length; i++)
+            {
+                bool used = i < n || (n == 0 && i == 0);
+                answers[i].gameObject.SetActive(used);
+                if (!used) continue;
+                string text = n == 0 ? "Farewell" : r.Choices[i].text.Replace("{name}", GameSessionName());
+                answers[i].SetPlainText((i + 1) + ".  " + text);
+            }
+            group.SelectFirst();
+        }
+
+        static string GameSessionName() => World.GameSession.Current != null ? World.GameSession.Current.HeroName : "Adventurer";
+
+        void Pick(int i)
+        {
+            if (!IsOpen || hero == null) return;
+            var r = hero.Runner;
+            if (r.Choices.Count == 0) { r.End(); Close(); return; }
+            r.Choose(i);
+            if (!r.IsActive) Close();
+            else Refresh();
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            root.gameObject.SetActive(false);
+            if (npc != null) npc.SetTalking(false);
+            npc = null;
+            var h = Hero.Current;
+            if (h != null && h.IsAlive) h.Movement.AcceptInput = true;
+            if (hero != null && hero.Runner.IsActive) hero.Runner.End();
+        }
+
+        void Update()
+        {
+            if (!IsOpen) return;
+            if (GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); return; }
+            if (Time.unscaledTime - openedAt < 0.15f) return;   // don't eat the click that opened the talk
+            for (int i = 0; i < 3; i++) if (GameInput.NumberPressed(i + 1)) { Pick(i); return; }
+            group.Tick();
+        }
+    }
+}

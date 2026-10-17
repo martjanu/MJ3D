@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_side_rats
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_side_rats
+  title: Rats in the Barn
+  description: Hobb's barn is overrun with rats that come up from the hill at night.
+    Thin them out below and he'll pay.
+  main: 0
+  giver: Hobb
+  turnInHint: Tell Hobb at the farm.
+  objectives:
+  - kind: 0
+    key: enemy_giant_rat
+    count: 12
+    text: Kill giant rats
+  reward:
+    gold: 30
+    xp: 25
+    rankPoints: 10
+    item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    itemCount: 3
+  requires: 
+  requiresFlag: guild_registered

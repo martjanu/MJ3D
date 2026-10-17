@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_side_fennick
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_side_fennick
+  title: Fennick's Wager
+  description: Fennick bets you can't reach the third floor and come back to buy
+    him a drink. He's lost that bet before.
+  main: 0
+  giver: Old Fennick
+  turnInHint: Buy Fennick his drink (tell him at the tavern).
+  objectives:
+  - kind: 2
+    key: 
+    count: 3
+    text: Reach the third floor
+  reward:
+    gold: 0
+    xp: 60
+    rankPoints: 15
+    item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    itemCount: 2
+  requires: 
+  requiresFlag: guild_registered

@@ -1,0 +1,53 @@
+using Ashvale.AI;
+using Ashvale.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>Wide boss health bar at the top of the screen while the queen is awake, with her name and phase.</summary>
+    public class BossBar : MonoBehaviour
+    {
+        UIBar bar;
+        Text name_;
+        SpiderQueen boss;
+        int shownPhase;
+
+        void Start()
+        {
+            var hud = FindFirstObjectByType<HUD>();
+            var root = hud.Canvas.transform;
+            bar = new UIBar("Boss", root, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(760f, 26f), new Color(0.55f, 0.12f, 0.35f), "", 16);
+            name_ = UIFactory.Text("Boss Name", root, "", 26, new Color(1f, 0.85f, 0.9f));
+            var nr = name_.rectTransform;
+            nr.anchorMin = nr.anchorMax = new Vector2(0.5f, 1f); nr.pivot = new Vector2(0.5f, 1f);
+            nr.anchoredPosition = new Vector2(0f, -36f); nr.sizeDelta = new Vector2(800f, 34f);
+            bar.SetVisible(false);
+            name_.enabled = false;
+        }
+
+        void OnEnable() => EventBus.Subscribe<BossEvent>(OnBoss);
+        void OnDisable() => EventBus.Unsubscribe<BossEvent>(OnBoss);
+
+        void OnBoss(BossEvent e)
+        {
+            if (e.what == "wake") { boss = e.boss; shownPhase = 0; }
+            if (e.what == "dead") boss = null;
+        }
+
+        void Update()
+        {
+            if (bar == null) return;
+            bool show = boss != null && boss.IsAwake;
+            bar.SetVisible(show);
+            name_.enabled = show;
+            if (!show) return;
+            bar.Set(boss.Damageable.Health.Current, boss.Damageable.Health.Max);
+            if (boss.Phase != shownPhase)
+            {
+                shownPhase = boss.Phase;
+                name_.text = boss.Definition.displayName + (shownPhase == 3 ? "  ·  ENRAGED" : shownPhase == 2 ? "  ·  wounded" : "");
+            }
+        }
+    }
+}

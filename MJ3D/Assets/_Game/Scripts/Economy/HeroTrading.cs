@@ -1,0 +1,129 @@
+using Ashvale.Core;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Stats;
+using UnityEngine;
+
+namespace Ashvale.Economy
+{
+    /// <summary>
+    /// Buying, selling, repairing and upgrading for the hero. Every operation validates first (gold,
+    /// bag space, materials, what the shop buys) and only then changes anything.
+    /// </summary>
+    [RequireComponent(typeof(Hero))]
+    public class HeroTrading : MonoBehaviour
+    {
+        [SerializeField] EconomyConfig config;
+
+        Hero hero;
+        HeroInventory inventory;
+
+        public EconomyConfig Config => config;
+        public HeroInventory Inventory => inventory;
+
+        void Awake()
+        {
+            hero = GetComponent<Hero>();
+            inventory = GetComponent<HeroInventory>();
+        }
+
+        /// <summary>Charisma price multiplier for buying (selling divides by it).</summary>
+        public float PriceFactor => Pricing.CharismaFactor(config, hero.Stats.Get(Stat.Charisma), hero.Config.startingAttribute);
+
+        public int BuyPrice(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor);
+        public int SellPrice(ItemInstance it) => Pricing.SellPrice(config, it, PriceFactor);
+        public int RepairCost(ItemInstance it) => Pricing.RepairCost(config, it, PriceFactor);
+
+        // ---------------- buy / sell ----------------
+
+        /// <summary>Buy one unit of the stock entry at <paramref name="index"/>.</summary>
+        public bool Buy(ShopState shop, int index)
+        {
+            if (shop == null || index < 0 || index >= shop.Items.Count) return false;
+            var s = shop.Items[index];
+            int price = BuyPrice(s);
+            var unit = s.Count > 1 ? new ItemInstance(s.Definition, 1, s.Rarity, null, s.Durability, s.Upgrade) : s;
+            if (inventory.Bag.Gold < price) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            if (!inventory.Bag.CanAddAll(unit)) { UIMessageEvent.Warn("Inventory full"); return false; }
+            inventory.Bag.SpendGold(price);
+            if (s.Count > 1) s.Count--; else shop.Items.RemoveAt(index);
+            inventory.Add(unit);
+            return true;
+        }
+
+        /// <summary>Sell one unit from bag slot <paramref name="bagIndex"/> to <paramref name="def"/>'s shop.</summary>
+        public bool Sell(ShopDefinition def, ShopState shop, int bagIndex)
+        {
+            var it = inventory.Bag[bagIndex];
+            if (it == null) return false;
+            if (!def.Buys(it.Definition)) { UIMessageEvent.Warn(def.keeper + " doesn't buy that."); return false; }
+            int price = SellPrice(it);
+            ItemInstance unit;
+            if (it.Count > 1)
+            {
+                unit = new ItemInstance(it.Definition, 1, it.Rarity, new System.Collections.Generic.List<StatBonus>(it.Affixes), it.Durability, it.Upgrade);
+                inventory.Bag.RemoveAt(bagIndex, 1);
+            }
+            else unit = inventory.Bag.TakeAt(bagIndex);
+            inventory.Bag.AddGold(price);
+            shop.Receive(unit, config.maxShopStock);
+            return true;
+        }
+
+        // ---------------- blacksmith ----------------
+
+        public bool Repair(ItemInstance it)
+        {
+            int cost = RepairCost(it);
+            if (cost <= 0) return false;
+            if (!inventory.Bag.SpendGold(cost)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            it.Repair();
+            inventory.NotifyChanged();
+            return true;
+        }
+
+        /// <summary>Repair every damaged item (worn and in the bag) that the gold covers, cheapest first order of slots.</summary>
+        public int RepairAllCost()
+        {
+            int total = 0;
+            foreach (var it in inventory.AllItems()) total += RepairCost(it);
+            return total;
+        }
+
+        public bool RepairAll()
+        {
+            int total = RepairAllCost();
+            if (total <= 0) { UIMessageEvent.Show("Nothing needs repairing."); return false; }
+            if (inventory.Bag.Gold < total) { UIMessageEvent.Warn("Not enough gold to repair everything."); return false; }
+            inventory.Bag.SpendGold(total);
+            foreach (var it in inventory.AllItems()) if (RepairCost(it) > 0) it.Repair();
+            inventory.NotifyChanged();
+            return true;
+        }
+
+        /// <summary>Why the next upgrade isn't possible (null = it is).</summary>
+        public string UpgradeBlocked(ItemInstance it, out UpgradeTier tier, out int gold)
+        {
+            if (!Pricing.NextUpgrade(config, it, out tier, out gold, PriceFactor))
+                return Pricing.CanUpgrade(it) ? "Already at the highest upgrade." : "This can't be upgraded.";
+            if (inventory.Bag.Gold < gold) return "Not enough gold.";
+            if (tier.materials != null)
+                foreach (var m in tier.materials)
+                    if (m.item != null && inventory.Bag.CountOf(m.item) < m.count) return "Needs " + m.count + " " + m.item.displayName + ".";
+            return null;
+        }
+
+        public bool UpgradeItem(ItemInstance it)
+        {
+            string why = UpgradeBlocked(it, out var tier, out int gold);
+            if (why != null) { UIMessageEvent.Warn(why); return false; }
+            inventory.Bag.SpendGold(gold);
+            if (tier.materials != null)
+                foreach (var m in tier.materials) if (m.item != null) inventory.RemoveItems(m.item, m.count);
+            it.AddUpgrade();
+            inventory.RefreshWornBonuses(it);
+            UIMessageEvent.Show(it.Name + "!");
+            return true;
+        }
+    }
+}

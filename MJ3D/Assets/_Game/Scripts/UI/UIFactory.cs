@@ -142,6 +142,7 @@ namespace Ashvale.UI
     public class UIBar
     {
         public readonly RectTransform Root;
+        public readonly Image FillImage;
         readonly RectTransform fill;
         readonly Text label;
         readonly string prefix;
@@ -156,6 +157,7 @@ namespace Ashvale.UI
             UIFactory.Fill(bg.rectTransform);
             var f = UIFactory.Image("Fill", Root, fillColor);
             fill = UIFactory.Fill(f.rectTransform, 2f);
+            FillImage = f;
             fill.pivot = new Vector2(0f, 0.5f);
             label = UIFactory.Text("Label", Root, "", fontSize, Color.white);
             UIFactory.Fill(label.rectTransform);

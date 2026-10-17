@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using Ashvale.AI;
 using Ashvale.Core;
 using Ashvale.Interaction;
+using Ashvale.Items;
 using Ashvale.Level;
 using Ashvale.Player;
+using Ashvale.World;
 using UnityEngine;
 
 namespace Ashvale.Dungeon
@@ -18,6 +20,9 @@ namespace Ashvale.Dungeon
     {
         [SerializeField] DungeonConfig config;
         [SerializeField] EnemyAI enemyPrefab;
+        [Header("Floor 5")]
+        [SerializeField] EnemyDefinition spiderQueen;
+        [SerializeField] EnemyDefinition spiderling;
         [Tooltip("Parent for floor geometry; needs NavMeshSurface + NavMeshBuilder (build on awake off).")]
         [SerializeField] NavMeshBuilder floorRoot;
         [SerializeField, Range(1, 4)] int startFloor = 1;
@@ -34,13 +39,15 @@ namespace Ashvale.Dungeon
         public float ClearedPercent => State != null && CurrentFloor > 0 ? State.ClearedPercent(CurrentFloor) : 0f;
 
         Transform propsRoot, enemiesRoot, staging;
+        SpiderQueen queen;
+        bool arenaSealed;
+        public const int BossFloorNumber = BossFloor.Floor;
+        public bool IsBossFloor => CurrentFloor == BossFloorNumber;
         readonly List<GameObject> spawned = new List<GameObject>();
 
         void Awake()
         {
             Current = this;
-            int seed = fixedSeed != 0 ? fixedSeed : System.Environment.TickCount;   // only the master seed is random
-            State = new DungeonState(seed, config.safeZoneCount);
             var st = new GameObject("Spawn Staging");
             st.SetActive(false);
             staging = st.transform;
@@ -51,8 +58,17 @@ namespace Ashvale.Dungeon
 
         IEnumerator Start()
         {
-            yield return null;   // let the hero and UI finish their Start
-            yield return EnterFloor(startFloor, true);
+            yield return null;   // let the hero rig and UI finish their Start
+            int seed = fixedSeed != 0 ? fixedSeed : System.Environment.TickCount;   // only the master seed is random
+            var session = GameSession.Current;
+            // The dungeon lives in the session so it stays the same between visits from town.
+            State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
+            bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
+            bool loading = session != null && session.ArrivalId == GameSession.ArriveLoad;
+            int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, BossFloorNumber) : fromTown ? 1 : startFloor;
+            yield return EnterFloor(floor, true, !loading);   // loading a save is not a new visit (no regrowth)
+            if (loading) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            if (session != null) session.Arrived(null, null);
         }
 
         /// <summary>Use stairs: +1 deeper, -1 up.</summary>
@@ -60,12 +76,18 @@ namespace Ashvale.Dungeon
         {
             if (IsLoading) return;
             int target = CurrentFloor + direction;
-            if (target < 1) { UIMessageEvent.Show("The way back up to Ashvale opens once the town is built (next step)."); return; }
-            if (target > DungeonConfig.GeneratedFloors) { UIMessageEvent.Show("Floor 5, the Spider Queen's lair, comes with the boss step."); return; }
+            if (target < 1)
+            {
+                if (GameSession.Current != null) GameSession.Current.Travel(GameSession.TownScene, GameSession.ArriveFromDungeon);
+                else UIMessageEvent.Show("There is no town in this test scene.");
+                return;
+            }
+            if (target > BossFloorNumber) { UIMessageEvent.Show("The gate is sealed by the guild's old wards. The road deeper opens in the next chapter."); return; }
+            if (arenaSealed && direction < 0 && IsBossFloor) { UIMessageEvent.Warn("Webs seal the way back. Only the Queen's death opens it."); return; }
             StartCoroutine(EnterFloor(target, direction > 0));
         }
 
-        IEnumerator EnterFloor(int floor, bool fromAbove)
+        IEnumerator EnterFloor(int floor, bool fromAbove, bool countVisit = true)
         {
             IsLoading = true;
             EventBus.Publish(new FloorLoadingEvent { floor = floor });
@@ -82,7 +104,9 @@ namespace Ashvale.Dungeon
 
             var sw = System.Diagnostics.Stopwatch.StartNew();
             CurrentFloor = floor;
-            Layout = CaveGenerator.Generate(config, State.MasterSeed, floor, State.SafeZoneFloors.Contains(floor));
+            Layout = floor == BossFloorNumber ? BossFloor.Build(config) : CaveGenerator.Generate(config, State.MasterSeed, floor, State.SafeZoneFloors.Contains(floor));
+            arenaSealed = false;
+            queen = null;
             long genMs = sw.ElapsedMilliseconds;
             FloorMeshBuilder.Build(Layout, config, floorRoot.transform);
             Physics.SyncTransforms();
@@ -90,8 +114,9 @@ namespace Ashvale.Dungeon
             SpawnProps();
             var diff = State.Floor(floor);
             bool first = diff.visits == 0;
-            State.OnEnter(floor, Layout.enemies.Count, config.regrowth);
-            SpawnEnemies(diff);
+            if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth);
+            else diff.totalEnemies = Layout.enemies.Count;
+            if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
             Debug.Log($"[Dungeon] Floor {floor} seed {Layout.seed} (attempt {Layout.attempts}): gen {genMs} ms, total {sw.ElapsedMilliseconds} ms, " +
                       $"{Layout.chambers.Count} chambers, {Layout.enemies.Count} enemies, {Layout.chests.Count} chests, safe zone {Layout.HasSafeZone}");
 
@@ -144,6 +169,20 @@ namespace Ashvale.Dungeon
             PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
             var sd = down.AddComponent<Stairs>(); sd.direction = 1; sd.manager = this;
             AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
+            if (IsBossFloor)
+            {
+                // The sealed gate deeper: a dark door between two pillars instead of a hole.
+                down.name = "Sealed Gate";
+                foreach (Transform c in down.transform) Destroy(c.gameObject);
+                PropFactory.Primitive(PrimitiveType.Cube, "Door", down.transform, new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 3.2f, 0.4f), new Color(0.12f, 0.1f, 0.14f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Pillar L", down.transform, new Vector3(-1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Pillar R", down.transform, new Vector3(1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
+                foreach (var w in BossFloor.WebCells)
+                {
+                    var web = PropFactory.Primitive(PrimitiveType.Cylinder, "Web", propsRoot, Layout.CellToWorld(w) + Vector3.up * 0.03f, new Vector3(2.6f, 0.02f, 2.6f), new Color(0.85f, 0.85f, 0.8f));
+                    web.AddComponent<WebPatch>();
+                }
+            }
 
             // Chests (loot rolled from the seed, so a chest holds the same thing every time until looted)
             var fs = config.Floor(CurrentFloor);
@@ -160,12 +199,15 @@ namespace Ashvale.Dungeon
                 loot.Changed += () => { if (loot.IsEmpty) State.Floor(floor).lootedChests.Add(id); };
             }
 
+            SpawnFeatures(diff);
+
             // Safe zone campfire
             if (Layout.HasSafeZone)
             {
-                var fire = new GameObject("Safe Zone");
-                fire.transform.SetParent(propsRoot, false);
-                fire.transform.position = Layout.CellToWorld(Layout.safeZoneCell);
+                var fire = PropFactory.InteractableRoot("Safe Zone", propsRoot, Layout.CellToWorld(Layout.safeZoneCell), new Vector3(1.6f, 1.2f, 1.6f));
+                var sp = fire.AddComponent<ServicePoint>();
+                sp.serviceId = ServicePoint.Campfire;
+                sp.range = 2.2f;
                 for (int i = 0; i < 3; i++)
                 {
                     var log = PropFactory.Primitive(PrimitiveType.Cylinder, "Log", fire.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.18f, 0.5f, 0.18f), new Color(0.35f, 0.22f, 0.1f));
@@ -178,6 +220,129 @@ namespace Ashvale.Dungeon
             }
         }
 
+        void SpawnFeatures(FloorDiff diff)
+        {
+            int floor = CurrentFloor;
+            var stone = new Color(0.32f, 0.3f, 0.3f);
+            // Locked doors
+            foreach (var d in Layout.doors)
+            {
+                if (diff.openedDoors.Contains(d.id)) continue;
+                var cells = FloorFeatures.DoorCells(Layout, d.cell, d.along);
+                var root = new GameObject("Locked Door " + d.id);
+                root.layer = Layers.Interactable;
+                root.transform.SetParent(propsRoot, false);
+                root.transform.position = Layout.CellToWorld(d.cell);
+                var perp = new Vector3(d.along.y, 0f, d.along.x);
+                float span = cells.Count * Layout.cellSize;
+                var centre = Vector3.zero;
+                foreach (var c in cells) centre += Layout.CellToWorld(c);
+                centre /= cells.Count;
+                root.transform.position = centre;
+                root.transform.rotation = Quaternion.LookRotation(new Vector3(d.along.x, 0f, d.along.y));
+                var col = root.AddComponent<BoxCollider>();
+                col.size = new Vector3(span, 2.4f, 0.6f);
+                col.center = new Vector3(0f, 1.2f, 0f);
+                for (int i = 0; i < Mathf.CeilToInt(span / 0.5f); i++)
+                    PropFactory.Primitive(PrimitiveType.Cube, "Bar", root.transform, new Vector3(-span / 2f + 0.25f + i * 0.5f, 1.1f, 0f), new Vector3(0.16f, 2.2f, 0.16f), new Color(0.2f, 0.18f, 0.16f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, 2.25f, 0f), new Vector3(span, 0.25f, 0.3f), new Color(0.25f, 0.2f, 0.15f));
+                var lockBox = PropFactory.Primitive(PrimitiveType.Cube, "Lock", root.transform, new Vector3(0f, 1.1f, 0.2f), new Vector3(0.4f, 0.4f, 0.2f), new Color(0.85f, 0.7f, 0.3f));
+                var door = root.AddComponent<LockedDoor>();
+                door.keyId = d.keyId; door.doorId = d.id;
+                var ob = root.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.size = new Vector3(span, 2.4f, 0.8f); ob.center = new Vector3(0f, 1.2f, 0f);
+                int id = d.id;
+                door.Opened += _ => State.Floor(floor).openedDoors.Add(id);
+            }
+            // Keys
+            foreach (var k in Layout.keys)
+            {
+                if (diff.takenKeys.Contains(k.id)) continue;
+                var root = PropFactory.InteractableRoot("Key " + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(0.8f, 0.8f, 0.8f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                AddLight(root.transform, new Color(1f, 0.85f, 0.4f), 1.2f, 3f);
+                var kp = root.AddComponent<KeyPickup>();
+                kp.keyId = k.keyId; kp.keyIndex = k.id; kp.keyItem = config.keyItem;
+                int id = k.id;
+                kp.Taken += _ => State.Floor(floor).takenKeys.Add(id);
+            }
+            // Traps
+            foreach (var t in Layout.traps)
+            {
+                var go = new GameObject("Trap " + t.id);
+                go.transform.SetParent(propsRoot, false);
+                go.transform.position = Layout.CellToWorld(t.cell);
+                var plate = PropFactory.Primitive(PrimitiveType.Cylinder, "Plate", go.transform, new Vector3(0f, 0.02f, 0f), new Vector3(1.8f, 0.02f, 1.8f),
+                    t.kind == TrapKind.Gas ? new Color(0.3f, 0.36f, 0.28f) : new Color(0.3f, 0.29f, 0.31f));
+                var trap = go.AddComponent<Trap>();
+                trap.kind = t.kind; trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
+            }
+            // Resource nodes
+            var nodeRng = new SeededRandom(State.MasterSeed, "floor:" + floor + "/nodes").Raw;
+            foreach (var n in Layout.nodes)
+            {
+                if (diff.gatheredNodes.Contains(n.id)) continue;
+                var root = PropFactory.InteractableRoot("Node " + n.id, propsRoot, Layout.CellToWorld(n.cell), new Vector3(1.2f, 1.2f, 1.2f));
+                ItemDefinition item;
+                if (n.kind == NodeKind.Ore)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Ore", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), new Color(0.45f, 0.4f, 0.38f)).transform.localRotation = Quaternion.Euler(0f, 30f, 0f);
+                    PropFactory.Primitive(PrimitiveType.Cube, "Vein", root.transform, new Vector3(0.1f, 0.55f, 0.3f), new Vector3(0.3f, 0.3f, 0.3f), new Color(0.75f, 0.55f, 0.3f));
+                    item = config.oreItem;
+                }
+                else if (n.kind == NodeKind.Herb)
+                {
+                    for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Capsule, "Leaf", root.transform, new Vector3((i - 1) * 0.25f, 0.3f, (i % 2) * 0.2f), new Vector3(0.18f, 0.3f, 0.18f), new Color(0.35f, 0.65f, 0.3f));
+                    item = config.herbItem;
+                }
+                else
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Crystal", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 1f, 0.3f), new Color(0.55f, 0.75f, 1f)).transform.localRotation = Quaternion.Euler(10f, 45f, 15f);
+                    PropFactory.Primitive(PrimitiveType.Cube, "Crystal 2", root.transform, new Vector3(0.25f, 0.35f, 0.1f), new Vector3(0.2f, 0.7f, 0.2f), new Color(0.6f, 0.8f, 1f)).transform.localRotation = Quaternion.Euler(-15f, 20f, -20f);
+                    AddLight(root.transform, new Color(0.5f, 0.7f, 1f), 1.5f, 5f);
+                    item = config.crystalItem;
+                }
+                var node = root.AddComponent<ResourceNode>();
+                node.kind = n.kind; node.nodeId = n.id; node.item = item; node.rng = nodeRng;
+                node.min = n.kind == NodeKind.Crystal ? 1 : 1; node.max = n.kind == NodeKind.Crystal ? 2 : 3;
+                int id = n.id;
+                node.Gathered += _ => State.Floor(floor).gatheredNodes.Add(id);
+            }
+            // Secret rooms
+            foreach (var sec in Layout.secrets)
+            {
+                int id = sec.id;
+                if (!diff.revealedSecrets.Contains(sec.id))
+                {
+                    var cells = FloorFeatures.DoorCells(Layout, sec.wallCell, sec.along);
+                    var centre = Vector3.zero;
+                    foreach (var c in cells) centre += Layout.CellToWorld(c);
+                    centre /= cells.Count;
+                    float span = cells.Count * Layout.cellSize;
+                    var wall = new GameObject("Secret Wall " + sec.id);
+                    wall.layer = Layers.Wall;
+                    wall.transform.SetParent(propsRoot, false);
+                    wall.transform.position = centre;
+                    wall.transform.rotation = Quaternion.LookRotation(new Vector3(sec.along.x, 0f, sec.along.y));
+                    var block = PropFactory.Primitive(PrimitiveType.Cube, "Stone", wall.transform, new Vector3(0f, config.wallHeight / 2f, 0f), new Vector3(span, config.wallHeight, 0.9f), new Color(0.36f, 0.34f, 0.33f), true);
+                    block.layer = Layers.Wall;
+                    var sw = wall.AddComponent<SecretWall>();
+                    sw.secretId = sec.id;
+                    var ob = wall.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                    ob.size = new Vector3(span, config.wallHeight, 1f); ob.center = new Vector3(0f, config.wallHeight / 2f, 0f);
+                    sw.Revealed += _ => State.Floor(floor).revealedSecrets.Add(id);
+
+                    var lever = PropFactory.InteractableRoot("Lever " + sec.id, propsRoot, Layout.CellToWorld(sec.leverCell), new Vector3(0.8f, 1.6f, 0.8f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Base", lever.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.35f, 1f, 0.35f), stone);
+                    var handle = PropFactory.Primitive(PrimitiveType.Cube, "Handle", lever.transform, new Vector3(0f, 1.1f, 0f), new Vector3(0.1f, 0.7f, 0.1f), new Color(0.7f, 0.55f, 0.3f));
+                    handle.transform.localRotation = Quaternion.Euler(40f, 0f, 0f);
+                    var lv = lever.AddComponent<Lever>();
+                    lv.target = sw;
+                }
+            }
+        }
+
         static void AddLight(Transform parent, Color color, float intensity, float range)
         {
             var go = new GameObject("Light");
@@ -186,6 +351,39 @@ namespace Ashvale.Dungeon
             var l = go.AddComponent<Light>();
             l.type = LightType.Point; l.color = color; l.intensity = intensity; l.range = range;
             l.shadows = LightShadows.None;
+        }
+
+        void SpawnBoss(FloorDiff diff)
+        {
+            if (diff.cleared || spiderQueen == null) return;   // she stays dead once killed
+            var nooks = new Vector3[BossFloor.SpawnNooks.Length];
+            for (int i = 0; i < nooks.Length; i++) nooks[i] = Layout.CellToWorld(BossFloor.SpawnNooks[i]);
+            var e = EnemyFactory.Spawn(enemyPrefab, spiderQueen, Layout.CellToWorld(BossFloor.QueenCell), 180f, enemiesRoot, staging);
+            var ai = e.GetComponent<EnemyAI>();
+            var go = e.gameObject;
+            go.SetActive(false);
+            Destroy(ai);
+            queen = go.AddComponent<SpiderQueen>();
+            var tele = go.transform.Find("Telegraph");
+            var so = queen;
+            so.Configure(spiderQueen, spiderling, enemyPrefab, nooks, enemiesRoot, staging);
+            if (tele != null) typeof(SpiderQueen).GetField("telegraph", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(so, tele.GetComponent<Renderer>());
+            go.SetActive(true);
+            queen.Damageable.Died += () => { State.MarkKilled(BossFloorNumber, 0); State.Floor(BossFloorNumber).cleared = true; arenaSealed = false; };
+            diff.totalEnemies = 1;
+        }
+
+        void Update()
+        {
+            if (!IsBossFloor || queen == null || queen.IsAwake || queen.IsDead || IsLoading) return;
+            var hero = Hero.Current;
+            if (hero == null) return;
+            var cell = new Vector2Int(Mathf.FloorToInt(hero.transform.position.x / Layout.cellSize), Mathf.FloorToInt(hero.transform.position.z / Layout.cellSize));
+            if (cell.y >= BossFloor.ArenaThreshold + 2)
+            {
+                queen.Wake();
+                arenaSealed = true;
+            }
         }
 
         void SpawnEnemies(FloorDiff diff)

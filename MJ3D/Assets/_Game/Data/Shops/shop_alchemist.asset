@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_alchemist
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_alchemist
+  shopName: Selwyn's Curiosities
+  keeper: Selwyn
+  greeting: Ah, a customer! Mind the bottles, some of them bite.
+  buys: 03000000050000000200000004000000
+  stock:
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
+    min: 1
+    max: 3
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    min: 2
+    max: 4
+    chance: 0.8
+  - item: {fileID: 11400000, guid: bd70cad3bc56c0649ba1081d5fd2ecfe, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+  - item: {fileID: 11400000, guid: e9088020e07f89d45a18decd1c5b1027, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+  - item: {fileID: 11400000, guid: 5d42675fadb74844daec3033f3d2332a, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: 1e380e49ba6ffed4ab14b1bba96d2873, type: 2}
+    min: 1
+    max: 1
+    chance: 0.5
+  - item: {fileID: 11400000, guid: b6ba27f172dcf5047a8ed81342802d74, type: 2}
+    min: 1
+    max: 1
+    chance: 0.4
+  refreshDays: 3
+  repairs: 0

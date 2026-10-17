@@ -1,0 +1,263 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Economy;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Shop screen opened from a shop counter: the shop's stock (click = buy one) and the hero's bag
+    /// (click = sell one). Hovering shows the price. The blacksmith also has a Repair &amp; upgrade page.
+    /// </summary>
+    public class ShopWindow : GameWindow
+    {
+        const int Columns = 6, StockSlots = 24, RepairRows = 9;
+        const float Slot = 56f, Gap = 6f, RightX = 440f, GridY = 30f;
+
+        ShopDefinition def;
+        ShopState state;
+        ServicePoint counter;
+        HeroTrading trading;
+        HeroInventory inv;
+
+        ItemSlotView[] stockSlots, bagSlots;
+        Text stockTitle, bagTitle, info, gold, greeting;
+        Button tradeTab, repairTab, repairAll;
+        RectTransform tradePage, repairPage;
+        Text[] rowLabels;
+        Button[] rowRepair, rowUpgrade;
+        Text[] rowRepairLabel, rowUpgradeLabel;
+        readonly List<ItemInstance> rowItems = new List<ItemInstance>();
+        bool repairMode, dirty;
+
+        protected override string WindowTitle => "Shop";
+        protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
+        protected override Vector2 Position => new Vector2(0f, 30f);
+        protected override Vector2 Size => new Vector2(840f, 520f);
+
+        void OnEnable() => EventBus.Subscribe<ServiceRequestedEvent>(OnRequested);
+        void OnDisable() => EventBus.Unsubscribe<ServiceRequestedEvent>(OnRequested);
+
+        protected override void Start()
+        {
+            base.Start();
+            BindHero();
+        }
+
+        void BindHero()
+        {
+            var hero = Hero.Current;
+            if (hero == null || (trading != null && inv != null)) return;
+            trading = hero.GetComponent<HeroTrading>();
+            inv = hero.GetComponent<HeroInventory>();
+            if (inv != null) inv.Changed += MarkDirty;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            if (inv != null) inv.Changed -= MarkDirty;
+        }
+
+        void MarkDirty() => dirty = true;
+
+        protected override void Build(RectTransform content)
+        {
+            greeting = UIFactory.Text("Greeting", content, "", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            UIFactory.TopLeft(greeting.rectTransform, 2f, 0f, 560f, 24f);
+            tradeTab = UIFactory.Button("Trade Tab", content, "Trade", 15, () => SetMode(false));
+            UIFactory.TopLeft((RectTransform)tradeTab.transform, 600f, -2f, 90f, 26f);
+            repairTab = UIFactory.Button("Repair Tab", content, "Repair & upgrade", 15, () => SetMode(true));
+            UIFactory.TopLeft((RectTransform)repairTab.transform, 696f, -2f, 116f, 26f);
+
+            // ---- trade page ----
+            tradePage = UIFactory.Rect("Trade", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
+            stockTitle = UIFactory.Text("Stock Title", tradePage, "", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(stockTitle.rectTransform, 0f, 0f, 380f, 22f);
+            bagTitle = UIFactory.Text("Bag Title", tradePage, "Your bag: click to sell one", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(bagTitle.rectTransform, RightX, 0f, 380f, 22f);
+
+            stockSlots = new ItemSlotView[StockSlots];
+            for (int i = 0; i < StockSlots; i++)
+            {
+                var s = ItemSlotView.Create("Stock " + i, tradePage, Slot);
+                ((RectTransform)s.transform).anchoredPosition = new Vector2((i % Columns) * (Slot + Gap), -26f - (i / Columns) * (Slot + Gap));
+                int idx = i;
+                s.Clicked += _ => Buy(idx);
+                s.Hovered += _ => HoverStock(idx);
+                stockSlots[i] = s;
+            }
+            BindHero();
+            int cap = inv != null ? inv.Bag.Capacity : 30;
+            bagSlots = new ItemSlotView[cap];
+            for (int i = 0; i < cap; i++)
+            {
+                var s = ItemSlotView.Create("Bag " + i, tradePage, Slot);
+                ((RectTransform)s.transform).anchoredPosition = new Vector2(RightX + (i % Columns) * (Slot + Gap), -26f - (i / Columns) * (Slot + Gap));
+                int idx = i;
+                s.Clicked += _ => Sell(idx);
+                s.Hovered += _ => HoverBag(idx);
+                bagSlots[i] = s;
+            }
+
+            // ---- repair page ----
+            repairPage = UIFactory.Rect("Repair", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
+            rowLabels = new Text[RepairRows];
+            rowRepair = new Button[RepairRows]; rowUpgrade = new Button[RepairRows];
+            rowRepairLabel = new Text[RepairRows]; rowUpgradeLabel = new Text[RepairRows];
+            for (int i = 0; i < RepairRows; i++)
+            {
+                int idx = i;
+                float y = i * 38f;
+                rowLabels[i] = UIFactory.Text("Row " + i, repairPage, "", 15, Color.white, TextAnchor.MiddleLeft);
+                UIFactory.TopLeft(rowLabels[i].rectTransform, 4f, y, 330f, 32f);
+                rowRepair[i] = UIFactory.Button("Repair " + i, repairPage, "", 14, () => RepairRow(idx));
+                UIFactory.TopLeft((RectTransform)rowRepair[i].transform, 340f, y, 150f, 32f);
+                rowRepairLabel[i] = rowRepair[i].GetComponentInChildren<Text>();
+                rowUpgrade[i] = UIFactory.Button("Upgrade " + i, repairPage, "", 14, () => UpgradeRow(idx));
+                UIFactory.TopLeft((RectTransform)rowUpgrade[i].transform, 498f, y, 314f, 32f);
+                rowUpgradeLabel[i] = rowUpgrade[i].GetComponentInChildren<Text>();
+            }
+            repairAll = UIFactory.Button("Repair All", repairPage, "", 15, () => { if (trading.RepairAll()) Refresh(); });
+            UIFactory.TopLeft((RectTransform)repairAll.transform, 340f, RepairRows * 38f + 4f, 472f, 34f);
+
+            info = UIFactory.Text("Info", content, "", 16, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(info.rectTransform, 2f, 420f, 640f, 26f);
+            gold = UIFactory.Text("Gold", content, "", 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleRight);
+            UIFactory.TopLeft(gold.rectTransform, 640f, 420f, 172f, 26f);
+        }
+
+        void OnRequested(ServiceRequestedEvent e)
+        {
+            if (e.serviceId == null || !e.serviceId.StartsWith("shop_")) return;
+            if (!Services.TryGet(out GameDatabase db)) return;
+            var shop = db.FindShop(e.serviceId);
+            var session = GameSession.Current;
+            BindHero();
+            if (shop == null || session == null || trading == null) return;
+            def = shop;
+            counter = e.point;
+            state = session.GetShop(def, trading.Config.maxShopStock);
+            repairMode = false;
+            Open();
+        }
+
+        public override void Open()
+        {
+            base.Open();
+            var bagWindow = FindFirstObjectByType<InventoryWindow>();
+            if (bagWindow != null) bagWindow.Close();   // the shop shows the bag itself
+        }
+
+        void SetMode(bool repair) { repairMode = repair; Refresh(); }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!IsOpen) return;
+            var hero = Hero.Current;
+            if (counter != null && hero != null &&
+                Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, counter.transform.position) > counter.InteractRange + 2.5f)
+            { Close(); return; }
+            if (dirty) Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            dirty = false;
+            if (def == null || state == null || inv == null || stockSlots == null) return;
+            Title.text = def.shopName;
+            greeting.text = def.keeper + ": \"" + def.greeting + "\"";
+            bool canRepair = def.repairs;
+            tradeTab.gameObject.SetActive(canRepair);
+            repairTab.gameObject.SetActive(canRepair);
+            if (!canRepair) repairMode = false;
+            tradePage.gameObject.SetActive(!repairMode);
+            repairPage.gameObject.SetActive(repairMode);
+            gold.text = inv.Bag.Gold + " gold";
+
+            if (!repairMode)
+            {
+                stockTitle.text = def.keeper + "'s wares: click to buy one";
+                for (int i = 0; i < stockSlots.Length; i++) stockSlots[i].Set(i < state.Items.Count ? state.Items[i] : null);
+                for (int i = 0; i < bagSlots.Length; i++) bagSlots[i].Set(inv.Bag[i]);
+                return;
+            }
+
+            rowItems.Clear();
+            foreach (var it in inv.AllItems())
+                if ((it.Definition.Breakable || Pricing.CanUpgrade(it)) && rowItems.Count < RepairRows) rowItems.Add(it);
+            for (int i = 0; i < RepairRows; i++)
+            {
+                bool used = i < rowItems.Count;
+                rowLabels[i].gameObject.SetActive(used);
+                rowRepair[i].gameObject.SetActive(used);
+                rowUpgrade[i].gameObject.SetActive(used);
+                if (!used) continue;
+                var it = rowItems[i];
+                rowLabels[i].text = it.Name + (it.Definition.Breakable ? "  (" + Mathf.RoundToInt(it.Durability01 * 100f) + "%)" : "");
+                rowLabels[i].color = it.NameColor;
+                int cost = trading.RepairCost(it);
+                rowRepairLabel[i].text = cost > 0 ? "Repair " + cost + " g" : "Not damaged";
+                rowRepair[i].interactable = cost > 0 && inv.Bag.Gold >= cost;
+                string blocked = trading.UpgradeBlocked(it, out var tier, out int g);
+                bool atMax = !Pricing.NextUpgrade(trading.Config, it, out _, out _, trading.PriceFactor);
+                rowUpgradeLabel[i].text = atMax ? (Pricing.CanUpgrade(it) ? "Fully upgraded" : "Can't be upgraded")
+                                                : "Upgrade to +" + (it.Upgrade + 1) + ": " + g + " g" + Materials(tier);
+                rowUpgrade[i].interactable = blocked == null;
+            }
+            int all = trading.RepairAllCost();
+            repairAll.GetComponentInChildren<Text>().text = all > 0 ? "Repair everything (" + all + " g)" : "Nothing needs repairing";
+            repairAll.interactable = all > 0 && inv.Bag.Gold >= all;
+            info.text = "Upgrades add 10% damage or armor per level and need materials from the dungeon.";
+        }
+
+        static string Materials(UpgradeTier tier)
+        {
+            if (tier.materials == null || tier.materials.Length == 0) return "";
+            var sb = new System.Text.StringBuilder();
+            foreach (var m in tier.materials) if (m.item != null) sb.Append(", ").Append(m.count).Append(' ').Append(m.item.displayName);
+            return sb.ToString();
+        }
+
+        // ---------------- actions ----------------
+
+        void Buy(int index)
+        {
+            if (state == null || index >= state.Items.Count) return;
+            if (trading.Buy(state, index)) { Refresh(); HoverStock(index); }
+        }
+
+        void Sell(int bagIndex)
+        {
+            if (inv.Bag[bagIndex] == null) return;
+            if (trading.Sell(def, state, bagIndex)) { Refresh(); HoverBag(bagIndex); }
+        }
+
+        void RepairRow(int i) { if (i < rowItems.Count && trading.Repair(rowItems[i])) Refresh(); }
+        void UpgradeRow(int i) { if (i < rowItems.Count && trading.UpgradeItem(rowItems[i])) Refresh(); }
+
+        void HoverStock(int i)
+        {
+            if (state == null || i >= state.Items.Count) { info.text = ""; return; }
+            var it = state.Items[i];
+            int price = trading.BuyPrice(it);
+            bool afford = inv.Bag.Gold >= price;
+            info.text = it.Name + ": buy for " + price + " g" + (afford ? "" : "  (not enough gold)");
+            info.color = afford ? new Color(1f, 0.92f, 0.75f) : new Color(1f, 0.5f, 0.45f);
+        }
+
+        void HoverBag(int i)
+        {
+            var it = inv.Bag[i];
+            if (it == null) { info.text = ""; return; }
+            bool buys = def.Buys(it.Definition);
+            info.text = buys ? it.Name + ": sell for " + trading.SellPrice(it) + " g" : def.keeper + " doesn't buy " + it.Name + ".";
+            info.color = buys ? new Color(1f, 0.92f, 0.75f) : new Color(1f, 0.5f, 0.45f);
+        }
+    }
+}

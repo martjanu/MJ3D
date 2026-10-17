@@ -18,6 +18,7 @@ namespace Ashvale.Skills
         [SerializeField, Range(90f, 3000f)] float turnSpeed = 1500f;
 
         readonly float[] cooldownUntil = new float[SlotCount];
+        readonly System.Collections.Generic.List<SkillDefinition> learned = new System.Collections.Generic.List<SkillDefinition>();
         Hero hero;
         int castingSlot = -1;
         float castEnd;
@@ -36,12 +37,35 @@ namespace Ashvale.Skills
             hero = GetComponent<Hero>();
             if (cam == null) cam = Camera.main;
             if (slots == null || slots.Length != SlotCount) System.Array.Resize(ref slots, SlotCount);
+            foreach (var s in slots) Learn(s);   // the starting spells count as known
         }
 
         void OnEnable() => hero.Status.Interrupted += Interrupt;
         void OnDisable() => hero.Status.Interrupted -= Interrupt;
 
         public SkillDefinition GetSlot(int i) => slots[i];
+
+        /// <summary>Every spell the hero knows (from skill books and the start), in learning order.</summary>
+        public System.Collections.Generic.IReadOnlyList<SkillDefinition> Learned => learned;
+        public bool Knows(SkillDefinition s) => s != null && learned.Contains(s);
+        public void Learn(SkillDefinition s) { if (s != null && !learned.Contains(s)) learned.Add(s); }
+
+        /// <summary>Loading a save: the known spells (slotted ones are always known).</summary>
+        public void RestoreLearned(System.Collections.Generic.IEnumerable<SkillDefinition> skills)
+        {
+            learned.Clear();
+            if (skills != null) foreach (var s in skills) Learn(s);
+            foreach (var s in slots) Learn(s);
+        }
+
+        /// <summary>Spellbook: put a known spell on a slot (moves it if it sits on another slot). Null clears the slot.</summary>
+        public bool Assign(int slot, SkillDefinition s)
+        {
+            if (slot < 0 || slot >= SlotCount || (s != null && !Knows(s)) || IsCasting) return false;
+            if (s != null) for (int i = 0; i < SlotCount; i++) if (i != slot && slots[i] == s) SetSlot(i, null);
+            SetSlot(slot, s);
+            return true;
+        }
 
         /// <summary>Equip a skill (only allowed in town by the spellbook screen later).</summary>
         public void SetSlot(int i, SkillDefinition skill) { slots[i] = skill; cooldownUntil[i] = 0f; }

@@ -63,6 +63,9 @@ MonoBehaviour:
   - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
     count: 1
     equipped: 0
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    count: 3
+    equipped: 0
   weaponWearPerHit: 0.5
   armorWearPerHit: 0.5
   minOverweightSpeed: 0.4

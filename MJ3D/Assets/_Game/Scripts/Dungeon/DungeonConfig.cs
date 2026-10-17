@@ -72,6 +72,23 @@ namespace Ashvale.Dungeon
         [Tooltip("Exactly this many safe zones across floors 1-4.")]
         [Range(0, 4)] public int safeZoneCount = 2;
 
+        [Header("Features")]
+        [Range(0, 8)] public int trapsMin = 2;
+        [Range(0, 12)] public int trapsMax = 4;
+        [Range(0, 12)] public int nodesMin = 3;
+        [Range(0, 16)] public int nodesMax = 6;
+        [Tooltip("Spike trap damage / gas poison per second.")]
+        [Min(0)] public float spikeDamage = 18f;
+        [Min(0)] public float gasPoisonPerSecond = 3f;
+        [Min(0)] public float gasSeconds = 6f;
+        [Tooltip("Seconds a trap stays harmless after it fires.")]
+        [Range(1f, 30f)] public float trapRearm = 6f;
+        [Tooltip("Night in the dungeon: enemy damage and regrowth multipliers.")]
+        [Range(1f, 2f)] public float nightDamageMultiplier = 1.25f;
+        [Range(1f, 3f)] public float nightRegrowthMultiplier = 2f;
+        public Items.ItemDefinition keyItem;
+        public Items.ItemDefinition oreItem, herbItem, crystalItem;
+
         [Header("Respawn")]
         [Tooltip("Each time you come back to a floor that isn't fully cleared, this share of the survivors' number returns.")]
         [Range(0f, 1f)] public float regrowth = 0.1f;

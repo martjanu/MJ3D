@@ -1,0 +1,21 @@
+{
+    "name": "Ashvale.Editor",
+    "rootNamespace": "Ashvale.EditorTools",
+    "references": [
+        "Ashvale.Runtime",
+        "Unity.AI.Navigation",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -70,6 +70,27 @@ MonoBehaviour:
     maxFloor: 4
     weight: 2
     extraPerFloor: 0.5
+  - name: Spider nest
+    members:
+    - enemy: {fileID: 11400000, guid: cb96250f8f65de04cb945125a3d5e7d7, type: 2}
+      min: 2
+      max: 4
+    minFloor: 3
+    maxFloor: 4
+    weight: 1.2
+    extraPerFloor: 0.4
+  - name: Spider and rats
+    members:
+    - enemy: {fileID: 11400000, guid: cb96250f8f65de04cb945125a3d5e7d7, type: 2}
+      min: 1
+      max: 2
+    - enemy: {fileID: 11400000, guid: 655538a4f58b45042829e6410e7948fa, type: 2}
+      min: 2
+      max: 3
+    minFloor: 2
+    maxFloor: 4
+    weight: 0.6
+    extraPerFloor: 0.2
   floors:
   - packsMin: 5
     packsMax: 6
@@ -92,4 +113,18 @@ MonoBehaviour:
     chestsMax: 4
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
   safeZoneCount: 2
+  trapsMin: 2
+  trapsMax: 4
+  nodesMin: 3
+  nodesMax: 6
+  spikeDamage: 18
+  gasPoisonPerSecond: 3
+  gasSeconds: 6
+  trapRearm: 6
+  nightDamageMultiplier: 1.25
+  nightRegrowthMultiplier: 2
+  keyItem: {fileID: 11400000, guid: 1e2669573e1ce6243aaa175e84179d2b, type: 2}
+  oreItem: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
+  herbItem: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
+  crystalItem: {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
   regrowth: 0.1

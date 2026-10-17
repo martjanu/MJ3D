@@ -1,0 +1,43 @@
+using Ashvale.Core;
+using Ashvale.Interaction;
+using Ashvale.Player;
+using UnityEngine;
+
+namespace Ashvale.World
+{
+    /// <summary>A service was used (inn counter, hearth, campfire...). The service window opens for it.</summary>
+    public struct ServiceRequestedEvent { public string serviceId; public ServicePoint point; }
+
+    /// <summary>
+    /// Right-click target for a town or dungeon service: the inn counter, the hearth, a campfire, a shop
+    /// counter. Services with a window publish <see cref="ServiceRequestedEvent"/>; placeholders just
+    /// show their message.
+    /// </summary>
+    public class ServicePoint : MonoBehaviour, IInteractable
+    {
+        public const string Inn = "inn";
+        public const string Hearth = "hearth";
+        public const string Campfire = "campfire";
+
+        public string serviceId;
+        [TextArea] public string message;
+        public float range = 2.4f;
+        [Tooltip("Closed while the keeper who runs this service is away (shops at night).")]
+        public bool needsKeeper;
+
+        public float InteractRange => range;
+        public Vector3 InteractPoint => transform.position;
+        public bool CanInteract => true;
+
+        public void Interact(Hero hero)
+        {
+            if (needsKeeper && Npc.NpcBrain.HasKeeper(serviceId) && Npc.NpcBrain.KeeperOnDuty(serviceId) == null)
+            {
+                UIMessageEvent.Show("Closed. Come back in the morning.");
+                return;
+            }
+            if (!string.IsNullOrEmpty(serviceId)) EventBus.Publish(new ServiceRequestedEvent { serviceId = serviceId, point = this });
+            else if (!string.IsNullOrEmpty(message)) UIMessageEvent.Show(message);
+        }
+    }
+}

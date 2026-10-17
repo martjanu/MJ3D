@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_main_deeper
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_main_deeper
+  title: The Breathing Wall
+  description: 'Fennick spoke of webs on the fourth floor and something breathing
+    behind the wall. Brannoc wants eyes on it: reach the fourth floor and come back.'
+  main: 1
+  giver: Brannoc
+  turnInHint: Report to Brannoc at the guild.
+  objectives:
+  - kind: 2
+    key: 
+    count: 4
+    text: Reach the fourth floor of the Hollow
+  - kind: 0
+    key: enemy_ghost
+    count: 3
+    text: Lay ghosts to rest
+  reward:
+    gold: 120
+    xp: 150
+    rankPoints: 35
+    item: {fileID: 11400000, guid: 0d7c95e74b7d5ad42822fe1eaf457571, type: 2}
+    itemCount: 2
+  requires: q_main_bones
+  requiresFlag: 

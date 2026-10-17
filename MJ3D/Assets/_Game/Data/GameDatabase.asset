@@ -35,3 +35,47 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 48d1878075dbfb845bf5d05927f742a4, type: 2}
   - {fileID: 11400000, guid: fa7c55afbed707647ad7d16a25737261, type: 2}
   - {fileID: 11400000, guid: 40be149b474633649aee904f1d420b6f, type: 2}
+  - {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+  - {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+  - {fileID: 11400000, guid: bd70cad3bc56c0649ba1081d5fd2ecfe, type: 2}
+  - {fileID: 11400000, guid: e9088020e07f89d45a18decd1c5b1027, type: 2}
+  - {fileID: 11400000, guid: 0d7c95e74b7d5ad42822fe1eaf457571, type: 2}
+  - {fileID: 11400000, guid: 629307c66b6d3eb4bad754f231763b8a, type: 2}
+  - {fileID: 11400000, guid: 1e2669573e1ce6243aaa175e84179d2b, type: 2}
+  - {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
+  - {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
+  - {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
+  skills:
+  - {fileID: 11400000, guid: 942afba4f31b42a4da5c25911dee012d, type: 2}
+  - {fileID: 11400000, guid: fc1c0a3038ef05943b2978e1128963f9, type: 2}
+  - {fileID: 11400000, guid: c087f15daa940614c9c5f7a4650c6cd1, type: 2}
+  - {fileID: 11400000, guid: 4041432994837974ebdc12d55d57ea4b, type: 2}
+  - {fileID: 11400000, guid: 279df31d04833d24985928a837db67f7, type: 2}
+  - {fileID: 11400000, guid: d0fb5104dad101c4dae28aa54ab0a406, type: 2}
+  shops:
+  - {fileID: 11400000, guid: 8604de5559497c948bca16855dee65c8, type: 2}
+  - {fileID: 11400000, guid: bf7da659416a52d44ab7cc9e29699539, type: 2}
+  - {fileID: 11400000, guid: 085c12b0759c9074ab8daf7fee94e4db, type: 2}
+  residents:
+  - {fileID: 11400000, guid: ce8929ef0d0525c4cb0752ddbfbbb684, type: 2}
+  - {fileID: 11400000, guid: 110ae5a2100366c4cbccc6901f526be1, type: 2}
+  - {fileID: 11400000, guid: 94fc026678c747b45882241a64fda22c, type: 2}
+  - {fileID: 11400000, guid: b455f0cbfd94bd94b8768a704db61a73, type: 2}
+  - {fileID: 11400000, guid: 199ce5b41197925498de593586569771, type: 2}
+  - {fileID: 11400000, guid: eaba8b32745f906409876cf3640fe8df, type: 2}
+  - {fileID: 11400000, guid: d3260047535045e46b631c7792b5129c, type: 2}
+  - {fileID: 11400000, guid: ff08aec0aa02aa54abd22e1287aaa73b, type: 2}
+  - {fileID: 11400000, guid: c7fa809545739504793ec268717e4280, type: 2}
+  - {fileID: 11400000, guid: cf90da97c63d6d14aba06339d34a583c, type: 2}
+  - {fileID: 11400000, guid: cb55c51a7a937244388396aea7ea4d40, type: 2}
+  quests:
+  - {fileID: 11400000, guid: d401aeccda05b15429fb1d9ac71b0b20, type: 2}
+  - {fileID: 11400000, guid: b619a807c03cd684387241248306e230, type: 2}
+  - {fileID: 11400000, guid: 1c7c5fa47e2b16748b50f16f8a50e040, type: 2}
+  - {fileID: 11400000, guid: bb72d2a48871dba46bb09c2a3bec2416, type: 2}
+  - {fileID: 11400000, guid: dfd7aa726c2fdf34bab3ca2dc2b02a9f, type: 2}
+  - {fileID: 11400000, guid: 7cd8b022e18e572429e2e025b95a9c22, type: 2}
+  - {fileID: 11400000, guid: 386c9302e79fb6840a8adebb67faf0cf, type: 2}
+  - {fileID: 11400000, guid: e6bd51ec01e012e4f94c0d7bd8170d55, type: 2}
+  - {fileID: 11400000, guid: ed7e5743997b4d14fb74d28d9f88ab65, type: 2}
+  - {fileID: 11400000, guid: eda6e11df60812c4b91b3dd3372e2dbb, type: 2}

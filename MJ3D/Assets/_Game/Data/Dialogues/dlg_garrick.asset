@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_garrick
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_garrick
+  nodes:
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Hm. Buying, selling, or fixing?
+    choices:
+    - text: Let me see what you have.
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: shop_blacksmith
+        value: 0
+    - text: How do upgrades work?
+      next: upgrade
+      conditions: []
+      effects: []
+    - text: Just looking.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: upgrade
+    entry: 0
+    entryConditions: []
+    line: Bones from the walking dead make a good hardening ash. Ectoplasm binds
+      it. Bring me those and gold and I'll put an edge on anything, three times over.
+    choices:
+    - text: Good to know.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

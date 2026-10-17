@@ -38,30 +38,44 @@ namespace Ashvale.Items
         public IReadOnlyList<StatBonus> Affixes => affixes;
         public int Count { get; set; }
         public float Durability { get; private set; }
+        /// <summary>Blacksmith upgrades (+1, +2...). Each level adds <see cref="UpgradeStep"/> to damage and armor.</summary>
+        public int Upgrade { get; private set; }
+        /// <summary>Instance tag (dungeon keys: which door this opens). Saved.</summary>
+        public string Tag { get; set; }
+
+        /// <summary>Damage/armor gained per upgrade level (10%).</summary>
+        public const float UpgradeStep = 0.1f;
 
         readonly List<StatBonus> affixes;
 
-        public ItemInstance(ItemDefinition def, int count = 1, Rarity rarity = Rarity.Common, List<StatBonus> rolledAffixes = null, float durability = -1f)
+        public ItemInstance(ItemDefinition def, int count = 1, Rarity rarity = Rarity.Common, List<StatBonus> rolledAffixes = null, float durability = -1f, int upgrade = 0)
         {
             Definition = def;
             Rarity = def.canRollRarity ? rarity : Rarity.Common;
             Count = Mathf.Clamp(count, 1, def.maxStack);
             affixes = rolledAffixes ?? new List<StatBonus>();
             Durability = durability < 0f ? MaxDurability : Mathf.Min(durability, MaxDurability);
+            Upgrade = Mathf.Max(0, upgrade);
         }
 
-        public string Name => Rarity == Rarity.Common || !Definition.canRollRarity ? Definition.displayName : Rarity + " " + Definition.displayName;
+        public string Name => !string.IsNullOrEmpty(Tag) && Definition.category == ItemCategory.Quest ? Definition.displayName + " (" + KeyLabel(Tag) + ")" : (Rarity == Rarity.Common || !Definition.canRollRarity ? Definition.displayName : Rarity + " " + Definition.displayName) + (Upgrade > 0 ? " +" + Upgrade : "");
         public Color NameColor => RarityInfo.Color(Rarity);
 
-        public float Damage => Definition.damage * RarityInfo.StatScale(Rarity);
-        public float Armor => Definition.armor * RarityInfo.StatScale(Rarity);
+        static string KeyLabel(string tag)
+        {
+            var parts = tag.Split(':');
+            return parts.Length == 3 && parts[0] == "key" ? "floor " + parts[1] : tag;
+        }
+
+        public float Damage => Definition.damage * RarityInfo.StatScale(Rarity) * (1f + Upgrade * UpgradeStep);
+        public float Armor => Definition.armor * RarityInfo.StatScale(Rarity) * (1f + Upgrade * UpgradeStep);
         public float MaxDurability => Definition.maxDurability;
         public float Durability01 => MaxDurability > 0f ? Durability / MaxDurability : 1f;
         public bool IsBroken => Definition.Breakable && Durability <= 0f;
 
         public float UnitWeight => Definition.weight;
         public float TotalWeight => Definition.weight * Count;
-        public int UnitValue => Mathf.Max(0, Mathf.RoundToInt(Definition.value * RarityInfo.ValueScale(Rarity) * (Definition.Breakable ? Mathf.Lerp(0.3f, 1f, Durability01) : 1f)));
+        public int UnitValue => Mathf.Max(0, Mathf.RoundToInt(Definition.value * RarityInfo.ValueScale(Rarity) * (1f + Upgrade * 0.5f) * (Definition.Breakable ? Mathf.Lerp(0.3f, 1f, Durability01) : 1f)));
 
         /// <summary>Fixed bonuses + rolled affixes (+ armor as a bonus), for applying when equipped.</summary>
         public IEnumerable<StatBonus> AllBonuses()
@@ -75,7 +89,7 @@ namespace Ashvale.Items
         /// <summary>Only plain, unrolled, undamaged copies of the same definition stack.</summary>
         public bool CanStackWith(ItemInstance other) =>
             other != null && other.Definition == Definition && Definition.IsStackable &&
-            other.Rarity == Rarity && affixes.Count == 0 && other.affixes.Count == 0;
+            other.Rarity == Rarity && affixes.Count == 0 && other.affixes.Count == 0 && other.Tag == Tag;
 
         /// <summary>Reduce durability; returns true if this made it break.</summary>
         public bool Wear(float amount)
@@ -87,12 +101,15 @@ namespace Ashvale.Items
 
         public void Repair() => Durability = MaxDurability;
 
+        /// <summary>One blacksmith upgrade level (cost checks are the caller's).</summary>
+        public void AddUpgrade() => Upgrade++;
+
         /// <summary>Split <paramref name="amount"/> off this stack into a new instance.</summary>
         public ItemInstance Split(int amount)
         {
             amount = Mathf.Clamp(amount, 1, Count);
             Count -= amount;
-            return new ItemInstance(Definition, amount, Rarity, new List<StatBonus>(affixes), Durability);
+            return new ItemInstance(Definition, amount, Rarity, new List<StatBonus>(affixes), Durability, Upgrade);
         }
     }
 }

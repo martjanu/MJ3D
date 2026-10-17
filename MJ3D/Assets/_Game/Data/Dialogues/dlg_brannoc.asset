@@ -1,0 +1,310 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_brannoc
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_brannoc
+  nodes:
+  - id: turnin_q_main_queen
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_queen
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: You... killed her. Twenty years I've waited to hear that. Ashvale is yours,
+      {name}. The road south opens when you're ready to leave us; until then, there's
+      always more Hollow.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_main_queen
+      value: 0
+  - id: active_q_main_queen
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_queen
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: She's down there. Fire, {name}. Lots of it. Come back.
+    choices:
+    - text: Any advice?
+      next: advice
+      conditions: []
+      effects: []
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_main_queen
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_queen
+      value: 0
+    - kind: 5
+      key: q_main_deeper
+      value: 4
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Fennick was right. It's a nest, and she's awake. The guild sealed her in;
+      the guild sends you to finish it. Kill the Giant Spider Queen on the fifth
+      floor.
+    choices:
+    - text: I'll end it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_main_queen
+        value: 0
+    - text: Give me time to prepare.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: turnin_q_main_deeper
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Webs. Breathing. So it's true. Here, take these scrolls; you'll want a
+      fast way out. Rest, then come see me. I have one more job and I don't like
+      it.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_main_deeper
+      value: 0
+  - id: active_q_main_deeper
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Fourth floor. Eyes open, feet quiet. Lay the ghosts down on the way; Holy
+      Light or Spirit Bolt, nothing else touches them.
+    choices:
+    - text: Any advice?
+      next: advice
+      conditions: []
+      effects: []
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_main_deeper
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 0
+    - kind: 5
+      key: q_main_bones
+      value: 4
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Fennick says there are webs on the fourth floor and something breathing
+      behind the wall. Fennick is drunk, but Fennick was there. Go to the fourth
+      floor. Look. Come back.
+    choices:
+    - text: I'll go.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_main_deeper
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: turnin_q_main_bones
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_bones
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Six of them, and the bones to prove it. Something is leading them. We'll
+      find out what. Potions, on the guild. Don't waste them.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_main_bones
+      value: 0
+  - id: active_q_main_bones
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_bones
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Second floor. Skeleton warriors, six of them, and bring me five bones.
+      Holy magic puts them down fastest.
+    choices:
+    - text: Any advice?
+      next: advice
+      conditions: []
+      effects: []
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_main_bones
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_bones
+      value: 0
+    - kind: 5
+      key: q_main_first_descent
+      value: 4
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: The dead walk on the second floor. I want six of them put down and bones
+      brought back so Lira can file a report nobody will read. You up for it?
+    choices:
+    - text: I'm up for it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_main_bones
+        value: 0
+    - text: Let me rest first.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: turnin_q_main_first_descent
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_first_descent
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Eight rats and you're standing. Good. Forty gold. Now the real work starts.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_main_first_descent
+      value: 0
+  - id: active_q_main_first_descent
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_first_descent
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: First floor. Eight rats. You're not back until you're back.
+    choices:
+    - text: Any advice?
+      next: advice
+      conditions: []
+      effects: []
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_main_first_descent
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_first_descent
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: 'So you''re the new one. Lira says you paid. The Hollow doesn''t care about
+      receipts. First job: go down, kill eight rats on the first floor, come back
+      up. That''s how we learn if you''re worth the ink.'
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_main_first_descent
+        value: 0
+    - text: Give me a moment.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: You're not registered. I don't talk business with tourists. Lira. Desk.
+      Twenty gold.
+    choices:
+    - text: Understood.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: advice
+    entry: 0
+    entryConditions: []
+    line: 'Three things. Rats come in packs: hit the group, not the rat. Bones walk
+      because something keeps them walking. And when your food bar is low, you''re
+      already losing. Eat first.'
+    choices:
+    - text: Noted.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

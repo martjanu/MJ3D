@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_elowen
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_elowen
+  nodes:
+  - id: turnin_q_side_lantern
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_lantern
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Rest now, all of you. Thank you, {name}. Take this draught; the chapel
+      brews it for the sick.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_side_lantern
+      value: 0
+  - id: active_q_side_lantern
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_lantern
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Have you found their bones? Six, and I will do the rest.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_side_lantern
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_lantern
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: The bones you find down there were people. Bring me six and I will bless
+      them, and they will not walk again. Please.
+    choices:
+    - text: I'll bring them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_side_lantern
+        value: 0
+    - text: I can't promise that.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Peace be with you. You're going under the hill, aren't you? The dead down
+      there were people once. Burn the bones you find, if you can. Fire sends them
+      to rest.
+    choices:
+    - text: Why do they walk?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll remember.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: why
+    entry: 0
+    entryConditions: []
+    line: Something keeps them. The old stories say the guild sealed the fifth floor
+      on a nest, not a tomb. I pray it was a tomb.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -1,0 +1,147 @@
+using Ashvale.Economy;
+using Ashvale.Items;
+using Ashvale.Save;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Ashvale.Tests
+{
+    public class EconomyTests
+    {
+        EconomyConfig cfg;
+        ItemDefinition sword, bread, bones;
+        ShopDefinition shop;
+
+        [SetUp]
+        public void SetUp()
+        {
+            cfg = ScriptableObject.CreateInstance<EconomyConfig>();
+            bones = ScriptableObject.CreateInstance<ItemDefinition>();
+            bones.id = "bones"; bones.value = 3; bones.maxStack = 20; bones.category = ItemCategory.Material;
+            cfg.upgradeTiers = new[]
+            {
+                new UpgradeTier { goldBase = 15, goldPerValue = 0.3f, materials = new[] { new MaterialCost { item = bones, count = 3 } } },
+                new UpgradeTier { goldBase = 30, goldPerValue = 0.6f }
+            };
+            sword = ScriptableObject.CreateInstance<ItemDefinition>();
+            sword.id = "sword"; sword.value = 50; sword.damage = 10f; sword.maxDurability = 100f;
+            sword.category = ItemCategory.Weapon; sword.slot = EquipSlot.Weapon;
+            bread = ScriptableObject.CreateInstance<ItemDefinition>();
+            bread.id = "bread"; bread.value = 3; bread.maxStack = 10; bread.category = ItemCategory.Consumable;
+            shop = ScriptableObject.CreateInstance<ShopDefinition>();
+            shop.id = "shop_test";
+            shop.refreshDays = 3;
+            shop.stock = new[]
+            {
+                new StockEntry { item = sword, min = 1, max = 1, chance = 0.5f },
+                new StockEntry { item = bread, min = 4, max = 8, chance = 1f }
+            };
+            shop.buys = new[] { ItemCategory.Weapon };
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Object.DestroyImmediate(cfg); Object.DestroyImmediate(bones); Object.DestroyImmediate(sword);
+            Object.DestroyImmediate(bread); Object.DestroyImmediate(shop);
+        }
+
+        [Test]
+        public void Charisma_LowersBuyPrices_RaisesSellPrices_WithinLimits()
+        {
+            Assert.AreEqual(1f, Pricing.CharismaFactor(cfg, 5f, 5f), 1e-5f);
+            float better = Pricing.CharismaFactor(cfg, 10f, 5f);
+            Assert.AreEqual(0.9f, better, 1e-5f);
+            Assert.AreEqual(cfg.bestPriceFactor, Pricing.CharismaFactor(cfg, 100f, 5f), 1e-5f);
+            var it = new ItemInstance(sword);
+            Assert.AreEqual(50, Pricing.BuyPrice(cfg, it, 1f));
+            Assert.AreEqual(45, Pricing.BuyPrice(cfg, it, better));
+            Assert.AreEqual(20, Pricing.SellPrice(cfg, it, 1f));
+            Assert.Greater(Pricing.SellPrice(cfg, it, better), 20);
+        }
+
+        [Test]
+        public void DamagedItems_SellForLess_AndCostToRepair()
+        {
+            var it = new ItemInstance(sword);
+            Assert.AreEqual(0, Pricing.RepairCost(cfg, it, 1f));
+            it.Wear(50f);
+            Assert.Less(Pricing.SellPrice(cfg, it, 1f), 20);
+            Assert.AreEqual(13, Pricing.RepairCost(cfg, it, 1f));   // 50 value x 50% missing x 0.5, rounded up
+            it.Repair();
+            Assert.AreEqual(0, Pricing.RepairCost(cfg, it, 1f));
+        }
+
+        [Test]
+        public void Upgrades_RaiseDamageAndValue_UpToMax()
+        {
+            var it = new ItemInstance(sword);
+            Assert.IsTrue(Pricing.NextUpgrade(cfg, it, out var tier, out int gold, 1f));
+            Assert.AreEqual(30, gold);   // 15 + 0.3 x 50
+            Assert.AreEqual(3, tier.materials[0].count);
+            it.AddUpgrade();
+            Assert.AreEqual(11f, it.Damage, 1e-4f);
+            Assert.AreEqual("+1", it.Name.Substring(it.Name.Length - 2));
+            it.AddUpgrade();
+            Assert.IsFalse(Pricing.NextUpgrade(cfg, it, out _, out _, 1f));   // only 2 tiers configured
+            Assert.IsFalse(Pricing.CanUpgrade(new ItemInstance(bread)));
+        }
+
+        [Test]
+        public void StockRoll_IsDeterministic_AndRefreshesAfterDays()
+        {
+            var a = new ShopState(shop.id, 1);
+            var b = new ShopState(shop.id, 1);
+            a.Roll(shop, 777, 1, 24);
+            b.Roll(shop, 777, 1, 24);
+            Assert.AreEqual(a.Items.Count, b.Items.Count);
+            for (int i = 0; i < a.Items.Count; i++)
+            {
+                Assert.AreEqual(a.Items[i].Definition, b.Items[i].Definition);
+                Assert.AreEqual(a.Items[i].Count, b.Items[i].Count);
+            }
+            Assert.IsFalse(a.NeedsRefresh(shop, 3));
+            Assert.IsTrue(a.NeedsRefresh(shop, 4));
+            int breadCount = 0;
+            foreach (var it in a.Items) if (it.Definition == bread) breadCount += it.Count;
+            Assert.That(breadCount, Is.InRange(4, 8));
+        }
+
+        [Test]
+        public void ShopBuysOnlyItsCategories_AndStacksSoldItems()
+        {
+            Assert.IsTrue(shop.Buys(sword));
+            Assert.IsFalse(shop.Buys(bread));
+            var s = new ShopState(shop.id, 1);
+            Assert.IsTrue(s.Receive(new ItemInstance(bread, 2), 24));
+            Assert.IsTrue(s.Receive(new ItemInstance(bread, 3), 24));
+            Assert.AreEqual(1, s.Items.Count);
+            Assert.AreEqual(5, s.Items[0].Count);
+            Assert.IsFalse(s.Receive(new ItemInstance(sword), 1));   // full
+        }
+
+        [Test]
+        public void SeedHash_IsStable()
+        {
+            Assert.AreEqual(ShopState.Seed(1, "shop_trader", 4), ShopState.Seed(1, "shop_trader", 4));
+            Assert.AreNotEqual(ShopState.Seed(1, "shop_trader", 4), ShopState.Seed(1, "shop_trader", 7));
+            Assert.AreNotEqual(ShopState.Seed(1, "shop_trader", 4), ShopState.Seed(1, "shop_smith", 4));
+        }
+
+        [Test]
+        public void UpgradeLevel_SurvivesSaving()
+        {
+            var db = ScriptableObject.CreateInstance<GameDatabase>();
+            db.items = new[] { sword };
+            try
+            {
+                var it = new ItemInstance(sword);
+                it.AddUpgrade(); it.AddUpgrade();
+                var back = GameStateMapper.FromData(GameStateMapper.ToData(it), db);
+                Assert.AreEqual(2, back.Upgrade);
+                Assert.AreEqual(it.Damage, back.Damage, 1e-4f);
+            }
+            finally { Object.DestroyImmediate(db); }
+        }
+    }
+}

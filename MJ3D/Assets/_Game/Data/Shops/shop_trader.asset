@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_trader
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_trader
+  shopName: Odo's Goods
+  keeper: Odo
+  greeting: Everything has a price, friend. Especially the things you don't need!
+  buys: 
+  stock:
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    min: 5
+    max: 10
+    chance: 1
+  - item: {fileID: 11400000, guid: 0d7c95e74b7d5ad42822fe1eaf457571, type: 2}
+    min: 1
+    max: 3
+    chance: 1
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    min: 1
+    max: 2
+    chance: 0.5
+  refreshDays: 3
+  repairs: 0

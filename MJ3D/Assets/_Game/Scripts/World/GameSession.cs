@@ -1,0 +1,379 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Dialogue;
+using Ashvale.Economy;
+using Ashvale.Quests;
+using Ashvale.CameraSystem;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Dungeon;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Save;
+using Ashvale.Survival;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.World
+{
+    /// <summary>Screen goes dark: a scene change is starting.</summary>
+    public struct SceneLeavingEvent { public string targetScene; }
+
+    /// <summary>The new location is ready and the hero is placed. Title/subtitle are optional (location banner).</summary>
+    public struct SceneEnteredEvent { public string title; public string subtitle; }
+
+    /// <summary>
+    /// Root of the persistent game rig (hero, camera, UI, systems). Lives across scene loads, owns the
+    /// game-wide state that is not on the hero (the dungeon's seed + floor diffs) and moves the hero
+    /// between Town and Dungeon. Created once by <see cref="Bootstrap"/> from Resources/GameRoot.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class GameSession : MonoBehaviour
+    {
+        public const string TitleScene = "Title";
+        public const string TownScene = "Town";
+        public const string DungeonScene = "Dungeon";
+        public const string ArriveNewGame = "start";
+        public const string ArriveFromDungeon = "dungeon_path";
+        public const string ArriveDungeonTop = "dungeon_top";
+        /// <summary>Loading a save: the hero goes to <see cref="LoadPosition"/> (and <see cref="LoadFloor"/> in the dungeon).</summary>
+        public const string ArriveLoad = "load";
+
+        [SerializeField, Range(0.1f, 1f)] float fadeOutSeconds = 0.35f;
+        [SerializeField] SurvivalConfig survivalConfig;
+        [Tooltip("How long the 'You died' screen shows before the reset.")]
+        [SerializeField, Range(1f, 10f)] float deathScreenSeconds = 3f;
+
+        public static GameSession Current { get; private set; }
+
+        /// <summary>Mossfang Hollow for this game (created on first visit, kept between visits).</summary>
+        public DungeonState Dungeon { get; private set; }
+        /// <summary>Where the hero should appear in the scene being loaded (null = scene default).</summary>
+        public string ArrivalId { get; private set; }
+        public bool IsTraveling { get; private set; }
+        /// <summary>The name the player gave the hero (New Game).</summary>
+        public string HeroName { get; set; } = "Adventurer";
+        /// <summary>Story flags (guild registration, who you met...). Saved; reverted by the death reset like everything else.</summary>
+        public StoryFlags Flags { get; private set; } = new StoryFlags();
+        public bool IsRegistered => Flags.Has(StoryFlags.Registered);
+
+        /// <summary>Quests and adventurer rank (Collect objectives read the hero's bag).</summary>
+        public QuestLog Quests { get; private set; }
+        public int QuestStateOf(string id) => Quests != null ? (int)Quests.StateOf(id) : 0;
+        public void StartQuest(string id) { var hq = Hero.Current != null ? Hero.Current.GetComponent<HeroQuests>() : null; if (hq != null) hq.Accept(id); }
+        public void CompleteQuest(string id) { var hq = Hero.Current != null ? Hero.Current.GetComponent<HeroQuests>() : null; if (hq != null) hq.TurnIn(id); }
+        int BagCount(string itemId)
+        {
+            var hero = Hero.Current;
+            if (hero == null || !hero.TryGetComponent(out HeroInventory inv) || !Services.TryGet(out GameDatabase db)) return 0;
+            var def = db.FindItem(itemId);
+            return def != null ? inv.Bag.CountOf(def) : 0;
+        }
+        /// <summary>In-game time; runs everywhere (town, dungeon, menus) unless the game is paused.</summary>
+        public GameClock Clock { get; private set; }
+        public GameStatistics Statistics { get; } = new GameStatistics();
+        /// <summary>Random per new game; seeds things that aren't the dungeon (shop stock).</summary>
+        public int WorldSeed { get; private set; }
+        readonly Dictionary<string, ShopState> shops = new Dictionary<string, ShopState>();
+        public Vector3 LoadPosition { get; private set; }
+        public float LoadYaw { get; private set; }
+        public int LoadFloor { get; private set; }
+        /// <summary>The hero as they were when they last walked into the dungeon (null in town).</summary>
+        public bool HasDungeonEntrySnapshot => dungeonEntry != null;
+
+        SaveData dungeonEntry;
+        bool handlingDeath;
+
+        void Awake()
+        {
+            if (Current != null && Current != this) { Destroy(gameObject); return; }
+            Current = this;
+            DontDestroyOnLoad(gameObject);
+            WorldSeed = System.Environment.TickCount ^ 0x2F6B1D3;
+            Quests = new QuestLog(BagCount);
+            Quests.Changed += (q, i) => EventBus.Publish(new QuestUpdatedEvent { quest = q, objective = i });
+            Quests.RankedUp += r => UIMessageEvent.Show("Adventurer rank " + r + "!", new Color(0.95f, 0.85f, 0.55f));
+            Clock = new GameClock(survivalConfig.dayLengthSeconds, survivalConfig.startHour, survivalConfig.dayStartHour, survivalConfig.nightStartHour);
+        }
+
+        void Update() => PublishNewDays(Clock.Tick(Time.deltaTime));
+
+        /// <summary>Jump the clock forward (collapsing, sleeping, working at the inn).</summary>
+        public void SkipHours(float hours) => PublishNewDays(Clock.AdvanceHours(hours));
+
+        void PublishNewDays(int count)
+        {
+            for (int i = 0; i < count; i++) EventBus.Publish(new DayPassedEvent { day = Clock.Day - count + 1 + i });
+        }
+
+        void OnDestroy() { if (Current == this) Current = null; }
+
+        void OnEnable()
+        {
+            EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
+            EventBus.Subscribe<FloorEnteredEvent>(OnFloorEntered);
+        }
+
+        void OnDisable()
+        {
+            EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Unsubscribe<EnemyKilledEvent>(OnEnemyKilled);
+            EventBus.Unsubscribe<FloorEnteredEvent>(OnFloorEntered);
+        }
+
+        void OnEnemyKilled(EnemyKilledEvent e) => Statistics.EnemiesKilled++;
+        void OnFloorEntered(FloorEnteredEvent e) { if (e.floor > Statistics.DeepestFloor) Statistics.DeepestFloor = e.floor; }
+
+        public DungeonState GetOrCreateDungeon(int seed, int safeZones)
+        {
+            if (Dungeon == null) Dungeon = new DungeonState(seed, safeZones);
+            return Dungeon;
+        }
+
+        /// <summary>Fade out, load the scene; the scene's manager places the hero and calls <see cref="Arrived"/>.</summary>
+        public void Travel(string scene, string arrivalId)
+        {
+            if (IsTraveling) return;
+            StartCoroutine(TravelRoutine(scene, arrivalId));
+        }
+
+        IEnumerator TravelRoutine(string scene, string arrivalId)
+        {
+            IsTraveling = true;
+            ArrivalId = arrivalId;
+            var hero = Hero.Current;
+            // Death reset: remember the hero exactly as they walk into the dungeon; leaving it forgets that.
+            if (scene == DungeonScene && arrivalId == ArriveDungeonTop) dungeonEntry = CaptureState();
+            else if (scene == TownScene && arrivalId != ArriveLoad) dungeonEntry = null;
+            if (hero != null)
+            {
+                hero.Movement.Stop();
+                hero.Movement.AcceptInput = false;
+                if (hero.TryGetComponent(out PlayerInteraction pi)) pi.Cancel();
+                if (hero.TryGetComponent(out PlayerCombat pc)) pc.ClearTarget();
+            }
+            EventBus.Publish(new SceneLeavingEvent { targetScene = scene });
+            yield return new WaitForSecondsRealtime(fadeOutSeconds);
+            if (hero != null) hero.Movement.Agent.enabled = false;   // old NavMesh is about to disappear
+            var op = SceneManager.LoadSceneAsync(scene);
+            while (!op.isDone) yield return null;
+        }
+
+        /// <summary>Put the hero on the current NavMesh at <paramref name="position"/> and give control back.</summary>
+        public static void PlaceHero(Vector3 position, float yaw)
+        {
+            var hero = Hero.Current;
+            if (hero == null) return;
+            if (UnityEngine.AI.NavMesh.SamplePosition(position, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) position = hit.position;
+            hero.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            hero.Movement.Agent.enabled = true;
+            hero.Movement.Warp(position);
+            hero.Movement.AcceptInput = hero.IsAlive;
+            if (IsoCameraRig.Main != null) IsoCameraRig.Main.SnapToTarget();
+        }
+
+        /// <summary>Called by the scene manager once the hero is placed: ends the travel and fades in.</summary>
+        public void Arrived(string title, string subtitle)
+        {
+            IsTraveling = false;
+            ArrivalId = null;
+            EventBus.Publish(new SceneEnteredEvent { title = title, subtitle = subtitle });
+        }
+
+        // ---------------- title screen ----------------
+
+        /// <summary>Spawn the persistent game rig (hero, camera, UI) from Resources/GameRoot.</summary>
+        public static GameSession CreateRig()
+        {
+            if (Current != null) return Current;
+            var prefab = Resources.Load<GameObject>("GameRoot");
+            if (prefab == null) { Debug.LogError("[GameSession] Resources/GameRoot prefab not found."); return null; }
+            var go = Instantiate(prefab);
+            go.name = "GameRoot";
+            return go.GetComponent<GameSession>();
+        }
+
+        /// <summary>New game from the title screen: name the hero and walk out in front of the guild.</summary>
+        public void BeginNewGame(string heroName)
+        {
+            HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>Back to the title screen: fade, drop the whole game rig, load the title scene.</summary>
+        public void QuitToTitle()
+        {
+            if (IsTraveling) return;
+            StartCoroutine(QuitToTitleRoutine());
+        }
+
+        IEnumerator QuitToTitleRoutine()
+        {
+            IsTraveling = true;
+            Time.timeScale = 1f;
+            GameInput.GameplayBlocked = false;
+            EventBus.Publish(new SceneLeavingEvent { targetScene = TitleScene });
+            yield return new WaitForSecondsRealtime(fadeOutSeconds + 0.1f);
+            SceneManager.LoadScene(TitleScene);
+            Destroy(gameObject);
+        }
+
+        // ---------------- saving and loading ----------------
+
+        public SaveData CaptureState()
+        {
+            var data = GameStateMapper.Capture(Hero.Current, Clock, Dungeon, Statistics);
+            data.worldSeed = WorldSeed;
+            data.heroName = HeroName;
+            data.flags = Flags.ToList();
+            Quests.Capture(data.questIds, data.questStates, data.questCounts, out data.rankPoints);
+            foreach (var s in shops.Values)
+            {
+                var sd = new ShopData { id = s.ShopId, stockDay = s.StockDay };
+                foreach (var it in s.Items) sd.items.Add(GameStateMapper.ToData(it));
+                data.shops.Add(sd);
+            }
+            return data;
+        }
+
+        /// <summary>A shop's current stock; rolled on the first visit and again every few days.</summary>
+        public ShopState GetShop(ShopDefinition def, int maxItems)
+        {
+            if (!shops.TryGetValue(def.id, out var s))
+            {
+                s = new ShopState(def.id, Clock.Day);
+                s.Roll(def, WorldSeed, Clock.Day, maxItems);
+                shops[def.id] = s;
+            }
+            else if (s.NeedsRefresh(def, Clock.Day)) s.Roll(def, WorldSeed, Clock.Day, maxItems);
+            return s;
+        }
+
+        /// <summary>Why saving is not possible right now (null = it is).</summary>
+        public string SaveBlockedReason()
+        {
+            var hero = Hero.Current;
+            if (hero == null) return "No hero to save.";
+            if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
+            if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
+            if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";
+            if (hero.TryGetComponent(out HeroRest rest) && rest.IsBusy) return "You can't save right now.";
+            return null;
+        }
+
+        /// <summary>Write the single save slot (Esc menu, after sleeping, on quit).</summary>
+        public bool SaveGame()
+        {
+            if (SaveBlockedReason() != null) return false;
+            var data = CaptureState();
+            if (DungeonManager.Current != null && dungeonEntry != null) data.dungeonEntryJson = SaveSystem.ToJson(dungeonEntry);
+            return SaveSystem.Write(data);
+        }
+
+        /// <summary>Replace the current game with the save file. False if there is no readable save.</summary>
+        public bool LoadGame()
+        {
+            var data = SaveSystem.Read();
+            if (data == null || IsTraveling) return false;
+            StopAllCoroutines();
+            IsTraveling = false;
+            handlingDeath = false;
+            Clock.SetTotalMinutes(data.clockMinutes);
+            Statistics.FromData(data.statistics);
+            if (data.worldSeed != 0) WorldSeed = data.worldSeed;
+            if (!string.IsNullOrEmpty(data.heroName)) HeroName = data.heroName;
+            Flags.Restore(data.flags);
+            RestoreQuests(data);
+            shops.Clear();
+            Services.TryGet(out GameDatabase shopDb);
+            if (data.shops != null)
+                foreach (var sd in data.shops)
+                {
+                    var items = new List<ItemInstance>();
+                    foreach (var d in sd.items) { var it = GameStateMapper.FromData(d, shopDb); if (it != null) items.Add(it); }
+                    var st = new ShopState(sd.id, sd.stockDay);
+                    st.Restore(sd.stockDay, items);
+                    shops[sd.id] = st;
+                }
+            Dungeon = GameStateMapper.RestoreDungeon(data.dungeon);
+            dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
+            ApplyHeroState(data);
+            LoadPosition = new Vector3(data.posX, data.posY, data.posZ);
+            LoadYaw = data.yaw;
+            LoadFloor = Mathf.Max(1, data.floor);
+            Travel(string.IsNullOrEmpty(data.scene) ? TownScene : data.scene, ArriveLoad);
+            return true;
+        }
+
+        void RestoreQuests(SaveData data)
+        {
+            Services.TryGet(out GameDatabase db);
+            Quests.Restore(data.questIds, data.questStates, data.questCounts, data.rankPoints, id => db != null ? db.FindQuest(id) : null);
+        }
+
+        void ApplyHeroState(SaveData data)
+        {
+            Services.TryGet(out GameDatabase db);
+            GameStateMapper.ApplyHero(data, Hero.Current, db);
+        }
+
+        // ---------------- death ----------------
+
+        void OnPlayerDied(PlayerDiedEvent e)
+        {
+            Statistics.Deaths++;
+            if (!handlingDeath) StartCoroutine(AfterDeath());
+        }
+
+        /// <summary>
+        /// Died in the dungeon: back to the moment you entered it (XP, loot, gold, used potions, floor
+        /// progress all revert; time and statistics keep going) and wake up at the cave in town.
+        /// Died elsewhere: load the last save, or (no save yet) wake at the guild.
+        /// </summary>
+        IEnumerator AfterDeath()
+        {
+            handlingDeath = true;
+            yield return new WaitForSeconds(deathScreenSeconds);
+            handlingDeath = false;
+            var hero = Hero.Current;
+            if (hero == null || hero.IsAlive) yield break;
+
+            if (DungeonManager.Current != null && dungeonEntry != null)
+            {
+                var snap = dungeonEntry;
+                dungeonEntry = null;
+                Dungeon = snap.dungeon.exists ? GameStateMapper.RestoreDungeon(snap.dungeon) : (Dungeon != null ? Dungeon.Fresh() : null);
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Travel(TownScene, ArriveFromDungeon);
+                yield break;
+            }
+            if (LoadGame()) yield break;
+
+            // Nothing to go back to (test scenes, or starving before the first save).
+            var dm = DungeonManager.Current;
+            var spawn = SpawnPoint.Find(ArriveNewGame);
+            hero.Revive(dm != null ? dm.RespawnPosition : spawn != null ? spawn.transform.position : hero.transform.position);
+        }
+
+        /// <summary>
+        /// Spawns the persistent rig once, after the first scene loaded. Scenes that bring their own hero
+        /// (the old Sandbox test arena) are left alone.
+        /// </summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            if (Current != null || FindAnyObjectByType<Hero>() != null) return;
+            if (SceneManager.GetActiveScene().name == TitleScene) return;   // the title screen creates the rig itself
+            var prefab = Resources.Load<GameObject>("GameRoot");
+            if (prefab == null) { Debug.LogWarning("[GameSession] Resources/GameRoot prefab not found."); return; }
+            Instantiate(prefab).name = "GameRoot";
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Current = null;
+    }
+}

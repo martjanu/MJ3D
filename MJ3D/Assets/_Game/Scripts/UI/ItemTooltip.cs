@@ -107,7 +107,11 @@ namespace Ashvale.UI
                 if (d.restoreHealth > 0f) sb.Append("Restores ").Append(d.restoreHealth.ToString("0")).Append(" HP").Append(over).Append('\n');
                 if (d.restoreMana > 0f) sb.Append("Restores ").Append(d.restoreMana.ToString("0")).Append(" mana").Append(over).Append('\n');
                 if (d.restoreStamina > 0f) sb.Append("Restores ").Append(d.restoreStamina.ToString("0")).Append(" stamina").Append(over).Append('\n');
+                if (d.restoreHunger > 0f) sb.Append("Satisfies ").Append((d.restoreHunger * 100f).ToString("0")).Append("% hunger").Append('\n');
             }
+
+            if (d.teachesSkill != null) sb.Append("Teaches ").Append(d.teachesSkill.displayName).Append(" (left click to read)").Append('\n');
+            if (d.teleportsToTown) sb.Append("Returns you to town. Use by a safe-zone campfire.").Append('\n');
 
             if (d.requirements != null && d.requirements.Length > 0)
                 foreach (var r in d.requirements)

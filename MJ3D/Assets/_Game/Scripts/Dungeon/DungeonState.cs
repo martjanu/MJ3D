@@ -9,6 +9,10 @@ namespace Ashvale.Dungeon
         /// <summary>Spawn ids currently dead (revived ones are removed again by regrowth).</summary>
         public readonly HashSet<int> killed = new HashSet<int>();
         public readonly HashSet<int> lootedChests = new HashSet<int>();
+        public readonly HashSet<int> openedDoors = new HashSet<int>();
+        public readonly HashSet<int> takenKeys = new HashSet<int>();
+        public readonly HashSet<int> gatheredNodes = new HashSet<int>();
+        public readonly HashSet<int> revealedSecrets = new HashSet<int>();
         public int visits;
         public int totalEnemies;
         public bool cleared;   // once 100%, the floor stays empty for good
@@ -30,6 +34,19 @@ namespace Ashvale.Dungeon
             MasterSeed = masterSeed;
             SafeZoneFloors = CaveGenerator.SafeZoneFloors(masterSeed, safeZones);
         }
+
+        /// <summary>Restore from a save: same seed, the saved safe-zone floors.</summary>
+        public DungeonState(int masterSeed, IEnumerable<int> safeZoneFloors)
+        {
+            MasterSeed = masterSeed;
+            SafeZoneFloors = new HashSet<int>(safeZoneFloors);
+        }
+
+        /// <summary>Every floor that has a diff (for saving).</summary>
+        public IReadOnlyDictionary<int, FloorDiff> Floors => floors;
+
+        /// <summary>Same dungeon, no progress (death reset of a first dungeon run).</summary>
+        public DungeonState Fresh() => new DungeonState(MasterSeed, SafeZoneFloors);
 
         public FloorDiff Floor(int floor)
         {

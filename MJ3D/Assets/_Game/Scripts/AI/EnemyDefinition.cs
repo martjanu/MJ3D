@@ -41,6 +41,9 @@ namespace Ashvale.AI
         [Tooltip("Minimum time between attacks.")]
         [Range(0.2f, 10f)] public float attackCooldown = 1.2f;
         [Range(0f, 5f)] public float knockback = 0.5f;
+        [Tooltip("Poison on hit: damage per second and duration (0 = none).")]
+        [Min(0)] public float poisonPerSecond;
+        [Min(0)] public float poisonSeconds;
 
         [Header("Ranged")]
         [Range(2f, 40f)] public float projectileSpeed = 14f;

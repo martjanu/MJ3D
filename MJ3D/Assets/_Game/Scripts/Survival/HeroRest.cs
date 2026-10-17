@@ -1,0 +1,199 @@
+using System.Collections;
+using Ashvale.AI;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Survival
+{
+    /// <summary>
+    /// Inn and campfire actions on the hero: sleeping (time skip, full restore, autosave at the inn,
+    /// ambush risk at a campfire), buying a meal or bread, working for a night, cooking raw meat.
+    /// Every action checks first (gold, space, enemies) and reports failures with a message.
+    /// </summary>
+    [RequireComponent(typeof(Hero))]
+    public class HeroRest : MonoBehaviour
+    {
+        Hero hero;
+        HeroInventory inventory;
+        HeroSurvival survival;
+
+        /// <summary>Asleep or working: input is off and saving is blocked.</summary>
+        public bool IsBusy { get; private set; }
+        SurvivalConfig Cfg => survival.Config;
+
+        void Awake()
+        {
+            hero = GetComponent<Hero>();
+            inventory = GetComponent<HeroInventory>();
+            survival = GetComponent<HeroSurvival>();
+        }
+
+        public int Gold => inventory.Bag.Gold;
+        public int RawMeatCount => Cfg.rawMeat != null ? inventory.Bag.CountOf(Cfg.rawMeat) : 0;
+
+        public bool CanAct(out string reason)
+        {
+            reason = null;
+            if (!hero.IsAlive) reason = "You are dead.";
+            else if (IsBusy || survival.IsUnconscious) reason = "You are busy.";
+            return reason == null;
+        }
+
+        // ---------------- inn ----------------
+
+        public bool RentRoom()
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!inventory.Bag.SpendGold(Cfg.innRoomPrice)) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
+            StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested."));
+            return true;
+        }
+
+        /// <summary>No money: work in the kitchen for a few hours, get a bowl of stew and a free night.</summary>
+        public bool WorkForRoom()
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (Gold >= Cfg.innRoomPrice) { UIMessageEvent.Show("You can afford a room."); return false; }
+            StartCoroutine(WorkThenSleep());
+            return true;
+        }
+
+        public bool BuyMeal()
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (survival.Needs.Satiety >= 0.995f) { UIMessageEvent.Show("You're not hungry."); return false; }
+            if (!inventory.Bag.SpendGold(Cfg.mealPrice)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            survival.Eat(Cfg.mealHunger);
+            UIMessageEvent.Show("A bowl of hot stew. Delicious.");
+            return true;
+        }
+
+        public bool BuyBread()
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (Cfg.bread == null) return false;
+            var loaf = new ItemInstance(Cfg.bread, 1);
+            if (!inventory.Bag.CanAddAll(loaf)) { UIMessageEvent.Warn("Inventory full"); return false; }
+            if (!inventory.Bag.SpendGold(Cfg.breadPrice)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            inventory.Add(loaf);
+            UIMessageEvent.Show("Bought a loaf of bread.");
+            return true;
+        }
+
+        // ---------------- cooking ----------------
+
+        /// <summary>Turn all raw meat in the bag into cooked meat. Returns how many were cooked.</summary>
+        public int CookAll()
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return 0; }
+            if (Cfg.rawMeat == null || Cfg.cookedMeat == null) return 0;
+            int n = RawMeatCount;
+            if (n == 0) { UIMessageEvent.Show("You have no raw meat to cook."); return 0; }
+            var cooked = new ItemInstance(Cfg.cookedMeat, 1);
+            // Raw meat leaves first, so its slots are free for the cooked meat (same stack size).
+            for (int i = 0; i < inventory.Bag.Capacity; i++)
+            {
+                var it = inventory.Bag[i];
+                if (it != null && it.Definition == Cfg.rawMeat) inventory.Bag.RemoveAt(i, it.Count);
+            }
+            int left = n;
+            while (left > 0)
+            {
+                int chunk = Mathf.Min(left, Cfg.cookedMeat.maxStack);
+                var stack = new ItemInstance(Cfg.cookedMeat, chunk);
+                int added = inventory.Bag.Add(stack);
+                left -= added;
+                if (added < chunk) break;
+            }
+            if (left > 0) UIMessageEvent.Warn("Inventory full: " + left + " cooked meat burned.");
+            UIMessageEvent.Show("You cook " + n + " raw meat.");
+            return n - left;
+        }
+
+        // ---------------- campfire ----------------
+
+        public bool SleepAtCampfire(Vector3 firePosition, float enemyRadius)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            foreach (var e in EnemyAI.All)
+                if (e != null && e.Damageable.IsAlive && PlayerInteraction.Distance(e.transform.position, firePosition) <= enemyRadius)
+                { UIMessageEvent.Warn("Enemies nearby: you can't sleep now."); return false; }
+            StartCoroutine(SleepRoutine(Cfg.campfireSleepHours, Cfg.campfireAmbushChance, false, "You wake up by the embers."));
+            return true;
+        }
+
+        // ---------------- time skips ----------------
+
+        IEnumerator WorkThenSleep()
+        {
+            yield return Begin("Marta puts you to work in the kitchen...");
+            SkipHours(Cfg.workHours, 1f);
+            survival.Needs.SetFatigue(survival.Needs.Fatigue + Cfg.workFatigue);
+            survival.Eat(Cfg.workMealHunger);
+            yield return SleepCore(Cfg.sleepHours, 0f);
+            yield return End(true, "Hard work, a bowl of stew and a bed. You wake up rested.");
+        }
+
+        IEnumerator SleepRoutine(float hours, float ambushChance, bool autosave, string message)
+        {
+            yield return Begin(null);
+            bool ambushed = Random.value < ambushChance;
+            yield return SleepCore(hours, ambushed ? Cfg.fatigueAfterAmbush : 0f);
+            if (ambushed)
+            {
+                hero.Damageable.Health.Drain(hero.Damageable.Health.Max * Cfg.ambushDamage);   // from full HP, never lethal
+                message = "Something bit you in your sleep! You wake up hurt and barely rested.";
+            }
+            yield return End(autosave, message);
+        }
+
+        IEnumerator Begin(string message)
+        {
+            IsBusy = true;
+            survival.Paused = true;
+            hero.Movement.Stop();
+            hero.Movement.AcceptInput = false;
+            if (TryGetComponent(out PlayerInteraction pi)) pi.Cancel();
+            if (TryGetComponent(out PlayerCombat pc)) pc.ClearTarget();
+            if (!string.IsNullOrEmpty(message)) UIMessageEvent.Show(message);
+            EventBus.Publish(new FadeRequestEvent { dark = true });
+            yield return new WaitForSeconds(1.2f);
+        }
+
+        IEnumerator SleepCore(float hours, float fatigueAfter)
+        {
+            SkipHours(hours, Cfg.sleepHungerRate);
+            survival.Needs.SetFatigue(fatigueAfter);
+            hero.RestoreAll();
+            yield return null;
+        }
+
+        /// <summary>Jump the clock; hunger keeps dropping at <paramref name="hungerRate"/> of normal.</summary>
+        void SkipHours(float hours, float hungerRate)
+        {
+            var session = GameSession.Current;
+            float seconds = session != null ? session.Clock.RealSecondsFor(hours) : hours * 37.5f;
+            if (session != null) session.SkipHours(hours);
+            survival.Needs.Tick(seconds, hungerRate, 0f);
+        }
+
+        IEnumerator End(bool autosave, string message)
+        {
+            yield return new WaitForSeconds(0.6f);
+            survival.Restore(survival.Needs.Satiety, survival.Needs.Fatigue);   // re-syncs penalties and warnings
+            survival.Paused = false;
+            IsBusy = false;
+            EventBus.Publish(new FadeRequestEvent { dark = false });
+            if (survival.Needs.Starved) { UIMessageEvent.Warn("You starved in your sleep."); hero.Damageable.Kill(); yield break; }
+            if (!hero.IsAlive) yield break;
+            hero.Movement.AcceptInput = true;
+            bool saved = autosave && GameSession.Current != null && GameSession.Current.SaveGame();
+            UIMessageEvent.Show(saved ? message + " Game saved." : message);
+        }
+    }
+}

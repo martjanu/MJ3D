@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_lira
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_lira
+  displayName: Lira
+  title: Guild clerk
+  personality: Cheerful, fussy about paperwork, secretly proud of every adventurer
+    she signs up.
+  bodyColor: {r: 0.55, g: 0.65, b: 0.85, a: 1}
+  height: 0.95
+  dialogue: {fileID: 11400000, guid: ba6401fafb35f0c4f9b230d34e389a66, type: 2}
+  schedule:
+  - startHour: 7
+    spot: guild_desk
+    activity: at the desk
+  - startHour: 20
+    spot: tavern_2
+    activity: at the tavern
+  - startHour: 22.5
+    spot: home_1
+    activity: at home
+  runsService: 

@@ -197,6 +197,8 @@ namespace Ashvale.AI
         {
             var info = DamageInfo.Simple(definition.attackDamage, definition.attackType, gameObject);
             info.knockback = definition.knockback;
+            info.poisonPerSecond = definition.poisonPerSecond;
+            info.poisonSeconds = definition.poisonSeconds;
             if (definition.isRanged)
             {
                 Vector3 dir = heroPos - transform.position; dir.y = 0f;

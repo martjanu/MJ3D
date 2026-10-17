@@ -30,6 +30,16 @@ namespace Ashvale.UI
             overlay.gameObject.SetActive(false);
         }
 
+        /// <summary>Placeholder until the step 5c death reset: dungeon floor stairs, or the town start.</summary>
+        Vector3 RespawnPosition()
+        {
+            if (respawnPoint != null) return respawnPoint.position;
+            var dm = Dungeon.DungeonManager.Current;
+            if (dm != null) return dm.RespawnPosition;
+            var sp = World.SpawnPoint.Find(World.GameSession.ArriveNewGame);
+            return sp != null ? sp.transform.position : Vector3.zero;
+        }
+
         void OnEnable() => EventBus.Subscribe<PlayerDiedEvent>(OnDied);
         void OnDisable() => EventBus.Unsubscribe<PlayerDiedEvent>(OnDied);
 
@@ -43,15 +53,23 @@ namespace Ashvale.UI
         {
             if (diedAt < 0f) return;
             float t = Time.time - diedAt;
+            var current = Hero.Current;
+            if (t > 0.5f && current != null && current.IsAlive)
+            {
+                // Revived or reset (the GameSession handles what happens after death).
+                diedAt = -1f;
+                overlay.gameObject.SetActive(false);
+                return;
+            }
             float a = Mathf.Clamp01(t / 1.2f);
             overlay.color = new Color(0f, 0f, 0f, a * 0.75f);
             title.color = new Color(0.8f, 0.1f, 0.1f, a);
-            if (t >= delay)
+            if (t >= delay && World.GameSession.Current == null)   // test scenes without a session
             {
                 diedAt = -1f;
                 overlay.gameObject.SetActive(false);
                 var hero = Hero.Current;
-                if (hero != null) hero.Revive(respawnPoint != null ? respawnPoint.position : Vector3.zero);
+                if (hero != null) hero.Revive(RespawnPosition());
             }
         }
     }

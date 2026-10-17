@@ -1,5 +1,6 @@
 using Ashvale.Core;
 using Ashvale.Dungeon;
+using Ashvale.World;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,12 +43,14 @@ namespace Ashvale.UI
         {
             EventBus.Subscribe<FloorLoadingEvent>(OnLoading);
             EventBus.Subscribe<FloorEnteredEvent>(OnEntered);
+            EventBus.Subscribe<SceneEnteredEvent>(OnSceneEntered);
         }
 
         void OnDisable()
         {
             EventBus.Unsubscribe<FloorLoadingEvent>(OnLoading);
             EventBus.Unsubscribe<FloorEnteredEvent>(OnEntered);
+            EventBus.Unsubscribe<SceneEnteredEvent>(OnSceneEntered);
         }
 
         void OnLoading(FloorLoadingEvent e)
@@ -64,6 +67,15 @@ namespace Ashvale.UI
             if (subtitle != null) subtitle.text = e.firstVisit ? "Mossfang Hollow" : "Mossfang Hollow · revisited";
         }
 
+        /// <summary>Location banner when arriving somewhere with a title ("Ashvale").</summary>
+        void OnSceneEntered(SceneEnteredEvent e)
+        {
+            if (string.IsNullOrEmpty(e.title)) return;
+            titleStart = Time.time;
+            if (title != null) title.text = e.title;
+            if (subtitle != null) subtitle.text = e.subtitle;
+        }
+
         void Update()
         {
             if (corner == null) return;
@@ -76,6 +88,11 @@ namespace Ashvale.UI
                     shownFloor = dm.CurrentFloor; shownPct = pct;
                     corner.text = $"Mossfang Hollow · Floor {shownFloor}\nFloor cleared: {shownPct}%";
                 }
+            }
+            else if (shownFloor != 0)
+            {
+                shownFloor = 0; shownPct = -1;
+                corner.text = TownManager.Current != null ? "Ashvale" : "";
             }
 
             float t = Time.time - titleStart;

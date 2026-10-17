@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_side_ectoplasm
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_side_ectoplasm
+  title: A Jar of Light
+  description: Selwyn needs ectoplasm for a potion he refuses to describe. Ghosts
+    leave it behind when they finally rest.
+  main: 0
+  giver: Selwyn
+  turnInHint: Bring the ectoplasm to Selwyn.
+  objectives:
+  - kind: 1
+    key: item_ectoplasm
+    count: 3
+    text: Collect ectoplasm
+  reward:
+    gold: 70
+    xp: 50
+    rankPoints: 15
+    item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    itemCount: 2
+  requires: q_main_bones
+  requiresFlag: 

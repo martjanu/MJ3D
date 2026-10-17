@@ -100,6 +100,89 @@ namespace Ashvale.Player
             }
         }
 
+        /// <summary>Skill book: learn the skill, the book is used up.</summary>
+        public bool ReadBook(int index)
+        {
+            var it = Bag[index];
+            var skill = it != null ? it.Definition.teachesSkill : null;
+            if (skill == null || !TryGetComponent(out Skills.SkillCaster caster)) return false;
+            if (caster.Knows(skill)) { UIMessageEvent.Show("You already know " + skill.displayName + "."); return false; }
+            if (!Bag.RemoveAt(index, 1)) return false;
+            caster.Learn(skill);
+            UIMessageEvent.Show("You learned " + skill.displayName + "! Put it on Q/W/E/R in the spellbook (K) while in town.", new Color(0.75f, 0.85f, 1f));
+            return true;
+        }
+
+        /// <summary>Scroll of Teleportation: back to town, only by a safe-zone campfire with no enemies near.</summary>
+        public bool ReadTeleportScroll(int index)
+        {
+            var session = World.GameSession.Current;
+            if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
+            bool safe = false;
+            foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
+            if (!safe) { UIMessageEvent.Warn("Read it by a safe-zone campfire, with no enemies near."); return false; }
+            if (!Bag.RemoveAt(index, 1)) return false;
+            UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
+            session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
+            return true;
+        }
+
+        /// <summary>Gear and bag contents changed outside the usual calls (repairs).</summary>
+        public void NotifyChanged() => OnContentsChanged();
+
+        /// <summary>Every item the hero has: worn gear first, then the bag.</summary>
+        public IEnumerable<ItemInstance> AllItems()
+        {
+            for (int i = 0; i < Equipment.SlotCount; i++) { var it = Gear[(WornSlot)i]; if (it != null) yield return it; }
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null) yield return Bag[i];
+        }
+
+        /// <summary>Remove <paramref name="count"/> of a definition across stacks. False (nothing removed) if there aren't enough.</summary>
+        public bool RemoveItems(ItemDefinition def, int count)
+        {
+            if (Bag.CountOf(def) < count) return false;
+            for (int i = 0; i < Bag.Capacity && count > 0; i++)
+            {
+                var it = Bag[i];
+                if (it == null || it.Definition != def) continue;
+                int n = Mathf.Min(count, it.Count);
+                Bag.RemoveAt(i, n);
+                count -= n;
+            }
+            return true;
+        }
+
+        /// <summary>An item's numbers changed (upgrade): if it is worn, re-apply its stat bonuses.</summary>
+        public void RefreshWornBonuses(ItemInstance it)
+        {
+            for (int i = 0; i < Equipment.SlotCount; i++)
+                if (ReferenceEquals(Gear[(WornSlot)i], it))
+                {
+                    hero.Stats.RemoveModifiersFrom(it);
+                    hero.Stats.AddModifiers(it.AllBonuses(), it);
+                }
+            OnContentsChanged();
+        }
+
+        /// <summary>Replace bag, gold and worn gear with saved contents (loading / death reset).</summary>
+        public void RestoreContents(int gold, List<KeyValuePair<int, ItemInstance>> bag, List<ItemInstance> worn)
+        {
+            overTime.Clear();
+            warnedLow.Clear();
+            for (int i = 0; i < Equipment.SlotCount; i++)
+            {
+                var it = Gear[(WornSlot)i];
+                if (it == null) continue;
+                Gear.Remove(it);
+                hero.Stats.RemoveModifiersFrom(it);
+            }
+            Bag.Clear();
+            Bag.AddGold(gold);
+            foreach (var kv in bag) if (!Bag.PlaceAt(kv.Key, kv.Value)) Bag.Add(kv.Value);
+            foreach (var it in worn) EquipDirect(it);
+            OnContentsChanged();
+        }
+
         // ---------- adding ----------
 
         /// <summary>Put an item into the bag. Returns how many were added (see <see cref="Inventory.Add"/>).</summary>
@@ -120,6 +203,8 @@ namespace Ashvale.Player
             var it = Bag[index];
             if (it == null || !hero.IsAlive) return;
             if (it.Definition.IsEquippable) Equip(index);
+            else if (it.Definition.teachesSkill != null) ReadBook(index);
+            else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
         }
 
@@ -131,8 +216,12 @@ namespace Ashvale.Player
             bool useful = (d.restoreHealth > 0f && hero.Damageable.Health.Ratio < 1f) ||
                           (d.restoreMana > 0f && hero.Mana.Ratio < 1f) ||
                           (d.restoreStamina > 0f && hero.Stamina.Ratio < 1f) || d.overSeconds > 0f;
-            if (!useful) { UIMessageEvent.Show("Already full"); return false; }
+            var survival = GetComponent<Survival.HeroSurvival>();
+            bool food = d.restoreHunger > 0f && survival != null;
+            if (food && survival.Needs.Satiety < 0.995f) useful = true;
+            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : "Already full"); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
+            if (food) survival.Eat(d.restoreHunger);
             if (d.overSeconds > 0f)
                 overTime.Add(new OverTime { hp = d.restoreHealth, mana = d.restoreMana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
             else

@@ -42,6 +42,11 @@ namespace Ashvale.Dungeon
         public Vector2Int stairsUp, stairsDown, safeZoneCell;
         public readonly List<EnemySpawn> enemies = new List<EnemySpawn>();
         public readonly List<ChestSpawn> chests = new List<ChestSpawn>();
+        public readonly List<DoorSpawn> doors = new List<DoorSpawn>();
+        public readonly List<KeySpawn> keys = new List<KeySpawn>();
+        public readonly List<TrapSpawn> traps = new List<TrapSpawn>();
+        public readonly List<NodeSpawn> nodes = new List<NodeSpawn>();
+        public readonly List<SecretSpawn> secrets = new List<SecretSpawn>();
 
         public bool HasSafeZone => safeZoneChamber >= 0;
         public int PackCount { get { int n = 0; foreach (var e in enemies) n = Mathf.Max(n, e.pack + 1); return n; } }
@@ -67,6 +72,10 @@ namespace Ashvale.Dungeon
                 foreach (var e in enemies) h = h * 31 + e.cell.GetHashCode() + e.id;
                 foreach (var c in chests) h = h * 31 + c.cell.GetHashCode();
                 h = h * 31 + safeZoneChamber;
+                foreach (var d in doors) h = h * 31 + d.cell.GetHashCode();
+                foreach (var k in keys) h = h * 31 + k.cell.GetHashCode();
+                foreach (var t in traps) h = h * 31 + t.cell.GetHashCode();
+                foreach (var nd in nodes) h = h * 31 + nd.cell.GetHashCode();
                 return h.ToString("X8");
             }
         }

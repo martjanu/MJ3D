@@ -118,7 +118,19 @@ namespace Ashvale.Player
             EventBus.Publish(new PlayerDiedEvent());
         }
 
-        /// <summary>Full restore and re-enable control (placeholder until the step 5 death reset).</summary>
+        /// <summary>
+        /// Alive again with full pools, statuses cleared, but no movement changes: used before loading a
+        /// save or the death-reset snapshot, which then travel and place the hero.
+        /// </summary>
+        public void ReviveForLoad()
+        {
+            Damageable.Revive();
+            Mana.Fill();
+            Stamina.Fill();
+            Revived?.Invoke();
+        }
+
+        /// <summary>Full restore on the spot and re-enable control (test scenes without a GameSession).</summary>
         public void Revive(Vector3 position)
         {
             Movement.Agent.enabled = true;
