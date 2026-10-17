@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
+  m_Name: Loot_Chest
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
+  goldMin: 10
+  goldMax: 30
+  entries:
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    chance: 0.5
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    chance: 0.4
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
+    chance: 0.15
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    chance: 0.2
+    min: 1
+    max: 1
+  gearChance: 0.6
+  gearPool:
+  - {fileID: 11400000, guid: 6ec48925cdd9e9c4cb4c8e70e2973252, type: 2}
+  - {fileID: 11400000, guid: 9afc657851fa1e54584e1b7609c878bd, type: 2}
+  - {fileID: 11400000, guid: b078b3ed8f1178b4fba72d3688f5ad91, type: 2}
+  - {fileID: 11400000, guid: 5d42675fadb74844daec3033f3d2332a, type: 2}
+  - {fileID: 11400000, guid: f575d9e2621ee624789825d4ea4fe6e7, type: 2}
+  - {fileID: 11400000, guid: 01ed888c4ead477419c9bb8ed932e366, type: 2}
+  - {fileID: 11400000, guid: adbd5f90f2f35ce468f24e1455d0e15e, type: 2}
+  - {fileID: 11400000, guid: c675171a26330d7429631c7ee8bcf9cb, type: 2}
+  - {fileID: 11400000, guid: 48997908cdd339b4395d94a53630b309, type: 2}
+  - {fileID: 11400000, guid: a9b402db8d81e1a4a960beee649a6918, type: 2}
+  - {fileID: 11400000, guid: 138e434c804ed604da0dfb6d2a695bda, type: 2}
+  - {fileID: 11400000, guid: 1e380e49ba6ffed4ab14b1bba96d2873, type: 2}
+  - {fileID: 11400000, guid: b6ba27f172dcf5047a8ed81342802d74, type: 2}
+  luck: 0.25

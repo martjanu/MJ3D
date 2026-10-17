@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: SpiritBolt_Lv1
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_spiritbolt_1
+  displayName: Spirit Bolt
+  description: A fast, cheap bolt that can hit ghosts.
+  shortLabel: BOLT
+  color: {r: 0.4, g: 1, b: 0.9, a: 1}
+  kind: 0
+  element: 6
+  manaCost: 6
+  cooldown: 0.6
+  castTime: 0.15
+  baseDamage: 10
+  range: 16
+  radius: 0
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 22
+  projectileRadius: 0.25
+  projectileScale: 0.3
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3

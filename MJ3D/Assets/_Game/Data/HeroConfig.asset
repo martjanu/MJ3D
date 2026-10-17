@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c74ea650eab239b41a9ff4e591e71f92, type: 3}
+  m_Name: HeroConfig
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Player.HeroConfig
+  startingAttribute: 5
+  pointsPerLevel: 3
+  xpCurve:
+    baseXp: 20
+    exponent: 1.5
+  firstKillMultiplier: 3
+  formulas:
+    healthBase: 70
+    healthPerVitality: 10
+    healthPerLevel: 8
+    healthRegenBase: 0.25
+    healthRegenPerVitality: 0.05
+    manaBase: 35
+    manaPerIntelligence: 5
+    manaPerLevel: 3
+    manaRegenBase: 1
+    manaRegenPerIntelligence: 0.1
+    spellPowerPerIntelligence: 0.05
+    staminaBase: 75
+    staminaPerEndurance: 5
+    staminaPerLevel: 2
+    staminaRegenBase: 9
+    staminaRegenPerEndurance: 1
+    damagePerStrength: 0.04
+    carryBase: 30
+    carryPerStrength: 3
+    attackSpeedPerDexterity: 0.02
+    critBase: 0.05
+    critPerDexterity: 0.005
+  unarmedDamage: 3
+  unarmedInterval: 1
+  unarmedRange: 1.2
+  attackWindup: 0.25
+  attackStaminaCost: 6
+  critMultiplier: 1.5
+  attackKnockback: 1.5
+  inventorySlots: 30
+  startingGold: 60
+  startingItems:
+  - item: {fileID: 11400000, guid: 6ec48925cdd9e9c4cb4c8e70e2973252, type: 2}
+    count: 1
+    equipped: 1
+  - item: {fileID: 11400000, guid: f575d9e2621ee624789825d4ea4fe6e7, type: 2}
+    count: 1
+    equipped: 1
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    count: 2
+    equipped: 0
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    count: 1
+    equipped: 0
+  weaponWearPerHit: 0.5
+  armorWearPerHit: 0.5
+  minOverweightSpeed: 0.4

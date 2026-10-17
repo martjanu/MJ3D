@@ -1,0 +1,177 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>Helpers to build placeholder uGUI in code (styling comes with the art pass).</summary>
+    public static class UIFactory
+    {
+        static Font font;
+        public static Font Font => font != null ? font : (font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+
+        public static Canvas CreateCanvas(string name, int sortingOrder, Transform parent = null)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            if (parent != null) go.transform.SetParent(parent, false);
+            var canvas = go.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = sortingOrder;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            return canvas;
+        }
+
+        public static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 position, Vector2 size)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = pivot;
+            rt.anchoredPosition = position;
+            rt.sizeDelta = size;
+            return rt;
+        }
+
+        /// <summary>Stretch to fill the parent with optional padding.</summary>
+        public static RectTransform Fill(RectTransform rt, float padding = 0f)
+        {
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(padding, padding); rt.offsetMax = new Vector2(-padding, -padding);
+            return rt;
+        }
+
+        public static Image Image(string name, Transform parent, Color color, bool raycast = false)
+        {
+            var rt = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
+            var img = rt.gameObject.AddComponent<Image>();
+            img.color = color;
+            img.raycastTarget = raycast;
+            return img;
+        }
+
+        public static Text Text(string name, Transform parent, string value, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
+        {
+            var rt = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 40));
+            var t = rt.gameObject.AddComponent<Text>();
+            t.font = Font;
+            t.text = value;
+            t.fontSize = size;
+            t.color = color;
+            t.alignment = align;
+            t.raycastTarget = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            var shadow = rt.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
+            shadow.effectDistance = new Vector2(1.5f, -1.5f);
+            return t;
+        }
+
+        public static readonly Color PanelColor = new Color(0.08f, 0.07f, 0.06f, 0.92f);
+        public static readonly Color HeaderColor = new Color(0.22f, 0.17f, 0.11f, 1f);
+        public static readonly Color ButtonColor = new Color(0.32f, 0.25f, 0.16f, 1f);
+        public static readonly Color SlotColor = new Color(0f, 0f, 0f, 0.55f);
+
+        /// <summary>Clickable button with a centred label.</summary>
+        public static Button Button(string name, Transform parent, string label, int fontSize, System.Action onClick)
+        {
+            var img = Image(name, parent, ButtonColor, true);
+            var b = img.gameObject.AddComponent<Button>();
+            var colors = b.colors;
+            colors.normalColor = new Color(0.82f, 0.82f, 0.82f);
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = new Color(0.82f, 0.82f, 0.82f);
+            colors.pressedColor = new Color(0.6f, 0.6f, 0.6f);
+            b.colors = colors;
+            var t = Text("Label", img.transform, label, fontSize, Color.white);
+            Fill(t.rectTransform);
+            if (onClick != null) b.onClick.AddListener(() => onClick());
+            return b;
+        }
+
+        /// <summary>
+        /// A window: raycast-blocking background (so clicks don't walk the hero), a title bar and an X button.
+        /// Returns the content area (below the title bar).
+        /// </summary>
+        public static RectTransform Window(string name, Transform parent, string title, Vector2 anchor, Vector2 pivot,
+                                           Vector2 pos, Vector2 size, System.Action onClose, out RectTransform root, out Text titleText)
+        {
+            root = Rect(name, parent, anchor, pivot, pos, size);
+            var bg = Image("Background", root, PanelColor, true);
+            Fill(bg.rectTransform);
+            var outline = bg.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.55f, 0.42f, 0.25f, 0.9f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var header = Image("Header", root, HeaderColor);
+            var hr = header.rectTransform;
+            hr.anchorMin = new Vector2(0f, 1f); hr.anchorMax = new Vector2(1f, 1f); hr.pivot = new Vector2(0.5f, 1f);
+            hr.offsetMin = new Vector2(0f, -40f); hr.offsetMax = Vector2.zero;
+            titleText = Text("Title", header.transform, title, 22, new Color(1f, 0.92f, 0.75f));
+            Fill(titleText.rectTransform);
+
+            var close = Button("Close", header.transform, "X", 20, onClose);
+            var cr = (RectTransform)close.transform;
+            cr.anchorMin = cr.anchorMax = new Vector2(1f, 0.5f); cr.pivot = new Vector2(1f, 0.5f);
+            cr.anchoredPosition = new Vector2(-6f, 0f); cr.sizeDelta = new Vector2(30f, 30f);
+
+            var content = Rect("Content", root, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            content.anchorMin = Vector2.zero; content.anchorMax = Vector2.one;
+            content.offsetMin = new Vector2(14f, 14f); content.offsetMax = new Vector2(-14f, -52f);
+            return content;
+        }
+
+        /// <summary>Position a rect inside a top-left anchored layout (y grows downward).</summary>
+        public static RectTransform TopLeft(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+            return rt;
+        }
+
+        public static string Hex(Color c) => ColorUtility.ToHtmlStringRGB(c);
+    }
+
+    /// <summary>A horizontal bar whose fill is driven by anchors (no sprite needed) plus a label.</summary>
+    public class UIBar
+    {
+        public readonly RectTransform Root;
+        readonly RectTransform fill;
+        readonly Text label;
+        readonly string prefix;
+        int lastCurrent = int.MinValue, lastMax = int.MinValue;
+
+        public UIBar(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size,
+                     Color fillColor, string prefix, int fontSize = 16)
+        {
+            this.prefix = prefix;
+            Root = UIFactory.Rect(name, parent, anchor, pivot, pos, size);
+            var bg = UIFactory.Image("Background", Root, new Color(0f, 0f, 0f, 0.65f));
+            UIFactory.Fill(bg.rectTransform);
+            var f = UIFactory.Image("Fill", Root, fillColor);
+            fill = UIFactory.Fill(f.rectTransform, 2f);
+            fill.pivot = new Vector2(0f, 0.5f);
+            label = UIFactory.Text("Label", Root, "", fontSize, Color.white);
+            UIFactory.Fill(label.rectTransform);
+        }
+
+        /// <summary>Updates fill every call, text only when the rounded numbers change (no garbage per frame).</summary>
+        public void Set(float current, float max)
+        {
+            float ratio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
+            fill.anchorMax = new Vector2(ratio, 1f);
+            int c = Mathf.CeilToInt(current), m = Mathf.RoundToInt(max);
+            if (c == lastCurrent && m == lastMax) return;
+            lastCurrent = c; lastMax = m;
+            label.text = string.IsNullOrEmpty(prefix) ? $"{c} / {m}" : $"{prefix}  {c} / {m}";
+        }
+
+        public void SetVisible(bool v) { if (Root.gameObject.activeSelf != v) Root.gameObject.SetActive(v); }
+    }
+}

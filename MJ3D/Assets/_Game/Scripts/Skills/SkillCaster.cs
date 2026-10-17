@@ -1,0 +1,118 @@
+using Ashvale.Core;
+using Ashvale.Player;
+using UnityEngine;
+
+namespace Ashvale.Skills
+{
+    /// <summary>
+    /// The hero's 4 skill slots (Q, W, E, R). Checks mana and cooldowns, aims at the mouse cursor,
+    /// runs the cast time (interrupted by stun) and then fires the effect.
+    /// </summary>
+    [RequireComponent(typeof(Hero))]
+    public class SkillCaster : MonoBehaviour
+    {
+        public const int SlotCount = 4;
+
+        [SerializeField] SkillDefinition[] slots = new SkillDefinition[SlotCount];
+        [SerializeField] Camera cam;
+        [SerializeField, Range(90f, 3000f)] float turnSpeed = 1500f;
+
+        readonly float[] cooldownUntil = new float[SlotCount];
+        Hero hero;
+        int castingSlot = -1;
+        float castEnd;
+        Vector3 castPoint;
+
+        public bool IsCasting => castingSlot >= 0;
+        public int CastingSlot => castingSlot;
+        public float CastProgress01 => IsCasting && slots[castingSlot].castTime > 0f
+            ? 1f - Mathf.Clamp01((castEnd - Time.time) / slots[castingSlot].castTime) : 0f;
+
+        /// <summary>Raised with (slot, reason) when a cast is refused: "mana", "cooldown".</summary>
+        public event System.Action<int, string> CastFailed;
+
+        void Awake()
+        {
+            hero = GetComponent<Hero>();
+            if (cam == null) cam = Camera.main;
+            if (slots == null || slots.Length != SlotCount) System.Array.Resize(ref slots, SlotCount);
+        }
+
+        void OnEnable() => hero.Status.Interrupted += Interrupt;
+        void OnDisable() => hero.Status.Interrupted -= Interrupt;
+
+        public SkillDefinition GetSlot(int i) => slots[i];
+
+        /// <summary>Equip a skill (only allowed in town by the spellbook screen later).</summary>
+        public void SetSlot(int i, SkillDefinition skill) { slots[i] = skill; cooldownUntil[i] = 0f; }
+
+        public float CooldownRemaining(int i) => Mathf.Max(0f, cooldownUntil[i] - Time.time);
+
+        public float Cooldown01(int i)
+        {
+            var s = slots[i];
+            if (s == null || s.cooldown <= 0f) return 0f;
+            return Mathf.Clamp01(CooldownRemaining(i) / s.cooldown);
+        }
+
+        void Interrupt() => castingSlot = -1;
+
+        void Update()
+        {
+            if (!hero.IsAlive) { castingSlot = -1; return; }
+
+            if (castingSlot >= 0)
+            {
+                if (hero.Status.IsStunned) { castingSlot = -1; return; }
+                Face(castPoint - transform.position);
+                if (Time.time >= castEnd)
+                {
+                    var s = slots[castingSlot];
+                    castingSlot = -1;
+                    SkillEffects.Execute(s, hero, castPoint);
+                }
+                return;
+            }
+
+            for (int i = 0; i < SlotCount; i++)
+                if (GameInput.SkillPressed(i)) { TryCast(i); break; }
+        }
+
+        public bool TryCast(int i) => TryCast(i, AimPoint());
+
+        /// <summary>Cast slot <paramref name="i"/> at a world point (also used by tests).</summary>
+        public bool TryCast(int i, Vector3 aim)
+        {
+            var s = slots[i];
+            if (s == null || castingSlot >= 0 || hero.Status.IsStunned) return false;
+            if (Time.time < cooldownUntil[i]) { CastFailed?.Invoke(i, "cooldown"); return false; }
+            if (!hero.Mana.Spend(s.manaCost)) { CastFailed?.Invoke(i, "mana"); return false; }
+
+            cooldownUntil[i] = Time.time + s.cooldown;
+            castPoint = aim;
+            hero.Movement.Stop();
+            if (TryGetComponent(out PlayerCombat combat)) combat.ClearTarget();
+
+            if (s.castTime > 0f) { castingSlot = i; castEnd = Time.time + s.castTime; }
+            else SkillEffects.Execute(s, hero, aim);
+            return true;
+        }
+
+        Vector3 AimPoint()
+        {
+            if (cam == null) return transform.position + transform.forward * 5f;
+            var ray = GameInput.MouseRay(cam);
+            if (Physics.Raycast(ray, out var hit, 200f, Layers.GroundMask | Layers.EnemyMask, QueryTriggerInteraction.Ignore))
+                return hit.point;
+            var plane = new Plane(Vector3.up, transform.position);
+            return plane.Raycast(ray, out float enter) ? ray.GetPoint(enter) : transform.position + transform.forward * 5f;
+        }
+
+        void Face(Vector3 dir)
+        {
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * Time.deltaTime);
+        }
+    }
+}

@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92f45c4f9ca83fa458772c264b6824d2, type: 3}
+  m_Name: LootSettings
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootSettings
+  rarityWeights:
+  - 60
+  - 28
+  - 10
+  - 2
+  - 0.3
+  affixes:
+  - stat: 0
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 1
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 2
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 3
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 4
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 5
+    minFlat: 1
+    maxFlat: 2
+    minPercent: 0
+    maxPercent: 0
+    slots: 0700000008000000
+  - stat: 6
+    minFlat: 5
+    maxFlat: 15
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 8
+    minFlat: 4
+    maxFlat: 12
+    minPercent: 0
+    maxPercent: 0
+    slots: 
+  - stat: 9
+    minFlat: 0.2
+    maxFlat: 0.6
+    minPercent: 0
+    maxPercent: 0
+    slots: 0700000008000000
+  - stat: 12
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 0300000004000000050000000600000002000000
+  - stat: 13
+    minFlat: 1
+    maxFlat: 3
+    minPercent: 0
+    maxPercent: 0
+    slots: 01000000
+  - stat: 15
+    minFlat: 0.01
+    maxFlat: 0.03
+    minPercent: 0
+    maxPercent: 0
+    slots: 010000000700000005000000
+  - stat: 16
+    minFlat: 0
+    maxFlat: 0
+    minPercent: 0.03
+    maxPercent: 0.08
+    slots: 010000000700000008000000
+  - stat: 17
+    minFlat: 0
+    maxFlat: 0
+    minPercent: 0.02
+    maxPercent: 0.05
+    slots: 06000000

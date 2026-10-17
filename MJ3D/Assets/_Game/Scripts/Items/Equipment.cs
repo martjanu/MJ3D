@@ -1,0 +1,95 @@
+using System;
+
+namespace Ashvale.Items
+{
+    /// <summary>The nine worn positions. Rings have two.</summary>
+    public enum WornSlot { Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring1, Ring2, Amulet }
+
+    /// <summary>
+    /// What the hero wears. Pure data and slot rules (two-handed weapons block the off-hand);
+    /// stat requirements and inventory space are checked by the owner before calling <see cref="Equip"/>.
+    /// </summary>
+    public class Equipment
+    {
+        public const int SlotCount = 9;
+        readonly ItemInstance[] worn = new ItemInstance[SlotCount];
+
+        public event Action Changed;
+
+        public ItemInstance this[WornSlot s] => worn[(int)s];
+
+        public ItemInstance Weapon => worn[(int)WornSlot.Weapon];
+
+        public static string Label(WornSlot s)
+        {
+            switch (s)
+            {
+                case WornSlot.OffHand: return "Off-hand";
+                case WornSlot.Ring1: return "Ring";
+                case WornSlot.Ring2: return "Ring";
+                default: return s.ToString();
+            }
+        }
+
+        /// <summary>The worn slot an item would go into (free ring slot preferred).</summary>
+        public WornSlot? TargetSlot(ItemDefinition def)
+        {
+            switch (def.slot)
+            {
+                case EquipSlot.Weapon: return WornSlot.Weapon;
+                case EquipSlot.OffHand: return WornSlot.OffHand;
+                case EquipSlot.Helmet: return WornSlot.Helmet;
+                case EquipSlot.Chest: return WornSlot.Chest;
+                case EquipSlot.Gloves: return WornSlot.Gloves;
+                case EquipSlot.Boots: return WornSlot.Boots;
+                case EquipSlot.Amulet: return WornSlot.Amulet;
+                case EquipSlot.Ring: return worn[(int)WornSlot.Ring1] == null || worn[(int)WornSlot.Ring2] != null ? WornSlot.Ring1 : WornSlot.Ring2;
+                default: return null;
+            }
+        }
+
+        /// <summary>How many items equipping this would take off (to check inventory space first).</summary>
+        public int DisplacedCount(ItemDefinition def)
+        {
+            var target = TargetSlot(def);
+            if (target == null) return 0;
+            int n = worn[(int)target.Value] != null ? 1 : 0;
+            if (def.twoHanded && worn[(int)WornSlot.OffHand] != null) n++;
+            if (def.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded) n++;
+            return n;
+        }
+
+        /// <summary>Wear <paramref name="item"/>; writes whatever had to come off into <paramref name="removedA"/>/<paramref name="removedB"/>.</summary>
+        public bool Equip(ItemInstance item, out ItemInstance removedA, out ItemInstance removedB)
+        {
+            removedA = removedB = null;
+            var target = item != null ? TargetSlot(item.Definition) : null;
+            if (target == null) return false;
+            int t = (int)target.Value;
+            removedA = worn[t];
+            if (item.Definition.twoHanded) { removedB = worn[(int)WornSlot.OffHand]; worn[(int)WornSlot.OffHand] = null; }
+            else if (item.Definition.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded)
+            { removedB = Weapon; worn[(int)WornSlot.Weapon] = null; }
+            worn[t] = item;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public ItemInstance Unequip(WornSlot s)
+        {
+            var it = worn[(int)s];
+            if (it == null) return null;
+            worn[(int)s] = null;
+            Changed?.Invoke();
+            return it;
+        }
+
+        /// <summary>Remove a specific instance (it broke). Returns the slot it was in, or null.</summary>
+        public WornSlot? Remove(ItemInstance item)
+        {
+            for (int i = 0; i < SlotCount; i++)
+                if (ReferenceEquals(worn[i], item)) { worn[i] = null; Changed?.Invoke(); return (WornSlot)i; }
+            return null;
+        }
+    }
+}

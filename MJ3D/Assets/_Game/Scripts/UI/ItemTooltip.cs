@@ -1,0 +1,151 @@
+using System.Text;
+using Ashvale.Core;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Stats;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Item details on hover: name in rarity colour, damage/armor, bonuses, effects, requirements
+    /// (red when not met), durability, weight and value. Follows the mouse on its own top-most canvas.
+    /// </summary>
+    public class ItemTooltip : MonoBehaviour
+    {
+        static ItemTooltip instance;
+
+        RectTransform panel, canvasRect;
+        Text text;
+        Canvas canvas;
+        ItemInstance shown;
+        readonly StringBuilder sb = new StringBuilder(512);
+
+        void Awake()
+        {
+            instance = this;
+            canvas = UIFactory.CreateCanvas("Tooltip Canvas", 50, transform);
+            canvasRect = (RectTransform)canvas.transform;
+            var bg = UIFactory.Image("Tooltip", canvas.transform, new Color(0.05f, 0.04f, 0.03f, 0.96f));
+            panel = bg.rectTransform;
+            panel.anchorMin = panel.anchorMax = Vector2.zero;
+            panel.pivot = new Vector2(0f, 1f);
+            var outline = bg.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.55f, 0.42f, 0.25f, 0.9f);
+            var layout = bg.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(12, 12, 10, 10);
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandHeight = false;
+            var fit = bg.gameObject.AddComponent<ContentSizeFitter>();
+            fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            text = UIFactory.Text("Text", panel, "", 17, Color.white, TextAnchor.UpperLeft);
+            text.supportRichText = true;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var le = text.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = 300f;
+            panel.gameObject.SetActive(false);
+        }
+
+        void OnDestroy() { if (instance == this) instance = null; }
+
+        public static void Show(ItemInstance item)
+        {
+            if (instance == null) return;
+            if (item == null) { Hide(); return; }
+            instance.shown = item;
+            instance.text.text = instance.Build(item);
+            instance.panel.gameObject.SetActive(true);
+            instance.Follow();
+        }
+
+        public static void Hide()
+        {
+            if (instance == null) return;
+            instance.shown = null;
+            instance.panel.gameObject.SetActive(false);
+        }
+
+        void LateUpdate() { if (shown != null) Follow(); }
+
+        void Follow()
+        {
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, GameInput.MousePosition, null, out var local);
+            // local is relative to the canvas centre; panel anchors are bottom-left.
+            Vector2 size = canvasRect.rect.size;
+            Vector2 p = local + size * 0.5f + new Vector2(18f, -18f);
+            Vector2 ps = panel.rect.size;
+            if (p.x + ps.x > size.x) p.x = p.x - ps.x - 36f;
+            if (p.y - ps.y < 0f) p.y = ps.y + 4f;
+            panel.anchoredPosition = p;
+        }
+
+        static string C(Color c) => "#" + UIFactory.Hex(c);
+        const string Gray = "#A8A29A", Green = "#7CE07C", Red = "#FF6A5A", Gold = "#FFD24D";
+
+        string Build(ItemInstance it)
+        {
+            var d = it.Definition;
+            var hero = Hero.Current;
+            sb.Clear();
+            sb.Append("<b><size=20><color=").Append(C(it.NameColor)).Append('>').Append(it.Name).Append("</color></size></b>\n");
+            sb.Append("<color=").Append(Gray).Append('>').Append(CategoryLine(d)).Append("</color>\n");
+
+            if (d.category == ItemCategory.Weapon)
+                sb.Append("Damage <b>").Append(it.Damage.ToString("0.#")).Append("</b> ").Append(d.damageType)
+                  .Append("  ·  ").Append(d.attackInterval.ToString("0.0#")).Append(" s per hit  ·  reach ").Append(d.range.ToString("0.#")).Append(" m\n");
+            if (it.Armor > 0f) sb.Append("Armor <b>").Append(it.Armor.ToString("0.#")).Append("</b>\n");
+
+            if (d.bonuses != null) foreach (var b in d.bonuses) sb.Append(b).Append('\n');
+            foreach (var b in it.Affixes) sb.Append("<color=").Append(Green).Append('>').Append(b).Append("</color>\n");
+
+            if (d.IsConsumable)
+            {
+                string over = d.overSeconds > 0f ? " over " + d.overSeconds.ToString("0") + " s" : "";
+                if (d.restoreHealth > 0f) sb.Append("Restores ").Append(d.restoreHealth.ToString("0")).Append(" HP").Append(over).Append('\n');
+                if (d.restoreMana > 0f) sb.Append("Restores ").Append(d.restoreMana.ToString("0")).Append(" mana").Append(over).Append('\n');
+                if (d.restoreStamina > 0f) sb.Append("Restores ").Append(d.restoreStamina.ToString("0")).Append(" stamina").Append(over).Append('\n');
+            }
+
+            if (d.requirements != null && d.requirements.Length > 0)
+                foreach (var r in d.requirements)
+                {
+                    bool ok = hero == null || hero.Stats.Meets(r);
+                    sb.Append("<color=").Append(ok ? Gray : Red).Append(">Requires ").Append(r.minimum).Append(' ').Append(StatInfo.Label(r.stat)).Append("</color>\n");
+                }
+
+            if (d.Breakable)
+            {
+                float pct = it.Durability01;
+                string col = pct > 0.5f ? Gray : pct > 0.2f ? Gold : Red;
+                sb.Append("<color=").Append(col).Append(">Durability ").Append(Mathf.CeilToInt(it.Durability)).Append(" / ").Append(Mathf.RoundToInt(it.MaxDurability)).Append("</color>\n");
+            }
+            else if (d.IsEquippable) sb.Append("<color=").Append(Gray).Append(">Never breaks</color>\n");
+
+            if (!string.IsNullOrEmpty(d.description)) sb.Append("<i><color=").Append(Gray).Append('>').Append(d.description).Append("</color></i>\n");
+
+            sb.Append("<color=").Append(Gray).Append(">Weight ").Append(it.TotalWeight.ToString("0.##")).Append(" kg  ·  </color><color=").Append(Gold).Append('>')
+              .Append(it.UnitValue * it.Count).Append(" gold</color>");
+            if (d.IsEquippable) sb.Append("\n<color=").Append(Gray).Append(">Left click: equip</color>");
+            else if (d.IsConsumable) sb.Append("\n<color=").Append(Gray).Append(">Left click: use</color>");
+            return sb.ToString();
+        }
+
+        static string CategoryLine(ItemDefinition d)
+        {
+            switch (d.category)
+            {
+                case ItemCategory.Weapon: return d.twoHanded ? "Two-handed weapon" : "One-handed weapon";
+                case ItemCategory.Armor: return d.slot == EquipSlot.OffHand ? "Off-hand" : "Armor · " + d.slot;
+                case ItemCategory.Accessory: return d.slot.ToString();
+                case ItemCategory.Consumable: return "Consumable";
+                case ItemCategory.Material: return "Material";
+                case ItemCategory.SkillBook: return "Skill book";
+                case ItemCategory.Quest: return "Quest item";
+                default: return "Item";
+            }
+        }
+    }
+}

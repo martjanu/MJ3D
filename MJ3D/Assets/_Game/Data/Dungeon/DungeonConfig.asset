@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bbbe0620ebe055499dc34c25883074b, type: 3}
+  m_Name: DungeonConfig
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dungeon.DungeonConfig
+  cellSize: 2
+  width: 60
+  height: 60
+  chambersMin: 8
+  chambersMax: 11
+  chamberSpacing: 6
+  chamberRadiusMin: 3
+  chamberRadiusMax: 6
+  loopChance: 0.25
+  smoothingPasses: 4
+  roughness: 0.2
+  wallHeight: 2.2
+  groundMaterial: {fileID: 2100000, guid: 69bc89760e6e29648a7ec3a1a1b3751a, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 1c64c9b2ed89b22488df42f5793ffe9b, type: 2}
+  safeRadius: 12
+  packs:
+  - name: Rat swarm
+    members:
+    - enemy: {fileID: 11400000, guid: 655538a4f58b45042829e6410e7948fa, type: 2}
+      min: 3
+      max: 5
+    minFloor: 1
+    maxFloor: 4
+    weight: 3
+    extraPerFloor: 0.6
+  - name: Skeleton patrol
+    members:
+    - enemy: {fileID: 11400000, guid: faf52a64e78b14140b03f2bcf126aa01, type: 2}
+      min: 1
+      max: 2
+    - enemy: {fileID: 11400000, guid: ca73801a24e3066438b3efeb7e73a588, type: 2}
+      min: 0
+      max: 1
+    minFloor: 1
+    maxFloor: 4
+    weight: 2
+    extraPerFloor: 0.35
+  - name: Archer nest
+    members:
+    - enemy: {fileID: 11400000, guid: ca73801a24e3066438b3efeb7e73a588, type: 2}
+      min: 2
+      max: 3
+    minFloor: 2
+    maxFloor: 4
+    weight: 1
+    extraPerFloor: 0.3
+  - name: Haunting
+    members:
+    - enemy: {fileID: 11400000, guid: ede1ef3ff1bc9e34fac73c5380218e33, type: 2}
+      min: 1
+      max: 2
+    - enemy: {fileID: 11400000, guid: faf52a64e78b14140b03f2bcf126aa01, type: 2}
+      min: 0
+      max: 1
+    minFloor: 3
+    maxFloor: 4
+    weight: 2
+    extraPerFloor: 0.5
+  floors:
+  - packsMin: 5
+    packsMax: 6
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+  - packsMin: 6
+    packsMax: 7
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+  - packsMin: 7
+    packsMax: 8
+    chestsMin: 3
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+  - packsMin: 8
+    packsMax: 9
+    chestsMin: 3
+    chestsMax: 4
+    chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+  safeZoneCount: 2
+  regrowth: 0.1

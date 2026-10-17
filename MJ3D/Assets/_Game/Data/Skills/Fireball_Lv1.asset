@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: Fireball_Lv1
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_fireball_1
+  displayName: Fireball
+  description: Hurls a ball of fire that explodes on impact.
+  shortLabel: FIRE
+  color: {r: 1, g: 0.45, b: 0.1, a: 1}
+  kind: 0
+  element: 1
+  manaCost: 18
+  cooldown: 1.5
+  castTime: 0.35
+  baseDamage: 24
+  range: 14
+  radius: 2.2
+  critChance: 0.05
+  knockback: 2
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.55
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3

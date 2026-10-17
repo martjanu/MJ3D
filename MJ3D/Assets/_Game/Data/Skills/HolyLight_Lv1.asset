@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: HolyLight_Lv1
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_holylight_1
+  displayName: Holy Light
+  description: Heals you and burns nearby undead and ghosts.
+  shortLabel: HOLY
+  color: {r: 1, g: 0.9, b: 0.45, a: 1}
+  kind: 4
+  element: 7
+  manaCost: 25
+  cooldown: 10
+  castTime: 0.5
+  baseDamage: 20
+  range: 12
+  radius: 5
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 35
+  damagesTags: 3

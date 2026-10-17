@@ -1,0 +1,133 @@
+using Ashvale.CameraSystem;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Stats;
+using UnityEngine;
+
+namespace Ashvale.Player
+{
+    /// <summary>
+    /// Root component of the hero: owns <see cref="CharacterStats"/>, mana and stamina, keeps health,
+    /// armor and speed in sync with the derived stats, and handles death (disables control, publishes
+    /// <see cref="PlayerDiedEvent"/>).
+    /// </summary>
+    [RequireComponent(typeof(Damageable), typeof(StatusEffects), typeof(PlayerMovement))]
+    [DefaultExecutionOrder(-20)]
+    public class Hero : MonoBehaviour
+    {
+        [SerializeField] HeroConfig config;
+
+        public static Hero Current { get; private set; }
+
+        public HeroConfig Config => config;
+        // Lazy so other components can safely use them from their own Awake/OnEnable.
+        public Damageable Damageable => damageable != null ? damageable : (damageable = GetComponent<Damageable>());
+        public StatusEffects Status => status != null ? status : (status = GetComponent<StatusEffects>());
+        public PlayerMovement Movement => movement != null ? movement : (movement = GetComponent<PlayerMovement>());
+        Damageable damageable;
+        StatusEffects status;
+        PlayerMovement movement;
+
+        /// <summary>Attributes, level, XP and every derived number (gear and buffs included).</summary>
+        public CharacterStats Stats { get; private set; }
+        public ResourcePool Mana { get; private set; }
+        public ResourcePool Stamina { get; private set; }
+        public bool IsAlive => Damageable.IsAlive;
+        public float SpellPower => Stats.Get(Stat.SpellPower);
+
+        /// <summary>Set by the inventory when carrying more than the weight limit (1 = not slowed).</summary>
+        public float OverweightMultiplier { get; set; } = 1f;
+
+        /// <summary>Multiplier for HP/mana/stamina regen (town and safe zones use higher values).</summary>
+        public float RegenMultiplier { get; set; } = 1f;
+
+        public event System.Action Died;
+        public event System.Action Revived;
+
+        void Awake()
+        {
+            Stats = new CharacterStats(config.formulas, config.xpCurve, config.pointsPerLevel, config.startingAttribute);
+            Damageable.Configure(Stats.Get(Stat.MaxHealth), Stats.Get(Stat.HealthRegen), Stats.Get(Stat.Armor), null, CreatureTag.Hero);
+            Mana = new ResourcePool(Stats.Get(Stat.MaxMana), Stats.Get(Stat.ManaRegen));
+            Stamina = new ResourcePool(Stats.Get(Stat.MaxStamina), Stats.Get(Stat.StaminaRegen));
+            Stats.Changed += ApplyStats;
+        }
+
+        void OnDestroy() { if (Stats != null) Stats.Changed -= ApplyStats; }
+
+        void OnEnable()
+        {
+            Current = this;
+            Damageable.Died += HandleDeath;
+            Damageable.Damaged += HandleDamaged;
+        }
+
+        void OnDisable()
+        {
+            if (Current == this) Current = null;
+            Damageable.Died -= HandleDeath;
+            Damageable.Damaged -= HandleDamaged;
+        }
+
+        /// <summary>Push derived numbers into the resource pools and defenses. Current values are kept (clamped).</summary>
+        void ApplyStats()
+        {
+            var hp = Damageable.Health;
+            hp.SetMax(Stats.Get(Stat.MaxHealth), false);
+            hp.RegenPerSecond = Stats.Get(Stat.HealthRegen);
+            Mana.SetMax(Stats.Get(Stat.MaxMana), false);
+            Mana.RegenPerSecond = Stats.Get(Stat.ManaRegen);
+            Stamina.SetMax(Stats.Get(Stat.MaxStamina), false);
+            Stamina.RegenPerSecond = Stats.Get(Stat.StaminaRegen);
+            Damageable.Armor = Stats.Get(Stat.Armor);
+        }
+
+        /// <summary>Refill HP, mana and stamina (level up, sleeping).</summary>
+        public void RestoreAll()
+        {
+            if (!IsAlive) return;
+            Damageable.Health.Fill();
+            Mana.Fill();
+            Stamina.Fill();
+        }
+
+        void Update()
+        {
+            if (!IsAlive) return;
+            float dt = Time.deltaTime;
+            Damageable.RegenMultiplier = RegenMultiplier;
+            Mana.Tick(dt, RegenMultiplier);
+            Stamina.Tick(dt, RegenMultiplier);
+            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier;
+            Movement.Rooted = Status.IsRooted;
+        }
+
+        void HandleDamaged(DamageResult result, DamageInfo info)
+        {
+            if (result.immune || result.final <= 0f) return;
+            float share = result.final / Damageable.Health.Max;
+            if (IsoCameraRig.Main != null) IsoCameraRig.Main.AddTrauma(Mathf.Clamp(0.15f + share * 2f, 0.15f, 0.6f));
+        }
+
+        void HandleDeath()
+        {
+            Movement.Stop();
+            Movement.AcceptInput = false;
+            Movement.Agent.enabled = false;
+            Died?.Invoke();
+            EventBus.Publish(new PlayerDiedEvent());
+        }
+
+        /// <summary>Full restore and re-enable control (placeholder until the step 5 death reset).</summary>
+        public void Revive(Vector3 position)
+        {
+            Movement.Agent.enabled = true;
+            Movement.Warp(position);
+            Damageable.Revive();
+            Mana.Fill();
+            Stamina.Fill();
+            Movement.AcceptInput = true;
+            Revived?.Invoke();
+        }
+    }
+}

@@ -1,0 +1,61 @@
+using Ashvale.Combat;
+using UnityEngine;
+
+namespace Ashvale.AI
+{
+    /// <summary>All tunable data for one enemy type. One asset per type (Giant Rat, Skeleton Warrior...).</summary>
+    [CreateAssetMenu(fileName = "Enemy", menuName = "Ashvale/Enemy")]
+    public class EnemyDefinition : ScriptableObject
+    {
+        [Header("Identity")]
+        [Tooltip("Stable id used by quests and saves.")]
+        public string id = "enemy_id";
+        public string displayName = "Enemy";
+        public CreatureTag tags;
+
+        [Header("Defense")]
+        [Min(1)] public float maxHealth = 40f;
+        [Min(0)] public float armor = 0f;
+        [Tooltip("Element multipliers: 0 immune, 0.5 resist, 1.5 weak.")]
+        public Resistance[] resistances;
+
+        [Header("Movement")]
+        [Range(0.5f, 10f)] public float moveSpeed = 3.5f;
+        [Tooltip("Distance at which the enemy notices the hero (needs line of sight).")]
+        [Range(1f, 40f)] public float aggroRange = 9f;
+        [Tooltip("How far from home it will chase before giving up.")]
+        [Range(5f, 80f)] public float leashRange = 25f;
+        [Tooltip("Nearby idle allies within this radius join the fight.")]
+        [Range(0f, 30f)] public float packAlertRadius = 8f;
+
+        [Header("Attack")]
+        public bool isRanged;
+        public DamageType attackType = DamageType.Physical;
+        [Min(0)] public float attackDamage = 6f;
+        [Tooltip("Distance from body edge at which it can attack.")]
+        [Range(0.3f, 25f)] public float attackRange = 1.2f;
+        [Tooltip("Telegraph time before the hit lands. Interrupted by stun.")]
+        [Range(0.05f, 3f)] public float windup = 0.6f;
+        [Tooltip("Pause after attacking.")]
+        [Range(0f, 3f)] public float recovery = 0.5f;
+        [Tooltip("Minimum time between attacks.")]
+        [Range(0.2f, 10f)] public float attackCooldown = 1.2f;
+        [Range(0f, 5f)] public float knockback = 0.5f;
+
+        [Header("Ranged")]
+        [Range(2f, 40f)] public float projectileSpeed = 14f;
+        public Color projectileColor = new Color(0.9f, 0.85f, 0.7f);
+
+        [Header("Rewards")]
+        [Min(0)] public int xp = 5;
+        [Tooltip("After this many kills the type is mastered and gives no more XP (loot still drops).")]
+        [Min(1)] public int masteryKills = 30;
+        public Ashvale.Items.LootTable lootTable;
+
+        [Header("Placeholder look")]
+        public Color color = Color.gray;
+        [Tooltip("Optional body material (e.g. transparent for ghosts). Used by spawners.")]
+        public Material bodyMaterial;
+        [Range(0.3f, 3f)] public float scale = 1f;
+    }
+}

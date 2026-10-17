@@ -1,0 +1,78 @@
+using Ashvale.Combat;
+using UnityEngine;
+
+namespace Ashvale.Skills
+{
+    public enum SkillKind
+    {
+        /// <summary>Flies toward the cursor; optional explosion radius.</summary>
+        Projectile,
+        /// <summary>Burst around the caster (damage + crowd control).</summary>
+        Nova,
+        /// <summary>Hits the enemy nearest the cursor, then jumps between nearby enemies.</summary>
+        Chain,
+        /// <summary>Short teleport toward the cursor.</summary>
+        Blink,
+        /// <summary>Heals the caster; damages enemies with the bonus tags around them.</summary>
+        HolyLight
+    }
+
+    /// <summary>
+    /// One skill (= one skill book). Fireball Lv1 and Fireball Lv2 are separate assets.
+    /// Damage and healing scale with the hero's spell power.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Skill", menuName = "Ashvale/Skill")]
+    public class SkillDefinition : ScriptableObject
+    {
+        [Header("Identity")]
+        [Tooltip("Stable id used in saves (never change once shipped).")]
+        public string id = "skill_id";
+        public string displayName = "Skill";
+        [TextArea(2, 4)] public string description;
+        [Tooltip("Short label for the skill bar until icons exist.")]
+        public string shortLabel = "SK";
+        public Color color = Color.white;
+
+        [Header("Type")]
+        public SkillKind kind = SkillKind.Projectile;
+        public DamageType element = DamageType.Fire;
+
+        [Header("Cost")]
+        [Min(0)] public float manaCost = 10f;
+        [Tooltip("Seconds before the skill can be used again.")]
+        [Min(0)] public float cooldown = 1f;
+        [Tooltip("Cast time before release; interrupted by stun.")]
+        [Range(0f, 3f)] public float castTime = 0.2f;
+
+        [Header("Effect")]
+        [Min(0)] public float baseDamage = 20f;
+        [Tooltip("Max distance from the caster (projectile travel, blink, chain first target).")]
+        [Min(0)] public float range = 12f;
+        [Tooltip("Nova / explosion / holy light radius. 0 = single target.")]
+        [Min(0)] public float radius = 0f;
+        [Range(0f, 1f)] public float critChance = 0.05f;
+        [Range(0f, 10f)] public float knockback = 0f;
+
+        [Header("Projectile")]
+        [Min(1)] public float projectileSpeed = 16f;
+        [Range(0.05f, 1.5f)] public float projectileRadius = 0.3f;
+        [Range(0.1f, 2f)] public float projectileScale = 0.45f;
+
+        [Header("Chain")]
+        [Range(0, 10)] public int chainJumps = 0;
+        [Min(0)] public float chainRange = 6f;
+        [Tooltip("Damage multiplier per jump.")]
+        [Range(0.1f, 1f)] public float chainFalloff = 0.75f;
+
+        [Header("Crowd control")]
+        [Min(0)] public float stunSeconds = 0f;
+        [Min(0)] public float rootSeconds = 0f;
+        [Range(0.1f, 1f)] public float slowFactor = 1f;
+        [Min(0)] public float slowSeconds = 0f;
+
+        [Header("Holy Light")]
+        [Min(0)] public float healAmount = 0f;
+        [Tooltip("Only enemies with these tags take damage from Holy Light.")]
+        public CreatureTag damagesTags = CreatureTag.Undead | CreatureTag.Ghost;
+    }
+}

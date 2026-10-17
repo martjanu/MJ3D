@@ -1,0 +1,74 @@
+using Ashvale.Combat;
+using Ashvale.Stats;
+using UnityEngine;
+
+namespace Ashvale.Items
+{
+    public enum ItemCategory { Weapon, Armor, Accessory, Consumable, Material, SkillBook, Quest, Misc }
+
+    /// <summary>Where an item is worn. Rings fit either ring slot.</summary>
+    public enum EquipSlot { None, Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring, Amulet }
+
+    public enum Rarity { Common, Uncommon, Rare, Epic, Legendary }
+
+    /// <summary>
+    /// Static data for one kind of item. Runtime state (rarity, rolled bonuses, durability, stack count)
+    /// lives in <see cref="ItemInstance"/>; never change these assets at runtime.
+    /// </summary>
+    [CreateAssetMenu(fileName = "Item", menuName = "Ashvale/Item")]
+    public class ItemDefinition : ScriptableObject
+    {
+        [Header("Identity")]
+        [Tooltip("Stable id used in saves and quests (never change once shipped).")]
+        public string id = "item_id";
+        public string displayName = "Item";
+        [TextArea(2, 4)] public string description;
+        [Tooltip("Short label shown in slots until icons exist.")]
+        public string shortLabel = "IT";
+        public Color iconColor = Color.gray;
+        public ItemCategory category = ItemCategory.Misc;
+        public EquipSlot slot = EquipSlot.None;
+
+        [Header("Inventory")]
+        [Min(0)] public float weight = 1f;
+        [Tooltip("Base sell value in gold (rarity multiplies it).")]
+        [Min(0)] public int value = 1;
+        [Min(1)] public int maxStack = 1;
+        [Tooltip("Gear can roll Uncommon+ with random bonuses when dropped.")]
+        public bool canRollRarity;
+
+        [Header("Equipping")]
+        public StatRequirement[] requirements;
+        [Tooltip("Fixed bonuses every copy has.")]
+        public StatBonus[] bonuses;
+
+        [Header("Weapon")]
+        [Min(0)] public float damage;
+        public DamageType damageType = DamageType.Physical;
+        [Tooltip("Seconds between swings before attack speed.")]
+        [Range(0.2f, 3f)] public float attackInterval = 1f;
+        [Tooltip("Reach from body edge in metres.")]
+        [Range(0.5f, 4f)] public float range = 1.4f;
+        [Tooltip("Uses both hands: the off-hand slot must stay empty.")]
+        public bool twoHanded;
+
+        [Header("Armor")]
+        [Min(0)] public float armor;
+
+        [Header("Durability")]
+        [Tooltip("0 = never breaks (magic staffs, jewellery).")]
+        [Min(0)] public float maxDurability;
+
+        [Header("Consumable")]
+        [Min(0)] public float restoreHealth;
+        [Min(0)] public float restoreMana;
+        [Min(0)] public float restoreStamina;
+        [Tooltip("0 = instant; otherwise the restore is spread over this many seconds.")]
+        [Min(0)] public float overSeconds;
+
+        public bool IsEquippable => slot != EquipSlot.None;
+        public bool IsStackable => maxStack > 1;
+        public bool IsConsumable => category == ItemCategory.Consumable;
+        public bool Breakable => maxDurability > 0f;
+    }
+}

@@ -1,0 +1,84 @@
+using System;
+using Ashvale.AI;
+using Ashvale.Items;
+using UnityEngine;
+
+namespace Ashvale.Dungeon
+{
+    [Serializable]
+    public struct PackMember
+    {
+        public EnemyDefinition enemy;
+        [Min(0)] public int min;
+        [Min(0)] public int max;
+    }
+
+    /// <summary>A kind of enemy group ("rat swarm", "skeleton patrol") and the floors it appears on.</summary>
+    [Serializable]
+    public struct PackTemplate
+    {
+        public string name;
+        public PackMember[] members;
+        [Min(1)] public int minFloor;
+        [Min(1)] public int maxFloor;
+        [Min(0)] public float weight;
+        [Tooltip("Extra members added per floor below minFloor (deeper = bigger groups).")]
+        [Min(0)] public float extraPerFloor;
+    }
+
+    /// <summary>Content budget for one floor (packs, chests).</summary>
+    [Serializable]
+    public struct FloorSettings
+    {
+        [Min(0)] public int packsMin;
+        [Min(0)] public int packsMax;
+        [Min(0)] public int chestsMin;
+        [Min(0)] public int chestsMax;
+        public LootTable chestLoot;
+    }
+
+    /// <summary>All numbers for generating Mossfang Hollow floors 1-4. Tune here, not in code.</summary>
+    [CreateAssetMenu(fileName = "DungeonConfig", menuName = "Ashvale/Dungeon Config")]
+    public class DungeonConfig : ScriptableObject
+    {
+        [Header("Layout (cells)")]
+        [Tooltip("Metres per grid cell.")]
+        [Range(1f, 4f)] public float cellSize = 2f;
+        [Range(30, 120)] public int width = 60;
+        [Range(30, 120)] public int height = 60;
+        [Range(3, 20)] public int chambersMin = 8;
+        [Range(3, 20)] public int chambersMax = 11;
+        [Tooltip("Minimum wall gap between chambers in cells (longer = more tunnels, more distinct rooms).")]
+        [Range(1f, 15f)] public float chamberSpacing = 6f;
+        [Range(2f, 10f)] public float chamberRadiusMin = 3f;
+        [Range(2f, 12f)] public float chamberRadiusMax = 6f;
+        [Tooltip("Chance to add a non-tree tunnel between near chambers (loops).")]
+        [Range(0f, 1f)] public float loopChance = 0.25f;
+        [Range(0, 8)] public int smoothingPasses = 4;
+        [Tooltip("Share of wall cells near open space that start open before smoothing (rougher caves).")]
+        [Range(0f, 0.8f)] public float roughness = 0.2f;
+
+        [Header("Look")]
+        [Range(1f, 5f)] public float wallHeight = 2.2f;
+        public Material groundMaterial;
+        public Material wallMaterial;
+
+        [Header("Content")]
+        [Tooltip("No enemies within this many metres of the arrival stairs or a safe zone.")]
+        [Range(4f, 30f)] public float safeRadius = 12f;
+        public PackTemplate[] packs;
+        [Tooltip("Index 0 = floor 1.")]
+        public FloorSettings[] floors;
+        [Tooltip("Exactly this many safe zones across floors 1-4.")]
+        [Range(0, 4)] public int safeZoneCount = 2;
+
+        [Header("Respawn")]
+        [Tooltip("Each time you come back to a floor that isn't fully cleared, this share of the survivors' number returns.")]
+        [Range(0f, 1f)] public float regrowth = 0.1f;
+
+        public const int GeneratedFloors = 4;
+
+        public FloorSettings Floor(int floor) =>
+            floors != null && floors.Length > 0 ? floors[Mathf.Clamp(floor - 1, 0, floors.Length - 1)] : new FloorSettings { packsMin = 4, packsMax = 6, chestsMin = 1, chestsMax = 2 };
+    }
+}

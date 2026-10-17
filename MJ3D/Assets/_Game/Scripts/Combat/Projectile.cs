@@ -1,0 +1,102 @@
+using Ashvale.Core;
+using UnityEngine;
+
+namespace Ashvale.Combat
+{
+    /// <summary>Settings for one projectile launch (fireball, spirit bolt, arrow...).</summary>
+    public struct ProjectileSpec
+    {
+        public Vector3 origin;
+        public Vector3 direction;
+        public float speed;
+        public float maxDistance;
+        public float radius;
+        public int targetMask;
+        public float explodeRadius;
+        public DamageInfo damage;
+        public Color color;
+        public float visualScale;
+    }
+
+    /// <summary>
+    /// Pooled projectile. Sweeps a sphere each frame against targets and walls; on impact damages the
+    /// target or everything in the explosion radius, then returns itself to the pool.
+    /// </summary>
+    public class Projectile : MonoBehaviour
+    {
+        static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+
+        ProjectileSpec spec;
+        float travelled;
+        bool live;
+        Renderer rend;
+        MaterialPropertyBlock block;
+
+        void Awake()
+        {
+            rend = GetComponentInChildren<Renderer>();
+            block = new MaterialPropertyBlock();
+        }
+
+        public void Launch(ProjectileSpec s)
+        {
+            spec = s;
+            spec.direction.y = 0f;
+            spec.direction = spec.direction.sqrMagnitude > 0.0001f ? spec.direction.normalized : Vector3.forward;
+            travelled = 0f;
+            live = true;
+            transform.position = s.origin;
+            transform.rotation = Quaternion.LookRotation(spec.direction);
+            transform.localScale = Vector3.one * (s.visualScale > 0f ? s.visualScale : 0.4f);
+            if (rend != null)
+            {
+                rend.GetPropertyBlock(block);
+                block.SetColor(BaseColorId, s.color);
+                block.SetColor(EmissionId, s.color * 2f);
+                rend.SetPropertyBlock(block);
+            }
+        }
+
+        void Update()
+        {
+            if (!live) return;
+            float step = spec.speed * Time.deltaTime;
+            int mask = spec.targetMask | Layers.WallMask;
+
+            if (Physics.SphereCast(transform.position, spec.radius, spec.direction, out var hit, step, mask, QueryTriggerInteraction.Ignore))
+            {
+                Impact(hit.point, hit.collider);
+                return;
+            }
+
+            transform.position += spec.direction * step;
+            travelled += step;
+            if (travelled >= spec.maxDistance) Impact(transform.position, null);
+        }
+
+        void Impact(Vector3 point, Collider hitCollider)
+        {
+            live = false;
+            var info = spec.damage;
+            info.hitPoint = point;
+
+            if (spec.explodeRadius > 0f)
+            {
+                var targets = CombatQuery.InSphere(point, spec.explodeRadius, spec.targetMask);
+                for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
+                CombatFx.Burst(point, spec.explodeRadius, spec.color, 0.3f);
+            }
+            else
+            {
+                if (hitCollider != null && ((1 << hitCollider.gameObject.layer) & spec.targetMask) != 0)
+                {
+                    var d = hitCollider.GetComponentInParent<Damageable>();
+                    if (d != null) d.ApplyDamage(info);
+                }
+                CombatFx.Burst(point, 0.6f, spec.color, 0.15f);
+            }
+            CombatFx.ReleaseProjectile(this);
+        }
+    }
+}

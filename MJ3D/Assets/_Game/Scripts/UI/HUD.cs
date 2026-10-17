@@ -1,0 +1,130 @@
+using Ashvale.Player;
+using Ashvale.Skills;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// Player HUD: HP / mana / stamina bars (bottom left) and the Q W E R skill bar (bottom centre)
+    /// with cooldown overlays, not-enough-mana tint and a cast bar. Builds its own placeholder UI.
+    /// </summary>
+    public class HUD : MonoBehaviour
+    {
+        [SerializeField] Hero hero;
+        [SerializeField] SkillCaster caster;
+
+        static readonly string[] Keys = { "Q", "W", "E", "R" };
+
+        UIBar health, mana, stamina, castBar, xp;
+        Text levelLabel;
+        int shownLevel = -1, shownPoints = -1;
+        SkillSlotView[] slots;
+        Canvas canvas;
+
+        public Canvas Canvas => canvas;
+
+        class SkillSlotView
+        {
+            public Image frame, icon, cooldown;
+            public Text label, timer;
+            public SkillDefinition shown;
+            public int lastSeconds = -1;
+        }
+
+        void Awake()
+        {
+            if (hero == null) hero = FindFirstObjectByType<Hero>();
+            if (caster == null && hero != null) caster = hero.GetComponent<SkillCaster>();
+            Build();
+        }
+
+        void Build()
+        {
+            canvas = UIFactory.CreateCanvas("HUD Canvas", 10, transform);
+            var root = canvas.transform;
+            var bl = new Vector2(0f, 0f);
+            health = new UIBar("Health", root, bl, bl, new Vector2(28, 92), new Vector2(380, 26), new Color(0.75f, 0.15f, 0.15f), "HP");
+            mana = new UIBar("Mana", root, bl, bl, new Vector2(28, 60), new Vector2(380, 26), new Color(0.2f, 0.4f, 0.9f), "MP");
+            stamina = new UIBar("Stamina", root, bl, bl, new Vector2(28, 28), new Vector2(380, 26), new Color(0.85f, 0.7f, 0.15f), "SP");
+
+            slots = new SkillSlotView[SkillCaster.SlotCount];
+            const float size = 78f, gap = 12f;
+            float total = SkillCaster.SlotCount * size + (SkillCaster.SlotCount - 1) * gap;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var v = new SkillSlotView();
+                var rt = UIFactory.Rect("Slot " + Keys[i], root, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
+                    new Vector2(-total / 2f + i * (size + gap), 28f), new Vector2(size, size));
+                v.frame = UIFactory.Image("Frame", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.frame.rectTransform);
+                v.icon = UIFactory.Image("Icon", rt, Color.gray); UIFactory.Fill(v.icon.rectTransform, 5f);
+                v.label = UIFactory.Text("Label", rt, "", 20, Color.white); UIFactory.Fill(v.label.rectTransform);
+                v.cooldown = UIFactory.Image("Cooldown", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.cooldown.rectTransform, 5f);
+                v.cooldown.rectTransform.pivot = new Vector2(0.5f, 1f);
+                v.timer = UIFactory.Text("Timer", rt, "", 22, Color.white); UIFactory.Fill(v.timer.rectTransform);
+                var key = UIFactory.Text("Key", rt, Keys[i], 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperLeft);
+                UIFactory.Fill(key.rectTransform, 6f);
+                slots[i] = v;
+            }
+
+            castBar = new UIBar("Cast", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f),
+                new Vector2(260f, 14f), new Color(0.9f, 0.9f, 0.5f), "", 11);
+            castBar.SetVisible(false);
+
+            // XP bar under the skill bar, level badge to its left
+            xp = new UIBar("XP", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 6f),
+                new Vector2(total, 16f), new Color(0.55f, 0.35f, 0.85f), "XP", 12);
+            levelLabel = UIFactory.Text("Level", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleRight);
+            var lr = levelLabel.rectTransform;
+            lr.anchorMin = lr.anchorMax = new Vector2(0.5f, 0f); lr.pivot = new Vector2(1f, 0f);
+            lr.anchoredPosition = new Vector2(-total / 2f - 10f, 2f); lr.sizeDelta = new Vector2(200f, 24f);
+            levelLabel.supportRichText = true;
+        }
+
+        void Update()
+        {
+            if (hero == null) return;
+            health.Set(hero.Damageable.Health.Current, hero.Damageable.Health.Max);
+            mana.Set(hero.Mana.Current, hero.Mana.Max);
+            stamina.Set(hero.Stamina.Current, hero.Stamina.Max);
+            if (caster != null) UpdateSlots();
+
+            var st = hero.Stats;
+            xp.Set(st.Xp, st.XpToNext);
+            if (st.Level != shownLevel || st.UnspentPoints != shownPoints)
+            {
+                shownLevel = st.Level; shownPoints = st.UnspentPoints;
+                levelLabel.text = shownPoints > 0 ? $"<color=#FFD24D>+{shownPoints} (C)</color>  Lv {shownLevel}" : $"Lv {shownLevel}";
+            }
+        }
+
+        void UpdateSlots()
+        {
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var v = slots[i];
+                var s = caster.GetSlot(i);
+                if (s != v.shown)
+                {
+                    v.shown = s;
+                    v.label.text = s != null ? s.shortLabel : "";
+                    v.icon.color = s != null ? Color.Lerp(s.color, Color.black, 0.35f) : new Color(0.15f, 0.15f, 0.15f);
+                }
+                if (s == null) { v.cooldown.rectTransform.anchorMin = new Vector2(0f, 1f); v.timer.text = ""; continue; }
+
+                float cd = caster.Cooldown01(i);
+                v.cooldown.rectTransform.anchorMin = new Vector2(0f, 1f - cd);   // overlay shrinks from the top
+                int secs = Mathf.CeilToInt(caster.CooldownRemaining(i));
+                if (secs != v.lastSeconds) { v.lastSeconds = secs; v.timer.text = secs > 0 ? secs.ToString() : ""; }
+
+                bool noMana = hero.Mana.Current < s.manaCost;
+                v.frame.color = caster.CastingSlot == i ? new Color(1f, 0.9f, 0.4f, 0.95f)
+                              : noMana ? new Color(0.5f, 0.05f, 0.05f, 0.85f) : new Color(0f, 0f, 0f, 0.7f);
+            }
+
+            bool casting = caster.IsCasting;
+            castBar.SetVisible(casting);
+            if (casting) castBar.Set(caster.CastProgress01 * 100f, 100f);
+        }
+    }
+}
