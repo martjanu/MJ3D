@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_pip_desert
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_pip_desert
+  nodes:
+  - id: first
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch2_met_pip
+      value: 0
+    line: '{name}?! {name}! It''s you! It''s really you! The light took me too, I
+      woke up in the sand and a lady with a big hat found me. Have you seen Garrick?
+      Anyone? Is everyone... is everyone all right?'
+    choices:
+    - text: I don't know, Pip. But we'll find them.
+      next: first2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first2
+    entry: 0
+    entryConditions: []
+    line: We will? We will. Pell says people from Ashvale turn up in towns all over.
+      I'm staying here till I'm braver. You go first, and... and write to me? Do
+      people write letters out here?
+    choices:
+    - text: They will now.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch2_met_pip
+        value: 0
+      - kind: 9
+        key: 
+        value: 20
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Ahrin's teaching me to weave. It's like smithing, but with fewer burns.
+      More burns, actually. The sun burns.
+    choices:
+    - text: Hang in there, Pip.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

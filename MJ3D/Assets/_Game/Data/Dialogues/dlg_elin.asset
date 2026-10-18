@@ -1,0 +1,348 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_elin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_elin
+  nodes:
+  - id: story_date
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    - kind: 5
+      key: q_love_date
+      value: 2
+    line: Marta has saved the corner table, and Tobin has made the stew 'with extra
+      secret'. Elin leans in over the candle. "So, hero. Tell me something nobody
+      in Ashvale knows."
+    choices:
+    - text: Tell the story of the rat that stole your boot.
+      next: story_date_rat
+      conditions: []
+      effects: []
+    - text: Ask about her life in Ashvale.
+      next: story_date_life
+      conditions: []
+      effects: []
+    - text: Praise the stew loudly so Tobin hears.
+      next: story_date_stew
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_rat
+    entry: 0
+    entryConditions: []
+    line: She laughs so hard Tobin comes out of the kitchen to check on her. "It
+      took your BOOT? And you chased it? Down a hole?" She wipes her eyes. "I'm telling
+      everyone."
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_life
+    entry: 0
+    entryConditions: []
+    line: My mother was the herbalist. When she got sick I took over the garden at
+      eleven. I know eighty plants by smell. I know one rat by name. His name is
+      Gerald. He is not a good rat.
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_stew
+    entry: 0
+    entryConditions: []
+    line: '"BEST STEW IN THE KINGDOM!" Tobin appears in the doorway, beaming, and
+      sends out a second bowl each. Elin hides her face in her hands, shaking with
+      laughter. "You''re terrible. Do it again."'
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_well
+    entry: 0
+    entryConditions: []
+    line: The sky over the well turns orange, then violet. The dark thing over the
+      hill is there too, but for a while neither of you looks at it.
+    choices:
+    - text: Tell her she's the best part of Ashvale.
+      next: story_date_end
+      conditions: []
+      effects: []
+    - text: Make a terrible joke about spiders.
+      next: story_date_end
+      conditions: []
+      effects: []
+    - text: Say nothing. Just enjoy the quiet.
+      next: story_date_end
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_end
+    entry: 0
+    entryConditions: []
+    line: This was... the nicest night I've had since the Hollow started breathing
+      again. Walk me to the well? I want to look at the sky with you for a minute.
+    choices:
+    - text: Walk with her.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_love_date
+        value: 0
+      - kind: 10
+        key: love
+        value: 0
+    onEnter:
+    - kind: 0
+      key: love_date_done
+      value: 0
+  - id: story_turnin_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    line: Oh. Oh, it's beautiful. I'll make a pendant tonight. ...You're staring.
+      Is there herb on my face?
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_love_favour2
+      value: 0
+  - id: story_active_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    line: A glow crystal. Blue, cold, and it hums if you hold it to your ear. Or
+      I imagine that. Probably.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    - kind: 5
+      key: q_love_favour1
+      value: 4
+    - kind: 5
+      key: q_main_first_descent
+      value: 4
+    line: Can I ask something silly? Bring me a Glow Crystal. I want to wear one.
+      Something to remember the dark by, so it doesn't scare me so much.
+    choices:
+    - text: I'll find you one.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_favour2
+        value: 0
+    - text: Maybe later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_turnin_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    line: These are perfect! You even kept the roots. Most people don't. Here, it
+      isn't much, but... thank you. Really.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_love_favour1
+      value: 0
+  - id: story_active_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    line: Three cave herbs. Dark, bitter, smell like wet stone. You can't miss them.
+      Well... you can, but don't.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    line: You're the one who goes down there every day. I gather herbs right at the
+      mouth of the Hollow; the good ones only grow where it's dark. Would you bring
+      me three cave herbs? I'd go myself, but the rats have opinions about me.
+    choices:
+    - text: Three herbs. Easy.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_favour1
+        value: 0
+    - text: Not right now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_date
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_date
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    - kind: 5
+      key: q_love_favour2
+      value: 4
+    - kind: 5
+      key: q_main_bones
+      value: 4
+    line: Marta's making her good stew tonight, and I'm tired of eating it alone
+      with the cat. Dinner? And then the well, when the sky goes orange. Unless you're
+      busy being heroic.
+    choices:
+    - text: It's a date.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_date
+        value: 0
+    - text: Another night.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_love_after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_elin
+      value: 0
+    - kind: 0
+      key: love_scene_done
+      value: 0
+    line: There you are. You know you're allowed to just come and say hello, right?
+      You don't need a quest for it. ...Hello.
+    choices:
+    - text: Hello.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_greet
+    entry: 1
+    entryConditions: []
+    line: Careful by the cave mouth. Some of these mushrooms bite. Well, they don't
+      bite, but they make you see things that bite.
+    choices:
+    - text: What do you gather?
+      next: story_herbs
+      conditions: []
+      effects: []
+    - text: I'll be careful.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_herbs
+    entry: 0
+    entryConditions: []
+    line: Cave herbs for Selwyn's potions, nightcap moss for sleep, and bitterleaf
+      for Marta's stew. The best ones grow just inside the Hollow, where it's dark
+      and damp.
+    choices:
+    - text: Good to know.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

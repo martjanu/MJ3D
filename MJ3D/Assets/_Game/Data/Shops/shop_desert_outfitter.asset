@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_desert_outfitter
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_desert_outfitter
+  shopName: Ahrin's Loom
+  keeper: Ahrin
+  greeting: Cloth for the sun, wool for the night, and bags for everything between.
+  buys: 0100000004000000
+  stock:
+  - item: {fileID: 11400000, guid: 01645608761b2e3488b76374cc9189d4, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+  - item: {fileID: 11400000, guid: db71f29021b86224daca51e5ce6cb80f, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+  - item: {fileID: 11400000, guid: eb0206d5908ff8945b3d265d40bde79e, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+  - item: {fileID: 11400000, guid: b193dfd7c38f9c441a0f05adeaf28a1c, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+  - item: {fileID: 11400000, guid: 0d49c4184692f6c4d8add4b1aae66280, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+  - item: {fileID: 11400000, guid: db6f20f2c4ab3dd41b0f530a4fd91f28, type: 2}
+    min: 1
+    max: 1
+    chance: 0.8
+  - item: {fileID: 11400000, guid: 5847c056d665c554fa50b71f8f94f561, type: 2}
+    min: 1
+    max: 1
+    chance: 0.8
+  - item: {fileID: 11400000, guid: 449c79213ba8d3a4b9d5e9e2bcd8f8f9, type: 2}
+    min: 1
+    max: 1
+    chance: 0.8
+  - item: {fileID: 11400000, guid: 145e756cf40af5747893cd4ca0b8489b, type: 2}
+    min: 1
+    max: 1
+    chance: 0.8
+  refreshDays: 2
+  repairs: 1

@@ -40,6 +40,8 @@ namespace Ashvale.Dialogue
         public IReadOnlyList<DialogueChoice> Choices => available;
         /// <summary>Set when a choice asked to open a shop/service window: the UI closes the talk and opens it.</summary>
         public string RequestedService { get; private set; }
+        /// <summary>Set when a choice asked for a story cutscene: the UI closes the talk and plays it.</summary>
+        public string RequestedCutscene { get; set; }
 
         public DialogueRunner(IDialogueWorld world) { this.world = world; }
 
@@ -48,6 +50,7 @@ namespace Ashvale.Dialogue
         {
             Graph = graph;
             RequestedService = null;
+            RequestedCutscene = null;
             Node = null;
             if (graph == null || graph.nodes == null) return false;
             foreach (var n in graph.nodes)
@@ -74,7 +77,7 @@ namespace Ashvale.Dialogue
             var c = available[i];
             Apply(c.effects);
             var next = Graph.Find(c.next);
-            if (next == null || !string.IsNullOrEmpty(RequestedService)) End();
+            if (next == null || !string.IsNullOrEmpty(RequestedService) || !string.IsNullOrEmpty(RequestedCutscene)) End();
             else Enter(next);
         }
 
@@ -123,6 +126,7 @@ namespace Ashvale.Dialogue
                     case EffectKind.StartQuest: world.StartQuest(e.key); break;
                     case EffectKind.CompleteQuest: world.CompleteQuest(e.key); break;
                     case EffectKind.GiveXp: world.GiveXp(e.value); break;
+                    case EffectKind.PlayCutscene: RequestedCutscene = e.key; break;
                 }
             }
         }

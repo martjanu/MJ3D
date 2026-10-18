@@ -37,7 +37,9 @@ namespace Ashvale.Dialogue
         StartQuest,
         CompleteQuest,
         /// <summary>XP reward.</summary>
-        GiveXp
+        GiveXp,
+        /// <summary>Close the talk and play a story cutscene (key = cutscene id).</summary>
+        PlayCutscene
     }
 
     [Serializable]

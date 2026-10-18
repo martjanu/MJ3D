@@ -120,9 +120,7 @@ namespace Ashvale.Survival
         public bool SleepAtCampfire(Vector3 firePosition, float enemyRadius)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
-            foreach (var e in EnemyAI.All)
-                if (e != null && e.Damageable.IsAlive && PlayerInteraction.Distance(e.transform.position, firePosition) <= enemyRadius)
-                { UIMessageEvent.Warn("Enemies nearby: you can't sleep now."); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position) || EnemyAI.AwakeEnemyNear(firePosition)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(SleepRoutine(Cfg.campfireSleepHours, Cfg.campfireAmbushChance, false, "You wake up by the embers."));
             return true;
         }
@@ -143,11 +141,11 @@ namespace Ashvale.Survival
         {
             yield return Begin(null);
             bool ambushed = Random.value < ambushChance;
-            yield return SleepCore(hours, ambushed ? Cfg.fatigueAfterAmbush : 0f);
+            yield return SleepCore(hours, 0f);   // sleep always fills Energy to max (an ambush only hurts)
             if (ambushed)
             {
                 hero.Damageable.Health.Drain(hero.Damageable.Health.Max * Cfg.ambushDamage);   // from full HP, never lethal
-                message = "Something bit you in your sleep! You wake up hurt and barely rested.";
+                message = "Something bit you in your sleep! You wake up hurt.";
             }
             yield return End(autosave, message);
         }

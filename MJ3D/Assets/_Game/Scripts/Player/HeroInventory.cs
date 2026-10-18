@@ -32,6 +32,7 @@ namespace Ashvale.Player
             get
             {
                 float w = Bag.TotalWeight;
+                for (int b = 0; b < BagSlotCount; b++) if (bags[b] != null) w += bags[b].TotalWeight;
                 for (int i = 0; i < Equipment.SlotCount; i++) { var it = Gear[(WornSlot)i]; if (it != null) w += it.TotalWeight; }
                 return w;
             }
@@ -43,6 +44,37 @@ namespace Ashvale.Player
         public float WeaponInterval => Gear.Weapon != null ? Gear.Weapon.Definition.attackInterval : cfg.unarmedInterval;
         public float WeaponRange => Gear.Weapon != null ? Gear.Weapon.Definition.range : cfg.unarmedRange;
         public DamageType WeaponDamageType => Gear.Weapon != null ? Gear.Weapon.Definition.damageType : DamageType.Physical;
+        /// <summary>Role of the equipped weapon (Any when unarmed).</summary>
+        public GearRole WeaponRole => Gear.Weapon != null ? Gear.Weapon.Definition.role : GearRole.Any;
+        /// <summary>Attribute that scales the equipped weapon's damage.</summary>
+        public Stat WeaponStat => Gear.Weapon != null ? Gear.Weapon.Definition.RoleStat : Stat.Strength;
+
+        // ---------- bags (two bag slots; each worn bag adds its own section of slots) ----------
+        public const int BagSlotCount = 2;
+        readonly ItemInstance[] bags = new ItemInstance[BagSlotCount];
+        /// <summary>The bag worn in bag slot <paramref name="b"/> (null = empty).</summary>
+        public ItemInstance WornBag(int b) => b >= 0 && b < BagSlotCount ? bags[b] : null;
+        /// <summary>Slots the hero has without any bag.</summary>
+        public int BaseSlots => cfg.inventorySlots;
+        /// <summary>First inventory slot index of bag <paramref name="b"/>'s section.</summary>
+        public int SectionStart(int b)
+        {
+            int s = BaseSlots;
+            for (int j = 0; j < b; j++) if (bags[j] != null) s += bags[j].Definition.bagSlots;
+            return s;
+        }
+        public int SectionSize(int b) => bags[b] != null ? bags[b].Definition.bagSlots : 0;
+        /// <summary>Which bag an inventory slot belongs to (-1 = the hero's own pack).</summary>
+        public int SectionOf(int slot)
+        {
+            for (int b = 0; b < BagSlotCount; b++)
+            {
+                int st = SectionStart(b), n = SectionSize(b);
+                if (n > 0 && slot >= st && slot < st + n) return b;
+            }
+            return -1;
+        }
+        List<ItemInstance> loadOverflow;
 
         void Awake()
         {
@@ -77,6 +109,7 @@ namespace Ashvale.Player
 
         void OnContentsChanged()
         {
+            Bag.PreferFrom = BaseSlots;
             float limit = WeightLimit, w = CarriedWeight;
             hero.OverweightMultiplier = w <= limit ? 1f : Mathf.Max(cfg.minOverweightSpeed, 1f - (w - limit) / Mathf.Max(1f, limit));
             Changed?.Invoke();
@@ -140,6 +173,7 @@ namespace Ashvale.Player
         public IEnumerable<ItemInstance> AllItems()
         {
             for (int i = 0; i < Equipment.SlotCount; i++) { var it = Gear[(WornSlot)i]; if (it != null) yield return it; }
+            for (int b = 0; b < BagSlotCount; b++) if (bags[b] != null) yield return bags[b];
             for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null) yield return Bag[i];
         }
 
@@ -171,9 +205,21 @@ namespace Ashvale.Player
         }
 
         /// <summary>Replace bag, gold and worn gear with saved contents (loading / death reset).</summary>
-        public void RestoreContents(int gold, List<KeyValuePair<int, ItemInstance>> bag, List<ItemInstance> worn, int capacity = 0)
+        public void RestoreContents(int gold, List<KeyValuePair<int, ItemInstance>> bag, List<ItemInstance> worn, int capacity = 0, List<KeyValuePair<int, ItemInstance>> wornBags = null)
         {
-            if (capacity > Bag.Capacity) Bag.Grow(capacity - Bag.Capacity);
+            // back to the bare pack, then wear the saved bags so their sections exist before items are placed
+            for (int b = BagSlotCount - 1; b >= 0; b--)
+            {
+                if (bags[b] == null) continue;
+                Bag.RemoveSlots(SectionStart(b), SectionSize(b));
+                hero.Stats.RemoveModifiersFrom(bags[b]);
+                bags[b] = null;
+            }
+            if (Bag.Capacity > BaseSlots) Bag.RemoveSlots(BaseSlots, Bag.Capacity - BaseSlots);
+            else if (Bag.Capacity < BaseSlots) Bag.Grow(BaseSlots - Bag.Capacity);
+            if (wornBags != null)
+                foreach (var kv in wornBags)
+                    if (kv.Value != null && kv.Value.Definition.IsBag && kv.Key >= 0 && kv.Key < BagSlotCount && bags[kv.Key] == null) WearBag(kv.Key, kv.Value);
             overTime.Clear();
             warnedLow.Clear();
             for (int i = 0; i < Equipment.SlotCount; i++)
@@ -185,9 +231,26 @@ namespace Ashvale.Player
             }
             Bag.Clear();
             Bag.AddGold(gold);
-            foreach (var kv in bag) if (!Bag.PlaceAt(kv.Key, kv.Value)) Bag.Add(kv.Value);
+            var overflow = new List<ItemInstance>();
+            foreach (var kv in bag)
+            {
+                if (Bag.PlaceAt(kv.Key, kv.Value)) continue;
+                int want = kv.Value.Count;
+                if (Bag.Add(kv.Value) < want) overflow.Add(kv.Value);
+            }
             foreach (var it in worn) EquipDirect(it);
             OnContentsChanged();
+            if (overflow.Count > 0) { loadOverflow = overflow; StartCoroutine(DropOverflowSoon()); }
+        }
+
+        /// <summary>An old save had more slots than the new 12-slot pack: the rest waits in a sack beside the hero.</summary>
+        System.Collections.IEnumerator DropOverflowSoon()
+        {
+            yield return new WaitForSeconds(1.5f);   // the hero has been placed by then
+            if (loadOverflow == null) yield break;
+            Interaction.DroppedPile.DropMany(transform.position, "Your old pack", loadOverflow);
+            UIMessageEvent.Warn("Your pack is smaller now: " + loadOverflow.Count + " item" + (loadOverflow.Count == 1 ? "" : "s") + " wait in a sack beside you. Buy a bag at the shops.");
+            loadOverflow = null;
         }
 
         // ---------- adding ----------
@@ -209,23 +272,101 @@ namespace Ashvale.Player
         {
             var it = Bag[index];
             if (it == null || !hero.IsAlive) return;
-            if (it.Definition.IsEquippable) Equip(index);
+            if (it.Definition.IsBag) EquipBag(index);
+            else if (it.Definition.IsEquippable) Equip(index);
             else if (it.Definition.teachesSkill != null) ReadBook(index);
             else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
-            else if (it.Definition.bagSlots > 0) UseBag(index);
             else if (it.Definition.revealsMap) UIMessageEvent.Show("Press Tab to study the map.");
         }
 
-        /// <summary>Bags are consumed for permanent slots.</summary>
-        public bool UseBag(int index)
+        /// <summary>Wear a bag from the inventory in the first free bag slot.</summary>
+        public bool EquipBag(int index)
         {
             var it = Bag[index];
-            if (it == null || it.Definition.bagSlots <= 0) return false;
-            if (Bag.Capacity >= Inventory.MaxCapacity) { UIMessageEvent.Warn("You can't carry any more bags."); return false; }
-            Bag.RemoveAt(index, 1);
-            int added = Bag.Grow(it.Definition.bagSlots);
-            UIMessageEvent.Show("Your pack grows by " + added + " slots.", new Color(0.9f, 0.86f, 0.7f));
+            if (it == null || !it.Definition.IsBag) return false;
+            var miss = MissingRequirement(it.Definition);
+            if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
+            int b = bags[0] == null ? 0 : bags[1] == null ? 1 : -1;
+            if (b < 0) { UIMessageEvent.Warn("Both bag slots are full. Take a bag off first."); return false; }
+            Bag.TakeAt(index);
+            WearBag(b, it);
+            UIMessageEvent.Show("You put on the " + it.Name + ": +" + it.Definition.bagSlots + " slots.", new Color(0.9f, 0.86f, 0.7f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.9f);
+            return true;
+        }
+
+        void WearBag(int b, ItemInstance it)
+        {
+            bags[b] = it;
+            var d = it.Definition;
+            Bag.InsertSlots(SectionStart(b), d.bagSlots, d.bagWeightFactor, d.bagNoGear);
+            hero.Stats.AddModifiers(it.AllBonuses(), it);
+            OnContentsChanged();
+        }
+
+        /// <summary>Take a bag off into the pack. Only an empty bag can be taken off.</summary>
+        public bool UnequipBag(int b)
+        {
+            var it = WornBag(b);
+            if (it == null) return false;
+            int st = SectionStart(b), n = SectionSize(b);
+            for (int i = st; i < st + n; i++) if (Bag[i] != null) { UIMessageEvent.Warn("Empty the " + it.Definition.displayName + " first, or right-click it to drop it with everything inside."); return false; }
+            int freeOutside = 0;
+            for (int i = 0; i < Bag.Capacity; i++) if ((i < st || i >= st + n) && Bag[i] == null) freeOutside++;
+            if (freeOutside == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
+            Bag.RemoveSlots(st, n);
+            bags[b] = null;
+            hero.Stats.RemoveModifiersFrom(it);
+            Bag.Add(it);
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Drop a worn bag on the ground together with everything inside it.</summary>
+        public bool DropBag(int b)
+        {
+            var it = WornBag(b);
+            if (it == null) return false;
+            foreach (var c in BagContents(b)) if (c.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("Take the quest items out of the bag first."); return false; }
+            var contents = Bag.RemoveSlots(SectionStart(b), SectionSize(b));
+            bags[b] = null;
+            hero.Stats.RemoveModifiersFrom(it);
+            Interaction.DroppedPile.DropBag(transform.position, transform.forward, it, contents);
+            UIMessageEvent.Show("Dropped the " + it.Name + (contents.Count > 0 ? " with " + contents.Count + " item" + (contents.Count == 1 ? "" : "s") + " inside" : ""), new Color(0.85f, 0.8f, 0.7f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.7f);
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Ctrl+click: move an item to the next section (pack → bag 1 → bag 2 → pack) that has room for it.</summary>
+        public bool MoveToNextSection(int index)
+        {
+            var it = Bag[index];
+            if (it == null) return false;
+            int sec = SectionOf(index);
+            for (int step = 1; step <= BagSlotCount + 1; step++)
+            {
+                int target = (sec + 1 + step) % (BagSlotCount + 1) - 1;   // -1 = pack, 0/1 = bags
+                if (target == sec || (target >= 0 && bags[target] == null)) continue;
+                int st = target < 0 ? 0 : SectionStart(target), n = target < 0 ? BaseSlots : SectionSize(target);
+                for (int i = st; i < st + n; i++)
+                    if (Bag[i] == null && Bag.Accepts(i, it)) { Bag.Swap(index, i); OnContentsChanged(); return true; }
+            }
+            UIMessageEvent.Show(Inventory.IsGear(it.Definition) ? "No room for it in another section (magic bags refuse weapons and armour)." : "No room in another section.");
+            return false;
+        }
+
+        public IEnumerable<ItemInstance> BagContents(int b)
+        {
+            int st = SectionStart(b), n = SectionSize(b);
+            for (int i = st; i < st + n; i++) if (Bag[i] != null) yield return Bag[i];
+        }
+
+        /// <summary>Move an item between two inventory slots (drag and drop / bag sorting).</summary>
+        public bool MoveSlot(int from, int to)
+        {
+            if (!Bag.Swap(from, to)) { if (Bag[from] != null && !Bag.Accepts(to, Bag[from])) UIMessageEvent.Warn("Weapons and armour don't fit in a magic bag."); return false; }
             OnContentsChanged();
             return true;
         }
@@ -288,9 +429,13 @@ namespace Ashvale.Player
             var survival = GetComponent<Survival.HeroSurvival>();
             bool food = d.restoreHunger > 0f && survival != null;
             if (food && survival.Needs.Satiety < 0.995f) useful = true;
-            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : "Already full"); return false; }
+            var desert = GetComponent<Survival.HeroDesertNeeds>();
+            bool drink = desert != null && (d.restoreWater > 0f || Mathf.Abs(d.bodyTemperature) > 0.001f);
+            if (drink && (d.restoreWater > 0f && desert.Water < 0.995f || Mathf.Abs(d.bodyTemperature) > 0.001f)) useful = true;
+            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : "Already full"); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
             if (food) survival.Eat(d.restoreHunger);
+            if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }
             Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);
             if (d.overSeconds > 0f)
                 overTime.Add(new OverTime { hp = d.restoreHealth, mana = d.restoreMana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
@@ -318,7 +463,7 @@ namespace Ashvale.Player
             var miss = MissingRequirement(it.Definition);
             if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
             // The item leaves its slot, so one displaced piece always fits; a second needs a free slot.
-            if (Gear.DisplacedCount(it.Definition) > Bag.FreeSlots + 1) { UIMessageEvent.Warn("Inventory full"); return false; }
+            if (Gear.DisplacedCount(it.Definition) > Bag.FreeSlotsFor(it) + 1) { UIMessageEvent.Warn("Inventory full"); return false; }
 
             Bag.TakeAt(index);
             EquipDirect(it, index);
@@ -345,7 +490,7 @@ namespace Ashvale.Player
         {
             var it = Gear[slot];
             if (it == null) return false;
-            if (Bag.FreeSlots == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
+            if (Bag.FreeSlotsFor(it) == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
             Gear.Unequip(slot);
             ReturnToBag(it, -1);
             return true;

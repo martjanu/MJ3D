@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_pell
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_pell
+  nodes:
+  - id: rumour
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch2_love_rumour
+      value: 0
+    line: Ah, the one from the light! A caravan from the north came through last
+      week. They say Ashvale's people are scattered all over the world, turning up
+      in strange towns. One of them, a young woman, was asking everyone about a '{name}'.
+      Alive and asking, friend. Alive and asking.
+    choices:
+    - text: Where was she? Who was it?
+      next: rumour2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: rumour2
+    entry: 0
+    entryConditions: []
+    line: Somewhere north, past the sea. The caravaneer didn't remember the name
+      of the town, only that she wouldn't stop asking. If you want to find her, you'll
+      need to cross the Sunscar first. My goods are at your disposal. At a fair price.
+    choices:
+    - text: Then I'll cross it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch2_love_rumour
+        value: 0
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Water, dates, maps, goggles, everything a sensible person carries and a
+      fool forgets. You look like neither, which is promising.
+    choices:
+    - text: Let's trade.
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: shop_desert_trader
+        value: 0
+    - text: What do I need to cross the desert?
+      next: kit
+      conditions: []
+      effects: []
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: kit
+    entry: 0
+    entryConditions: []
+    line: A robe and a hat for the day, boots and a wool wrap for the night, a veil,
+      goggles for the storms, a camp kit, and more water than you can carry. Ahrin
+      makes the clothes. I sell the rest. Mesa keeps you alive between.
+    choices:
+    - text: Thanks, Pell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -24,9 +24,11 @@ MonoBehaviour:
   value: 80
   maxStack: 1
   canRollRarity: 1
+  maxRarity: 2
+  role: 1
   requirements:
   - stat: 0
-    minimum: 8
+    minimum: 9
   bonuses: []
   damage: 13
   damageType: 0

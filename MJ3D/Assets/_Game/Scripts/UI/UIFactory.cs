@@ -160,7 +160,7 @@ namespace Ashvale.UI
         public readonly Image FillImage;
         readonly RectTransform fill;
         readonly Text label;
-        readonly string prefix;
+        string prefix;
         int lastCurrent = int.MinValue, lastMax = int.MinValue;
 
         public UIBar(string name, Transform parent, Vector2 anchor, Vector2 pivot, Vector2 pos, Vector2 size,
@@ -192,5 +192,8 @@ namespace Ashvale.UI
         }
 
         public void SetVisible(bool v) { if (Root.gameObject.activeSelf != v) Root.gameObject.SetActive(v); }
+
+        /// <summary>Change the caption (the body-temperature bar reads Heat / Cold / Body).</summary>
+        public void SetLabel(string text) { if (prefix == text) return; prefix = text; lastCurrent = int.MinValue; }
     }
 }

@@ -50,9 +50,9 @@ namespace Ashvale.Survival
         [Tooltip("In the dungeon, a living enemy this close means death.")]
         [Min(0)] public float collapseEnemyRadius = 15f;
         [Tooltip("Chance to be robbed when collapsing in town.")]
-        [Range(0f, 1f)] public float townRobberyChance = 0.35f;
-        [Range(0f, 1f)] public float robberyMinShare = 0.3f;
-        [Range(0f, 1f)] public float robberyMaxShare = 0.6f;
+        [Range(0f, 1f)] public float townRobberyChance = 1f;
+        [Range(0f, 1f)] public float robberyMinShare = 0.2f;
+        [Range(0f, 1f)] public float robberyMaxShare = 0.5f;
 
         [Header("Inn")]
         [Min(0)] public int innRoomPrice = 10;

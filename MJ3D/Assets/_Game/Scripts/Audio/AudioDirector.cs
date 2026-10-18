@@ -20,6 +20,10 @@ namespace Ashvale.Audio
     {
         public static AudioDirector Current { get; private set; }
 
+        /// <summary>Music / ambience forced by a cutscene; null = choose by scene as usual.</summary>
+        public static MusicKind? MusicOverride { get; set; }
+        public static AmbienceKind? AmbienceOverride { get; set; }
+
         AudioSource musicA, musicB, ambience;
         AudioSource[] sfxPool;
         int nextSfx;
@@ -107,7 +111,7 @@ namespace Ashvale.Audio
 
         void Update()
         {
-            if (Time.unscaledTime >= nextCheck)
+            if (Time.unscaledTime >= nextCheck || (MusicOverride.HasValue && MusicOverride.Value != music))
             {
                 nextCheck = Time.unscaledTime + 0.5f;
                 Decide();
@@ -132,6 +136,8 @@ namespace Ashvale.Audio
             else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : (dayParity ? MusicKind.TownDay2 : MusicKind.TownDay); a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.TitleScene) { m = MusicKind.Title; a = AmbienceKind.Night; }
             else { m = MusicKind.None; a = AmbienceKind.None; }
+            if (MusicOverride.HasValue) m = MusicOverride.Value;
+            if (AmbienceOverride.HasValue) a = AmbienceOverride.Value;
             SetMusic(m);
             SetAmbience(a);
         }

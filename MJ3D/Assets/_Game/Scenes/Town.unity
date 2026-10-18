@@ -84290,6 +84290,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 32b8648a763f1b24f9ed1e326456d979, type: 3}
   m_PrefabInstance: {fileID: 1019602171}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1020663180
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1020663182}
+  - component: {fileID: 1020663181}
+  m_Layer: 0
+  m_Name: Spot inn_corner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1020663181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020663180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d06819e3613f8994eb146ef2ee1930d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
+  id: inn_corner
+  indoors: 1
+--- !u!4 &1020663182
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020663180}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 22.6, y: 0, z: 5.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1023729883
 GameObject:
   m_ObjectHideFlags: 0
@@ -116361,6 +116407,52 @@ CapsuleCollider:
   m_Height: 3
   m_Direction: 1
   m_Center: {x: 0, y: 1.5, z: 0}
+--- !u!1 &1410429519
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1410429521}
+  - component: {fileID: 1410429520}
+  m_Layer: 0
+  m_Name: Spot elin_herbs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1410429520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410429519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d06819e3613f8994eb146ef2ee1930d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
+  id: elin_herbs
+  indoors: 0
+--- !u!4 &1410429521
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1410429519}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 21.2, y: 0, z: 22.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1410577532
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -154943,6 +155035,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c7fa809545739504793ec268717e4280, type: 2}
   - {fileID: 11400000, guid: cf90da97c63d6d14aba06339d34a583c, type: 2}
   - {fileID: 11400000, guid: cb55c51a7a937244388396aea7ea4d40, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &1882245893
 GameObject:
   m_ObjectHideFlags: 0
@@ -174097,3 +174191,5 @@ SceneRoots:
   - {fileID: 412841766}
   - {fileID: 1257310399}
   - {fileID: 548420550}
+  - {fileID: 1410429521}
+  - {fileID: 1020663182}

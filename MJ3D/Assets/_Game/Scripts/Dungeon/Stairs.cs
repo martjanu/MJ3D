@@ -15,6 +15,10 @@ namespace Ashvale.Dungeon
         public float InteractRange => 2.4f;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => manager != null && !manager.IsLoading;
-        public void Interact(Hero hero) => manager.Travel(direction);
+        public void Interact(Hero hero)
+        {
+            if (!AI.EnemyAI.CheckSafeToLeave(hero.transform.position)) return;
+            manager.Travel(direction);
+        }
     }
 }

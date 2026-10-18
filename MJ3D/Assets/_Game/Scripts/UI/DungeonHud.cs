@@ -64,7 +64,7 @@ namespace Ashvale.UI
             loading = false;
             titleStart = Time.time;
             if (title != null) title.text = "Floor " + e.floor;
-            if (subtitle != null) subtitle.text = e.firstVisit ? "Mossfang Hollow" : "Mossfang Hollow · revisited";
+            if (subtitle != null) subtitle.text = (Region() + (e.firstVisit ? "" : " · revisited"));
         }
 
         /// <summary>Location banner when arriving somewhere with a title ("Ashvale").</summary>
@@ -86,13 +86,17 @@ namespace Ashvale.UI
                 if (dm.CurrentFloor != shownFloor || pct != shownPct)
                 {
                     shownFloor = dm.CurrentFloor; shownPct = pct;
-                    corner.text = $"Mossfang Hollow · Floor {shownFloor}\nFloor cleared: {shownPct}%";
+                    corner.text = $"{Region()} · Floor {shownFloor}\nFloor cleared: {shownPct}%";
                 }
             }
-            else if (shownFloor != 0)
+            else
             {
                 shownFloor = 0; shownPct = -1;
-                corner.text = TownManager.Current != null ? "Ashvale" : "";
+                var climate = Desert.DesertClimate.Current;
+                string place = TownManager.Current != null ? "Ashvale"
+                    : climate != null ? (climate.InVillage ? "Sunwell · The Sunscar" : "The Sunscar" + (climate.Storm ? " · Sandstorm" : ""))
+                    : "";
+                if (corner.text != place) corner.text = place;
             }
 
             float t = Time.time - titleStart;
@@ -106,5 +110,7 @@ namespace Ashvale.UI
             title.color = new Color(1f, 0.92f, 0.75f, ta);
             subtitle.color = new Color(1f, 1f, 1f, ta * 0.8f);
         }
+
+        static string Region() => DungeonManager.Current != null ? DungeonManager.Current.regionName : "Mossfang Hollow";
     }
 }

@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_talo
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_talo
+  nodes:
+  - id: turnin_q_ch2_canyon
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_canyon
+      value: 3
+    line: It's real. It's real! Then there's water out there that isn't ours to guard.
+      Thank you, stranger.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_canyon
+      value: 0
+  - id: active_q_ch2_canyon
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_canyon
+      value: 2
+    line: Still here? I'll find it.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_ch2_canyon
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_canyon
+      value: 0
+    line: Have you heard of the Weeping Canyon? North-west, where water runs out
+      of the rock. Grandfather swore it was cold as winter down there. Find it, so
+      I know he wasn't lying.
+    choices:
+    - text: I'll find it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch2_canyon
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: turnin_q_ch2_well
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_well
+      value: 3
+    line: The carriers are singing on the road again. Three full skins, from the
+      pool itself.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_well
+      value: 0
+  - id: active_q_ch2_well
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_well
+      value: 2
+    line: Still here? Six scorpions.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_ch2_well
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_well
+      value: 0
+    line: The water-carriers' road is crawling with scorpions. Six of them, and the
+      carriers can walk again. I'll pay in water. Water is worth more than gold here.
+    choices:
+    - text: Six scorpions.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch2_well
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Drink as much as you like from the pool, traveller. It's the one thing
+      in Sunwell nobody pays for. Just don't wash your feet in it.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

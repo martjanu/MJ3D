@@ -74,6 +74,26 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: story_orb_hobb
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_hobb
+      value: 0
+    line: My cows won't go near the north fence since that thing showed up. Neither
+      will I. Neither should you.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_hobb
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

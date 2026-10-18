@@ -34,6 +34,8 @@ namespace Ashvale.World
         public const string TitleScene = "Title";
         public const string TownScene = "Town";
         public const string DungeonScene = "Dungeon";
+        public const string DesertScene = "Desert";
+        public const string ArriveChapter2 = "chapter2";
         public const string ArriveNewGame = "start";
         public const string ArriveFromDungeon = "dungeon_path";
         public const string ArriveDungeonTop = "dungeon_top";
@@ -208,7 +210,15 @@ namespace Ashvale.World
         public void BeginNewGame(string heroName)
         {
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
             Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>After the teleport incident: the hero wakes near a desert village far from home (Chapter II).</summary>
+        public void BeginChapter2()
+        {
+            Flags.Set("chapter2_started", true);
+            Travel(DesertScene, ArriveChapter2);
         }
 
         /// <summary>Back to the title screen: fade, drop the whole game rig, load the title scene.</summary>
@@ -266,6 +276,7 @@ namespace Ashvale.World
         {
             var hero = Hero.Current;
             if (hero == null) return "No hero to save.";
+            if (Cinematics.CutsceneGallery.Active) return "Saving is off in the cutscene gallery.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";

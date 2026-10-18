@@ -29,6 +29,34 @@ namespace Ashvale.Dungeon
         [Tooltip("0 = new random dungeon each play. Any other value always gives the same dungeon (testing).")]
         [SerializeField] int fixedSeed;
 
+        public enum TrapStyle { Hollow, Temple, Canyon }
+        [Header("Expeditions (Chapter II temple / canyon)")]
+        [Tooltip("hollow = Mossfang Hollow (saved state, floor 5 boss arena). Anything else is an expedition dungeon generated from the world seed.")]
+        public string dungeonId = "hollow";
+        public string regionName = "Mossfang Hollow";
+        [Range(1, 5)] public int floorCount = 5;
+        public string exitScene = "Town";
+        public string exitArrival = "dungeon_path";
+        [Tooltip("Expedition boss waiting where the last floor's stairs would be.")]
+        public EnemyDefinition finalBoss;
+        [Tooltip("Body temperature the place pushes toward (+ warm temple, - cold canyon).")]
+        [Range(-1f, 1f)] public float ambientTemperature;
+        [Tooltip("Doors open with levers / pressure plates somewhere on the floor instead of keys.")]
+        public bool leverDoors;
+        public TrapStyle trapStyle = TrapStyle.Hollow;
+        [Tooltip("Quest started on the first visit and handed in when the boss falls.")]
+        public string expeditionQuest;
+        [Tooltip("Expedition dressing placed against chamber walls instead of the cave kit (statues, urns, rocks).")]
+        public GameObject[] styleDecor;
+        [Range(0.3f, 4f)] public float styleDecorScale = 1.4f;
+        [Tooltip("Canyon: dark water puddles on the floor.")]
+        public Material puddleMaterial;
+        public Color styleLight = new Color(1f, 0.7f, 0.4f);
+
+        public bool IsHollow => dungeonId == "hollow";
+        public int LastFloor => IsHollow ? BossFloorNumber : floorCount;
+        public string BossClearedFlag => dungeonId + "_cleared";
+
         public static DungeonManager Current { get; private set; }
         public DungeonConfig Config => config;
         public DungeonState State { get; private set; }
@@ -43,7 +71,7 @@ namespace Ashvale.Dungeon
         SpiderQueen queen;
         bool arenaSealed;
         public const int BossFloorNumber = BossFloor.Floor;
-        public bool IsBossFloor => CurrentFloor == BossFloorNumber;
+        public bool IsBossFloor => IsHollow && CurrentFloor == BossFloorNumber;
         readonly List<GameObject> spawned = new List<GameObject>();
 
         void Awake()
@@ -58,6 +86,7 @@ namespace Ashvale.Dungeon
         void OnDestroy()
         {
             EnemyAI.GlobalDamageMultiplier = 1f;
+            if (!IsHollow) Survival.HeroDesertNeeds.OverrideAmbient = null;
             if (Current == this) Current = null;
         }
 
@@ -67,10 +96,19 @@ namespace Ashvale.Dungeon
             int seed = fixedSeed != 0 ? fixedSeed : System.Environment.TickCount;   // only the master seed is random
             var session = GameSession.Current;
             // The dungeon lives in the session so it stays the same between visits from town.
-            State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
-            bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
             bool loading = session != null && session.ArrivalId == GameSession.ArriveLoad;
-            int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, BossFloorNumber) : fromTown ? 1 : startFloor;
+            bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
+            if (IsHollow) State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
+            else
+            {
+                // expeditions: generated once per new game from the world seed, always the same layout afterwards
+                int ws = session != null && session.WorldSeed != 0 ? session.WorldSeed : seed;
+                State = new DungeonState(ws ^ StableHash.Fnv1a("expedition:" + dungeonId), config.safeZoneCount);
+                fromTown = !loading;
+                Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
+                if (!loading) StartCoroutine(BeginExpedition());
+            }
+            int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, LastFloor) : fromTown ? 1 : startFloor;
             yield return EnterFloor(floor, true, !loading);   // loading a save is not a new visit (no regrowth)
             if (loading) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
             if (session != null) session.Arrived(null, null);
@@ -83,11 +121,11 @@ namespace Ashvale.Dungeon
             int target = CurrentFloor + direction;
             if (target < 1)
             {
-                if (GameSession.Current != null) GameSession.Current.Travel(GameSession.TownScene, GameSession.ArriveFromDungeon);
+                if (GameSession.Current != null) GameSession.Current.Travel(IsHollow ? GameSession.TownScene : exitScene, IsHollow ? GameSession.ArriveFromDungeon : exitArrival);
                 else UIMessageEvent.Show("There is no town in this test scene.");
                 return;
             }
-            if (target > BossFloorNumber) { UIMessageEvent.Show("The gate is sealed by the guild's old wards. The road deeper opens in the next chapter."); return; }
+            if (target > LastFloor) { UIMessageEvent.Show(IsHollow ? "The gate is sealed by the guild's old wards. The road deeper opens in the next chapter." : "There is no way further from here."); return; }
             if (arenaSealed && direction < 0 && IsBossFloor) { UIMessageEvent.Warn("Webs seal the way back. Only the Queen's death opens it."); return; }
             StartCoroutine(EnterFloor(target, direction > 0));
         }
@@ -109,7 +147,7 @@ namespace Ashvale.Dungeon
 
             var sw = System.Diagnostics.Stopwatch.StartNew();
             CurrentFloor = floor;
-            Layout = floor == BossFloorNumber ? BossFloor.Build(config) : CaveGenerator.Generate(config, State.MasterSeed, floor, State.SafeZoneFloors.Contains(floor));
+            Layout = IsHollow && floor == BossFloorNumber ? BossFloor.Build(config) : CaveGenerator.Generate(config, State.MasterSeed, Mathf.Min(floor, DungeonConfig.GeneratedFloors), State.SafeZoneFloors.Contains(floor) || !IsHollow);
             arenaSealed = false;
             queen = null;
             long genMs = sw.ElapsedMilliseconds;
@@ -122,6 +160,7 @@ namespace Ashvale.Dungeon
             if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
             else diff.totalEnemies = Layout.enemies.Count;
             if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
+            if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
             SpawnPlacedLights(diff);
             ApplyLighting();
             Debug.Log($"[Dungeon] Floor {floor} seed {Layout.seed} (attempt {Layout.attempts}): gen {genMs} ms, total {sw.ElapsedMilliseconds} ms, " +
@@ -172,11 +211,13 @@ namespace Ashvale.Dungeon
                         new Vector3(2f, 0.4f + i * 0.6f, 0.6f), new Color(0.62f, 0.58f, 0.5f));
             var su = up.AddComponent<Stairs>(); su.direction = -1; su.manager = this;
 
-            var down = PropFactory.InteractableRoot("Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
+            bool lastExpedition = !IsHollow && CurrentFloor >= LastFloor;
+            var down = PropFactory.InteractableRoot(lastExpedition ? "Boss Hall" : "Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
             PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", down.transform, new Vector3(0f, 0.05f, 0f), new Vector3(2.8f, 0.05f, 2.8f), new Color(0.35f, 0.3f, 0.25f));
             PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
             var sd = down.AddComponent<Stairs>(); sd.direction = 1; sd.manager = this;
             AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
+            if (lastExpedition) { foreach (Transform c in down.transform) Destroy(c.gameObject); Destroy(sd); down.layer = 0; }
             if (IsBossFloor)
             {
                 // The sealed gate deeper: a dark door between two pillars instead of a hole.
@@ -185,11 +226,20 @@ namespace Ashvale.Dungeon
                 PropFactory.Primitive(PrimitiveType.Cube, "Door", down.transform, new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 3.2f, 0.4f), new Color(0.12f, 0.1f, 0.14f));
                 PropFactory.Primitive(PrimitiveType.Cube, "Pillar L", down.transform, new Vector3(-1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
                 PropFactory.Primitive(PrimitiveType.Cube, "Pillar R", down.transform, new Vector3(1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
+                var webMat = new Material(VFX.VfxAssets.Mat("vfx_web", VFX.VfxBlend.Alpha, 0.85f)); AI.BossTelegraphs.NoSoft(webMat);
                 foreach (var w in BossFloor.WebCells)
                 {
-                    var web = PropFactory.Primitive(PrimitiveType.Cylinder, "Web", propsRoot, Layout.CellToWorld(w) + Vector3.up * 0.03f, new Vector3(2.6f, 0.02f, 2.6f), new Color(0.85f, 0.85f, 0.8f));
+                    var web = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Destroy(web.GetComponent<Collider>());
+                    web.name = "Web"; web.transform.SetParent(propsRoot, false);
+                    web.transform.position = Layout.CellToWorld(w) + Vector3.up * 0.05f;
+                    web.transform.rotation = Quaternion.Euler(90f, w.x * 37f, 0f);
+                    web.transform.localScale = Vector3.one * 3.2f;
+                    var wr = web.GetComponent<Renderer>(); wr.sharedMaterial = webMat; wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     web.AddComponent<WebPatch>();
+                    web.AddComponent<BurnableWeb>();
                 }
+                BossArena.Dress(propsRoot, Layout);
             }
 
             // Chests (loot rolled from the seed, so a chest holds the same thing every time until looted)
@@ -267,10 +317,11 @@ namespace Ashvale.Dungeon
                 int id = d.id;
                 door.Opened += _ => State.Floor(floor).openedDoors.Add(id);
             }
-            // Keys
+            // Keys (or, in the temple, levers and pressure plates that open the doors from afar)
             foreach (var k in Layout.keys)
             {
                 if (diff.takenKeys.Contains(k.id)) continue;
+                if (leverDoors) { SpawnDoorLever(k, floor); continue; }
                 var root = PropFactory.InteractableRoot("Key " + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(0.8f, 0.8f, 0.8f));
                 if (KitProps.Spawn("Key", root.transform, new Vector3(0f, 0.3f, 0f), 0f, 1f) == null)
                 {
@@ -293,7 +344,10 @@ namespace Ashvale.Dungeon
                     PropFactory.Primitive(PrimitiveType.Cylinder, "Plate", go.transform, new Vector3(0f, 0.02f, 0f), new Vector3(1.8f, 0.02f, 1.8f),
                         t.kind == TrapKind.Gas ? new Color(0.3f, 0.36f, 0.28f) : new Color(0.3f, 0.29f, 0.31f));
                 var trap = go.AddComponent<Trap>();
-                trap.kind = t.kind; trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
+                trap.kind = StyledTrap(t.kind, t.id);
+                trap.hidden = trapStyle != TrapStyle.Hollow;
+                if (trap.hidden) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.enabled = false;
+                trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
             }
             // Resource nodes
             var nodeRng = new SeededRandom(State.MasterSeed, "floor:" + floor + "/nodes").Raw;
@@ -398,9 +452,43 @@ namespace Ashvale.Dungeon
                     string kind = kinds[rng.Range(0, kinds.Length)];
                     if (ci == Layout.arrivalChamber && (kind == "Column" || kind == "Banner")) kind = "Barrel";
                     var pos = Layout.CellToWorld(last) + new Vector3(rng.Range(-0.4f, 0.4f), 0f, rng.Range(-0.4f, 0.4f));
+                    if (styleDecor != null && styleDecor.Length > 0)
+                    {
+                        var pf = styleDecor[rng.Range(0, styleDecor.Length)];
+                        if (pf != null)
+                        {
+                            var d = Instantiate(pf, pos, Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), root);
+                            d.transform.localScale *= styleDecorScale * rng.Range(0.85f, 1.15f);
+                            foreach (var col in d.GetComponentsInChildren<Collider>()) Destroy(col);
+                        }
+                        continue;
+                    }
                     KitProps.Spawn(kind, root, pos, rng.Range(0f, 360f), kind == "Column" ? 1.2f : 1f);
                 }
+                if (styleDecor != null && styleDecor.Length > 0 && rng.Range(0, 2) == 0)
+                    AddLight(root, styleLight, 1.3f, 9f, Layout.CellToWorld(ch.center) + Vector3.up * 1.2f);
+                // the canyon: still black water in the low places
+                if (puddleMaterial != null)
+                    for (int i = rng.Range(1, 4); i > 0; i--)
+                    {
+                        var c = ch.center + new Vector2Int(rng.Range(-3, 4), rng.Range(-3, 4));
+                        if (!Layout.IsOpen(c) || used.Contains(c)) continue;
+                        var q = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                        q.name = "Puddle"; Destroy(q.GetComponent<Collider>());
+                        q.transform.SetParent(root, false);
+                        q.transform.position = Layout.CellToWorld(c) + new Vector3(rng.Range(-0.5f, 0.5f), 0.015f, rng.Range(-0.5f, 0.5f));
+                        float w = rng.Range(1.2f, 3.2f);
+                        q.transform.localScale = new Vector3(w, 0.01f, w * rng.Range(0.6f, 1f));
+                        q.transform.rotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+                        q.GetComponent<Renderer>().sharedMaterial = puddleMaterial;
+                    }
             }
+        }
+
+        static void AddLight(Transform parent, Color color, float intensity, float range, Vector3 worldPos)
+        {
+            AddLight(parent, color, intensity, range);
+            parent.GetChild(parent.childCount - 1).position = worldPos;
         }
 
         static void AddLight(Transform parent, Color color, float intensity, float range)
@@ -411,6 +499,74 @@ namespace Ashvale.Dungeon
             var l = go.AddComponent<Light>();
             l.type = LightType.Point; l.color = color; l.intensity = intensity; l.range = range;
             l.shadows = LightShadows.None;
+        }
+
+        System.Collections.IEnumerator BeginExpedition()
+        {
+            yield return new WaitForSeconds(0.8f);
+            UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", new Color(1f, 0.82f, 0.55f));
+            yield return new WaitForSecondsRealtime(2.6f);
+            UI.ScreenPrompt.Hide();
+            var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
+            var s = GameSession.Current;
+            if (hq != null && !string.IsNullOrEmpty(expeditionQuest) && s != null && !s.Flags.Has(BossClearedFlag)) hq.Accept(expeditionQuest);
+            UIMessageEvent.Show(ambientTemperature > 0f ? "The heat inside is heavy. Come by night, drink often." : "The cold creeps into your bones. Warm clothes, and go by day.", new Color(1f, 0.9f, 0.7f));
+        }
+
+        System.Collections.IEnumerator HandInExpedition()
+        {
+            yield return new WaitForSeconds(2.5f);
+            var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
+            if (hq != null && !string.IsNullOrEmpty(expeditionQuest))
+            {
+                hq.Accept(expeditionQuest);
+                var s = GameSession.Current;
+                if (s != null) s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, BossClearedFlag);
+                hq.TurnIn(expeditionQuest);
+            }
+        }
+
+        TrapKind StyledTrap(TrapKind k, int id)
+        {
+            if (trapStyle == TrapStyle.Temple) return id % 3 == 0 ? TrapKind.Arrows : id % 3 == 1 ? TrapKind.Spikes : TrapKind.Statue;
+            if (trapStyle == TrapStyle.Canyon) return id % 2 == 0 ? TrapKind.Rockfall : TrapKind.Flood;
+            return k;
+        }
+
+        void SpawnDoorLever(KeySpawn k, int floor)
+        {
+            bool plate = k.id % 2 == 0;
+            var root = PropFactory.InteractableRoot((plate ? "Pressure Plate " : "Lever ") + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(1.4f, 1f, 1.4f));
+            if (plate) PropFactory.Primitive(PrimitiveType.Cube, "Plate", root.transform, new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.1f, 1.2f), new Color(0.75f, 0.62f, 0.4f));
+            else
+            {
+                PropFactory.Primitive(PrimitiveType.Cube, "Base", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.5f, 0.6f, 0.4f), new Color(0.6f, 0.5f, 0.35f));
+                var h = PropFactory.Primitive(PrimitiveType.Cylinder, "Handle", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.1f, 0.4f, 0.1f), new Color(0.75f, 0.6f, 0.3f));
+                h.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
+            }
+            AddLight(root.transform, new Color(1f, 0.75f, 0.4f), 1.6f, 5f);
+            var dl = root.AddComponent<DoorLever>();
+            dl.keyId = k.keyId; dl.plate = plate;
+            int id = k.id;
+            dl.Used += () => State.Floor(floor).takenKeys.Add(id);
+        }
+
+        void SpawnExpeditionBoss()
+        {
+            var s = GameSession.Current;
+            if (finalBoss == null || (s != null && s.Flags.Has(BossClearedFlag))) return;
+            var pos = Layout.CellToWorld(Layout.stairsDown);
+            var e = EnemyFactory.Spawn(enemyPrefab, finalBoss, pos, 180f, enemiesRoot, staging);
+            UI.BossBar.Expedition = e;
+            AddLight(enemiesRoot, styleLight, 2.2f, 14f, pos + Vector3.up * 3f);
+            e.Damageable.Died += () =>
+            {
+                var ss = GameSession.Current;
+                if (ss != null) { ss.Flags.Set(BossClearedFlag, true); ss.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, BossClearedFlag); }
+                UIMessageEvent.Show(finalBoss.displayName + " falls. " + regionName + " is quiet at last.", new Color(1f, 0.85f, 0.5f));
+                VFX.SpellVfx.HolyLight(e.transform.position, 4f);
+                StartCoroutine(HandInExpedition());
+            };
         }
 
         void SpawnBoss(FloorDiff diff)
@@ -428,6 +584,9 @@ namespace Ashvale.Dungeon
             var so = queen;
             so.Configure(spiderQueen, spiderling, enemyPrefab, nooks, enemiesRoot, staging);
             if (tele != null) typeof(SpiderQueen).GetField("telegraph", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(so, tele.GetComponent<Renderer>());
+            var eggs = new Vector3[BossFloor.EggSacCells.Length];
+            for (int i = 0; i < eggs.Length; i++) eggs[i] = Layout.CellToWorld(BossFloor.EggSacCells[i]);
+            so.ConfigureArena(Layout.CellToWorld(BossFloor.ArenaCenter), BossFloor.ArenaRadius * Layout.cellSize, eggs);
             go.SetActive(true);
             queen.Damageable.Died += () => { State.MarkKilled(BossFloorNumber, 0); State.Floor(BossFloorNumber).cleared = true; arenaSealed = false; };
             diff.totalEnemies = 1;

@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Ashvale.AI
 {
-    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen }
+    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture }
 
     /// <summary>
     /// Low-poly creatures assembled from primitives at spawn (no external models): rat, spider,
@@ -44,6 +44,11 @@ namespace Ashvale.AI
                 case CreatureKind.Queen: v.BuildSpider(tint, 1f); v.BuildCrown(); break;
                 case CreatureKind.Ghost: v.BuildGhost(tint); break;
                 case CreatureKind.Golem: v.BuildGolem(tint); break;
+                case CreatureKind.Scorpion: v.BuildScorpion(tint); break;
+                case CreatureKind.Snake: v.BuildSnake(tint); break;
+                case CreatureKind.Jackal: v.BuildJackal(tint); break;
+                case CreatureKind.Scarab: v.BuildScarab(tint); break;
+                case CreatureKind.Vulture: v.BuildVulture(tint); break;
             }
             return v;
         }
@@ -187,6 +192,104 @@ namespace Ashvale.AI
             bodyBase = body.localPosition;
         }
 
+        // ---------------- desert creatures (Chapter II) ----------------
+
+        void BuildScorpion(Color c)
+        {
+            var dark = c * 0.6f; dark.a = 1f; var sting = new Color(0.25f, 0.12f, 0.08f);
+            body = P(PrimitiveType.Sphere, "Body", transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.8f, 0.35f, 1.1f), c).transform;
+            P(PrimitiveType.Sphere, "Head", body, new Vector3(0f, 0.05f, 0.55f), new Vector3(0.7f, 0.7f, 0.5f), dark);
+            for (int i = 0; i < 2; i++) P(PrimitiveType.Sphere, "Eye", body, new Vector3(i == 0 ? -0.12f : 0.12f, 0.35f, 0.62f), Vector3.one * 0.12f, new Color(0.95f, 0.3f, 0.1f));
+            // pincers
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                var arm = P(PrimitiveType.Capsule, "Arm", transform, new Vector3(sx * 0.45f, 0.35f, 0.65f), new Vector3(0.12f, 0.3f, 0.12f), dark).transform;
+                arm.localRotation = Quaternion.Euler(70f, sx * 30f, 0f);
+                P(PrimitiveType.Sphere, "Claw", transform, new Vector3(sx * 0.55f, 0.35f, 1.0f), new Vector3(0.28f, 0.16f, 0.35f), c);
+            }
+            // segmented tail curling over the back
+            Transform prevSeg = transform;
+            tail = P(PrimitiveType.Sphere, "Tail", transform, new Vector3(0f, 0.45f, -0.55f), Vector3.one * 0.26f, c).transform;
+            for (int i = 1; i < 5; i++)
+                P(PrimitiveType.Sphere, "Seg", tail, new Vector3(0f, 0.9f * i, -0.6f * (i < 3 ? 1f : 3f - i)), Vector3.one * (1f - i * 0.08f), i == 4 ? sting : c);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = 0.3f - i * 0.22f;
+                var l = P(PrimitiveType.Capsule, "Leg", transform, new Vector3(-0.42f, 0.2f, z), new Vector3(0.06f, 0.3f, 0.06f), dark).transform;
+                l.localRotation = Quaternion.Euler(0f, 0f, 65f); legsL.Add(l);
+                var r = P(PrimitiveType.Capsule, "Leg", transform, new Vector3(0.42f, 0.2f, z), new Vector3(0.06f, 0.3f, 0.06f), dark).transform;
+                r.localRotation = Quaternion.Euler(0f, 0f, -65f); legsR.Add(r);
+            }
+            bodyBase = body.localPosition;
+        }
+
+        void BuildSnake(Color c)
+        {
+            var belly = Color.Lerp(c, new Color(0.9f, 0.85f, 0.6f), 0.5f);
+            body = P(PrimitiveType.Sphere, "Body", transform, new Vector3(0f, 0.25f, 0f), new Vector3(0.45f, 0.35f, 0.45f), c).transform;
+            var head = P(PrimitiveType.Sphere, "Head", transform, new Vector3(0f, 0.75f, 0.35f), new Vector3(0.38f, 0.26f, 0.5f), c).transform;
+            P(PrimitiveType.Sphere, "Hood", head, new Vector3(0f, -0.3f, -0.5f), new Vector3(1.9f, 1.4f, 0.4f), belly);
+            for (int i = 0; i < 2; i++) P(PrimitiveType.Sphere, "Eye", head, new Vector3(i == 0 ? -0.3f : 0.3f, 0.3f, 0.3f), Vector3.one * 0.22f, new Color(0.95f, 0.85f, 0.1f));
+            P(PrimitiveType.Capsule, "Neck", transform, new Vector3(0f, 0.45f, 0.22f), new Vector3(0.24f, 0.3f, 0.24f), c);
+            // coils trail behind as a tail chain
+            tail = new GameObject("Tail").transform; tail.SetParent(transform, false); tail.localPosition = new Vector3(0f, 0.15f, -0.2f);
+            for (int i = 0; i < 7; i++)
+                P(PrimitiveType.Sphere, "Coil", tail, new Vector3(Mathf.Sin(i * 0.9f) * 0.35f, 0f, -i * 0.28f), Vector3.one * (0.34f - i * 0.03f), i % 2 == 0 ? c : belly);
+            bodyBase = body.localPosition;
+        }
+
+        void BuildJackal(Color c)
+        {
+            var dark = c * 0.65f; dark.a = 1f;
+            body = P(PrimitiveType.Capsule, "Body", transform, new Vector3(0f, 0.7f, 0f), new Vector3(0.45f, 0.5f, 0.45f), c).transform;
+            body.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var head = P(PrimitiveType.Sphere, "Head", transform, new Vector3(0f, 0.95f, 0.55f), new Vector3(0.36f, 0.34f, 0.42f), c).transform;
+            P(PrimitiveType.Capsule, "Snout", head, new Vector3(0f, -0.15f, 0.6f), new Vector3(0.45f, 0.45f, 0.45f), dark).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            P(PrimitiveType.Cube, "Ear L", head, new Vector3(-0.28f, 0.6f, -0.1f), new Vector3(0.18f, 0.5f, 0.1f), dark);
+            P(PrimitiveType.Cube, "Ear R", head, new Vector3(0.28f, 0.6f, -0.1f), new Vector3(0.18f, 0.5f, 0.1f), dark);
+            for (int i = 0; i < 2; i++) P(PrimitiveType.Sphere, "Eye", head, new Vector3(i == 0 ? -0.2f : 0.2f, 0.12f, 0.42f), Vector3.one * 0.12f, new Color(0.95f, 0.75f, 0.2f));
+            tail = P(PrimitiveType.Capsule, "Tail", transform, new Vector3(0f, 0.7f, -0.55f), new Vector3(0.12f, 0.3f, 0.12f), dark).transform;
+            tail.localRotation = Quaternion.Euler(130f, 0f, 0f);
+            for (int i = 0; i < 2; i++)
+            {
+                float z = i == 0 ? 0.32f : -0.32f;
+                legsL.Add(P(PrimitiveType.Capsule, "Leg", transform, new Vector3(-0.16f, 0.3f, z), new Vector3(0.11f, 0.3f, 0.11f), dark).transform);
+                legsR.Add(P(PrimitiveType.Capsule, "Leg", transform, new Vector3(0.16f, 0.3f, z), new Vector3(0.11f, 0.3f, 0.11f), dark).transform);
+            }
+            bodyBase = body.localPosition;
+        }
+
+        void BuildScarab(Color c)
+        {
+            var shell = c; var dark = c * 0.5f; dark.a = 1f;
+            body = P(PrimitiveType.Sphere, "Body", transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.7f, 0.4f, 0.9f), shell).transform;
+            P(PrimitiveType.Cube, "Seam", body, new Vector3(0f, 0.45f, -0.05f), new Vector3(0.04f, 0.1f, 0.9f), dark);
+            P(PrimitiveType.Sphere, "Head", transform, new Vector3(0f, 0.25f, 0.45f), new Vector3(0.4f, 0.25f, 0.3f), dark);
+            P(PrimitiveType.Cube, "Horn", transform, new Vector3(0f, 0.38f, 0.62f), new Vector3(0.08f, 0.25f, 0.08f), dark).transform.localRotation = Quaternion.Euler(-30f, 0f, 0f);
+            for (int i = 0; i < 3; i++)
+            {
+                float z = 0.2f - i * 0.2f;
+                var l = P(PrimitiveType.Capsule, "Leg", transform, new Vector3(-0.38f, 0.15f, z), new Vector3(0.05f, 0.2f, 0.05f), dark).transform; l.localRotation = Quaternion.Euler(0f, 0f, 60f); legsL.Add(l);
+                var r = P(PrimitiveType.Capsule, "Leg", transform, new Vector3(0.38f, 0.15f, z), new Vector3(0.05f, 0.2f, 0.05f), dark).transform; r.localRotation = Quaternion.Euler(0f, 0f, -60f); legsR.Add(r);
+            }
+            bodyBase = body.localPosition;
+        }
+
+        void BuildVulture(Color c)
+        {
+            var dark = c * 0.55f; dark.a = 1f; var skin = new Color(0.85f, 0.55f, 0.5f);
+            body = P(PrimitiveType.Sphere, "Body", transform, new Vector3(0f, 1.6f, 0f), new Vector3(0.6f, 0.55f, 0.9f), dark).transform;
+            var neck = P(PrimitiveType.Capsule, "Neck", body, new Vector3(0f, 0.35f, 0.55f), new Vector3(0.25f, 0.4f, 0.25f), skin).transform;
+            neck.localRotation = Quaternion.Euler(50f, 0f, 0f);
+            var head = P(PrimitiveType.Sphere, "Head", body, new Vector3(0f, 0.65f, 0.9f), new Vector3(0.35f, 0.3f, 0.4f), skin).transform;
+            P(PrimitiveType.Cube, "Beak", head, new Vector3(0f, -0.2f, 0.55f), new Vector3(0.25f, 0.25f, 0.6f), new Color(0.9f, 0.85f, 0.6f));
+            var wl = P(PrimitiveType.Cube, "Wing L", body, new Vector3(-1.1f, 0.1f, -0.1f), new Vector3(1.9f, 0.08f, 0.9f), dark).transform;
+            var wr = P(PrimitiveType.Cube, "Wing R", body, new Vector3(1.1f, 0.1f, -0.1f), new Vector3(1.9f, 0.08f, 0.9f), dark).transform;
+            legsL.Add(wl); legsR.Add(wr);
+            tail = P(PrimitiveType.Cube, "Tail", body, new Vector3(0f, -0.05f, -0.75f), new Vector3(0.6f, 0.06f, 0.5f), dark).transform;
+            bodyBase = body.localPosition;
+        }
+
         void Awake()
         {
             agent = GetComponentInParent<NavMeshAgent>();
@@ -246,7 +349,16 @@ namespace Ashvale.AI
             for (int i = 0; i < legsL.Count && i < baseL.Count; i++) if (legsL[i] != null) legsL[i].localRotation = Quaternion.AngleAxis(sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseL[i];
             for (int i = 0; i < legsR.Count && i < baseR.Count; i++) if (legsR[i] != null) legsR[i].localRotation = Quaternion.AngleAxis(-sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseR[i];
             if (tail != null && kind == CreatureKind.Rat) tail.localRotation = tailBase * Quaternion.Euler(0f, Mathf.Sin(phase * 1.3f) * 25f, 0f);
-            float bob = kind == CreatureKind.Ghost ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
+            if (kind == CreatureKind.Vulture)
+            {
+                // wings flap instead of walking legs
+                float flap = Mathf.Sin(Time.time * 7f) * 28f;
+                if (legsL.Count > 0 && legsL[0] != null) legsL[0].localRotation = Quaternion.Euler(0f, 0f, flap);
+                if (legsR.Count > 0 && legsR[0] != null) legsR[0].localRotation = Quaternion.Euler(0f, 0f, -flap);
+            }
+            if (tail != null && kind == CreatureKind.Snake) tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.8f) * 30f, 0f);
+            if (tail != null && kind == CreatureKind.Scorpion) tail.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.5f) * 8f - lunge * 35f, 0f, 0f);
+            float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
             lunge = Mathf.MoveTowards(lunge, 0f, Time.deltaTime * 3f);
             body.localPosition = bodyBase + Vector3.up * bob + Vector3.forward * (lunge * 0.25f);
             if (kind == CreatureKind.Ghost) transform.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);

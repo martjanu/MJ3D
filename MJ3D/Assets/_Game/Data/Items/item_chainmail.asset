@@ -24,6 +24,8 @@ MonoBehaviour:
   value: 120
   maxStack: 1
   canRollRarity: 1
+  maxRarity: 2
+  role: 1
   requirements:
   - stat: 0
     minimum: 10
@@ -33,7 +35,7 @@ MonoBehaviour:
   attackInterval: 1
   range: 1.4
   twoHanded: 0
-  armor: 6
+  armor: 8
   maxDurability: 120
   restoreHealth: 0
   restoreMana: 0

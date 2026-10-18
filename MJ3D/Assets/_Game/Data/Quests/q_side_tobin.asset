@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_side_tobin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_side_tobin
+  title: The Secret Ingredient
+  description: Tobin's famous stew needs meat, and the rats of the Hollow are, he
+    insists, 'basically rabbits'. Bring him raw meat.
+  main: 0
+  giver: Tobin
+  turnInHint: Bring the meat to Tobin's kitchen.
+  objectives:
+  - kind: 1
+    key: item_raw_meat
+    count: 4
+    text: Bring 4 Raw Meat
+  reward:
+    gold: 25
+    xp: 30
+    rankPoints: 10
+    item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+    itemCount: 3
+  requires: 
+  requiresFlag: guild_registered
+  endsChapter: 0

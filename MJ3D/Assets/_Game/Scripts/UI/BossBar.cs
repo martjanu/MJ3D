@@ -35,19 +35,32 @@ namespace Ashvale.UI
             if (e.what == "dead") boss = null;
         }
 
+        /// <summary>Expedition bosses (Mummy Priest, Giant Snake) are plain enemies: the bar shows while you're close.</summary>
+        public static AI.EnemyAI Expedition;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Expedition = null;
+
         void Update()
         {
             if (bar == null) return;
+            var hero = Player.Hero.Current;
+            if (boss == null && Expedition != null && hero != null)
+            {
+                bool near = !Expedition.IsDead && Vector3.Distance(Expedition.transform.position, hero.transform.position) < 16f;
+                bar.SetVisible(near); name_.enabled = near;
+                if (near)
+                {
+                    bar.Set(Expedition.Damageable.Health.Current, Expedition.Damageable.Health.Max);
+                    if (name_.text != Expedition.Definition.displayName) name_.text = Expedition.Definition.displayName;
+                }
+                return;
+            }
             bool show = boss != null && boss.IsAwake;
             bar.SetVisible(show);
             name_.enabled = show;
             if (!show) return;
             bar.Set(boss.Damageable.Health.Current, boss.Damageable.Health.Max);
-            if (boss.Phase != shownPhase)
-            {
-                shownPhase = boss.Phase;
-                name_.text = boss.Definition.displayName + (shownPhase == 3 ? "  ·  ENRAGED" : shownPhase == 2 ? "  ·  wounded" : "");
-            }
+            string label = boss.Definition.displayName + "  ·  " + boss.PhaseLabel;
+            if (name_.text != label) name_.text = label;
         }
     }
 }

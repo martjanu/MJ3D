@@ -30,6 +30,8 @@ MonoBehaviour:
     manaRegenBase: 1
     manaRegenPerIntelligence: 0.1
     spellPowerPerIntelligence: 0.05
+    staffSpellPowerPerIntelligence: 0.03
+    bladeCritPerDexterity: 0.004
     staminaBase: 75
     staminaPerEndurance: 5
     staminaPerLevel: 2
@@ -48,7 +50,7 @@ MonoBehaviour:
   attackStaminaCost: 6
   critMultiplier: 1.5
   attackKnockback: 1.5
-  inventorySlots: 30
+  inventorySlots: 12
   startingGold: 60
   startingItems:
   - item: {fileID: 11400000, guid: 6ec48925cdd9e9c4cb4c8e70e2973252, type: 2}

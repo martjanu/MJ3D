@@ -14,6 +14,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_tobin
   nodes:
+  - id: story_turnin_q_side_tobin
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_tobin
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Perfect. Basically rabbits! Here, three portions, cooked properly. And
+      twenty-five gold for your silence.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_side_tobin
+      value: 0
+  - id: story_active_q_side_tobin
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_tobin
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Four raw meat, friend. Basically rabbits. Don't tell Marta.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_q_side_tobin
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_tobin
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Psst. The secret ingredient? It's meat. Marta says rat isn't meat. Marta
+      is wrong. Bring me four raw meat from down below and I'll cook you something
+      special.
+    choices:
+    - text: Four raw meat. Deal.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_side_tobin
+        value: 0
+    - text: I'll pass.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_orb_tobin
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_tobin
+      value: 0
+    line: The milk keeps going sour. Marta says it's the heat. I say it's that thing.
+      Marta is usually right. Not this time.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_tobin
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

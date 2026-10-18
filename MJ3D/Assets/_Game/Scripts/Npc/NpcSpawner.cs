@@ -12,13 +12,58 @@ namespace Ashvale.Npc
     public class NpcSpawner : MonoBehaviour
     {
         [SerializeField] NpcDefinition[] residents;
+        [Tooltip("Also spawn GameDatabase residents missing from this list (Ashvale). Off for other regions.")]
+        [SerializeField] bool includeDatabaseResidents = true;
+
+        Transform parent;
+        readonly System.Collections.Generic.Dictionary<NpcDefinition, NpcBrain> live = new System.Collections.Generic.Dictionary<NpcDefinition, NpcBrain>();
+        float nextCheck;
 
         void Start()
         {
+            // the database is the source of truth (story residents are added there by the story builder)
+            if (includeDatabaseResidents && Services.TryGet(out Items.GameDatabase db) && db.residents != null)
+            {
+                var all = new System.Collections.Generic.List<NpcDefinition>();
+                if (residents != null) foreach (var r in residents) if (r != null && !all.Contains(r)) all.Add(r);
+                foreach (var r in db.residents) if (r != null && !all.Contains(r)) all.Add(r);
+                residents = all.ToArray();
+            }
             if (residents == null) return;
-            var parent = new GameObject("Residents").transform;
+            parent = new GameObject("Residents").transform;
             parent.SetParent(transform, false);
-            foreach (var def in residents) if (def != null) Spawn(def, parent);
+            Refresh();
+        }
+
+        static Dialogue.StoryFlags Flags => World.GameSession.Current != null ? World.GameSession.Current.Flags : null;
+
+        /// <summary>Story residents come and go with flags (the stranger arrives with the orb).</summary>
+        void Refresh()
+        {
+            var flags = Flags;
+            foreach (var def in residents)
+            {
+                if (def == null) continue;
+                bool want = def.PresentNow(flags);
+                live.TryGetValue(def, out var brain);
+                if (want && brain == null) live[def] = Spawn(def, parent);
+                else if (!want && brain != null) { Destroy(brain.gameObject); live.Remove(def); }
+            }
+        }
+
+        void Update()
+        {
+            if (parent == null || Time.unscaledTime < nextCheck) return;
+            nextCheck = Time.unscaledTime + 2f;
+            if (Cinematics.Cutscene.Active) return;
+            Refresh();
+        }
+
+        /// <summary>The live brain of a resident (null if not in town right now).</summary>
+        public static NpcBrain Find(string npcId)
+        {
+            foreach (var b in FindObjectsByType<NpcBrain>(FindObjectsSortMode.None)) if (b.Definition != null && b.Definition.id == npcId) return b;
+            return null;
         }
 
         public static NpcBrain Spawn(NpcDefinition def, Transform parent)

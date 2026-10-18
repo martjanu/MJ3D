@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_ahrin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_ahrin
+  displayName: Ahrin
+  title: Weaver and outfitter
+  personality: Quiet, exact, measures you with her eyes before you speak.
+  bodyColor: {r: 0.65, g: 0.25, b: 0.35, a: 1}
+  height: 0.95
+  dialogue: {fileID: 11400000, guid: dd4709b64da9ca74492656062b6b1d65, type: 2}
+  schedule:
+  - startHour: 0
+    spot: ahrin_stall
+    activity: at the loom
+  runsService: shop_desert_outfitter
+  appearsWithFlag: 
+  goneWithFlag: 

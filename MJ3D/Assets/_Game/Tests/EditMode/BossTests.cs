@@ -23,7 +23,7 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void Decide_PrioritisesSummon_ThenWeb_ThenBite_ThenSpit()
+        public void Decide_PrioritisesSummon_ThenBite_LungeWhenFar_ThenSpit()
         {
             var l = new BossPhaseLogic();
             float now = 100f;
@@ -32,12 +32,36 @@ namespace Ashvale.Tests
             Assert.AreEqual(BossAction.Bite, l.Decide(now, 2f, 3f, 2, 5));            // in reach: bite
             l.Mark(BossAction.Bite, now);
             Assert.AreEqual(BossAction.None, l.Decide(now + 0.5f, 2f, 3f, 2, 5));     // bite on cooldown
-            Assert.AreEqual(BossAction.Spit, l.Decide(now + 0.5f, 12f, 3f, 2, 5));    // far: spit
+            Assert.AreEqual(BossAction.Lunge, l.Decide(now + 0.5f, 10f, 3f, 2, 5));   // far but chargeable: lunge
+            l.Mark(BossAction.Lunge, now + 0.5f);
+            Assert.AreEqual(BossAction.Spit, l.Decide(now + 1f, 10f, 3f, 2, 5));      // lunge on cooldown: spit
+            Assert.AreEqual(BossAction.Spit, l.Decide(now + 1f, 20f, 3f, 2, 5));      // too far to lunge: spit
             Assert.AreEqual(BossAction.Summon, l.Decide(now + 20f, 12f, 3f, 2, 5));   // summon again after its interval
-            Assert.AreEqual(BossAction.Spit, l.Decide(now + 20f, 12f, 3f, 5, 5));     // at the spiderling cap: no summon
             l.UpdatePhase(0.5f);
             l.Mark(BossAction.Summon, now + 20f);
-            Assert.AreEqual(BossAction.WebBurst, l.Decide(now + 21f, 5f, 3f, 5, 5));   // phase 2: web when near
+            Assert.AreEqual(BossAction.WebBurst, l.Decide(now + 21f, 5f, 3f, 5, 5));  // phase 2 (grounded): web when near
+        }
+
+        [Test]
+        public void Nest_DropsAndSpinsPatches_Phase3_CocoonsAndPools()
+        {
+            var l = new BossPhaseLogic();
+            l.UpdatePhase(0.55f);
+            float now = 50f;
+            Assert.AreEqual(BossAction.Summon, l.DecideNest(now, 0, 5));
+            l.Mark(BossAction.Summon, now);
+            Assert.AreEqual(BossAction.Drop, l.DecideNest(now, 2, 5));
+            l.Mark(BossAction.Drop, now);
+            Assert.AreEqual(BossAction.WebPatch, l.DecideNest(now + 1f, 2, 5));
+            l.Mark(BossAction.WebPatch, now + 1f);
+            Assert.AreEqual(BossAction.None, l.DecideNest(now + 2f, 2, 5));
+            l.UpdatePhase(0.2f);
+            Assert.AreEqual(3, l.Phase);
+            l.Mark(BossAction.Summon, now + 2f);
+            Assert.AreEqual(BossAction.WebBolt, l.Decide(now + 3f, 8f, 3f, 5, 5));
+            l.Mark(BossAction.WebBolt, now + 3f);
+            Assert.AreEqual(BossAction.PoisonPool, l.Decide(now + 3f, 8f, 3f, 5, 5));
+            Assert.AreEqual("Cocoon", BossPhaseLogic.PhaseName(3));
         }
     }
 

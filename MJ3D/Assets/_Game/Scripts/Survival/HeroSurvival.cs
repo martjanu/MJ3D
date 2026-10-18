@@ -28,9 +28,9 @@ namespace Ashvale.Survival
         };
         static readonly string[] FatigueMessages =
         {
-            "You're getting tired.",
-            "Exhausted: you move and attack slower. Find a bed.",
-            "You're about to collapse!"
+            "Your energy is running low.",
+            "Exhausted: you move and attack slower. Rest by a fire or find a bed.",
+            "Out of energy: you're about to pass out!"
         };
 
         public SurvivalNeeds Needs { get; private set; }
@@ -154,7 +154,7 @@ namespace Ashvale.Survival
             hero.Movement.AcceptInput = false;
             if (TryGetComponent(out PlayerInteraction pi)) pi.Cancel();
             if (TryGetComponent(out PlayerCombat pc)) pc.ClearTarget();
-            UIMessageEvent.Warn("You collapse from exhaustion...");
+            UIMessageEvent.Warn("You pass out from exhaustion...");
 
             if (DungeonManager.Current != null && EnemyNear())
             {
@@ -177,13 +177,7 @@ namespace Ashvale.Survival
             Needs.SetFatigue(config.fatigueAfterCollapse);
 
             string msg = "You wake up hours later, still worn out.";
-            int gold = inventory != null ? inventory.Bag.Gold : 0;
-            if (TownManager.Current != null && gold > 0 && Random.value < config.townRobberyChance)
-            {
-                int lost = Mathf.Max(1, Mathf.RoundToInt(gold * Random.Range(config.robberyMinShare, config.robberyMaxShare)));
-                inventory.Bag.SpendGold(lost);
-                msg = "You wake up in the street. Someone went through your purse: -" + lost + " gold.";
-            }
+            if (TownManager.Current != null && inventory != null && Random.value < config.townRobberyChance) msg = Robbed();
 
             yield return new WaitForSeconds(0.8f);
             EventBus.Publish(new FadeRequestEvent { dark = false });
@@ -195,12 +189,40 @@ namespace Ashvale.Survival
             UIMessageEvent.Warn(msg);
         }
 
+        /// <summary>Passed out in town: a thief takes 20–50 % of the gold and 1–2 random pack items (never worn gear, bags or quest items).</summary>
+        string Robbed()
+        {
+            int gold = inventory.Bag.Gold, lost = 0;
+            if (gold > 0) { lost = Mathf.Max(1, Mathf.RoundToInt(gold * Random.Range(config.robberyMinShare, config.robberyMaxShare))); inventory.Bag.SpendGold(lost); }
+            var candidates = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < inventory.Bag.Capacity; i++)
+            {
+                var it = inventory.Bag[i];
+                if (it != null && it.Definition.category != Items.ItemCategory.Quest) candidates.Add(i);
+            }
+            int take = Mathf.Min(candidates.Count, Random.Range(1, 3));
+            var names = new System.Collections.Generic.List<string>();
+            for (int k = 0; k < take; k++)
+            {
+                int pick = Random.Range(0, candidates.Count);
+                var it = inventory.Bag.TakeAt(candidates[pick]);
+                candidates.RemoveAt(pick);
+                if (it != null) names.Add(it.Name + (it.Count > 1 ? " x" + it.Count : ""));
+            }
+            inventory.NotifyChanged();
+            if (lost == 0 && names.Count == 0) return "You wake up in the street. Luckily there was nothing to steal.";
+            var what = new System.Collections.Generic.List<string>();
+            if (lost > 0) what.Add(lost + " gold");
+            what.AddRange(names);
+            return "You wake up in the street, robbed! Gone: " + string.Join(", ", what) + ".";
+        }
+
         bool EnemyNear()
         {
             foreach (var e in EnemyAI.All)
                 if (e != null && e.Damageable.IsAlive && PlayerInteraction.Distance(e.transform.position, transform.position) <= config.collapseEnemyRadius)
                     return true;
-            return false;
+            return EnemyAI.AwakeEnemyNear(transform.position, config.collapseEnemyRadius);
         }
 
         /// <summary>Placeholder until the step 5c death reset restores the pre-dungeon snapshot.</summary>

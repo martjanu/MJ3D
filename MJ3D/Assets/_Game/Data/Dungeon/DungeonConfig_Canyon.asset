@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bbbe0620ebe055499dc34c25883074b, type: 3}
+  m_Name: DungeonConfig_Canyon
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dungeon.DungeonConfig
+  cellSize: 2
+  width: 60
+  height: 60
+  chambersMin: 8
+  chambersMax: 11
+  chamberSpacing: 6
+  chamberRadiusMin: 3
+  chamberRadiusMax: 6
+  loopChance: 0.25
+  smoothingPasses: 5
+  roughness: 0.35
+  wallHeight: 5
+  groundMaterial: {fileID: 2100000, guid: 9c01bdf90629bd64ea1e44d866e36ab7, type: 2}
+  wallMaterial: {fileID: 2100000, guid: bff067d232e560147acb092ea87e4ac8, type: 2}
+  safeRadius: 12
+  packs:
+  - name: Crawlers
+    members:
+    - enemy: {fileID: 11400000, guid: fdfab541ec10e92488caf5aec7dd839e, type: 2}
+      min: 2
+      max: 4
+    minFloor: 1
+    maxFloor: 3
+    weight: 2
+    extraPerFloor: 0.5
+  - name: Cobras
+    members:
+    - enemy: {fileID: 11400000, guid: d065238d4f3dd434fa90e5039873cc00, type: 2}
+      min: 2
+      max: 3
+    minFloor: 1
+    maxFloor: 3
+    weight: 1.4
+    extraPerFloor: 0.5
+  - name: Giant scorpion
+    members:
+    - enemy: {fileID: 11400000, guid: a8b933bb42372fe48a8da4204b3dbb97, type: 2}
+      min: 1
+      max: 2
+    minFloor: 2
+    maxFloor: 3
+    weight: 1
+    extraPerFloor: 0.5
+  - name: Scarab swarm
+    members:
+    - enemy: {fileID: 11400000, guid: a37979bd050a73a4ea609792662b3c32, type: 2}
+      min: 5
+      max: 8
+    minFloor: 1
+    maxFloor: 3
+    weight: 1
+    extraPerFloor: 0.5
+  floors:
+  - packsMin: 6
+    packsMax: 7
+    chestsMin: 1
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
+  - packsMin: 7
+    packsMax: 8
+    chestsMin: 1
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
+  - packsMin: 7
+    packsMax: 9
+    chestsMin: 1
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
+  safeZoneCount: 3
+  trapsMin: 4
+  trapsMax: 7
+  nodesMin: 3
+  nodesMax: 6
+  spikeDamage: 30
+  gasPoisonPerSecond: 3
+  gasSeconds: 6
+  trapRearm: 6
+  nightDamageMultiplier: 1.25
+  nightRegrowthMultiplier: 2
+  keyItem: {fileID: 11400000, guid: 1e2669573e1ce6243aaa175e84179d2b, type: 2}
+  oreItem: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
+  herbItem: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
+  crystalItem: {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
+  exploreRadius: 6
+  ambientLight: {r: 0.07, g: 0.09, b: 0.12, a: 1}
+  sunIntensity: 0
+  regrowth: 0.1

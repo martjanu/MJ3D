@@ -54,5 +54,49 @@ MonoBehaviour:
     min: 1
     max: 1
     chance: 0.5
+  - item: {fileID: 11400000, guid: aec6cdac043e7fa4fa43845725822f4a, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: a55550a42ae0db6419a674f5d8ea8a57, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: a972aac6f987f8a4081d4eeaf2f40bbc, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: b0f2355c1dc97c94f8c9f96f4677668a, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: a28a9dd254a898444a2c240e40704909, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: cec7b6c17293d4b419590784b1df1b69, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: 1d8d27b7ba496aa44b95e8b8095edf8c, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: 956e8fbb3ddb02845a1301f39abfd893, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: a471681ee114d784ba735fe2edabb891, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: cddc50a7127b44941b9f4b19d4dd0e29, type: 2}
+    min: 1
+    max: 1
+    chance: 0.6
+  - item: {fileID: 11400000, guid: 5847c056d665c554fa50b71f8f94f561, type: 2}
+    min: 1
+    max: 1
+    chance: 1
   refreshDays: 3
   repairs: 1

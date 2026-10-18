@@ -41,6 +41,10 @@ namespace Ashvale.Combat
         /// <summary>Approximate body radius for range checks.</summary>
         public float Radius { get; private set; } = 0.5f;
 
+        /// <summary>Takes no damage at all (a boss up on the ceiling, scripted moments).</summary>
+        public bool Invulnerable { get; set; }
+        /// <summary>Damage never takes health below this (0 = off). Scripted finishes (the Queen at 10 %).</summary>
+        public float HealthFloor { get; set; }
         public event Action<DamageResult, DamageInfo> Damaged;
         public event Action Died;
 
@@ -93,8 +97,11 @@ namespace Ashvale.Combat
             if (!IsAlive) return default;
 
             var result = DamageCalculator.Compute(info, armor, resistances, UnityEngine.Random.value, UnityEngine.Random.value);
+            if (Invulnerable) { result.immune = true; result.final = 0f; }
             if (!result.immune)
             {
+                float floor = HealthFloor > 0f ? HealthFloor : 0f;
+                if (floor > 0f && Health.Current - result.final < floor) result.final = Mathf.Max(0f, Health.Current - floor);
                 Health.Drain(result.final);
                 flashTimer = flashDuration;
                 if (status != null)

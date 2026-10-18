@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_sand_veil
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_sand_veil
+  displayName: Sand Veil
+  description: 'A fine veil for the face. Travel gear: protects from the heat while
+    carried.'
+  shortLabel: SA
+  icon: {fileID: 21300000, guid: ab957ee187f92914684f5af9de91a94b, type: 3}
+  iconColor: {r: 0.8, g: 0.75, b: 0.65, a: 1}
+  category: 7
+  slot: 0
+  weight: 0.2
+  value: 25
+  maxStack: 1
+  canRollRarity: 0
+  maxRarity: 2
+  role: 0
+  requirements: []
+  bonuses: []
+  damage: 0
+  damageType: 0
+  attackInterval: 1
+  range: 1.4
+  twoHanded: 0
+  armor: 0
+  maxDurability: 0
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0.1
+  coldProtection: 0
+  travelGear: 1
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

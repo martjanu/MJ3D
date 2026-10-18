@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_love_favour2
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_love_favour2
+  title: Something That Glows
+  description: "A Glow Crystal from the Hollow \u2014 'something to remember the
+    dark by'."
+  main: 1
+  giver: A friend in Ashvale
+  turnInHint: Bring the crystal back.
+  objectives:
+  - kind: 1
+    key: item_glow_crystal
+    count: 1
+    text: Bring a Glow Crystal
+  reward:
+    gold: 0
+    xp: 35
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_love_favour1
+  requiresFlag: 
+  endsChapter: 0

@@ -90,11 +90,12 @@ namespace Ashvale.UI
 
         System.Collections.IEnumerator ShowIntroSoon()
         {
-            yield return new WaitForSecondsRealtime(0.9f);
+            yield return null;
             var s = GameSession.Current;
             if (s == null || s.Flags.Has(StoryFlags.Intro)) yield break;
-            s.Flags.Set(StoryFlags.Intro, true);
-            ShowIntro(s.HeroName);
+            // the opening cutscene replaces the old text card (ShowIntro kept for reference);
+            // its completion path (end or skip) sets the intro flag
+            if (!Cinematics.Cutscene.Active) Cinematics.OpeningCutscene.Play(s.HeroName);
         }
 
         public void ShowIntro(string heroName)
@@ -133,13 +134,14 @@ namespace Ashvale.UI
                 Row("Gold earned", st.GoldEarned.ToString(), soft, gold) +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
                 Row("Guild rank", s.Quests.CurrentRank.ToString(), soft, gold);
-            Show("CHAPTER I · COMPLETE", "THE HOLLOW IS QUIET", "Ashvale sleeps easier tonight",
-                "The Spider Queen is dead and Brannoc has written it in the guild ledger in his careful, ugly hand. " +
-                "The south gate is open. The road beyond it leads to other towns, other holes in the ground — and that is a story for Chapter II.\n\n" +
-                "Thank you for playing.",
+            bool chapter2 = Application.CanStreamedLevelBeLoaded(GameSession.DesertScene);
+            Show("CHAPTER I · COMPLETE", "THE TELEPORTATION INCIDENT", "Ashvale, the night everyone was scattered",
+                "The Queen burned in blue fire, the orb tore Ashvale apart and scattered everyone you knew. " +
+                Cinematics.Romance.Name + " is out there somewhere. " + (chapter2 ? "Chapter II begins under a burning sky." : "Chapter II — coming soon."),
                 lines,
-                new[] { "Keep playing", "Quit to title" },
-                new System.Action[] { Close, () => { Close(); GameSession.Current?.QuitToTitle(); } });
+                chapter2 ? new[] { "Continue to Chapter II", "Quit to title" } : new[] { "Quit to title" },
+                chapter2 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter2(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
+                         : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
         static string Row(string label, string value, string labelHex, string valueHex) =>
@@ -175,12 +177,19 @@ namespace Ashvale.UI
             foreach (var b in buttons) if (b != null) Destroy(b.gameObject);
             buttons.Clear();
             group = new MenuGroup();
-            float bw = 240f, gap = 24f;
-            float x0 = (W - (labels.Length * bw + (labels.Length - 1) * gap)) / 2f;
+            // spaced Cinzel caps need ~22 px per letter at size 20 ("CONTINUE TO CHAPTER II" overflowed 240 px)
+            float gap = 24f, total = -gap;
+            var widths = new float[labels.Length];
+            for (int i = 0; i < labels.Length; i++) { widths[i] = Mathf.Max(220f, 40f + labels[i].Length * 22f); total += widths[i] + gap; }
+            bool stack = total > W - 40f;   // too wide for one row: one button per row, centred
+            if (stack) card.sizeDelta += new Vector2(0f, 46f * (labels.Length - 1));
+            float x = (W - total) / 2f;
             for (int i = 0; i < labels.Length; i++)
             {
                 var action = actions[i];
-                var item = MenuStyle.MenuItem(card, labels[i], x0 + i * (bw + gap), y, bw, action, 20);
+                float bx = stack ? (W - widths[i]) / 2f : x, by = stack ? y + i * 46f : y;
+                var item = MenuStyle.MenuItem(card, labels[i], bx, by, widths[i], action, 20);
+                x += widths[i] + gap;
                 buttons.Add(item);
                 group.Add(item);
             }

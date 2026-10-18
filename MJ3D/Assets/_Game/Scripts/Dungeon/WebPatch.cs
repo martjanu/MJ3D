@@ -10,6 +10,8 @@ namespace Ashvale.Dungeon
         [SerializeField, Range(0.2f, 1f)] float slowFactor = 0.55f;
         float nextCheck;
 
+        public void Configure(float patchRadius, float slow) { radius = patchRadius; slowFactor = slow; }
+
         void Update()
         {
             if (Time.time < nextCheck) return;

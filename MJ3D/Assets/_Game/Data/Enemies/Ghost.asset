@@ -27,6 +27,7 @@ MonoBehaviour:
   moveSpeed: 3.5
   aggroRange: 8
   leashRange: 25
+  relentless: 1
   packAlertRadius: 8
   isRanged: 0
   attackType: 5

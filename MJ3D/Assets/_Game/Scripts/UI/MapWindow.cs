@@ -103,7 +103,9 @@ namespace Ashvale.UI
             if (GameInput.MapPressed)
             {
                 if (IsOpen) Close();
+                else if (DungeonManager.Current != null && !DungeonManager.Current.IsHollow) UIMessageEvent.Show("No map was ever drawn of " + DungeonManager.Current.regionName + ". Keep your wits about you.");
                 else if (DungeonManager.Current != null) Open();
+                else if (Desert.DesertManager.Current != null) DesertMap.Toggle();
                 else UIMessageEvent.Show("The map only makes sense underground.");
             }
             else if (IsOpen && GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); }

@@ -26,6 +26,10 @@ namespace Ashvale.Stats
         public float manaRegenPerIntelligence = 0.1f;
         [Tooltip("Spell power = 1 + this x (Int - 5).")]
         public float spellPowerPerIntelligence = 0.05f;
+        [Tooltip("Extra spell power per Intelligence above 5 while a Mage weapon (staff) is equipped.")]
+        public float staffSpellPowerPerIntelligence = 0.03f;
+        [Tooltip("Extra crit chance per Dexterity above 5 while a Rogue weapon is equipped (0.004 = 0.4%).")]
+        public float bladeCritPerDexterity = 0.004f;
 
         [Header("Stamina (Endurance)")]
         public float staminaBase = 75f;

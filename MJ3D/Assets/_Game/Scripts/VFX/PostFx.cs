@@ -71,8 +71,23 @@ namespace Ashvale.VFX
         void Apply(Scene s)
         {
             bool dungeon = s.name == "Dungeon";
-            vignette.intensity.Override(dungeon ? 0.32f : 0.16f);
+            baseVignette = dungeon ? 0.32f : 0.16f;
+            vignette.intensity.Override(baseVignette);
             bloom.intensity.Override(dungeon ? 1.0f : 0.8f);
+        }
+
+        float baseVignette = 0.16f, baseSat = 6f;
+
+        /// <summary>
+        /// Cutscene grading: <paramref name="memory"/> 0..1 fades to a warm, desaturated "remembered" look;
+        /// <paramref name="extraVignette"/> darkens the frame edges. (0, 0) restores the normal look.
+        /// </summary>
+        public void SetCinematic(float memory, float extraVignette)
+        {
+            memory = Mathf.Clamp01(memory);
+            color.saturation.Override(Mathf.Lerp(baseSat, -65f, memory));
+            color.colorFilter.Override(Color.Lerp(Color.white, new Color(1f, 0.86f, 0.66f), memory));
+            vignette.intensity.Override(Mathf.Clamp01(baseVignette + extraVignette));
         }
 
         void LateUpdate()

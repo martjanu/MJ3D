@@ -16,6 +16,8 @@ namespace Ashvale.Combat
         public DamageInfo damage;
         public Color color;
         public float visualScale;
+        /// <summary>Optional: called with the creature hit (boss web bolts cocoon the hero).</summary>
+        public System.Action<Damageable> onHit;
     }
 
     /// <summary>
@@ -97,7 +99,7 @@ namespace Ashvale.Combat
                 if (hitCollider != null && ((1 << hitCollider.gameObject.layer) & spec.targetMask) != 0)
                 {
                     var d = hitCollider.GetComponentInParent<Damageable>();
-                    if (d != null) d.ApplyDamage(info);
+                    if (d != null) { d.ApplyDamage(info); if (spec.onHit != null) spec.onHit(d); }
                 }
                 VFX.SpellVfx.Impact(point, spec.damage.type, 1f, spec.color);
             }

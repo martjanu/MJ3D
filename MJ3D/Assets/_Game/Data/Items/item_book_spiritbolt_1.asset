@@ -23,8 +23,10 @@ MonoBehaviour:
   slot: 0
   weight: 0.5
   value: 70
-  maxStack: 1
+  maxStack: 5
   canRollRarity: 0
+  maxRarity: 2
+  role: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -48,3 +50,5 @@ MonoBehaviour:
   placeable: 0
   revealsMap: 0
   bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0

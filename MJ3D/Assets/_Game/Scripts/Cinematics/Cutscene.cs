@@ -1,0 +1,387 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Audio;
+using Ashvale.CameraSystem;
+using Ashvale.Core;
+using Ashvale.Player;
+using Ashvale.UI;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.Cinematics
+{
+    /// <summary>
+    /// Shared machinery for in-game cutscenes (see the ashvale-cinematics skill): one session at a time with a
+    /// strict enter/exit contract (input locked, HUD hidden, gameplay camera rig parked, hero hidden, lighting /
+    /// music / post overrides restored on EVERY path), a letterbox + subtitle + title overlay, and camera shot
+    /// helpers. Everything runs on unscaled time so slow-motion beats never stall the cutscene clock.
+    /// Esc skips: the cutscene's own skip handler must reach the same final state as watching.
+    /// </summary>
+    public class Cutscene : MonoBehaviour
+    {
+        public static Cutscene Current { get; private set; }
+        public static bool Active => Current != null;
+
+        public Camera Cam { get; private set; }
+        public bool SkipRequested { get; private set; }
+
+        // overlay
+        Canvas canvas;
+        RectTransform topBar, bottomBar;
+        Image fade;
+        Text speaker, line, titleMain, titleSub, skipHint;
+        CanvasGroup subtitleGroup, titleGroup;
+        float barTarget, bar;
+
+        // restored state
+        readonly List<Canvas> hiddenCanvases = new List<Canvas>();
+        readonly List<Renderer> hiddenRenderers = new List<Renderer>();
+        readonly List<Behaviour> parkedBehaviours = new List<Behaviour>();
+        bool prevBlocked;
+        float prevFov;
+        bool prevFog; Color prevAmbient; float prevAmbientIntensity; UnityEngine.Rendering.AmbientMode prevAmbientMode;
+        CameraClearFlags prevClear; Color prevBackground;
+        readonly List<Light> mutedLights = new List<Light>();
+        readonly List<float> mutedIntensity = new List<float>();
+        System.Action onSkip;
+        bool ended;
+
+        // ---------------------------------------------------------------- lifecycle
+
+        /// <summary>Start a cutscene session. <paramref name="onSkip"/> must jump to the final state.</summary>
+        public static Cutscene Begin(string name, System.Action onSkip)
+        {
+            if (Current != null) Current.End();
+            var go = new GameObject("Cutscene " + name);
+            var c = go.AddComponent<Cutscene>();
+            c.onSkip = onSkip;
+            c.Enter();
+            Current = c;
+            return c;
+        }
+
+        void Enter()
+        {
+            Cam = Camera.main;
+            prevBlocked = GameInput.GameplayBlocked;
+            GameInput.GameplayBlocked = true;
+
+            // hide every screen-space UI canvas (HUD, toasts, region titles); ours is created after
+            foreach (var cv in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                if (cv.isRootCanvas && cv.enabled && cv.renderMode != RenderMode.WorldSpace) { cv.enabled = false; hiddenCanvases.Add(cv); }
+
+            if (Cam != null)
+            {
+                prevFov = Cam.fieldOfView; prevClear = Cam.clearFlags; prevBackground = Cam.backgroundColor;
+                foreach (var b in Cam.GetComponents<Behaviour>())
+                    if (b != null && b.enabled && (b is IsoCameraRig || b is OcclusionFader)) { b.enabled = false; parkedBehaviours.Add(b); }
+            }
+
+            // building name plates would float through the shots
+            foreach (var b in FindObjectsByType<World.Billboard>(FindObjectsSortMode.None))
+            {
+                if (!b.enabled) continue;
+                b.enabled = false; parkedBehaviours.Add(b);
+                var br = b.GetComponent<Renderer>(); if (br != null && br.enabled) { br.enabled = false; hiddenRenderers.Add(br); }
+            }
+
+            // the playable hero is played by an actor during the scene
+            var hero = Hero.Current;
+            if (hero != null)
+            {
+                if (hero.Movement != null) hero.Movement.Stop();
+                foreach (var r in hero.GetComponentsInChildren<Renderer>())
+                    if (r.enabled) { r.enabled = false; hiddenRenderers.Add(r); }
+            }
+
+            prevFog = RenderSettings.fog; prevAmbient = RenderSettings.ambientLight;
+            prevAmbientIntensity = RenderSettings.ambientIntensity; prevAmbientMode = RenderSettings.ambientMode;
+            BuildOverlay();
+        }
+
+        /// <summary>Run the exit contract (idempotent). Called at the natural end and after a skip.</summary>
+        public void End()
+        {
+            if (ended) return;
+            Restore();
+            if (Current == this) Current = null;
+            Destroy(gameObject);
+        }
+
+        /// <summary>Undo everything Enter/DarkSet changed. Runs from End and, if the scene unloads mid-scene, OnDestroy.</summary>
+        void Restore()
+        {
+            if (ended) return;
+            ended = true;
+            Time.timeScale = 1f;
+            foreach (var cv in hiddenCanvases) if (cv != null) cv.enabled = true;
+            foreach (var r in hiddenRenderers) if (r != null) r.enabled = true;
+            RestoreLighting();
+            RenderSettings.fog = prevFog; RenderSettings.ambientLight = prevAmbient;
+            RenderSettings.ambientIntensity = prevAmbientIntensity; RenderSettings.ambientMode = prevAmbientMode;
+            if (Cam != null)
+            {
+                Cam.fieldOfView = prevFov; Cam.clearFlags = prevClear; Cam.backgroundColor = prevBackground;
+            }
+            foreach (var b in parkedBehaviours) if (b != null) b.enabled = true;
+            if (IsoCameraRig.Main != null) IsoCameraRig.Main.SnapToTarget();
+            World.DayNightLighting.OverrideHour = -1f;
+            AudioDirector.MusicOverride = null;
+            AudioDirector.AmbienceOverride = null;
+            if (VFX.PostFx.Instance != null) VFX.PostFx.Instance.SetCinematic(0f, 0f);
+            GameInput.GameplayBlocked = prevBlocked;
+        }
+
+        void OnDestroy()
+        {
+            Restore();   // the exit contract runs on every path, including a scene unload mid-cutscene
+            if (Current == this) Current = null;
+        }
+
+        void Update()
+        {
+            if (!SkipRequested && GameInput.PausePressed) { GameWindow.ConsumeEsc(); Skip(); return; }
+            if (ended) return;
+            bar = Mathf.MoveTowards(bar, barTarget, Time.unscaledDeltaTime / 0.45f);
+            float h = Mathf.SmoothStep(0f, 1f, bar) * 0.12f;
+            topBar.anchorMin = new Vector2(0f, 1f - h); bottomBar.anchorMax = new Vector2(1f, h);
+        }
+
+        /// <summary>Jump to the final state and end (Esc, the SKIP button, the gallery).</summary>
+        public void Skip()
+        {
+            if (SkipRequested || ended) return;
+            SkipRequested = true;
+            StopAllCoroutines();
+            var s = onSkip; onSkip = null;
+            try { if (s != null) s(); }
+            finally { End(); }
+        }
+
+        // ---------------------------------------------------------------- overlay
+
+        void BuildOverlay()
+        {
+            canvas = MenuStyle.CreateCanvas("Cinematic Overlay", 950, transform);
+            var root = (RectTransform)canvas.transform;
+            topBar = Stretch(UIFactory.Image("Top Bar", root, Color.black).rectTransform, new Vector2(0f, 1f), Vector2.one);
+            bottomBar = Stretch(UIFactory.Image("Bottom Bar", root, Color.black).rectTransform, Vector2.zero, new Vector2(1f, 0f));
+
+            var sub = new GameObject("Subtitle", typeof(RectTransform), typeof(CanvasGroup));
+            sub.transform.SetParent(root, false);
+            var srt = Stretch((RectTransform)sub.transform, new Vector2(0.12f, 0.005f), new Vector2(0.88f, 0.118f));
+            subtitleGroup = sub.GetComponent<CanvasGroup>(); subtitleGroup.alpha = 0f;
+            speaker = MenuStyle.Label("Speaker", srt, "", MenuStyle.Display, 15, MenuStyle.Gold, TextAnchor.UpperCenter);
+            Stretch(speaker.rectTransform, new Vector2(0f, 0.62f), Vector2.one);
+            line = MenuStyle.Label("Line", srt, "", MenuStyle.BodyItalic, 22, MenuStyle.TextBright, TextAnchor.UpperCenter);
+            line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Stretch(line.rectTransform, Vector2.zero, new Vector2(1f, 0.64f));
+
+            var tg = new GameObject("Title", typeof(RectTransform), typeof(CanvasGroup));
+            tg.transform.SetParent(root, false);
+            var trt = Stretch((RectTransform)tg.transform, new Vector2(0f, 0.35f), new Vector2(1f, 0.65f));
+            titleGroup = tg.GetComponent<CanvasGroup>(); titleGroup.alpha = 0f;
+            titleMain = MenuStyle.Label("Main", trt, "", MenuStyle.Display, 64, MenuStyle.Gold, TextAnchor.MiddleCenter, true);
+            titleMain.fontStyle = FontStyle.Bold;
+            Stretch(titleMain.rectTransform, new Vector2(0f, 0.38f), Vector2.one);
+            titleSub = MenuStyle.Label("Sub", trt, "", MenuStyle.BodyItalic, 26, MenuStyle.TextSoft, TextAnchor.UpperCenter, true);
+            Stretch(titleSub.rectTransform, Vector2.zero, new Vector2(1f, 0.4f));
+
+            fade = UIFactory.Image("Fade", root, new Color(0f, 0f, 0f, 1f));
+            Stretch(fade.rectTransform, Vector2.zero, Vector2.one);
+            fade.raycastTarget = false;
+
+            // a clickable SKIP button (Esc works too); sits on the top letterbox bar
+            var btn = UIFactory.Image("Skip Button", root, new Color(0.035f, 0.039f, 0.07f, 0.75f), true);
+            Stretch(btn.rectTransform, new Vector2(0.885f, 0.935f), new Vector2(0.985f, 0.985f));
+            var edge = UIFactory.Image("Edge", btn.transform, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.5f));
+            Stretch(edge.rectTransform, Vector2.zero, Vector2.one); edge.raycastTarget = false;
+            var inner = UIFactory.Image("Inner", edge.transform, new Color(0.035f, 0.039f, 0.07f, 0.92f));
+            Stretch(inner.rectTransform, Vector2.zero, Vector2.one); inner.rectTransform.offsetMin = new Vector2(1f, 1f); inner.rectTransform.offsetMax = new Vector2(-1f, -1f); inner.raycastTarget = false;
+            skipHint = MenuStyle.Label("Skip", btn.transform, "SKIP  ▸", MenuStyle.Display, 13, MenuStyle.Gold, TextAnchor.MiddleCenter);
+            Stretch(skipHint.rectTransform, Vector2.zero, Vector2.one); skipHint.raycastTarget = false;
+            var b = btn.gameObject.AddComponent<Button>();
+            var cols = b.colors; cols.highlightedColor = new Color(1.5f, 1.4f, 1.2f); cols.pressedColor = new Color(0.7f, 0.7f, 0.7f); b.colors = cols;
+            b.onClick.AddListener(Skip);
+            var hint = MenuStyle.Label("Esc", root, "or ESC", MenuStyle.Body, 11, new Color(1f, 1f, 1f, 0.3f), TextAnchor.UpperCenter);
+            Stretch(hint.rectTransform, new Vector2(0.885f, 0.905f), new Vector2(0.985f, 0.935f)); hint.raycastTarget = false;
+            bar = barTarget = 1f;
+            Update();
+        }
+
+        static RectTransform Stretch(RectTransform rt, Vector2 min, Vector2 max)
+        {
+            rt.anchorMin = min; rt.anchorMax = max; rt.offsetMin = rt.offsetMax = Vector2.zero; rt.pivot = new Vector2(0.5f, 0.5f);
+            return rt;
+        }
+
+        public void Letterbox(bool on) => barTarget = on ? 1f : 0f;
+
+        /// <summary>Set the full-screen veil at once (a cutscene that must open on black or white, no game frame showing).</summary>
+        public void SetVeil(Color color, float alpha) { if (fade != null) fade.color = new Color(color.r, color.g, color.b, alpha); }
+
+        /// <summary>Fade the full-screen veil to <paramref name="alpha"/> in <paramref name="seconds"/> (colour stays).</summary>
+        public IEnumerator Fade(Color color, float alpha, float seconds)
+        {
+            Color from = fade.color; Color to = new Color(color.r, color.g, color.b, alpha);
+            if (from.a < 0.01f) from = new Color(color.r, color.g, color.b, 0f);
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+            {
+                fade.color = Color.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t / seconds));
+                yield return null;
+            }
+            fade.color = to;
+        }
+
+        /// <summary>Typed subtitle with voice babble; holds, then fades. Total time ≈ typing + hold.</summary>
+        public IEnumerator Say(string who, string text, float voicePitch, float hold = 1.6f)
+        {
+            speaker.text = string.IsNullOrEmpty(who) ? "" : MenuStyle.Spaced(who.ToUpperInvariant());
+            line.text = "";
+            for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = t / 0.25f; yield return null; }
+            subtitleGroup.alpha = 1f;
+            float cps = 34f; int shown = 0, since = 0; float acc = 0f;
+            while (shown < text.Length)
+            {
+                acc += Time.unscaledDeltaTime * cps;
+                while (acc >= 1f && shown < text.Length)
+                {
+                    acc -= 1f;
+                    char ch = text[shown++];
+                    if (char.IsLetter(ch) && voicePitch > 0f && ++since >= 3)
+                    {
+                        since = 0;
+                        AudioDirector.Play(Vowel(ch), 0.55f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
+                    }
+                }
+                line.text = text.Substring(0, shown);
+                yield return null;
+            }
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = 1f - t / 0.3f; yield return null; }
+            subtitleGroup.alpha = 0f;
+        }
+
+        static SfxKind Vowel(char c)
+        {
+            switch (char.ToLowerInvariant(c))
+            {
+                case 'a': return SfxKind.VoiceA;
+                case 'e': return SfxKind.VoiceE;
+                case 'i': case 'y': return SfxKind.VoiceI;
+                case 'o': return SfxKind.VoiceO;
+                case 'u': case 'w': return SfxKind.VoiceU;
+                default: return (SfxKind)((int)SfxKind.VoiceA + (c % 5));
+            }
+        }
+
+        /// <summary>Stable per-character voice pitch (same formula as the dialogue window).</summary>
+        public static float VoicePitch(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 1f;
+            int h = Dungeon.StableHash.Fnv1a(id);
+            return 0.75f + ((h & 0x7fffffff) % 1000) / 1000f * 0.7f;
+        }
+
+        public IEnumerator Title(string main, string sub, float hold)
+        {
+            titleMain.text = MenuStyle.Spaced(main); titleSub.text = sub;
+            for (float t = 0f; t < 1.2f; t += Time.unscaledDeltaTime) { titleGroup.alpha = Mathf.SmoothStep(0f, 1f, t / 1.2f); yield return null; }
+            titleGroup.alpha = 1f;
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime) { titleGroup.alpha = 1f - t; yield return null; }
+            titleGroup.alpha = 0f;
+        }
+
+        public static IEnumerator Wait(float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        // ---------------------------------------------------------------- camera
+
+        /// <summary>
+        /// Move the camera from one pose to another over <paramref name="seconds"/> (ease in-out). Positions and
+        /// look targets are re-evaluated every frame so shots can follow moving actors. Optional handheld sway.
+        /// </summary>
+        public IEnumerator Shot(Func<Vector3> posFrom, Func<Vector3> posTo, Func<Vector3> lookFrom, Func<Vector3> lookTo,
+                                float fovFrom, float fovTo, float seconds, float sway = 0.03f)
+        {
+            if (Cam == null) yield break;
+            float seed = UnityEngine.Random.value * 100f;
+            for (float t = 0f; t <= seconds; t += Time.unscaledDeltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / seconds));
+                Pose(Vector3.Lerp(posFrom(), posTo(), k), Vector3.Lerp(lookFrom(), lookTo(), k), Mathf.Lerp(fovFrom, fovTo, k), sway, seed, t);
+                yield return null;
+            }
+            Pose(posTo(), lookTo(), fovTo, sway, seed, seconds);
+        }
+
+        /// <summary>Orbit around a pivot from one angle to another (degrees, world yaw) at a radius and height.</summary>
+        public IEnumerator Orbit(Func<Vector3> pivot, float yawFrom, float yawTo, float radiusFrom, float radiusTo,
+                                 float heightFrom, float heightTo, Vector3 lookOffset, float fovFrom, float fovTo, float seconds)
+        {
+            if (Cam == null) yield break;
+            float seed = UnityEngine.Random.value * 100f;
+            for (float t = 0f; t <= seconds; t += Time.unscaledDeltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / seconds));
+                float yaw = Mathf.Lerp(yawFrom, yawTo, k) * Mathf.Deg2Rad;
+                float r = Mathf.Lerp(radiusFrom, radiusTo, k), h = Mathf.Lerp(heightFrom, heightTo, k);
+                Vector3 p = pivot();
+                Pose(p + new Vector3(Mathf.Sin(yaw) * r, h, Mathf.Cos(yaw) * r), p + lookOffset, Mathf.Lerp(fovFrom, fovTo, k), 0.02f, seed, t);
+                yield return null;
+            }
+        }
+
+        float shake;
+        /// <summary>Add a short camera shake (decays by itself).</summary>
+        public void Shake(float amount) => shake = Mathf.Clamp01(shake + amount);
+
+        void Pose(Vector3 pos, Vector3 look, float fov, float sway, float seed, float t)
+        {
+            shake = Mathf.Max(0f, shake - Time.unscaledDeltaTime * 1.4f);
+            float s = shake * shake;
+            Vector3 jitter = new Vector3(Mathf.PerlinNoise(seed, t * 0.35f) - 0.5f, Mathf.PerlinNoise(seed + 3f, t * 0.3f) - 0.5f, 0f) * sway * 2f
+                           + new Vector3(Mathf.PerlinNoise(seed, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 7f, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 9f, t * 22f) - 0.5f) * s * 0.9f;
+            Cam.transform.position = pos + jitter;
+            Cam.transform.rotation = Quaternion.LookRotation((look - pos).normalized, Vector3.up);
+            Cam.fieldOfView = fov;
+        }
+
+        // ---------------------------------------------------------------- lighting
+
+        /// <summary>Dark set lighting (for staged "memory" sets far from the world): no fog, no sun, black sky.</summary>
+        public void DarkSet(bool on)
+        {
+            if (on)
+            {
+                RenderSettings.fog = false;
+                RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+                RenderSettings.ambientLight = new Color(0.035f, 0.04f, 0.05f);
+                if (Cam != null) { Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = Color.black; }
+                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
+                    if (l.type == LightType.Directional && l.enabled && !mutedLights.Contains(l)) { mutedLights.Add(l); mutedIntensity.Add(l.intensity); l.enabled = false; }
+                var dn = FindFirstObjectByType<World.DayNightLighting>();
+                if (dn != null && dn.enabled) { dn.enabled = false; parkedBehaviours.Add(dn); }
+            }
+            else
+            {
+                RestoreLighting();
+                RenderSettings.fog = prevFog; RenderSettings.ambientLight = prevAmbient;
+                RenderSettings.ambientIntensity = prevAmbientIntensity; RenderSettings.ambientMode = prevAmbientMode;
+                if (Cam != null) { Cam.clearFlags = prevClear; Cam.backgroundColor = prevBackground; }
+                for (int i = parkedBehaviours.Count - 1; i >= 0; i--)
+                    if (parkedBehaviours[i] is World.DayNightLighting) { parkedBehaviours[i].enabled = true; parkedBehaviours.RemoveAt(i); }
+            }
+        }
+
+        void RestoreLighting()
+        {
+            for (int i = 0; i < mutedLights.Count; i++) if (mutedLights[i] != null) { mutedLights[i].enabled = true; mutedLights[i].intensity = mutedIntensity[i]; }
+            mutedLights.Clear(); mutedIntensity.Clear();
+        }
+    }
+}

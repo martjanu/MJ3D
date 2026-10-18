@@ -74,6 +74,26 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: story_orb_pip
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_pip
+      value: 0
+    line: Did you see the ball in the sky?! Garrick says don't look at it. I looked
+      at it. It looked back. Probably. Is that bad?
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_pip
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

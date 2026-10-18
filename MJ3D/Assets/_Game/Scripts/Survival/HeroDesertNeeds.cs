@@ -1,0 +1,127 @@
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Desert;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Stats;
+using UnityEngine;
+
+namespace Ashvale.Survival
+{
+    /// <summary>
+    /// Chapter II survival on the hero: body temperature (-1 freezing .. 0 fine .. +1 overheating) drifts toward the
+    /// desert's ambient temperature, slowed by heat / cold protection from worn clothes and carried travel gear;
+    /// at 90 % either way the hero slows down and loses health, at 100 % they pass out and die. Water drains in
+    /// the desert (faster when hot); empty = losing health. The village is always comfortable, and drinking or
+    /// cactus pulp cool you down. Only active while a desert climate exists (the Sunscar, later its temple and canyon).
+    /// </summary>
+    [RequireComponent(typeof(Hero))]
+    public class HeroDesertNeeds : MonoBehaviour
+    {
+        [Tooltip("Real seconds for the body to go from comfortable to the limit in the worst weather, unprotected.")]
+        public float secondsToLimit = 200f;
+        [Tooltip("Real seconds from full water to empty in mild weather.")]
+        public float secondsFullToDry = 600f;
+        public const float Danger = 0.9f;
+
+        public float BodyTemp { get; private set; }
+        public float Water { get; private set; } = 1f;
+        public bool Active => DesertClimate.Current != null || OverrideAmbient.HasValue;
+        /// <summary>Indoor areas set their own ambient (temple warm, canyon cold). Null = the desert decides.</summary>
+        public static float? OverrideAmbient { get; set; }
+
+        Hero hero;
+        readonly object slowSource = new object();
+        bool slowApplied;
+        int warnHeat, warnCold, warnWater;
+        float hurtTick;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => OverrideAmbient = null;
+
+        void Awake() => hero = GetComponent<Hero>();
+
+        public void Restore(float bodyTemp, float water) { BodyTemp = Mathf.Clamp(bodyTemp, -1f, 1f); Water = Mathf.Clamp01(water); warnHeat = warnCold = warnWater = 0; }
+
+        /// <summary>Protection from heat (positive ambient) or cold (negative), 0..0.9.</summary>
+        public float Protection(bool heat)
+        {
+            var inv = GetComponent<HeroInventory>();
+            if (inv == null) return 0f;
+            float p = 0f;
+            for (int i = 0; i < Equipment.SlotCount; i++)
+            {
+                var it = inv.Gear[(WornSlot)i];
+                if (it != null) p += heat ? it.Definition.heatProtection : it.Definition.coldProtection;
+            }
+            var seen = new System.Collections.Generic.HashSet<ItemDefinition>();
+            for (int i = 0; i < inv.Bag.Capacity; i++)
+            {
+                var it = inv.Bag[i];
+                if (it == null || !it.Definition.travelGear || !seen.Add(it.Definition)) continue;   // one of each kind counts
+                p += heat ? it.Definition.heatProtection : it.Definition.coldProtection;
+            }
+            return Mathf.Clamp(p, 0f, 0.9f);
+        }
+
+        void Update()
+        {
+            if (!Active || !hero.IsAlive) { if (slowApplied) { hero.Stats.RemoveModifiersFrom(slowSource); slowApplied = false; } return; }
+            var climate = DesertClimate.Current;
+            float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : 0f);
+            bool village = climate != null && climate.InVillage && !OverrideAmbient.HasValue;
+            float dt = Time.deltaTime;
+            var survival = GetComponent<HeroSurvival>();
+            if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
+
+            // body temperature
+            float target = ambient * (1f - Protection(ambient > 0f));
+            float rate = village ? 1f / 15f : 1f / Mathf.Max(10f, secondsToLimit);
+            if (Mathf.Abs(target) > Mathf.Abs(BodyTemp) || Mathf.Sign(target) != Mathf.Sign(BodyTemp)) BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * Mathf.Max(0.25f, Mathf.Abs(target - BodyTemp)) * 2f);
+            else BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * 3f);   // recovering is quicker
+
+            // water: drains outside the village, faster in the heat
+            if (!village) Water = Mathf.Max(0f, Water - dt / Mathf.Max(30f, secondsFullToDry) * (1f + Mathf.Max(0f, BodyTemp) * 1.5f));
+
+            bool danger = Mathf.Abs(BodyTemp) >= Danger;
+            if (danger != slowApplied)
+            {
+                slowApplied = danger;
+                if (danger) hero.Stats.AddModifier(new StatModifier(Stat.MoveSpeed, 0f, -0.3f, slowSource));
+                else hero.Stats.RemoveModifiersFrom(slowSource);
+            }
+            hurtTick -= dt;
+            if (hurtTick <= 0f)
+            {
+                hurtTick = 1f;
+                if (danger) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.03f);
+                if (Water <= 0f) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.02f);
+                if (!hero.Damageable.IsAlive) { hero.Damageable.Kill(); return; }
+            }
+            if (Mathf.Abs(BodyTemp) >= 0.999f)
+            {
+                UIMessageEvent.Warn(BodyTemp > 0f ? "You collapse from heatstroke..." : "You freeze where you stand...");
+                hero.Damageable.Kill();
+                BodyTemp = 0f;
+                return;
+            }
+            Warnings();
+        }
+
+        void Warnings()
+        {
+            int h = BodyTemp >= Danger ? 2 : BodyTemp >= 0.6f ? 1 : 0;
+            if (h > warnHeat) UIMessageEvent.Warn(h == 2 ? "Heatstroke! Find shade, water or the night — now!" : "The heat is getting to you. Drink, or rest in the village.");
+            warnHeat = h;
+            int c = BodyTemp <= -Danger ? 2 : BodyTemp <= -0.6f ? 1 : 0;
+            if (c > warnCold) UIMessageEvent.Warn(c == 2 ? "You're freezing! Get warm or you won't wake up!" : "The cold bites. Warm clothes or a fire would help.");
+            warnCold = c;
+            int w = Water <= 0f ? 2 : Water < 0.25f ? 1 : 0;
+            if (w > warnWater) UIMessageEvent.Warn(w == 2 ? "You're dying of thirst!" : "You're thirsty. Drink something.");
+            warnWater = w;
+        }
+
+        public void Drink(float amount) { Water = Mathf.Clamp01(Water + amount); if (Water > 0.3f) warnWater = 0; }
+        public void ChangeTemperature(float delta) { BodyTemp = Mathf.Clamp(BodyTemp + delta, -1f, 1f); }
+    }
+}

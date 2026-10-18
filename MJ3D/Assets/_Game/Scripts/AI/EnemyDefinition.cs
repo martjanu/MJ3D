@@ -28,6 +28,8 @@ namespace Ashvale.AI
         [Range(1f, 40f)] public float aggroRange = 9f;
         [Tooltip("How far from home it will chase before giving up.")]
         [Range(5f, 80f)] public float leashRange = 25f;
+        [Tooltip("Once it has seen the hero it never gives up the chase (ghosts).")]
+        public bool relentless;
         [Tooltip("Nearby idle allies within this radius join the fight.")]
         [Range(0f, 30f)] public float packAlertRadius = 8f;
 

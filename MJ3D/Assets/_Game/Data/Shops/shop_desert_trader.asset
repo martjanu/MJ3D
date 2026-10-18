@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_desert_trader
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_desert_trader
+  shopName: Pell's Caravan Goods
+  keeper: Pell
+  greeting: Water, dates, maps, and everything a fool needs to cross the Sunscar.
+    Buy twice what you think.
+  buys: 
+  stock:
+  - item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}
+    min: 4
+    max: 8
+    chance: 1
+  - item: {fileID: 11400000, guid: 007a8cae50e6fef43aa8385e054f447e, type: 2}
+    min: 4
+    max: 8
+    chance: 1
+  - item: {fileID: 11400000, guid: c8b43b51210f64445be3d69f1b8c7ae3, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+  - item: {fileID: 11400000, guid: a5e973db089fcfa47bc0f3c37648a5ba, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+  - item: {fileID: 11400000, guid: 0d49c4184692f6c4d8add4b1aae66280, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+  - item: {fileID: 11400000, guid: 936f77acbd624874f8905e17b7000b37, type: 2}
+    min: 1
+    max: 1
+    chance: 0.8
+  - item: {fileID: 11400000, guid: 48ee266f424bcad4c842b3037c57b776, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+  refreshDays: 2
+  repairs: 0

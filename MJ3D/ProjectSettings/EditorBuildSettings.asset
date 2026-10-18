@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Sandbox.unity
     guid: 2a7e3323a7a05424790541fce66f27f2
+  - enabled: 1
+    path: Assets/_Game/Scenes/Desert.unity
+    guid: 936f19783c26c674583ec7561ee0c94f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Temple.unity
+    guid: ab483c13b078caf4396ba12d07dfe90d
+  - enabled: 1
+    path: Assets/_Game/Scenes/Canyon.unity
+    guid: de19611832c5402448fa46c7a0342115
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

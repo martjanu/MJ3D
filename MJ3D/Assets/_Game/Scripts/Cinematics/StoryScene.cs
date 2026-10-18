@@ -1,0 +1,218 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Dialogue;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Cinematics
+{
+    /// <summary>The romance partner of this playthrough (Elin or Lira, picked once per new game).</summary>
+    public static class Romance
+    {
+        public const string ElinFlag = "love_elin", LiraFlag = "love_lira";
+        public const string MetFlag = "love_met", Favour1 = "love_favour1", Favour2 = "love_favour2", DateDone = "love_date_done", InLove = "love_scene_done";
+
+        public static bool IsLira => GameSession.Current != null && GameSession.Current.Flags.Has(LiraFlag);
+        public static string NpcId => IsLira ? "npc_lira" : "npc_elin";
+        public static string Name => IsLira ? "Lira" : "Elin";
+        public static Color Cloth => IsLira ? new Color(0.55f, 0.65f, 0.85f) : new Color(0.62f, 0.72f, 0.45f);
+
+        /// <summary>Pick the partner for a new game (deterministic from the world seed).</summary>
+        public static void Choose(StoryFlags flags, int seed)
+        {
+            if (flags == null || flags.Has(ElinFlag) || flags.Has(LiraFlag)) return;
+            flags.Set((seed & 1) == 0 ? ElinFlag : LiraFlag, true);
+        }
+    }
+
+    /// <summary>
+    /// Base for the story cutscenes after the opening: actor creation (villagers, the hero dressed in his real
+    /// gear), simple acting (walk, face, turn), timed lines and the single Finish path shared by skip and the
+    /// natural end.
+    /// </summary>
+    public abstract class StoryScene : MonoBehaviour
+    {
+        protected Cutscene cs;
+        protected Transform actors;
+        protected string heroName = "Adventurer";
+        bool finished;
+
+        protected float HeroPitch => Cutscene.VoicePitch("hero_" + heroName);
+        protected static float Pitch(string npcId) => Cutscene.VoicePitch(npcId);
+
+        protected static T Launch<T>(string name) where T : StoryScene
+        {
+            T scene = null;
+            var c = Cutscene.Begin(name, () => { if (scene != null) scene.Complete(); });
+            scene = c.gameObject.AddComponent<T>();
+            scene.cs = c;
+            scene.heroName = GameSession.Current != null && !string.IsNullOrEmpty(GameSession.Current.HeroName) ? GameSession.Current.HeroName : "Adventurer";
+            scene.actors = new GameObject(name + " Actors").transform;
+            scene.actors.SetParent(c.transform, false);
+            scene.StartCoroutine(scene.RunThenEnd());
+            return scene;
+        }
+
+        IEnumerator RunThenEnd()
+        {
+            yield return Run();
+            Complete();
+            if (cs != null) cs.End();
+        }
+
+        protected abstract IEnumerator Run();
+
+        /// <summary>Jump to the scene's final state (rewards, flags, hero placement). Called once.</summary>
+        protected abstract void Finish();
+
+        void Complete()
+        {
+            if (finished) return;
+            finished = true;
+            if (actors != null) Destroy(actors.gameObject);
+            Finish();
+        }
+
+        // ---------------- actors ----------------
+
+        protected Transform Actor(string prefabName, string name, Vector3 pos, Color tint, float scale = 1f)
+        {
+            var root = new GameObject(name).transform;
+            root.SetParent(actors, false);
+            root.position = pos;
+            root.localScale = Vector3.one * scale;
+            var prefab = Resources.Load<GameObject>("Visuals/" + prefabName);
+            if (prefab != null)
+            {
+                var v = Instantiate(prefab, root);
+                v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
+                if (tint != Color.white) CharacterVisual.Tint(v, tint);
+                var anim = root.gameObject.AddComponent<CharacterAnimator>();
+                anim.Bind(v.GetComponentInChildren<Animator>());
+            }
+            return root;
+        }
+
+        protected Transform Villager(string name, Vector3 pos, Color cloth, float scale = 1f) => Actor("VillagerVisual", name, pos, cloth, scale);
+
+        /// <summary>The hero as an actor, holding what the player has equipped.</summary>
+        protected Transform HeroActor(Vector3 pos)
+        {
+            var t = Actor("HeroVisual", heroName, pos, Color.white);
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            ItemDefinition w = null, o = null;
+            if (inv != null)
+            {
+                if (inv.Gear.Weapon != null) w = inv.Gear.Weapon.Definition;
+                var off = inv.Gear[WornSlot.OffHand];
+                if (off != null) o = off.Definition;
+            }
+            HeldGear.Dress(t.gameObject, w, o);
+            return t;
+        }
+
+        // ---------------- acting ----------------
+
+        protected IEnumerator Walk(Transform t, Vector3 from, Vector3 to, float seconds)
+        {
+            t.position = from;
+            Face(t, to);
+            for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
+            {
+                if (t == null) yield break;
+                float k = e / seconds;
+                k = k < 0.12f ? k * k / 0.24f : (k > 0.88f ? 1f - (1f - k) * (1f - k) / 0.24f : k);
+                t.position = Vector3.Lerp(from, to, Mathf.Clamp01(k));
+                yield return null;
+            }
+            if (t != null) t.position = to;
+        }
+
+        protected static void Face(Transform t, Vector3 target)
+        {
+            Vector3 d = target - t.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.001f) t.rotation = Quaternion.LookRotation(d);
+        }
+
+        protected IEnumerator TurnTo(Transform t, Vector3 target, float seconds, float delay = 0f)
+        {
+            yield return Cutscene.Wait(delay);
+            Quaternion from = t.rotation;
+            Vector3 d = target - t.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.001f) yield break;
+            Quaternion to = Quaternion.LookRotation(d);
+            for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
+            {
+                if (t == null) yield break;
+                t.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, e / seconds));
+                yield return null;
+            }
+            if (t != null) t.rotation = to;
+        }
+
+        protected IEnumerator SayAfter(float delay, string who, string text, float pitch, float hold)
+        {
+            yield return Cutscene.Wait(delay);
+            yield return cs.Say(who, text, pitch, hold);
+        }
+
+        protected string N(string text) => text.Replace("{name}", heroName).Replace("{love}", Romance.Name);
+
+        /// <summary>A violet rune circle on the ground (teleport magic — the same violet as the orb's rim).</summary>
+        protected static GameObject VioletCircle(Transform parent, Vector3 pos, float size)
+        {
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Destroy(q.GetComponent<Collider>());
+            q.name = "Teleport Circle";
+            q.transform.SetParent(parent, false);
+            q.transform.position = pos + Vector3.up * 0.06f;
+            q.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            q.transform.localScale = Vector3.one * size;
+            var m = new Material(VFX.VfxAssets.Mat(VFX.VfxAssets.Circle, VFX.VfxBlend.Additive, 1f));
+            m.SetColor("_BaseColor", new Color(1.6f, 0.7f, 3.2f, 1f));
+            AI.BossTelegraphs.NoSoft(m);
+            q.GetComponent<Renderer>().sharedMaterial = m;
+            var l = new GameObject("Light").AddComponent<Light>();
+            l.transform.SetParent(q.transform.parent, false);
+            l.transform.position = pos + Vector3.up * 1.2f;
+            l.type = LightType.Point; l.color = new Color(0.65f, 0.35f, 1f); l.range = 8f; l.intensity = 3f; l.shadows = LightShadows.None;
+            l.transform.SetParent(q.transform, true);
+            return q;
+        }
+
+        /// <summary>Camera spot over <paramref name="from"/>'s shoulder, looking at <paramref name="to"/>'s face.</summary>
+        protected static Vector3 OverShoulder(Transform from, Transform to, float side = 0.7f, float back = 1.1f, float height = 1.75f)
+        {
+            Vector3 d = to.position - from.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.001f) d = from.forward;
+            d.Normalize();
+            Vector3 right = Vector3.Cross(Vector3.up, d);
+            return from.position - d * back + right * side + Vector3.up * height;
+        }
+
+        protected static Vector3 Head(Transform t, float h = 1.45f) => t.position + Vector3.up * h;
+
+        protected IEnumerator Spin(Transform t, float degPerSec, float seconds)
+        {
+            for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
+            {
+                if (t == null) yield break;
+                t.Rotate(0f, 0f, degPerSec * Time.unscaledDeltaTime, Space.Self);
+                yield return null;
+            }
+        }
+
+        protected static List<Vector3> Ring(Vector3 center, int n, float radius, float startDeg, float spanDeg)
+        {
+            var l = new List<Vector3>();
+            for (int i = 0; i < n; i++)
+            {
+                float a = (startDeg + spanDeg * (n == 1 ? 0.5f : i / (float)(n - 1))) * Mathf.Deg2Rad;
+                l.Add(center + new Vector3(Mathf.Sin(a) * radius, 0f, Mathf.Cos(a) * radius));
+            }
+            return l;
+        }
+    }
+}

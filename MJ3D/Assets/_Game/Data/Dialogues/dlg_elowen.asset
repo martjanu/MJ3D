@@ -74,6 +74,26 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: story_orb_elowen
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_elowen
+      value: 0
+    line: A judgement. That's what it is. We let the Hollow rot under our feet for
+      twenty years, and now heaven has opened one eye. I pray it closes it again.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_elowen
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

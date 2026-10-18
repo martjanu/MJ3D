@@ -31,7 +31,20 @@ namespace Ashvale.Player
         /// <summary>Damage of one basic hit before variance, crit and the target's defenses.</summary>
         public float AttackDamage =>
             (inventory.WeaponDamage + hero.Stats.Get(Stat.AttackDamage)) *
-            (inventory.WeaponDamageType == DamageType.Physical ? hero.Stats.Formulas.PhysicalMultiplier(hero.Stats.Get(Stat.Strength)) : 1f);
+            // a role weapon scales with its role's attribute: maces/spears Strength, blades Dexterity, staffs Intelligence
+            hero.Stats.Formulas.PhysicalMultiplier(hero.Stats.Get(inventory.WeaponStat));
+
+        /// <summary>Crit chance of a basic hit: base + Rogue blades add more per Dexterity.</summary>
+        public float CritChance
+        {
+            get
+            {
+                float c = hero.Stats.Get(Stat.CritChance);
+                if (inventory.WeaponRole == Items.GearRole.Rogue)
+                    c += hero.Stats.Formulas.bladeCritPerDexterity * Mathf.Max(0f, hero.Stats.Get(Stat.Dexterity) - 5f);
+                return Mathf.Clamp(c, 0f, 0.75f);
+            }
+        }
 
         /// <summary>Seconds between swings after attack speed.</summary>
         public float AttackInterval => inventory.WeaponInterval / hero.Stats.Get(Stat.AttackSpeed);
@@ -116,7 +129,7 @@ namespace Ashvale.Player
         {
             var cfg = hero.Config;
             var info = DamageInfo.Simple(AttackDamage, inventory.WeaponDamageType, gameObject);
-            info.critChance = hero.Stats.Get(Stat.CritChance);
+            info.critChance = CritChance;
             info.critMultiplier = cfg.critMultiplier;
             info.knockback = cfg.attackKnockback;
             var r = target.ApplyDamage(info);

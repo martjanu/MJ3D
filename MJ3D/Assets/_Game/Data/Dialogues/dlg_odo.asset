@@ -73,6 +73,27 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: story_orb_odo
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_odo
+      value: 0
+    line: Business is terrible since that thing appeared. Nobody buys anything when
+      they're staring at the sky. I've started selling 'orb-proof' charms. They're
+      spoons.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_odo
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

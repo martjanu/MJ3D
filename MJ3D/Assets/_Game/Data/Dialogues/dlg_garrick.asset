@@ -14,6 +14,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_garrick
   nodes:
+  - id: story_trust_garrick
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    - kind: 1
+      key: trust_garrick
+      value: 0
+    line: Lira sent you. Letter of Trust. Hm. Give me your blade.
+    choices:
+    - text: Hand him your weapon.
+      next: story_trust_garrick2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_trust_garrick2
+    entry: 0
+    entryConditions: []
+    line: He turns it over in the forge light for a long time, sights down the edge,
+      taps it, listens. "Dented. Cheap. But looked after. Somebody who looks after
+      a cheap blade will look after an expensive one." He presses an iron token into
+      your palm.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: trust_garrick
+        value: 0
+      - kind: 4
+        key: item_garrick_token
+        value: 1
+    onEnter: []
+  - id: story_turnin_q_side_ore
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ore
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Good ore. Seventy gold. If you ever want something made with it, you know
+      where I am.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_side_ore
+      value: 0
+  - id: story_active_q_side_ore
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ore
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Four iron ore. Hit the vein, not your foot.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_q_side_ore
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_ore
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Ore cart hasn't come up the road in a month. There's iron in the Hollow
+      if you've got the arms for it. Four ore. I pay fair.
+    choices:
+    - text: Four ore. Done.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_side_ore
+        value: 0
+    - text: Not today.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: start
     entry: 1
     entryConditions: []

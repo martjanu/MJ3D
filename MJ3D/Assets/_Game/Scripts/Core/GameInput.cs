@@ -47,6 +47,8 @@ namespace Ashvale.Core
         public static bool SpellbookPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Spellbook);
         public static bool QuestsPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Quests);
         public static bool PlaceLightPressed => !GameplayBlocked && KeyBindings.Pressed(GameAction.PlaceLight);
+        /// <summary>Use the Blue Flame Rune (works during the boss's slow motion even though gameplay input is otherwise free).</summary>
+        public static bool UseRunePressed => !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.UseRune);
         public static bool MapPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Map);
         // Menus (title screen, pause menu): not blocked by GameplayBlocked.
         public static bool MenuUpPressed => K != null && (K.upArrowKey.wasPressedThisFrame || K.wKey.wasPressedThisFrame);

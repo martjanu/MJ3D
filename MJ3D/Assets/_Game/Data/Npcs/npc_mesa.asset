@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_mesa
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_mesa
+  displayName: Mesa
+  title: Healer
+  personality: Warm, blunt, smells of sage. Has seen what the sun does to foolish
+    travellers.
+  bodyColor: {r: 0.4, g: 0.55, b: 0.35, a: 1}
+  height: 1
+  dialogue: {fileID: 11400000, guid: e6a233161554ef8489f468bd42792a4d, type: 2}
+  schedule:
+  - startHour: 0
+    spot: mesa_door
+    activity: at her door
+  runsService: shop_desert_healer
+  appearsWithFlag: 
+  goneWithFlag: 

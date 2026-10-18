@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_elin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_elin
+  displayName: Elin
+  title: Herbalist's apprentice
+  personality: Freckled, quick-witted, braver than she should be. Gathers herbs at
+    the very mouth of the Hollow.
+  bodyColor: {r: 0.62, g: 0.72, b: 0.45, a: 1}
+  height: 0.95
+  dialogue: {fileID: 11400000, guid: 3889347e89e9b0b49bed81ae0eeebf75, type: 2}
+  schedule:
+  - startHour: 6
+    spot: elin_herbs
+    activity: gathering herbs
+  - startHour: 13
+    spot: square_notice
+    activity: at the market
+  - startHour: 18
+    spot: tavern_4
+    activity: at the inn
+  - startHour: 22
+    spot: home_4
+    activity: at home
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

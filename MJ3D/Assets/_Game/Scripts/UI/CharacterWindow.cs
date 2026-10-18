@@ -150,9 +150,9 @@ namespace Ashvale.UI
             sb.Clear();
             sb.Append("<b>Combat</b>\n");
             sb.Append("Attack  ").Append(combat.AttackDamage.ToString("0.#")).Append(" dmg / ").Append(combat.AttackInterval.ToString("0.00")).Append(" s\n");
-            sb.Append("Crit  ").Append((st.Get(Stat.CritChance) * 100f).ToString("0.#")).Append("%\n");
+            sb.Append("Crit  ").Append((combat.CritChance * 100f).ToString("0.#")).Append("%\n");
             sb.Append("Armor  ").Append(st.Get(Stat.Armor).ToString("0.#")).Append('\n');
-            sb.Append("Spell power  ").Append((st.Get(Stat.SpellPower) * 100f).ToString("0")).Append("%\n");
+            sb.Append("Spell power  ").Append((hero.SpellPower * 100f).ToString("0")).Append("%\n");
             sb.Append("Move speed  ").Append((st.Get(Stat.MoveSpeed) * hero.OverweightMultiplier * 100f).ToString("0")).Append("%");
             if (hero.OverweightMultiplier < 1f) sb.Append(" <color=#FF6A5A>(overweight)</color>");
             combatText.text = sb.ToString();

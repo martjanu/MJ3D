@@ -35,9 +35,12 @@ namespace Ashvale.World
                 if (spawn != null) GameSession.PlaceHero(spawn.transform.position, spawn.transform.eulerAngles.y);
             }
             if (Hero.Current != null) Hero.Current.RegenMultiplier = regenMultiplier;
+            if (session != null) Cinematics.Romance.Choose(session.Flags, session.WorldSeed != 0 ? session.WorldSeed : 1);   // older saves get a partner too
+            bool incident = id == Cinematics.QueenDeathCutscene.IncidentArrival;
+            if (incident) Cinematics.IncidentCutscene.Play();   // opens on white: the teleport light
             if (session != null) session.Arrived("Ashvale", "Village");
             // autosave whenever the hero walks into the village (not right after loading that very save)
-            if (session != null && id != GameSession.ArriveLoad)
+            if (session != null && id != GameSession.ArriveLoad && !incident)
             {
                 yield return null;
                 if (session.SaveGame()) Core.UIMessageEvent.Show("Game saved", new Color(0.8f, 0.9f, 0.7f));

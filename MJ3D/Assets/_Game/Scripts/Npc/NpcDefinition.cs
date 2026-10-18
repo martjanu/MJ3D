@@ -30,6 +30,17 @@ namespace Ashvale.Npc
         public ScheduleEntry[] schedule;
         [Tooltip("Shop/service this keeper runs; its counter is closed while they are away.")]
         public string runsService;
+        [Tooltip("Only lives in town once this story flag is set (empty = always).")]
+        public string appearsWithFlag;
+        [Tooltip("Leaves town for good once this story flag is set (empty = never).")]
+        public string goneWithFlag;
+
+        public bool PresentNow(Dialogue.StoryFlags flags)
+        {
+            if (!string.IsNullOrEmpty(appearsWithFlag) && (flags == null || !flags.Has(appearsWithFlag))) return false;
+            if (!string.IsNullOrEmpty(goneWithFlag) && flags != null && flags.Has(goneWithFlag)) return false;
+            return true;
+        }
 
         /// <summary>The schedule entry in force at <paramref name="hour"/> (wraps around midnight).</summary>
         public ScheduleEntry Current(float hour)

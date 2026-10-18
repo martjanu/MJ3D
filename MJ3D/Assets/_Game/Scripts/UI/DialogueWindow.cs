@@ -130,6 +130,12 @@ namespace Ashvale.UI
             var h = Hero.Current;
             if (h != null && h.IsAlive) h.Movement.AcceptInput = true;
             if (hero != null && hero.Runner.IsActive) hero.Runner.End();
+            if (hero != null && !string.IsNullOrEmpty(hero.Runner.RequestedCutscene))
+            {
+                string id = hero.Runner.RequestedCutscene;
+                hero.Runner.RequestedCutscene = null;
+                Cinematics.StoryCutscenes.Play(id);
+            }
         }
 
         // ---------------- voice: typewriter text with babble syllables ----------------

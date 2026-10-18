@@ -24,6 +24,8 @@ MonoBehaviour:
   value: 10
   maxStack: 10
   canRollRarity: 0
+  maxRarity: 2
+  role: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -47,3 +49,11 @@ MonoBehaviour:
   placeable: 0
   revealsMap: 0
   bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

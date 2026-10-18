@@ -33,7 +33,18 @@ namespace Ashvale.Player
         public ResourcePool Mana { get; private set; }
         public ResourcePool Stamina { get; private set; }
         public bool IsAlive => Damageable.IsAlive;
-        public float SpellPower => Stats.Get(Stat.SpellPower);
+        /// <summary>Spell multiplier: Intelligence-based, plus a staff bonus per Intelligence while a Mage weapon is held.</summary>
+        public float SpellPower
+        {
+            get
+            {
+                float sp = Stats.Get(Stat.SpellPower);
+                var inv = GetComponent<HeroInventory>();
+                if (inv != null && inv.WeaponRole == Items.GearRole.Mage)
+                    sp += Stats.Formulas.staffSpellPowerPerIntelligence * Mathf.Max(0f, Stats.Get(Stat.Intelligence) - 5f);
+                return sp;
+            }
+        }
 
         /// <summary>Set by the inventory when carrying more than the weight limit (1 = not slowed).</summary>
         public float OverweightMultiplier { get; set; } = 1f;
@@ -55,6 +66,7 @@ namespace Ashvale.Player
             Mana = new ResourcePool(Stats.Get(Stat.MaxMana), Stats.Get(Stat.ManaRegen));
             Stamina = new ResourcePool(Stats.Get(Stat.MaxStamina), Stats.Get(Stat.StaminaRegen));
             Stats.Changed += ApplyStats;
+            if (GetComponent<Survival.HeroDesertNeeds>() == null) gameObject.AddComponent<Survival.HeroDesertNeeds>();
         }
 
         void OnDestroy() { if (Stats != null) Stats.Changed -= ApplyStats; }
@@ -105,7 +117,8 @@ namespace Ashvale.Player
             Mana.Tick(dt, RegenMultiplier);
             Stamina.Tick(dt, RegenMultiplier);
             float cheat = Survival.SurvivalNeeds.CheatNoHunger ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat
-            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat;
+            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat
+                                  * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f);
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;
             Movement.Agent.acceleration = baseAcceleration * cheat;
             Movement.Rooted = Status.IsRooted;

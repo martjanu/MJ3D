@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: SandSpirit
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_sand_spirit
+  displayName: Sand Spirit
+  tags: 3
+  maxHealth: 90
+  armor: 0
+  resistances:
+  - type: 0
+    multiplier: 0
+  - type: 6
+    multiplier: 1.5
+  - type: 7
+    multiplier: 1.5
+  moveSpeed: 4.2
+  aggroRange: 8
+  leashRange: 40
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 6
+  attackDamage: 16
+  attackRange: 1
+  windup: 0.6
+  recovery: 0.5
+  attackCooldown: 1.5
+  knockback: 0.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  xp: 50
+  masteryKills: 25
+  lootTable: {fileID: 11400000, guid: 2b43a553bbb19fc468833ae1d9a0aabd, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 0.95, g: 0.78, b: 0.45, a: 1}
+  creature: 3
+  color: {r: 0.95, g: 0.78, b: 0.45, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 7ece5bcd10819f0408413705b1843235, type: 2}
+  scale: 1.1

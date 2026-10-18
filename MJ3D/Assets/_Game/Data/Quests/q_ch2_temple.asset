@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch2_temple
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch2_temple
+  title: The Temple of the Sun
+  description: Yara has seen a temple in the dunes, east beyond the red rocks, where
+    the old sun-priests buried their dead. Whatever you need to get home, the villagers
+    say, starts there.
+  main: 1
+  giver: Yara
+  turnInHint: Tell Elder Oshane.
+  objectives:
+  - kind: 5
+    key: poi_temple
+    count: 1
+    text: Find the Temple of the Sun (far east, past the Red Rocks)
+  reward:
+    gold: 50
+    xp: 200
+    rankPoints: 25
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch2_tracks
+  requiresFlag: 
+  endsChapter: 0

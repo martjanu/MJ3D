@@ -121,6 +121,35 @@ namespace Ashvale.VFX
             Instance.Play(dust ? "burst_dust" : "burst_magic", position, Quaternion.identity, scale, color, true);
         }
 
+        // ---------- Blue Flame Rune ("spectral wildfire") ----------
+
+        /// <summary>The rune's eruption: flash, a ring of cyan fire racing out over the floor, embers, the cave lit blue.</summary>
+        public static void BlueWildfire(Vector3 center, float radius)
+        {
+            if (Instance == null) return;
+            Instance.Play("blue_wildfire", Ground(center), Quaternion.identity, Mathf.Clamp(radius / 10f, 0.6f, 2.5f), default(Color), false, true);
+            Shake(0.6f, center);
+        }
+
+        /// <summary>Tall blue flame tongues wrapped around a creature for <paramref name="seconds"/>.</summary>
+        public static VfxEffect BlueFlames(Transform target, float scale, float seconds)
+        {
+            if (Instance == null || target == null) return null;
+            var fx = Instance.Play("blue_flames", target.position, Quaternion.identity, scale, default(Color), false, true);
+            if (fx == null) return null;
+            fx.follow = target;
+            fx.followOffset = Vector3.up * 0.3f * scale;
+            fx.autoDetachAt = Time.time + seconds;
+            return fx;
+        }
+
+        /// <summary>A web patch burning away into sparks.</summary>
+        public static void WebBurn(Vector3 position, float scale = 1f)
+        {
+            if (Instance == null) return;
+            Instance.Play("web_burn", position, Quaternion.identity, scale, default(Color), false, true);
+        }
+
         static void Shake(float amount, Vector3 at)
         {
             var rig = CameraSystem.IsoCameraRig.Main;
@@ -239,12 +268,149 @@ namespace Ashvale.VFX
             else if (key == "blink_in") BlinkFx(fx, false);
             else if (key == "burst_magic") MagicBurst(fx);
             else if (key == "burst_dust") DustBurst(fx);
+            else if (key == "blue_wildfire") BlueWildfireFx(fx);
+            else if (key == "blue_flames") BlueFlamesFx(fx);
+            else if (key == "web_burn") WebBurnFx(fx);
             else if (key.StartsWith("trail_") && Enum.TryParse(key.Substring(6), out el)) ElementTrail(fx, el);
             else if (key.StartsWith("impact_") && Enum.TryParse(key.Substring(7), out el)) ElementImpact(fx, el);
             else if (key.StartsWith("cast_") && Enum.TryParse(key.Substring(5), out el)) CastFx(fx, el);
             else { Destroy(go); return null; }
             go.SetActive(false);
             return fx;
+        }
+
+        // ---------- blue flame rune ----------
+
+        static readonly Color SpectralWhite = new Color(0.85f, 0.97f, 1f);
+        static readonly Color SpectralCyan = new Color(0.3f, 0.85f, 1f);
+        static readonly Color SpectralBlue = new Color(0.12f, 0.38f, 1f);
+        static readonly Color SpectralDeep = new Color(0.06f, 0.08f, 0.45f);
+
+        void BlueWildfireFx(VfxEffect fx)
+        {
+            // 1 rune flash: a white-cyan sun for an instant
+            var flash = Layer(fx, "Flash", VfxAssets.Core, VfxBlend.Additive, 6f, y: 1.4f);
+            Main(flash, life: 0.3f, size: 9f, speed: 0f, max: 1);
+            Bursts(flash, 1);
+            ColorLife(flash, Fade(SpectralWhite, 0f, 0.6f));
+            SizeLife(flash, Curve(0f, 0.3f, 0.25f, 1f, 1f, 1.3f));
+            fx.AddLayer(flash);
+            // 2 the rune circle burning into the floor
+            var rune = Layer(fx, "Rune", VfxAssets.Circle, VfxBlend.Additive, 4f, y: 0.1f);
+            Main(rune, life: 3.2f, size: 9f, speed: 0f, max: 1, rot: R(0f, 6.28f));
+            Bursts(rune, 1); Flat(rune); RotLife(rune, R(0.6f, 0.6f));
+            ColorLife(rune, Ramp(new[] { SpectralWhite, SpectralCyan, SpectralBlue }, new[] { 0f, 0.3f, 1f }, 0.04f, 0.55f));
+            SizeLife(rune, Curve(0f, 0.2f, 0.15f, 1f, 1f, 1.15f));
+            fx.AddLayer(rune);
+            // 3 the wildfire: flame tongues standing up, racing outward over the floor and dying on the walls
+            var wild = Layer(fx, "Wildfire", VfxAssets.Flame, VfxBlend.Additive, 2.5f, y: 0.5f);
+            Main(wild, life: R(1.1f, 1.9f), size: R(1.6f, 3f), speed: R(7f, 12f), max: 420, rot: R(-0.25f, 0.25f), delay: 0.05f);
+            Bursts(wild, 260, 300); Circle(wild, 0.6f, 0f); Drag(wild, 0.22f);
+            ColorLife(wild, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue, SpectralDeep }, new[] { 0f, 0.18f, 0.55f, 1f }, 0.05f, 0.55f));
+            SizeLife(wild, Curve(0f, 0.4f, 0.25f, 1.1f, 1f, 0.5f));
+            Sheet(wild, true); Upright(wild);
+            fx.AddLayer(wild, 0f, true);
+            // 4 a second, lower wave of licking fire behind the first
+            var wave2 = Layer(fx, "Wildfire Low", VfxAssets.Flame, VfxBlend.Additive, 2.4f, y: 0.3f);
+            Main(wave2, life: R(1.4f, 2.4f), size: R(0.9f, 1.7f), speed: R(3f, 7f), max: 320, rot: R(-0.3f, 0.3f), delay: 0.25f);
+            Bursts(wave2, 200, 240); Circle(wave2, 1.5f, 0.4f); Drag(wave2, 0.3f);
+            ColorLife(wave2, Ramp(new[] { SpectralWhite, SpectralCyan, SpectralBlue, SpectralDeep }, new[] { 0f, 0.2f, 0.6f, 1f }, 0.06f, 0.5f));
+            SizeLife(wave2, Curve(0f, 0.5f, 0.3f, 1f, 1f, 0.4f));
+            Sheet(wave2, true); Upright(wave2);
+            fx.AddLayer(wave2, 0f, true);
+            // 5 floor shockwave ring
+            var ring = Layer(fx, "Shockwave", VfxAssets.Ring, VfxBlend.Additive, 4f, y: 0.15f);
+            Main(ring, life: 1.3f, size: 44f, speed: 0f, max: 1);
+            Bursts(ring, 1); Flat(ring);
+            ColorLife(ring, Fade(SpectralCyan, 0f, 0.6f, 0.9f));
+            SizeLife(ring, EaseOut(0.03f, 1f));
+            fx.AddLayer(ring);
+            // 6 white-hot pillar at the heart
+            var pillar = Layer(fx, "Pillar", VfxAssets.Flame, VfxBlend.Additive, 4f, y: 1f);
+            Main(pillar, life: R(0.9f, 1.6f), size: R(3f, 5.5f), speed: R(2f, 5f), max: 40, gravity: -0.6f);
+            Bursts(pillar, 26, 32); Sphere(pillar, 0.6f);
+            ColorLife(pillar, Ramp(new[] { Color.white, SpectralWhite, SpectralCyan, SpectralBlue }, new[] { 0f, 0.2f, 0.5f, 1f }, 0.04f, 0.5f));
+            Sheet(pillar, true); Upright(pillar);
+            fx.AddLayer(pillar, 0f, true);
+            // 7 drifting blue embers filling the cave
+            var embers = Layer(fx, "Embers", VfxAssets.Glow, VfxBlend.Additive, 3.4f, y: 0.6f);
+            Main(embers, life: R(2.5f, 4.5f), size: R(0.06f, 0.16f), speed: R(1f, 6f), max: 500, gravity: -0.12f, delay: 0.1f);
+            Bursts(embers, 220, 260); Circle(embers, 3f, 1f); Noise(embers, 1.4f, 0.6f); Drag(embers, 0.25f);
+            ColorLife(embers, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue }, new[] { 0f, 0.4f, 1f }, 0.05f, 0.6f));
+            fx.AddLayer(embers, 0f, true);
+            // 8 sparks
+            var sparks = Layer(fx, "Sparks", VfxAssets.Spark, VfxBlend.Additive, 3.5f, y: 1f);
+            Main(sparks, life: R(0.5f, 1.1f), size: R(0.12f, 0.24f), speed: R(8f, 18f), max: 160, gravity: 0.8f);
+            Bursts(sparks, 90, 120); Sphere(sparks, 0.6f); Drag(sparks, 0.12f);
+            ColorLife(sparks, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue }, new[] { 0f, 0.3f, 1f }, 0f, 0.7f));
+            Stretch(sparks, 0.06f, 1.6f);
+            fx.AddLayer(sparks, 0f, true);
+            // 9 cold smoke rolling after
+            var smoke = Layer(fx, "Smoke", VfxAssets.Smoke, VfxBlend.Alpha, 1f, y: 1.4f);
+            Main(smoke, life: R(2.6f, 4f), size: R(3f, 5f), speed: R(1f, 3.5f), max: 40, gravity: -0.05f, rot: R(0f, 6.28f), color: new Color(0.16f, 0.2f, 0.32f), delay: 0.4f);
+            Bursts(smoke, 18, 24); Circle(smoke, 3f, 1f); Drag(smoke, 0.4f);
+            ColorLife(smoke, Fade(Color.white, 0.15f, 0.5f, 0.45f));
+            SizeLife(smoke, Curve(0f, 0.6f, 1f, 1.6f));
+            Sheet(smoke, false); Sort(smoke);
+            fx.AddLayer(smoke, 0f, true);
+            AddLight(fx, new Color(0.35f, 0.7f, 1f), peak: 10f, range: 48f, duration: 5.5f, flicker: 0.3f, y: 3f);
+            fx.lifetime = 6f;
+        }
+
+        void BlueFlamesFx(VfxEffect fx)
+        {
+            // body: tall licking tongues wrapped around the creature
+            var flames = Layer(fx, "Flames", VfxAssets.Flame, VfxBlend.Additive, 3f);
+            Main(flames, life: R(0.45f, 0.85f), size: R(0.9f, 1.8f), speed: R(1.2f, 2.8f), max: 160, gravity: -0.4f, rot: R(-0.3f, 0.3f));
+            Rate(flames, 70f); Sphere(flames, 0.9f, 0.6f);
+            ColorLife(flames, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue, SpectralDeep }, new[] { 0f, 0.2f, 0.6f, 1f }, 0.06f, 0.5f));
+            SizeLife(flames, Curve(0f, 0.5f, 0.3f, 1f, 1f, 0.2f));
+            Sheet(flames, true); Upright(flames);
+            fx.AddLayer(flames);
+            // focus: white-hot cores flickering inside
+            var core = Layer(fx, "Cores", VfxAssets.Core, VfxBlend.Additive, 4.5f);
+            Main(core, life: R(0.15f, 0.3f), size: R(0.6f, 1.2f), speed: R(0.2f, 0.8f), max: 40);
+            Rate(core, 22f); Sphere(core, 0.6f);
+            ColorLife(core, Fade(SpectralWhite, 0.05f, 0.4f));
+            fx.AddLayer(core);
+            // embers rising off
+            var embers = Layer(fx, "Embers", VfxAssets.Glow, VfxBlend.Additive, 3.2f);
+            Main(embers, life: R(0.8f, 1.8f), size: R(0.05f, 0.12f), speed: R(1f, 3f), max: 120, gravity: -0.5f);
+            Rate(embers, 40f); Sphere(embers, 0.8f); Noise(embers, 1f, 1.2f);
+            ColorLife(embers, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue }, new[] { 0f, 0.4f, 1f }, 0.05f, 0.6f));
+            fx.AddLayer(embers);
+            // thin cold smoke
+            var smoke = Layer(fx, "Smoke", VfxAssets.Smoke, VfxBlend.Alpha, 1f, y: 1f);
+            Main(smoke, life: R(1.2f, 2f), size: R(1f, 1.8f), speed: R(0.4f, 1f), max: 30, gravity: -0.15f, rot: R(0f, 6.28f), color: new Color(0.18f, 0.22f, 0.32f));
+            Rate(smoke, 8f); Sphere(smoke, 0.6f);
+            ColorLife(smoke, Fade(Color.white, 0.2f, 0.5f, 0.35f));
+            SizeLife(smoke, Curve(0f, 0.6f, 1f, 1.8f));
+            Sheet(smoke, false); Sort(smoke);
+            fx.AddLayer(smoke);
+            AddLight(fx, SpectralCyan, peak: 3.2f, range: 9f, duration: 1f, flicker: 0.35f, y: 1f);
+            fx.lifetime = 120f;
+        }
+
+        void WebBurnFx(VfxEffect fx)
+        {
+            var flash = Layer(fx, "Flash", VfxAssets.Glow, VfxBlend.Additive, 4f, y: 0.3f);
+            Main(flash, life: 0.35f, size: 3.2f, speed: 0f, max: 1);
+            Bursts(flash, 1); Flat(flash);
+            ColorLife(flash, Fade(SpectralCyan, 0f, 0.4f));
+            fx.AddLayer(flash);
+            var sparks = Layer(fx, "Sparks", VfxAssets.Spark, VfxBlend.Additive, 3.5f, y: 0.3f);
+            Main(sparks, life: R(0.4f, 0.9f), size: R(0.08f, 0.18f), speed: R(2f, 6f), max: 60, gravity: -0.3f);
+            Bursts(sparks, 30, 45); Circle(sparks, 1f, 1f);
+            ColorLife(sparks, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue }, new[] { 0f, 0.4f, 1f }, 0f, 0.6f));
+            Stretch(sparks, 0.08f, 1.2f);
+            fx.AddLayer(sparks, 0f, true);
+            var tongues = Layer(fx, "Tongues", VfxAssets.Flame, VfxBlend.Additive, 2.6f, y: 0.2f);
+            Main(tongues, life: R(0.5f, 1f), size: R(0.5f, 1f), speed: R(0.5f, 1.5f), max: 40, gravity: -0.4f);
+            Bursts(tongues, 16, 22); Circle(tongues, 1.1f, 1f);
+            ColorLife(tongues, Ramp(new[] { Color.white, SpectralCyan, SpectralBlue }, new[] { 0f, 0.3f, 1f }, 0.05f, 0.5f));
+            Sheet(tongues, true); Upright(tongues);
+            fx.AddLayer(tongues, 0f, true);
+            fx.lifetime = 1.6f;
         }
 
         // ---------- fire ----------
@@ -531,7 +697,7 @@ namespace Ashvale.VFX
             Main(motes, life: R(1f, 1.8f), size: R(0.07f, 0.15f), speed: 0f, max: 60, delay: 0.05f);
             Bursts(motes, 34, 40); Circle(motes, 1.3f);
             var mv = motes.velocityOverLifetime; mv.enabled = true; mv.space = ParticleSystemSimulationSpace.Local;
-            mv.x = new ParticleSystem.MinMaxCurve(0f); mv.z = new ParticleSystem.MinMaxCurve(0f);
+            mv.x = new ParticleSystem.MinMaxCurve(0f, 0f); mv.z = new ParticleSystem.MinMaxCurve(0f, 0f);   // all three axes must share a curve mode
             mv.y = new ParticleSystem.MinMaxCurve(1.4f, 2.6f); mv.orbitalY = new ParticleSystem.MinMaxCurve(1.6f); mv.radial = new ParticleSystem.MinMaxCurve(-0.15f);
             ColorLife(motes, Ramp(new[] { Color.white, p.a, p.c }, new[] { 0f, 0.5f, 1f }, 0.1f, 0.55f));
             fx.AddLayer(motes);

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch2_canyon
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch2_canyon
+  title: The Weeping Canyon
+  description: There's a canyon to the north-west where water weeps out of the rock.
+    Talo's grandfather swore it was cold as winter down there. Find it.
+  main: 0
+  giver: Talo
+  turnInHint: Tell Talo.
+  objectives:
+  - kind: 5
+    key: poi_canyon
+    count: 1
+    text: Find the Weeping Canyon (north-west)
+  reward:
+    gold: 30
+    xp: 140
+    rankPoints: 15
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch2_well
+  requiresFlag: 
+  endsChapter: 0

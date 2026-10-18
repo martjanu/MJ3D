@@ -31,14 +31,16 @@ MonoBehaviour:
   - 0.5
   - 0.75
   - 0.9
+  townFatigueRecovery: 1.5
+  campfireFatigueRecovery: 3
   vitalityResistPerPoint: 0.03
   minRateFromVitality: 0.5
   collapseHours: 6
   fatigueAfterCollapse: 0.4
   collapseEnemyRadius: 15
-  townRobberyChance: 0.35
-  robberyMinShare: 0.3
-  robberyMaxShare: 0.6
+  townRobberyChance: 1
+  robberyMinShare: 0.2
+  robberyMaxShare: 0.5
   innRoomPrice: 10
   mealPrice: 2
   mealHunger: 0.6

@@ -24,6 +24,8 @@ MonoBehaviour:
   value: 120
   maxStack: 1
   canRollRarity: 1
+  maxRarity: 2
+  role: 3
   requirements:
   - stat: 2
     minimum: 7

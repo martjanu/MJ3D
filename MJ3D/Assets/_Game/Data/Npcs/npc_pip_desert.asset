@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_pip_desert
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_pip_desert
+  displayName: Pip
+  title: Smith's apprentice (far from home)
+  personality: Pip from Ashvale! Scared, sunburnt, very glad to see a familiar face.
+  bodyColor: {r: 0.6, g: 0.5, b: 0.3, a: 1}
+  height: 0.85
+  dialogue: {fileID: 11400000, guid: 8302b4aa550d65b4e8f9adac0745bdd7, type: 2}
+  schedule:
+  - startHour: 0
+    spot: pip_plaza
+    activity: in the plaza
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

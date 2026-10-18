@@ -40,11 +40,18 @@ namespace Ashvale.World
         /// <summary>Hour to show when there is no game session (title screen background). -1 = off.</summary>
         public static float PreviewHour { get; set; } = -1f;
 
+        /// <summary>Hour forced by a cutscene (dawn establishing shot, dusk memory). -1 = follow the clock.</summary>
+        public static float OverrideHour { get; set; } = -1f;
+
+        /// <summary>0..1 sandstorm thickness (desert): fog closes in and turns the colour of sand.</summary>
+        public static float StormFog { get; set; }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => PreviewHour = -1f;
+        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; }
 
         void Update()
         {
+            if (OverrideHour >= 0f) { Apply(OverrideHour, 6f, 20f); return; }
             var s = GameSession.Current;
             if (s == null || s.Clock == null)
             {
@@ -86,8 +93,11 @@ namespace Ashvale.World
             {
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.Linear;
-                RenderSettings.fogStartDistance = fogStart;
-                RenderSettings.fogEndDistance = fogEnd;
+                float storm = Mathf.Clamp01(StormFog);
+                var sand = new Color(0.72f, 0.56f, 0.36f) * Mathf.Lerp(0.25f, 1f, day);
+                RenderSettings.fogStartDistance = Mathf.Lerp(fogStart, 1f, storm);
+                RenderSettings.fogEndDistance = Mathf.Lerp(fogEnd, 16f, storm);
+                sky = Color.Lerp(sky, sand, storm);
                 RenderSettings.fogColor = sky;
             }
             var cam = Camera.main;

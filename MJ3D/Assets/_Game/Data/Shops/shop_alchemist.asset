@@ -62,5 +62,29 @@ MonoBehaviour:
     min: 1
     max: 1
     chance: 1
+  - item: {fileID: 11400000, guid: f2b53fcea205a20468a3e3336c68e68c, type: 2}
+    min: 1
+    max: 1
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 946930ef1945fa746afd179162671597, type: 2}
+    min: 1
+    max: 1
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 3c956a75fcdaeed4ebeaf9839f8c58d5, type: 2}
+    min: 1
+    max: 1
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 67d6e37e216b6ee41b9c4442910c60c0, type: 2}
+    min: 1
+    max: 1
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 283c11e5a5774594eb7bbcbd41cba378, type: 2}
+    min: 1
+    max: 1
+    chance: 0.7
+  - item: {fileID: 11400000, guid: 145e756cf40af5747893cd4ca0b8489b, type: 2}
+    min: 1
+    max: 1
+    chance: 1
   refreshDays: 3
   repairs: 0

@@ -80,12 +80,15 @@ namespace Ashvale.Save
         public int capacity;   // 0 = config default
         public List<SlotItemData> bag = new List<SlotItemData>();
         public List<SlotItemData> worn = new List<SlotItemData>();
+        /// <summary>Worn bags (slot = bag slot 0/1). Their sections come right after the base slots.</summary>
+        public List<SlotItemData> bags = new List<SlotItemData>();
     }
 
     [Serializable]
     public class SurvivalData
     {
         public float satiety = 1f, fatigue;
+        public float bodyTemp, water = 1f;
     }
 
     [Serializable]

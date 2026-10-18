@@ -14,6 +14,450 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_lira
   nodes:
+  - id: story_trust_ready
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: guild_registered
+      value: 0
+    - kind: 5
+      key: q_intro_trust
+      value: 3
+    line: Marta's reference, Garrick's token and... Fennick says you 'listened like
+      a proper adventurer', which from Fennick is a knighthood. Registration is twenty
+      gold. Name?
+    choices:
+    - text: '{name}. Here''s the twenty gold.'
+      next: story_signed
+      conditions:
+      - kind: 2
+        key: 
+        value: 20
+      effects:
+      - kind: 2
+        key: 
+        value: 20
+      - kind: 5
+        key: item_letter_reference
+        value: 1
+      - kind: 5
+        key: item_garrick_token
+        value: 1
+      - kind: 8
+        key: q_intro_trust
+        value: 0
+      - kind: 0
+        key: guild_registered
+        value: 0
+      - kind: 9
+        key: 
+        value: 10
+    - text: I don't have twenty gold yet.
+      next: story_poor
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_poor
+    entry: 0
+    entryConditions: []
+    line: Then Marta pays for kitchen work, and Odo buys anything that isn't nailed
+      down. Come back with twenty.
+    choices:
+    - text: I will.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_signed
+    entry: 0
+    entryConditions: []
+    line: Stamped and filed! {name}, adventurer, rank F. The cave entrance is north-east,
+      past the inn. Talk to Brannoc before you go down; he'll have a job for you.
+      And do come back up.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_trust_active
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: guild_registered
+      value: 0
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    line: 'Three people, {name}: Marta at the inn, Garrick at the forge, and Old
+      Fennick in the inn''s corner. When all three vouch for you, come back and I''ll
+      stamp you in.'
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_trust_offer
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: guild_registered
+      value: 0
+    - kind: 5
+      key: q_intro_trust
+      value: 0
+    line: 'Welcome to the Adventurers'' Guild of Ashvale! You''re the one from the
+      cart, aren''t you? The one who said ''I''ll do it'' in the square. Everyone''s
+      talking. But the guild can''t register a stranger, not since the last stranger
+      ran off with the ledger. I need a Letter of Trust: three people of Ashvale
+      vouching for you.'
+    choices:
+    - text: Who should I ask?
+      next: story_trust_who
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_intro_trust
+        value: 0
+    - text: Three people? For a piece of paper?
+      next: story_trust_paper
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_trust_paper
+    entry: 0
+    entryConditions: []
+    line: For the paper, the stamp, the register, and the guild sending someone to
+      drag your body out of the Hollow. It's tradition. Fennick calls it 'the waltz'.
+    choices:
+    - text: Fine. Who should I ask?
+      next: story_trust_who
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_intro_trust
+        value: 0
+    onEnter: []
+  - id: story_trust_who
+    entry: 0
+    entryConditions: []
+    line: Marta at the inn always needs a strong back. Garrick won't vouch for anyone
+      whose sword he hasn't held. And Old Fennick... just let him talk. He'll know
+      if you're the real thing.
+    choices:
+    - text: Marta, Garrick, Fennick. Got it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    - kind: 5
+      key: q_love_date
+      value: 2
+    line: Marta has saved the corner table, and Tobin has made the stew 'with extra
+      secret'. Lira leans in over the candle. "So, hero. Tell me something nobody
+      in Ashvale knows."
+    choices:
+    - text: Tell the story of the rat that stole your boot.
+      next: story_date_rat
+      conditions: []
+      effects: []
+    - text: Ask about her life in Ashvale.
+      next: story_date_life
+      conditions: []
+      effects: []
+    - text: Praise the stew loudly so Tobin hears.
+      next: story_date_stew
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_rat
+    entry: 0
+    entryConditions: []
+    line: She laughs so hard Tobin comes out of the kitchen to check on her. "It
+      took your BOOT? And you chased it? Down a hole?" She wipes her eyes. "I'm telling
+      everyone."
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_life
+    entry: 0
+    entryConditions: []
+    line: I came to Ashvale at fourteen to apprentice for the guild because I wanted
+      to be an adventurer. Then I saw what came back up the stairs. So now I make
+      sure every one of them is written down, and I make sure they know someone is
+      waiting.
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_stew
+    entry: 0
+    entryConditions: []
+    line: '"BEST STEW IN THE KINGDOM!" Tobin appears in the doorway, beaming, and
+      sends out a second bowl each. Lira hides her face in her hands, shaking with
+      laughter. "You''re terrible. Do it again."'
+    choices:
+    - text: Walk her to the well.
+      next: story_date_well
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_well
+    entry: 0
+    entryConditions: []
+    line: The sky over the well turns orange, then violet. The dark thing over the
+      hill is there too, but for a while neither of you looks at it.
+    choices:
+    - text: Tell her she's the best part of Ashvale.
+      next: story_date_end
+      conditions: []
+      effects: []
+    - text: Make a terrible joke about spiders.
+      next: story_date_end
+      conditions: []
+      effects: []
+    - text: Say nothing. Just enjoy the quiet.
+      next: story_date_end
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_date_end
+    entry: 0
+    entryConditions: []
+    line: Nobody has ever made me laugh during closing hours. This was... the nicest
+      night I've had in years. Walk me to the well? I want to look at the sky with
+      you for a minute.
+    choices:
+    - text: Walk with her.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_love_date
+        value: 0
+      - kind: 10
+        key: love
+        value: 0
+    onEnter:
+    - kind: 0
+      key: love_date_done
+      value: 0
+  - id: story_turnin_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    line: It's... it's perfect. I'm putting it right here where I can see it. You're
+      staring. Is there ink on my face? There's always ink on my face.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_love_favour2
+      value: 0
+  - id: story_active_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    line: A glow crystal. For the lamp. Which is me. You know what I mean.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_love2
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour2
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    - kind: 5
+      key: q_love_favour1
+      value: 4
+    - kind: 5
+      key: q_main_first_descent
+      value: 4
+    line: This is silly, but... could you bring me a Glow Crystal? The guild lamp
+      keeps going out and I keep pretending it's for the lamp. It's for me. I want
+      something that glows.
+    choices:
+    - text: I'll find you one.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_favour2
+        value: 0
+    - text: Maybe later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_turnin_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    line: You actually brought them! You're the only adventurer who ever brought
+      me anything but bad news and mud. Here. And thank you.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_love_favour1
+      value: 0
+  - id: story_active_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    line: Three cave herbs. I've made a little space on my desk for them. Next to
+      the stamp. It's an honour.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_love1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_favour1
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    line: '{name}! Can I ask a favour that isn''t paperwork? My tea tastes like ink.
+      Selwyn swears cave herbs fix everything. Three of them? I''d owe you. I''d
+      write it down, even.'
+    choices:
+    - text: Three herbs. Easy.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_favour1
+        value: 0
+    - text: Not right now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_date
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_love_date
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    - kind: 5
+      key: q_love_favour2
+      value: 4
+    - kind: 5
+      key: q_main_bones
+      value: 4
+    line: I close the ledger at eight. Marta's making her good stew, and I'm tired
+      of eating it with the paperwork. Dinner? And then the well, when the sky goes
+      orange. If you can tear yourself away from heroics.
+    choices:
+    - text: It's a date.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_love_date
+        value: 0
+    - text: Another night.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_love_after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: guild_registered
+      value: 0
+    - kind: 0
+      key: love_lira
+      value: 0
+    - kind: 0
+      key: love_scene_done
+      value: 0
+    line: There you are. You know you're allowed to just come and say hello, right?
+      You don't need a quest for it. ...Hello.
+    choices:
+    - text: Hello.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: registered
     entry: 1
     entryConditions:

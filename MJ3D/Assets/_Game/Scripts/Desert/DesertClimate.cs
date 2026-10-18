@@ -1,0 +1,134 @@
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Desert
+{
+    /// <summary>
+    /// The Sunscar's weather in one place: the ambient temperature the hero's body drifts toward (scorching at
+    /// midday, mild at dawn and dusk, cold at night; the village and its pool are always comfortable), and the
+    /// sandstorms (rolled per day from the world seed, lasting up to two days): thick sand fog, blowing dust,
+    /// very slow walking unless the hero carries goggles. Lives in the desert scene.
+    /// </summary>
+    public class DesertClimate : MonoBehaviour
+    {
+        public static DesertClimate Current { get; private set; }
+
+        [Tooltip("Inside this radius of the village centre it's always comfortable (shade, the pool, wind-breaks).")]
+        public float villageRadius = 58f;
+        public Vector3 villageCenter = Vector3.zero;
+        [Range(0f, 1f)] public float stormChancePerDay = 0.3f;
+
+        /// <summary>-1 freezing .. 0 comfortable .. +1 scorching.</summary>
+        public float Ambient { get; private set; }
+        public bool InVillage { get; private set; }
+        public bool Storm { get; private set; }
+        public float StormStrength { get; private set; }
+        public string ZoneName => InVillage ? "Village" : "Open desert";
+
+        ParticleSystem dust;
+        float stormStartHour = -1f, stormEndHour = -1f;
+        int rolledDay = -1;
+
+        void Awake() => Current = this;
+        void OnDestroy() { if (Current == this) Current = null; DayNightLighting.StormFog = 0f; }
+
+        /// <summary>Ambient temperature for an hour of the day in the open desert.</summary>
+        public static float AmbientForHour(float h)
+        {
+            h = Mathf.Repeat(h, 24f);
+            const float night = -0.8f, edge = -0.05f;
+            if (h >= 6f && h <= 20f)
+            {
+                float v = Mathf.Sin((h - 6f) / 14f * Mathf.PI);   // 0 at 6 and 20, 1 at 13
+                return Mathf.Lerp(edge, 1f, Mathf.Pow(Mathf.Clamp01(v), 1.6f));
+            }
+            if (h > 20f && h < 22.5f) return Mathf.Lerp(edge, night, (h - 20f) / 2.5f);
+            if (h > 4f && h < 6f) return Mathf.Lerp(night, edge, (h - 4f) / 2f);
+            return night;
+        }
+
+        void Update()
+        {
+            var s = GameSession.Current;
+            float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
+            var hero = Player.Hero.Current;
+            InVillage = hero != null && Flat(hero.transform.position - villageCenter) <= villageRadius;
+            Ambient = InVillage ? 0f : AmbientForHour(hour);
+            UpdateStorm(s, hour);
+        }
+
+        static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
+
+        // ---------------- sandstorms ----------------
+
+        float AbsHour(GameSession s) => s != null && s.Clock != null ? (s.Clock.Day - 1) * 24f + s.Clock.Hour : 12f;
+
+        void UpdateStorm(GameSession s, float hour)
+        {
+            float now = AbsHour(s);
+            int day = s != null && s.Clock != null ? s.Clock.Day : 1;
+            if (day != rolledDay && now > stormEndHour)
+            {
+                rolledDay = day;
+                var rng = new System.Random((s != null ? s.WorldSeed : 7) * 31 + day * 977);
+                if (day > 1 && rng.NextDouble() < stormChancePerDay)
+                {
+                    stormStartHour = (day - 1) * 24f + 6f + (float)rng.NextDouble() * 14f;
+                    stormEndHour = stormStartHour + 6f + (float)rng.NextDouble() * 42f;   // up to two days
+                }
+            }
+            bool storm = now >= stormStartHour && now < stormEndHour;
+            if (storm != Storm)
+            {
+                Storm = storm;
+                Core.UIMessageEvent.Warn(storm ? "A sandstorm rolls in over the dunes!" : "The sandstorm dies down.");
+            }
+            StormStrength = Mathf.MoveTowards(StormStrength, Storm ? 1f : 0f, Time.deltaTime * 0.25f);
+            bool goggles = HeroHasStormGear();
+            DayNightLighting.StormFog = StormStrength * (goggles ? 0.35f : 1f);
+            EnsureDust();
+            var em = dust.emission; em.rateOverTime = 180f * StormStrength;
+            var cam = Camera.main;
+            if (cam != null) dust.transform.position = cam.transform.position + cam.transform.forward * 8f;
+        }
+
+        /// <summary>Movement multiplier from the storm (1 = none). Goggles and a veil let you walk normally.</summary>
+        public float StormSlow => StormStrength <= 0.01f || InVillage || HeroHasStormGear() ? 1f : Mathf.Lerp(1f, 0.5f, StormStrength);
+
+        public static bool HeroHasStormGear()
+        {
+            var hero = Player.Hero.Current;
+            var inv = hero != null ? hero.GetComponent<Player.HeroInventory>() : null;
+            if (inv == null) return false;
+            foreach (var it in inv.AllItems()) if (it.Definition.stormProtection) return true;
+            return false;
+        }
+
+        void EnsureDust()
+        {
+            if (dust != null) return;
+            var go = new GameObject("Sandstorm Dust");
+            go.transform.SetParent(transform, false);
+            dust = go.AddComponent<ParticleSystem>();
+            dust.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = dust.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 3f);
+            m.startSpeed = new ParticleSystem.MinMaxCurve(8f, 16f); m.startSize = new ParticleSystem.MinMaxCurve(2f, 6f);
+            m.startColor = new Color(0.82f, 0.66f, 0.42f, 0.35f); m.maxParticles = 600; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            m.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            var sh = dust.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(40f, 10f, 40f);
+            sh.rotation = new Vector3(0f, 90f, 0f);
+            var vel = dust.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(10f, 18f); vel.y = new ParticleSystem.MinMaxCurve(-0.5f, 0.5f); vel.z = new ParticleSystem.MinMaxCurve(-2f, 2f);
+            var col = dust.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Smoke, VFX.VfxBlend.Alpha, 1f);
+            var ts = dust.textureSheetAnimation; ts.enabled = true; ts.mode = ParticleSystemAnimationMode.Grid; ts.numTilesX = 4; ts.numTilesY = 4;
+            ts.frameOverTime = new ParticleSystem.MinMaxCurve(0f); ts.startFrame = new ParticleSystem.MinMaxCurve(0f, 15f);
+            dust.Play();
+        }
+    }
+}

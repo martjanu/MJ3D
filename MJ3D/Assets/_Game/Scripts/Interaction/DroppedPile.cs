@@ -43,18 +43,39 @@ namespace Ashvale.Interaction
                 var d = p.transform.position - heroPosition; d.y = 0f;
                 if (d.magnitude <= MergeRadius) { target = p; break; }
             }
-            if (target == null)
-            {
-                // land on the camera side of the hero so the hero's body never hides the pile
-                Vector3 toCam = heroForward;
-                var cam = Camera.main;
-                if (cam != null) { toCam = -cam.transform.forward; toCam.y = 0f; }
-                if (toCam.sqrMagnitude < 0.01f) toCam = heroForward;
-                toCam.Normalize();
-                Vector3 side = Vector3.Cross(Vector3.up, toCam) * Random.Range(-0.5f, 0.5f);
-                target = Create(heroPosition + toCam * 1.3f + side);
-            }
+            if (target == null) target = Create(LandingSpot(heroPosition, heroForward));
             target.container.AddItem(item);
+        }
+
+        /// <summary>Drop a worn bag: it lands as its own sack, still holding everything that was inside.</summary>
+        public static Corpse DropBag(Vector3 heroPosition, Vector3 heroForward, ItemInstance bag, List<ItemInstance> contents)
+        {
+            var pile = Create(LandingSpot(heroPosition, heroForward));
+            pile.container.SetTitle(bag.Name + (contents.Count > 0 ? " (" + contents.Count + " inside)" : ""));
+            pile.container.AddItem(bag);
+            foreach (var c in contents) pile.container.AddItem(c);
+            return pile.container;
+        }
+
+        /// <summary>A sack holding several items at once (load overflow, robbery leftovers...).</summary>
+        public static Corpse DropMany(Vector3 position, string title, List<ItemInstance> items)
+        {
+            var pile = Create(LandingSpot(position, Vector3.forward));
+            pile.container.SetTitle(title);
+            foreach (var c in items) pile.container.AddItem(c);
+            return pile.container;
+        }
+
+        // land on the camera side of the hero so the hero's body never hides the pile
+        static Vector3 LandingSpot(Vector3 heroPosition, Vector3 heroForward)
+        {
+            Vector3 toCam = heroForward;
+            var cam = Camera.main;
+            if (cam != null) { toCam = -cam.transform.forward; toCam.y = 0f; }
+            if (toCam.sqrMagnitude < 0.01f) toCam = heroForward;
+            toCam.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toCam) * Random.Range(-0.5f, 0.5f);
+            return heroPosition + toCam * 1.3f + side;
         }
 
         static DroppedPile Create(Vector3 position)
@@ -79,7 +100,9 @@ namespace Ashvale.Interaction
 
             var corpse = go.AddComponent<Corpse>();
             corpse.SetTitle("Dropped items");
-            return go.AddComponent<DroppedPile>();
+            var pile = go.AddComponent<DroppedPile>();
+            pile.container = corpse;
+            return pile;
         }
 
         static void Part(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Material m)

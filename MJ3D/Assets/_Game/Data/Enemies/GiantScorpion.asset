@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: GiantScorpion
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_giant_scorpion
+  displayName: Giant Scorpion
+  tags: 4
+  maxHealth: 340
+  armor: 12
+  resistances:
+  - type: 1
+    multiplier: 1.6
+  - type: 3
+    multiplier: 0.8
+  moveSpeed: 3.2
+  aggroRange: 13
+  leashRange: 45
+  relentless: 0
+  packAlertRadius: 9
+  isRanged: 0
+  attackType: 0
+  attackDamage: 26
+  attackRange: 2.2
+  windup: 0.75
+  recovery: 0.4
+  attackCooldown: 2
+  knockback: 3
+  poisonPerSecond: 6
+  poisonSeconds: 4
+  projectileSpeed: 16
+  projectileColor: {r: 0.5, g: 0.9, b: 0.3, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  xp: 95
+  masteryKills: 30
+  lootTable: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 6
+  color: {r: 0.45, g: 0.22, b: 0.15, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 2

@@ -96,6 +96,43 @@ namespace Ashvale.AI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { All.Clear(); GlobalDamageMultiplier = 1f; }
 
+        /// <summary>Danger rule radius: stairs, portals and sleep are refused while an awake enemy is this close.</summary>
+        public const float DangerRadius = 12f;
+
+        /// <summary>
+        /// Is an awake enemy near <paramref name="position"/>? Awake = chasing/attacking/fleeing, or idle but
+        /// able to see the hero right now (in aggro range with line of sight). The awake Spider Queen counts too.
+        /// </summary>
+        public static bool AwakeEnemyNear(Vector3 position, float radius = DangerRadius)
+        {
+            float r2 = radius * radius;
+            for (int i = 0; i < All.Count; i++)
+            {
+                var e = All[i];
+                if (e == null || e.state == State.Dead || !e.Damageable.IsAlive) continue;
+                Vector3 d = e.transform.position - position; d.y = 0f;
+                if (d.sqrMagnitude > r2) continue;
+                if (e.state != State.Idle && e.state != State.Return) return true;
+                if (e.definition != null && d.magnitude <= e.definition.aggroRange &&
+                    CombatQuery.HasLineOfSight(e.transform.position, position, Layers.WallMask)) return true;
+            }
+            var q = SpiderQueen.Current;
+            if (q != null && q.IsAwake)
+            {
+                Vector3 d = q.transform.position - position; d.y = 0f;
+                if (d.sqrMagnitude <= r2 * 2.25f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Checks the danger rule and shows the standard warning. True = safe to go.</summary>
+        public static bool CheckSafeToLeave(Vector3 position)
+        {
+            if (!AwakeEnemyNear(position)) return true;
+            UIMessageEvent.Warn("Enemies are too close!");
+            return false;
+        }
+
         void Update()
         {
             if (state == State.Dead || definition == null) return;
@@ -131,7 +168,7 @@ namespace Ashvale.AI
                     break;
 
                 case State.Chase:
-                    if (!heroAlive || (transform.position - home).magnitude > definition.leashRange) { GoHome(); break; }
+                    if (!heroAlive || (!definition.relentless && (transform.position - home).magnitude > definition.leashRange)) { GoHome(); break; }
                     float reach = definition.attackRange + Damageable.Radius + 0.4f;
                     bool canSee = !definition.isRanged || CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask);
                     if (dist <= reach && canSee && Time.time >= nextAttack)
@@ -346,7 +383,23 @@ namespace Ashvale.AI
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), 540f * Time.deltaTime);
         }
 
-        // ---------- events ----------
+        /// <summary>Summoned spawns (the Queen's spiderlings) drop nothing; their bodies sink away.</summary>
+        public bool NoLoot { get; set; }
+
+        System.Collections.IEnumerator FadeAway()
+        {
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            yield return new WaitForSeconds(2.5f);
+            Vector3 start = transform.position;
+            for (float t = 0f; t < 1.2f; t += Time.deltaTime)
+            {
+                transform.position = start + Vector3.down * (t * 0.8f);
+                yield return null;
+            }
+            Destroy(gameObject);
+        }
+
+                // ---------- events ----------
 
         void OnDamaged(DamageResult r, DamageInfo info)
         {
@@ -375,8 +428,9 @@ namespace Ashvale.AI
                 enemyId = definition.id, displayName = definition.displayName, position = transform.position,
                 xp = definition.xp, masteryKills = definition.masteryKills
             });
+            if (NoLoot && Stolen == null) { StartCoroutine(FadeAway()); return; }   // summoned spawn: nothing to loot, the body melts away
             if (!TryGetComponent(out Interaction.Corpse corpse)) corpse = gameObject.AddComponent<Interaction.Corpse>();
-            corpse.Fill(definition.lootTable, definition.displayName);
+            corpse.Fill(NoLoot ? null : definition.lootTable, definition.displayName);
             if (Stolen != null) { corpse.AddItem(Stolen); Stolen = null; }
         }
     }

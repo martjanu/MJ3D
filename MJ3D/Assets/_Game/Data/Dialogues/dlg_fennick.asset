@@ -14,6 +14,103 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_fennick
   nodes:
+  - id: story_rune
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 4
+    - kind: 1
+      key: rune_given
+      value: 0
+    - kind: 0
+      key: stranger_helped
+      value: 0
+    line: There you are. Put the drink down. No, mine. Come outside with me, I want
+      you to see something.
+    choices:
+    - text: Follow him outside.
+      next: 
+      conditions: []
+      effects:
+      - kind: 10
+        key: rune
+        value: 0
+    onEnter: []
+  - id: story_rune_hint
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 4
+    - kind: 1
+      key: rune_given
+      value: 0
+    line: That pale traveller by the fire keeps asking about you. Aldric, he calls
+      himself. Help the man out, lad. Strangers remember favours, and you'll want
+      every favour you can get before the fifth floor.
+    choices:
+    - text: I'll talk to him.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_trust_fennick
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    - kind: 1
+      key: trust_fennick
+      value: 0
+    line: Lira wants my name on your letter? Then you'll sit and you'll listen. That's
+      the price. Sit.
+    choices:
+    - text: Sit and listen.
+      next: story_tale1
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_tale1
+    entry: 0
+    entryConditions: []
+    line: Corwin Hale kept that Hollow for thirty years. Not a hero, just stubborn.
+      Then, this spring, the hill started to breathe at night. Warm air from the
+      cave mouth. Webs on the second floor where there never were webs.
+    choices:
+    - text: What woke up?
+      next: story_tale2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_tale2
+    entry: 0
+    entryConditions: []
+    line: A Queen. Brannoc's old nest on the fifth floor had one egg left, and it
+      hatched. Corwin went down with a torch and his old sword and said he'd be back
+      for supper. I kept his chair warm. I'm still keeping it warm.
+    choices:
+    - text: I'm sorry.
+      next: story_tale3
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_tale3
+    entry: 0
+    entryConditions: []
+    line: Don't be sorry. Be careful. Fire, lad. She hates fire. And if you ever
+      find his cloak down there... bring me back a scrap of it. There. You listened.
+      That's more than most. My name's on your letter.
+    choices:
+    - text: Thank you, Fennick.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: trust_fennick
+        value: 0
+    onEnter: []
   - id: turnin_q_side_fennick
     entry: 1
     entryConditions:

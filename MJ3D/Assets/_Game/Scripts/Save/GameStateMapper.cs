@@ -34,6 +34,7 @@ namespace Ashvale.Save
                 {
                     d.survival.satiety = sv.Needs.Satiety;
                     d.survival.fatigue = sv.Needs.Fatigue;
+                    if (hero.TryGetComponent(out HeroDesertNeeds dn)) { d.survival.bodyTemp = dn.BodyTemp; d.survival.water = dn.Water; }
                 }
             }
             d.dungeon = CaptureDungeon(dungeon);
@@ -70,6 +71,10 @@ namespace Ashvale.Save
             d.gold = inv.Bag.Gold;
             d.capacity = inv.Bag.Capacity;
             d.bag.Clear(); d.worn.Clear();
+            if (d.bags == null) d.bags = new List<SlotItemData>();
+            d.bags.Clear();
+            for (int b = 0; b < HeroInventory.BagSlotCount; b++)
+                if (inv.WornBag(b) != null) d.bags.Add(new SlotItemData { slot = b, item = ToData(inv.WornBag(b)) });
             for (int i = 0; i < inv.Bag.Capacity; i++)
                 if (inv.Bag[i] != null) d.bag.Add(new SlotItemData { slot = i, item = ToData(inv.Bag[i]) });
             for (int i = 0; i < Equipment.SlotCount; i++)
@@ -169,7 +174,14 @@ namespace Ashvale.Save
                     var it = FromData(s.item, db);
                     if (it != null) worn.Add(it);
                 }
-                inv.RestoreContents(d.inventory.gold, bag, worn, d.inventory.capacity);
+                var wornBags = new List<KeyValuePair<int, ItemInstance>>();
+                if (d.inventory.bags != null)
+                    foreach (var s in d.inventory.bags)
+                    {
+                        var it = FromData(s.item, db);
+                        if (it != null) wornBags.Add(new KeyValuePair<int, ItemInstance>(s.slot, it));
+                    }
+                inv.RestoreContents(d.inventory.gold, bag, worn, d.inventory.capacity, wornBags);
             }
 
             if (hero.TryGetComponent(out HeroProgression prog)) prog.RestoreKills(h.killIds, h.killCounts);
@@ -184,6 +196,7 @@ namespace Ashvale.Save
             }
 
             if (hero.TryGetComponent(out HeroSurvival sv)) sv.Restore(d.survival.satiety, d.survival.fatigue);
+            if (hero.TryGetComponent(out HeroDesertNeeds dneeds)) dneeds.Restore(d.survival.bodyTemp, d.survival.water);
 
             // Max values now include gear bonuses; set current values last.
             hero.Damageable.Health.SetCurrent(Mathf.Max(1f, h.health));

@@ -30,6 +30,9 @@ namespace Ashvale.Dungeon
             new Vector2Int(19, 36), new Vector2Int(25, 36), new Vector2Int(22, 25)
         };
 
+        /// <summary>Phase 2: the Queen's two egg sacs swell here.</summary>
+        public static readonly Vector2Int[] EggSacCells = { new Vector2Int(16, 34), new Vector2Int(28, 34) };
+
         /// <summary>Where spiderlings crawl out (arena edge nooks).</summary>
         public static readonly Vector2Int[] SpawnNooks =
         {

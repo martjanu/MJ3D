@@ -14,6 +14,161 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_marta
   nodes:
+  - id: story_flour_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    - kind: 1
+      key: trust_marta
+      value: 0
+    - kind: 4
+      key: item_flour_sack
+      value: 3
+    line: 'All three, and not a grain spilled! Put them by the oven, love. Here:
+      a reference, signed and floury. Lira can''t argue with that.'
+    choices:
+    - text: Thank you, Marta.
+      next: 
+      conditions: []
+      effects:
+      - kind: 5
+        key: item_flour_sack
+        value: 3
+      - kind: 4
+        key: item_letter_reference
+        value: 1
+      - kind: 0
+        key: trust_marta
+        value: 0
+    onEnter: []
+  - id: story_flour_active
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    - kind: 1
+      key: trust_marta
+      value: 0
+    - kind: 0
+      key: flour_task
+      value: 0
+    line: Three sacks on the cart outside, by the inn's west wall. Heavy, mind your
+      back.
+    choices:
+    - text: On it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_flour_offer
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_intro_trust
+      value: 2
+    - kind: 1
+      key: trust_marta
+      value: 0
+    line: A Letter of Trust, is it? I'll vouch for anyone who works. The miller's
+      cart left three sacks of flour outside and Tobin's back is gone again. Carry
+      them in and you'll have my name on your letter.
+    choices:
+    - text: I'll carry them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: flour_task
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_turnin_q_side_herbs
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_herbs
+      value: 3
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Ooh, these are lovely and bitter. Here's your bread, and don't tell Tobin
+      I'm soft.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_side_herbs
+      value: 0
+  - id: story_active_q_side_herbs
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_herbs
+      value: 2
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Four cave herbs, love. The bitter ones.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_offer_q_side_herbs
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_side_herbs
+      value: 0
+    - kind: 0
+      key: guild_registered
+      value: 0
+    line: Since you're going down there anyway... my stew wants bitter cave herbs,
+      the ones that grow in the dark. Four of them, and you'll eat free bread for
+      a week. Well, three loaves.
+    choices:
+    - text: Bring them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_side_herbs
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: story_orb_marta
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_marta
+      value: 0
+    line: Have you seen that thing over the hill? Black as a burnt pot and it hums
+      at night. I've started leaving a candle in every window. Don't laugh.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_marta
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

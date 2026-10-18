@@ -53,6 +53,7 @@ namespace Ashvale.Dungeon
             if (slot < 0)
             {
                 int fl = DungeonManager.Current != null ? DungeonManager.Current.CurrentFloor : 0;
+                if (DungeonManager.Current != null && DungeonManager.Current.leverDoors) { UIMessageEvent.Warn("A slab of carved stone. No keyhole... a lever or pressure plate somewhere on this floor must move it."); return; }
                 UIMessageEvent.Warn("Locked. Its key lies somewhere on this floor" + (fl > 0 ? " (floor " + fl + ")" : "") + ". Look for a golden glow; once seen it is marked on the map (Tab).");
                 return;
             }
@@ -104,44 +105,174 @@ namespace Ashvale.Dungeon
         public TrapKind kind;
         public float radius = 1.1f;
         public float damage = 18f, poisonPerSecond = 3f, poisonSeconds = 6f, rearm = 6f;
+        [Tooltip("Hidden traps (temple, canyon) show nothing until triggered, then warn for a moment so a quick player can dodge.")]
+        public bool hidden;
+        public const float Warning = 0.55f;
         float armedAt;
-        Renderer plate;
-        bool spotted;
-
-        void Awake() { plate = GetComponentInChildren<Renderer>(); }
+        bool spotted, firing;
 
         void Update()
         {
-            if (Time.time < armedAt) return;
+            if (firing || Time.time < armedAt) return;
             var hero = Hero.Current;
-            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, transform.position) <= radius) { Fire(hero.Damageable); return; }
-            foreach (var e in EnemyAI.All)
-                if (e != null && !e.IsDead && PlayerInteraction.Distance(e.transform.position, transform.position) <= radius) { Fire(e.Damageable); return; }
-            if (!spotted && hero != null && PlayerInteraction.Distance(hero.transform.position, transform.position) <= 4f)
+            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, transform.position) <= radius) { Trigger(hero.Damageable); return; }
+            if (!hidden)
+                foreach (var e in EnemyAI.All)
+                    if (e != null && !e.IsDead && PlayerInteraction.Distance(e.transform.position, transform.position) <= radius) { Trigger(e.Damageable); return; }
+            if (!hidden && !spotted && hero != null && PlayerInteraction.Distance(hero.transform.position, transform.position) <= 4f)
             {
                 spotted = true;
                 UIMessageEvent.Show(kind == TrapKind.Gas ? "You notice a seam in the floor: a gas vent." : "You notice a pressure plate: spikes.", new Color(0.9f, 0.86f, 0.7f));
             }
         }
 
-        void Fire(Damageable target)
+        void Trigger(Damageable target)
         {
-            Audio.AudioDirector.Play(kind == TrapKind.Gas ? Audio.SfxKind.TrapGas : Audio.SfxKind.TrapSpikes, 1f, 1f, transform.position);
+            if (!hidden) { Fire(target, transform.position); return; }
+            StartCoroutine(Telegraphed());
+        }
+
+        /// <summary>A click under the foot, a short warning, then the trap resolves where you stood: move and it misses.</summary>
+        System.Collections.IEnumerator Telegraphed()
+        {
+            firing = true;
+            Vector3 at = transform.position;
+            var hero = Hero.Current;
+            if (hero != null) at = hero.transform.position;
+            Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.9f, 1.4f, at);
+            Color c; string warn;
+            float r = 1.6f;
+            switch (kind)
+            {
+                case TrapKind.Arrows: c = new Color(1f, 0.55f, 0.2f); warn = "Click... arrow slits in the wall!"; r = 1.3f; break;
+                case TrapKind.Statue: c = new Color(1f, 0.75f, 0.35f); warn = "A statue groans and topples!"; r = 2.2f; break;
+                case TrapKind.Rockfall: c = new Color(0.85f, 0.7f, 0.5f); warn = "Rocks crack loose above you!"; r = 2.4f; break;
+                case TrapKind.Flood: c = new Color(0.4f, 0.75f, 1f); warn = "Water hisses behind the rock!"; r = 2.2f; break;
+                default: c = new Color(1f, 0.4f, 0.3f); warn = "Click! Spikes!"; r = 1.4f; break;
+            }
+            UIMessageEvent.Warn(warn);
+            float wait = kind == TrapKind.Spikes || kind == TrapKind.Arrows ? Warning : Warning + 0.25f;
+            AI.BossTelegraphs.Circle(at, r, wait, c);
+            yield return new WaitForSeconds(wait);
+            Resolve(at, r);
             armedAt = Time.time + rearm;
-            if (kind == TrapKind.Spikes)
+            firing = false;
+        }
+
+        void Resolve(Vector3 at, float r)
+        {
+            switch (kind)
             {
-                var info = DamageInfo.Simple(damage, DamageType.Physical, gameObject);
-                info.knockback = 0.5f;
-                target.ApplyDamage(info);
-                CombatFx.Burst(transform.position + Vector3.up * 0.3f, 1.4f, new Color(0.8f, 0.8f, 0.85f), 0.35f);
+                case TrapKind.Arrows:
+                    Audio.AudioDirector.Play(Audio.SfxKind.HitPhysical, 1f, 1.3f, at);
+                    for (int i = -1; i <= 1; i++) CombatFx.StraightLine(at + new Vector3(-4f, 1.1f, i * 0.4f), at + new Vector3(4f, 1.1f, i * 0.4f), new Color(0.7f, 0.55f, 0.35f), 0.25f);
+                    break;
+                case TrapKind.Statue:
+                    Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.5f, 0.6f, at);
+                    CombatFx.Burst(at, r, new Color(0.85f, 0.72f, 0.5f), 0.7f);
+                    Debris(at, new Color(0.78f, 0.64f, 0.45f), 6);
+                    break;
+                case TrapKind.Rockfall:
+                    Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.5f, 0.5f, at);
+                    CombatFx.Burst(at, r, new Color(0.6f, 0.55f, 0.5f), 0.8f);
+                    Debris(at, new Color(0.45f, 0.42f, 0.4f), 8);
+                    break;
+                case TrapKind.Flood:
+                    Audio.AudioDirector.Play(Audio.SfxKind.TrapGas, 1f, 0.7f, at);
+                    CombatFx.SphereBurst(at + Vector3.up * 0.5f, r, new Color(0.45f, 0.75f, 1f, 0.7f), 0.8f);
+                    break;
+                default:
+                    Audio.AudioDirector.Play(Audio.SfxKind.TrapSpikes, 1f, 1f, at);
+                    CombatFx.Burst(at + Vector3.up * 0.3f, 1.4f, new Color(0.8f, 0.8f, 0.85f), 0.35f);
+                    break;
             }
-            else
+            var hero = Hero.Current;
+            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, at) <= r) Fire(hero.Damageable, at);
+            foreach (var e in EnemyAI.All)
+                if (e != null && !e.IsDead && PlayerInteraction.Distance(e.transform.position, at) <= r) Fire(e.Damageable, at);
+        }
+
+        static void Debris(Vector3 at, Color color, int n)
+        {
+            for (int i = 0; i < n; i++)
             {
-                var info = DamageInfo.Simple(1f, DamageType.Necrotic, gameObject);
-                info.poisonPerSecond = poisonPerSecond; info.poisonSeconds = poisonSeconds;
-                target.ApplyDamage(info);
-                CombatFx.Burst(transform.position + Vector3.up * 0.6f, 2.2f, new Color(0.5f, 0.85f, 0.35f), 0.9f);
+                var go = PropFactory.Primitive(PrimitiveType.Cube, "Debris", null, at + new Vector3(Random.Range(-1.5f, 1.5f), 0.15f, Random.Range(-1.5f, 1.5f)),
+                    Vector3.one * Random.Range(0.2f, 0.5f), color);
+                go.transform.rotation = Random.rotation;
+                Object.Destroy(go, 6f);
             }
+        }
+
+        void Fire(Damageable target, Vector3 at)
+        {
+            if (!hidden) { Audio.AudioDirector.Play(kind == TrapKind.Gas ? Audio.SfxKind.TrapGas : Audio.SfxKind.TrapSpikes, 1f, 1f, transform.position); armedAt = Time.time + rearm; }
+            DamageInfo info;
+            switch (kind)
+            {
+                case TrapKind.Gas:
+                    info = DamageInfo.Simple(1f, DamageType.Necrotic, gameObject);
+                    info.poisonPerSecond = poisonPerSecond; info.poisonSeconds = poisonSeconds;
+                    target.ApplyDamage(info);
+                    CombatFx.Burst(transform.position + Vector3.up * 0.6f, 2.2f, new Color(0.5f, 0.85f, 0.35f), 0.9f);
+                    return;
+                case TrapKind.Arrows: info = DamageInfo.Simple(damage * 1.1f, DamageType.Physical, gameObject); info.knockback = 0.6f; break;
+                case TrapKind.Statue: info = DamageInfo.Simple(damage * 1.6f, DamageType.Physical, gameObject); info.stunSeconds = 0.8f; info.knockback = 1f; break;
+                case TrapKind.Rockfall: info = DamageInfo.Simple(damage * 1.5f, DamageType.Physical, gameObject); info.stunSeconds = 0.6f; break;
+                case TrapKind.Flood:
+                    info = DamageInfo.Simple(damage * 0.8f, DamageType.Ice, gameObject);
+                    info.knockback = 3.5f; info.slowFactor = 0.5f; info.slowSeconds = 3f;
+                    if (target.TryGetComponent(out Survival.HeroDesertNeeds dn)) { dn.ChangeTemperature(-0.25f); UIMessageEvent.Warn("Icy water knocks you off your feet. You're soaked and freezing!"); }
+                    break;
+                default:
+                    info = DamageInfo.Simple(damage, DamageType.Physical, gameObject); info.knockback = 0.5f;
+                    if (!hidden) CombatFx.Burst(transform.position + Vector3.up * 0.3f, 1.4f, new Color(0.8f, 0.8f, 0.85f), 0.35f);
+                    break;
+            }
+            info.hitPoint = at;
+            target.ApplyDamage(info);
+        }
+    }
+
+    /// <summary>
+    /// Temple lever or pressure plate: opens every locked door on the floor that waits for it, from afar,
+    /// with the grinding of stone sliding into the wall.
+    /// </summary>
+    public class DoorLever : MonoBehaviour, IInteractable
+    {
+        public string keyId;
+        public bool plate;
+        public System.Action Used;
+        bool used;
+
+        public float InteractRange => 2.2f;
+        public Vector3 InteractPoint => transform.position;
+        public bool CanInteract => !used;
+
+        void Update()
+        {
+            if (used || !plate) return;
+            var hero = Hero.Current;
+            if (hero != null && PlayerInteraction.Distance(hero.transform.position, transform.position) <= 0.9f) Pull();
+        }
+
+        public void Interact(Hero hero) => Pull();
+
+        void Pull()
+        {
+            if (used) return;
+            used = true;
+            Audio.AudioDirector.Play(Audio.SfxKind.Lever, 1f, plate ? 0.8f : 1f, transform.position);
+            Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 1f, 0.55f, transform.position);
+            int opened = 0;
+            foreach (var d in FindObjectsByType<LockedDoor>(FindObjectsSortMode.None))
+                if (d != null && d.keyId == keyId) { d.Open(false); opened++; }
+            UIMessageEvent.Show(plate ? "The plate sinks with a click. Somewhere, stone grinds as a wall slides open."
+                                      : "You pull the lever. Somewhere, stone grinds as a wall slides open.", new Color(0.95f, 0.85f, 0.55f));
+            var h = transform.Find("Handle");
+            if (h != null) h.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+            var p = transform.Find("Plate");
+            if (p != null) p.localPosition += Vector3.down * 0.06f;
+            Used?.Invoke();
         }
     }
 

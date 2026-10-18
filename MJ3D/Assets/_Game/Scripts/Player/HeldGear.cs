@@ -1,0 +1,298 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Items;
+using UnityEngine;
+
+namespace Ashvale.Player
+{
+    /// <summary>
+    /// Puts the equipped weapon in the character's right hand and the off-hand item (shield, torch, lantern)
+    /// in the left hand, rebuilt whenever the gear changes. Works on any Kenney mini-character visual
+    /// (bones "arm-right" / "arm-left"); <see cref="Dress"/> lets cutscene actors carry items too.
+    /// Items are built from kit models where they exist (sword, spear, shields, lantern) and from simple
+    /// shapes otherwise (mace, warhammer, dagger, staffs, torch). Sizes are in metres along the grip.
+    /// </summary>
+    /// <summary>
+    /// Keeps a hand grip oriented relative to the body every frame (the mini-character arm bones are rotated by
+    /// the animation, so a fixed local angle points items sideways): the item's length axis leans
+    /// <see cref="pitch"/> degrees forward from vertical, while the grip still rides on the moving hand.
+    /// <see cref="Swing"/> plays a quick overhead-to-forward chop for attacks.
+    /// </summary>
+    public class GripAligner : MonoBehaviour
+    {
+        public Transform body;
+        public float pitch;
+        public bool right;
+        float swing = -1f;
+
+        public void Swing() { swing = 0f; }
+
+        void LateUpdate()
+        {
+            if (body == null) return;
+            float p = pitch;
+            if (swing >= 0f)
+            {
+                swing += Time.deltaTime / 0.32f;
+                // wind back (-35) then chop through (+85) and settle
+                float k = swing;
+                p += k < 0.3f ? Mathf.Lerp(0f, -35f, k / 0.3f) : k < 0.6f ? Mathf.Lerp(-35f, 85f, (k - 0.3f) / 0.3f) : Mathf.Lerp(85f, 0f, (k - 0.6f) / 0.4f);
+                if (swing >= 1f) swing = -1f;
+            }
+            Vector3 up = Quaternion.AngleAxis(p, body.right) * body.up;
+            Vector3 side = Vector3.ProjectOnPlane(right ? body.right : -body.right, up);
+            transform.rotation = Quaternion.LookRotation(side.sqrMagnitude > 0.001f ? side.normalized : body.forward, up);
+        }
+    }
+
+    public class HeldGear : MonoBehaviour
+    {
+        // the fist, in arm-bone space (found from the arm vertices of the body mesh)
+        static readonly Vector3 RightFist = new Vector3(0.235f, -0.01f, 0.06f);
+        static readonly Vector3 LeftFist = new Vector3(-0.235f, -0.01f, 0.06f);
+
+        HeroInventory inv;
+        PlayerCombat combat;
+        string shownWeapon = "?", shownOff = "?";
+
+        void Start()
+        {
+            inv = GetComponent<HeroInventory>();
+            combat = GetComponent<PlayerCombat>();
+            if (inv != null) inv.Changed += Refresh;
+            if (combat != null) combat.Swung += OnSwung;
+            Refresh();
+        }
+
+        void OnDestroy()
+        {
+            if (inv != null) inv.Changed -= Refresh;
+            if (combat != null) combat.Swung -= OnSwung;
+        }
+
+        void OnSwung()
+        {
+            foreach (var a in GetComponentsInChildren<GripAligner>()) if (a.right) a.Swing();
+        }
+
+        void Refresh()
+        {
+            if (inv == null || inv.Gear == null) return;
+            var w = inv.Gear.Weapon != null ? inv.Gear.Weapon.Definition : null;
+            var o = inv.Gear[WornSlot.OffHand] != null ? inv.Gear[WornSlot.OffHand].Definition : null;
+            string wid = w != null ? w.id : "", oid = o != null ? o.id : "";
+            if (wid == shownWeapon && oid == shownOff) return;
+            shownWeapon = wid; shownOff = oid;
+            Dress(gameObject, w, o);
+        }
+
+        // ------------------------------------------------------------------ building
+
+        /// <summary>Equip a character visual (any root that contains the arm bones) with these items.</summary>
+        public static void Dress(GameObject root, ItemDefinition weapon, ItemDefinition offHand)
+        {
+            Transform armR = null, armL = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == "arm-right") armR = t;
+                else if (t.name == "arm-left") armL = t;
+            }
+            if (armR == null || armL == null) return;
+            // the old fixed sword baked into the visual prefab
+            foreach (Transform c in armR) if (c.name == "Sword") c.gameObject.SetActive(false);
+            Clear(armR, "Grip R"); Clear(armL, "Grip L");
+            if (weapon != null) { var g = Grip(armR, "Grip R", RightFist, true); float p = Build(weapon, g, true); Align(g, root.transform, p, true); }
+            if (offHand != null) { var g = Grip(armL, "Grip L", LeftFist, false); float p = Build(offHand, g, false); Align(g, root.transform, p, false); }
+        }
+
+        /// <summary>Same, by item id (cutscene actors).</summary>
+        public static void Dress(GameObject root, string weaponId, string offHandId)
+        {
+            Services.TryGet(out GameDatabase db);
+            Dress(root, db != null && !string.IsNullOrEmpty(weaponId) ? db.FindItem(weaponId) : null,
+                        db != null && !string.IsNullOrEmpty(offHandId) ? db.FindItem(offHandId) : null);
+        }
+
+        static void Align(Transform grip, Transform body, float pitch, bool right)
+        {
+            var a = grip.gameObject.AddComponent<GripAligner>();
+            a.body = body; a.pitch = pitch; a.right = right;
+        }
+
+        static void Clear(Transform arm, string name)
+        {
+            for (int i = arm.childCount - 1; i >= 0; i--)
+                if (arm.GetChild(i).name == name) Destroy(arm.GetChild(i).gameObject);
+        }
+
+        /// <summary>A grip at the fist with world-metre scale; its +Y is the item's length axis.</summary>
+        static Transform Grip(Transform arm, string name, Vector3 fist, bool right)
+        {
+            var g = new GameObject(name).transform;
+            g.SetParent(arm, false);
+            g.localPosition = fist;
+            float s = arm.lossyScale.x > 0.0001f ? 1f / arm.lossyScale.x : 1f;
+            g.localScale = Vector3.one * s;
+            return g;
+        }
+
+        static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
+        static Material Mat(Color c, float emission = 0f)
+        {
+            Color key = new Color(c.r, c.g, c.b, emission);
+            if (mats.TryGetValue(key, out var m) && m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            m.SetColor("_BaseColor", c);
+            m.SetFloat("_Smoothness", 0.35f);
+            if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); }
+            mats[key] = m;
+            return m;
+        }
+
+        static readonly Color Wood = new Color(0.45f, 0.3f, 0.17f), DarkWood = new Color(0.26f, 0.17f, 0.1f);
+        static readonly Color Iron = new Color(0.62f, 0.64f, 0.68f), Steel = new Color(0.78f, 0.8f, 0.84f), Leather = new Color(0.36f, 0.22f, 0.13f);
+
+        static GameObject Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default(Vector3))
+        {
+            var g = GameObject.CreatePrimitive(type);
+            Object.Destroy(g.GetComponent<Collider>());
+            g.transform.SetParent(parent, false);
+            g.transform.localPosition = pos; g.transform.localScale = scale; g.transform.localRotation = Quaternion.Euler(euler);
+            var r = g.GetComponent<Renderer>(); r.sharedMaterial = m;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            return g;
+        }
+
+        static GameObject Kit(GameObject prefab, Transform parent, Vector3 pos, Vector3 euler, float length)
+        {
+            if (prefab == null) return null;
+            var g = Object.Instantiate(prefab, parent);
+            g.transform.localPosition = pos; g.transform.localRotation = Quaternion.Euler(euler);
+            // scale so the model's longest side is `length` metres
+            var rs = g.GetComponentsInChildren<Renderer>();
+            if (rs.Length > 0)
+            {
+                Bounds b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                float longest = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
+                if (longest > 0.0001f) g.transform.localScale *= length / longest;
+            }
+            foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            return g;
+        }
+
+        static float Build(ItemDefinition d, Transform grip, bool right)
+        {
+            var hm = HeldModels.Get();
+            string id = d.id;
+            float pitch = d.category == ItemCategory.Weapon ? 55f : 0f;
+            switch (id)
+            {
+                case "item_worn_shortsword":
+                    pitch = 50f;
+                    if (Kit(hm != null ? hm.sword : null, grip, new Vector3(0f, 0.04f, 0f), Vector3.zero, 0.78f) == null) Blade(grip, 0.62f, 0.07f, Iron);
+                    break;
+                case "item_duelist_sabre":
+                    pitch = 45f;
+                    Blade(grip, 0.78f, 0.05f, Steel, 8f);
+                    break;
+                case "item_rondel_dagger":
+                    pitch = 70f;
+                    Blade(grip, 0.36f, 0.04f, Steel);
+                    break;
+                case "item_hunting_spear":
+                    pitch = 12f;
+                    if (Kit(hm != null ? hm.spear : null, grip, new Vector3(0f, 0.2f, 0f), Vector3.zero, 1.75f) == null) Pole(grip, 1.7f, Wood, Iron, 0.18f);
+                    break;
+                case "item_iron_mace":
+                    pitch = 40f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.2f, 0f), new Vector3(0.05f, 0.3f, 0.05f), Mat(Wood));
+                    Part(PrimitiveType.Sphere, grip, new Vector3(0f, 0.5f, 0f), new Vector3(0.16f, 0.16f, 0.16f), Mat(Iron));
+                    for (int i = 0; i < 4; i++) Part(PrimitiveType.Cube, grip, new Vector3(0f, 0.5f, 0f), new Vector3(0.22f, 0.12f, 0.03f), Mat(Iron), new Vector3(0f, i * 45f, 0f));
+                    break;
+                case "item_warhammer":
+                    pitch = 25f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.32f, 0f), new Vector3(0.055f, 0.5f, 0.055f), Mat(DarkWood));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0f, 0.8f, 0f), new Vector3(0.36f, 0.17f, 0.17f), Mat(Iron));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0f, 0.8f, 0f), new Vector3(0.4f, 0.06f, 0.06f), Mat(Steel));
+                    break;
+                case "item_apprentice_staff":
+                    pitch = 8f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.22f, 0f), new Vector3(0.045f, 0.75f, 0.045f), Mat(Wood));
+                    Part(PrimitiveType.Sphere, grip, new Vector3(0f, 1.0f, 0f), new Vector3(0.13f, 0.13f, 0.13f), Mat(new Color(0.55f, 0.6f, 1f), 2.5f));
+                    break;
+                case "item_ember_staff":
+                    pitch = 8f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.22f, 0f), new Vector3(0.05f, 0.75f, 0.05f), Mat(DarkWood));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.92f, 0f), new Vector3(0.12f, 0.03f, 0.12f), Mat(Iron));
+                    var orb = Part(PrimitiveType.Sphere, grip, new Vector3(0f, 1.04f, 0f), new Vector3(0.16f, 0.16f, 0.16f), Mat(new Color(1f, 0.45f, 0.12f), 4f));
+                    var l = orb.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.55f, 0.25f); l.range = 3f; l.intensity = 1.2f; l.shadows = LightShadows.None;
+                    break;
+                case "item_wooden_shield":
+                    if (Kit(hm != null ? hm.shieldRound : null, grip, new Vector3(0f, 0.05f, -0.08f), new Vector3(0f, 200f, 0f), 0.62f) == null) ShieldDisc(grip, 0.6f, Wood);
+                    break;
+                case "item_kite_shield":
+                    if (Kit(hm != null ? hm.shieldRect : null, grip, new Vector3(0f, 0.05f, -0.08f), new Vector3(0f, 200f, 0f), 0.85f) == null) ShieldDisc(grip, 0.8f, Iron);
+                    break;
+                case "item_torch":
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.18f, 0f), new Vector3(0.045f, 0.24f, 0.045f), Mat(Wood));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.42f, 0f), new Vector3(0.07f, 0.05f, 0.07f), Mat(Leather));
+                    Flame(grip, new Vector3(0f, 0.5f, 0f));
+                    break;
+                case "item_lantern":
+                    if (Kit(hm != null ? hm.lantern : null, grip, new Vector3(0f, -0.2f, 0f), Vector3.zero, 0.34f) == null)
+                        Part(PrimitiveType.Cube, grip, new Vector3(0f, 0f, 0.12f), new Vector3(0.18f, 0.24f, 0.18f), Mat(new Color(1f, 0.8f, 0.4f), 2f));
+                    break;
+                default:
+                    // unknown gear: a generic blade for weapons, a small shield for anything else in the off hand
+                    if (d.category == ItemCategory.Weapon) Blade(grip, 0.6f, 0.06f, Iron);
+                    else if (d.slot == EquipSlot.OffHand && !d.IsLight) ShieldDisc(grip, 0.55f, Wood);
+                    break;
+            }
+            return pitch;
+        }
+
+        static void Blade(Transform grip, float length, float width, Color c, float curve = 0f)
+        {
+            Part(PrimitiveType.Cube, grip, new Vector3(0f, -0.04f, 0f), new Vector3(0.035f, 0.14f, 0.035f), Mat(Leather));     // grip
+            Part(PrimitiveType.Cube, grip, new Vector3(0f, 0.04f, 0f), new Vector3(width * 2.6f, 0.03f, 0.05f), Mat(Iron));    // guard
+            var blade = Part(PrimitiveType.Cube, grip, new Vector3(0f, 0.06f + length * 0.5f, 0f), new Vector3(width, length, 0.015f), Mat(c));
+            if (curve != 0f) blade.transform.localRotation = Quaternion.Euler(0f, 0f, curve);
+        }
+
+        static void Pole(Transform grip, float length, Color shaft, Color tip, float tipLen)
+        {
+            Part(PrimitiveType.Cylinder, grip, new Vector3(0f, length * 0.25f, 0f), new Vector3(0.045f, length * 0.5f, 0.045f), Mat(shaft));
+            Part(PrimitiveType.Cube, grip, new Vector3(0f, length * 0.75f + tipLen * 0.5f, 0f), new Vector3(0.07f, tipLen, 0.02f), Mat(tip), new Vector3(0f, 45f, 0f));
+        }
+
+        static void ShieldDisc(Transform grip, float size, Color c)
+        {
+            Part(PrimitiveType.Cylinder, grip, new Vector3(-0.06f, 0.1f, 0f), new Vector3(size, 0.02f, size), Mat(c), new Vector3(0f, 0f, 90f));
+        }
+
+        static void Flame(Transform grip, Vector3 pos)
+        {
+            var go = new GameObject("Flame");
+            go.transform.SetParent(grip, false); go.transform.localPosition = pos;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.loop = true; main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.6f); main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.22f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World; main.maxParticles = 40; main.gravityModifier = -0.15f;
+            main.scalingMode = ParticleSystemScalingMode.Shape;
+            var em = ps.emission; em.rateOverTime = 40f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.03f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.5f, 0.15f), 0.5f), new GradientColorKey(new Color(0.7f, 0.15f, 0.05f), 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.2f));
+            var tsa = ps.textureSheetAnimation; tsa.enabled = true; tsa.numTilesX = 4; tsa.numTilesY = 4;
+            tsa.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Flame, VFX.VfxBlend.Additive, 2.4f);
+            ps.Play();
+        }
+    }
+}

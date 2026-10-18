@@ -14,6 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_brannoc
   nodes:
+  - id: story_wait_rune
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_main_deeper
+      value: 4
+    - kind: 5
+      key: q_main_queen
+      value: 0
+    - kind: 1
+      key: rune_given
+      value: 0
+    line: 'Before I send you to the fifth floor: go and see Fennick. He''s been pacing
+      all day, and Fennick doesn''t pace. Something about that thing over the hill.'
+    choices:
+    - text: I'll find him.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: turnin_q_main_queen
     entry: 1
     entryConditions:
@@ -67,6 +87,9 @@ MonoBehaviour:
     - kind: 0
       key: guild_registered
       value: 0
+    - kind: 0
+      key: rune_given
+      value: 0
     line: Fennick was right. It's a nest, and she's awake. The guild sealed her in;
       the guild sends you to finish it. Kill the Giant Spider Queen on the fifth
       floor.
@@ -103,6 +126,9 @@ MonoBehaviour:
     onEnter:
     - kind: 8
       key: q_main_deeper
+      value: 0
+    - kind: 0
+      key: orb_stage_2
       value: 0
   - id: active_q_main_deeper
     entry: 1
@@ -172,6 +198,12 @@ MonoBehaviour:
     onEnter:
     - kind: 8
       key: q_main_bones
+      value: 0
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 0
+      key: stranger_arrived
       value: 0
   - id: active_q_main_bones
     entry: 1

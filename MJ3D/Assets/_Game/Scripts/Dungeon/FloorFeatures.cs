@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ashvale.Dungeon
 {
-    public enum TrapKind { Spikes, Gas }
+    public enum TrapKind { Spikes, Gas, Arrows, Statue, Rockfall, Flood }
     public enum NodeKind { Ore, Herb, Crystal }
 
     /// <summary>A locked passage between two chambers. Progress doors sit on the critical path.</summary>

@@ -1,0 +1,174 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_oshane
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_oshane
+  nodes:
+  - id: turnin_q_ch2_temple
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_temple
+      value: 3
+    line: The Temple of the Sun. So it still stands. The sun-priests sealed it when
+      they left, and their seals do not care for visitors... yet. When it opens,
+      child, you will want to be ready.
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_temple
+      value: 0
+  - id: active_q_ch2_temple
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_temple
+      value: 2
+    line: Go on, then.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: turnin_q_ch2_land
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_land
+      value: 3
+    line: 'You saw them all, and you came back. Good. Now you know three places where
+      you won''t die. That is how the desert is learned: one place at a time.'
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_land
+      value: 0
+  - id: active_q_ch2_land
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_land
+      value: 2
+    line: Still here? The red rocks, the bones, the far oasis. Dawn and dusk.
+    choices:
+    - text: On my way.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: offer_q_ch2_land
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_land
+      value: 0
+    line: Before you go anywhere, learn the land. Find the red rocks to the east,
+      the bone field to the south-west and the far oasis to the north-west. Walk
+      at dawn or at dusk. Midday kills, and so does the night.
+    choices:
+    - text: The red rocks, the bones, the far oasis. Dawn and dusk.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch2_land
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stranger
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch2_elder_name
+      value: 0
+    line: 'Sit. You came out of the light, they say. Ashvale. Far north. I have heard
+      of Ashvale... and of a violet star that fell on it. Tell me, child: did a stranger
+      give you anything, before the light took you?'
+    choices:
+    - text: A pale traveller. Aldric. He gave me a rune.
+      next: stranger2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stranger2
+    entry: 0
+    entryConditions: []
+    line: "Aldric. A borrowed name. The caravans have whispered of him for forty
+      years: pale, polite, violet in the eyes. His true name is Vaelor Morne. One
+      of the Three \u2014 the mage, the warrior and the rogue \u2014 who are older
+      than any kingdom and kinder to none."
+    choices:
+    - text: He helped me. He gave me the rune that killed the Queen.
+      next: stranger3
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stranger3
+    entry: 0
+    entryConditions: []
+    line: He needed you alive, then. That light that brought you here was his. A
+      gift from Vaelor Morne is a hook in the mouth, child. Be careful where it pulls
+      you.
+    choices:
+    - text: ...I'll remember.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch2_elder_name
+        value: 0
+      - kind: 9
+        key: 
+        value: 50
+    onEnter: []
+  - id: start
+    entry: 1
+    entryConditions: []
+    line: Welcome to Sunwell, traveller. Drink from the pool, sit in the shade, and
+      speak to Talo before you touch the water. The Sunscar is generous to no one,
+      but the village is.
+    choices:
+    - text: How do I get home from here?
+      next: home
+      conditions: []
+      effects: []
+    - text: Thank you, Elder.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: home
+    entry: 0
+    entryConditions: []
+    line: North, across the whole of the Sunscar, to the port at Saltreach, and then
+      by ship. Three days and three nights of sand. You will need cloth for the sun,
+      wool for the night, water for both, and a reason to keep walking. Help the
+      village, and the village will help you.
+    choices:
+    - text: Then I'll start helping.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

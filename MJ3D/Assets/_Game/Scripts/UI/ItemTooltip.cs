@@ -94,6 +94,7 @@ namespace Ashvale.UI
             if (it.Rarity != Rarity.Common && d.canRollRarity)
                 sb.Append("<color=").Append(C(it.NameColor)).Append('>').Append(it.Rarity).Append("</color> <color=").Append(Gray).Append('>').Append(d.displayName).Append("</color>\n");
             sb.Append("<color=").Append(Gray).Append('>').Append(CategoryLine(d)).Append("</color>\n");
+            if (d.role != GearRole.Any && d.IsEquippable) sb.Append("<color=").Append(RoleColor(d.role)).Append('>').Append(RoleLine(d)).Append("</color>\n");
 
             if (d.category == ItemCategory.Weapon)
                 sb.Append("Damage <b>").Append(it.Damage.ToString("0.#")).Append("</b> ").Append(d.damageType)
@@ -114,6 +115,13 @@ namespace Ashvale.UI
 
             if (d.teachesSkill != null) sb.Append("Teaches ").Append(d.teachesSkill.displayName).Append(" (left click to read)").Append('\n');
             if (d.teleportsToTown) sb.Append("Returns you to town. Use by a safe-zone campfire.").Append('\n');
+            if (d.IsBag)
+            {
+                sb.Append("Bag: <b>+").Append(d.bagSlots).Append(" slots</b>\n");
+                if (d.bagWeightFactor <= 0.001f) sb.Append("<color=").Append(Green).Append(">Items inside weigh nothing</color>\n");
+                else if (d.bagWeightFactor < 0.999f) sb.Append("<color=").Append(Green).Append(">Items inside weigh ").Append(Mathf.RoundToInt(d.bagWeightFactor * 100f)).Append("%</color>\n");
+                if (d.bagNoGear) sb.Append("<color=").Append(Red).Append(">Weapons and armour can't go inside</color>\n");
+            }
 
             if (d.requirements != null && d.requirements.Length > 0)
                 foreach (var r in d.requirements)
@@ -136,9 +144,33 @@ namespace Ashvale.UI
 
             sb.Append("<color=").Append(Gray).Append(">Weight ").Append(it.TotalWeight.ToString("0.##")).Append(" kg  ·  </color><color=").Append(Gold).Append('>')
               .Append(it.UnitValue * it.Count).Append(" gold</color>");
-            if (d.IsEquippable) sb.Append("\n<color=").Append(Gray).Append(">Left click: equip</color>");
+            if (d.IsBag) sb.Append("\n<color=").Append(Gray).Append(">Left click: wear in a bag slot</color>");
+            else if (d.IsEquippable) sb.Append("\n<color=").Append(Gray).Append(">Left click: equip</color>");
             else if (d.IsConsumable) sb.Append("\n<color=").Append(Gray).Append(">Left click: use</color>");
             return sb.ToString();
+        }
+
+        static string RoleColor(GearRole r) => r == GearRole.Warrior ? "#E0A070" : r == GearRole.Rogue ? "#9FD67A" : "#B79CFF";
+
+        /// <summary>"Warrior · heavy armour", "Rogue blade · damage grows with Dexterity", "Mage staff · +3% spell power per Intelligence".</summary>
+        static string RoleLine(ItemDefinition d)
+        {
+            if (d.category == ItemCategory.Weapon)
+            {
+                switch (d.role)
+                {
+                    case GearRole.Warrior: return "Warrior weapon · damage grows with Strength";
+                    case GearRole.Rogue: return "Rogue weapon · damage and crit grow with Dexterity";
+                    case GearRole.Mage: return "Mage weapon · spell power grows with Intelligence";
+                }
+            }
+            switch (d.role)
+            {
+                case GearRole.Warrior: return d.category == ItemCategory.Accessory ? "Warrior" : "Warrior · heavy armour";
+                case GearRole.Rogue: return d.category == ItemCategory.Accessory ? "Rogue" : "Rogue · light armour";
+                case GearRole.Mage: return d.category == ItemCategory.Accessory ? "Mage" : "Mage · cloth";
+            }
+            return "";
         }
 
         static string CategoryLine(ItemDefinition d)

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_desert_healer
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_desert_healer
+  shopName: Mesa's Remedies
+  keeper: Mesa
+  greeting: Remedies for the body, and for those who can read, the old desert spells.
+  buys: 030000000400000005000000
+  stock:
+  - item: {fileID: 11400000, guid: f502f25ec5133ff449429ccd6d2dcab6, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: c8b43b51210f64445be3d69f1b8c7ae3, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+  - item: {fileID: 11400000, guid: 5618ce89df18b194989b1117395e4c37, type: 2}
+    min: 1
+    max: 1
+    chance: 0.85
+  - item: {fileID: 11400000, guid: 8754c86cd4affa641b370a0e2db8faf7, type: 2}
+    min: 1
+    max: 1
+    chance: 0.85
+  - item: {fileID: 11400000, guid: 2758dc5c4b5cd65418fd5bbab39a9e9a, type: 2}
+    min: 1
+    max: 1
+    chance: 0.85
+  - item: {fileID: 11400000, guid: 28c9a8bb34e3211418d01e630b9a1111, type: 2}
+    min: 1
+    max: 1
+    chance: 0.85
+  refreshDays: 2
+  repairs: 0

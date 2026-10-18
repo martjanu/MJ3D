@@ -74,6 +74,26 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: story_orb_selwyn
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: orb_stage_1
+      value: 0
+    - kind: 1
+      key: orb_talk_selwyn
+      value: 0
+    line: The orb? Hm. Hm hm. It's not anything. Nothing I've read about, which means...
+      nothing. It's nothing. Please stop asking me about it.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: orb_talk_selwyn
+      value: 0
   - id: start
     entry: 1
     entryConditions: []

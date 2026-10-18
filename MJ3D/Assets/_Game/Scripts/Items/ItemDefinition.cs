@@ -12,6 +12,13 @@ namespace Ashvale.Items
     public enum Rarity { Common, Uncommon, Rare, Epic, Legendary }
 
     /// <summary>
+    /// Which build a piece of gear is made for. Warrior = heavy armour and crushing weapons (Strength),
+    /// Rogue = light armour and quick blades (Dexterity), Mage = cloth and staffs (Intelligence).
+    /// A role weapon's damage scales with that role's attribute. Any = basic gear for everyone.
+    /// </summary>
+    public enum GearRole { Any, Warrior, Rogue, Mage }
+
+    /// <summary>
     /// Static data for one kind of item. Runtime state (rarity, rolled bonuses, durability, stack count)
     /// lives in <see cref="ItemInstance"/>; never change these assets at runtime.
     /// </summary>
@@ -39,6 +46,9 @@ namespace Ashvale.Items
         }
         [System.NonSerialized] bool iconLooked;
 
+        /// <summary>The attribute this gear's role leans on (weapon damage scaling). Any = Strength.</summary>
+        public Stat RoleStat => role == GearRole.Rogue ? Stat.Dexterity : role == GearRole.Mage ? Stat.Intelligence : Stat.Strength;
+
         public Color iconColor = Color.gray;
         public ItemCategory category = ItemCategory.Misc;
         public EquipSlot slot = EquipSlot.None;
@@ -54,6 +64,8 @@ namespace Ashvale.Items
         public Rarity maxRarity = Rarity.Rare;
 
         [Header("Equipping")]
+        [Tooltip("Build this gear is made for; a role weapon scales with that role's attribute.")]
+        public GearRole role = GearRole.Any;
         public StatRequirement[] requirements;
         [Tooltip("Fixed bonuses every copy has.")]
         public StatBonus[] bonuses;
@@ -103,10 +115,29 @@ namespace Ashvale.Items
         [Header("Map & bags")]
         [Tooltip("Owning this item reveals the dungeon map around the hero.")]
         public bool revealsMap;
-        [Tooltip("Using this permanently adds bag slots (consumed).")]
+        [Tooltip("A bag: worn in one of the two bag slots, it adds this many inventory slots.")]
         [Min(0)] public int bagSlots;
+        [Tooltip("Items inside this bag weigh this much of their weight (rogue bags < 1, the mage's magic bag 0).")]
+        [Range(0f, 1f)] public float bagWeightFactor = 1f;
+        [Tooltip("Magic bag: weapons and armour can't be put inside.")]
+        public bool bagNoGear;
+
+        [Header("Desert (Chapter II)")]
+        [Tooltip("Share of desert heat kept off the body while worn (or carried, for travel gear).")]
+        [Range(0f, 1f)] public float heatProtection;
+        [Tooltip("Share of night / canyon cold kept off the body while worn (or carried, for travel gear).")]
+        [Range(0f, 1f)] public float coldProtection;
+        [Tooltip("Carried travel gear (veil, goggles, wraps) protects from the bag; normal clothing must be worn.")]
+        public bool travelGear;
+        [Tooltip("Keeps a sandstorm out of your eyes: no storm slowdown, clear view.")]
+        public bool stormProtection;
+        [Tooltip("Drink: share of the water bar restored (0.5 = 50%).")]
+        [Range(0f, 1f)] public float restoreWater;
+        [Tooltip("Changes body temperature when used: negative cools (cactus pulp), positive warms (hot tea).")]
+        [Range(-1f, 1f)] public float bodyTemperature;
 
         public bool IsLight => lightRange > 0f;
+        public bool IsBag => bagSlots > 0;
         public bool IsEquippable => slot != EquipSlot.None;
         public bool IsStackable => maxStack > 1;
         public bool IsConsumable => category == ItemCategory.Consumable;
