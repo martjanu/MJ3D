@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Stamina Tonic
   description: 
   shortLabel: ST
+  icon: {fileID: 21300000, guid: d3b0a7ac61130af488e7d93a21f5c1a1, type: 3}
   iconColor: {r: 0.9, g: 0.75, b: 0.2, a: 1}
   category: 3
   slot: 0
@@ -35,4 +36,14 @@ MonoBehaviour:
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 50
+  restoreHunger: 0
   overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0

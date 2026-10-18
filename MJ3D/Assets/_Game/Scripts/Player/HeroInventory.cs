@@ -109,7 +109,13 @@ namespace Ashvale.Player
             if (caster.Knows(skill)) { UIMessageEvent.Show("You already know " + skill.displayName + "."); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
             caster.Learn(skill);
-            UIMessageEvent.Show("You learned " + skill.displayName + "! Put it on Q/W/E/R in the spellbook (K) while in town.", new Color(0.75f, 0.85f, 1f));
+            // straight onto the first free key, if there is one
+            int free = -1;
+            for (int s = 0; s < Skills.SkillCaster.SlotCount; s++) if (caster.GetSlot(s) == null) { free = s; break; }
+            if (free >= 0 && caster.Assign(free, skill))
+                UIMessageEvent.Show("You learned " + skill.displayName + "! It is on " + Core.KeyBindings.Label((Core.GameAction)((int)Core.GameAction.Skill1 + free)) + ".", new Color(0.75f, 0.85f, 1f));
+            else
+                UIMessageEvent.Show("You learned " + skill.displayName + "! Put it on Q/W/E/R in the spellbook (K) while in town.", new Color(0.75f, 0.85f, 1f));
             return true;
         }
 
@@ -225,6 +231,21 @@ namespace Ashvale.Player
         }
 
         /// <summary>The light carried in the off-hand, if any.</summary>
+        /// <summary>Drop the whole stack in a bag slot on the ground beside the hero (a sack you can loot back).</summary>
+        public bool DropAt(int index)
+        {
+            var it = Bag[index];
+            if (it == null) return false;
+            if (it.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("You can't drop " + it.Name + "."); return false; }
+            it = Bag.TakeAt(index);
+            if (it == null) return false;
+            Interaction.DroppedPile.Drop(transform.position, transform.forward, it);
+            UIMessageEvent.Show("Dropped " + it.Name + (it.Count > 1 ? " x" + it.Count : ""), new Color(0.85f, 0.8f, 0.7f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.8f);
+            NotifyChanged();
+            return true;
+        }
+
         public ItemInstance CarriedLight => Gear != null && Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
 
         /// <summary>Burn fuel on the carried light. Returns true when it just burnt out.</summary>

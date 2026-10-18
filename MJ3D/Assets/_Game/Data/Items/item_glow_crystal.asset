@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Glow Crystal
   description: A shard that holds a cold blue light.
   shortLabel: CRYS
+  icon: {fileID: 21300000, guid: 0d13cd64f2495ba40bc67941fab81a9a, type: 3}
   iconColor: {r: 0.55, g: 0.75, b: 1, a: 1}
   category: 4
   slot: 0
@@ -39,3 +40,10 @@ MonoBehaviour:
   overSeconds: 0
   teachesSkill: {fileID: 0}
   teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0

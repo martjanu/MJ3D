@@ -23,6 +23,13 @@ namespace Ashvale.World
         [SerializeField, Range(0f, 1f)] float moonIntensity = 0.18f;
         [SerializeField] Color ambientDay = new Color(0.42f, 0.44f, 0.48f);
         [SerializeField] Color ambientNight = new Color(0.07f, 0.09f, 0.15f);
+        [Header("Sky and fog (the horizon beyond the town wall)")]
+        [SerializeField] Color skyDay = new Color(0.62f, 0.72f, 0.82f);
+        [SerializeField] Color skyDusk = new Color(0.78f, 0.55f, 0.42f);
+        [SerializeField] Color skyNight = new Color(0.03f, 0.04f, 0.08f);
+        [SerializeField] bool driveFog = true;
+        [SerializeField] float fogStart = 45f, fogEnd = 140f;
+
         [Tooltip("Lamps light up when daylight falls below this.")]
         [SerializeField, Range(0f, 1f)] float lampsOnBelow = 0.4f;
 
@@ -73,6 +80,18 @@ namespace Ashvale.World
             sun.color = Color.Lerp(moonColor, sunColor, day);
             sun.intensity = Mathf.Lerp(moonIntensity, dayIntensity, day);
             RenderSettings.ambientLight = Color.Lerp(ambientNight, ambientDay, day);
+
+            var sky = Color.Lerp(skyNight, Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), day);
+            if (driveFog)
+            {
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogStartDistance = fogStart;
+                RenderSettings.fogEndDistance = fogEnd;
+                RenderSettings.fogColor = sky;
+            }
+            var cam = Camera.main;
+            if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = sky;
 
             bool on = day < lampsOnBelow;
             if (on != lampsOn && lamps != null)

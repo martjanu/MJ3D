@@ -38,7 +38,7 @@ namespace Ashvale.Npc
         public bool AtSpot { get; private set; }
         public bool Talking => talking;
 
-        public float InteractRange => 2.2f;
+        public float InteractRange => 4f;   // generous: some NPCs stand behind counters
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => definition != null && definition.dialogue != null && !talking;
 

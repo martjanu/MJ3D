@@ -66,8 +66,11 @@ namespace Ashvale.UI
             settingsView = UIFactory.Rect("Settings", wr, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
             UIFactory.TopLeft(settingsView, X, 146f, ColW, H - 160f);
             settingsGroup = new MenuGroup();
-            float sy = SettingsPanel.Build(settingsView, 0f, 4f, ColW);
-            settingsGroup.Add(MenuStyle.MenuItem(settingsView, "Back", 0f, sy + 4f, ColW, ShowList));
+            float scrollH = H - 160f - 56f;
+            var content = UIScroll.Create(settingsView, 0f, 4f, ColW, scrollH);
+            float sy = SettingsPanel.Build(content, 0f, 0f, ColW - UIScroll.BarW - 8f);
+            UIScroll.SetHeight(content, sy);
+            settingsGroup.Add(MenuStyle.MenuItem(settingsView, "Back", 0f, 4f + scrollH + 6f, ColW, ShowList));
 
             root.gameObject.SetActive(false);
         }
@@ -144,6 +147,7 @@ namespace Ashvale.UI
                          "Deaths: " + st.Deaths + "\n" +
                          "Deepest floor: " + (st.DeepestFloor > 0 ? st.DeepestFloor.ToString() : "—");
             if (blocked != null && string.IsNullOrEmpty(status.text)) status.text = blocked;
+            if (!SaveSystem.Exists() && string.IsNullOrEmpty(status.text)) status.text = "No saved game yet: the game saves automatically when you enter the village, or use Save Game.";
         }
 
         void OnSave()

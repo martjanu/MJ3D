@@ -40,6 +40,10 @@ namespace Ashvale.Player
 
         /// <summary>Multiplier for HP/mana/stamina regen (town and safe zones use higher values).</summary>
         public float RegenMultiplier { get; set; } = 1f;
+        float baseAcceleration;
+
+        /// <summary>Resting by a dungeon campfire: the one place underground where HP regenerates.</summary>
+        public bool InSafeZone { get; set; }
 
         public event System.Action Died;
         public event System.Action Revived;
@@ -95,10 +99,15 @@ namespace Ashvale.Player
         {
             if (!IsAlive) return;
             float dt = Time.deltaTime;
-            Damageable.RegenMultiplier = RegenMultiplier;
+            // underground only mana and stamina come back on their own; HP needs potions, food, a campfire or town
+            bool underground = Ashvale.Dungeon.DungeonManager.Current != null && !InSafeZone;
+            Damageable.RegenMultiplier = underground ? 0f : RegenMultiplier;
             Mana.Tick(dt, RegenMultiplier);
             Stamina.Tick(dt, RegenMultiplier);
-            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier;
+            float cheat = Survival.SurvivalNeeds.CheatNoHunger ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat
+            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat;
+            if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;
+            Movement.Agent.acceleration = baseAcceleration * cheat;
             Movement.Rooted = Status.IsRooted;
         }
 

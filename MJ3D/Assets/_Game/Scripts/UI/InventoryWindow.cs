@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ashvale.UI
 {
-    /// <summary>Bag grid (key A): left click equips or uses, hover shows details. Shows gold and weight.</summary>
+    /// <summary>Bag grid (key A): left click equips or uses, right click drops the stack, hover shows details. Shows gold and weight.</summary>
     public class InventoryWindow : GameWindow
     {
         const int Columns = 6;
@@ -55,6 +55,7 @@ namespace Ashvale.UI
                 ((RectTransform)s.transform).anchoredPosition = new Vector2((i % Columns) * (SlotSize + Gap), -(i / Columns) * (SlotSize + Gap));
                 int index = i;
                 s.Clicked += _ => inv.UseOrEquip(index);
+                s.RightClicked += _ => inv.DropAt(index);
                 slots[i] = s;
             }
             gold = UIFactory.Text("Gold", content, "", 20, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleLeft);

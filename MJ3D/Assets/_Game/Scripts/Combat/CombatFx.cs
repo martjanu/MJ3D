@@ -63,6 +63,13 @@ namespace Ashvale.Combat
 
         public static void Burst(Vector3 position, float radius, Color color, float duration)
         {
+            // layered particle burst (ring, motes, sparkles or dust) instead of the old graybox sphere
+            VFX.SpellVfx.Burst(position, radius, color);
+        }
+
+        /// <summary>Old graybox expanding sphere (kept for debugging).</summary>
+        public static void SphereBurst(Vector3 position, float radius, Color color, float duration)
+        {
             if (instance == null) return;
             var b = instance.bursts.Get();
             b.position = position;
@@ -72,6 +79,13 @@ namespace Ashvale.Combat
         }
 
         public static void Line(Vector3 a, Vector3 b, Color color, float duration)
+        {
+            // jagged lightning arc with glow, forks and a strike
+            VFX.SpellVfx.Bolt(a, b, color);
+        }
+
+        /// <summary>Old straight graybox line (kept for debugging).</summary>
+        public static void StraightLine(Vector3 a, Vector3 b, Color color, float duration)
         {
             if (instance == null) return;
             var l = instance.lines.Get();

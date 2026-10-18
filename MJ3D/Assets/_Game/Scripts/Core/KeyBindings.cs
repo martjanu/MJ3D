@@ -96,8 +96,8 @@ namespace Ashvale.Core
                 case GameAction.Quests: return "Quest log";
                 case GameAction.Map: return "Map";
                 case GameAction.PlaceLight: return "Set light down";
-                case GameAction.RotateLeft: return "Rotate camera left";
-                case GameAction.RotateRight: return "Rotate camera right";
+                case GameAction.RotateLeft: return "Camera left";
+                case GameAction.RotateRight: return "Camera right";
                 case GameAction.Skill1: return "Skill 1";
                 case GameAction.Skill2: return "Skill 2";
                 case GameAction.Skill3: return "Skill 3";

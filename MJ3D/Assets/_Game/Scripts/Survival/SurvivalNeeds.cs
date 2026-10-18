@@ -21,6 +21,9 @@ namespace Ashvale.Survival
 
         public SurvivalNeeds(SurvivalConfig config) { cfg = config; }
 
+        /// <summary>Cheat (Ctrl+Shift+F): hunger never drops and the bar stays full.</summary>
+        public static bool CheatNoHunger;
+
         /// <summary>
         /// Advance by real seconds. <paramref name="hungerRate"/> / <paramref name="fatigueRate"/> multiply the
         /// base speed (1 = normal; Vitality lowers it, carrying too much raises fatigue).
@@ -28,7 +31,7 @@ namespace Ashvale.Survival
         public void Tick(float realSeconds, float hungerRate = 1f, float fatigueRate = 1f)
         {
             if (realSeconds <= 0f) return;
-            Satiety = Mathf.Clamp01(Satiety - realSeconds * hungerRate / cfg.secondsFullToStarved);
+            Satiety = CheatNoHunger ? 1f : Mathf.Clamp01(Satiety - realSeconds * hungerRate / cfg.secondsFullToStarved);
             Fatigue = Mathf.Clamp01(Fatigue + realSeconds * fatigueRate / cfg.secondsRestedToCollapse);
         }
 

@@ -52,6 +52,18 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void SafeZones_OnePerFloor_WithShippedConfig()
+        {
+            Assert.AreEqual(4, cfg.safeZoneCount);
+            for (int seed = 1; seed <= 50; seed++)
+            {
+                var s = CaveGenerator.SafeZoneFloors(seed, cfg.safeZoneCount);
+                for (int f = 1; f <= 4; f++) Assert.IsTrue(s.Contains(f), "seed " + seed + " floor " + f);
+                for (int f = 1; f <= 4; f++) Assert.IsTrue(CaveGenerator.Generate(cfg, seed, f, true).HasSafeZone, "seed " + seed + " floor " + f);
+            }
+        }
+
+        [Test]
         public void SafeZones_ExactlyTwo_OnDistinctFloors()
         {
             for (int seed = 1; seed <= 200; seed++)
@@ -71,7 +83,7 @@ namespace Ashvale.Tests
             var failures = new List<string>();
             for (int seed = 1; seed <= 150; seed++)
             {
-                var safe = CaveGenerator.SafeZoneFloors(seed, 2);
+                var safe = CaveGenerator.SafeZoneFloors(seed, cfg.safeZoneCount);   // one per floor in the shipped config
                 for (int floor = 1; floor <= 4; floor++)
                 {
                     var t = Stopwatch.StartNew();

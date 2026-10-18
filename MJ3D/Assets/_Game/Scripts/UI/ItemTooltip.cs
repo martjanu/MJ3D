@@ -91,6 +91,8 @@ namespace Ashvale.UI
             var hero = Hero.Current;
             sb.Clear();
             sb.Append("<b><size=20><color=").Append(C(it.NameColor)).Append('>').Append(it.Name).Append("</color></size></b>\n");
+            if (it.Rarity != Rarity.Common && d.canRollRarity)
+                sb.Append("<color=").Append(C(it.NameColor)).Append('>').Append(it.Rarity).Append("</color> <color=").Append(Gray).Append('>').Append(d.displayName).Append("</color>\n");
             sb.Append("<color=").Append(Gray).Append('>').Append(CategoryLine(d)).Append("</color>\n");
 
             if (d.category == ItemCategory.Weapon)
@@ -116,8 +118,10 @@ namespace Ashvale.UI
             if (d.requirements != null && d.requirements.Length > 0)
                 foreach (var r in d.requirements)
                 {
-                    bool ok = hero == null || hero.Stats.Meets(r);
-                    sb.Append("<color=").Append(ok ? Gray : Red).Append(">Requires ").Append(r.minimum).Append(' ').Append(StatInfo.Label(r.stat)).Append("</color>\n");
+                    // a requirement the hero already meets is noise: only list what still blocks the item
+                    if (hero != null && hero.Stats.Meets(r)) continue;
+                    sb.Append("<color=").Append(Red).Append(">Requires ").Append(r.minimum).Append(' ').Append(StatInfo.Label(r.stat))
+                      .Append(hero != null ? "  (you have " + Mathf.FloorToInt(hero.Stats.Get(r.stat)) + ")" : "").Append("</color>\n");
                 }
 
             if (d.Breakable)

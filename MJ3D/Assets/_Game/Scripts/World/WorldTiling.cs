@@ -10,6 +10,8 @@ namespace Ashvale.World
     public class WorldTiling : MonoBehaviour
     {
         public float metersPerTile = 2f;
+        [Tooltip("If set (x,y > 0), use this tile count instead of measuring the object (cylinders, cones).")]
+        public Vector2 fixedTiles;
         static readonly int BaseMapST = Shader.PropertyToID("_BaseMap_ST");
         static readonly int BumpMapST = Shader.PropertyToID("_BumpMap_ST");
         static MaterialPropertyBlock block;
@@ -28,7 +30,8 @@ namespace Ashvale.World
             if (s.x <= s.y && s.x <= s.z) { a = s.z; b2 = s.y; }
             else if (s.y <= s.x && s.y <= s.z) { a = s.x; b2 = s.z; }
             else { a = s.x; b2 = s.y; }
-            var st = new Vector4(Mathf.Max(1f, Mathf.Round(a / metersPerTile)), Mathf.Max(1f, Mathf.Round(b2 / metersPerTile)), 0f, 0f);
+            var st = fixedTiles.x > 0f && fixedTiles.y > 0f ? new Vector4(fixedTiles.x, fixedTiles.y, 0f, 0f)
+                   : new Vector4(Mathf.Max(1f, Mathf.Round(a / metersPerTile)), Mathf.Max(1f, Mathf.Round(b2 / metersPerTile)), 0f, 0f);
             if (block == null) block = new MaterialPropertyBlock();
             r.GetPropertyBlock(block); block.SetVector(BaseMapST, st); block.SetVector(BumpMapST, st); r.SetPropertyBlock(block);
         }

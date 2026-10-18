@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_hollow_map
   displayName: Map of the Hollow
-  description: A charter's vellum. Everything you see underground while carrying
-    it is drawn in. Press Tab to study it.
+  description: A surveyor's chart of the Mossfang Hollow. Carry it and the map (Tab)
+    sketches the full layout and stairs of every floor, not only the passages you
+    have walked.
   shortLabel: MAP
+  icon: {fileID: 21300000, guid: 6eadb58ce579ab74aa3ad6f3e985857b, type: 3}
   iconColor: {r: 0.85, g: 0.78, b: 0.6, a: 1}
   category: 7
   slot: 0

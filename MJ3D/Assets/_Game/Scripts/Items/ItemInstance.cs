@@ -58,7 +58,7 @@ namespace Ashvale.Items
             Upgrade = Mathf.Max(0, upgrade);
         }
 
-        public string Name => !string.IsNullOrEmpty(Tag) && Definition.category == ItemCategory.Quest ? Definition.displayName + " (" + KeyLabel(Tag) + ")" : (Rarity == Rarity.Common || !Definition.canRollRarity ? Definition.displayName : Rarity + " " + Definition.displayName) + (Upgrade > 0 ? " +" + Upgrade : "");
+        public string Name => !string.IsNullOrEmpty(Tag) && Definition.category == ItemCategory.Quest ? Definition.displayName + " (" + KeyLabel(Tag) + ")" : (!Definition.canRollRarity ? Definition.displayName : ItemNames.For(Definition, Rarity, affixes)) + (Upgrade > 0 ? " +" + Upgrade : "");
         public Color NameColor => RarityInfo.Color(Rarity);
 
         static string KeyLabel(string tag)

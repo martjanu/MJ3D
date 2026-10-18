@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Cooked Meat
   description: Rat meat, roasted. Better than it sounds.
   shortLabel: COOK
+  icon: {fileID: 21300000, guid: a5267a641473d41409943fa9a710f815, type: 3}
   iconColor: {r: 0.6, g: 0.35, b: 0.2, a: 1}
   category: 3
   slot: 0
@@ -37,3 +38,12 @@ MonoBehaviour:
   restoreStamina: 0
   restoreHunger: 0.3
   overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0

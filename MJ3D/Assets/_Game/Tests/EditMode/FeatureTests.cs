@@ -29,6 +29,12 @@ namespace Ashvale.Tests
                 {
                     var L = CaveGenerator.Generate(cfg, seed * 7919, floor, floor == 2);
                     Assert.IsTrue(FloorFeatures.ValidateKeys(L, out var err), "seed " + seed + " floor " + floor + ": " + err);
+                    foreach (var k in L.keys)
+                    {
+                        Assert.AreEqual(floor, k.doorFloor, "key must open a door on its own floor");
+                        Assert.IsTrue(L.doors.Exists(dd => dd.keyId == k.keyId), "key without a door on the same floor");
+                    }
+                    foreach (var dd in L.doors) Assert.IsTrue(L.keys.Exists(k => k.keyId == dd.keyId), "door without a key on the same floor");
                     foreach (var d in L.doors)
                     {
                         // a progress door must actually block the stairs

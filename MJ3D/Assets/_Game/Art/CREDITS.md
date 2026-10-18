@@ -15,3 +15,12 @@ Only free assets are used. Licences are kept next to the files.
 
 ## Creature models
 Rat, Cave Spider, Spider Queen, Ghost and Bone Golem meshes (`Art/Resources/Creatures/*.fbx`) were modelled in Blender 5.2 by script (metaball bodies, skin-modifier limbs) for this project. Original work, no third-party assets.
+
+## Icons
+Item and map icons are from game-icons.net (https://game-icons.net), licensed CC BY 3.0, by Lorc, Delapouite, Willdabeast and Faithtoken. Rasterised and restyled (outline, shading) for this project.
+
+## Particle textures (Art/Resources/VFX)
+- vfx_* textures (glow, core, spark, star, ring, shard, rune circle, smoke and flame flipbooks, wisp, beam, chip): generated procedurally for Ashvale (numpy noise), no third-party assets.
+
+## Cursors (Art/Resources/Cursors)
+- Gilded arrow drawn procedurally for Ashvale. Badge/sword glyphs from game-icons.net (CC BY 3.0): broadsword, grab, swap-bag, padlock, magnifying-glass by Lorc; stairs by Delapouite; talk by Skoll; cancel by Sbed. Recoloured and outlined for this project.

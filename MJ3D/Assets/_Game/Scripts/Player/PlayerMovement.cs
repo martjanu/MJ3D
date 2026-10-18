@@ -63,15 +63,16 @@ namespace Ashvale.Player
             if (!pressed && !(GameInput.MoveHeld && Time.time >= nextRepath)) return;
             nextRepath = Time.time + repathInterval;
 
-            if (!Physics.Raycast(GameInput.MouseRay(cam), out var hit, pickDistance, Layers.PickMask, QueryTriggerInteraction.Ignore))
-                return;
-
-            int layer = hit.collider.gameObject.layer;
-            if (layer != Layers.Ground)
+            var ray = GameInput.MouseRay(cam);
+            var target = CursorPick.Target(ray, pickDistance);   // forgiving: near misses on enemies/corpses/NPCs count
+            if (target != null)
             {
-                if (pressed) OnTargetClicked?.Invoke(hit.collider);
+                if (pressed) OnTargetClicked?.Invoke(target);
                 return;
             }
+            if (!Physics.Raycast(ray, out var hit, pickDistance, Layers.GroundMask, QueryTriggerInteraction.Ignore))
+                return;
+
 
             if (pressed) OnGroundClicked?.Invoke(hit.point);
             if (MoveTo(hit.point) && pressed && clickMarker != null)

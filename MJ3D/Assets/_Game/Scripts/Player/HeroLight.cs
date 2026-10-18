@@ -20,6 +20,7 @@ namespace Ashvale.Player
         HeroInventory inv;
         float flicker;
         bool inDungeon;
+        bool warnedDark;
 
         public bool HasLight => inv != null && inv.CarriedLight != null;
 
@@ -50,8 +51,11 @@ namespace Ashvale.Player
                 flicker += Time.deltaTime * 9f;
                 float f = d.burnSeconds > 0f ? 1f + Mathf.Sin(flicker) * 0.06f + Mathf.Sin(flicker * 2.7f) * 0.04f : 1f;
                 point.enabled = dark;
-                point.range = d.lightRange;
-                point.intensity = d.lightIntensity * f;
+                // a burning torch keeps its full glow for most of its life, then the circle of light shrinks as it gutters out
+                float fuel = d.burnSeconds > 0f && d.maxDurability > 0f ? it.Durability01 : 1f;
+                float strength = Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fuel / 0.5f)));
+                point.range = d.lightRange * strength;
+                point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
                 if (inDungeon && d.burnSeconds > 0f && d.maxDurability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);
@@ -59,10 +63,24 @@ namespace Ashvale.Player
             }
             else
             {
-                point.enabled = inDungeon;
-                point.range = glowRange;
-                point.intensity = glowIntensity;
-                point.color = glowColor;
+                // no light, no sight: the Hollow is pitch black without a torch or lantern
+                point.enabled = false;
+                if (inDungeon && !warnedDark)
+                {
+                    warnedDark = true;
+                    UIMessageEvent.Warn("Pitch black. Equip a torch or lantern in your off-hand to see.");
+                }
+            }
+            if (it != null || !inDungeon) warnedDark = false;
+
+            // cheat (Ctrl+Shift+F): seven times the light underground, torch or not
+            if (inDungeon && Survival.SurvivalNeeds.CheatNoHunger)
+            {
+                float baseRange = it != null ? point.range : 12f, baseInt = it != null ? point.intensity : 2.4f;
+                point.enabled = true;
+                point.range = Mathf.Min(baseRange * 7f, 90f);
+                point.intensity = baseInt * 7f;
+                if (it == null) point.color = new Color(1f, 0.85f, 0.65f);
             }
         }
 

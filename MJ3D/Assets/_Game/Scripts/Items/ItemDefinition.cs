@@ -25,6 +25,20 @@ namespace Ashvale.Items
         [TextArea(2, 4)] public string description;
         [Tooltip("Short label shown in slots until icons exist.")]
         public string shortLabel = "IT";
+        [Tooltip("Inventory icon (white glyph, tinted by iconColor). Falls back to Resources/Icons/<asset name>.")]
+        public Sprite icon;
+
+        /// <summary>The icon to draw: the assigned sprite, else Resources/Icons/&lt;asset name&gt;, else null.</summary>
+        public Sprite Icon
+        {
+            get
+            {
+                if (icon == null && !iconLooked) { iconLooked = true; icon = Resources.Load<Sprite>("Icons/" + name); }
+                return icon;
+            }
+        }
+        [System.NonSerialized] bool iconLooked;
+
         public Color iconColor = Color.gray;
         public ItemCategory category = ItemCategory.Misc;
         public EquipSlot slot = EquipSlot.None;
@@ -36,6 +50,8 @@ namespace Ashvale.Items
         [Min(1)] public int maxStack = 1;
         [Tooltip("Gear can roll Uncommon+ with random bonuses when dropped.")]
         public bool canRollRarity;
+        [Tooltip("Highest rarity this base can roll. Simple Chapter I gear tops out at Rare; better bases found later can go to Epic or Legendary.")]
+        public Rarity maxRarity = Rarity.Rare;
 
         [Header("Equipping")]
         public StatRequirement[] requirements;

@@ -67,7 +67,7 @@ namespace Ashvale.UI
                 var rt = UIFactory.Rect("Slot " + i, root, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
                     new Vector2(-total / 2f + i * (size + gap), 28f), new Vector2(size, size));
                 v.frame = UIFactory.Image("Frame", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.frame.rectTransform);
-                v.icon = UIFactory.Image("Icon", rt, Color.gray); UIFactory.Fill(v.icon.rectTransform, 5f);
+                v.icon = UIFactory.Image("Icon", rt, new Color(0.15f, 0.15f, 0.15f));   // empty slot until a skill is set UIFactory.Fill(v.icon.rectTransform, 5f);
                 v.label = UIFactory.Text("Label", rt, "", 20, Color.white); UIFactory.Fill(v.label.rectTransform);
                 v.cooldown = UIFactory.Image("Cooldown", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.cooldown.rectTransform, 5f);
                 v.cooldown.rectTransform.pivot = new Vector2(0.5f, 1f);

@@ -48,15 +48,9 @@ namespace Ashvale
                 int n = Physics.SphereCastNonAlloc(origin, probeRadius, dir / dist, hits, dist - 1.0f, Layers.WallMask, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
                 {
-                    var r = hits[i].collider.GetComponent<Renderer>();
-                    if (r == null || !r.enabled) continue;
-                    if (!entries.TryGetValue(r, out var e))
-                    {
-                        e = new Entry { renderer = r, original = r.sharedMaterials, ghost = new Material[r.sharedMaterials.Length] };
-                        for (int m = 0; m < e.original.Length; m++) e.ghost[m] = Ghost(e.original[m]);
-                        entries[r] = e;
-                    }
-                    e.wanted = true;
+                    var group = hits[i].collider.GetComponentInParent<OcclusionGroup>();
+                    if (group != null) { foreach (var gr in group.Renderers) Want(gr); }
+                    else Want(hits[i].collider.GetComponent<Renderer>());
                 }
             }
 
@@ -85,6 +79,18 @@ namespace Ashvale
             }
             foreach (var r in toRemove) if (r != null) entries.Remove(r); 
             if (toRemove.Count > 0) PruneNulls();
+        }
+
+        void Want(Renderer r)
+        {
+            if (r == null || !r.enabled) return;
+            if (!entries.TryGetValue(r, out var e))
+            {
+                e = new Entry { renderer = r, original = r.sharedMaterials, ghost = new Material[r.sharedMaterials.Length] };
+                for (int m = 0; m < e.original.Length; m++) e.ghost[m] = Ghost(e.original[m]);
+                entries[r] = e;
+            }
+            e.wanted = true;
         }
 
         void PruneNulls()

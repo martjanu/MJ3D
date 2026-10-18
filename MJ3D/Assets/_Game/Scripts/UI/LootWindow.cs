@@ -8,19 +8,26 @@ using UnityEngine.UI;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// Loot window opened by right-clicking a corpse: gold + item rows (click to take one entry) and
-    /// Take all. Closes when emptied or when the hero walks away.
+    /// Loot window opened by right-clicking a corpse. Bodies lying on top of each other are looted together:
+    /// every non-empty corpse within <see cref="GatherRadius"/> of the clicked one is merged into one list
+    /// (gold summed, item rows from all of them). Click a row to take it, or Take all. Closes when everything
+    /// is empty or the hero walks away.
     /// </summary>
     public class LootWindow : GameWindow
     {
-        const int MaxRows = 8;
+        const int MaxRows = 10;
         const float RowH = 56f;
+        const float GatherRadius = 2.6f;
 
         class Row { public RectTransform root; public ItemSlotView slot; public Text name; public Button button; }
+        struct Entry { public Corpse corpse; public int index; }
 
         HeroInventory inv;
-        Corpse corpse;
+        Corpse anchor;
+        readonly List<Corpse> corpses = new List<Corpse>();
+        readonly List<Entry> entries = new List<Entry>();
         readonly List<Row> rows = new List<Row>();
+        readonly Collider[] overlap = new Collider[32];
         Row goldRow;
         Text emptyText;
         Button takeAll;
@@ -41,26 +48,47 @@ namespace Ashvale.UI
 
         void OnOpenLoot(OpenLootEvent e)
         {
-            if (Root == null) return;
-            if (corpse != null) corpse.Changed -= Refresh;
-            corpse = e.corpse;
-            corpse.Changed += Refresh;
-            Title.text = corpse.Title;
+            if (Root == null || e.corpse == null) return;
+            Unhook();
+            anchor = e.corpse;
+            Gather(anchor);
+            foreach (var c in corpses) c.Changed += Refresh;
+            Title.text = corpses.Count > 1 ? corpses.Count + " bodies" : anchor.Title;
             Open();
+        }
+
+        /// <summary>The clicked corpse first, then every other non-empty corpse lying close to it.</summary>
+        void Gather(Corpse clicked)
+        {
+            corpses.Clear();
+            corpses.Add(clicked);
+            int n = Physics.OverlapSphereNonAlloc(clicked.transform.position, GatherRadius, overlap, ~0, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < n; i++)
+            {
+                var c = overlap[i].GetComponentInParent<Corpse>();
+                if (c == null || c.IsEmpty || corpses.Contains(c)) continue;
+                corpses.Add(c);
+            }
+        }
+
+        void Unhook()
+        {
+            foreach (var c in corpses) if (c != null) c.Changed -= Refresh;
+            corpses.Clear();
         }
 
         public override void Close()
         {
             base.Close();
-            if (corpse != null) corpse.Changed -= Refresh;
-            corpse = null;
+            Unhook();
+            anchor = null;
         }
 
         protected override void Build(RectTransform c)
         {
             goldRow = MakeRow(c, 0);
-            goldRow.slot.Set(null);
-            goldRow.button.onClick.AddListener(() => { if (corpse != null) corpse.TakeGold(inv); });
+            goldRow.slot.SetIcon(Resources.Load<Sprite>("Icons/item_gold"), new Color(1f, 0.82f, 0.3f));
+            goldRow.button.onClick.AddListener(TakeGold);
             for (int i = 0; i < MaxRows; i++)
             {
                 var r = MakeRow(c, i + 1);
@@ -92,49 +120,68 @@ namespace Ashvale.UI
             return r;
         }
 
-        void Take(int index) { if (corpse != null && corpse.TakeItem(index, inv) && corpse.IsEmpty) Close(); }
+        bool AllEmpty { get { foreach (var c in corpses) if (c != null && !c.IsEmpty) return false; return true; } }
+        int TotalGold { get { int g = 0; foreach (var c in corpses) if (c != null) g += c.Gold; return g; } }
 
-        void TakeAll() { if (corpse != null && corpse.TakeAll(inv)) Close(); }
+        void TakeGold() { foreach (var c in corpses.ToArray()) if (c != null) c.TakeGold(inv); if (AllEmpty) Close(); }
+
+        void Take(int row)
+        {
+            if (row < 0 || row >= entries.Count) return;
+            var e = entries[row];
+            if (e.corpse != null && e.corpse.TakeItem(e.index, inv) && AllEmpty) Close();
+        }
+
+        void TakeAll()
+        {
+            foreach (var c in corpses.ToArray()) if (c != null) c.TakeAll(inv);
+            if (AllEmpty) Close();
+        }
 
         protected override void Update()
         {
             base.Update();
             if (!IsOpen) return;
             var hero = Hero.Current;
-            if (corpse == null || hero == null || !hero.IsAlive ||
-                PlayerInteraction.Distance(hero.transform.position, corpse.InteractPoint) > corpse.InteractRange + 1.5f)
+            if (anchor == null || hero == null || !hero.IsAlive ||
+                PlayerInteraction.Distance(hero.transform.position, anchor.InteractPoint) > anchor.InteractRange + 1.5f)
                 Close();
         }
 
         protected override void Refresh()
         {
-            if (corpse == null || rows.Count == 0) return;
+            if (anchor == null || rows.Count == 0) return;
             int row = 0;
-            bool hasGold = corpse.Gold > 0;
-            goldRow.root.gameObject.SetActive(hasGold);
-            if (hasGold)
+            int gold = TotalGold;
+            goldRow.root.gameObject.SetActive(gold > 0);
+            if (gold > 0)
             {
-                goldRow.name.text = corpse.Gold + " gold";
+                goldRow.name.text = gold + " gold";
                 goldRow.name.color = new Color(1f, 0.85f, 0.3f);
                 row = 1;
             }
-            var items = corpse.Items;
+            entries.Clear();
+            foreach (var c in corpses)
+            {
+                if (c == null) continue;
+                for (int i = 0; i < c.Items.Count; i++) entries.Add(new Entry { corpse = c, index = i });
+            }
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
-                bool show = i < items.Count;
+                bool show = i < entries.Count;
                 r.root.gameObject.SetActive(show);
                 if (!show) continue;
                 UIFactory.TopLeft(r.root, 0f, (row + i) * RowH, 332f, RowH - 6f);
-                var it = items[i];
+                var it = entries[i].corpse.Items[entries[i].index];
                 r.slot.Set(it);
                 r.name.text = it.Count > 1 ? $"{it.Name}  x{it.Count}" : it.Name;
                 r.name.color = it.NameColor;
             }
-            emptyText.enabled = corpse.IsEmpty;
-            takeAll.gameObject.SetActive(!corpse.IsEmpty);
-            // Fit the window to its rows (title 52 + rows + Take all button 70).
-            int shown = Mathf.Max(1, row + Mathf.Min(items.Count, rows.Count));
+            bool empty = AllEmpty;
+            emptyText.enabled = empty;
+            takeAll.gameObject.SetActive(!empty);
+            int shown = Mathf.Max(1, row + Mathf.Min(entries.Count, rows.Count));
             Root.sizeDelta = new Vector2(Size.x, 52f + shown * RowH + 70f);
         }
     }

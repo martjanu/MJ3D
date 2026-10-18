@@ -52,6 +52,7 @@ namespace Ashvale.Items
         public ItemInstance Roll(ItemDefinition def, System.Random rng, Rarity rarity, int count = 1)
         {
             if (!def.canRollRarity || !def.IsEquippable) return new ItemInstance(def, count);
+            if (rarity > def.maxRarity) rarity = def.maxRarity;   // a copper ring can be a fine copper ring, never a legendary one
             int wanted = RarityInfo.AffixCount(rarity);
             var picked = new List<StatBonus>(wanted);
             if (wanted > 0 && affixes != null)

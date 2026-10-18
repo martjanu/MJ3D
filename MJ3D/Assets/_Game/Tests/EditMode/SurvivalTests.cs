@@ -70,8 +70,11 @@ namespace Ashvale.Tests
     {
         SurvivalConfig cfg;
 
-        [SetUp] public void SetUp() => cfg = ScriptableObject.CreateInstance<SurvivalConfig>();
-        [TearDown] public void TearDown() => Object.DestroyImmediate(cfg);
+        bool cheatWas;
+
+        // the no-hunger cheat is a static toggle restored from PlayerPrefs; tests need real hunger
+        [SetUp] public void SetUp() { cfg = ScriptableObject.CreateInstance<SurvivalConfig>(); cheatWas = SurvivalNeeds.CheatNoHunger; SurvivalNeeds.CheatNoHunger = false; }
+        [TearDown] public void TearDown() { Object.DestroyImmediate(cfg); SurvivalNeeds.CheatNoHunger = cheatWas; }
 
         [Test]
         public void StartsFullAndRested()

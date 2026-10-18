@@ -169,12 +169,27 @@ namespace Ashvale.Tests
                 new AffixDefinition { stat = Stat.Armor, minFlat = 1, maxFlat = 3, slots = new[] { EquipSlot.Chest } },
             };
             var ring = ScriptableObject.CreateInstance<ItemDefinition>();
-            ring.slot = EquipSlot.Ring; ring.canRollRarity = true;
+            ring.slot = EquipSlot.Ring; ring.canRollRarity = true; ring.maxRarity = Rarity.Legendary;   // a high-grade base
             var rng = new System.Random(7);
             var it = settings.Roll(ring, rng, Rarity.Epic);
             Assert.AreEqual(3, it.Affixes.Count);
             var seen = new HashSet<Stat>();
             foreach (var a in it.Affixes) { Assert.IsTrue(seen.Add(a.stat)); Assert.AreNotEqual(Stat.Armor, a.stat); }
+        }
+
+        [Test]
+        public void SimpleBase_RarityCappedAtItsMax_AndNamed()
+        {
+            var settings = ScriptableObject.CreateInstance<LootSettings>();
+            settings.affixes = new[] { new AffixDefinition { stat = Stat.Strength, minFlat = 1, maxFlat = 3 }, new AffixDefinition { stat = Stat.Dexterity, minFlat = 1, maxFlat = 3 }, new AffixDefinition { stat = Stat.Vitality, minFlat = 1, maxFlat = 3 } };
+            var ring = ScriptableObject.CreateInstance<ItemDefinition>();
+            ring.name = "item_test_ring"; ring.displayName = "Copper Ring"; ring.slot = EquipSlot.Ring; ring.canRollRarity = true;   // default maxRarity = Rare
+            var it = settings.Roll(ring, new System.Random(3), Rarity.Legendary);
+            Assert.AreEqual(Rarity.Rare, it.Rarity);
+            StringAssert.Contains("Copper Ring of the", it.Name);
+            Assert.IsFalse(it.Name.Contains("Legendary"));
+            var again = new ItemInstance(ring, 1, it.Rarity, new List<StatBonus>(it.Affixes));
+            Assert.AreEqual(it.Name, again.Name, "names are stable for the same bonuses (save/load)");
         }
 
         [Test]

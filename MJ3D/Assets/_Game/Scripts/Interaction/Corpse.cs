@@ -40,6 +40,8 @@ namespace Ashvale.Interaction
 
         bool emptied;
 
+        public void SetTitle(string title) => Title = title;
+
         /// <summary>Roll loot. Called once when the enemy dies.</summary>
         public void Fill(LootTable table, string ownerName, System.Random rng = null)
         {

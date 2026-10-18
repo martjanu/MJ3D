@@ -12,12 +12,14 @@ namespace Ashvale.UI
     /// </summary>
     public class ItemSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
-        Image frame, icon, durability;
+        Image frame, icon, glyph, durability;
         Text label, count, placeholder;
         ItemInstance item;
 
         public ItemInstance Item => item;
         public event Action<ItemSlotView> Clicked;
+        /// <summary>Right click on the slot (the bag uses it to drop items).</summary>
+        public event Action<ItemSlotView> RightClicked;
         /// <summary>Pointer entered the slot (shops show prices for the hovered item).</summary>
         public event Action<ItemSlotView> Hovered;
 
@@ -30,6 +32,8 @@ namespace Ashvale.UI
             v.frame.raycastTarget = true;
             var bg = UIFactory.Image("Back", rt, UIFactory.SlotColor); UIFactory.Fill(bg.rectTransform, 2f);
             v.icon = UIFactory.Image("Icon", rt, Color.clear); UIFactory.Fill(v.icon.rectTransform, 6f);
+            v.glyph = UIFactory.Image("Glyph", rt, Color.clear); UIFactory.Fill(v.glyph.rectTransform, Mathf.Max(4f, size * 0.12f));
+            v.glyph.preserveAspect = true;
             v.placeholder = UIFactory.Text("Empty", rt, emptyLabel, 12, new Color(1f, 1f, 1f, 0.3f)); UIFactory.Fill(v.placeholder.rectTransform);
             v.label = UIFactory.Text("Label", rt, "", 14, Color.white); UIFactory.Fill(v.label.rectTransform, 4f);
             v.count = UIFactory.Text("Count", rt, "", 14, Color.white, TextAnchor.LowerRight); UIFactory.Fill(v.count.rectTransform, 5f);
@@ -41,13 +45,37 @@ namespace Ashvale.UI
             return v;
         }
 
+        /// <summary>Show a bare icon (no item), e.g. gold in the loot window.</summary>
+        public void SetIcon(Sprite sprite, Color color)
+        {
+            Set(null);
+            placeholder.enabled = false;
+            if (sprite == null) return;
+            icon.color = new Color(color.r * 0.28f, color.g * 0.28f, color.b * 0.28f, 0.9f);
+            glyph.sprite = sprite; glyph.color = Color.Lerp(color, Color.white, 0.35f);
+        }
+
         public void Set(ItemInstance it)
         {
             item = it;
             bool has = it != null;
             placeholder.enabled = !has;
-            icon.color = has ? Color.Lerp(it.Definition.iconColor, Color.black, 0.25f) : Color.clear;
-            label.text = has ? it.Definition.shortLabel : "";
+            var sprite = has ? it.Definition.Icon : null;
+            if (sprite != null)
+            {
+                // dark tinted tile behind a light glyph in the item's colour
+                var c = it.Definition.iconColor;
+                icon.color = new Color(c.r * 0.28f, c.g * 0.28f, c.b * 0.28f, 0.9f);
+                glyph.sprite = sprite;
+                glyph.color = Color.Lerp(c, Color.white, 0.45f);
+                label.text = "";
+            }
+            else
+            {
+                icon.color = has ? Color.Lerp(it.Definition.iconColor, Color.black, 0.25f) : Color.clear;
+                glyph.sprite = null; glyph.color = Color.clear;
+                label.text = has ? it.Definition.shortLabel : "";
+            }
             count.text = has && it.Count > 1 ? it.Count.ToString() : "";
             frame.color = has && it.Rarity != Rarity.Common ? RarityInfo.Color(it.Rarity) : new Color(0.38f, 0.32f, 0.2f, 0.55f);
             bool showDur = has && it.Definition.Breakable && it.Durability01 < 0.999f;
@@ -70,6 +98,7 @@ namespace Ashvale.UI
         public void OnPointerClick(PointerEventData e)
         {
             if (e.button == PointerEventData.InputButton.Left) Clicked?.Invoke(this);
+            else if (e.button == PointerEventData.InputButton.Right) RightClicked?.Invoke(this);
         }
     }
 }

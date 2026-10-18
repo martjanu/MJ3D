@@ -32,6 +32,10 @@ namespace Ashvale.Survival
         [Tooltip("Fatigue builds this much faster while over the weight limit.")]
         [Range(1f, 3f)] public float overweightFatigueMultiplier = 1.5f;
         public float[] fatigueWarnings = { 0.5f, 0.75f, 0.9f };
+        [Tooltip("In town fatigue goes DOWN at this multiple of the normal build-up speed (0 = only beds help).")]
+        [Range(0f, 10f)] public float townFatigueRecovery = 1.5f;
+        [Tooltip("Sitting at a safe-zone campfire fatigue goes down at this multiple of the build-up speed.")]
+        [Range(0f, 10f)] public float campfireFatigueRecovery = 3f;
 
         [Header("Vitality")]
         [Tooltip("Each Vitality point above the start slows both meters by this fraction.")]

@@ -277,7 +277,7 @@ namespace Ashvale.Dungeon
                     PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
                     PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
                 }
-                AddLight(root.transform, new Color(1f, 0.85f, 0.4f), 1.2f, 3f);
+                AddLight(root.transform, new Color(1f, 0.85f, 0.4f), 2.6f, 6f);   // a clear golden glow so the key can be found in the dark
                 var kp = root.AddComponent<KeyPickup>();
                 kp.keyId = k.keyId; kp.keyIndex = k.id; kp.keyItem = config.keyItem;
                 int id = k.id;
@@ -478,13 +478,13 @@ namespace Ashvale.Dungeon
             }
         }
 
-        /// <summary>While the hero owns a map, cells around them are marked explored (shown on Tab).</summary>
+        /// <summary>Cells around the hero are marked explored and saved per floor (shown on Tab).</summary>
         void UpdateMap()
         {
             if (IsLoading || Layout == null || Time.time < nextExplore) return;
             nextExplore = Time.time + 0.25f;
             var hero = Hero.Current;
-            if (hero == null || !HeroHasMap(hero)) return;
+            if (hero == null) return;   // explored cells are always remembered (the map item reveals whole floors)
             var diff = State.Floor(CurrentFloor);
             int cx = Mathf.FloorToInt(hero.transform.position.x / Layout.cellSize);
             int cy = Mathf.FloorToInt(hero.transform.position.z / Layout.cellSize);
@@ -508,10 +508,17 @@ namespace Ashvale.Dungeon
 
         void ApplyLighting()
         {
+            // pitch black underground: only carried/placed lights, campfires and glowing things show anything
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = config.ambientLight;
+            RenderSettings.ambientIntensity = 0f;
+            RenderSettings.reflectionIntensity = 0f;
+            RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+            RenderSettings.fog = false;
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if (l.type == LightType.Directional) l.intensity = config.sunIntensity;
+                if (l.type == LightType.Directional) { l.intensity = config.sunIntensity; l.enabled = config.sunIntensity > 0f; }
+            var cam = Camera.main;
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; }
         }
 
         bool IsNight => GameSession.Current != null && GameSession.Current.Clock != null && GameSession.Current.Clock.IsNight;

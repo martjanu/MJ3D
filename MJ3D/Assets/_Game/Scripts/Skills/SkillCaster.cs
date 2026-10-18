@@ -117,7 +117,11 @@ namespace Ashvale.Skills
             hero.Movement.Stop();
             if (TryGetComponent(out PlayerCombat combat)) combat.ClearTarget();
 
-            if (s.castTime > 0f) { castingSlot = i; castEnd = Time.time + s.castTime; }
+            if (s.castTime > 0f)
+            {
+                castingSlot = i; castEnd = Time.time + s.castTime;
+                VFX.SpellVfx.CastCharge(transform, s.element, s.castTime);
+            }
             else SkillEffects.Execute(s, hero, aim);
             return true;
         }

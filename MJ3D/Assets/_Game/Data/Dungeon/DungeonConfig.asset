@@ -145,7 +145,7 @@ MonoBehaviour:
     chestsMin: 3
     chestsMax: 4
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
-  safeZoneCount: 2
+  safeZoneCount: 4
   trapsMin: 2
   trapsMax: 4
   nodesMin: 3
@@ -160,4 +160,7 @@ MonoBehaviour:
   oreItem: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
   herbItem: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
   crystalItem: {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
+  exploreRadius: 6
+  ambientLight: {r: 0, g: 0, b: 0, a: 1}
+  sunIntensity: 0
   regrowth: 0.1

@@ -105,10 +105,18 @@ namespace Ashvale.UI
             mainView = View("Main View");
             mainGroup = new MenuGroup();
             float y = 0f;
-            if (save != null)
+            continueItem = mainGroup.Add(MenuStyle.MenuItem(mainView, "Load Game", 0f, y, ColW, OnContinue, 21));
+            y += ItemH;
+            if (save == null)
             {
-                continueItem = mainGroup.Add(MenuStyle.MenuItem(mainView, "Continue", 0f, y, ColW, OnContinue, 21));
-                y += ItemH;
+                continueItem.Interactable = false;
+                var none = MenuStyle.Label("No Save", mainView, "No saved game yet. The game saves when you return to town, sleep, or pick Save Game in the Esc menu.", MenuStyle.BodyItalic, 16, MenuStyle.TextMuted);
+                none.horizontalOverflow = HorizontalWrapMode.Wrap;
+                MenuStyle.At(none, 28f, y, ColW - 28f, 44f);
+                y += 52f;
+            }
+            else
+            {
                 saveDetail = UIFactory.Rect("Save Detail", mainView, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
                 UIFactory.TopLeft(saveDetail, 28f, y, ColW - 28f, 58f);
                 saveLine1 = MenuStyle.Label("Line 1", saveDetail, SaveLine1(save), MenuStyle.Body, 18, MenuStyle.TextSoft);
@@ -170,8 +178,11 @@ namespace Ashvale.UI
             settingsView = View("Settings View");
             settingsGroup = new MenuGroup();
             Heading(settingsView, "Settings");
-            float y = SettingsPanel.Build(settingsView, 0f, 46f, ColW);
-            settingsGroup.Add(MenuStyle.MenuItem(settingsView, "Back", 0f, y + 4f, ColW, Back));
+            const float ScrollH = 262f;
+            var content = UIScroll.Create(settingsView, 0f, 46f, ColW, ScrollH);
+            float y = SettingsPanel.Build(content, 0f, 0f, ColW - UIScroll.BarW - 8f);
+            UIScroll.SetHeight(content, y);
+            settingsGroup.Add(MenuStyle.MenuItem(settingsView, "Back", 0f, 46f + ScrollH + 6f, ColW, Back));
         }
 
         void BuildCredits()
@@ -180,11 +191,11 @@ namespace Ashvale.UI
             creditsGroup = new MenuGroup();
             Heading(creditsView, "Credits");
             var t = MenuStyle.Label("Credits Text", creditsView,
-                "Ashvale — Chapter I\nA game by Martynas\nMade with Unity 6\n\nFonts: Cinzel by Natanael Gama and\nCormorant Garamond by Christian Thalmann,\nboth under the SIL Open Font License.",
+                "Ashvale — Chapter I\nA game by Martynas\nMade with Unity 6\n\nFonts: Cinzel by Natanael Gama and\nCormorant Garamond by Christian Thalmann,\nboth under the SIL Open Font License.\nIcons: game-icons.net (CC BY 3.0) by Lorc,\nDelapouite, Willdabeast, Faithtoken,\nSkoll and Sbed.\n3D kits: Kenney (CC0).",
                 MenuStyle.Body, 19, MenuStyle.TextBody, TextAnchor.UpperLeft);
             t.lineSpacing = 1.05f;
-            MenuStyle.At(t, 0f, 50f, ColW, 200f);
-            creditsGroup.Add(MenuStyle.MenuItem(creditsView, "Back", 0f, 250f, ColW, Back));
+            MenuStyle.At(t, 0f, 50f, ColW, 260f);
+            creditsGroup.Add(MenuStyle.MenuItem(creditsView, "Back", 0f, 314f, ColW, Back));
         }
 
         static void Heading(Transform view, string caption)

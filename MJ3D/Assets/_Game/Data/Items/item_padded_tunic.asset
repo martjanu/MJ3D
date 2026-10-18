@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Padded Tunic
   description: 
   shortLabel: TUNIC
+  icon: {fileID: 21300000, guid: 5398877274f2bb54f8cc4f401d087171, type: 3}
   iconColor: {r: 0.55, g: 0.5, b: 0.4, a: 1}
   category: 1
   slot: 4
@@ -35,4 +36,14 @@ MonoBehaviour:
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
+  restoreHunger: 0
   overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0

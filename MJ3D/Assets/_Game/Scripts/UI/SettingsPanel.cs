@@ -46,9 +46,12 @@ namespace Ashvale.UI
                 int col = i / rows, row = i % rows;
                 float kx = x + col * colW, ky = y + row * KeyRowH;
                 var a = (GameAction)i;
-                var cap = MenuStyle.Label("Key " + a, parent, KeyBindings.Caption(a), MenuStyle.Body, 18, MenuStyle.TextBody);
-                MenuStyle.At(cap, kx, ky, colW - 90f, KeyRowH);
-                KeyChip(parent, a, kx + colW - 84f, ky + 3f);
+                var cap = MenuStyle.Label("Key " + a, parent, KeyBindings.Caption(a), MenuStyle.Body, 16, MenuStyle.TextBody);
+                cap.horizontalOverflow = HorizontalWrapMode.Overflow;
+                cap.resizeTextForBestFit = true; cap.resizeTextMinSize = 11; cap.resizeTextMaxSize = 16;
+                MenuStyle.At(cap, kx, ky, colW - 66f, KeyRowH);
+                cap.horizontalOverflow = HorizontalWrapMode.Wrap;
+                KeyChip(parent, a, kx + colW - 62f, ky + 3f);
             }
             y += rows * KeyRowH + 4f;
             var reset = MenuStyle.Label("Keys Reset", parent, "Reset keys to defaults", MenuStyle.BodyItalic, 16, MenuStyle.TextMuted);
@@ -56,15 +59,15 @@ namespace Ashvale.UI
             var hit = reset.gameObject.AddComponent<Button>();
             hit.targetGraphic = reset; reset.raycastTarget = true;
             hit.onClick.AddListener(KeyBindings.ResetDefaults);
-            var hint = MenuStyle.Label("Keys Hint", parent, "Click a key, then press the new one. Esc cancels.", MenuStyle.BodyItalic, 15, MenuStyle.TextMuted, TextAnchor.MiddleRight);
-            MenuStyle.At(hint, x + 220f, y, width - 220f, 24f);
-            return y + 30f;
+            var hint = MenuStyle.Label("Keys Hint", parent, "Click a key, then press the new one. Esc cancels.", MenuStyle.BodyItalic, 15, MenuStyle.TextMuted);
+            MenuStyle.At(hint, x, y + 24f, width, 22f);
+            return y + 54f;
         }
 
         static void KeyChip(Transform parent, GameAction a, float x, float y)
         {
             var border = UIFactory.Image("Chip " + a, parent, new Color(MenuStyle.Gold.r, MenuStyle.Gold.g, MenuStyle.Gold.b, 0.6f), true);
-            MenuStyle.At(border, x, y, 72f, 24f);
+            MenuStyle.At(border, x, y, 56f, 24f);
             var box = UIFactory.Image("Key", border.transform, new Color(0.027f, 0.031f, 0.055f, 0.92f));
             UIFactory.Fill(box.rectTransform, 1f);
             var t = MenuStyle.Label("Key Label", box.transform, "", MenuStyle.Display, 12, MenuStyle.TextBright, TextAnchor.MiddleCenter);

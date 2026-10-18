@@ -65,7 +65,8 @@ namespace Ashvale.Skills
             var targets = CombatQuery.InSphere(c, s.radius, Layers.EnemyMask);
             var info = Damage(s, hero);
             for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
-            CombatFx.Burst(c + Vector3.up * 0.3f, s.radius, s.color, 0.35f);
+            if (s.element == DamageType.Ice || s.element == DamageType.Water) VFX.SpellVfx.FrostNova(c, s.radius);
+            else CombatFx.Burst(c + Vector3.up * 0.3f, s.radius, s.color, 0.35f);
         }
 
         static void Chain(SkillDefinition s, Hero hero, Vector3 aim)
@@ -102,10 +103,9 @@ namespace Ashvale.Skills
             // stop at the edge of walkable space (walls, cliffs)
             if (NavMesh.Raycast(start, target, out var navHit, NavMesh.AllAreas)) target = navHit.position;
             else if (NavMesh.SamplePosition(target, out var sample, 1.5f, NavMesh.AllAreas)) target = sample.position;
-            CombatFx.Burst(start + Vector3.up, 0.9f, s.color, 0.25f);
             hero.Movement.Warp(target);
             if (dir.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(dir);
-            CombatFx.Burst(target + Vector3.up, 0.9f, s.color, 0.25f);
+            VFX.SpellVfx.Blink(start, target);
         }
 
         static void HolyLight(SkillDefinition s, Hero hero)
@@ -116,7 +116,7 @@ namespace Ashvale.Skills
             var info = Damage(s, hero);
             for (int i = 0; i < targets.Count; i++)
                 if ((targets[i].Tags & s.damagesTags) != 0) targets[i].ApplyDamage(info);
-            CombatFx.Burst(c + Vector3.up, Mathf.Max(1.5f, s.radius), s.color, 0.45f);
+            VFX.SpellVfx.HolyLight(c, s.radius);
         }
     }
 }

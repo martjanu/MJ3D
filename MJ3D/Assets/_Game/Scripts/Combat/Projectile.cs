@@ -32,6 +32,7 @@ namespace Ashvale.Combat
         bool live;
         Renderer rend;
         MaterialPropertyBlock block;
+        VFX.VfxEffect trail;
 
         void Awake()
         {
@@ -49,7 +50,10 @@ namespace Ashvale.Combat
             transform.position = s.origin;
             transform.rotation = Quaternion.LookRotation(spec.direction);
             transform.localScale = Vector3.one * (s.visualScale > 0f ? s.visualScale : 0.4f);
-            if (rend != null)
+            // the particle trail is the visual; the graybox sphere stays hidden
+            if (rend != null) rend.enabled = false;
+            trail = VFX.SpellVfx.Trail(transform, spec.damage.type, s.color, Mathf.Clamp((s.visualScale > 0f ? s.visualScale : 0.4f) / 0.45f, 0.5f, 1.6f));
+            if (rend != null && rend.enabled)
             {
                 rend.GetPropertyBlock(block);
                 block.SetColor(BaseColorId, s.color);
@@ -85,7 +89,8 @@ namespace Ashvale.Combat
             {
                 var targets = CombatQuery.InSphere(point, spec.explodeRadius, spec.targetMask);
                 for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
-                CombatFx.Burst(point, spec.explodeRadius, spec.color, 0.3f);
+                if (spec.damage.type == DamageType.Fire) VFX.SpellVfx.Explosion(point, spec.explodeRadius);
+                else VFX.SpellVfx.Impact(point, spec.damage.type, Mathf.Clamp(spec.explodeRadius / 1.5f, 1f, 2.5f), spec.color);
             }
             else
             {
@@ -94,8 +99,9 @@ namespace Ashvale.Combat
                     var d = hitCollider.GetComponentInParent<Damageable>();
                     if (d != null) d.ApplyDamage(info);
                 }
-                CombatFx.Burst(point, 0.6f, spec.color, 0.15f);
+                VFX.SpellVfx.Impact(point, spec.damage.type, 1f, spec.color);
             }
+            if (trail != null) { trail.transform.position = point; trail.Detach(1.4f); trail = null; }
             CombatFx.ReleaseProjectile(this);
         }
     }

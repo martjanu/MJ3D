@@ -40,9 +40,9 @@ MonoBehaviour:
   robberyMinShare: 0.3
   robberyMaxShare: 0.6
   innRoomPrice: 10
-  mealPrice: 6
+  mealPrice: 2
   mealHunger: 0.6
-  breadPrice: 3
+  breadPrice: 1
   sleepHours: 8
   sleepHungerRate: 0.5
   workHours: 6

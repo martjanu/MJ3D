@@ -93,7 +93,9 @@ namespace Ashvale.UI
             speaker.text = npc.DisplayName;
             string what = string.IsNullOrEmpty(npc.Activity.activity) ? "" : " · " + npc.Activity.activity;
             title.text = (npc.Definition.title ?? "") + what;
-            line.text = r.Node.line.Replace("{name}", GameSessionName());
+            fullLine = r.Node.line.Replace("{name}", GameSessionName());
+            shownChars = 0f; lastChar = 0; line.text = "";
+            voicePitch = VoicePitch(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
             int n = r.Choices.Count;
             for (int i = 0; i < answers.Length; i++)
             {
@@ -130,9 +132,56 @@ namespace Ashvale.UI
             if (hero != null && hero.Runner.IsActive) hero.Runner.End();
         }
 
+        // ---------------- voice: typewriter text with babble syllables ----------------
+
+        const float CharsPerSecond = 48f;
+        string fullLine = "";
+        float shownChars, voicePitch = 1f;
+        int lastChar, sinceVoice;
+
+        /// <summary>Each NPC gets a stable voice pitch from its id (0.75 - 1.45).</summary>
+        static float VoicePitch(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 1f;
+            int h = Dungeon.StableHash.Fnv1a(id);
+            return 0.75f + ((h & 0x7fffffff) % 1000) / 1000f * 0.7f;
+        }
+
+        static Audio.SfxKind VowelFor(char c)
+        {
+            switch (char.ToLowerInvariant(c))
+            {
+                case 'a': return Audio.SfxKind.VoiceA;
+                case 'e': return Audio.SfxKind.VoiceE;
+                case 'i': case 'y': return Audio.SfxKind.VoiceI;
+                case 'o': return Audio.SfxKind.VoiceO;
+                case 'u': case 'w': return Audio.SfxKind.VoiceU;
+                default: return (Audio.SfxKind)((int)Audio.SfxKind.VoiceA + (c % 5));
+            }
+        }
+
+        void TickVoice()
+        {
+            if (lastChar >= fullLine.Length) return;
+            shownChars += Time.unscaledDeltaTime * CharsPerSecond;
+            int target = Mathf.Min(fullLine.Length, Mathf.FloorToInt(shownChars));
+            while (lastChar < target)
+            {
+                char c = fullLine[lastChar++];
+                if (char.IsLetter(c) && ++sinceVoice >= 2)
+                {
+                    sinceVoice = 0;
+                    Audio.AudioDirector.Play(VowelFor(c), 0.45f, voicePitch * Random.Range(0.92f, 1.1f));
+                }
+                else if (!char.IsLetter(c)) sinceVoice = 1;
+            }
+            line.text = fullLine.Substring(0, lastChar);
+        }
+
         void Update()
         {
             if (!IsOpen) return;
+            TickVoice();
             if (GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); return; }
             if (Time.unscaledTime - openedAt < 0.15f) return;   // don't eat the click that opened the talk
             for (int i = 0; i < 3; i++) if (GameInput.NumberPressed(i + 1)) { Pick(i); return; }

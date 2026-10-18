@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: Minor Health Potion
   description: 
   shortLabel: HP
+  icon: {fileID: 21300000, guid: 43974e73fab19b74d9aa2da72aef2428, type: 3}
   iconColor: {r: 0.85, g: 0.15, b: 0.15, a: 1}
   category: 3
   slot: 0
@@ -35,4 +36,14 @@ MonoBehaviour:
   restoreHealth: 40
   restoreMana: 0
   restoreStamina: 0
+  restoreHunger: 0
   overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0

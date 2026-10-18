@@ -62,7 +62,11 @@ namespace Ashvale.Survival
         void Update()
         {
             if (!hero.IsAlive || IsUnconscious || Paused) return;
-            Needs.Tick(Time.deltaTime, HungerRate, FatigueRate);
+            // fatigue only comes down in town or by a campfire; underground it keeps building
+            bool resting = DungeonManager.Current == null || hero.InSafeZone;
+            float fatigueRate = resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
+            Needs.Tick(Time.deltaTime, HungerRate, fatigueRate);
+            if (resting) fatigueWarned = Mathf.Min(fatigueWarned, Level(config.fatigueWarnings, Needs.Fatigue, false));
             UpdatePenalties();
             UpdateWarnings();
             if (Needs.Starved) { Starve(); return; }

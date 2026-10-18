@@ -7,7 +7,8 @@ namespace Ashvale.Audio
     public enum SfxKind
     {
         HitPhysical, HitCrit, HitMagic, HurtHero, EnemyDie, HeroDie, Pickup, Coin, LevelUp, QuestDone,
-        UiTick, UiConfirm, UiOpen, UiClose, DoorOpen, Lever, TrapSpikes, TrapGas, Stairs, BossRoar, Victory, Gather, Eat
+        UiTick, UiConfirm, UiOpen, UiClose, DoorOpen, Lever, TrapSpikes, TrapGas, Stairs, BossRoar, Victory, Gather, Eat,
+        VoiceA, VoiceE, VoiceI, VoiceO, VoiceU
     }
 
     public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss }
@@ -87,6 +88,11 @@ namespace Ashvale.Audio
         {
             switch (kind)
             {
+                case SfxKind.VoiceA: return Syllable("sfx_voice_a", 750f, 1150f, 2500f);
+                case SfxKind.VoiceE: return Syllable("sfx_voice_e", 450f, 1800f, 2550f);
+                case SfxKind.VoiceI: return Syllable("sfx_voice_i", 300f, 2250f, 2950f);
+                case SfxKind.VoiceO: return Syllable("sfx_voice_o", 480f, 850f, 2450f);
+                case SfxKind.VoiceU: return Syllable("sfx_voice_u", 330f, 750f, 2350f);
                 case SfxKind.HitPhysical: return Make("sfx_hit", 0.18f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.12f, 0.9f, 0.003f, 0.03f, 0.35f); Tone(d, r, 0f, 0.1f, 160f, 0.5f, 0.002f, 0.04f, 0, -4f); return d; });
                 case SfxKind.HitCrit: return Make("sfx_crit", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.2f, 1f, 0.002f, 0.05f, 0.5f); Tone(d, r, 0f, 0.2f, 220f, 0.6f, 0.002f, 0.06f, 2, -5f); Tone(d, r, 0.02f, 0.15f, 1200f, 0.2f, 0.002f, 0.03f); return d; });
                 case SfxKind.HitMagic: return Make("sfx_magic", 0.35f, (d, r, rng) => { Tone(d, r, 0f, 0.3f, 500f, 0.5f, 0.01f, 0.09f, 3, 2f); NoiseBurst(d, r, rng, 0f, 0.25f, 0.3f, 0.01f, 0.08f, 0.15f); return d; });
@@ -115,6 +121,86 @@ namespace Ashvale.Audio
 
         // ---------------- music ----------------
 
+        /// <summary>
+        /// One " babble" syllable for NPC speech: a 140 Hz glottal pulse (harmonic series) shaped by three vowel
+        /// formants, with a small pitch fall. Played pitched per character while dialogue text appears.
+        /// </summary>
+        static AudioClip Syllable(string name, float f1, float f2, float f3)
+        {
+            return Make(name, 0.13f, (d, r, rng) =>
+            {
+                const float f0 = 140f;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)r;
+                    float hz = f0 * (1f - 0.12f * t / 0.13f);
+                    float v = 0f;
+                    for (int k = 1; k <= 26; k++)
+                    {
+                        float fk = k * hz;
+                        float a = Formant(fk, f1, 90f) + 0.6f * Formant(fk, f2, 120f) + 0.25f * Formant(fk, f3, 160f);
+                        v += Mathf.Sin(6.2831853f * fk * t) * a / Mathf.Sqrt(k);
+                    }
+                    float env = t < 0.012f ? t / 0.012f : Mathf.Exp(-(t - 0.012f) / 0.045f);
+                    d[i] = v * env * 0.35f;
+                }
+                return d;
+            });
+        }
+
+        static float Formant(float f, float centre, float width) { float x = (f - centre) / width; return Mathf.Exp(-x * x * 0.5f); }
+
+        /// <summary>
+        /// Underground score, deliberately unlike the village pads: a beating low drone, sparse bell tones from a
+        /// dark scale with echoes, falling water drips and (deeper floors) a slow heartbeat thump.
+        /// </summary>
+        static AudioClip Cave(string name, int root, int[] scale, float total, bool deep)
+        {
+            return Make(name, total, (d, r, rng) =>
+            {
+                float droneHz = NoteHz(root - 12);
+                Tone(d, r, 0f, total, droneHz, 0.16f, 3f, 9999f, 0);
+                Tone(d, r, 0f, total, droneHz * 1.0035f, 0.14f, 3f, 9999f, 0);
+                Tone(d, r, 0f, total, droneHz * 1.5f, 0.06f, 5f, 9999f, 1);
+                if (deep) Tone(d, r, 0f, total, droneHz * 1.059f, 0.05f, 8f, 9999f, 0);   // a semitone rub
+                float t = 1.5f;
+                while (t < total - 3f)
+                {
+                    int deg = scale[rng.Next(scale.Length)];
+                    int midi = root + 12 + deg + (rng.NextDouble() < 0.3 ? 12 : 0);
+                    float hz = NoteHz(midi), amp = 0.2f + (float)rng.NextDouble() * 0.08f;
+                    for (int echo = 0; echo < 3; echo++)
+                    {
+                        float k = Mathf.Pow(0.42f, echo), te = t + echo * 0.55f;
+                        Tone(d, r, te, 3.5f, hz, amp * k, 0.006f, 2.2f, 0);
+                        Tone(d, r, te, 1.2f, hz * 2.76f, amp * 0.3f * k, 0.004f, 0.7f, 0);
+                        Tone(d, r, te, 0.6f, hz * 5.4f, amp * 0.12f * k, 0.003f, 0.35f, 0);
+                    }
+                    t += (deep ? 3.6f : 2.8f) + (float)rng.NextDouble() * 2.6f;
+                }
+                for (int i = 0; i < 9; i++)
+                {
+                    float td = (float)rng.NextDouble() * (total - 1f);
+                    float hz = 1400f + (float)rng.NextDouble() * 900f;
+                    Tone(d, r, td, 0.12f, hz, 0.08f, 0.002f, 0.04f, 0, -3f);
+                    Tone(d, r, td + 0.3f, 0.1f, hz * 0.9f, 0.025f, 0.002f, 0.04f, 0, -3f);
+                }
+                if (deep)
+                    for (float h = 0.5f; h < total - 1f; h += 1.7f)
+                    {
+                        Tone(d, r, h, 0.35f, 52f, 0.32f, 0.01f, 0.12f, 0, -1.5f);
+                        Tone(d, r, h + 0.28f, 0.3f, 48f, 0.22f, 0.01f, 0.1f, 0, -1.5f);
+                    }
+                int fade = Mathf.RoundToInt(1.5f * r);
+                for (int i = 0; i < fade && i < d.Length; i++)
+                {
+                    float k = i / (float)fade; int tail = d.Length - fade + i;
+                    d[tail] = d[tail] * (1f - k) + d[i] * k;
+                }
+                return d;
+            });
+        }
+
         /// <summary>Generative pad loop: a chord progression played by soft detuned voices with a slow pulse.</summary>
         public static AudioClip Music(MusicKind kind)
         {
@@ -126,10 +212,8 @@ namespace Ashvale.Audio
                 case MusicKind.TownDay2: return Pad("music_town2", new[] { "62,65,69", "58,62,65", "55,58,62", "57,60,64", "62,65,69", "60,64,67", "57,60,64", "57,61,64" }, 3.6f, 0.28f, 0.1f, 1,
                     "69:1.5,74:0.5,72:1,69:1,65:2,67:1,69:1,70:2,69:1,67:1,65:2,62:1,65:1,67:2,69:1,67:1,65:2,64:1,65:1,69:2,72:1,69:1,67:2,65:1,64:1,62:2,64:1,65:1,64:2,61:1,64:1", 0);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
-                case MusicKind.Cave: return Pad("music_cave", new[] { "50,53,57", "46,50,53", "48,51,55", "45,48,52" }, 6.5f, 0.26f, 0.08f, 1,
-                    "62:3,65:1,62:2,60:2.5,0:1.5,58:3,60:1,58:2,57:2.5,0:1.5", 0);
-                case MusicKind.CaveDeep: return Pad("music_cave_deep", new[] { "45,48,52", "44,47,51", "45,48,52", "43,46,50", "41,44,48", "44,47,50" }, 5.2f, 0.27f, 0.14f, 2,
-                    "57:2,56:2,57:1,55:3,0:2,53:2,56:1,57:3,0:2,50:2,51:2,53:1,50:3,0:2", 0);
+                case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
+                case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);
                 case MusicKind.Boss: return Pad("music_boss", new[] { "50,53,56", "49,52,56", "50,53,56", "51,54,57" }, 2.2f, 0.34f, 0.3f, 2);
                 default: return null;
             }

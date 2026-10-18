@@ -36,6 +36,12 @@ namespace Ashvale.World
             }
             if (Hero.Current != null) Hero.Current.RegenMultiplier = regenMultiplier;
             if (session != null) session.Arrived("Ashvale", "Village");
+            // autosave whenever the hero walks into the village (not right after loading that very save)
+            if (session != null && id != GameSession.ArriveLoad)
+            {
+                yield return null;
+                if (session.SaveGame()) Core.UIMessageEvent.Show("Game saved", new Color(0.8f, 0.9f, 0.7f));
+            }
         }
     }
 }

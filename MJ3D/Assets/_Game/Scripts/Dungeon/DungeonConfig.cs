@@ -70,7 +70,7 @@ namespace Ashvale.Dungeon
         [Tooltip("Index 0 = floor 1.")]
         public FloorSettings[] floors;
         [Tooltip("Exactly this many safe zones across floors 1-4.")]
-        [Range(0, 4)] public int safeZoneCount = 2;
+        [Range(0, 4)] public int safeZoneCount = 4;   // one campfire on every generated floor
 
         [Header("Features")]
         [Range(0, 8)] public int trapsMin = 2;

@@ -39,13 +39,14 @@ namespace Ashvale.Dungeon
             if (want == active) return;
             active = want;
             hero.RegenMultiplier = active ? regenMultiplier : 1f;
+            hero.InSafeZone = active;
             if (active) UIMessageEvent.Show("Safe zone: you recover faster by the fire", new Color(1f, 0.8f, 0.45f));
             else if (inside && enemiesNear) UIMessageEvent.Warn("Enemies nearby: you can't rest");
         }
 
         void OnDisable()
         {
-            if (active && Hero.Current != null) Hero.Current.RegenMultiplier = 1f;
+            if (active && Hero.Current != null) { Hero.Current.RegenMultiplier = 1f; Hero.Current.InSafeZone = false; }
             active = false;
         }
     }

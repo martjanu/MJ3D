@@ -30,17 +30,32 @@ namespace Ashvale.Dungeon
             obstacle.carveOnlyStationary = false;
         }
 
+        /// <summary>Bag slot holding this door's key, or -1.</summary>
+        int KeySlot(HeroInventory inv)
+        {
+            if (inv == null) return -1;
+            for (int i = 0; i < inv.Bag.Capacity; i++)
+            {
+                var it = inv.Bag[i];
+                if (it != null && it.Definition.category == ItemCategory.Quest && it.Tag == keyId) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>True when the hero carries this door's key (the cursor shows a padlock otherwise).</summary>
+        public bool HeroHasKey(Hero hero) => hero != null && KeySlot(hero.GetComponent<HeroInventory>()) >= 0;
+
         public void Interact(Hero hero)
         {
             var inv = hero.GetComponent<HeroInventory>();
             if (inv == null) return;
-            int slot = -1;
-            for (int i = 0; i < inv.Bag.Capacity; i++)
+            int slot = KeySlot(inv);
+            if (slot < 0)
             {
-                var it = inv.Bag[i];
-                if (it != null && it.Definition.category == ItemCategory.Quest && it.Tag == keyId) { slot = i; break; }
+                int fl = DungeonManager.Current != null ? DungeonManager.Current.CurrentFloor : 0;
+                UIMessageEvent.Warn("Locked. Its key lies somewhere on this floor" + (fl > 0 ? " (floor " + fl + ")" : "") + ". Look for a golden glow; once seen it is marked on the map (Tab).");
+                return;
             }
-            if (slot < 0) { UIMessageEvent.Warn("Locked. The key must be somewhere on this floor, or the one above."); return; }
             inv.Bag.RemoveAt(slot, 1);
             Open(true);
         }
