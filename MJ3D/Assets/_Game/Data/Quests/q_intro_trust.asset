@@ -34,7 +34,7 @@ MonoBehaviour:
     count: 1
     text: Hear Old Fennick out at the inn
   reward:
-    gold: 0
+    gold: 40
     xp: 30
     rankPoints: 10
     item: {fileID: 0}

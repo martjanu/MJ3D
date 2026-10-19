@@ -24,3 +24,6 @@ Item and map icons are from game-icons.net (https://game-icons.net), licensed CC
 
 ## Cursors (Art/Resources/Cursors)
 - Gilded arrow drawn procedurally for Ashvale. Badge/sword glyphs from game-icons.net (CC BY 3.0): broadsword, grab, swap-bag, padlock, magnifying-glass by Lorc; stairs by Delapouite; talk by Skoll; cancel by Sbed. Recoloured and outlined for this project.
+
+## Spell icons (Art/Resources/SkillIcons)
+Glyphs from game-icons.net (CC BY 3.0) by Lorc: fireball, burning-meteor, frozen-orb, snowflake-2, lightning-branches, lightning-storm, holy-symbol, sun-radiations, spark-spirit, teleport. Rasterised and styled per element (badge, glow, gold frame) for this project.

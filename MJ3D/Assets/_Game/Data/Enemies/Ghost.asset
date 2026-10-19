@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_ghost
   displayName: Ghost
   tags: 3
-  maxHealth: 35
+  maxHealth: 70
   armor: 0
   resistances:
   - type: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 5
-  attackDamage: 7
+  attackDamage: 13
   attackRange: 1
   windup: 0.6
   recovery: 0.5
@@ -47,7 +47,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 12
+  xp: 18
   masteryKills: 25
   lootTable: {fileID: 11400000, guid: d0b29d6129d64594bbd6e2d1eaf03395, type: 2}
   visualPrefab: {fileID: 0}

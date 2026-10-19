@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_spider_queen
   displayName: Giant Spider Queen
   tags: 12
-  maxHealth: 650
-  armor: 6
+  maxHealth: 920
+  armor: 8
   resistances:
   - type: 1
     multiplier: 1.6
@@ -25,10 +25,11 @@ MonoBehaviour:
   moveSpeed: 3.2
   aggroRange: 30
   leashRange: 30
+  relentless: 0
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 15
+  attackDamage: 19
   attackRange: 2.2
   windup: 0.7
   recovery: 0.4

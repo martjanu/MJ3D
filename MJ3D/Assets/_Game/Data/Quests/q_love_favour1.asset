@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 3
     text: Bring 3 Cave Herbs
   reward:
-    gold: 10
+    gold: 50
     xp: 25
     rankPoints: 0
     item: {fileID: 0}

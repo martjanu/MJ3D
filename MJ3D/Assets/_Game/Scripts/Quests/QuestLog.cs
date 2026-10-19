@@ -59,6 +59,15 @@ namespace Ashvale.Quests
             return true;
         }
 
+        /// <summary>Drop every quest the filter matches from the log (a new chapter starts with a clean log). Rank stays.</summary>
+        public int RemoveWhere(Func<string, bool> match)
+        {
+            var gone = new List<string>();
+            foreach (var kv in quests) if (match(kv.Key)) gone.Add(kv.Key);
+            foreach (var id in gone) quests.Remove(id);
+            return gone.Count;
+        }
+
         // ---------------- events ----------------
 
         public void OnKill(string enemyId)

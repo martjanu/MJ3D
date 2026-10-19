@@ -30,7 +30,7 @@ MonoBehaviour:
     count: 1
     text: Bring Spider Silk
   reward:
-    gold: 0
+    gold: 120
     xp: 60
     rankPoints: 15
     item: {fileID: 0}

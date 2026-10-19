@@ -41,6 +41,7 @@ namespace Ashvale.UI
 
         void Start()
         {
+            GameWindow.RegisterPanel(() => this != null && IsOpen, () => { if (this != null) Close(); });
             var canvas = MenuStyle.CreateCanvas("Map Canvas", 26, transform);
             var win = UIFactory.Image("Hollow Map", canvas.transform, MenuStyle.InkSolid, true);
             root = win.rectTransform;
@@ -108,7 +109,7 @@ namespace Ashvale.UI
                 else if (Desert.DesertManager.Current != null) DesertMap.Toggle();
                 else UIMessageEvent.Show("The map only makes sense underground.");
             }
-            else if (IsOpen && GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); }
+            else if (IsOpen) GameWindow.HandleEsc();
             if (IsOpen && Time.unscaledTime >= nextRefresh) Refresh();
             if (IsOpen) ApplyRotation();
             if (IsOpen && DungeonManager.Current == null) Close();

@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_giant_scorpion
   displayName: Giant Scorpion
   tags: 4
-  maxHealth: 340
-  armor: 12
+  maxHealth: 650
+  armor: 20
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 26
+  attackDamage: 50
   attackRange: 2.2
   windup: 0.75
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 95
+  xp: 140
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
   visualPrefab: {fileID: 0}

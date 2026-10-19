@@ -25,10 +25,11 @@ MonoBehaviour:
     count: 1
     text: Bring Pip a copper ring
   reward:
-    gold: 20
+    gold: 60
     xp: 30
     rankPoints: 10
     item: {fileID: 0}
     itemCount: 1
   requires: 
   requiresFlag: guild_registered
+  endsChapter: 0

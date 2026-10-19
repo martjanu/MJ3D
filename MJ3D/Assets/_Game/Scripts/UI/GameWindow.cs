@@ -19,6 +19,49 @@ namespace Ashvale.UI
         public static bool EscConsumedThisFrame => escFrame == Time.frameCount;
         public static void ConsumeEsc() => escFrame = Time.frameCount;
 
+        // panels that aren't GameWindows (quests, map, dialogue, desert map) register here so Esc closes them too
+        static readonly List<System.Func<bool>> panelOpen = new List<System.Func<bool>>();
+        static readonly List<System.Action> panelClose = new List<System.Action>();
+        static int handledFrame = -1;
+        static bool handledResult;
+
+        public static void RegisterPanel(System.Func<bool> isOpen, System.Action close)
+        {
+            panelOpen.Add(isOpen); panelClose.Add(close);
+        }
+
+        /// <summary>Is any window or registered panel open?</summary>
+        public static bool AnythingOpen
+        {
+            get
+            {
+                if (open.Count > 0) return true;
+                for (int i = 0; i < panelOpen.Count; i++) { try { if (panelOpen[i]()) return true; } catch { } }
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Esc closes EVERYTHING that is open at once (all windows and panels). Returns true if something
+        /// closed this frame — then the pause menu must not open. Safe to call from many Updates per frame.
+        /// </summary>
+        public static bool HandleEsc()
+        {
+            if (!GameInput.PausePressed) return false;
+            if (handledFrame == Time.frameCount) return handledResult;
+            handledFrame = Time.frameCount;
+            if (escFrame == Time.frameCount) { handledResult = false; return false; }   // already used (pause menu, cutscene)
+            bool any = false;
+            foreach (var w in open.ToArray()) if (w != null && w.IsOpen) { w.Close(); any = true; }
+            for (int i = 0; i < panelOpen.Count; i++)
+            {
+                try { if (panelOpen[i]()) { panelClose[i](); any = true; } } catch { }
+            }
+            if (any) escFrame = Time.frameCount;
+            handledResult = any;
+            return any;
+        }
+
         protected RectTransform Root { get; private set; }
         protected RectTransform Content { get; private set; }
         protected Text Title { get; private set; }
@@ -49,11 +92,7 @@ namespace Ashvale.UI
         {
             if (Root == null) return;
             if (TogglePressed) Toggle();
-            else if (IsOpen && GameInput.PausePressed && escFrame != Time.frameCount && open.Count > 0 && open[open.Count - 1] == this)
-            {
-                escFrame = Time.frameCount;   // Esc closes only the top window per press
-                Close();
-            }
+            else if (IsOpen) HandleEsc();
         }
 
         public void Toggle() { if (IsOpen) Close(); else Open(); }
@@ -81,6 +120,6 @@ namespace Ashvale.UI
         protected virtual void OnDestroy() => open.Remove(this);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => open.Clear();
+        static void ResetStatics() { open.Clear(); panelOpen.Clear(); panelClose.Clear(); handledFrame = -1; }
     }
 }

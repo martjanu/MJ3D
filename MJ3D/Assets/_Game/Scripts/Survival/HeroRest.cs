@@ -125,6 +125,28 @@ namespace Ashvale.Survival
             return true;
         }
 
+        // ---------------- camp tent (Chapter II) ----------------
+
+        /// <summary>Hours from now until the clock reads <paramref name="targetHour"/> (at least one).</summary>
+        public static float HoursUntil(float now, float targetHour) { float h = (targetHour - now + 24f) % 24f; return h < 1f ? h + 24f : h; }
+
+        /// <summary>Sleep in the pitched tent: safe, restores everything, saves, and the tent becomes where you wake after dying out here.</summary>
+        public bool SleepInTent(Vector3 tentPosition, float hours)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f) || EnemyAI.AwakeEnemyNear(tentPosition, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(TentSleep(hours));
+            return true;
+        }
+
+        IEnumerator TentSleep(float hours)
+        {
+            yield return Begin("You crawl into the tent and pull the flap shut...");
+            yield return SleepCore(hours, 0f);
+            if (GameSession.Current != null) GameSession.Current.MarkCampCheckpoint();
+            yield return End(true, "You wake in your tent, rested. If the desert gets you, you'll wake here.");
+        }
+
         // ---------------- time skips ----------------
 
         IEnumerator WorkThenSleep()

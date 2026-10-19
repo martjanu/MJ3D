@@ -21,9 +21,11 @@ MonoBehaviour:
   dialogue: {fileID: 11400000, guid: d0a3c697dc2990548b18510527fde20b, type: 2}
   schedule:
   - startHour: 2
-    spot: home_1
-    activity: sleeping it off
+    spot: inn_upstairs
+    activity: sleeping it off upstairs
   - startHour: 10
     spot: tavern_1
     activity: in his corner
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

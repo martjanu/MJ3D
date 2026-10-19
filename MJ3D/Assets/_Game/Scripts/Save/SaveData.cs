@@ -24,6 +24,10 @@ namespace Ashvale.Save
         public double clockMinutes;
         public int worldSeed;
         public List<ShopData> shops = new List<ShopData>();
+        /// <summary>Items kept in the Adventurers' Guild storage chest.</summary>
+        public List<ItemData> storage = new List<ItemData>();
+        /// <summary>Sacks lying around in town / the desert (gone after a day: someone takes them).</summary>
+        public List<PileData> piles = new List<PileData>();
         public List<string> flags = new List<string>();
         public List<string> questIds = new List<string>();
         public List<int> questStates = new List<int>();
@@ -39,6 +43,13 @@ namespace Ashvale.Save
         /// so dying after loading still resets to the dungeon entrance. Empty in town.
         /// </summary>
         public string dungeonEntryJson;
+        /// <summary>Chapter II: the hero as they walked out of Sunwell (death outside the village returns here).</summary>
+        public string villageExitJson;
+        /// <summary>The death snapshot above was taken in the camp tent (wake there, not in Sunwell).</summary>
+        public bool villageExitAtCamp;
+        /// <summary>Chapter II: the pitched camp tent (one at a time).</summary>
+        public bool hasCamp;
+        public float campX, campY, campZ;
     }
 
     [Serializable]
@@ -51,6 +62,16 @@ namespace Ashvale.Save
         public List<int> killCounts = new List<int>();
         public List<string> skillSlots = new List<string>();
         public List<string> learnedSkills = new List<string>();
+    }
+
+    [Serializable]
+    public class PileData
+    {
+        public string scene, title;
+        public float x, y, z;
+        /// <summary>Game time it was left there (TotalMinutes).</summary>
+        public double droppedAt;
+        public List<ItemData> items = new List<ItemData>();
     }
 
     [Serializable]
@@ -101,6 +122,11 @@ namespace Ashvale.Save
         public List<int> openedDoors = new List<int>();
         public List<int> takenKeys = new List<int>();
         public List<int> gatheredNodes = new List<int>();
+        /// <summary>Game day per entry of gatheredNodes (same order). Missing in old saves.</summary>
+        public List<int> gatheredDays = new List<int>();
+        public int clearedDay = -1;
+        /// <summary>Last daily creature top-up (-1 in old saves).</summary>
+        public int refillDay = -1;
         public List<int> revealedSecrets = new List<int>();
         public List<string> lanternItems = new List<string>();
         public List<float> lanternPos = new List<float>();   // x,y,z triples

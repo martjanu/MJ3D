@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_giant_snake
   displayName: The Giant Snake
   tags: 12
-  maxHealth: 3400
-  armor: 22
+  maxHealth: 5200
+  armor: 26
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 50
+  attackDamage: 75
   attackRange: 3.6
   windup: 0.4
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 1200
+  xp: 1600
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 3dd8ecca63a5116438eebfce98b6b1bd, type: 2}
   visualPrefab: {fileID: 0}

@@ -29,10 +29,11 @@ MonoBehaviour:
     count: 1
     text: Enter Mossfang Hollow
   reward:
-    gold: 40
+    gold: 100
     xp: 40
     rankPoints: 30
     item: {fileID: 0}
     itemCount: 1
   requires: 
   requiresFlag: guild_registered
+  endsChapter: 0

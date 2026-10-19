@@ -44,7 +44,13 @@ namespace Ashvale.UI
         protected override string WindowTitle => "Character";
         protected override Vector2 Anchor => new Vector2(0f, 0.5f);
         protected override Vector2 Position => new Vector2(24f, 40f);
-        protected override Vector2 Size => new Vector2(660f, 600f);
+        protected override Vector2 Size => new Vector2(660f, 640f);
+
+        // two tabs: the hero sheet and the spells on Q/W/E/R
+        readonly SkillAssignPanel skills = new SkillAssignPanel();
+        RectTransform charPage, skillsPage;
+        Button charTab, skillsTab;
+        bool skillsMode;
         protected override bool TogglePressed => GameInput.CharacterPressed;
 
         protected override void Start()
@@ -66,7 +72,34 @@ namespace Ashvale.UI
 
         void MarkDirty() => dirty = true;
 
-        protected override void Build(RectTransform c)
+        protected override void Build(RectTransform root)
+        {
+            charTab = UIFactory.Button("Character Tab", root, "Character", 15, () => SetTab(false));
+            UIFactory.TopLeft((RectTransform)charTab.transform, 0f, 0f, 130f, 28f);
+            skillsTab = UIFactory.Button("Skills Tab", root, "Skills (Q W E R)", 15, () => SetTab(true));
+            UIFactory.TopLeft((RectTransform)skillsTab.transform, 136f, 0f, 160f, 28f);
+            charPage = UIFactory.Rect("Character Page", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            charPage.anchorMin = Vector2.zero; charPage.anchorMax = Vector2.one; charPage.pivot = new Vector2(0f, 1f);
+            charPage.offsetMin = Vector2.zero; charPage.offsetMax = new Vector2(0f, -40f);
+            skillsPage = UIFactory.Rect("Skills Page", root, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            skillsPage.anchorMin = Vector2.zero; skillsPage.anchorMax = Vector2.one; skillsPage.pivot = new Vector2(0f, 1f);
+            skillsPage.offsetMin = Vector2.zero; skillsPage.offsetMax = new Vector2(0f, -40f);
+            skills.Build(skillsPage);
+            BuildSheet(charPage);
+            SetTab(false);
+        }
+
+        void SetTab(bool toSkills)
+        {
+            skillsMode = toSkills;
+            charPage.gameObject.SetActive(!toSkills);
+            skillsPage.gameObject.SetActive(toSkills);
+            charTab.GetComponent<Image>().color = toSkills ? UIFactory.ButtonColor : new Color(0.55f, 0.42f, 0.2f);
+            skillsTab.GetComponent<Image>().color = toSkills ? new Color(0.55f, 0.42f, 0.2f) : UIFactory.ButtonColor;
+            if (toSkills) skills.Refresh(); else dirty = true;
+        }
+
+        void BuildSheet(RectTransform c)
         {
             levelText = UIFactory.Text("Level", c, "", 24, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
             UIFactory.TopLeft(levelText.rectTransform, 0f, 0f, 200f, 30f);
@@ -123,6 +156,7 @@ namespace Ashvale.UI
         {
             base.Update();
             if (!IsOpen || hero == null) return;
+            if (skillsMode) { if (Time.frameCount % 20 == 0) skills.Refresh(); return; }
             if (dirty) Refresh();
             xpBar.Set(hero.Stats.Xp, hero.Stats.XpToNext);
         }

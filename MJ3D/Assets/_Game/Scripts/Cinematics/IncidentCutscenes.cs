@@ -141,10 +141,15 @@ namespace Ashvale.Cinematics
     /// </summary>
     public class IncidentCutscene : StoryScene
     {
+        /// <summary>Set when the incident happened in daylight (the chapter-end card words it the same way; older saves: night).</summary>
+        public const string DayFlag = "incident_by_day";
+        public static string Subtitle => GameSession.Current != null && GameSession.Current.Flags.Has(DayFlag)
+            ? "Ashvale, the day everyone was scattered" : "Ashvale, the night everyone was scattered";
         public const string IncidentDone = "incident_done";
-        static readonly Vector3 Yard = new Vector3(23.5f, 0f, 25.5f);
         static readonly Vector3 Landing = new Vector3(2.5f, 0f, -2.5f);
         Transform hero, love;
+        Vector3 crowdC, stop;
+        static Vector3 G(Vector3 p) => Desert.Sandworm.Ground(p);
         readonly List<Transform> crowd = new List<Transform>();
 
         public static void Play()
@@ -157,29 +162,37 @@ namespace Ashvale.Cinematics
         {
             var orb = SkyOrb.Current;
             Vector3 orbPos = SkyOrb.Anchor;
+            // everything is staged around the orb's spot over the Hollow path: the crowd gathers on the village
+            // side of it, the hero comes running from the well and stops behind them
+            Vector3 orbG = G(new Vector3(orbPos.x, 0f, orbPos.z));
+            Vector3 toVillage = Landing - orbG; toVillage.y = 0f; toVillage.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toVillage);
+            float baseDeg = Mathf.Atan2(toVillage.x, toVillage.z) * Mathf.Rad2Deg;
+            crowdC = G(orbG + toVillage * 8f);
+            stop = G(orbG + toVillage * 12.5f + side * 1.2f);
             hero = HeroActor(Landing);
-            Face(hero, new Vector3(10f, 0f, 10f));
-            // the crowd in the yard, faces to the orb
+            Face(hero, orbPos);
             Color[] cloth = { new Color(0.55f, 0.36f, 0.3f), new Color(0.35f, 0.45f, 0.6f), new Color(0.5f, 0.55f, 0.35f), new Color(0.65f, 0.55f, 0.4f),
                               new Color(0.45f, 0.35f, 0.55f), new Color(0.6f, 0.5f, 0.45f), new Color(0.4f, 0.5f, 0.5f), new Color(0.75f, 0.4f, 0.35f),
                               new Color(0.35f, 0.35f, 0.4f), new Color(0.85f, 0.85f, 0.8f), new Color(0.55f, 0.5f, 0.45f) };
             string[] names = { "Hobb", "Odo", "Villager", "Villager", "Selwyn", "Villager", "Villager", "Marta", "Garrick", "Sister Elowen", "Old Fennick" };
-            var spots = Ring(Yard, names.Length, 4.2f, 150f, 120f);
+            var spots = Ring(orbG, names.Length, 7.2f, baseDeg - 65f, 130f);
             for (int i = 0; i < names.Length; i++)
             {
-                var v = Villager(names[i], spots[i] + new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.6f, 0.6f)), cloth[i], Random.Range(0.92f, 1.06f));
+                float back = (i % 2) * 1.6f;   // two loose rows
+                var v = Villager(names[i], G(spots[i] + toVillage * back + new Vector3(Random.Range(-0.5f, 0.5f), 0f, Random.Range(-0.5f, 0.5f))), cloth[i], Random.Range(0.92f, 1.06f));
                 Face(v, orbPos);
                 crowd.Add(v);
             }
-            love = Villager(Romance.Name, Yard + new Vector3(-3.5f, 0f, -4.5f), Romance.Cloth, 0.95f);
+            love = Villager(Romance.Name, G(crowdC + side * 3.6f + toVillage * 1.5f), Romance.Cloth, 0.95f);
             Face(love, orbPos);
 
-            DayNightLighting.OverrideHour = 20.3f;
+            if (GameSession.Current != null) GameSession.Current.Flags.Set(DayFlag, !IsNight);
             var fill = new GameObject("Orb Fill").AddComponent<Light>();
-            fill.transform.SetParent(actors, false); fill.transform.position = Yard + new Vector3(2f, 6f, 4f);
+            fill.transform.SetParent(actors, false); fill.transform.position = orbPos + toVillage * 4f + Vector3.up * 1.5f;
             fill.type = LightType.Point; fill.color = new Color(0.62f, 0.4f, 1f); fill.range = 30f; fill.intensity = 2.2f; fill.shadows = LightShadows.None;
             AudioDirector.MusicOverride = MusicKind.Boss;
-            AudioDirector.AmbienceOverride = AmbienceKind.Night;
+            AudioDirector.AmbienceOverride = IsNight ? AmbienceKind.Night : AmbienceKind.Village;
             if (orb != null) orb.Crackle = 0.45f;
             cs.Letterbox(true);
 
@@ -189,15 +202,15 @@ namespace Ashvale.Cinematics
                                  () => Landing + Vector3.up * 1.3f, () => Landing + Vector3.up * 1.5f, 40f, 34f, 3f, 0.04f);
             yield return cs.Say(heroName, "Ashvale...? I was in the Hollow. How did I...", HeroPitch, 0.8f);
             StartCoroutine(SayAfter(0.2f, "Voices", "It's growing! It's GROWING!", 1.15f, 0.6f));
-            StartCoroutine(TurnTo(hero, Yard, 0.8f));
+            StartCoroutine(TurnTo(hero, orbPos, 0.8f));
             // 2 — he runs toward the shouting
-            Vector3 stop = Yard + new Vector3(-6.5f, 0f, -7.5f);
             StartCoroutine(Walk(hero, Landing, stop, 5.5f));
-            yield return cs.Shot(() => Landing + new Vector3(-3f, 2.4f, -4f), () => stop + new Vector3(-5f, 2.6f, -5f),
+            yield return cs.Shot(() => Landing - toVillage * 2f - side * 3.5f + Vector3.up * 2.4f, () => stop + toVillage * 5f - side * 3f + Vector3.up * 2.6f,
                                  () => hero.position + Vector3.up * 1.2f, () => orbPos, 44f, 46f, 5.5f, 0.03f);
             // 3 — the yard: everyone staring up at the crackling orb
             if (orb != null) orb.Crackle = 0.7f;
-            yield return cs.Orbit(() => Yard, 210f, 250f, 9f, 8f, 1.2f, 1.6f, new Vector3(0f, 3.5f, 4f), 48f, 44f, 4f);
+            Vector3 lookUp = (orbPos - crowdC) * 0.55f;
+            yield return cs.Orbit(() => crowdC, baseDeg - 25f, baseDeg + 15f, 9f, 8f, 1.2f, 1.6f, lookUp, 50f, 46f, 4f);
             StartCoroutine(SayAfter(0f, "Marta", "Get the children inside! INSIDE!", Pitch("npc_marta"), 0.4f));
             yield return Cutscene.Wait(1.6f);
             yield return cs.Say("Sister Elowen", "Pray with me. Please, everyone, pray!", Pitch("npc_elowen"), 0.4f);
@@ -205,34 +218,35 @@ namespace Ashvale.Cinematics
             StartCoroutine(Walk(love, love.position, stop + new Vector3(0.8f, 0f, 0.9f), 1.6f));
             StartCoroutine(TurnTo(hero, love.position + Vector3.forward, 0.4f, 1.2f));
             yield return Cutscene.Wait(1.2f);
-            StartCoroutine(cs.Shot(() => OverShoulder(hero, love, 0.6f, 1.3f, 1.75f), () => OverShoulder(hero, love, 0.5f, 1.0f, 1.7f),
+            StartCoroutine(cs.Shot(() => OverShoulder(hero, love, 1.0f, 2.5f, 1.95f), () => OverShoulder(hero, love, 0.9f, 2.1f, 1.9f),
                                    () => Head(love, 1.35f), () => Head(love, 1.4f), 36f, 30f, 5f, 0.03f));
             Face(love, hero.position);
             yield return cs.Say(Romance.Name, N("{name}! You're alive! We heard the hill scream and then that thing started... What is it?!"), Pitch(Romance.NpcId), 0.5f);
             yield return cs.Say(heroName, "I don't know. Stay behind me. Everyone, get back from the yard!", HeroPitch, 0.4f);
             // 5 — behind the hero, toward the orb: it swells and bursts
             if (orb != null) orb.Crackle = 1f;
-            Vector3 behind = stop + new Vector3(-2.6f, 1.7f, -3.2f);
+            Vector3 behind = stop + toVillage * 3f - side * 0.9f + Vector3.up * 1.6f;
             StartCoroutine(cs.Shot(() => behind, () => behind + new Vector3(0.6f, 0.2f, 0.7f), () => orbPos + Vector3.down * 2f, () => orbPos, 50f, 44f, 3.2f, 0.04f));
             for (int i = 0; i < 6; i++)
             {
-                Vector3 g = Yard + new Vector3(Random.Range(-6f, 6f), 0.1f, Random.Range(-3f, 6f));
+                Vector2 r = Random.insideUnitCircle * 5f;
+                Vector3 g = G(orbG + new Vector3(r.x, 0f, r.y)) + Vector3.up * 0.1f;
                 SpellVfx.Bolt(orbPos + Random.onUnitSphere * 2f, g, new Color(0.75f, 0.5f, 1f), true);
                 cs.Shake(0.25f);
                 yield return Cutscene.Wait(0.45f);
             }
             // the burst: lightning into the ground, then the shockwave rushes at us
-            SpellVfx.Bolt(orbPos, Yard + Vector3.up * 0.1f, new Color(0.85f, 0.65f, 1f), true);
-            SpellVfx.Burst(Yard + Vector3.up * 0.5f, 6f, new Color(0.65f, 0.35f, 1f));
+            SpellVfx.Bolt(orbPos, orbG + Vector3.up * 0.1f, new Color(0.85f, 0.65f, 1f), true);
+            SpellVfx.Burst(orbG + Vector3.up * 0.5f, 6f, new Color(0.65f, 0.35f, 1f));
             if (orb != null) StartCoroutine(Collapse(orb));
             cs.Shake(1f);
             Audio.AudioDirector.Play(SfxKind.BossRoar, 1f, 0.4f);
-            StartCoroutine(Shockwave(Yard, behind));
+            StartCoroutine(Shockwave(orbG, behind));
             yield return cs.Fade(new Color(0.85f, 0.75f, 1f), 0.65f, 0.5f);
             Time.timeScale = 0.4f;
             yield return cs.Fade(new Color(0.85f, 0.75f, 1f), 0.1f, 0.6f);
             // 6 — they vanish one by one; she is the last
-            StartCoroutine(cs.Shot(() => OverShoulder(hero, love, 0.7f, 1.8f, 1.8f), () => OverShoulder(hero, love, 0.5f, 1.1f, 1.7f),
+            StartCoroutine(cs.Shot(() => OverShoulder(hero, love, 1.0f, 2.7f, 1.95f), () => OverShoulder(hero, love, 0.9f, 2.1f, 1.9f),
                                    () => Head(love, 1.3f), () => Head(love, 1.4f), 40f, 30f, 6f, 0.03f));
             foreach (var v in crowd) { StartCoroutine(Vanish(v, Random.Range(0f, 1.6f))); }
             StartCoroutine(SayAfter(0.6f, Romance.Name, N("{name}!"), Pitch(Romance.NpcId), 0.3f));
@@ -244,7 +258,7 @@ namespace Ashvale.Cinematics
             Time.timeScale = 1f;
             yield return cs.Fade(Color.white, 1f, 0.8f);
             yield return Cutscene.Wait(1.2f);
-            yield return cs.Title("THE TELEPORTATION INCIDENT", "Ashvale, the night everyone was scattered", 2.2f);
+            yield return cs.Title("THE TELEPORTATION INCIDENT", Subtitle, 2.2f);
         }
 
         IEnumerator Collapse(SkyOrb orb)

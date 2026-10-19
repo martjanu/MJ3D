@@ -67,7 +67,9 @@ namespace Ashvale.UI
                 var rt = UIFactory.Rect("Slot " + i, root, new Vector2(0.5f, 0f), new Vector2(0f, 0f),
                     new Vector2(-total / 2f + i * (size + gap), 28f), new Vector2(size, size));
                 v.frame = UIFactory.Image("Frame", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.frame.rectTransform);
-                v.icon = UIFactory.Image("Icon", rt, new Color(0.15f, 0.15f, 0.15f));   // empty slot until a skill is set UIFactory.Fill(v.icon.rectTransform, 5f);
+                v.icon = UIFactory.Image("Icon", rt, new Color(0.15f, 0.15f, 0.15f));   // empty slot until a skill is set
+                UIFactory.Fill(v.icon.rectTransform, 4f);
+                v.icon.preserveAspect = true;
                 v.label = UIFactory.Text("Label", rt, "", 20, Color.white); UIFactory.Fill(v.label.rectTransform);
                 v.cooldown = UIFactory.Image("Cooldown", rt, new Color(0f, 0f, 0f, 0.7f)); UIFactory.Fill(v.cooldown.rectTransform, 5f);
                 v.cooldown.rectTransform.pivot = new Vector2(0.5f, 1f);
@@ -117,8 +119,10 @@ namespace Ashvale.UI
                 if (s != v.shown)
                 {
                     v.shown = s;
-                    v.label.text = s != null ? s.shortLabel : "";
-                    v.icon.color = s != null ? Color.Lerp(s.color, Color.black, 0.35f) : new Color(0.15f, 0.15f, 0.15f);
+                    var sprite = s != null ? s.Icon : null;
+                    v.icon.sprite = sprite;
+                    v.label.text = s != null && sprite == null ? s.shortLabel : "";   // the label only when there's no icon
+                    v.icon.color = s == null ? new Color(0.15f, 0.15f, 0.15f) : sprite != null ? Color.white : Color.Lerp(s.color, Color.black, 0.35f);
                 }
                 if (s == null) { v.cooldown.rectTransform.anchorMin = new Vector2(0f, 1f); v.timer.text = ""; continue; }
 

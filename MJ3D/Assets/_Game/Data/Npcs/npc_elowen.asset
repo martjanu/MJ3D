@@ -27,6 +27,8 @@ MonoBehaviour:
     spot: church_yard
     activity: in the churchyard
   - startHour: 21
-    spot: church_door
-    activity: at the chapel
+    spot: church_home
+    activity: asleep in the chapel
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

@@ -9,6 +9,10 @@ namespace Ashvale.Npc
         public string id;
         [Tooltip("Inside a building: the NPC is considered 'at work' here (counters open).")]
         public bool indoors;
+        [Tooltip("A home's door (or a bed upstairs): the NPC goes inside, disappears from the street and the house is locked until they come out.")]
+        public bool home;
+        [Tooltip("Shown in the locked-door message, e.g. \"the inn\".")]
+        public string houseName;
 
         static readonly List<NpcSpot> all = new List<NpcSpot>();
 

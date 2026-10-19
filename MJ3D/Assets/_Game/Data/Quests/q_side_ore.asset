@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 4
     text: Bring 4 Iron Ore
   reward:
-    gold: 70
+    gold: 160
     xp: 45
     rankPoints: 15
     item: {fileID: 0}

@@ -91,6 +91,11 @@ namespace Ashvale.Cinematics
         void Define()
         {
             Add("Opening", "Ashvale · new game", "Corwin Hale's last descent, the newcomer arrives", () => InTown(() => OpeningCutscene.Play(HeroName())));
+            Add("The orb appears", "Ashvale · Hollow path", "Right after the bones are handed in: the orb blooms over the path", () => InTown(() =>
+            {
+                SetFlags(SkyOrb.Stage1);
+                OrbCutscene.Play();
+            }));
             Add("Fennick & the stranger", "Ashvale · cave yard", "The orb above the Hollow, Aldric gives the Blue Flame Rune", () => InTown(() =>
             {
                 SetFlags(SkyOrb.Stage1, SkyOrb.Stage2, "stranger_arrived");
@@ -104,7 +109,8 @@ namespace Ashvale.Cinematics
             Add("The Queen's death", "Mossfang Hollow · floor 5", "Blue Flame Rune finale, the Queen dies, the cave collapses", QueenDeath);
             Add("The teleport incident", "Ashvale · cave yard", "The orb bursts and takes the whole village", Incident);
             Add("Chapter I ending screen", "Ashvale", "Statistics card after the incident", EndingScreen);
-            Add("Chapter II arrival", "The Sunscar", "\"CHAPTER II · The Sunscar\" title on arrival", DesertArrival);
+            Add("Chapter II: finding Sunwell", "The Sunscar · south of the village", "After the long walk: walls, palms — civilization, finally", FindSunwell);
+            Add("Chapter II: waking in the sand", "The Sunscar", "The hero wakes, the Great Sandworm bursts out (the fight is skipped here)", DesertArrival);
         }
 
         void Add(string title, string where, string note, System.Func<IEnumerator> play) =>
@@ -200,13 +206,26 @@ namespace Ashvale.Cinematics
             if (s != null && SceneManager.GetActiveScene().name == GameSession.DesertScene) yield return new WaitForSecondsRealtime(6f);
         }
 
+        IEnumerator FindSunwell()
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            SetFlags("ch2_arrived", Desert.SandwormFight.DoneFlag, "poi_village");   // already found: no second trigger
+            yield return Go(GameSession.DesertScene, "gallery_desert");
+            Vector3 at = Desert.Sandworm.Ground(new Vector3(6f, 0f, -72f));
+            GameSession.PlaceHero(at, 0f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            SunwellCutscene.Play(at);
+            yield return WaitForCutscene(3f);
+        }
+
         IEnumerator DesertArrival()
         {
             var s = GameSession.Current;
             if (s == null) yield break;
             s.Flags.Set("ch2_arrived", false);
             yield return Go(GameSession.DesertScene, GameSession.ArriveChapter2);
-            yield return new WaitForSecondsRealtime(7f);
+            yield return WaitForCutscene(8f);
         }
 
         IEnumerator WaitForCutscene(float startTimeout)
@@ -289,10 +308,10 @@ namespace Ashvale.Cinematics
             {
                 int idx = i;
                 var e = entries[i];
-                MenuStyle.MenuItem(panel.transform, (i + 1) + ".  " + e.title, 40f, y, 620f, () => Play(idx, false), 20, 40f);
+                MenuStyle.MenuItem(panel.transform, (i + 1) + ".  " + e.title, 40f, y, 620f, () => Play(idx, false), 19, 34f);
                 var note = MenuStyle.Label("Note " + i, panel.transform, e.where + "  ·  " + e.note, MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
-                MenuStyle.At(note, 74f, y + 36f, 600f, 20f);
-                y += 62f;
+                MenuStyle.At(note, 74f, y + 31f, 600f, 20f);
+                y += 54f;
             }
 
             MenuStyle.Line("Rule", panel.transform, 40f, y + 6f, 620f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
@@ -303,7 +322,8 @@ namespace Ashvale.Cinematics
             MenuStyle.MenuItem(panel.transform, "Quit to title", 40f, y + 58f, 300f, Quit, 16, 34f);
 
             status = MenuStyle.Label("Status", panel.transform, "", MenuStyle.BodyItalic, 16, MenuStyle.Danger, TextAnchor.MiddleCenter);
-            MenuStyle.At(status, 0f, 628f, 700f, 26f);
+            MenuStyle.At(status, 0f, y + 96f, 700f, 26f);
+            prt.sizeDelta = new Vector2(700f, y + 130f);   // grows with the number of scenes
         }
 
         void ToggleLove() { lira = !lira; UpdateLove(); }

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_skeleton_warrior
   displayName: Skeleton Warrior
   tags: 1
-  maxHealth: 45
+  maxHealth: 62
   armor: 10
   resistances:
   - type: 7
@@ -25,10 +25,11 @@ MonoBehaviour:
   moveSpeed: 3
   aggroRange: 9
   leashRange: 25
+  relentless: 0
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 8
+  attackDamage: 10
   attackRange: 1.1
   windup: 0.7
   recovery: 0.6
@@ -44,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 8
+  xp: 12
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 7e0d49c22d4fcbe48889a8821f08f676, type: 2}
   visualPrefab: {fileID: 7074015151292516925, guid: c37c481eac286094e9301f98f65d29cb, type: 3}

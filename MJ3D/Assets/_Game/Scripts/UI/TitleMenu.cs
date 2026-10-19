@@ -35,6 +35,7 @@ namespace Ashvale.UI
 
         void Start()
         {
+            LoadingScreen.Boot();   // first launch: a loading card while the title screen gets ready
             Time.timeScale = 1f;
             GameInput.GameplayBlocked = false;
             save = SaveSystem.Read();

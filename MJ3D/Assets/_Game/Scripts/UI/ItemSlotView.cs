@@ -10,8 +10,17 @@ namespace Ashvale.UI
     /// One square item slot: coloured placeholder icon + short label, stack count, durability strip,
     /// rarity border. Hover shows the tooltip; left click invokes <see cref="Clicked"/>.
     /// </summary>
-    public class ItemSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    public class ItemSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler,
+                                IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
     {
+        /// <summary>The bag can rearrange: hold and drag an item onto another slot (move or swap).</summary>
+        public bool Draggable;
+        /// <summary>Inventory index this slot shows (set by the window that owns it).</summary>
+        public int Index = -1;
+        /// <summary>(dragged slot, slot it was dropped on) — raised on the target.</summary>
+        public event Action<ItemSlotView, ItemSlotView> DroppedOn;
+        static ItemSlotView dragging;
+        static RectTransform ghost;
         Image frame, icon, glyph, durability;
         Text label, count, placeholder;
         ItemInstance item;
@@ -94,6 +103,54 @@ namespace Ashvale.UI
         public void OnPointerEnter(PointerEventData e) { hovered = true; if (item != null) ItemTooltip.Show(item); Hovered?.Invoke(this); }
         public void OnPointerExit(PointerEventData e) { hovered = false; ItemTooltip.Hide(); }
         void OnDisable() { if (hovered) { hovered = false; ItemTooltip.Hide(); } }
+
+        // ---------------- drag & drop ----------------
+
+        public void OnBeginDrag(PointerEventData e)
+        {
+            if (!Draggable || item == null || e.button != PointerEventData.InputButton.Left) return;
+            dragging = this;
+            ItemTooltip.Hide();
+            var canvas = GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            canvas = canvas.rootCanvas;
+            var size = ((RectTransform)transform).rect.size;
+            var img = UIFactory.Image("Drag Ghost", canvas.transform, icon.color);
+            img.raycastTarget = false;
+            ghost = img.rectTransform;
+            ghost.anchorMin = ghost.anchorMax = new Vector2(0.5f, 0.5f);
+            ghost.sizeDelta = size * 0.9f;
+            var g = UIFactory.Image("Glyph", ghost, glyph.color);
+            g.sprite = glyph.sprite; g.preserveAspect = true; g.raycastTarget = false;
+            UIFactory.Fill(g.rectTransform, 6f);
+            var cg = ghost.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.85f; cg.blocksRaycasts = false;
+            ghost.SetAsLastSibling();
+            glyph.color = new Color(glyph.color.r, glyph.color.g, glyph.color.b, 0.3f);
+            OnDrag(e);
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (dragging != this || ghost == null) return;
+            var parent = (RectTransform)ghost.parent;
+            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, e.position, e.pressEventCamera, out var local))
+                ghost.anchoredPosition = local;
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (dragging != this) return;
+            dragging = null;
+            if (ghost != null) { Destroy(ghost.gameObject); ghost = null; }
+            Set(item);   // restore the faded glyph
+        }
+
+        public void OnDrop(PointerEventData e)
+        {
+            var src = dragging;
+            if (src == null || src == this || !Draggable) return;
+            DroppedOn?.Invoke(src, this);
+        }
 
         public void OnPointerClick(PointerEventData e)
         {

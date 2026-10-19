@@ -169,6 +169,27 @@ namespace Ashvale.Player
         /// <summary>Gear and bag contents changed outside the usual calls (repairs).</summary>
         public void NotifyChanged() => OnContentsChanged();
 
+        /// <summary>
+        /// Drag and drop in the bag: same stackable item → merge as much as fits; otherwise the two slots swap
+        /// (an empty target is just a move). Refused if a magic bag section can't hold gear.
+        /// </summary>
+        public bool MoveSlot(int from, int to)
+        {
+            if (from == to || from < 0 || to < 0 || from >= Bag.Capacity || to >= Bag.Capacity) return false;
+            var a = Bag[from]; var b = Bag[to];
+            if (a == null) return false;
+            if (b != null && b.CanStackWith(a) && b.Count < b.Definition.maxStack)
+            {
+                int move = Mathf.Min(a.Count, b.Definition.maxStack - b.Count);
+                b.Count += move;
+                if (move >= a.Count) Bag.TakeAt(from); else a.Count -= move;
+                OnContentsChanged();
+                return true;
+            }
+            if (!Bag.Swap(from, to)) { UIMessageEvent.Warn("That bag can't hold weapons or armour."); return false; }
+            return true;
+        }
+
         /// <summary>Every item the hero has: worn gear first, then the bag.</summary>
         public IEnumerable<ItemInstance> AllItems()
         {
@@ -278,6 +299,7 @@ namespace Ashvale.Player
             else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
             else if (it.Definition.revealsMap) UIMessageEvent.Show("Press Tab to study the map.");
+            else if (it.Definition.id == Desert.CampTent.KitItemId) Desert.CampTent.Pitch(hero);
         }
 
         /// <summary>Wear a bag from the inventory in the first free bag slot.</summary>
@@ -363,13 +385,6 @@ namespace Ashvale.Player
             for (int i = st; i < st + n; i++) if (Bag[i] != null) yield return Bag[i];
         }
 
-        /// <summary>Move an item between two inventory slots (drag and drop / bag sorting).</summary>
-        public bool MoveSlot(int from, int to)
-        {
-            if (!Bag.Swap(from, to)) { if (Bag[from] != null && !Bag.Accepts(to, Bag[from])) UIMessageEvent.Warn("Weapons and armour don't fit in a magic bag."); return false; }
-            OnContentsChanged();
-            return true;
-        }
 
         /// <summary>The light carried in the off-hand, if any.</summary>
         /// <summary>Drop the whole stack in a bag slot on the ground beside the hero (a sack you can loot back).</summary>

@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// The Adventurers' Guild storage chest ("guild_storage"): left, what you keep here (click = take back,
+    /// free); right, everything you carry (click = store the whole stack for <see cref="WorldStash.DepositFee"/>
+    /// gold). Things stored here are safe forever — unlike sacks left lying in the street.
+    /// </summary>
+    public class StorageWindow : GameWindow
+    {
+        public const string ServiceId = "guild_storage";
+        const int Columns = 6;
+        const float Slot = 52f, Gap = 6f, RightX = 440f, GridY = 30f;
+
+        ItemSlotView[] stored, carried;
+        readonly List<int> carriedIndex = new List<int>();
+        Text info, gold, leftTitle, rightTitle;
+        HeroInventory inv;
+        ServicePoint point;
+        RectTransform page;
+        bool dirty;
+
+        protected override string WindowTitle => "Guild Storage";
+        protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
+        protected override Vector2 Position => new Vector2(0f, 30f);
+        protected override Vector2 Size => new Vector2(840f, 520f);
+
+        void OnEnable() => EventBus.Subscribe<ServiceRequestedEvent>(OnRequested);
+        void OnDisable() => EventBus.Unsubscribe<ServiceRequestedEvent>(OnRequested);
+
+        void Bind()
+        {
+            if (inv != null) return;
+            var h = Hero.Current;
+            if (h == null) return;
+            inv = h.GetComponent<HeroInventory>();
+            if (inv != null) inv.Changed += () => dirty = true;
+        }
+
+        void OnRequested(ServiceRequestedEvent e)
+        {
+            if (e.serviceId != ServiceId) return;
+            Bind();
+            point = e.point;
+            Open();
+        }
+
+        public override void Open()
+        {
+            base.Open();
+            var bag = FindFirstObjectByType<InventoryWindow>();
+            if (bag != null) bag.Close();
+        }
+
+        protected override void Build(RectTransform content)
+        {
+            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + WorldStash.DepositFee + " gold per stack; taking back is free.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
+            page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
+            leftTitle = UIFactory.Text("Left", page, "Stored: click to take back", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(leftTitle.rectTransform, 0f, 0f, 400f, 22f);
+            rightTitle = UIFactory.Text("Right", page, "You carry: click to store", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(rightTitle.rectTransform, RightX, 0f, 380f, 22f);
+            stored = new ItemSlotView[WorldStash.StorageSlots];
+            for (int i = 0; i < stored.Length; i++)
+            {
+                var s = ItemSlotView.Create("Stored " + i, page, Slot);
+                ((RectTransform)s.transform).anchoredPosition = new Vector2((i % Columns) * (Slot + Gap), -26f - (i / Columns) * (Slot + Gap));
+                int idx = i;
+                s.Clicked += _ => Withdraw(idx);
+                stored[i] = s;
+            }
+            info = UIFactory.Text("Info", content, "", 16, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            UIFactory.TopLeft(info.rectTransform, 2f, 420f, 640f, 26f);
+            gold = UIFactory.Text("Gold", content, "", 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleRight);
+            UIFactory.TopLeft(gold.rectTransform, 640f, 420f, 172f, 26f);
+        }
+
+        void EnsureCarried()
+        {
+            carriedIndex.Clear();
+            if (inv != null)
+                for (int i = 0; i < inv.Bag.Capacity; i++)
+                {
+                    var it = inv.Bag[i];
+                    if (it != null && it.Definition.category != ItemCategory.Quest) carriedIndex.Add(i);
+                }
+            int count = Mathf.Max(12, carriedIndex.Count);
+            if (carried != null && carried.Length == count) return;
+            if (carried != null) foreach (var c in carried) if (c != null) Destroy(c.gameObject);
+            const float width = 812f - RightX, height = 380f - 26f;
+            int cols = Columns; float size = Slot;
+            for (int c = Columns; c <= 12; c++)
+            {
+                cols = c; size = Mathf.Min(Slot, (width - Gap * (c - 1)) / c);
+                if (Mathf.CeilToInt(count / (float)c) * (size + Gap) - Gap <= height) break;
+            }
+            carried = new ItemSlotView[count];
+            for (int i = 0; i < count; i++)
+            {
+                var s = ItemSlotView.Create("Carried " + i, page, size);
+                ((RectTransform)s.transform).anchoredPosition = new Vector2(RightX + (i % cols) * (size + Gap), -26f - (i / cols) * (size + Gap));
+                int idx = i;
+                s.Clicked += _ => Deposit(idx);
+                carried[i] = s;
+            }
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (!IsOpen) return;
+            var h = Hero.Current;
+            if (point != null && h != null && Interaction.PlayerInteraction.Distance(h.transform.position, point.transform.position) > point.InteractRange + 2.5f) { Close(); return; }
+            if (dirty) Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            dirty = false;
+            Bind();
+            if (inv == null || stored == null) return;
+            EnsureCarried();
+            for (int i = 0; i < stored.Length; i++) stored[i].Set(i < WorldStash.Storage.Count ? WorldStash.Storage[i] : null);
+            for (int i = 0; i < carried.Length; i++) carried[i].Set(i < carriedIndex.Count ? inv.Bag[carriedIndex[i]] : null);
+            gold.text = inv.Bag.Gold + " gold";
+            leftTitle.text = "Stored (" + WorldStash.Storage.Count + " / " + WorldStash.StorageSlots + "): click to take back";
+        }
+
+        void Deposit(int shown)
+        {
+            if (shown >= carriedIndex.Count) return;
+            int bi = carriedIndex[shown];
+            var it = inv.Bag[bi];
+            if (it == null) return;
+            if (inv.Bag.Gold < WorldStash.DepositFee) { Say("Storing costs " + WorldStash.DepositFee + " gold.", true); return; }
+            if (WorldStash.Storage.Count >= WorldStash.StorageSlots && !CanMerge(it)) { Say("The chest is full.", true); return; }
+            var taken = inv.Bag.TakeAt(bi);
+            if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }
+            inv.Bag.SpendGold(WorldStash.DepositFee);
+            inv.NotifyChanged();
+            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.7f, 0.9f);
+            Say("Stored " + taken.Name + " (" + WorldStash.DepositFee + " gold).", false);
+            Refresh();
+        }
+
+        static bool CanMerge(ItemInstance it)
+        {
+            foreach (var s in WorldStash.Storage) if (s.CanStackWith(it) && s.Count + it.Count <= s.Definition.maxStack) return true;
+            return false;
+        }
+
+        void Withdraw(int i)
+        {
+            if (i >= WorldStash.Storage.Count) return;
+            var it = WorldStash.Storage[i];
+            int before = it.Count;
+            int added = inv.Add(it);
+            if (added <= 0) { Say("No room in your bags.", true); return; }
+            if (added >= before) WorldStash.Storage.RemoveAt(i); else it.Count = before - added;
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.7f, 1f);
+            Say("Took " + it.Name + ".", false);
+            Refresh();
+        }
+
+        void Say(string msg, bool bad)
+        {
+            info.text = msg;
+            info.color = bad ? new Color(1f, 0.5f, 0.45f) : new Color(1f, 0.92f, 0.75f);
+        }
+    }
+}

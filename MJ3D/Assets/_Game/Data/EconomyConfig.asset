@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d69c869d235b12d469661a7ce0951e3c, type: 3}
   m_Name: EconomyConfig
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.EconomyConfig
-  buyMarkup: 1
-  sellRate: 0.4
+  buyMarkup: 2.5
+  sellRate: 0.3
   charismaPerPoint: 0.02
   bestPriceFactor: 0.75
   worstPriceFactor: 1.25

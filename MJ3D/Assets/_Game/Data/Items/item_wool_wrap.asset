@@ -14,15 +14,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_wool_wrap
   displayName: Wool Night Wrap
-  description: 'A heavy blanket-cloak. Travel gear: keeps the night cold out while
-    carried.'
+  description: "A heavy wool blanket-cloak, knotted round the neck like an amulet.
+    Wear it and the desert night can't get through \u2014 but no real amulet while
+    you do."
   shortLabel: WO
   icon: {fileID: 21300000, guid: 56df4483521dea843a2d330aa33862d4, type: 3}
   iconColor: {r: 0.6, g: 0.35, b: 0.3, a: 1}
-  category: 7
-  slot: 0
+  category: 1
+  slot: 8
   weight: 1.5
-  value: 40
+  value: 160
   maxStack: 1
   canRollRarity: 0
   maxRarity: 2
@@ -53,8 +54,8 @@ MonoBehaviour:
   bagWeightFactor: 1
   bagNoGear: 0
   heatProtection: 0
-  coldProtection: 0.35
-  travelGear: 1
+  coldProtection: 0.5
+  travelGear: 0
   stormProtection: 0
   restoreWater: 0
   bodyTemperature: 0

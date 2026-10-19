@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_canyon_crawler
   displayName: Canyon Crawler
   tags: 4
-  maxHealth: 130
-  armor: 6
+  maxHealth: 280
+  armor: 12
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 3
-  attackDamage: 19
+  attackDamage: 34
   attackRange: 1.1
   windup: 0.45
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 48
+  xp: 70
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 7ddb089dae2ba6e4eb54abb8f216e68d, type: 2}
   visualPrefab: {fileID: 0}

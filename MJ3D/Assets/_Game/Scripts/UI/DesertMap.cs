@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// The Sunscar world map (Tab in the desert, needs the map bought in the village): a painted overview of the
-    /// dunes with the places you have discovered marked and named, and a red marker for you. North is up.
+    /// The Sunscar world map (Tab in the desert, needs the map Pell always sells in the village): a painted overview
+    /// of the dunes with every place marked — bright once you've been there, faded with a "?" until then — and a red
+    /// marker for you. North is up.
     /// Builds its own overlay canvas in the Gilded Dusk style.
     /// </summary>
     public class DesertMap : MonoBehaviour
@@ -31,6 +32,7 @@ namespace Ashvale.UI
                 DontDestroyOnLoad(go);
                 instance = go.AddComponent<DesertMap>();
                 instance.Build();
+                GameWindow.RegisterPanel(() => IsOpen, () => { if (instance != null) instance.Close(); });
             }
             if (IsOpen) instance.Close();
             else instance.Open();
@@ -93,10 +95,13 @@ namespace Ashvale.UI
             if (dm != null)
                 foreach (var p in dm.Pois)
                 {
-                    if (p == null || !p.Discovered) continue;
+                    if (p == null) continue;
+                    // Pell's map shows every place; the ones you've seen yourself are bright, the rest faded ("?")
+                    bool seen = p.Discovered;
                     var r = UIFactory.Rect("Poi " + p.id, mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ToMap(p.transform.position), new Vector2(30f, 30f));
-                    var im = r.gameObject.AddComponent<Image>(); im.sprite = Resources.Load<Sprite>("Icons/" + p.icon); im.color = new Color(1f, 0.92f, 0.75f);
-                    var t = UIFactory.Text("Name", r, p.displayName, 15, new Color(0.2f, 0.12f, 0.06f));
+                    var im = r.gameObject.AddComponent<Image>(); im.sprite = Resources.Load<Sprite>("Icons/" + p.icon);
+                    im.color = seen ? new Color(1f, 0.92f, 0.75f) : new Color(0.45f, 0.36f, 0.26f, 0.75f);
+                    var t = UIFactory.Text("Name", r, seen ? p.displayName : p.displayName + " ?", 15, seen ? new Color(0.2f, 0.12f, 0.06f) : new Color(0.3f, 0.2f, 0.12f, 0.7f));
                     var tr = t.rectTransform; tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0f); tr.pivot = new Vector2(0.5f, 1f);
                     tr.anchoredPosition = new Vector2(0f, -2f); tr.sizeDelta = new Vector2(200f, 22f);
                     t.fontStyle = FontStyle.Bold;
@@ -111,7 +116,7 @@ namespace Ashvale.UI
             if (DesertManager.Current == null) { Close(); return; }
             var hero = Hero.Current;
             if (hero != null) heroMark.anchoredPosition = ToMap(hero.transform.position);
-            if (Core.GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); }
+            GameWindow.HandleEsc();
         }
     }
 }

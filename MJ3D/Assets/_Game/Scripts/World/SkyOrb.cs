@@ -13,9 +13,12 @@ namespace Ashvale.World
     public class SkyOrb : MonoBehaviour
     {
         public const string Stage1 = "orb_stage_1", Stage2 = "orb_stage_2", Stage3 = "orb_stage_3";
-        /// <summary>Where it hangs: low over the cave hill, so the slanted village camera can see it.</summary>
-        public static readonly Vector3 Anchor = new Vector3(30f, 8.5f, 38.5f);
-        static readonly float[] Radius = { 0f, 1.5f, 2.3f, 3.2f };
+        /// <summary>
+        /// Where it hangs: right over the dirt path to the Hollow, low enough that walking to the cave you pass
+        /// beneath it — impossible to miss from the village camera.
+        /// </summary>
+        public static readonly Vector3 Anchor = new Vector3(18.5f, 4.8f, 19f);
+        static readonly float[] Radius = { 0f, 1.2f, 1.65f, 2.1f };
 
         public static SkyOrb Current { get; private set; }
         public int Stage { get; private set; }
@@ -110,6 +113,9 @@ namespace Ashvale.World
 
         void OnDestroy() { if (Current == this) Current = null; }
 
+        /// <summary>Start from nothing and grow to the current stage again (the orb-appears cutscene).</summary>
+        public void ReplayGrowth(float from = 0f) { size = from; Stage = StageFromFlags(); Apply(size); }
+
         void Apply(float radius)
         {
             bool on = radius > 0.01f;
@@ -129,7 +135,7 @@ namespace Ashvale.World
             {
                 nextCheck = Time.unscaledTime + 1f;
                 int st = StageFromFlags();
-                if (st > Stage) { Stage = st; if (st == 1) Core.UIMessageEvent.Warn("A dark orb has appeared over the Hollow..."); }
+                if (st > Stage) { Stage = st; if (st == 1 && !Cinematics.Cutscene.Active) Core.UIMessageEvent.Warn("A dark orb has appeared over the Hollow..."); }
             }
             float target = Radius[Mathf.Clamp(Stage, 0, 3)] * (1f + Crackle * 0.25f);
             size = Mathf.MoveTowards(size, target, Time.unscaledDeltaTime * 0.6f);

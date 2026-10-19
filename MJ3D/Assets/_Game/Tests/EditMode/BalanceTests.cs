@@ -75,6 +75,24 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void Chapter2_OpensHard_AndEasesAsTheHeroLevels()
+        {
+            var c = Config();
+            var scorpion = Enemy("Scorpion"); var jackal = Enemy("Jackal");
+            // arriving in the Sunscar around level 14 (weapon ~13, ~12 armor): one scorpion hurts, a jackal pair is a real fight
+            float hp14 = HeroHp(c, 14), dps14 = HeroDps(c, 14, 13f, 1.2f) * 1.2f;
+            float oneScorpion = EnemyDps(scorpion, 12f) * EnemyEffectiveHp(scorpion) / dps14;
+            Assert.That(oneScorpion / hp14, Is.InRange(0.15f, 0.45f), "a lone scorpion at level 14 should cost 15-45% HP: " + oneScorpion + " of " + hp14);
+            float t = EnemyEffectiveHp(jackal) / dps14;
+            float twoJackals = 3f * EnemyDps(jackal, 12f) * t;   // both bite while the first dies, then one
+            Assert.That(twoJackals / hp14, Is.InRange(0.35f, 0.9f), "two jackals at level 14 should be dangerous but survivable: " + twoJackals + " of " + hp14);
+            // later in the chapter (level 22, better gear) the same fights are easy
+            float hp22 = HeroHp(c, 22), dps22 = HeroDps(c, 22, 21f, 1.2f) * 1.2f;
+            float later = EnemyDps(scorpion, 24f) * EnemyEffectiveHp(scorpion) / dps22;
+            Assert.Less(later / hp22, 0.12f, "a scorpion should be easy by level 22: " + later + " of " + hp22);
+        }
+
+        [Test]
         public void XpCurve_ReachesLevel7To9_ByTheQueen()
         {
             var c = Config();

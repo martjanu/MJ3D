@@ -137,6 +137,8 @@ namespace Ashvale.UI
                 int index = i;
                 s.Clicked += _ => { if (CtrlHeld) inv.MoveToNextSection(index); else inv.UseOrEquip(index); };
                 s.RightClicked += _ => inv.DropAt(index);
+                s.Draggable = true; s.Index = index;
+                s.DroppedOn += (src, dst) => inv.MoveSlot(src.Index, dst.Index);
                 slots[i] = s;
             }
             return y + GridHeight(count);

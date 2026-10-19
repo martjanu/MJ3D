@@ -330,6 +330,10 @@ namespace Ashvale.Dungeon
                 float roll = rng.Float01();
                 var kind = roll < 0.45f ? NodeKind.Ore : roll < 0.8f ? NodeKind.Herb : NodeKind.Crystal;
                 if (kind == NodeKind.Crystal && L.floor < 2) kind = NodeKind.Herb;
+                // every floor has at least one herb patch and one ore vein (and a crystal from floor 2) for quests
+                if (placed == 0) kind = NodeKind.Herb;
+                else if (placed == 1) kind = NodeKind.Ore;
+                else if (placed == 2 && L.floor >= 2) kind = NodeKind.Crystal;
                 L.nodes.Add(new NodeSpawn { id = L.nodes.Count, cell = p, kind = kind });
                 used.Add(p);
                 placed++;

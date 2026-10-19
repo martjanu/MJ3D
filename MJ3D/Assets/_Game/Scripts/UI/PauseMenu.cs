@@ -86,7 +86,8 @@ namespace Ashvale.UI
                     if (settingsView.gameObject.activeSelf) ShowList(); else Close();
                     return;
                 }
-                if (!GameWindow.AnyOpen) { GameWindow.ConsumeEsc(); Open(); return; }
+                if (GameWindow.HandleEsc()) return;   // Esc first closes every open window / panel
+                if (!GameWindow.AnythingOpen) { GameWindow.ConsumeEsc(); Open(); return; }
             }
             if (IsOpen && activeGroup != null) activeGroup.Tick();
         }

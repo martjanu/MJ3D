@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 1
     text: Bring a Glow Crystal
   reward:
-    gold: 0
+    gold: 60
     xp: 35
     rankPoints: 0
     item: {fileID: 0}

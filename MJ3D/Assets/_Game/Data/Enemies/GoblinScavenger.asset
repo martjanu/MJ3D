@@ -15,16 +15,17 @@ MonoBehaviour:
   id: enemy_goblin_scavenger
   displayName: Goblin Scavenger
   tags: 4
-  maxHealth: 30
+  maxHealth: 40
   armor: 1
   resistances: []
   moveSpeed: 4.4
   aggroRange: 11
   leashRange: 40
+  relentless: 0
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 5
+  attackDamage: 6
   attackRange: 1.1
   windup: 0.4
   recovery: 0.3
@@ -40,11 +41,12 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 8
-  xp: 8
+  xp: 10
   masteryKills: 25
   lootTable: {fileID: 11400000, guid: 822c5605b276a034280ce5578d7d248d, type: 2}
   visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
   color: {r: 0.45, g: 0.6, b: 0.25, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 0.7

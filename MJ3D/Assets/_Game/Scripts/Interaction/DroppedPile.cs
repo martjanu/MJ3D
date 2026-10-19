@@ -23,6 +23,11 @@ namespace Ashvale.Interaction
         static Material sackMaterial;
 
         Corpse container;
+        public Corpse Container => container;
+        public static IReadOnlyList<DroppedPile> All => all;
+        /// <summary>Game time (TotalMinutes) of the last item put in. In town, sacks go missing a day later.</summary>
+        public double DroppedAt { get; private set; }
+        float nextExpiryCheck;
         Transform iconRoot;
         readonly List<SpriteRenderer> icons = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> discs = new List<SpriteRenderer>();
@@ -45,6 +50,7 @@ namespace Ashvale.Interaction
             }
             if (target == null) target = Create(LandingSpot(heroPosition, heroForward));
             target.container.AddItem(item);
+            target.DroppedAt = World.WorldStash.Now;
         }
 
         /// <summary>Drop a worn bag: it lands as its own sack, still holding everything that was inside.</summary>
@@ -78,6 +84,16 @@ namespace Ashvale.Interaction
             return heroPosition + toCam * 1.3f + side;
         }
 
+        /// <summary>A remembered sack coming back when its scene loads.</summary>
+        public static Corpse Restore(Vector3 position, string title, List<ItemInstance> items, double droppedAt)
+        {
+            var pile = Create(position);
+            if (!string.IsNullOrEmpty(title)) pile.container.SetTitle(title);
+            foreach (var c in items) pile.container.AddItem(c);
+            pile.DroppedAt = droppedAt;
+            return pile.container;
+        }
+
         static DroppedPile Create(Vector3 position)
         {
             if (UnityEngine.AI.NavMesh.SamplePosition(position, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) position = hit.position;
@@ -102,6 +118,7 @@ namespace Ashvale.Interaction
             corpse.SetTitle("Dropped items");
             var pile = go.AddComponent<DroppedPile>();
             pile.container = corpse;
+            pile.DroppedAt = World.WorldStash.Now;
             return pile;
         }
 
@@ -133,6 +150,18 @@ namespace Ashvale.Interaction
         }
 
         void Start() => RefreshIcons();
+
+        void Update()
+        {
+            if (Time.time < nextExpiryCheck) return;
+            nextExpiryCheck = Time.time + 3f;
+            // left in town or the desert for a day: someone walks off with it while you aren't looking
+            string scene = gameObject.scene.name;
+            if (!World.WorldStash.KeepsPiles(scene) || World.WorldStash.Now - DroppedAt < World.WorldStash.PileLifetimeMinutes) return;
+            var hero = Player.Hero.Current;
+            if (hero != null && (hero.transform.position - transform.position).sqrMagnitude < 22f * 22f) return;
+            Destroy(gameObject);
+        }
 
         // ---------------- visuals ----------------
 

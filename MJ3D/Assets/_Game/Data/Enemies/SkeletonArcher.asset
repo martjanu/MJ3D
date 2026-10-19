@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_skeleton_archer
   displayName: Skeleton Archer
   tags: 1
-  maxHealth: 30
+  maxHealth: 40
   armor: 0
   resistances:
   - type: 7
@@ -25,10 +25,11 @@ MonoBehaviour:
   moveSpeed: 3
   aggroRange: 11
   leashRange: 25
+  relentless: 0
   packAlertRadius: 8
   isRanged: 1
   attackType: 0
-  attackDamage: 7
+  attackDamage: 9
   attackRange: 9
   windup: 0.9
   recovery: 0.5
@@ -44,11 +45,12 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 8
+  xp: 11
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: cca1064fc5a911745acc795bef55e348, type: 2}
   visualPrefab: {fileID: 7074015151292516925, guid: c37c481eac286094e9301f98f65d29cb, type: 3}
   visualTint: {r: 0.78, g: 0.78, b: 0.7, a: 1}
+  creature: 0
   color: {r: 0.78, g: 0.76, b: 0.66, a: 1}
   bodyMaterial: {fileID: 2100000, guid: d41977a4c15c793439cb516648a865c9, type: 2}
   scale: 0.95

@@ -15,16 +15,17 @@ MonoBehaviour:
   id: enemy_giant_rat
   displayName: Giant Rat
   tags: 4
-  maxHealth: 26
+  maxHealth: 32
   armor: 0
   resistances: []
   moveSpeed: 4.2
   aggroRange: 9
   leashRange: 25
+  relentless: 0
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 3
+  attackDamage: 4
   attackRange: 0.9
   windup: 0.4
   recovery: 0.4
@@ -40,7 +41,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 3
+  xp: 4
   masteryKills: 40
   lootTable: {fileID: 11400000, guid: 0146bed4b00bcf8489b805d4284da95a, type: 2}
   visualPrefab: {fileID: 0}

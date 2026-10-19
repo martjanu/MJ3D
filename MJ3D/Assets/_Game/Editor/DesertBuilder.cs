@@ -64,9 +64,9 @@ namespace Ashvale.EditorTools
             veil.travelGear = true; veil.heatProtection = 0.1f;
             var goggles = I("item_sand_goggles", "Sand Goggles", ItemCategory.Misc, "Smoked glass in leather. Travel gear: sandstorms can't blind or slow you while you carry them.", 90, 0.3f, new Color(0.4f, 0.35f, 0.3f));
             goggles.travelGear = true; goggles.stormProtection = true;
-            var wrap = I("item_wool_wrap", "Wool Night Wrap", ItemCategory.Misc, "A heavy blanket-cloak. Travel gear: keeps the night cold out while carried.", 40, 1.5f, new Color(0.6f, 0.35f, 0.3f));
-            wrap.travelGear = true; wrap.coldProtection = 0.35f;
-            var camp = I("item_camp_kit", "Camp Kit", ItemCategory.Misc, "Tent, flint, pot and a bedroll. Needed for the long crossing.", 120, 4f, new Color(0.55f, 0.5f, 0.35f));
+            var wrap = I("item_wool_wrap", "Wool Night Wrap", ItemCategory.Armor, "A heavy wool blanket-cloak, knotted round the neck like an amulet. Wear it and the desert night can't get through — but no real amulet while you do.", 160, 1.5f, new Color(0.6f, 0.35f, 0.3f));
+            wrap.slot = EquipSlot.Amulet; wrap.travelGear = false; wrap.coldProtection = 0.5f; wrap.maxStack = 1;
+            var camp = I("item_camp_kit", "Camp Kit", ItemCategory.Misc, "Tent, flint, pot and a bedroll. Use it in the open desert to pitch camp: sleep safely, save, and wake there if the Sunscar kills you. Needed for the coast road.", 380, 4f, new Color(0.55f, 0.5f, 0.35f));
             var chart = I("item_star_chart", "Star Chart", ItemCategory.Quest, "Yara's chart of the night sky. In the desert, the stars are the only road.", 0, 0.1f, new Color(0.5f, 0.6f, 0.95f));
             var sting = I("item_scorpion_stinger", "Scorpion Stinger", ItemCategory.Material, "Still dripping. Mesa uses the venom in antidotes.", 8, 0.2f, new Color(0.45f, 0.25f, 0.15f), 20);
             var skin = I("item_snake_skin", "Snake Skin", ItemCategory.Material, "A shed cobra skin, patterned like sunlight on water.", 10, 0.2f, new Color(0.6f, 0.55f, 0.3f), 20);
@@ -155,7 +155,7 @@ namespace Ashvale.EditorTools
             var bags = new List<StockEntry>();
             foreach (var bid in new[] { "item_small_bag", "item_soldiers_pack", "item_thiefs_satchel", "item_arcane_satchel" }) { var b = Item(bid, false); if (b != null) bags.Add(S(b, 1, 1, 0.8f)); }
             var trader = Shop("shop_desert_trader", "Pell's Caravan Goods", "Pell", "Water, dates, maps, and everything a fool needs to cross the Sunscar. Buy twice what you think.", new ItemCategory[0],
-                S(water, 4, 8), S(dates, 4, 8), S(pulp, 3, 6), S(map, 1, 1), S(veil, 1, 2), S(goggles, 1, 1, 0.8f), S(camp, 1, 1), S(Item("item_torch", false), 2, 4));
+                S(water, 4, 8), S(dates, 4, 8), S(pulp, 3, 6), Always(S(map, 1, 1)), S(veil, 1, 2), S(goggles, 1, 1, 0.8f), S(camp, 1, 1), S(Item("item_torch", false), 2, 4));
             var outfit = new List<StockEntry> { S(robe, 1, 2), S(hat, 1, 2), S(boots, 1, 2), S(wrap, 1, 2), S(veil, 1, 1) };
             outfit.AddRange(bags);
             var outfitter = Shop("shop_desert_outfitter", "Ahrin's Loom", "Ahrin", "Cloth for the sun, wool for the night, and bags for everything between.", new[] { ItemCategory.Armor, ItemCategory.Material },
@@ -178,6 +178,10 @@ namespace Ashvale.EditorTools
 
             // quests
             var quests = new List<QuestDefinition>();
+            quests.Add(Quest(DesertManager.FindVillageQuest, "Find Shelter", true, "Yourself",
+                "Sand in every direction and the sun climbing. You won't last long out here. Someone has piled stones into cairns — people pass this way. Follow them and find shelter before the heat finds you.",
+                "You made it.", null, null, Rw(0, 120, 0, null, 0),
+                Obj(ObjectiveKind.Flag, "poi_village", 1, "Follow the stone cairns to a village")));
             quests.Add(Quest(DesertManager.ReturnHomeQuest, "Return Home", true, "Yourself",
                 "The light threw you across the world, into a desert under a burning sky. Ashvale is somewhere far to the north, and so — maybe — is everyone you know. Find a way home.",
                 "There is no road home yet. Prepare for the crossing.", null, null, Rw(0, 0, 0, null, 0),
@@ -1090,6 +1094,8 @@ namespace Ashvale.EditorTools
             var item = itemId != null ? AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemDir + "/" + itemId + ".asset") : null;
             return new QuestReward { gold = gold, xp = xp, rankPoints = rank, item = item, itemCount = Mathf.Max(1, count) };
         }
+
+        static StockEntry Always(StockEntry e) { e.always = true; return e; }
 
         static DialogueNode Node(string id, bool entry, DialogueCondition[] conds, string line, params DialogueChoice[] choices)
             => new DialogueNode { id = id, entry = entry, entryConditions = conds, line = line, choices = choices };

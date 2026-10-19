@@ -54,6 +54,7 @@ namespace Ashvale.Dungeon
         public Color styleLight = new Color(1f, 0.7f, 0.4f);
 
         public bool IsHollow => dungeonId == "hollow";
+        static int Today => GameSession.Current != null ? GameSession.Current.Clock.Day : 0;
         public int LastFloor => IsHollow ? BossFloorNumber : floorCount;
         public string BossClearedFlag => dungeonId + "_cleared";
 
@@ -157,8 +158,10 @@ namespace Ashvale.Dungeon
             SpawnProps();
             var diff = State.Floor(floor);
             bool first = diff.visits == 0;
+            if (countVisit) State.Regrow(floor, Today, !(IsHollow && floor == BossFloorNumber));
             if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
             else diff.totalEnemies = Layout.enemies.Count;
+            if (!IsBossFloor) EnsureQuestEnemies(diff);
             if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
             if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
             SpawnPlacedLights(diff);
@@ -380,7 +383,7 @@ namespace Ashvale.Dungeon
                 node.kind = n.kind; node.nodeId = n.id; node.item = item; node.rng = nodeRng;
                 node.min = n.kind == NodeKind.Crystal ? 1 : 1; node.max = n.kind == NodeKind.Crystal ? 2 : 3;
                 int id = n.id;
-                node.Gathered += _ => State.Floor(floor).gatheredNodes.Add(id);
+                node.Gathered += _ => State.MarkGathered(floor, id, Today);
             }
             // Secret rooms
             foreach (var sec in Layout.secrets)
@@ -695,6 +698,44 @@ namespace Ashvale.Dungeon
             }
         }
 
+        /// <summary>
+        /// Quest monsters are always there: if an active quest still needs kills of (or drops from) a creature
+        /// that lives on this floor, enough of them are present — dead ones of that kind come back first, then
+        /// other creatures of the floor take their place. Only for this visit; the floor's own layout is unchanged.
+        /// </summary>
+        void EnsureQuestEnemies(FloorDiff diff)
+        {
+            if (config.packs == null || Layout.enemies.Count == 0) return;
+            var here = new List<EnemyDefinition>();
+            foreach (var t in config.packs)
+                if (Layout.floor >= t.minFloor && Layout.floor <= Mathf.Max(t.minFloor, t.maxFloor) && t.members != null)
+                    foreach (var m in t.members) if (m.enemy != null && !here.Contains(m.enemy)) here.Add(m.enemy);
+            var wanted = Quests.QuestNeeds.WantedEnemies(Quests.QuestNeeds.CurrentLog, here);
+            if (wanted.Count == 0) return;
+            var taken = new HashSet<int>();   // spawn indices already counted for some quest
+            foreach (var kv in wanted)
+            {
+                int need = Mathf.Min(kv.Value, Quests.QuestNeeds.MaxForcedPerFloor);
+                for (int i = 0; i < Layout.enemies.Count && need > 0; i++)
+                    if (Layout.enemies[i].enemy == kv.Key && !diff.killed.Contains(Layout.enemies[i].id)) { taken.Add(i); need--; }
+                // pass 0: dead of the same kind come back; 1: dead others return as this kind; 2: living others turn into it
+                for (int pass = 0; pass < 3 && need > 0; pass++)
+                    for (int i = 0; i < Layout.enemies.Count && need > 0; i++)
+                    {
+                        if (taken.Contains(i)) continue;
+                        var s = Layout.enemies[i];
+                        bool dead = diff.killed.Contains(s.id), same = s.enemy == kv.Key;
+                        if (pass == 0 && !(dead && same)) continue;
+                        if (pass == 1 && !(dead && !same)) continue;
+                        if (pass == 2 && (dead || same || wanted.ContainsKey(s.enemy))) continue;
+                        if (dead) State.Revive(CurrentFloor, s.id);
+                        s.enemy = kv.Key;
+                        Layout.enemies[i] = s;
+                        taken.Add(i); need--;
+                    }
+            }
+        }
+
         void SpawnEnemies(FloorDiff diff)
         {
             var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/facing");
@@ -705,7 +746,7 @@ namespace Ashvale.Dungeon
                 if (diff.killed.Contains(s.id) || s.enemy == null) continue;
                 var e = EnemyFactory.Spawn(enemyPrefab, s.enemy, Layout.CellToWorld(s.cell), yaw, enemiesRoot, staging);
                 int id = s.id;
-                e.Damageable.Died += () => State.MarkKilled(floor, id);
+                e.Damageable.Died += () => State.MarkKilled(floor, id, Today);
             }
         }
     }

@@ -62,8 +62,22 @@ namespace Ashvale.Desert
             bool night = World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight;
             int budget = night || (climate != null && climate.Storm) ? nightBudget : dayBudget;
             if (climate != null && climate.InVillage) return;
+            if (SandwormFight.InProgress) return;   // nothing else joins the worm fight
             if (live.Count >= budget || Cinematics.Cutscene.Active) return;
             SpawnPack(hp, night);
+        }
+
+        readonly List<EnemyDefinition> kinds = new List<EnemyDefinition>();
+        List<Pack> QuestWanted()
+        {
+            var r = new List<Pack>();
+            var log = Quests.QuestNeeds.CurrentLog;
+            if (log == null) return r;
+            kinds.Clear();
+            foreach (var p in packs) if (p.enemy != null) kinds.Add(p.enemy);
+            var want = Quests.QuestNeeds.WantedEnemies(log, kinds);
+            foreach (var p in packs) if (p.enemy != null && want.ContainsKey(p.enemy)) r.Add(p);
+            return r;
         }
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
@@ -76,6 +90,15 @@ namespace Ashvale.Desert
             float r = Random.value * total;
             Pack pick = packs[0];
             foreach (var p in packs) { if (p.enemy == null || (p.nightOnly && !night)) continue; r -= p.weight; if (r <= 0f) { pick = p; break; } }
+            // a quest needs these creatures (kills or their drops): none around → always them, otherwise often
+            var wanted = QuestWanted();
+            if (wanted.Count > 0)
+            {
+                var w = wanted[Random.Range(0, wanted.Count)];
+                bool anyAlive = false;
+                foreach (var e in live) if (e != null && !e.IsDead && e.Definition == w.enemy) { anyAlive = true; break; }
+                if (!anyAlive || Random.value < 0.6f) pick = w;
+            }
             for (int attempt = 0; attempt < 8; attempt++)
             {
                 float a = Random.value * Mathf.PI * 2f, d = Random.Range(spawnMin, spawnMax);

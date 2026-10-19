@@ -15,16 +15,17 @@ MonoBehaviour:
   id: enemy_skeleton_captain
   displayName: Skeleton Captain
   tags: 1
-  maxHealth: 120
-  armor: 8
+  maxHealth: 180
+  armor: 10
   resistances: []
   moveSpeed: 3.2
   aggroRange: 10
   leashRange: 28
+  relentless: 0
   packAlertRadius: 12
   isRanged: 0
   attackType: 0
-  attackDamage: 12
+  attackDamage: 16
   attackRange: 1.4
   windup: 0.7
   recovery: 0.5
@@ -40,7 +41,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.2
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 45
+  xp: 60
   masteryKills: 15
   lootTable: {fileID: 11400000, guid: 9505535787f32024ca09dd589a563661, type: 2}
   visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}

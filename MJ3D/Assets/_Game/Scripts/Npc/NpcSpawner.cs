@@ -44,7 +44,7 @@ namespace Ashvale.Npc
             foreach (var def in residents)
             {
                 if (def == null) continue;
-                bool want = def.PresentNow(flags);
+                bool want = def.PresentNow(flags) && NpcSpot.Find(def.Current(12f).spot) != null;   // only residents of this region
                 live.TryGetValue(def, out var brain);
                 if (want && brain == null) live[def] = Spawn(def, parent);
                 else if (!want && brain != null) { Destroy(brain.gameObject); live.Remove(def); }

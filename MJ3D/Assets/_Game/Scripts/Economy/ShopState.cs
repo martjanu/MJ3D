@@ -31,9 +31,13 @@ namespace Ashvale.Economy
             Items.Clear();
             if (def.stock == null) return;
             var rng = new System.Random(Seed(worldSeed, def.id, day));
+            // the essentials first (e.g. Pell's map of the Sunscar): always there, never cut by the shelf size
+            foreach (var e in def.stock)
+                if (e.item != null && e.always && Items.Count < maxItems) Items.Add(new ItemInstance(e.item, Mathf.Min(Mathf.Max(1, e.min), e.item.maxStack)));
             foreach (var e in def.stock)
             {
                 if (e.item == null) continue;
+                if (e.always) { rng.NextDouble(); rng.Next(0, 1); continue; }   // keep the random draws of the others stable
                 bool inStock = rng.NextDouble() < e.chance;
                 int count = rng.Next(Mathf.Max(1, e.min), Mathf.Max(e.min, e.max) + 1);   // always draw: keeps later entries stable
                 if (!inStock) continue;

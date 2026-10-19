@@ -12,6 +12,8 @@ namespace Ashvale.Economy
         [Min(1)] public int max;
         [Tooltip("Chance the item is in stock after a refresh.")]
         [Range(0f, 1f)] public float chance;
+        [Tooltip("Always on the shelf after every refresh (listed first, never squeezed out).")]
+        public bool always;
     }
 
     /// <summary>
@@ -28,6 +30,8 @@ namespace Ashvale.Economy
         [TextArea(2, 4)] public string greeting;
         [Tooltip("Categories this shop buys. Empty = buys anything (general trader).")]
         public ItemCategory[] buys;
+        [Tooltip("Also buys Mage weapons and clothes (staffs, robes) even if Weapon/Armor isn't in 'buys' — the alchemist.")]
+        public bool buysMageGear;
         public StockEntry[] stock;
         [Tooltip("In-game days between stock refreshes.")]
         [Range(1, 14)] public int refreshDays = 3;
@@ -37,6 +41,7 @@ namespace Ashvale.Economy
         {
             if (def == null || def.category == ItemCategory.Quest) return false;
             if (buys == null || buys.Length == 0) return true;
+            if (buysMageGear && def.role == GearRole.Mage && (def.category == ItemCategory.Weapon || def.category == ItemCategory.Armor)) return true;
             foreach (var c in buys) if (c == def.category) return true;
             return false;
         }

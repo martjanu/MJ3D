@@ -17,6 +17,7 @@ MonoBehaviour:
   keeper: Mesa
   greeting: Remedies for the body, and for those who can read, the old desert spells.
   buys: 030000000400000005000000
+  buysMageGear: 1
   stock:
   - item: {fileID: 11400000, guid: f502f25ec5133ff449429ccd6d2dcab6, type: 2}
     min: 2

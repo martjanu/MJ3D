@@ -17,6 +17,7 @@ MonoBehaviour:
   keeper: Selwyn
   greeting: Ah, a customer! Mind the bottles, some of them bite.
   buys: 03000000050000000200000004000000
+  buysMageGear: 1
   stock:
   - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
     min: 3

@@ -42,6 +42,12 @@ namespace Ashvale.Dialogue
         public string RequestedService { get; private set; }
         /// <summary>Set when a choice asked for a story cutscene: the UI closes the talk and plays it.</summary>
         public string RequestedCutscene { get; set; }
+        /// <summary>
+        /// The service this NPC runs (shop, smithy, inn). Every node then also offers "Let's do business",
+        /// so a quest conversation never hides the shop.
+        /// </summary>
+        public string ServiceId { get; set; }
+        DialogueChoice tradeChoice, byeChoice;
 
         public DialogueRunner(IDialogueWorld world) { this.world = world; }
 
@@ -66,6 +72,20 @@ namespace Ashvale.Dialogue
             if (n.choices != null)
                 foreach (var c in n.choices)
                     if (c != null && Passes(c.conditions) && available.Count < 3) available.Add(c);
+            if (!string.IsNullOrEmpty(ServiceId))
+            {
+                foreach (var c in available)
+                    if (c.effects != null) foreach (var e in c.effects) if (e.kind == EffectKind.OpenService) return;
+                bool wasEmpty = available.Count == 0;
+                if (tradeChoice == null || tradeChoice.effects[0].key != ServiceId)
+                    tradeChoice = new DialogueChoice { text = "Let's do business.", next = null, effects = new[] { new DialogueEffect { kind = EffectKind.OpenService, key = ServiceId } } };
+                available.Add(tradeChoice);
+                if (wasEmpty)
+                {
+                    if (byeChoice == null) byeChoice = new DialogueChoice { text = "Farewell.", next = null };
+                    available.Add(byeChoice);
+                }
+            }
         }
 
         /// <summary>Take the i-th available choice (or end the talk when there are none).</summary>

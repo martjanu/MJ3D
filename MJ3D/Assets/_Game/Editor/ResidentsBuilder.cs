@@ -164,7 +164,7 @@ namespace Ashvale.EditorTools
             // ---------------- Sister Elowen ----------------
             list.Add(Npc("elowen", "Sister Elowen", "Keeper of the chapel", "Gentle, worried. Hears the dead under the hill in her prayers.",
                 new Color(0.85f, 0.85f, 0.8f), 1f, "",
-                Sched(6f, "church_door", "at the chapel", 17f, "church_yard", "in the churchyard", 21f, "church_door", "at the chapel"),
+                Sched(6f, "church_door", "at the chapel", 17f, "church_yard", "in the churchyard", 21f, "church_home", "asleep in the chapel"),
                 Graph("elowen",
                     Node("start", true, null,
                         "Peace be with you. You're going under the hill, aren't you? The dead down there were people once. Burn the bones you find, if you can. Fire sends them to rest.",
@@ -190,7 +190,7 @@ namespace Ashvale.EditorTools
             // ---------------- Old Fennick ----------------
             list.Add(Npc("fennick", "Old Fennick", "Retired adventurer", "Drunk, rambling, occasionally dead right. Lives in the tavern corner.",
                 new Color(0.55f, 0.5f, 0.45f), 0.95f, "",
-                Sched(10f, "tavern_1", "in his corner", 2f, "home_1", "sleeping it off"),
+                Sched(10f, "tavern_1", "in his corner", 2f, "inn_upstairs", "sleeping it off upstairs"),
                 Graph("fennick",
                     Node("start", true, null,
                         "Sit, sit. Mossfang Hollow, is it? I did three floors in my day. Three! Listen: the campfires are safe. The stairs are not. And never, ever sleep where you can hear chittering.",

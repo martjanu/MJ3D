@@ -69,7 +69,7 @@ namespace Ashvale.Cinematics
 
             // hide every screen-space UI canvas (HUD, toasts, region titles); ours is created after
             foreach (var cv in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
-                if (cv.isRootCanvas && cv.enabled && cv.renderMode != RenderMode.WorldSpace) { cv.enabled = false; hiddenCanvases.Add(cv); }
+                if (cv.isRootCanvas && cv.enabled && cv.renderMode != RenderMode.WorldSpace && cv.name != "Loading Canvas") { cv.enabled = false; hiddenCanvases.Add(cv); }   // the loading card stays until the scene has settled
 
             if (Cam != null)
             {

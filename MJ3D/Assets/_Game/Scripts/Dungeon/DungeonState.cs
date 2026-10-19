@@ -19,7 +19,13 @@ namespace Ashvale.Dungeon
         public readonly HashSet<int> explored = new HashSet<int>();
         public int visits;
         public int totalEnemies;
-        public bool cleared;   // once 100%, the floor stays empty for good
+        public bool cleared;   // 100 % killed: empty until it repopulates (see DungeonState.Regrow)
+        /// <summary>Game day the floor was cleared (-1 = unknown / old save).</summary>
+        public int clearedDay = -1;
+        /// <summary>Last game day the dead were topped up (-1 = never / old save).</summary>
+        public int refillDay = -1;
+        /// <summary>Game day each node was gathered (missing = unknown / old save → regrows on the next visit).</summary>
+        public readonly Dictionary<int, int> gatheredDay = new Dictionary<int, int>();
     }
 
     /// <summary>
@@ -66,30 +72,76 @@ namespace Ashvale.Dungeon
         }
 
         /// <summary>
-        /// Called when entering a floor. A fully cleared floor stays empty; otherwise some of the dead return
-        /// (survivors x regrowth, at least one), so a half-cleared floor slowly fills up again.
-        /// Deterministic per (seed, floor, visit).
+        /// Called when entering a floor: records the visit and the enemy total. Creatures come back once a
+        /// day in <see cref="Regrow"/>, not per visit, so running up and down the stairs refills nothing.
         /// </summary>
-        public void OnEnter(int floor, int totalEnemies, float regrowth)
+        public void OnEnter(int floor, int totalEnemies, float regrowth = 0f)
         {
             var d = Floor(floor);
             d.totalEnemies = totalEnemies;
             d.visits++;
-            if (d.visits == 1 || d.cleared || d.killed.Count == 0) return;
-            int alive = totalEnemies - d.killed.Count;
-            int back = Mathf.Min(d.killed.Count, Mathf.Max(1, Mathf.CeilToInt(alive * regrowth)));
-            var dead = new List<int>(d.killed);
-            dead.Sort();
-            var rng = new SeededRandom(MasterSeed, "floor:" + floor + "/regrow:" + d.visits);
-            rng.Shuffle(dead);
-            for (int i = 0; i < back; i++) d.killed.Remove(dead[i]);
+            if (d.cleared && d.killed.Count < totalEnemies) d.cleared = false;
         }
 
-        public void MarkKilled(int floor, int spawnId)
+        public void MarkKilled(int floor, int spawnId, int today = -1)
         {
             var d = Floor(floor);
             d.killed.Add(spawnId);
-            if (d.totalEnemies > 0 && d.killed.Count >= d.totalEnemies) d.cleared = true;
+            if (d.totalEnemies > 0 && d.killed.Count >= d.totalEnemies && !d.cleared) { d.cleared = true; d.clearedDay = today; }
+        }
+
+        public void MarkGathered(int floor, int nodeId, int today)
+        {
+            var d = Floor(floor);
+            d.gatheredNodes.Add(nodeId);
+            d.gatheredDay[nodeId] = today;
+        }
+
+        /// <summary>Herb patches, ore veins and crystals grow back after this many game days.</summary>
+        public const int NodeRegrowDays = 2;
+        /// <summary>Each new game day, this share of the missing creatures comes back (cleared 100 % → 50 % → 75 % → 87 %...).</summary>
+        public const float DailyRefill = 0.5f;
+
+        /// <summary>
+        /// Called before <see cref="OnEnter"/> on a new visit: gathered resources older than
+        /// <see cref="NodeRegrowDays"/> grow back, and for every game day since the last top-up half of the
+        /// dead creatures return (rounded up, so a floor never stays empty). The boss floor never refills.
+        /// </summary>
+        public void Regrow(int floor, int today, bool canRepopulate)
+        {
+            var d = Floor(floor);
+            if (d.gatheredNodes.Count > 0)
+            {
+                var back = new List<int>();
+                foreach (var id in d.gatheredNodes)
+                    if (!d.gatheredDay.TryGetValue(id, out int day) || day < 0 || today - day >= NodeRegrowDays) back.Add(id);
+                foreach (var id in back) { d.gatheredNodes.Remove(id); d.gatheredDay.Remove(id); }
+            }
+            if (!canRepopulate) return;
+            int from = d.refillDay >= 0 ? d.refillDay : d.clearedDay >= 0 ? d.clearedDay : today - 1;   // old saves: one top-up
+            int days = Mathf.Clamp(today - from, 0, 10);
+            d.refillDay = Mathf.Max(from, today);
+            if (days <= 0 || d.killed.Count == 0) return;
+            var dead = new List<int>(d.killed);
+            dead.Sort();
+            var rng = new SeededRandom(MasterSeed, "floor:" + floor + "/refill:" + today);
+            rng.Shuffle(dead);
+            int left = dead.Count, at = 0;
+            for (int i = 0; i < days && left > 0; i++)
+            {
+                int revive = Mathf.Min(left, Mathf.Max(1, Mathf.CeilToInt(left * DailyRefill)));
+                for (int k = 0; k < revive; k++) d.killed.Remove(dead[at++]);
+                left -= revive;
+            }
+            d.cleared = false;
+            d.clearedDay = -1;
+        }
+
+        /// <summary>Bring one dead creature back right now (quest guarantee).</summary>
+        public void Revive(int floor, int spawnId)
+        {
+            var d = Floor(floor);
+            if (d.killed.Remove(spawnId)) { d.cleared = false; d.clearedDay = -1; }
         }
     }
 }

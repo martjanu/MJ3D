@@ -431,6 +431,8 @@ namespace Ashvale.AI
             if (NoLoot && Stolen == null) { StartCoroutine(FadeAway()); return; }   // summoned spawn: nothing to loot, the body melts away
             if (!TryGetComponent(out Interaction.Corpse corpse)) corpse = gameObject.AddComponent<Interaction.Corpse>();
             corpse.Fill(NoLoot ? null : definition.lootTable, definition.displayName);
+            if (!NoLoot)   // a quest still needs what this creature carries: it always drops
+                foreach (var it in Quests.QuestNeeds.GuaranteedDrops(Quests.QuestNeeds.CurrentLog, definition.lootTable, corpse.Items)) corpse.AddItem(it);
             if (Stolen != null) { corpse.AddItem(Stolen); Stolen = null; }
         }
     }

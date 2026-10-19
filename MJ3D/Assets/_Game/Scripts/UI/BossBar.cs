@@ -37,12 +37,26 @@ namespace Ashvale.UI
 
         /// <summary>Expedition bosses (Mummy Priest, Giant Snake) are plain enemies: the bar shows while you're close.</summary>
         public static AI.EnemyAI Expedition;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Expedition = null;
+        /// <summary>The Chapter II sandworm (a custom boss, not an EnemyAI).</summary>
+        public static Desert.Sandworm Custom;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; }
 
         void Update()
         {
             if (bar == null) return;
             var hero = Player.Hero.Current;
+            if (boss == null && Custom != null)
+            {
+                bool alive = Custom.Damageable.IsAlive;
+                bar.SetVisible(alive); name_.enabled = alive;
+                if (alive)
+                {
+                    bar.Set(Custom.Damageable.Health.Current, Custom.Damageable.Health.Max);
+                    string wormLabel = Desert.Sandworm.DisplayName + "  ·  " + Custom.PhaseLabel + (Custom.Surfaced ? "" : " · under the sand");
+                    if (name_.text != wormLabel) name_.text = wormLabel;
+                }
+                return;
+            }
             if (boss == null && Expedition != null && hero != null)
             {
                 bool near = !Expedition.IsDead && Vector3.Distance(Expedition.transform.position, hero.transform.position) < 16f;

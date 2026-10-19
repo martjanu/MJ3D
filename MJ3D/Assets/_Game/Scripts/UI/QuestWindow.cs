@@ -21,9 +21,11 @@ namespace Ashvale.UI
         bool dirty = true;
 
         public static bool IsOpen { get; private set; }
+        RectTransform scroll;
 
         void Start()
         {
+            GameWindow.RegisterPanel(() => this != null && IsOpen, () => { if (this != null) Close(); });
             var canvas = MenuStyle.CreateCanvas("Quest Canvas", 25, transform);
             var win = UIFactory.Image("Quest Log", canvas.transform, MenuStyle.InkSolid, true);
             root = win.rectTransform;
@@ -42,11 +44,14 @@ namespace Ashvale.UI
             MenuStyle.At(rank, 0f, 60f, W, 24f);
             MenuStyle.Ornament(root, X, 92f, ColW, MenuStyle.GoldLine);
 
-            body = MenuStyle.Label("Body", root, "", MenuStyle.Body, 18, MenuStyle.TextBody, TextAnchor.UpperLeft);
+            // the list scrolls (mouse wheel / gold bar) so long logs never spill out of the window
+            scroll = UIScroll.Create(root, X, 108f, ColW + UIScroll.BarW + 8f, H - 136f);
+            body = MenuStyle.Label("Body", scroll, "", MenuStyle.Body, 18, MenuStyle.TextBody, TextAnchor.UpperLeft);
             body.supportRichText = true;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.verticalOverflow = VerticalWrapMode.Overflow;
             body.lineSpacing = 1.05f;
-            MenuStyle.At(body, X, 108f, ColW, H - 140f);
+            MenuStyle.At(body, 0f, 0f, ColW, 10f);
 
             empty = MenuStyle.Label("Empty", root, "No quests yet. Talk to the people of Ashvale; work finds those who ask.", MenuStyle.BodyItalic, 18, MenuStyle.TextMuted, TextAnchor.UpperLeft);
             empty.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -77,7 +82,7 @@ namespace Ashvale.UI
         {
             if (root == null) return;
             if (GameInput.QuestsPressed) { if (IsOpen) Close(); else Open(); }
-            else if (IsOpen && GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); }
+            else if (IsOpen) GameWindow.HandleEsc();
             if (IsOpen && dirty) Refresh();
         }
 
@@ -123,6 +128,8 @@ namespace Ashvale.UI
                     sb.Append('\n');
                 }
                 if (q.State == QuestState.Complete) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextBright)).Append("><i>").Append(q.Def.turnInHint).Append("</i></color>\n");
+                string reward = RewardText(q.Def.reward);
+                if (reward.Length > 0) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Reward: ").Append(reward).Append("</i></color>\n");
                 sb.Append('\n');
             }
             if (done.Count > 0)
@@ -131,6 +138,19 @@ namespace Ashvale.UI
                 foreach (var q in done) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append(">✓  ").Append(q.Def.title).Append("</color>\n");
             }
             body.text = sb.ToString();
+            float hgt = Mathf.Max(10f, body.preferredHeight + 12f);
+            body.rectTransform.sizeDelta = new Vector2(ColW, hgt);
+            UIScroll.SetHeight(scroll, hgt);
+        }
+
+        static string RewardText(QuestReward r)
+        {
+            var parts = new List<string>();
+            if (r.gold > 0) parts.Add(r.gold + " gold");
+            if (r.xp > 0) parts.Add(r.xp + " XP");
+            if (r.item != null) parts.Add((r.itemCount > 1 ? r.itemCount + "× " : "") + r.item.displayName);
+            if (r.rankPoints > 0) parts.Add("+" + r.rankPoints + " rank");
+            return string.Join("  ·  ", parts.ToArray());
         }
     }
 }

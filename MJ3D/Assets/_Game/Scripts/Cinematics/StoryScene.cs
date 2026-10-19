@@ -41,6 +41,8 @@ namespace Ashvale.Cinematics
 
         protected float HeroPitch => Cutscene.VoicePitch("hero_" + heroName);
         protected static float Pitch(string npcId) => Cutscene.VoicePitch(npcId);
+        /// <summary>Cutscenes play at whatever time it is in the game (no forced dusk or noon).</summary>
+        public static bool IsNight => GameSession.Current != null && GameSession.Current.Clock != null && GameSession.Current.Clock.IsNight;
 
         protected static T Launch<T>(string name) where T : StoryScene
         {
@@ -191,6 +193,13 @@ namespace Ashvale.Cinematics
             Vector3 right = Vector3.Cross(Vector3.up, d);
             return from.position - d * back + right * side + Vector3.up * height;
         }
+
+        /// <summary>The orb's spot on the ground (it hangs over the Hollow path) and the flat direction from it toward the village well.</summary>
+        protected static Vector3 OrbGround => Desert.Sandworm.Ground(new Vector3(SkyOrb.Anchor.x, 0f, SkyOrb.Anchor.z));
+        protected static Vector3 OrbToVillage { get { Vector3 d = new Vector3(2.5f, 0f, -2.5f) - SkyOrb.Anchor; d.y = 0f; return d.normalized; } }
+        /// <summary>A grounded spot on the village side of the orb, <paramref name="dist"/> metres out (+ sideways).</summary>
+        protected static Vector3 OrbView(float dist, float sideways = 0f)
+            => Desert.Sandworm.Ground(OrbGround + OrbToVillage * dist + Vector3.Cross(Vector3.up, OrbToVillage) * sideways);
 
         protected static Vector3 Head(Transform t, float h = 1.45f) => t.position + Vector3.up * h;
 

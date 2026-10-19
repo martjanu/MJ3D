@@ -27,7 +27,8 @@ namespace Ashvale.Npc
         NavMeshAgent agent;
         NpcSpot spot;
         string spotId;
-        float nextCheck;
+        float nextCheck, stuckFor;
+        Vector3 stuckFrom;
         bool talking;
 
         public NpcDefinition Definition => definition;
@@ -37,10 +38,13 @@ namespace Ashvale.Npc
         /// <summary>Standing at the scheduled spot (close enough), not walking.</summary>
         public bool AtSpot { get; private set; }
         public bool Talking => talking;
+        /// <summary>Gone in through their front door (night): hidden, not interactable, the house is locked.</summary>
+        public bool Inside { get; private set; }
+        public string HomeSpotId => Inside ? spotId : null;
 
         public float InteractRange => 4f;   // generous: some NPCs stand behind counters
         public Vector3 InteractPoint => transform.position;
-        public bool CanInteract => definition != null && definition.dialogue != null && !talking;
+        public bool CanInteract => definition != null && definition.dialogue != null && !talking && !Inside;
 
         void Awake() => agent = GetComponent<NavMeshAgent>();
 
@@ -88,7 +92,7 @@ namespace Ashvale.Npc
                 nextCheck = Time.time + 0.5f;
                 UpdateSchedule(false);
             }
-            if (spot == null) return;
+            if (spot == null || Inside) return;
             float d = PlayerInteraction.Distance(transform.position, spot.transform.position);
             bool arrived = d <= 0.45f;
             if (arrived != AtSpot)
@@ -97,6 +101,64 @@ namespace Ashvale.Npc
                 if (arrived && agent.isOnNavMesh) agent.ResetPath();
             }
             if (AtSpot) Face(spot.transform.forward);
+            // walled in (a counter's corner of the NavMesh, a crowd): after a few seconds without progress, slip
+            // through to the spot as if by a back door, so nobody is ever left standing in the street at night
+            if (!AtSpot && agent.isOnNavMesh)
+            {
+                if ((transform.position - stuckFrom).sqrMagnitude > 0.25f) { stuckFrom = transform.position; stuckFor = 0f; }
+                else if ((stuckFor += Time.deltaTime) > 4f) { stuckFor = 0f; WarpTo(spot); }
+            }
+            else stuckFor = 0f;
+            if (AtSpot && spot.home) GoInside(true);
+            // the door spot itself may sit just off the NavMesh: close enough and stopped also counts
+            else if (spot.home && d < 1.8f && agent.isOnNavMesh && !agent.pathPending && agent.remainingDistance < 0.6f) GoInside(true);
+        }
+
+        // ---------------- home ----------------
+
+        void WarpTo(NpcSpot s)
+        {
+            var p = s.transform.position;
+            if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) p = hit.position;
+            agent.Warp(p);
+            transform.rotation = s.transform.rotation;
+        }
+
+        /// <summary>In through the door: the villager vanishes from the street and the house counts as locked.</summary>
+        void GoInside(bool sound)
+        {
+            if (Inside) return;
+            Inside = true;
+            if (sound) Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.55f, 1.1f, transform.position);
+            if (agent.isOnNavMesh) agent.ResetPath();
+            agent.enabled = false;
+            SetVisible(false);
+        }
+
+        /// <summary>Out of the door again in the morning, then off to the next spot.</summary>
+        void ComeOut()
+        {
+            if (!Inside) return;
+            Inside = false;
+            agent.enabled = true;
+            var p = transform.position;
+            if (NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) p = hit.position;
+            agent.Warp(p);
+            SetVisible(true);
+        }
+
+        void SetVisible(bool on)
+        {
+            foreach (Transform c in transform) c.gameObject.SetActive(on);
+            foreach (var col in GetComponents<Collider>()) col.enabled = on;
+        }
+
+        /// <summary>Who is asleep behind this home's door right now.</summary>
+        public static List<NpcBrain> InsideAt(string homeSpotId)
+        {
+            var list = new List<NpcBrain>();
+            foreach (var n in All) if (n != null && n.Inside && n.spotId == homeSpotId) list.Add(n);
+            return list;
         }
 
         void UpdateSchedule(bool teleport)
@@ -106,7 +168,8 @@ namespace Ashvale.Npc
             if (definition == null) return;
             var entry = definition.Current(hour);
             Activity = entry;
-            if (entry.spot == spotId && spot != null) { if (!AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(spot.transform.position); return; }
+            if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(spot.transform.position); return; }
+            if (Inside) ComeOut();
             spotId = entry.spot;
             spot = NpcSpot.Find(spotId);
             AtSpot = false;
@@ -118,6 +181,7 @@ namespace Ashvale.Npc
                 agent.Warp(p);
                 transform.rotation = spot.transform.rotation;
                 AtSpot = true;
+                if (spot.home) GoInside(false);   // the town loads at night: already in bed
             }
             else agent.SetDestination(spot.transform.position);
         }

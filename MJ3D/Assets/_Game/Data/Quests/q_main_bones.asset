@@ -29,10 +29,11 @@ MonoBehaviour:
     count: 5
     text: Bring Brannoc bones
   reward:
-    gold: 80
+    gold: 200
     xp: 90
     rankPoints: 35
     item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
     itemCount: 2
   requires: q_main_first_descent
   requiresFlag: 
+  endsChapter: 0

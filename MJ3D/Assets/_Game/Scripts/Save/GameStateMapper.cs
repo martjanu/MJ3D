@@ -112,6 +112,9 @@ namespace Ashvale.Save
                 fd.openedDoors.AddRange(f.openedDoors); fd.openedDoors.Sort();
                 fd.takenKeys.AddRange(f.takenKeys); fd.takenKeys.Sort();
                 fd.gatheredNodes.AddRange(f.gatheredNodes); fd.gatheredNodes.Sort();
+                foreach (var g in fd.gatheredNodes) fd.gatheredDays.Add(f.gatheredDay.TryGetValue(g, out int gd) ? gd : -1);
+                fd.clearedDay = f.clearedDay;
+                fd.refillDay = f.refillDay;
                 fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
                 foreach (var l in f.lanterns) { fd.lanternItems.Add(l.Key); fd.lanternPos.Add(l.Value.x); fd.lanternPos.Add(l.Value.y); fd.lanternPos.Add(l.Value.z); }
                 fd.explored.AddRange(f.explored); fd.explored.Sort();
@@ -135,7 +138,14 @@ namespace Ashvale.Save
                 foreach (var c in fd.lootedChests) f.lootedChests.Add(c);
                 if (fd.openedDoors != null) foreach (var c in fd.openedDoors) f.openedDoors.Add(c);
                 if (fd.takenKeys != null) foreach (var c in fd.takenKeys) f.takenKeys.Add(c);
-                if (fd.gatheredNodes != null) foreach (var c in fd.gatheredNodes) f.gatheredNodes.Add(c);
+                if (fd.gatheredNodes != null)
+                    for (int gi = 0; gi < fd.gatheredNodes.Count; gi++)
+                    {
+                        f.gatheredNodes.Add(fd.gatheredNodes[gi]);
+                        if (fd.gatheredDays != null && gi < fd.gatheredDays.Count) f.gatheredDay[fd.gatheredNodes[gi]] = fd.gatheredDays[gi];
+                    }
+                f.clearedDay = fd.cleared ? fd.clearedDay : -1;
+                f.refillDay = fd.refillDay;
                 if (fd.revealedSecrets != null) foreach (var c in fd.revealedSecrets) f.revealedSecrets.Add(c);
                 if (fd.lanternItems != null && fd.lanternPos != null)
                     for (int i = 0; i < fd.lanternItems.Count && i * 3 + 2 < fd.lanternPos.Count; i++)

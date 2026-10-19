@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_vulture
   displayName: Vulture
   tags: 4
-  maxHealth: 60
-  armor: 1
+  maxHealth: 120
+  armor: 2
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 9
+  attackDamage: 18
   attackRange: 1.6
   windup: 0.4
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 16
+  xp: 24
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: c663d0155fe910f4ab72fd3c142ea139, type: 2}
   visualPrefab: {fileID: 0}

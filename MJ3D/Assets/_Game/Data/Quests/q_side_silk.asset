@@ -25,10 +25,11 @@ MonoBehaviour:
     count: 5
     text: Collect spider silk
   reward:
-    gold: 90
+    gold: 200
     xp: 60
     rankPoints: 15
     item: {fileID: 0}
     itemCount: 1
   requires: q_main_bones
   requiresFlag: 
+  endsChapter: 0

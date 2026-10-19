@@ -14,11 +14,11 @@ namespace Ashvale.UI
     /// </summary>
     public class DialogueWindow : MonoBehaviour
     {
-        const float W = 960f, H = 236f;
+        const float W = 960f, H = 262f;
 
         RectTransform root;
         Text speaker, title, line;
-        MenuItemView[] answers = new MenuItemView[3];
+        MenuItemView[] answers = new MenuItemView[4];
         MenuGroup group;
         NpcBrain npc;
         HeroDialogue hero;
@@ -28,6 +28,7 @@ namespace Ashvale.UI
 
         void Start()
         {
+            GameWindow.RegisterPanel(() => this != null && IsOpen, () => { if (this != null) Close(); });
             var canvas = MenuStyle.CreateCanvas("Dialogue Canvas", 30, transform);
             var panel = UIFactory.Image("Dialogue", canvas.transform, MenuStyle.InkSolid, true);
             root = panel.rectTransform;
@@ -69,6 +70,7 @@ namespace Ashvale.UI
         {
             var h = Hero.Current;
             if (h == null || e.npc == null || !h.TryGetComponent(out hero)) return;
+            hero.Runner.ServiceId = e.npc.Definition.runsService;
             if (!hero.Runner.Start(e.npc.Definition.dialogue))
             {
                 UIMessageEvent.Show(e.npc.DisplayName + " has nothing to say right now.");
@@ -136,6 +138,7 @@ namespace Ashvale.UI
                 hero.Runner.RequestedCutscene = null;
                 Cinematics.StoryCutscenes.Play(id);
             }
+            Cinematics.StoryDirector.PlayPending();   // a story scene earned by the quest just handed in
         }
 
         // ---------------- voice: typewriter text with babble syllables ----------------
@@ -188,9 +191,9 @@ namespace Ashvale.UI
         {
             if (!IsOpen) return;
             TickVoice();
-            if (GameInput.PausePressed && !GameWindow.EscConsumedThisFrame) { GameWindow.ConsumeEsc(); Close(); return; }
+            if (GameWindow.HandleEsc()) return;
             if (Time.unscaledTime - openedAt < 0.15f) return;   // don't eat the click that opened the talk
-            for (int i = 0; i < 3; i++) if (GameInput.NumberPressed(i + 1)) { Pick(i); return; }
+            for (int i = 0; i < answers.Length; i++) if (GameInput.NumberPressed(i + 1)) { Pick(i); return; }
             group.Tick();
         }
     }

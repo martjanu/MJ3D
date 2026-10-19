@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_scorpion
   displayName: Sand Scorpion
   tags: 4
-  maxHealth: 110
-  armor: 6
+  maxHealth: 200
+  armor: 10
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 14
+  attackDamage: 24
   attackRange: 1.4
   windup: 0.55
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 30
+  xp: 46
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 15b3460e63a6b0a479efc415b4a8eea3, type: 2}
   visualPrefab: {fileID: 0}

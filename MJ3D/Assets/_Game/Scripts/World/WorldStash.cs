@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Save;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.World
+{
+    /// <summary>
+    /// Where things the hero isn't carrying live:
+    /// <list type="bullet">
+    /// <item>The Adventurers' Guild storage chest — safe forever, 5 gold per stack put in (<see cref="Storage"/>).</item>
+    /// <item>Sacks left lying around in town or the desert. They survive trips to other places, but after a game
+    /// day somebody walks off with them (quietly, when the hero isn't looking). Dungeon drops are not kept.</item>
+    /// </list>
+    /// Saved with the game.
+    /// </summary>
+    public static class WorldStash
+    {
+        public const int DepositFee = 5;
+        public const int StorageSlots = 36;
+        public const double PileLifetimeMinutes = 24 * 60;
+
+        public static readonly List<ItemInstance> Storage = new List<ItemInstance>();
+        static readonly List<PileData> piles = new List<PileData>();
+        static bool skipSnapshot;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() { Storage.Clear(); piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Hook() { SceneManager.sceneLoaded -= OnSceneLoaded; SceneManager.sceneLoaded += OnSceneLoaded; }
+
+        public static double Now => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.TotalMinutes : 0d;
+
+        /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
+        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene;
+
+        public static void Clear() { Storage.Clear(); piles.Clear(); }
+
+        // ---------------- storage ----------------
+
+        public static bool Deposit(ItemInstance it)
+        {
+            if (it == null) return false;
+            foreach (var s in Storage)
+                if (s.CanStackWith(it) && s.Count + it.Count <= s.Definition.maxStack) { s.Count += it.Count; return true; }
+            if (Storage.Count >= StorageSlots) return false;
+            Storage.Add(it);
+            return true;
+        }
+
+        // ---------------- piles ----------------
+
+        /// <summary>Remember the sacks of the scene being left (called before every scene change).</summary>
+        public static void SnapshotScene(string scene)
+        {
+            if (skipSnapshot) { skipSnapshot = false; return; }
+            if (!KeepsPiles(scene)) return;
+            piles.RemoveAll(p => p.scene == scene);
+            foreach (var pile in DroppedPile.All)
+                if (pile != null) piles.Add(ToData(pile, scene));
+        }
+
+        static PileData ToData(DroppedPile pile, string scene)
+        {
+            var pos = pile.transform.position;
+            var d = new PileData { scene = scene, title = pile.Container.Title, x = pos.x, y = pos.y, z = pos.z, droppedAt = pile.DroppedAt };
+            foreach (var it in pile.Container.Items) d.items.Add(GameStateMapper.ToData(it));
+            return d;
+        }
+
+        static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (!KeepsPiles(scene.name) || piles.Count == 0) return;
+            Core.Services.TryGet(out GameDatabase db);
+            double now = Now;
+            foreach (var p in piles.ToArray())
+            {
+                if (p.scene != scene.name) continue;
+                piles.Remove(p);
+                if (now - p.droppedAt >= PileLifetimeMinutes) continue;   // someone took it while you were away
+                var items = new List<ItemInstance>();
+                foreach (var d in p.items) { var it = GameStateMapper.FromData(d, db); if (it != null) items.Add(it); }
+                if (items.Count == 0) continue;
+                DroppedPile.Restore(new Vector3(p.x, p.y, p.z), p.title, items, p.droppedAt);
+            }
+        }
+
+        // ---------------- save ----------------
+
+        public static void Capture(SaveData data)
+        {
+            data.storage.Clear();
+            foreach (var it in Storage) data.storage.Add(GameStateMapper.ToData(it));
+            data.piles.Clear();
+            data.piles.AddRange(piles);
+            string scene = SceneManager.GetActiveScene().name;
+            if (KeepsPiles(scene))
+            {
+                data.piles.RemoveAll(p => p.scene == scene);
+                foreach (var pile in DroppedPile.All) if (pile != null) data.piles.Add(ToData(pile, scene));
+            }
+        }
+
+        /// <summary>Load: replace storage and remembered sacks. The scene about to be left must not overwrite them.</summary>
+        public static void Apply(SaveData data)
+        {
+            Core.Services.TryGet(out GameDatabase db);
+            Storage.Clear();
+            if (data.storage != null)
+                foreach (var d in data.storage) { var it = GameStateMapper.FromData(d, db); if (it != null) Storage.Add(it); }
+            piles.Clear();
+            if (data.piles != null) piles.AddRange(data.piles);
+            skipSnapshot = true;
+        }
+    }
+}

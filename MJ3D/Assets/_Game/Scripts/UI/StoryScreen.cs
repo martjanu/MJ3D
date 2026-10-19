@@ -14,11 +14,12 @@ namespace Ashvale.UI
     /// </summary>
     public class StoryScreen : MonoBehaviour
     {
-        const float W = 760f, X = 64f, ColW = W - 2f * X;
+        const float W = 860f, X = 70f, ColW = W - 2f * X;
 
         RectTransform root, card;
         Image overlay;
-        Text kicker, title, subtitle, body, stats;
+        Text kicker, title, subtitle, body, stats, stats2;
+        readonly List<Canvas> hiddenCanvases = new List<Canvas>();
         MenuGroup group;
         readonly List<MenuItemView> buttons = new List<MenuItemView>();
         float openedAt;
@@ -29,7 +30,7 @@ namespace Ashvale.UI
         void Start()
         {
             var canvas = MenuStyle.CreateCanvas("Story Canvas", 40, transform);
-            overlay = UIFactory.Image("Story Overlay", canvas.transform, new Color(0.02f, 0.02f, 0.035f, 0.92f), true);
+            overlay = UIFactory.Image("Story Overlay", canvas.transform, new Color(0.02f, 0.02f, 0.035f, 0.97f), true);
             root = overlay.rectTransform;
             UIFactory.Fill(root);
 
@@ -46,10 +47,15 @@ namespace Ashvale.UI
             MenuStyle.At(kicker, 0f, 78f, W, 22f);
             title = MenuStyle.Label("Title", card, "", MenuStyle.Display, 40, MenuStyle.Gold, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
-            MenuStyle.At(title, 0f, 102f, W, 54f);
+            MenuStyle.At(title, 20f, 102f, W - 40f, 54f);
+            title.horizontalOverflow = HorizontalWrapMode.Overflow;   // one line; Show() shrinks long titles to fit
             MenuStyle.Ornament(card, X + 120f, 164f, ColW - 240f, MenuStyle.GoldLine);
             subtitle = MenuStyle.Label("Subtitle", card, "", MenuStyle.BodyItalic, 22, MenuStyle.TextBody, TextAnchor.MiddleCenter);
-            MenuStyle.At(subtitle, 0f, 176f, W, 30f);
+            MenuStyle.At(subtitle, X, 176f, ColW, 30f);
+            subtitle.horizontalOverflow = HorizontalWrapMode.Wrap;
+            subtitle.resizeTextForBestFit = true;
+            subtitle.resizeTextMinSize = 14;
+            subtitle.resizeTextMaxSize = 22;
 
             body = MenuStyle.Label("Body", card, "", MenuStyle.Body, 20, MenuStyle.TextBody, TextAnchor.UpperCenter);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -59,7 +65,11 @@ namespace Ashvale.UI
             stats = MenuStyle.Label("Stats", card, "", MenuStyle.Body, 19, MenuStyle.TextBright, TextAnchor.UpperCenter);
             stats.supportRichText = true;
             stats.lineSpacing = 1.15f;
-            MenuStyle.At(stats, X, 330f, ColW, 180f);
+            MenuStyle.At(stats, X, 330f, ColW / 2f - 10f, 120f);
+            stats2 = MenuStyle.Label("Stats 2", card, "", MenuStyle.Body, 19, MenuStyle.TextBright, TextAnchor.UpperCenter);
+            stats2.supportRichText = true;
+            stats2.lineSpacing = 1.15f;
+            MenuStyle.At(stats2, X + ColW / 2f + 10f, 330f, ColW / 2f - 10f, 120f);
 
             var hint = MenuStyle.KeyHint(card, "ENTER", "CONTINUE");
             hint.anchorMin = hint.anchorMax = new Vector2(1f, 0f);
@@ -129,13 +139,13 @@ namespace Ashvale.UI
                 Row("Days in Ashvale", s.Clock.Day.ToString(), soft, gold) +
                 Row("Time played", PlayTime(st.PlaySeconds), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
-                Row("Deepest floor", st.DeepestFloor.ToString(), soft, gold) +
+                Row("Deepest floor", st.DeepestFloor.ToString(), soft, gold) + "|" +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) +
                 Row("Gold earned", st.GoldEarned.ToString(), soft, gold) +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
                 Row("Guild rank", s.Quests.CurrentRank.ToString(), soft, gold);
             bool chapter2 = Application.CanStreamedLevelBeLoaded(GameSession.DesertScene);
-            Show("CHAPTER I · COMPLETE", "THE TELEPORTATION INCIDENT", "Ashvale, the night everyone was scattered",
+            Show("CHAPTER I · COMPLETE", "THE TELEPORTATION INCIDENT", Cinematics.IncidentCutscene.Subtitle,
                 "The Queen burned in blue fire, the orb tore Ashvale apart and scattered everyone you knew. " +
                 Cinematics.Romance.Name + " is out there somewhere. " + (chapter2 ? "Chapter II begins under a burning sky." : "Chapter II — coming soon."),
                 lines,
@@ -164,15 +174,33 @@ namespace Ashvale.UI
             root.gameObject.SetActive(true);
             kicker.text = MenuStyle.Spaced(kickerText);
             title.text = MenuStyle.Spaced(titleText);
+            title.fontSize = 40;   // long titles shrink until they fit on one line inside the frame
+            while (title.fontSize > 20 && title.preferredWidth > W - 70f) title.fontSize -= 2;
             subtitle.text = subtitleText;
             body.text = bodyText;
             bool hasStats = !string.IsNullOrEmpty(statsText);
             stats.gameObject.SetActive(hasStats);
-            stats.text = statsText ?? "";
-            float bodyH = hasStats ? 100f : 220f;
-            MenuStyle.At(body, X, 222f, ColW, bodyH);
-            float y = hasStats ? 520f : 470f;
-            card.sizeDelta = new Vector2(W, hasStats ? 640f : 580f);
+            stats2.gameObject.SetActive(hasStats);
+            var cols = (statsText ?? "").Split('|');
+            stats.text = cols[0].TrimEnd('\n');
+            stats2.text = cols.Length > 1 ? cols[1].TrimEnd('\n') : "";
+            // stack everything top-down from the real text heights so nothing overlaps
+            float y = 220f;
+            MenuStyle.At(body, X, y, ColW, 40f);
+            float bodyH = Mathf.Ceil(body.preferredHeight) + 4f;
+            MenuStyle.At(body, X, y, ColW, bodyH);
+            y += bodyH + 22f;
+            if (hasStats)
+            {
+                MenuStyle.At(stats, X, y, ColW / 2f - 10f, 40f);
+                MenuStyle.At(stats2, X + ColW / 2f + 10f, y, ColW / 2f - 10f, 40f);
+                float sh = Mathf.Ceil(Mathf.Max(stats.preferredHeight, stats2.preferredHeight)) + 4f;
+                MenuStyle.At(stats, X, y, ColW / 2f - 10f, sh);
+                MenuStyle.At(stats2, X + ColW / 2f + 10f, y, ColW / 2f - 10f, sh);
+                y += sh + 26f;
+            }
+            else y += 20f;
+            HideOtherUi(true);
 
             foreach (var b in buttons) if (b != null) Destroy(b.gameObject);
             buttons.Clear();
@@ -182,7 +210,8 @@ namespace Ashvale.UI
             var widths = new float[labels.Length];
             for (int i = 0; i < labels.Length; i++) { widths[i] = Mathf.Max(220f, 40f + labels[i].Length * 22f); total += widths[i] + gap; }
             bool stack = total > W - 40f;   // too wide for one row: one button per row, centred
-            if (stack) card.sizeDelta += new Vector2(0f, 46f * (labels.Length - 1));
+            int rows = stack ? labels.Length : 1;
+            card.sizeDelta = new Vector2(W, y + rows * 46f + 64f);   // room for the ENTER hint under the buttons
             float x = (W - total) / 2f;
             for (int i = 0; i < labels.Length; i++)
             {
@@ -210,6 +239,23 @@ namespace Ashvale.UI
             Time.timeScale = previousTimeScale;
             GameInput.GameplayBlocked = false;
             root.gameObject.SetActive(false);
+            HideOtherUi(false);
+        }
+
+        /// <summary>The HUD (skill bar, toasts, bars) is switched off behind the card so nothing shows through it.</summary>
+        void HideOtherUi(bool hide)
+        {
+            if (hide)
+            {
+                hiddenCanvases.Clear();
+                foreach (var hud in FindObjectsByType<HUD>(FindObjectsSortMode.None))
+                    if (hud.Canvas != null && hud.Canvas.enabled) { hud.Canvas.enabled = false; hiddenCanvases.Add(hud.Canvas); }
+            }
+            else
+            {
+                foreach (var c in hiddenCanvases) if (c != null) c.enabled = true;
+                hiddenCanvases.Clear();
+            }
         }
 
         void OnDestroy() { if (IsOpen) { Time.timeScale = previousTimeScale; GameInput.GameplayBlocked = false; } }

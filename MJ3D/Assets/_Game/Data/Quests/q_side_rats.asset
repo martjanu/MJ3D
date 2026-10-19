@@ -25,10 +25,11 @@ MonoBehaviour:
     count: 12
     text: Kill giant rats
   reward:
-    gold: 30
+    gold: 75
     xp: 25
     rankPoints: 10
     item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
     itemCount: 3
   requires: 
   requiresFlag: guild_registered
+  endsChapter: 0

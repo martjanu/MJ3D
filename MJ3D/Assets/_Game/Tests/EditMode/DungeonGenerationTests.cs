@@ -105,20 +105,14 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void Regrowth_RevivesSome_ClearedStaysEmpty()
+        public void ReEnteringTheSameDay_RevivesNobody()
         {
             var st = new DungeonState(99, 2);
-            st.OnEnter(1, 20, 0.1f);
-            for (int i = 0; i < 10; i++) st.MarkKilled(1, i);
+            st.Regrow(1, 4, true); st.OnEnter(1, 20);
+            for (int i = 0; i < 10; i++) st.MarkKilled(1, i, 4);
             Assert.AreEqual(50f, st.ClearedPercent(1), 0.01f);
-            st.OnEnter(1, 20, 0.1f);   // 10 alive -> 1 returns
-            Assert.AreEqual(9, st.Floor(1).killed.Count);
-
-            for (int i = 0; i < 20; i++) st.MarkKilled(1, i);
-            Assert.IsTrue(st.Floor(1).cleared);
-            st.OnEnter(1, 20, 0.1f);
-            Assert.AreEqual(100f, st.ClearedPercent(1), 0.01f);
-            Assert.AreEqual(20, st.Floor(1).killed.Count);
+            st.Regrow(1, 4, true); st.OnEnter(1, 20);
+            Assert.AreEqual(10, st.Floor(1).killed.Count, "stairs up and down the same day refill nothing");
         }
     }
 }

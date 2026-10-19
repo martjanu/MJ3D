@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 4
     text: Bring 4 Raw Meat
   reward:
-    gold: 25
+    gold: 70
     xp: 30
     rankPoints: 10
     item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}

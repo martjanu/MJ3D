@@ -41,6 +41,10 @@ namespace Ashvale.World
         public const string ArriveDungeonTop = "dungeon_top";
         /// <summary>Loading a save: the hero goes to <see cref="LoadPosition"/> (and <see cref="LoadFloor"/> in the dungeon).</summary>
         public const string ArriveLoad = "load";
+        /// <summary>Chapter II: woke up in Sunwell after dying out in the desert.</summary>
+        public const string ArriveVillageRespawn = "village_respawn";
+        /// <summary>Chapter II: woke up in the camp tent after dying out in the desert.</summary>
+        public const string ArriveCampRespawn = "camp_respawn";
 
         [SerializeField, Range(0.1f, 1f)] float fadeOutSeconds = 0.35f;
         [SerializeField] SurvivalConfig survivalConfig;
@@ -87,13 +91,34 @@ namespace Ashvale.World
         public bool HasDungeonEntrySnapshot => dungeonEntry != null;
 
         SaveData dungeonEntry;
+        SaveData villageExit;
         bool handlingDeath;
+
+        /// <summary>
+        /// Chapter II: remember the hero exactly as they leave Sunwell. Dying anywhere outside (dunes, temple,
+        /// canyon) puts everything back to this moment and wakes them in the village. Null while inside.
+        /// </summary>
+        public void MarkLeftVillage() { if (Hero.Current != null && Hero.Current.IsAlive) { villageExit = CaptureState(); villageExitAtCamp = false; } }
+        public void MarkInVillage() { villageExit = null; villageExitAtCamp = false; }
+        /// <summary>Slept in the camp tent: dying out in the desert now returns here (as you were after the night).</summary>
+        public void MarkCampCheckpoint() { if (Hero.Current != null && Hero.Current.IsAlive && HasCamp) { villageExitAtCamp = true; villageExit = CaptureState(); } }
+        bool villageExitAtCamp;
+
+        /// <summary>Chapter II camp tent (saved). Null = not pitched.</summary>
+        public Vector3? Camp { get; private set; }
+        public bool HasCamp => Camp.HasValue;
+        public void SetCamp(Vector3 at) => Camp = at;
+        public void ClearCamp() { Camp = null; if (villageExitAtCamp) { villageExit = null; villageExitAtCamp = false; } }
+        /// <summary>Where the hero wakes after a camp respawn.</summary>
+        public Vector3 RespawnPosition { get; private set; }
+        public bool HasVillageExitSnapshot => villageExit != null;
 
         void Awake()
         {
             if (Current != null && Current != this) { Destroy(gameObject); return; }
             Current = this;
             DontDestroyOnLoad(gameObject);
+            if (GetComponent<UI.LoadingScreen>() == null) gameObject.AddComponent<UI.LoadingScreen>();
             WorldSeed = System.Environment.TickCount ^ 0x2F6B1D3;
             Quests = new QuestLog(BagCount);
             Quests.Changed += (q, i) => EventBus.Publish(new QuestUpdatedEvent { quest = q, objective = i });
@@ -162,6 +187,7 @@ namespace Ashvale.World
                 if (hero.TryGetComponent(out PlayerInteraction pi)) pi.Cancel();
                 if (hero.TryGetComponent(out PlayerCombat pc)) pc.ClearTarget();
             }
+            WorldStash.SnapshotScene(SceneManager.GetActiveScene().name);   // sacks left lying here are remembered
             EventBus.Publish(new SceneLeavingEvent { targetScene = scene });
             yield return new WaitForSecondsRealtime(fadeOutSeconds);
             if (hero != null) hero.Movement.Agent.enabled = false;   // old NavMesh is about to disappear
@@ -210,6 +236,8 @@ namespace Ashvale.World
         public void BeginNewGame(string heroName)
         {
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            WorldStash.Clear();
+            villageExit = null; villageExitAtCamp = false; Camp = null;
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
             Travel(TownScene, ArriveNewGame);
         }
@@ -218,6 +246,8 @@ namespace Ashvale.World
         public void BeginChapter2()
         {
             Flags.Set("chapter2_started", true);
+            // a new chapter starts with a clean quest log: everything from Ashvale is behind you
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch2") && !id.StartsWith("q_ch3"));
             Travel(DesertScene, ArriveChapter2);
         }
 
@@ -255,6 +285,9 @@ namespace Ashvale.World
                 foreach (var it in s.Items) sd.items.Add(GameStateMapper.ToData(it));
                 data.shops.Add(sd);
             }
+            WorldStash.Capture(data);
+            data.hasCamp = Camp.HasValue;
+            if (Camp.HasValue) { data.campX = Camp.Value.x; data.campY = Camp.Value.y; data.campZ = Camp.Value.z; }
             return data;
         }
 
@@ -290,6 +323,7 @@ namespace Ashvale.World
             if (SaveBlockedReason() != null) return false;
             var data = CaptureState();
             if (DungeonManager.Current != null && dungeonEntry != null) data.dungeonEntryJson = SaveSystem.ToJson(dungeonEntry);
+            if (villageExit != null) { data.villageExitJson = SaveSystem.ToJson(villageExit); data.villageExitAtCamp = villageExitAtCamp; }
             return SaveSystem.Write(data);
         }
 
@@ -318,8 +352,12 @@ namespace Ashvale.World
                     st.Restore(sd.stockDay, items);
                     shops[sd.id] = st;
                 }
+            WorldStash.Apply(data);
             Dungeon = GameStateMapper.RestoreDungeon(data.dungeon);
             dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
+            villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
+            villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
+            Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             ApplyHeroState(data);
             LoadPosition = new Vector3(data.posX, data.posY, data.posZ);
             LoadYaw = data.yaw;
@@ -351,6 +389,7 @@ namespace Ashvale.World
         /// <summary>
         /// Died in the dungeon: back to the moment you entered it (XP, loot, gold, used potions, floor
         /// progress all revert; time and statistics keep going) and wake up at the cave in town.
+        /// Chapter II, died outside Sunwell: back to the moment you left the village, waking in Sunwell.
         /// Died elsewhere: load the last save, or (no save yet) wake at the guild.
         /// </summary>
         IEnumerator AfterDeath()
@@ -361,6 +400,8 @@ namespace Ashvale.World
             var hero = Hero.Current;
             if (hero == null || hero.IsAlive) yield break;
 
+            if (Desert.SandwormFight.HandleDeath()) yield break;   // the Chapter II opening fight just restarts
+
             if (DungeonManager.Current != null && dungeonEntry != null)
             {
                 var snap = dungeonEntry;
@@ -370,6 +411,22 @@ namespace Ashvale.World
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
                 Travel(TownScene, ArriveFromDungeon);
+                yield break;
+            }
+            // Chapter II: died out in the Sunscar (dunes, temple, canyon) — wake in Sunwell, as you were when you left it
+            if (villageExit != null)   // only ever set in Chapter II, by leaving Sunwell
+            {
+                var snap = villageExit;
+                bool atCamp = villageExitAtCamp && snap.hasCamp;
+                if (!atCamp) villageExit = null;   // the tent stays a checkpoint until you sleep elsewhere or pack it up
+                villageExitAtCamp = atCamp;
+                if (snap.dungeon != null && snap.dungeon.exists) Dungeon = GameStateMapper.RestoreDungeon(snap.dungeon);
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Camp = snap.hasCamp ? new Vector3(snap.campX, snap.campY, snap.campZ) : (Vector3?)null;
+                RespawnPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
+                Travel(DesertScene, atCamp ? ArriveCampRespawn : ArriveVillageRespawn);
                 yield break;
             }
             if (LoadGame()) yield break;

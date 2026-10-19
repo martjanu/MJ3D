@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_spiderling
   displayName: Spiderling
   tags: 4
-  maxHealth: 16
+  maxHealth: 20
   armor: 0
   resistances:
   - type: 1
@@ -25,10 +25,11 @@ MonoBehaviour:
   moveSpeed: 5.2
   aggroRange: 20
   leashRange: 30
+  relentless: 0
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 3
+  attackDamage: 4
   attackRange: 0.9
   windup: 0.35
   recovery: 0.4

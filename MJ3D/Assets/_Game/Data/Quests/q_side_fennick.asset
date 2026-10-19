@@ -25,10 +25,11 @@ MonoBehaviour:
     count: 3
     text: Reach the third floor
   reward:
-    gold: 0
+    gold: 60
     xp: 60
     rankPoints: 15
     item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
     itemCount: 2
   requires: 
   requiresFlag: guild_registered
+  endsChapter: 0

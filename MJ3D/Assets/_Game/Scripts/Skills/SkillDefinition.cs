@@ -33,6 +33,18 @@ namespace Ashvale.Skills
         public string shortLabel = "SK";
         public Color color = Color.white;
 
+        /// <summary>Spell icon: Resources/SkillIcons/&lt;id&gt; (game-icons.net glyphs, styled per element). Null if missing.</summary>
+        public Sprite Icon
+        {
+            get
+            {
+                if (!iconLooked) { iconLooked = true; icon = Resources.Load<Sprite>("SkillIcons/" + id); }
+                return icon;
+            }
+        }
+        [System.NonSerialized] Sprite icon;
+        [System.NonSerialized] bool iconLooked;
+
         [Header("Type")]
         public SkillKind kind = SkillKind.Projectile;
         public DamageType element = DamageType.Fire;

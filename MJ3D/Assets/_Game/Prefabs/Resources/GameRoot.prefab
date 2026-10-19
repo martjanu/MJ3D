@@ -30,6 +30,7 @@ GameObject:
   - component: {fileID: 8885096849541045159}
   - component: {fileID: 2894868993664674551}
   - component: {fileID: 1221407832666999181}
+  - component: {fileID: 5956981784795098293}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -319,6 +320,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bfb799edc6f6ab4199210f827d42caf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.UI.StoryScreen
+--- !u!114 &5956981784795098293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 674864677427100944}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49bc2cfca2329ac4d85c6b563f44affe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.UI.StorageWindow
 --- !u!1 &1316562535349538380
 GameObject:
   m_ObjectHideFlags: 0

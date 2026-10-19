@@ -32,6 +32,7 @@ namespace Ashvale.UI
         Button[] rowRepair, rowUpgrade;
         Text[] rowRepairLabel, rowUpgradeLabel;
         readonly List<ItemInstance> rowItems = new List<ItemInstance>();
+        readonly List<int> sellIndex = new List<int>();
         bool repairMode, dirty;
 
         protected override string WindowTitle => "Shop";
@@ -92,17 +93,7 @@ namespace Ashvale.UI
                 stockSlots[i] = s;
             }
             BindHero();
-            int cap = inv != null ? inv.Bag.Capacity : 30;
-            bagSlots = new ItemSlotView[cap];
-            for (int i = 0; i < cap; i++)
-            {
-                var s = ItemSlotView.Create("Bag " + i, tradePage, Slot);
-                ((RectTransform)s.transform).anchoredPosition = new Vector2(RightX + (i % Columns) * (Slot + Gap), -26f - (i / Columns) * (Slot + Gap));
-                int idx = i;
-                s.Clicked += _ => Sell(idx);
-                s.Hovered += _ => HoverBag(idx);
-                bagSlots[i] = s;
-            }
+            EnsureBagSlots();
 
             // ---- repair page ----
             repairPage = UIFactory.Rect("Repair", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
@@ -184,7 +175,8 @@ namespace Ashvale.UI
             {
                 stockTitle.text = def.keeper + "'s wares: click to buy one";
                 for (int i = 0; i < stockSlots.Length; i++) stockSlots[i].Set(i < state.Items.Count ? state.Items[i] : null);
-                for (int i = 0; i < bagSlots.Length; i++) bagSlots[i].Set(inv.Bag[i]);
+                EnsureBagSlots();
+                for (int i = 0; i < bagSlots.Length; i++) { int bi = BagIndex(i); bagSlots[i].Set(bi >= 0 ? inv.Bag[bi] : null); }
                 return;
             }
 
@@ -224,6 +216,51 @@ namespace Ashvale.UI
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Only what this shop will buy, packed together (pack + every worn bag): the alchemist doesn't list your
+        /// sword, the smith doesn't list your herbs. <see cref="sellIndex"/> maps each shown slot to its inventory slot.
+        /// Rebuilt when the count changes; the grid shrinks to fit the panel.
+        /// </summary>
+        void EnsureBagSlots()
+        {
+            if (tradePage == null) return;
+            sellIndex.Clear();
+            if (inv != null && def != null)
+                for (int i = 0; i < inv.Bag.Capacity; i++)
+                {
+                    var it = inv.Bag[i];
+                    if (it != null && def.Buys(it.Definition)) sellIndex.Add(i);
+                }
+            int count = Mathf.Max(12, sellIndex.Count);
+            if (bagSlots == null || bagSlots.Length != count)
+            {
+                if (bagSlots != null) foreach (var old in bagSlots) if (old != null) Destroy(old.gameObject);
+                const float width = 812f - RightX, height = 380f - 26f;
+                int cols = Columns; float size = Slot;
+                for (int c = Columns; c <= 12; c++)
+                {
+                    cols = c;
+                    size = Mathf.Min(Slot, (width - Gap * (c - 1)) / c);
+                    int rows = Mathf.CeilToInt(count / (float)c);
+                    if (rows * (size + Gap) - Gap <= height) break;
+                }
+                bagSlots = new ItemSlotView[count];
+                for (int i = 0; i < count; i++)
+                {
+                    var s = ItemSlotView.Create("Sell " + i, tradePage, size);
+                    ((RectTransform)s.transform).anchoredPosition = new Vector2(RightX + (i % cols) * (size + Gap), -26f - (i / cols) * (size + Gap));
+                    int idx = i;
+                    s.Clicked += _ => Sell(idx);
+                    s.Hovered += _ => HoverBag(idx);
+                    bagSlots[i] = s;
+                }
+            }
+            if (bagTitle != null)
+                bagTitle.text = def == null ? "" : sellIndex.Count == 0 ? "Nothing you carry interests " + def.keeper + "." : def.keeper + " will buy these: click to sell one";
+        }
+
+        int BagIndex(int shown) => shown >= 0 && shown < sellIndex.Count ? sellIndex[shown] : -1;
+
         // ---------------- actions ----------------
 
         void Buy(int index)
@@ -232,10 +269,11 @@ namespace Ashvale.UI
             if (trading.Buy(state, index)) { Refresh(); HoverStock(index); }
         }
 
-        void Sell(int bagIndex)
+        void Sell(int shown)
         {
-            if (inv.Bag[bagIndex] == null) return;
-            if (trading.Sell(def, state, bagIndex)) { Refresh(); HoverBag(bagIndex); }
+            int bagIndex = BagIndex(shown);
+            if (bagIndex < 0 || inv.Bag[bagIndex] == null) return;
+            if (trading.Sell(def, state, bagIndex)) { Refresh(); HoverBag(shown); }
         }
 
         void RepairRow(int i) { if (i < rowItems.Count && trading.Repair(rowItems[i])) Refresh(); }
@@ -253,7 +291,8 @@ namespace Ashvale.UI
 
         void HoverBag(int i)
         {
-            var it = inv.Bag[i];
+            int bi = BagIndex(i);
+            var it = bi >= 0 ? inv.Bag[bi] : null;
             if (it == null) { info.text = ""; return; }
             bool buys = def.Buys(it.Definition);
             info.text = buys ? it.Name + ": sell for " + trading.SellPrice(it) + " g" : def.keeper + " doesn't buy " + it.Name + ".";

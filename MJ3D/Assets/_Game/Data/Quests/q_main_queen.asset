@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 1
     text: Kill the Giant Spider Queen
   reward:
-    gold: 300
+    gold: 750
     xp: 400
     rankPoints: 60
     item: {fileID: 0}

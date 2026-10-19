@@ -53,7 +53,7 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != Desert.CampTent.ServiceId) return;
             service = e.serviceId;
             point = e.point;
             Open();
@@ -106,6 +106,18 @@ namespace Ashvale.UI
                     if (scrollIndex >= 0) actions.Add(new Action { label = "Read Scroll of Teleportation (back to town)", enabled = true, run = () => { if (inv.ReadTeleportScroll(scrollIndex)) Close(); } });
                     actions.Add(new Action { label = "Sleep by the fire (" + cfg.campfireSleepHours.ToString("0") + " h, risky)", enabled = true, run = () => { if (rest.SleepAtCampfire(fire, radius)) Close(); } });
                     break;
+                case Desert.CampTent.ServiceId:
+                {
+                    Title.text = "Camp";
+                    description.text = "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    Vector3 tent = point != null ? point.transform.position : hero.transform.position;
+                    actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 6f))) Close(); } });
+                    actions.Add(new Action { label = "Sleep until dusk (" + HeroRest.HoursUntil(now, 18f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 18f))) Close(); } });
+                    actions.Add(new Action { label = "Cook raw meat (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    actions.Add(new Action { label = "Pack up the tent", enabled = true, run = () => { Desert.CampTent.PackUp(); Close(); } });
+                    break;
+                }
                 default:
                     Title.text = "Service";
                     description.text = "";

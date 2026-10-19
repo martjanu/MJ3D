@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_scarab
   displayName: Scarab
   tags: 4
-  maxHealth: 26
-  armor: 4
+  maxHealth: 45
+  armor: 6
   resistances:
   - type: 1
     multiplier: 1.6
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 5
+  attackDamage: 9
   attackRange: 1
   windup: 0.3
   recovery: 0.4
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 6
+  xp: 10
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 954b0f30f7adefb41845d5baadecc65b, type: 2}
   visualPrefab: {fileID: 0}

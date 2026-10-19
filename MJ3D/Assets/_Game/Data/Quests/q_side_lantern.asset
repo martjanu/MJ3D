@@ -25,10 +25,11 @@ MonoBehaviour:
     count: 6
     text: Bring bones to the chapel
   reward:
-    gold: 25
+    gold: 70
     xp: 40
     rankPoints: 15
     item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
     itemCount: 1
   requires: 
   requiresFlag: guild_registered
+  endsChapter: 0
