@@ -42,6 +42,7 @@ namespace Ashvale.Dungeon
                 CreatureVisual.Build(def.creature, e.transform, def.color, 1f);
             }
             e.Apply(def);
+            EnemySkillSet.Attach(e);   // bosses and elites get their special moves
             e.transform.SetParent(parent, true);   // activates: Awake/OnEnable run with the final setup
             return e;
         }

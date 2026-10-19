@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_life_drain
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_life_drain
+  displayName: Life Drain
+  description: 'Tear the life out of the enemy nearest your cursor: it takes dark
+    damage and you heal for 60 % of it.'
+  shortLabel: LD
+  color: {r: 0.86, g: 0.16, b: 0.27, a: 1}
+  kind: 6
+  element: 5
+  manaCost: 24
+  cooldown: 3
+  castTime: 0.25
+  baseDamage: 30
+  range: 12
+  radius: 0
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 22
+  projectileRadius: 0.25
+  projectileScale: 0.3
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.6

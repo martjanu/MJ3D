@@ -34,6 +34,6 @@ MonoBehaviour:
     rankPoints: 35
     item: {fileID: 11400000, guid: 0d7c95e74b7d5ad42822fe1eaf457571, type: 2}
     itemCount: 2
-  requires: q_main_bones
+  requires: q_main_stranger
   requiresFlag: 
   endsChapter: 0

@@ -912,14 +912,14 @@ namespace Ashvale.EditorTools
             Vector3 c = new Vector3(Temple.x, H(terrain, Temple.x, Temple.y), Temple.y);
             t.position = c;
             // a broad stepped platform (not a pyramid): two terraces and a columned hall on top
-            Box("Platform", t, c + new Vector3(0f, 1f, 0f), new Vector3(40f, 2f, 30f), mSandstone, wallLayer);
-            Box("Terrace", t, c + new Vector3(0f, 3f, 3f), new Vector3(30f, 2f, 20f), mSandstone, wallLayer);
+            Box("Platform", t, c + new Vector3(0f, 1f, 0f), new Vector3(40f, 2f, 30f), mSandstone, groundLayer);   // walked on: Ground (clicks only hit Ground)
+            Box("Terrace", t, c + new Vector3(0f, 3f, 3f), new Vector3(30f, 2f, 20f), mSandstone, groundLayer);
             Box("Hall", t, c + new Vector3(0f, 7f, 6f), new Vector3(20f, 6f, 12f), mSandstone, wallLayer);
             Box("Roof", t, c + new Vector3(0f, 10.4f, 5f), new Vector3(24f, 0.8f, 16f), mSandstone, 0, 0f, false);
             for (int i = 0; i < 6; i++) Cyl("Column", t, c + new Vector3(-10f + i * 4f, 7f, -1.5f), new Vector3(1.4f, 3.3f, 1.4f), mSandstone, wallLayer);
             Box("Door", t, c + new Vector3(0f, 6.5f, -0.05f), new Vector3(4f, 5f, 0.2f), mDark, 0, 0f, false);
-            // stairs up the front
-            for (int i = 0; i < 8; i++) Box("Step", t, c + new Vector3(0f, 0.25f + i * 0.5f, -15.5f + i * 1.1f), new Vector3(8f, 0.5f, 1.2f), mSandstone, wallLayer);
+            // stairs up the front (two flights) and drop links so creatures can jump down
+            TempleStairsPass.Build(t, c, mSandstone, groundLayer);
             // statues and a sun disc
             Kit("statue_head", t, c + new Vector3(-9f, 2f, -13f), 180f, 4f, mSandstone, true);
             Kit("statue_head", t, c + new Vector3(9f, 2f, -13f), 180f, 4f, mSandstone, true);
@@ -931,7 +931,7 @@ namespace Ashvale.EditorTools
             var seal = new GameObject("Sealed Doors"); seal.transform.SetParent(t, false); seal.transform.position = c + new Vector3(0f, 4f, -1f); seal.layer = interactLayer;
             var sc = seal.AddComponent<BoxCollider>(); sc.center = new Vector3(0f, 1.5f, 0f); sc.size = new Vector3(5f, 3f, 2f);
             var sd = seal.AddComponent<Doorway>(); sd.kind = Doorway.Kind.Travel; sd.targetScene = TempleScene; sd.arrivalId = ArriveExpedition; sd.range = 3.5f;
-            ExitSpawn(t, "temple_exit", c + new Vector3(0f, 0.3f, -19f), 180f);
+            ExitSpawn(t, "temple_exit", c + new Vector3(0f, 0.3f, -25f), 180f);
         }
 
         static void Scatter(Transform t, Terrain terrain)

@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Something That Glows
   description: "A Glow Crystal from the Hollow \u2014 'something to remember the
     dark by'."
-  main: 1
+  main: 0
   giver: A friend in Ashvale
   turnInHint: Bring the crystal back.
   objectives:

@@ -15,22 +15,22 @@ MonoBehaviour:
   id: enemy_mummy_priest
   displayName: The Mummy Priest
   tags: 9
-  maxHealth: 4200
-  armor: 22
+  maxHealth: 3600
+  armor: 20
   resistances: []
-  moveSpeed: 3
-  aggroRange: 14
+  moveSpeed: 2.7
+  aggroRange: 16
   leashRange: 40
   relentless: 1
   packAlertRadius: 12
   isRanged: 0
   attackType: 1
-  attackDamage: 65
-  attackRange: 1.4
-  windup: 0.7
+  attackDamage: 46
+  attackRange: 2.6
+  windup: 0.85
   recovery: 0.5
   attackCooldown: 1.8
-  knockback: 2.5
+  knockback: 3
   poisonPerSecond: 0
   poisonSeconds: 0
   projectileSpeed: 14
@@ -44,9 +44,9 @@ MonoBehaviour:
   xp: 1300
   masteryKills: 15
   lootTable: {fileID: 11400000, guid: 6c4b05bd46b3a56488b88c2a2cc9cfef, type: 2}
-  visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}
-  visualTint: {r: 1, g: 0.82, b: 0.45, a: 1}
+  visualPrefab: {fileID: 7074015151292516925, guid: c37c481eac286094e9301f98f65d29cb, type: 3}
+  visualTint: {r: 0.94, g: 0.87, b: 0.68, a: 1}
   creature: 0
-  color: {r: 1, g: 0.82, b: 0.45, a: 1}
+  color: {r: 0.94, g: 0.87, b: 0.68, a: 1}
   bodyMaterial: {fileID: 0}
-  scale: 1.9
+  scale: 4.6

@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 45
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_ch2_canyon
   requiresFlag: 
   endsChapter: 0

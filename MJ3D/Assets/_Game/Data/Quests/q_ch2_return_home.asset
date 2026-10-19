@@ -36,6 +36,6 @@ MonoBehaviour:
     rankPoints: 0
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_ch2_giant_snake
   requiresFlag: 
   endsChapter: 0

@@ -85,10 +85,12 @@ namespace Ashvale.Desert
             }
             StormStrength = Mathf.MoveTowards(StormStrength, Storm ? 1f : 0f, Time.deltaTime * 0.25f);
             bool goggles = HeroHasStormGear();
-            DayNightLighting.StormFog = StormStrength * (goggles ? 0.35f : 1f);
+            DayNightLighting.StormFog = StormStrength * (goggles ? 0.3f : 1f);
             EnsureDust();
-            var em = dust.emission; em.rateOverTime = 180f * StormStrength;
+            var em = dust.emission; em.rateOverTime = 180f * StormStrength * (goggles ? 0.25f : 1f);   // goggles: the sand stops stinging your eyes
             var cam = Camera.main;
+            var h = Player.Hero.Current;
+            if (cam != null && h != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, h.transform.position);
             if (cam != null) dust.transform.position = cam.transform.position + cam.transform.forward * 8f;
         }
 
@@ -100,7 +102,8 @@ namespace Ashvale.Desert
             var hero = Player.Hero.Current;
             var inv = hero != null ? hero.GetComponent<Player.HeroInventory>() : null;
             if (inv == null) return false;
-            foreach (var it in inv.AllItems()) if (it.Definition.stormProtection) return true;
+            // goggles only help on the face (Face slot), not in the bag
+            for (int i = 0; i < Items.Equipment.SlotCount; i++) { var g = inv.Gear[(Items.WornSlot)i]; if (g != null && g.Definition.stormProtection) return true; }
             return false;
         }
 

@@ -27,8 +27,8 @@ MonoBehaviour:
     manaBase: 35
     manaPerIntelligence: 5
     manaPerLevel: 3
-    manaRegenBase: 1
-    manaRegenPerIntelligence: 0.1
+    manaRegenBase: 0.5
+    manaRegenPerIntelligence: 0.05
     spellPowerPerIntelligence: 0.05
     staffSpellPowerPerIntelligence: 0.03
     bladeCritPerDexterity: 0.004
@@ -76,4 +76,5 @@ MonoBehaviour:
     equipped: 0
   weaponWearPerHit: 0.5
   armorWearPerHit: 0.5
+  magicWearManaLife: 4000
   minOverweightSpeed: 0.4

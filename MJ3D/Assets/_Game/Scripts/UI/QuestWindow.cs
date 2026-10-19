@@ -105,7 +105,8 @@ namespace Ashvale.UI
             var s = GameSession.Current;
             if (s == null) return;
             var l = s.Quests;
-            rank.text = MenuStyle.Spaced("ADVENTURER RANK " + l.CurrentRank) + (l.PointsToNextRank > 0 ? "   ·   " + l.RankPoints + " / " + (l.RankPoints + l.PointsToNextRank) + " to rank " + (Rank)((int)l.CurrentRank + 1) : "");
+            rank.text = MenuStyle.Spaced("ADVENTURER RANK " + l.CurrentRank) + (l.PointsToNextRank > 0 ? "   ·   " + l.RankPoints + " / " + (l.RankPoints + l.PointsToNextRank) + " to rank " + (Rank)((int)l.CurrentRank + 1) : "")
+                      + (l.PendingRankPoints > 0 ? "   ·   " + l.PendingRankPoints + " unverified" : "");
 
             var active = new List<QuestProgress>();
             var done = new List<QuestProgress>();
@@ -128,7 +129,7 @@ namespace Ashvale.UI
                     sb.Append('\n');
                 }
                 if (q.State == QuestState.Complete) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextBright)).Append("><i>").Append(q.Def.turnInHint).Append("</i></color>\n");
-                string reward = RewardText(q.Def.reward);
+                string reward = RewardText(q.Def);
                 if (reward.Length > 0) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Reward: ").Append(reward).Append("</i></color>\n");
                 sb.Append('\n');
             }
@@ -143,13 +144,14 @@ namespace Ashvale.UI
             UIScroll.SetHeight(scroll, hgt);
         }
 
-        static string RewardText(QuestReward r)
+        static string RewardText(QuestDefinition def)
         {
+            var r = def.reward;
             var parts = new List<string>();
             if (r.gold > 0) parts.Add(r.gold + " gold");
             if (r.xp > 0) parts.Add(r.xp + " XP");
             if (r.item != null) parts.Add((r.itemCount > 1 ? r.itemCount + "× " : "") + r.item.displayName);
-            if (r.rankPoints > 0) parts.Add("+" + r.rankPoints + " rank");
+            if (r.rankPoints > 0) parts.Add(QuestLog.IsUnverified(def) ? "+" + r.rankPoints + " rank (recorded, no guild here)" : "+" + r.rankPoints + " rank");
             return string.Join("  ·  ", parts.ToArray());
         }
     }

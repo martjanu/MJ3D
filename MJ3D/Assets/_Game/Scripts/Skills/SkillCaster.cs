@@ -111,6 +111,8 @@ namespace Ashvale.Skills
             if (s == null || castingSlot >= 0 || hero.Status.IsStunned) return false;
             if (Time.time < cooldownUntil[i]) { CastFailed?.Invoke(i, "cooldown"); return false; }
             if (!hero.Mana.Spend(s.manaCost)) { CastFailed?.Invoke(i, "mana"); return false; }
+            var inv = hero.GetComponent<HeroInventory>();
+            if (inv != null) inv.OnManaSpent(s.manaCost);
 
             cooldownUntil[i] = Time.time + s.cooldown;
             castPoint = aim;

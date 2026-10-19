@@ -70,9 +70,11 @@ MonoBehaviour:
   - id: kit
     entry: 0
     entryConditions: []
-    line: A robe and a hat for the day, boots and a wool wrap for the night, a veil,
-      goggles for the storms, a camp kit, and more water than you can carry. Ahrin
-      makes the clothes. I sell the rest. Mesa keeps you alive between.
+    line: A robe and a hat for the day, boots and a wool wrap for the night, a veil
+      or goggles on your face, a tent to sleep in, and more water than you can carry.
+      Ahrin makes the clothes. I sell the rest. Mesa keeps you alive between. A tent?
+      Not for sale, friend. The only good one in Sunwell is the Elder's, and she
+      gives it to whom she likes.
     choices:
     - text: Thanks, Pell.
       next: 

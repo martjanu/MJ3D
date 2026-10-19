@@ -41,6 +41,7 @@ namespace Ashvale.Desert
         IEnumerator Start()
         {
             yield return null;
+            if (World.TitleScene.Active) { VillageTrailOnly(); yield break; }   // scenery behind the title menu: no hero, no saving
             var session = GameSession.Current;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter2;
             // also true when loading the chapter-start autosave (made just before the opening)
@@ -55,6 +56,11 @@ namespace Ashvale.Desert
             {
                 GameSession.PlaceHero(Sandworm.Ground(VillageWakeSpot), 0f);
                 UIMessageEvent.Warn("You wake in Sunwell. Someone found you out in the sand and carried you back...");
+            }
+            else if (id == GameSession.ArriveScrollSunwell)
+            {
+                GameSession.PlaceHero(Sandworm.Ground(VillageWakeSpot), 0f);
+                UIMessageEvent.Show("Light folds around you — and you stand in Sunwell, by the pool.", new Color(0.75f, 0.85f, 1f));
             }
             else if (id == GameSession.ArriveLoad && session != null) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
             else
@@ -133,8 +139,15 @@ namespace Ashvale.Desert
             if (h != null) SandwormFight.Opening(h.transform.position, h.transform.eulerAngles.y);
         }
 
+        void VillageTrailOnly()
+        {
+            var c = DesertClimate.Current;
+            VillageTrail.Build(c != null ? c.villageCenter : Vector3.zero, c != null ? c.villageRadius : 58f);
+        }
+
         void Update()
         {
+            if (World.TitleScene.Active) return;
             var hero = Hero.Current;
             var climate = DesertClimate.Current;
             if (!ready || hero == null || Time.unscaledTime < nextCheck) return;

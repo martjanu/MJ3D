@@ -27,6 +27,7 @@ namespace Ashvale.Dialogue
             hero = GetComponent<Hero>();
             inventory = GetComponent<HeroInventory>();
             Runner = new DialogueRunner(this);
+            DialogueRunner.QuestGate = Quests.QuestFlow.CanStart;   // quests come in story order
         }
 
         public bool HasFlag(string flag) => Flags.Has(flag);

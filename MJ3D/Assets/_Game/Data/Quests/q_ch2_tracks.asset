@@ -16,7 +16,7 @@ MonoBehaviour:
   title: Tracks in the Sand
   description: Jackal packs have been circling the village at night. Yara wants five
     of them gone before they get brave.
-  main: 0
+  main: 1
   giver: Yara
   turnInHint: Tell Yara at the south gate.
   objectives:
@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 15
     item: {fileID: 11400000, guid: 007a8cae50e6fef43aa8385e054f447e, type: 2}
     itemCount: 4
-  requires: 
-  requiresFlag: ch2_arrived
+  requires: q_ch2_land
+  requiresFlag: 
   endsChapter: 0

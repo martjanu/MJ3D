@@ -11,7 +11,8 @@ namespace Ashvale.Audio
         VoiceA, VoiceE, VoiceI, VoiceO, VoiceU
     }
 
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss }
+    /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss }
     public enum AmbienceKind { None, Village, Night, Cave }
 
     /// <summary>
@@ -215,6 +216,17 @@ namespace Ashvale.Audio
                 case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
                 case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);
                 case MusicKind.Boss: return Pad("music_boss", new[] { "50,53,56", "49,52,56", "50,53,56", "51,54,57" }, 2.2f, 0.34f, 0.3f, 2);
+                // Chapter II, the Sunscar: the "hijaz" scale (D Eb F# G A Bb C) instead of Ashvale's plain major and minor
+                case MusicKind.TitleDesert: return Pad("music_title_desert", new[] { "50,54,57", "51,55,58", "48,51,55", "50,54,57", "55,58,62", "51,55,58" }, 5.5f, 0.26f, 0f, 1,
+                    "74:2,75:2,78:4,0:4,79:2,78:2,75:4,74:4,0:4,81:2,79:2,78:2,75:2,74:8,0:8", 0);
+                case MusicKind.DesertDay: return Pad("music_desert_day", new[] { "50,54,57", "51,55,58", "48,51,55", "50,54,57", "55,58,62", "51,55,58", "48,51,55", "50,54,57" }, 3.8f, 0.27f, 0.14f, 1,
+                    "74:1,75:1,78:2,79:1,78:1,75:2,74:1,72:1,70:2,72:1,74:1,75:2,74:4,78:1,79:1,81:2,82:1,81:1,79:2,78:1,75:1,74:2,72:1,74:1,75:4,0:4,81:1,82:1,84:2,82:1,81:1,79:2,78:1,79:1,81:2,79:1,78:1,75:4,74:4", 3);
+                case MusicKind.DesertNight: return Pad("music_desert_night", new[] { "50,54,57", "51,55,58", "50,54,57", "46,50,53" }, 6.5f, 0.2f, 0f, 0,
+                    "74:4,0:4,75:2,74:2,0:8,78:3,75:1,74:4,0:8", 0);
+                case MusicKind.Temple: return Cave("music_temple", 50, new[] { 0, 1, 4, 5, 7, 8, 10 }, 38f, false);
+                case MusicKind.Canyon: return Cave("music_canyon", 45, new[] { 0, 2, 3, 5, 7, 8, 10 }, 42f, true);
+                case MusicKind.DesertBoss: return Pad("music_desert_boss", new[] { "50,54,57", "51,55,58", "50,54,57", "48,51,55" }, 2f, 0.34f, 0.32f, 2,
+                    "74:1,75:1,78:1,75:1,74:2,72:2,74:1,75:1,78:1,79:1,78:2,75:2", 3);
                 default: return null;
             }
         }

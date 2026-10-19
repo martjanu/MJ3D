@@ -162,7 +162,9 @@ namespace Ashvale.Player
             if (!safe) { UIMessageEvent.Warn("Read it by a safe-zone campfire, with no enemies near."); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
             UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
-            session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
+            // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
+            if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
+            else session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
             return true;
         }
 
@@ -299,7 +301,7 @@ namespace Ashvale.Player
             else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
             else if (it.Definition.revealsMap) UIMessageEvent.Show("Press Tab to study the map.");
-            else if (it.Definition.id == Desert.CampTent.KitItemId) Desert.CampTent.Pitch(hero);
+            else if (it.Definition.id == Desert.CampTent.KitItemId) { if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); } }
         }
 
         /// <summary>Wear a bag from the inventory in the first free bag slot.</summary>
@@ -516,16 +518,39 @@ namespace Ashvale.Player
         /// <summary>Called by the basic attack when it lands.</summary>
         public void OnWeaponHit() { if (Gear.Weapon != null) Wear(Gear.Weapon, cfg.weaponWearPerHit); }
 
+        /// <summary>
+        /// Mage gear (robes, gloves, boots made for spellcasters) wears from the magic run through it, not from
+        /// blows: every worn mage piece loses its full durability over <see cref="HeroConfig.magicWearManaLife"/>
+        /// mana spent (4000 by default, about 160 casts of a 25-mana spell, a few dungeon floors).
+        /// </summary>
+        public void OnManaSpent(float mana)
+        {
+            if (mana <= 0f || cfg.magicWearManaLife <= 0f) return;
+            for (int i = 0; i < Equipment.SlotCount; i++)
+            {
+                var it = Gear[(WornSlot)i];
+                if (it != null && IsMagicGear(it.Definition) && it.Definition.Breakable && !it.Definition.IsLight)
+                    Wear(it, it.MaxDurability * mana / cfg.magicWearManaLife);
+            }
+        }
+
+        /// <summary>Gear made for mages: wears by mana spent instead of by hits.</summary>
+        public static bool IsMagicGear(ItemDefinition d) => d != null && d.role == GearRole.Mage && d.slot != EquipSlot.Weapon;
+
         void OnHeroDamaged(DamageResult r, DamageInfo info)
         {
             if (r.immune || r.final <= 0f || cfg.armorWearPerHit <= 0f) return;
-            // One random worn armor piece absorbs the wear.
+            // One random worn piece takes the wear: armour, and clothes (desert robes, wraps, goggles...).
+            // Mage gear wears from mana instead (see OnManaSpent).
             int count = 0;
             ItemInstance pick = null;
-            for (int i = (int)WornSlot.OffHand; i <= (int)WornSlot.Boots; i++)
+            for (int i = 0; i < Equipment.SlotCount; i++)
             {
                 var it = Gear[(WornSlot)i];
-                if (it == null || !it.Definition.Breakable || it.Armor <= 0f) continue;
+                if (it == null || i == (int)WornSlot.Weapon) continue;
+                var d = it.Definition;
+                if (!d.Breakable || d.IsLight || IsMagicGear(d)) continue;
+                if (it.Armor <= 0f && d.heatProtection <= 0f && d.coldProtection <= 0f && !d.stormProtection) continue;
                 count++;
                 if (Random.Range(0, count) == 0) pick = it;   // reservoir pick, no allocation
             }
@@ -541,10 +566,11 @@ namespace Ashvale.Player
                 Gear.Remove(it);
                 hero.Stats.RemoveModifiersFrom(it);
                 warnedLow.Remove(it);
-                UIMessageEvent.Warn($"Your {it.Definition.displayName} broke!");
+                UIMessageEvent.Warn(IsMagicGear(it.Definition) ? $"The magic burns through your {it.Definition.displayName}: it crumbles to nothing!"
+                                    : it.Armor <= 0f ? $"Your {it.Definition.displayName} falls apart in shreds!" : $"Your {it.Definition.displayName} broke apart and is gone!");
             }
             else if (it.Durability01 <= 0.2f && warnedLow.Add(it))
-                UIMessageEvent.Warn($"{it.Definition.displayName} is almost broken");
+                UIMessageEvent.Warn($"{it.Definition.displayName} is almost worn through. It can't be mended.");
             Changed?.Invoke();
         }
     }

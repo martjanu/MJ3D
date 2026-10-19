@@ -47,6 +47,8 @@ namespace Ashvale.Save
         public string villageExitJson;
         /// <summary>The death snapshot above was taken in the camp tent (wake there, not in Sunwell).</summary>
         public bool villageExitAtCamp;
+        /// <summary>Rank points earned with no guild to verify them (Chapter II).</summary>
+        public int pendingRankPoints;
         /// <summary>Chapter II: the pitched camp tent (one at a time).</summary>
         public bool hasCamp;
         public float campX, campY, campZ;

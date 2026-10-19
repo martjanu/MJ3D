@@ -34,12 +34,25 @@ namespace Ashvale.Survival
         readonly object slowSource = new object();
         bool slowApplied;
         int warnHeat, warnCold, warnWater;
+        bool warnedWrap;
+        /// <summary>How much worn cold-weather gear is cooking the hero in daytime heat (0 = none).</summary>
+        public float Overheating { get; private set; }
         float hurtTick;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => OverrideAmbient = null;
 
-        void Awake() => hero = GetComponent<Hero>();
+        void Awake() { hero = GetComponent<Hero>(); UI.TemperatureVignette.Ensure(); }
+
+        /// <summary>Cold protection from gear actually worn (not carried).</summary>
+        float WornWarmth()
+        {
+            var inv = GetComponent<HeroInventory>();
+            if (inv == null) return 0f;
+            float w = 0f;
+            for (int i = 0; i < Equipment.SlotCount; i++) { var it = inv.Gear[(WornSlot)i]; if (it != null) w += it.Definition.coldProtection; }
+            return w;
+        }
 
         public void Restore(float bodyTemp, float water) { BodyTemp = Mathf.Clamp(bodyTemp, -1f, 1f); Water = Mathf.Clamp01(water); warnHeat = warnCold = warnWater = 0; }
 
@@ -75,10 +88,22 @@ namespace Ashvale.Survival
             if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
 
             // body temperature
-            float target = ambient * (1f - Protection(ambient > 0f));
+            float target = ambient * (1f - Protection(ambient > 0f));   // the village shades you by day, but its nights are cold too
             float rate = village ? 1f / 15f : 1f / Mathf.Max(10f, secondsToLimit);
-            if (Mathf.Abs(target) > Mathf.Abs(BodyTemp) || Mathf.Sign(target) != Mathf.Sign(BodyTemp)) BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * Mathf.Max(0.25f, Mathf.Abs(target - BodyTemp)) * 2f);
-            else BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * 3f);   // recovering is quicker
+            // warm night gear (the wool wrap...) worn in the heat of the day: you cook inside it
+            Overheating = ambient > 0.15f && !village ? WornWarmth() : 0f;
+            if (Overheating > 0f)
+            {
+                target = Mathf.Min(1f, target + Overheating * 1.4f);
+                rate *= 1f + Overheating * 5f;
+                if (!warnedWrap && BodyTemp > 0.3f) { warnedWrap = true; UIMessageEvent.Warn("You're roasting inside your night wraps! Take the warm gear off by day."); }
+            }
+            else if (BodyTemp < 0.2f) warnedWrap = false;
+            bool otherSide = Mathf.Abs(BodyTemp) > 0.02f && Mathf.Abs(target) > 0.02f && Mathf.Sign(target) != Mathf.Sign(BodyTemp);
+            if (otherSide && !village)
+                BodyTemp = Mathf.MoveTowards(BodyTemp, 0f, rate * dt * 1.5f);   // a frozen body warms (or a cooked one cools) slowly, even in a hot temple
+            else if (Mathf.Abs(target) > Mathf.Abs(BodyTemp)) BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * Mathf.Max(0.25f, Mathf.Abs(target - BodyTemp)) * 2f);
+            else BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * (village ? 3f : 1.5f));   // recovering takes a while outside the village
 
             // water: drains outside the village, faster in the heat
             if (!village) Water = Mathf.Max(0f, Water - dt / Mathf.Max(30f, secondsFullToDry) * (1f + Mathf.Max(0f, BodyTemp) * 1.5f));

@@ -35,6 +35,6 @@ MonoBehaviour:
     rankPoints: 15
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_main_bones
   requiresFlag: stranger_arrived
   endsChapter: 0

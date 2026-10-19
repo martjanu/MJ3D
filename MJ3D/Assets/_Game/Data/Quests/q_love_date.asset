@@ -15,7 +15,7 @@ MonoBehaviour:
   id: q_love_date
   title: An Evening Off
   description: Dinner at the inn, then a walk to the well. No monsters. Probably.
-  main: 1
+  main: 0
   giver: A friend in Ashvale
   turnInHint: Talk to them in town.
   objectives:

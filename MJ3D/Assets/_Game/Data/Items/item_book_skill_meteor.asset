@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_book_skill_meteor
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_book_skill_meteor
+  displayName: 'Tome: Meteor'
+  description: 'A sun-priest''s tome from the Temple of the Sun. Mark a spot: a second
+    later a burning stone falls from the sky on it, crushing and stunning everything
+    there.'
+  shortLabel: ME
+  icon: {fileID: 21300000, guid: 1e0378885f0775946a00227b2dd9018b, type: 3}
+  iconColor: {r: 1, g: 0.38, b: 0.12, a: 1}
+  category: 5
+  slot: 0
+  weight: 1
+  value: 340
+  maxStack: 5
+  canRollRarity: 0
+  maxRarity: 2
+  role: 0
+  requirements: []
+  bonuses: []
+  damage: 0
+  damageType: 0
+  attackInterval: 1
+  range: 1.4
+  twoHanded: 0
+  armor: 0
+  maxDurability: 0
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 11400000, guid: 8f3e56cf6dbbed440ae82fced5b34f28, type: 2}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

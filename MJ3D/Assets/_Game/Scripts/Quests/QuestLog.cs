@@ -30,6 +30,22 @@ namespace Ashvale.Quests
         readonly Func<string, int> itemCount;
 
         public int RankPoints { get; private set; }
+        /// <summary>
+        /// Rank earned where no Adventurers' Guild can witness it (Chapter II quests): written down, not yet counted.
+        /// A guild in a later chapter verifies them (<see cref="ClaimPendingRank"/>).
+        /// </summary>
+        public int PendingRankPoints { get; set; }
+        /// <summary>Quests whose rank reward can't be verified where they're done (no guild): banked instead.</summary>
+        public static bool IsUnverified(QuestDefinition d) => d != null && d.id != null && d.id.StartsWith("q_ch2");
+
+        /// <summary>A guild verifies what you did abroad: pending rank points count now.</summary>
+        public void ClaimPendingRank()
+        {
+            if (PendingRankPoints <= 0) return;
+            var before = CurrentRank;
+            RankPoints += PendingRankPoints; PendingRankPoints = 0;
+            if (CurrentRank != before) RankedUp?.Invoke(CurrentRank);
+        }
         public Rank CurrentRank
         {
             get { var r = Rank.F; for (int i = 1; i < RankThresholds.Length; i++) if (RankPoints >= RankThresholds[i]) r = (Rank)i; return r; }
@@ -44,6 +60,9 @@ namespace Ashvale.Quests
 
         public QuestLog(Func<string, int> itemCount) { this.itemCount = itemCount ?? (_ => 0); }
 
+        /// <summary>Story flags already set: Flag objectives reached before the quest was taken count at once.</summary>
+        public Func<string, bool> FlagIsSet { get; set; }
+
         public QuestState StateOf(string id) => id != null && quests.TryGetValue(id, out var q) ? q.State : QuestState.Unavailable;
         public QuestProgress Get(string id) => id != null && quests.TryGetValue(id, out var q) ? q : null;
 
@@ -53,6 +72,9 @@ namespace Ashvale.Quests
             var q = Get(def.id);
             if (q != null && q.State >= QuestState.Active) return false;
             q = new QuestProgress { Def = def, State = QuestState.Active, Counts = new int[def.objectives != null ? def.objectives.Length : 0] };
+            if (FlagIsSet != null)
+                for (int i = 0; i < q.Counts.Length; i++)
+                    if (def.objectives[i].kind == ObjectiveKind.Flag && FlagIsSet(def.objectives[i].key)) q.Counts[i] = 1;   // done before it was asked
             quests[def.id] = q;
             Refresh(q);
             Changed?.Invoke(q, -1);
@@ -153,7 +175,8 @@ namespace Ashvale.Quests
                     if (o.kind == ObjectiveKind.Collect && takeItems != null) takeItems(o.key, Required(o));
             q.State = QuestState.TurnedIn;
             var before = CurrentRank;
-            RankPoints += Math.Max(0, q.Def.reward.rankPoints);
+            if (IsUnverified(q.Def)) PendingRankPoints += Math.Max(0, q.Def.reward.rankPoints);
+            else RankPoints += Math.Max(0, q.Def.reward.rankPoints);
             Changed?.Invoke(q, -1);
             if (CurrentRank != before) RankedUp?.Invoke(CurrentRank);
             return true;

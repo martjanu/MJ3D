@@ -45,6 +45,8 @@ namespace Ashvale.World
         public const string ArriveVillageRespawn = "village_respawn";
         /// <summary>Chapter II: woke up in the camp tent after dying out in the desert.</summary>
         public const string ArriveCampRespawn = "camp_respawn";
+        /// <summary>Chapter II: a Scroll of Teleportation read in the temple or canyon lands you in Sunwell.</summary>
+        public const string ArriveScrollSunwell = "scroll_sunwell";
 
         [SerializeField, Range(0.1f, 1f)] float fadeOutSeconds = 0.35f;
         [SerializeField] SurvivalConfig survivalConfig;
@@ -120,7 +122,7 @@ namespace Ashvale.World
             DontDestroyOnLoad(gameObject);
             if (GetComponent<UI.LoadingScreen>() == null) gameObject.AddComponent<UI.LoadingScreen>();
             WorldSeed = System.Environment.TickCount ^ 0x2F6B1D3;
-            Quests = new QuestLog(BagCount);
+            Quests = new QuestLog(BagCount) { FlagIsSet = f => Flags.Has(f) };
             Quests.Changed += (q, i) => EventBus.Publish(new QuestUpdatedEvent { quest = q, objective = i });
             Quests.RankedUp += r => UIMessageEvent.Show("Adventurer rank " + r + "!", new Color(0.95f, 0.85f, 0.55f));
             Clock = new GameClock(survivalConfig.dayLengthSeconds, survivalConfig.startHour, survivalConfig.dayStartHour, survivalConfig.nightStartHour);
@@ -238,6 +240,7 @@ namespace Ashvale.World
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
             WorldStash.Clear();
             villageExit = null; villageExitAtCamp = false; Camp = null;
+            Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
             Travel(TownScene, ArriveNewGame);
         }
@@ -279,6 +282,7 @@ namespace Ashvale.World
             data.heroName = HeroName;
             data.flags = Flags.ToList();
             Quests.Capture(data.questIds, data.questStates, data.questCounts, out data.rankPoints);
+            data.pendingRankPoints = Quests.PendingRankPoints;
             foreach (var s in shops.Values)
             {
                 var sd = new ShopData { id = s.ShopId, stockDay = s.StockDay };
@@ -309,6 +313,7 @@ namespace Ashvale.World
         {
             var hero = Hero.Current;
             if (hero == null) return "No hero to save.";
+            if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
             if (Cinematics.CutsceneGallery.Active) return "Saving is off in the cutscene gallery.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -370,6 +375,26 @@ namespace Ashvale.World
         {
             Services.TryGet(out GameDatabase db);
             Quests.Restore(data.questIds, data.questStates, data.questCounts, data.rankPoints, id => db != null ? db.FindQuest(id) : null);
+            Quests.PendingRankPoints = data.pendingRankPoints;
+            MigrateStory();
+        }
+
+        public const string TempleBossV2 = "temple_boss_v2", CanyonRopeFlag = "canyon_rope_tied";
+
+        /// <summary>
+        /// Older saves meet the new content once: a Mummy Priest killed before batch 17 waits in his new hall again
+        /// (he drops the canyon rope; his quest isn't paid twice), and anyone who already went down into the canyon
+        /// keeps the way open without the rope.
+        /// </summary>
+        void MigrateStory()
+        {
+            if (!Flags.Has(TempleBossV2))
+            {
+                if (Flags.Has("temple_cleared")) Flags.Set("temple_cleared", false);
+                Flags.Set(TempleBossV2, true);
+            }
+            if (!Flags.Has(CanyonRopeFlag) && (Flags.Has("canyon_cleared") || Quests.StateOf("q_ch2_giant_snake") >= QuestState.Active))
+                Flags.Set(CanyonRopeFlag, true);
         }
 
         void ApplyHeroState(SaveData data)

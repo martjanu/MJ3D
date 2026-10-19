@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
   id: q_ch2_canyon
   title: The Weeping Canyon
-  description: There's a canyon to the north-west where water weeps out of the rock.
-    Talo's grandfather swore it was cold as winter down there. Find it.
-  main: 0
+  description: 'There''s a canyon to the north-west where water weeps out of the
+    rock. Talo''s grandfather swore it was cold as winter down there. The only way
+    down is a sheer drop: you''ll need a strong rope, like the one the Mummy Priest
+    wore.'
+  main: 1
   giver: Talo
   turnInHint: Tell Talo.
   objectives:

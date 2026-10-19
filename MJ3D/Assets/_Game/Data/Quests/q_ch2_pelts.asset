@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 10
     item: {fileID: 11400000, guid: b193dfd7c38f9c441a0f05adeaf28a1c, type: 2}
     itemCount: 1
-  requires: 
-  requiresFlag: ch2_arrived
+  requires: q_ch2_land
+  requiresFlag: 
   endsChapter: 0

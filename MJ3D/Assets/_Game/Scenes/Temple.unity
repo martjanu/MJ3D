@@ -239,6 +239,8 @@ MonoBehaviour:
   exitScene: Desert
   exitArrival: temple_exit
   finalBoss: {fileID: 11400000, guid: 6fd8644e585106744a29b8ed9e2d96d9, type: 2}
+  miniBoss: {fileID: 11400000, guid: e2805721cc660664a8ecd9357c570862, type: 2}
+  miniBossFloor: 2
   ambientTemperature: 0.75
   leverDoors: 1
   trapStyle: 1

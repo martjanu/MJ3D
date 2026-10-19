@@ -14,6 +14,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_oshane
   nodes:
+  - id: camp_kit
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_giant_snake
+      value: 4
+    - kind: 1
+      key: ch2_kit_given
+      value: 0
+    line: 'Sit, child. The priest of the temple is dust, the serpent of the canyon
+      is dead, and our wells run clean. Sunwell owes you more than water. Take this:
+      my own tent, flint and bedroll. It crossed the Sunscar with me when I was young
+      and foolish. Now it carries you home.'
+    choices:
+    - text: Thank you, Elder. I'll bring it home in one piece.
+      next: camp_kit2
+      conditions: []
+      effects:
+      - kind: 4
+        key: item_camp_kit
+        value: 1
+      - kind: 0
+        key: ch2_kit_given
+        value: 0
+      - kind: 7
+        key: q_ch2_return_home
+        value: 0
+    onEnter: []
+  - id: camp_kit2
+    entry: 0
+    entryConditions: []
+    line: Pitch it where the sand is flat and the wind is behind a rock. Sleep in
+      it and the desert cannot take you far. And when you go north, go at dusk. The
+      coast road is long.
+    choices: []
+    onEnter: []
+  - id: turnin_early_q_ch2_temple
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_temple
+      value: 3
+    - kind: 0
+      key: temple_cleared
+      value: 0
+    line: The temple found, and its priest already put to rest by your own hand,
+      before I could even warn you. Sunwell has not had such news in forty years.
+      Rest, child. You have earned it.
+    choices:
+    - text: It had to be done.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_temple
+      value: 0
   - id: turnin_q_ch2_temple
     entry: 1
     entryConditions:

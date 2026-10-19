@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_cursed_skeleton
   displayName: Cursed Skeleton
   tags: 1
-  maxHealth: 240
-  armor: 8
+  maxHealth: 165
+  armor: 5
   resistances:
   - type: 7
     multiplier: 1.5
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 1
   attackType: 0
-  attackDamage: 32
+  attackDamage: 21
   attackRange: 9
   windup: 0.9
   recovery: 0.5

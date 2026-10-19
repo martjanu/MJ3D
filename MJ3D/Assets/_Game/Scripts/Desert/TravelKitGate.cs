@@ -17,6 +17,20 @@ namespace Ashvale.Desert
     public class TravelKitGate : MonoBehaviour, Interaction.IInteractable
     {
         public const int WaterNeeded = 6, FoodNeeded = 6;
+        /// <summary>The "Return Home" objectives: a full outfit gathered, and setting off on the coast road.</summary>
+        public const string OutfitFlag = "ch2_outfit_ready", DepartureFlag = "ch3_departure";
+        float checkAt;
+
+        // ticks the "full outfit" objective as soon as the hero carries everything the road needs
+        void Update()
+        {
+            if (Time.time < checkAt) return;
+            checkAt = Time.time + 2f;
+            var s = World.GameSession.Current;
+            var hero = Player.Hero.Current;
+            if (s == null || hero == null || s.Flags.Has(OutfitFlag)) return;
+            if (Missing(hero).Count == 0) { s.Flags.Set(OutfitFlag, true); s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, OutfitFlag); Core.UIMessageEvent.Show("Your outfit is complete. The coast road waits in the north.", new Color(1f, 0.85f, 0.55f)); }
+        }
         public const float ProtectionNeeded = 0.4f;
         public float InteractRange => 3.5f;
         public Vector3 InteractPoint => transform.position;
@@ -34,14 +48,13 @@ namespace Ashvale.Desert
             foreach (var it in inv.AllItems())
             {
                 var d = it.Definition;
-                if (d.stormProtection) goggles = true;
                 if (d.id == CampTent.KitItemId) kit = true;
                 if (d.restoreWater >= 0.3f) water += it.Count;
                 else if (d.restoreHunger > 0f) food += it.Count;
             }
             for (int i = 0; i < Items.Equipment.SlotCount; i++) { var g = inv.Gear[(Items.WornSlot)i]; if (g != null && g.Definition.stormProtection) goggles = true; }
-            if (!goggles) miss.Add("sand goggles for the storms");
-            if (!kit) miss.Add("a camp kit for the nights on the road");
+            if (!goggles) miss.Add("sand goggles worn on your face for the storms");
+            if (!kit) miss.Add(World.GameSession.Current != null && World.GameSession.Current.HasCamp ? "your camp kit (your tent is still pitched out in the sand: pack it up)" : "a camp kit for the nights on the road");
             bool bag = false;
             for (int b = 0; b < Player.HeroInventory.BagSlotCount; b++) if (inv.WornBag(b) != null) bag = true;
             if (!bag) miss.Add("a bag on your back");
@@ -59,7 +72,7 @@ namespace Ashvale.Desert
                 return;
             }
             var s = World.GameSession.Current;
-            if (s != null) s.Flags.Set("ch3_ready", true);
+            if (s != null) { s.Flags.Set("ch3_ready", true); s.Flags.Set(OutfitFlag, true); s.Flags.Set(DepartureFlag, true); s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, OutfitFlag); s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, DepartureFlag); }
             StartCoroutine(Ready());
         }
 

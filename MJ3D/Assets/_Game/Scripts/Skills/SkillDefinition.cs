@@ -14,7 +14,13 @@ namespace Ashvale.Skills
         /// <summary>Short teleport toward the cursor.</summary>
         Blink,
         /// <summary>Heals the caster; damages enemies with the bonus tags around them.</summary>
-        HolyLight
+        HolyLight,
+        /// <summary>Marks a spot at the cursor; after <c>delay</c> seconds a meteor crashes down on it (area damage + stun).</summary>
+        Meteor,
+        /// <summary>Drains the enemy nearest the cursor: damage, and the hero heals a share of it.</summary>
+        Drain,
+        /// <summary>A lance that pierces every enemy in a straight line toward the cursor (damage + slow).</summary>
+        Lance
     }
 
     /// <summary>
@@ -86,5 +92,11 @@ namespace Ashvale.Skills
         [Min(0)] public float healAmount = 0f;
         [Tooltip("Only enemies with these tags take damage from Holy Light.")]
         public CreatureTag damagesTags = CreatureTag.Undead | CreatureTag.Ghost;
+
+        [Header("Meteor / Drain")]
+        [Tooltip("Meteor: seconds between marking the spot and the impact.")]
+        [Min(0)] public float delay = 1f;
+        [Tooltip("Drain: share of the damage dealt that heals the hero.")]
+        [Range(0f, 2f)] public float drainShare = 0.5f;
     }
 }

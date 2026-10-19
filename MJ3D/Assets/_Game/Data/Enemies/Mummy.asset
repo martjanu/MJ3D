@@ -15,8 +15,8 @@ MonoBehaviour:
   id: enemy_mummy
   displayName: Mummy
   tags: 1
-  maxHealth: 360
-  armor: 14
+  maxHealth: 250
+  armor: 10
   resistances:
   - type: 7
     multiplier: 1.5
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 5
-  attackDamage: 38
+  attackDamage: 27
   attackRange: 1.1
   windup: 0.7
   recovery: 0.6

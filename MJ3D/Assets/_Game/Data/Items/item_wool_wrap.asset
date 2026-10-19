@@ -15,8 +15,8 @@ MonoBehaviour:
   id: item_wool_wrap
   displayName: Wool Night Wrap
   description: "A heavy wool blanket-cloak, knotted round the neck like an amulet.
-    Wear it and the desert night can't get through \u2014 but no real amulet while
-    you do."
+    Wear it and the desert night can't get through \u2014 but take it off by day,
+    or you'll cook."
   shortLabel: WO
   icon: {fileID: 21300000, guid: 56df4483521dea843a2d330aa33862d4, type: 3}
   iconColor: {r: 0.6, g: 0.35, b: 0.3, a: 1}
@@ -36,7 +36,7 @@ MonoBehaviour:
   range: 1.4
   twoHanded: 0
   armor: 0
-  maxDurability: 0
+  maxDurability: 35
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0

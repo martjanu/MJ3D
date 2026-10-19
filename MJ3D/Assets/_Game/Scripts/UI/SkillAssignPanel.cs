@@ -11,24 +11,23 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// The Q W E R slots and every known spell (icon, name, numbers). Drag a spell's icon onto a slot to put it
-    /// there, drag between slots to swap, drag a slot out to clear it — or use the small Q/W/E/R buttons.
+    /// there, drag between slots to swap, drag a slot out to clear it. The list scrolls as more spells are learned.
     /// Used by the Spellbook (K) and the Skills tab of the Character window (C). Spells change only in town.
     /// </summary>
     public class SkillAssignPanel
     {
-        const int Rows = 8;
-        const float SlotSize = 64f, RowsTop = 118f;
+        const float SlotSize = 64f, RowsTop = 118f, Cell = 88f, Icon = 60f;
         static readonly string[] Keys = { "Q", "W", "E", "R" };
         static readonly GameAction[] SkillActions = { GameAction.Skill1, GameAction.Skill2, GameAction.Skill3, GameAction.Skill4 };
 
         SkillCaster caster;
         Text note, hint;
-        Text[] names;
-        SkillDragIcon[] rowIcons;
+        readonly System.Collections.Generic.List<Text> names = new System.Collections.Generic.List<Text>();
+        readonly System.Collections.Generic.List<SkillDragIcon> rowIcons = new System.Collections.Generic.List<SkillDragIcon>();
         SkillDragIcon[] slotIcons;
         Text[] slotKeys;
-        Button[,] keyButtons;
-        Image[,] keyImages;
+        RectTransform list;
+        int listRows = -1;
         string hoverText;
 
         public void Build(RectTransform content)
@@ -57,31 +56,37 @@ namespace Ashvale.UI
             note.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(note.rectTransform, 2f, 76f, 536f, 38f);
 
-            names = new Text[Rows];
-            rowIcons = new SkillDragIcon[Rows];
-            keyButtons = new Button[Rows, 4];
-            keyImages = new Image[Rows, 4];
-            for (int r = 0; r < Rows; r++)
+            // the known spells: a scrolling list that fills the rest of the page and grows with every book read
+            list = UIScroll.Create(content, 0f, RowsTop, 500f, 300f);
+            var viewport = (RectTransform)list.parent;
+            viewport.anchorMin = new Vector2(0f, 0f); viewport.anchorMax = new Vector2(1f, 1f); viewport.pivot = new Vector2(0f, 1f);
+            viewport.offsetMin = new Vector2(0f, 8f); viewport.offsetMax = new Vector2(-4f, -RowsTop);
+        }
+
+        // the known spells as a grid of big icons, the name written under each; the grid scrolls when it grows
+        const int columns = 6;
+
+        void EnsureRows(int count)
+        {
+            while (names.Count < count)
             {
-                int row = r;
-                float y = RowsTop + r * 40f;
-                var holder = UIFactory.Image("Spell Icon " + r, content, new Color(0f, 0f, 0f, 0.5f), true);
-                UIFactory.TopLeft(holder.rectTransform, 4f, y, 34f, 34f);
-                rowIcons[r] = SkillDragIcon.Create(holder.rectTransform, () => Caster != null && row < Caster.Learned.Count ? Caster.Learned[row] : null, -1);
-                rowIcons[r].Dropped += OnDropped;
-                rowIcons[r].Hover += ShowHover;
-                names[r] = UIFactory.Text("Spell " + r, content, "", 15, Color.white, TextAnchor.MiddleLeft);
-                names[r].supportRichText = true;
-                UIFactory.TopLeft(names[r].rectTransform, 46f, y, 290f, 34f);
-                for (int k = 0; k < 4; k++)
-                {
-                    int key = k;
-                    var b = UIFactory.Button("Key " + r + k, content, Keys[k], 16, () => AssignRow(row, key));
-                    UIFactory.TopLeft((RectTransform)b.transform, 340f + k * 48f, y, 42f, 34f);
-                    keyButtons[r, k] = b;
-                    keyImages[r, k] = b.GetComponent<Image>();
-                }
+                int row = names.Count;
+                float x = (row % columns) * Cell + (Cell - Icon) * 0.5f, y = (row / columns) * (Cell + 18f) + 4f;
+                var holder = UIFactory.Image("Spell Icon " + row, list, new Color(0f, 0f, 0f, 0.55f), true);
+                UIFactory.TopLeft(holder.rectTransform, x, y, Icon, Icon);
+                var icon = SkillDragIcon.Create(holder.rectTransform, () => Caster != null && row < Caster.Learned.Count ? Caster.Learned[row] : null, -1);
+                icon.Dropped += OnDropped;
+                icon.Hover += ShowHover;
+                rowIcons.Add(icon);
+                var name = UIFactory.Text("Spell " + row, list, "", 13, new Color(0.95f, 0.9f, 0.8f), TextAnchor.UpperCenter);
+                name.supportRichText = true;
+                name.raycastTarget = false;
+                name.horizontalOverflow = HorizontalWrapMode.Wrap;
+                UIFactory.TopLeft(name.rectTransform, x - (Cell - Icon) * 0.5f + 2f, y + Icon + 2f, Cell - 4f, 34f);
+                names.Add(name);
             }
+            int rows = (count + columns - 1) / columns;
+            if (listRows != rows) { listRows = rows; UIScroll.SetHeight(list, rows * (Cell + 18f) + 8f); }
         }
 
         SkillCaster Caster
@@ -89,44 +94,41 @@ namespace Ashvale.UI
             get { if (caster == null && Hero.Current != null) caster = Hero.Current.GetComponent<SkillCaster>(); return caster; }
         }
 
-        static bool InTown => TownManager.Current != null;
+        /// <summary>Spells change only where it's safe: Ashvale, or Sunwell in Chapter II.</summary>
+        static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage);
 
         public void Refresh()
         {
-            if (names == null || Caster == null) return;
+            if (list == null || Caster == null) return;
             bool inTown = InTown;
             var learned = caster.Learned;
             note.text = hoverText != null ? hoverText
                       : learned.Count == 0 ? "You don't know any spells yet. Skill books teach them."
-                      : inTown ? "Pick the four spells you take into the dungeon."
+                      : inTown ? "Pick the four spells you take out with you. Hover a spell to read it."
                                : "<color=#FF9A80>You can only change your spells in town.</color> Read new skill books from your bag.";
             for (int k = 0; k < 4; k++)
             {
                 slotIcons[k].Refresh();
                 slotKeys[k].text = KeyBindings.Label(SkillActions[k]);
             }
-            for (int r = 0; r < Rows; r++)
+            EnsureRows(learned.Count);
+            for (int r = 0; r < names.Count; r++)
             {
                 bool used = r < learned.Count;
                 names[r].gameObject.SetActive(used);
                 rowIcons[r].transform.parent.gameObject.SetActive(used);
-                for (int k = 0; k < 4; k++) keyButtons[r, k].gameObject.SetActive(used);
                 if (!used) continue;
                 var s = learned[r];
                 rowIcons[r].Refresh();
-                names[r].text = "<b>" + s.displayName + "</b>  <color=#A8A29A>" + s.element + " · " + s.manaCost.ToString("0") + " mana · " + s.cooldown.ToString("0.#") + " s</color>";
-                for (int k = 0; k < 4; k++)
-                {
-                    bool on = caster.GetSlot(k) == s;
-                    keyImages[r, k].color = on ? new Color(0.85f, 0.65f, 0.25f) : UIFactory.ButtonColor;
-                    keyButtons[r, k].interactable = inTown;
-                }
+                string on = "";
+                for (int k = 0; k < 4; k++) if (caster.GetSlot(k) == s) on += " <color=#E8C98A>[" + KeyBindings.Label(SkillActions[k]) + "]</color>";
+                names[r].text = s.displayName + on;
             }
         }
 
         void ShowHover(SkillDefinition s)
         {
-            hoverText = s == null ? null : "<b>" + s.displayName + "</b>  <color=#C9BFA8>" + (string.IsNullOrEmpty(s.description) ? "" : s.description) + "</color>";
+            hoverText = s == null ? null : "<b>" + s.displayName + "</b>  <color=#A8A29A>" + s.element + " · " + s.manaCost.ToString("0") + " mana · " + s.cooldown.ToString("0.#") + " s</color>  <color=#C9BFA8>" + (string.IsNullOrEmpty(s.description) ? "" : s.description) + "</color>";
             Refresh();
         }
 
@@ -144,17 +146,10 @@ namespace Ashvale.UI
         void Assign(int key, SkillDefinition s)
         {
             if (Caster == null || key < 0) return;
-            if (!InTown) { UIMessageEvent.Warn("You can only change your spells in town."); return; }
+            if (!InTown) { UIMessageEvent.Warn("You can only change your spells in town (Ashvale or Sunwell)."); return; }
             caster.Assign(key, s);
             Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.5f, 1.1f);
             Refresh();
-        }
-
-        void AssignRow(int row, int key)
-        {
-            if (Caster == null || row >= caster.Learned.Count) return;
-            var s = caster.Learned[row];
-            Assign(key, caster.GetSlot(key) == s ? null : s);
         }
     }
 

@@ -14,11 +14,14 @@ namespace Ashvale.UI
     /// </summary>
     public class CharacterWindow : GameWindow
     {
+        // a 3 x 4 paper doll: head row, body row, hands and feet, rings (Blank = empty cell)
+        const WornSlot Blank = (WornSlot)(-1);
         static readonly WornSlot[] grid =
         {
-            WornSlot.Helmet, WornSlot.Amulet, WornSlot.Ring1,
+            WornSlot.Helmet, WornSlot.Face, WornSlot.Amulet,
             WornSlot.Weapon, WornSlot.Chest, WornSlot.OffHand,
-            WornSlot.Gloves, WornSlot.Boots, WornSlot.Ring2,
+            WornSlot.Gloves, Blank, WornSlot.Boots,
+            WornSlot.Ring1, Blank, WornSlot.Ring2,
         };
         static readonly string[] attributeHints =
         {
@@ -106,23 +109,24 @@ namespace Ashvale.UI
             xpBar = new UIBar("XP", c, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(210f, -4f), new Vector2(420f, 22f), new Color(0.55f, 0.35f, 0.85f), "XP", 14);
 
             // Equipment grid
-            const float s = 64f, cellW = 74f, cellH = 88f, top = 48f;
+            const float s = 58f, cellW = 74f, cellH = 76f, top = 44f;
             gear = new ItemSlotView[grid.Length];
             for (int i = 0; i < grid.Length; i++)
             {
-                float x = (i % 3) * cellW, y = top + (i / 3) * cellH;
+                if (grid[i] == Blank) continue;
+                float x = (i % 3) * cellW + 3f, y = top + (i / 3) * cellH;
                 var v = ItemSlotView.Create(grid[i].ToString(), c, s);
                 ((RectTransform)v.transform).anchoredPosition = new Vector2(x, -y);
                 var slot = grid[i];
                 v.Clicked += _ => inv.Unequip(slot);
                 gear[i] = v;
                 var cap = UIFactory.Text("Caption", c, Equipment.Label(slot), 12, new Color(1f, 1f, 1f, 0.55f));
-                UIFactory.TopLeft(cap.rectTransform, x, y + s + 2f, s, 16f);
+                UIFactory.TopLeft(cap.rectTransform, x - 6f, y + s + 1f, s + 12f, 15f);
             }
 
             combatText = UIFactory.Text("Combat", c, "", 16, Color.white, TextAnchor.UpperLeft);
             combatText.supportRichText = true;
-            UIFactory.TopLeft(combatText.rectTransform, 0f, top + 3 * cellH + 10f, 230f, 220f);
+            UIFactory.TopLeft(combatText.rectTransform, 0f, top + 4 * cellH + 4f, 230f, 200f);
 
             // Attributes
             const float ax = 250f;
@@ -168,7 +172,7 @@ namespace Ashvale.UI
             var st = hero.Stats;
             levelText.text = "Level " + st.Level;
             xpBar.Set(st.Xp, st.XpToNext);
-            for (int i = 0; i < gear.Length; i++) gear[i].Set(inv.Gear[grid[i]]);
+            for (int i = 0; i < gear.Length; i++) if (gear[i] != null) gear[i].Set(inv.Gear[grid[i]]);
 
             int pts = st.UnspentPoints;
             pointsText.text = pts > 0 ? pts + (pts == 1 ? " point to spend" : " points to spend") : "";

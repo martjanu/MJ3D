@@ -1211,7 +1211,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 30635866}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &33243369
@@ -1557,9 +1557,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 39950202}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &42837098
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 42837099}
+  - component: {fileID: 42837100}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &42837099
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42837098}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.199997, y: 4, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &42837100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42837098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &45477434
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1846,7 +1903,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 49268059}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &51212404
@@ -2147,6 +2204,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: ahrin_stall
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1001 &59713927
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2653,9 +2712,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 70665469}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &72448975
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 72448976}
+  - component: {fileID: 72448977}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &72448976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72448975}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: 12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &72448977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 72448975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2.0481968, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &75581323
 GameObject:
   m_ObjectHideFlags: 0
@@ -2979,7 +3095,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 76915242}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &77698424
@@ -4048,7 +4164,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 99154924}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &102044373
@@ -4225,9 +4341,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 107216280}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &108073501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 108073502}
+  - component: {fileID: 108073503}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &108073502
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108073501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14, y: 2, z: -14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &108073503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108073501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -0.5142021, z: -2.4000092}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &108754130
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4347,7 +4520,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 108754132}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &109060288
@@ -4469,7 +4642,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 109060290}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &110216743
@@ -5637,7 +5810,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 130941168}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &131146814
@@ -6305,6 +6478,63 @@ CapsuleCollider:
   m_Height: 0.99592584
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &143261846
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 143261847}
+  - component: {fileID: 143261848}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &143261847
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143261846}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: -12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &143261848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 143261846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -0.80389786, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &143376428
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8204,9 +8434,121 @@ MonoBehaviour:
   m_GameObject: {fileID: 173825809}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &174674833
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 174674834}
+  - component: {fileID: 174674837}
+  - component: {fileID: 174674836}
+  - component: {fileID: 174674835}
+  m_Layer: 8
+  m_Name: Lower Step 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &174674834
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174674833}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.625, z: -16.600006}
+  m_LocalScale: {x: 8, y: 1.25, z: 3.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &174674835
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174674833}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &174674836
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174674833}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &174674837
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174674833}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &174792938
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9357,6 +9699,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 204012752}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &205943189
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 205943190}
+  - component: {fileID: 205943193}
+  - component: {fileID: 205943192}
+  - component: {fileID: 205943191}
+  m_Layer: 8
+  m_Name: Lower Step 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &205943190
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205943189}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.375, z: -17.399994}
+  m_LocalScale: {x: 8, y: 0.75, z: 4.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &205943191
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205943189}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &205943192
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205943189}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &205943193
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205943189}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &207023923
 GameObject:
   m_ObjectHideFlags: 0
@@ -9726,6 +10180,63 @@ CapsuleCollider:
   m_Height: 0.56825995
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &215455015
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 215455016}
+  - component: {fileID: 215455017}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &215455016
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215455015}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -12, y: 2, z: 14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &215455017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 215455015}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.8880558, z: 2.600006}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &216572140
 GameObject:
   m_ObjectHideFlags: 0
@@ -10128,7 +10639,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 222107319}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &222176069
@@ -10339,7 +10850,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 223927263}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &229815022
@@ -10588,7 +11099,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 230446903}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &232849824
@@ -10710,7 +11221,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 232849826}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &235544509
@@ -10832,7 +11343,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 235544511}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &240152964
@@ -11129,6 +11640,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 244147362}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &244787378
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 244787379}
+  - component: {fileID: 244787382}
+  - component: {fileID: 244787381}
+  - component: {fileID: 244787380}
+  m_Layer: 8
+  m_Name: Lower Step 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &244787379
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244787378}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.5, z: -17}
+  m_LocalScale: {x: 8, y: 1, z: 4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &244787380
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244787378}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &244787381
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244787378}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &244787382
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 244787378}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &250406300
 GameObject:
   m_ObjectHideFlags: 0
@@ -12757,7 +13380,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 279906908}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &280025654
@@ -13274,7 +13897,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 290433206}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &292773682
@@ -13898,7 +14521,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 299048280}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &299171115
@@ -14407,7 +15030,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 304395242}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &307851552
@@ -20064,7 +20687,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 335024833}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &336729421
@@ -20727,7 +21350,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 348502408}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &351765873
@@ -20939,7 +21562,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 354173085}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &355568498
@@ -21151,7 +21774,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 357834386}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &358981272
@@ -22048,136 +22671,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 382968401}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
---- !u!1 &383896729
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 383896730}
-  - component: {fileID: 383896734}
-  - component: {fileID: 383896733}
-  - component: {fileID: 383896732}
-  - component: {fileID: 383896731}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &383896730
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383896729}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.75, z: -14.399994}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &383896731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383896729}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &383896732
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383896729}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &383896733
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383896729}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &383896734
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 383896729}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &387162012
 GameObject:
   m_ObjectHideFlags: 0
@@ -22352,7 +22848,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 389603953}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &391088237
@@ -23284,6 +23780,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b49366ff0106a8040b62f3da340db798, type: 3}
   m_PrefabInstance: {fileID: 414111808}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &415597013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 415597014}
+  - component: {fileID: 415597017}
+  - component: {fileID: 415597016}
+  - component: {fileID: 415597015}
+  m_Layer: 8
+  m_Name: Upper Step 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &415597014
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415597013}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.625, z: -8.600006}
+  m_LocalScale: {x: 8, y: 1.25, z: 3.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &415597015
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415597013}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &415597016
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415597013}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &415597017
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 415597013}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &417242927
 GameObject:
   m_ObjectHideFlags: 0
@@ -23751,7 +24359,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 423996578}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &427499190
@@ -25483,6 +26091,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0b8a068f35fe2af4186890c91f5e3bfd, type: 3}
   m_PrefabInstance: {fileID: 460401524}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &462751993
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 462751994}
+  - component: {fileID: 462751995}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &462751994
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462751993}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: 8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &462751995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462751993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2.0426426, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &463909329
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -32079,6 +32744,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 492995586}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &498942381
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 498942382}
+  - component: {fileID: 498942383}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &498942382
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498942381}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2, z: 14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &498942383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498942381}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.9787216, z: 2.600006}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &499843394
 GameObject:
   m_ObjectHideFlags: 0
@@ -32169,133 +32891,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 499843394}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &501032272
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 501032273}
-  - component: {fileID: 501032277}
-  - component: {fileID: 501032276}
-  - component: {fileID: 501032275}
-  - component: {fileID: 501032274}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &501032273
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501032272}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.25, z: -11.100006}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &501032274
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501032272}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &501032275
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501032272}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &501032276
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501032272}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &501032277
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 501032272}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &501398633
 GameObject:
   m_ObjectHideFlags: 0
@@ -32808,7 +33403,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 517363926}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &519291694
@@ -32943,6 +33538,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7952558c97ed89048b9ab0415fa518ed, type: 3}
   m_PrefabInstance: {fileID: 523784790}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &524478851
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 524478852}
+  - component: {fileID: 524478853}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &524478852
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524478851}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 6, y: 2, z: 14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &524478853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 524478851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.9788933, z: 2.600006}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &527865644
 GameObject:
   m_ObjectHideFlags: 0
@@ -33231,7 +33883,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 539770002}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &540588798
@@ -34438,9 +35090,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 562199890}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &562685159
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 562685160}
+  - component: {fileID: 562685161}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &562685160
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 562685159}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.199997, y: 4, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &562685161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 562685159}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &563304923
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35134,7 +35843,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 572709764}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &572824792
@@ -35256,7 +35965,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 572824794}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &573732154
@@ -35723,7 +36432,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 579021184}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &585266561
@@ -35845,7 +36554,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 585266563}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &585409495
@@ -36155,7 +36864,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 585910471}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &592226901
@@ -37079,6 +37788,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bf1a6725730ff34fb593d94258ed92c, type: 3}
   m_PrefabInstance: {fileID: 616572511}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &618353078
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 618353079}
+  - component: {fileID: 618353080}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &618353079
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618353078}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &618353080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 618353078}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -1.9985466, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &620078312
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -37309,6 +38075,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 626209676}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &626461187
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 626461188}
+  - component: {fileID: 626461191}
+  - component: {fileID: 626461190}
+  - component: {fileID: 626461189}
+  m_Layer: 8
+  m_Name: Upper Step 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &626461188
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626461187}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.5, z: -9}
+  m_LocalScale: {x: 8, y: 1, z: 4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &626461189
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626461187}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &626461190
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626461187}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &626461191
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 626461187}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &626477921
 GameObject:
   m_ObjectHideFlags: 0
@@ -37483,7 +38361,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 627679317}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &630934144
@@ -38187,6 +39065,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bf1a6725730ff34fb593d94258ed92c, type: 3}
   m_PrefabInstance: {fileID: 645115766}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &647032962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 647032963}
+  - component: {fileID: 647032964}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &647032963
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647032962}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &647032964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647032962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -0.8189354, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &647747402
 GameObject:
   m_ObjectHideFlags: 0
@@ -38318,7 +39253,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 649522026}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1851040069}
+  m_Script: {fileID: 11500000, guid: cdb11c866e1ce1b4692541433d60666f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.DesertPoi
   id: temple
@@ -39096,133 +40031,6 @@ CapsuleCollider:
   m_Height: 0.32111198
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &674108117
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 674108118}
-  - component: {fileID: 674108122}
-  - component: {fileID: 674108121}
-  - component: {fileID: 674108120}
-  - component: {fileID: 674108119}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &674108118
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 674108117}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.25, z: -8.899994}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &674108119
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 674108117}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &674108120
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 674108117}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &674108121
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 674108117}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &674108122
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 674108117}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &676773819
 GameObject:
   m_ObjectHideFlags: 0
@@ -39571,7 +40379,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 679408754}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &682270536
@@ -41659,7 +42467,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 730951539}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &733604612
@@ -42017,6 +42825,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 735783000}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &735823873
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 735823874}
+  - component: {fileID: 735823875}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &735823874
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735823873}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: 8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &735823875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 735823873}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -1.2215958, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &737853733
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -42136,7 +43001,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 737853735}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &738347775
@@ -42493,7 +43358,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 740883984}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &742349769
@@ -42615,7 +43480,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 742349771}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &743390450
@@ -43198,7 +44063,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 754676412}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &756392537
@@ -43660,7 +44525,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 763352363}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &766189443
@@ -44743,7 +45608,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 791757901}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &792366896
@@ -45346,133 +46211,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d2bd1f88fde255848887e78be887f689, type: 3}
   m_PrefabInstance: {fileID: 802617827}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &805875855
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 805875856}
-  - component: {fileID: 805875860}
-  - component: {fileID: 805875859}
-  - component: {fileID: 805875858}
-  - component: {fileID: 805875857}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &805875856
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805875855}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.75, z: -12.199997}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &805875857
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805875855}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &805875858
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805875855}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &805875859
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805875855}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &805875860
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 805875855}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &806311261
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -45666,7 +46404,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 806580714}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &810372168
@@ -51221,7 +51959,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 823377341}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &823588426
@@ -51425,7 +52163,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 825187672}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1615930624}
+  m_Script: {fileID: 11500000, guid: f684f9275b402ad48b50aa0c892be3fc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.WaterSource
   range: 3
@@ -51869,7 +52607,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 834252223}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1851040069}
+  m_Script: {fileID: 11500000, guid: cdb11c866e1ce1b4692541433d60666f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.DesertPoi
   id: redrocks
@@ -51877,6 +52615,63 @@ MonoBehaviour:
   icon: map_door
   discoverRadius: 30
   discoverMessage: Wind-carved pillars. Yara said the temple lies further east.
+--- !u!1 &834254138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 834254139}
+  - component: {fileID: 834254140}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &834254139
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834254138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.199997, y: 4, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &834254140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 834254138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &835348033
 GameObject:
   m_ObjectHideFlags: 0
@@ -52579,7 +53374,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 845298580}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &846096955
@@ -53349,7 +54144,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 872714417}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &874187346
@@ -53471,7 +54266,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 874187348}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &874456918
@@ -53548,6 +54343,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9c8a40b8d05b3b24fb4628af3d553c13, type: 3}
   m_PrefabInstance: {fileID: 874456918}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &876602009
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 876602010}
+  m_Layer: 0
+  m_Name: Drop Links
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &876602010
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 876602009}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1663638892}
+  - {fileID: 1006580787}
+  - {fileID: 108073502}
+  - {fileID: 1939114678}
+  - {fileID: 143261847}
+  - {fileID: 1486665205}
+  - {fileID: 1118234333}
+  - {fileID: 1662193373}
+  - {fileID: 1170387082}
+  - {fileID: 1480082184}
+  - {fileID: 647032963}
+  - {fileID: 1400807725}
+  - {fileID: 1621081863}
+  - {fileID: 618353079}
+  - {fileID: 735823874}
+  - {fileID: 462751994}
+  - {fileID: 1930879682}
+  - {fileID: 72448976}
+  - {fileID: 215455016}
+  - {fileID: 1632712518}
+  - {fileID: 498942382}
+  - {fileID: 524478852}
+  - {fileID: 1879293214}
+  - {fileID: 834254139}
+  - {fileID: 1817036289}
+  - {fileID: 42837099}
+  - {fileID: 1729420774}
+  - {fileID: 1779886069}
+  - {fileID: 562685160}
+  - {fileID: 2083731957}
+  - {fileID: 1250484460}
+  m_Father: {fileID: 1744426894}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &877134014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53667,7 +54524,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 877134016}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &877831969
@@ -54463,7 +55320,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 911041058}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &911698474
@@ -55369,7 +56226,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 928983602}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &932371756
@@ -56109,7 +56966,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 939615630}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &940162115
@@ -56461,7 +57318,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 955679640}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &956706846
@@ -56992,7 +57849,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 970976107}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &971034233
@@ -57105,6 +57962,118 @@ CapsuleCollider:
   m_Height: 0.7829359
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &978386937
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 978386938}
+  - component: {fileID: 978386941}
+  - component: {fileID: 978386940}
+  - component: {fileID: 978386939}
+  m_Layer: 8
+  m_Name: Upper Step 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &978386938
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978386937}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 3, z: -7.399994}
+  m_LocalScale: {x: 8, y: 2, z: 0.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &978386939
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978386937}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &978386940
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978386937}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &978386941
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978386937}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &979708404
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -57313,7 +58282,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 980354994}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &981620551
@@ -57435,7 +58404,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 981620553}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &982281473
@@ -57874,7 +58843,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 985679202}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &986067898
@@ -58621,7 +59590,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1001021453}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1002433051
@@ -58737,6 +59706,175 @@ Transform:
   - {fileID: 1460833013}
   m_Father: {fileID: 253371979}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1004166457
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1004166458}
+  - component: {fileID: 1004166461}
+  - component: {fileID: 1004166460}
+  - component: {fileID: 1004166459}
+  m_Layer: 8
+  m_Name: Lower Step 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1004166458
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004166457}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.25, z: -17.800003}
+  m_LocalScale: {x: 8, y: 0.5, z: 5.6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1004166459
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004166457}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1004166460
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004166457}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1004166461
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1004166457}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1006580786
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1006580787}
+  - component: {fileID: 1006580788}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1006580787
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006580786}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14, y: 2, z: -14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1006580788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006580786}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.7644882, z: -2.4000092}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1006920231
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59555,6 +60693,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b66317e5b66fc143a91b731038e4367, type: 3}
   m_PrefabInstance: {fileID: 1023251075}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1024653750
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1024653751}
+  - component: {fileID: 1024653754}
+  - component: {fileID: 1024653753}
+  - component: {fileID: 1024653752}
+  m_Layer: 8
+  m_Name: Upper Step 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1024653751
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024653750}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.375, z: -9.399994}
+  m_LocalScale: {x: 8, y: 0.75, z: 4.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1024653752
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024653750}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1024653753
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024653750}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1024653754
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1024653750}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1024701768
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -61982,7 +63232,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1072988808}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1075663503
@@ -62104,7 +63354,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1075663505}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1076979176
@@ -67700,6 +68950,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d2bd1f88fde255848887e78be887f689, type: 3}
   m_PrefabInstance: {fileID: 1088169880}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1091074942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1091074943}
+  - component: {fileID: 1091074946}
+  - component: {fileID: 1091074945}
+  - component: {fileID: 1091074944}
+  m_Layer: 8
+  m_Name: Lower Step 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1091074943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091074942}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.875, z: -15.800003}
+  m_LocalScale: {x: 8, y: 1.75, z: 1.6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1091074944
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091074942}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1091074945
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091074942}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1091074946
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091074942}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1091333349
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67819,7 +69181,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1091333351}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1093059175
@@ -68051,7 +69413,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1097038740}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1099015074
@@ -68612,6 +69974,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1105291063}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1108873612
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1108873613}
+  - component: {fileID: 1108873616}
+  - component: {fileID: 1108873615}
+  - component: {fileID: 1108873614}
+  m_Layer: 8
+  m_Name: Upper Step 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1108873613
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108873612}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.25, z: -9.800003}
+  m_LocalScale: {x: 8, y: 0.5, z: 5.6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1108873614
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108873612}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1108873615
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108873612}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1108873616
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1108873612}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1110702492
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69039,6 +70513,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f12262ad964f8f249afddc0609196a27, type: 3}
   m_PrefabInstance: {fileID: 1113625550}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1118234332
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1118234333}
+  - component: {fileID: 1118234334}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1118234333
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118234332}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: -8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1118234334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1118234332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: 0.04783249, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1120828626
 GameObject:
   m_ObjectHideFlags: 0
@@ -69140,6 +70671,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: yara_gate
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1 &1121687438
 GameObject:
   m_ObjectHideFlags: 0
@@ -69405,6 +70938,118 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1123502940}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1126078114
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1126078115}
+  - component: {fileID: 1126078118}
+  - component: {fileID: 1126078117}
+  - component: {fileID: 1126078116}
+  m_Layer: 8
+  m_Name: Lower Step 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1126078115
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126078114}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.75, z: -16.199997}
+  m_LocalScale: {x: 8, y: 1.5, z: 2.4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1126078116
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126078114}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1126078117
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126078114}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1126078118
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1126078114}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1129167395
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69598,7 +71243,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1130895145}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1134885970
@@ -70143,7 +71788,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1139245488}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1146935250
@@ -70759,7 +72404,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1162700885}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1165652734
@@ -70891,6 +72536,63 @@ CapsuleCollider:
   m_Height: 0.12267199
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1170387081
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1170387082}
+  - component: {fileID: 1170387083}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1170387082
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170387081}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1170387083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1170387081}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -0.0049762726, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1171817316
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -71010,7 +72712,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1171817318}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1172912659
@@ -71979,7 +73681,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1191180052}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1192994625
@@ -72395,7 +74097,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1198387380}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1198547635
@@ -73293,7 +74995,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1223547783}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1851040069}
+  m_Script: {fileID: 11500000, guid: cdb11c866e1ce1b4692541433d60666f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.DesertPoi
   id: village
@@ -73420,7 +75122,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1223791191}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1226951054
@@ -73848,7 +75550,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1232512688}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1235250015
@@ -74025,7 +75727,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1235465081}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1237777896
@@ -74311,7 +76013,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1238881549}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1239935274
@@ -74523,9 +76225,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 1242559452}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &1250484459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1250484460}
+  - component: {fileID: 1250484461}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1250484460
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250484459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.199997, y: 4, z: 9.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1250484461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1250484459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1252257781
 GameObject:
   m_ObjectHideFlags: 0
@@ -74772,7 +76531,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1253947142}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1254813257
@@ -75341,7 +77100,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1260505938}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1261850697
@@ -75561,7 +77320,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1266345189}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1851040069}
+  m_Script: {fileID: 11500000, guid: cdb11c866e1ce1b4692541433d60666f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.DesertPoi
   id: bones
@@ -75815,6 +77574,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1272329223}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1275728239
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1275728240}
+  m_Layer: 0
+  m_Name: Stairs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1275728240
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1275728239}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2070901769}
+  - {fileID: 1004166458}
+  - {fileID: 205943190}
+  - {fileID: 244787379}
+  - {fileID: 174674834}
+  - {fileID: 1126078115}
+  - {fileID: 1091074943}
+  - {fileID: 1803415791}
+  - {fileID: 1986526004}
+  - {fileID: 1108873613}
+  - {fileID: 1024653751}
+  - {fileID: 626461188}
+  - {fileID: 415597014}
+  - {fileID: 1394969091}
+  - {fileID: 2018251302}
+  - {fileID: 978386938}
+  m_Father: {fileID: 1744426894}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1275829010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -75897,133 +77703,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b66317e5b66fc143a91b731038e4367, type: 3}
   m_PrefabInstance: {fileID: 1275829010}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1275866778
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1275866779}
-  - component: {fileID: 1275866783}
-  - component: {fileID: 1275866782}
-  - component: {fileID: 1275866781}
-  - component: {fileID: 1275866780}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1275866779
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275866778}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 3.75, z: -7.800003}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1275866780
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275866778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &1275866781
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275866778}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1275866782
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275866778}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1275866783
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1275866778}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1277947561
 GameObject:
   m_ObjectHideFlags: 0
@@ -76811,7 +78490,7 @@ Transform:
   m_GameObject: {fileID: 1304981361}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0.3, z: -19}
+  m_LocalPosition: {x: 0, y: 0.77213556, z: -25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -77264,7 +78943,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1325407518}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1326590091
@@ -77803,7 +79482,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1342976459}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1344534577
@@ -79126,7 +80805,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1377480654}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1377602995
@@ -79248,7 +80927,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1377602997}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1385553119
@@ -84269,6 +85948,175 @@ CapsuleCollider:
   m_Height: 0.99592584
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1394969090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1394969091}
+  - component: {fileID: 1394969094}
+  - component: {fileID: 1394969093}
+  - component: {fileID: 1394969092}
+  m_Layer: 8
+  m_Name: Upper Step 6
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1394969091
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394969090}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.75, z: -8.199997}
+  m_LocalScale: {x: 8, y: 1.5, z: 2.4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1394969092
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394969090}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1394969093
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394969090}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1394969094
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1394969090}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1400807724
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1400807725}
+  - component: {fileID: 1400807726}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1400807725
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400807724}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1400807726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400807724}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -1.9828224, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1401457630
 GameObject:
   m_ObjectHideFlags: 0
@@ -84568,7 +86416,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1405690180}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1406184250
@@ -84690,7 +86538,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1406184252}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1408245171
@@ -85351,6 +87199,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: pell_stall
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1 &1419089488
 GameObject:
   m_ObjectHideFlags: 0
@@ -85967,7 +87817,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1434597770}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1435250267
@@ -86346,7 +88196,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1445035429}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1446770908
@@ -86523,7 +88373,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1446840633}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1447587186
@@ -86731,7 +88581,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1451467444}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1453979819
@@ -87263,7 +89113,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1460624880}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1460833012
@@ -87599,7 +89449,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1472922044}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1474149984
@@ -87977,6 +89827,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0b8a068f35fe2af4186890c91f5e3bfd, type: 3}
   m_PrefabInstance: {fileID: 1478533124}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1480082183
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1480082184}
+  - component: {fileID: 1480082185}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1480082184
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480082183}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1480082185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480082183}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -1.9482136, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1483004267
 GameObject:
   m_ObjectHideFlags: 0
@@ -88186,9 +90093,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 1484563296}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &1486665204
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1486665205}
+  - component: {fileID: 1486665206}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1486665205
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486665204}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: -12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1486665206
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486665204}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -1.4524078, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1489169400
 GameObject:
   m_ObjectHideFlags: 0
@@ -88505,7 +90469,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1492450292}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1494431665
@@ -91522,6 +93486,11 @@ MonoBehaviour:
   requiresRegistration: 0
   openFlag: 
   openMessage: 
+  homeSpot: 
+  keyItem: 
+  keyFlag: 
+  lockedMessage: 
+  unlockMessage: 
 --- !u!65 &1555935627
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -92636,7 +94605,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1572215383}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1572274453
@@ -92962,7 +94931,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1574560718}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1574775721
@@ -93139,7 +95108,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1578151629}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1580630901
@@ -94058,7 +96027,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1611568157}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!21 &1612481938
@@ -94327,9 +96296,66 @@ MonoBehaviour:
   m_GameObject: {fileID: 1618387313}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &1621081862
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1621081863}
+  - component: {fileID: 1621081864}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1621081863
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621081862}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: 4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1621081864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1621081862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -1.0889721, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1621123888
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -94412,6 +96438,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4b66317e5b66fc143a91b731038e4367, type: 3}
   m_PrefabInstance: {fileID: 1621123888}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1632712517
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1632712518}
+  - component: {fileID: 1632712519}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1632712518
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632712517}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6, y: 2, z: 14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1632712519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1632712517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.9565029, z: 2.600006}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1633651075
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -94531,7 +96614,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1633651077}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1638806628
@@ -94653,7 +96736,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1638806630}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1639974964
@@ -95150,136 +97233,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1649840372}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
---- !u!1 &1650625712
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1650625713}
-  - component: {fileID: 1650625717}
-  - component: {fileID: 1650625716}
-  - component: {fileID: 1650625715}
-  - component: {fileID: 1650625714}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1650625713
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1650625712}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.25, z: -15.5}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1650625714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1650625712}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &1650625715
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1650625712}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1650625716
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1650625712}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1650625717
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1650625712}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1653544775
 GameObject:
   m_ObjectHideFlags: 0
@@ -95552,6 +97508,120 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1659347767}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1662193372
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1662193373}
+  - component: {fileID: 1662193374}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1662193373
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1662193372}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 19.199997, y: 2, z: -8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1662193374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1662193372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -1.7877312, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
+--- !u!1 &1663638891
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1663638892}
+  - component: {fileID: 1663638893}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1663638892
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1663638891}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -18, y: 2, z: -14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1663638893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1663638891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.6817684, z: -2.4000092}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1664093055
 GameObject:
   m_ObjectHideFlags: 0
@@ -95855,7 +97925,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1667230854}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1668090534
@@ -96141,7 +98211,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1671257470}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1672239028
@@ -96263,7 +98333,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1672239030}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1672617721
@@ -96541,7 +98611,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1682855318}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1682935344
@@ -98695,6 +100765,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bf1a6725730ff34fb593d94258ed92c, type: 3}
   m_PrefabInstance: {fileID: 1728930587}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1729420773
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1729420774}
+  - component: {fileID: 1729420775}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1729420774
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729420773}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.199997, y: 4, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1729420775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729420773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1731116506
 GameObject:
   m_ObjectHideFlags: 0
@@ -99014,7 +101141,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1732555127}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1735011941
@@ -99361,7 +101488,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1737512648}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1739439124
@@ -99833,14 +101960,6 @@ Transform:
   - {fileID: 585409496}
   - {fileID: 989410582}
   - {fileID: 396088508}
-  - {fileID: 1650625713}
-  - {fileID: 383896730}
-  - {fileID: 1760081122}
-  - {fileID: 805875856}
-  - {fileID: 501032273}
-  - {fileID: 2065742568}
-  - {fileID: 674108118}
-  - {fileID: 1275866779}
   - {fileID: 1159662610}
   - {fileID: 96501457}
   - {fileID: 826441823}
@@ -99854,6 +101973,8 @@ Transform:
   - {fileID: 728664152}
   - {fileID: 1555935625}
   - {fileID: 1304981362}
+  - {fileID: 1275728240}
+  - {fileID: 876602010}
   m_Father: {fileID: 1944091732}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1746079207
@@ -100249,7 +102370,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1748671120}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1750506891
@@ -100717,133 +102838,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f12262ad964f8f249afddc0609196a27, type: 3}
   m_PrefabInstance: {fileID: 1756217089}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1760081121
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1760081122}
-  - component: {fileID: 1760081126}
-  - component: {fileID: 1760081125}
-  - component: {fileID: 1760081124}
-  - component: {fileID: 1760081123}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1760081122
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1760081121}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.25, z: -13.300003}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1760081123
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1760081121}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &1760081124
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1760081121}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &1760081125
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1760081121}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &1760081126
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1760081121}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1762800050
 GameObject:
   m_ObjectHideFlags: 0
@@ -101794,6 +103788,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d2bd1f88fde255848887e78be887f689, type: 3}
   m_PrefabInstance: {fileID: 1778234836}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1779886068
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1779886069}
+  - component: {fileID: 1779886070}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1779886069
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1779886068}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.199997, y: 4, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1779886070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1779886068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1782324031
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -101913,7 +103964,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1782324033}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1784280832
@@ -102109,7 +104160,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1785049121}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1786009578
@@ -102286,7 +104337,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1786437232}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1792220333
@@ -102817,6 +104868,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ebec0929fe4d1bf49a09d4272d5e6974, type: 3}
   m_PrefabInstance: {fileID: 1802132542}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1803415790
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1803415791}
+  - component: {fileID: 1803415794}
+  - component: {fileID: 1803415793}
+  - component: {fileID: 1803415792}
+  m_Layer: 8
+  m_Name: Lower Step 8
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1803415791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803415790}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: -15.399994}
+  m_LocalScale: {x: 8, y: 2, z: 0.8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1803415792
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803415790}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1803415793
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803415790}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1803415794
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1803415790}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1804846778
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -103635,7 +105798,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1815851835}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1816775889
@@ -103693,6 +105856,63 @@ CapsuleCollider:
   m_Height: 0.25977597
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1817036288
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1817036289}
+  - component: {fileID: 1817036290}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1817036289
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817036288}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.199997, y: 4, z: -4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1817036290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817036288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1817208017
 GameObject:
   m_ObjectHideFlags: 0
@@ -103867,7 +106087,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1818737846}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1818979170
@@ -104828,6 +107048,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: mesa_door
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1 &1829789688
 GameObject:
   m_ObjectHideFlags: 0
@@ -105774,7 +107996,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1846732592}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1848952265
@@ -107061,6 +109283,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c2d8a96ac653be640b2395753aa84991, type: 3}
   m_PrefabInstance: {fileID: 1879180078}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1879293213
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1879293214}
+  - component: {fileID: 1879293215}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1879293214
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1879293213}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 12, y: 2, z: 14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1879293215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1879293213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -1.9923096, z: 2.600006}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1879326523
 GameObject:
   m_ObjectHideFlags: 0
@@ -107683,7 +109962,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1888995893}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1889533142
@@ -108110,7 +110389,7 @@ GameObject:
   - component: {fileID: 1905181412}
   - component: {fileID: 1905181411}
   - component: {fileID: 1905181410}
-  m_Layer: 9
+  m_Layer: 8
   m_Name: Platform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -108726,6 +111005,63 @@ CapsuleCollider:
   m_Height: 0.782936
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &1930879681
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1930879682}
+  - component: {fileID: 1930879683}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1930879682
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930879681}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -19.199997, y: 2, z: 12}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1930879683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1930879681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -1.3647327, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1 &1935329486
 GameObject:
   m_ObjectHideFlags: 0
@@ -108898,6 +111234,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f12262ad964f8f249afddc0609196a27, type: 3}
   m_PrefabInstance: {fileID: 1935701840}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1939114677
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1939114678}
+  - component: {fileID: 1939114679}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1939114678
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1939114677}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 18, y: 2, z: -14.199997}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1939114679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1939114677}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: 0, y: -0.5212116, z: -2.4000092}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &1941146781
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -109017,7 +111410,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1941146783}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1944091731
@@ -109628,7 +112021,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1948833343}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1949079704
@@ -109950,7 +112343,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1955470222}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1 &1955477132
@@ -109999,6 +112392,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: elder_seat
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1001 &1956162043
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -110118,7 +112513,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1956162045}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1956939488
@@ -110462,7 +112857,7 @@ GameObject:
   - component: {fileID: 1963913176}
   - component: {fileID: 1963913175}
   - component: {fileID: 1963913174}
-  m_Layer: 9
+  m_Layer: 8
   m_Name: Terrace
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -111224,7 +113619,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1971851561}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1973333484}
+  m_Script: {fileID: 11500000, guid: 7ff6a54b551fe354783002f03dff06e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
 --- !u!1001 &1972199335
@@ -111720,6 +114115,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: talo_pool
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1001 &1978997789
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -112288,6 +114685,118 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &1986526003
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1986526004}
+  - component: {fileID: 1986526007}
+  - component: {fileID: 1986526006}
+  - component: {fileID: 1986526005}
+  m_Layer: 8
+  m_Name: Upper Step 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &1986526004
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986526003}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.125, z: -10.199997}
+  m_LocalScale: {x: 8, y: 0.25, z: 6.4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1986526005
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986526003}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1986526006
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986526003}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &1986526007
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1986526003}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1987233628
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -114860,6 +117369,118 @@ MonoBehaviour:
   m_Script: {fileID: 1973333484}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
+--- !u!1 &2018251301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2018251302}
+  - component: {fileID: 2018251305}
+  - component: {fileID: 2018251304}
+  - component: {fileID: 2018251303}
+  m_Layer: 8
+  m_Name: Upper Step 7
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &2018251302
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018251301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 2.875, z: -7.800003}
+  m_LocalScale: {x: 8, y: 1.75, z: 1.6}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &2018251303
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018251301}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2018251304
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018251301}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &2018251305
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2018251301}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2020338895
 GameObject:
   m_ObjectHideFlags: 0
@@ -116968,133 +119589,6 @@ MonoBehaviour:
   m_Script: {fileID: 1973333484}
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Desert.CactusHarvest
---- !u!1 &2065742567
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2065742568}
-  - component: {fileID: 2065742572}
-  - component: {fileID: 2065742571}
-  - component: {fileID: 2065742570}
-  - component: {fileID: 2065742569}
-  m_Layer: 9
-  m_Name: Step
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2065742568
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065742567}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.75, z: -10}
-  m_LocalScale: {x: 8, y: 0.5, z: 1.2}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1744426894}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2065742569
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065742567}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 882f7d66d04b00946a76de349887ae7b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.WorldTiling
-  metersPerTile: 2
-  fixedTiles: {x: 0, y: 0}
---- !u!23 &2065742570
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065742567}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 1
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &2065742571
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065742567}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
---- !u!33 &2065742572
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2065742567}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &2066963244
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -117266,6 +119760,118 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0b8a068f35fe2af4186890c91f5e3bfd, type: 3}
   m_PrefabInstance: {fileID: 2070104401}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2070901768
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2070901769}
+  - component: {fileID: 2070901772}
+  - component: {fileID: 2070901771}
+  - component: {fileID: 2070901770}
+  m_Layer: 8
+  m_Name: Lower Step 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 12
+  m_IsActive: 1
+--- !u!4 &2070901769
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070901768}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.125, z: -18.199997}
+  m_LocalScale: {x: 8, y: 0.25, z: 6.4}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1275728240}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &2070901770
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070901768}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 929ec879a151c494fb50de67752e1501, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2070901771
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070901768}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!33 &2070901772
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2070901768}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &2072814187
 GameObject:
   m_ObjectHideFlags: 0
@@ -117698,6 +120304,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b49366ff0106a8040b62f3da340db798, type: 3}
   m_PrefabInstance: {fileID: 2083137841}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2083731956
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2083731957}
+  - component: {fileID: 2083731958}
+  m_Layer: 0
+  m_Name: Drop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2083731957
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083731956}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -14.199997, y: 4, z: 9.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 876602010}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2083731958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2083731956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6eeb5dc026fdf4b488bc7ae0138ab719, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.AI.Navigation::Unity.AI.Navigation.NavMeshLink
+  m_SerializedVersion: 1
+  m_AgentTypeID: 0
+  m_StartPoint: {x: 0, y: 0, z: 0}
+  m_EndPoint: {x: -2.4000092, y: -2, z: 0}
+  m_StartTransform: {fileID: 0}
+  m_EndTransform: {fileID: 0}
+  m_Activated: 1
+  m_Width: 2.5
+  m_CostModifier: 1
+  m_IsOverridingCost: 0
+  m_Bidirectional: 0
+  m_AutoUpdatePosition: 0
+  m_Area: 0
 --- !u!1001 &2083951359
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -117836,6 +120499,13 @@ MonoBehaviour:
   requiresRegistration: 0
   openFlag: 
   openMessage: 
+  homeSpot: 
+  keyItem: item_sunpriest_rope
+  keyFlag: canyon_rope_tied
+  lockedMessage: A sheer drop into cold shadow. Without a long, strong rope there
+    is no way down.
+  unlockMessage: You tie the sun-priest's golden rope to a stake at the edge. The
+    way down stays open for good.
 --- !u!65 &2086403221
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -129241,6 +131911,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcSpot
   id: pip_plaza
   indoors: 0
+  home: 0
+  houseName: 
 --- !u!1 &2131003701
 GameObject:
   m_ObjectHideFlags: 0

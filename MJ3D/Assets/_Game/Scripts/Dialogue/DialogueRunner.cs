@@ -51,6 +51,26 @@ namespace Ashvale.Dialogue
 
         public DialogueRunner(IDialogueWorld world) { this.world = world; }
 
+        /// <summary>
+        /// May this quest be started now (its earlier quests turned in, its story flag set)? Null = always.
+        /// A node or choice that would start a quest the story hasn't reached yet is skipped.
+        /// </summary>
+        public static System.Func<string, bool> QuestGate { get; set; }
+
+        static bool StartsBlockedQuest(DialogueEffect[] effects)
+        {
+            if (QuestGate == null || effects == null) return false;
+            foreach (var e in effects) if (e.kind == EffectKind.StartQuest && !QuestGate(e.key)) return true;
+            return false;
+        }
+
+        static bool OffersBlockedQuest(DialogueNode n)
+        {
+            if (QuestGate == null || n.choices == null) return false;
+            foreach (var c in n.choices) if (c != null && StartsBlockedQuest(c.effects)) return true;
+            return StartsBlockedQuest(n.onEnter);
+        }
+
         /// <summary>Start the graph at its first entry node whose conditions pass. False if none.</summary>
         public bool Start(DialogueGraph graph)
         {
@@ -60,7 +80,7 @@ namespace Ashvale.Dialogue
             Node = null;
             if (graph == null || graph.nodes == null) return false;
             foreach (var n in graph.nodes)
-                if (n != null && n.entry && Passes(n.entryConditions)) { Enter(n); return true; }
+                if (n != null && n.entry && Passes(n.entryConditions) && !OffersBlockedQuest(n)) { Enter(n); return true; }
             return false;
         }
 
@@ -71,7 +91,7 @@ namespace Ashvale.Dialogue
             available.Clear();
             if (n.choices != null)
                 foreach (var c in n.choices)
-                    if (c != null && Passes(c.conditions) && available.Count < 3) available.Add(c);
+                    if (c != null && Passes(c.conditions) && !StartsBlockedQuest(c.effects) && available.Count < 3) available.Add(c);
             if (!string.IsNullOrEmpty(ServiceId))
             {
                 foreach (var c in available)

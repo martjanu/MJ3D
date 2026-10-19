@@ -25,6 +25,29 @@ namespace Ashvale.World
         [TextArea] public string openMessage;
         [Tooltip("A home: the NpcSpot id at this door. While its residents are inside the door is locked.")]
         public string homeSpot;
+        [Header("Key (the canyon rope)")]
+        [Tooltip("Needs this item the first time; using it sets keyFlag and the way stays open for good.")]
+        public string keyItem;
+        public string keyFlag;
+        [TextArea] public string lockedMessage;
+        [TextArea] public string unlockMessage;
+
+        void Start() { if (!string.IsNullOrEmpty(keyFlag) && GameSession.Current != null && GameSession.Current.Flags.Has(keyFlag)) CanyonRope.Build(transform); }
+
+        /// <summary>Locked by a key that the hero doesn't have yet (shows why). True = may pass.</summary>
+        bool PassKey(Hero hero)
+        {
+            var s = GameSession.Current;
+            if (string.IsNullOrEmpty(keyFlag) || s == null || s.Flags.Has(keyFlag)) return true;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            bool has = false;
+            if (inv != null) foreach (var it in inv.AllItems()) if (it.Definition.id == keyItem) { has = true; break; }
+            if (!has) { UIMessageEvent.Warn(string.IsNullOrEmpty(lockedMessage) ? "You can't get down here." : lockedMessage); return false; }
+            s.Flags.Set(keyFlag, true);
+            CanyonRope.Build(transform);
+            if (!string.IsNullOrEmpty(unlockMessage)) UIMessageEvent.Show(unlockMessage, new Color(1f, 0.85f, 0.55f));
+            return true;
+        }
 
         public float InteractRange => range;
         public Vector3 InteractPoint => transform.position;
@@ -49,6 +72,7 @@ namespace Ashvale.World
                     return;
                 }
             }
+            if (kind == Kind.Travel && !PassKey(hero)) return;
             if (kind == Kind.Travel && GameSession.Current != null) GameSession.Current.Travel(targetScene, arrivalId);
             else if (!string.IsNullOrEmpty(openFlag) && GameSession.Current != null && GameSession.Current.Flags.Has(openFlag) && !string.IsNullOrEmpty(openMessage)) UIMessageEvent.Show(openMessage, new Color(0.95f, 0.85f, 0.55f));
             else if (!string.IsNullOrEmpty(message)) UIMessageEvent.Show(message);

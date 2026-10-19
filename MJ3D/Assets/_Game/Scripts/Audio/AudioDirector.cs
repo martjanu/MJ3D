@@ -134,12 +134,29 @@ namespace Ashvale.Audio
             bool dayParity = s != null && s.Clock != null && (s.Clock.Day % 2 == 0);
             if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : (currentFloor >= 3 ? MusicKind.CaveDeep : MusicKind.Cave); a = AmbienceKind.Cave; }
             else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : (dayParity ? MusicKind.TownDay2 : MusicKind.TownDay); a = night ? AmbienceKind.Night : AmbienceKind.Village; }
-            else if (scene == GameSession.TitleScene) { m = MusicKind.Title; a = AmbienceKind.Night; }
+            else if (scene == GameSession.TitleScene) { m = TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title; a = AmbienceKind.Night; }
+            else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.None; }
+            else if (scene == "Temple" || scene == "Canyon")
+            {
+                var boss = UI.BossBar.Expedition;
+                bool fight = boss != null && !boss.IsDead && boss.IsAggro;
+                m = fight ? MusicKind.DesertBoss : scene == "Temple" ? MusicKind.Temple : MusicKind.Canyon;
+                a = AmbienceKind.Cave;
+            }
             else { m = MusicKind.None; a = AmbienceKind.None; }
             if (MusicOverride.HasValue) m = MusicOverride.Value;
             if (AmbienceOverride.HasValue) a = AmbienceOverride.Value;
             SetMusic(m);
             SetAmbience(a);
+        }
+
+        // the title screen plays the chapter the saved game is in (read once per visit to the title)
+        string titleChecked; bool titleDesert;
+        bool TitleIsDesert()
+        {
+            string key = World.TitleScene.Loaded ? "loaded" : "loading";
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); }
+            return titleDesert;
         }
 
         void SetMusic(MusicKind kind)

@@ -27,3 +27,9 @@ Item and map icons are from game-icons.net (https://game-icons.net), licensed CC
 
 ## Spell icons (Art/Resources/SkillIcons)
 Glyphs from game-icons.net (CC BY 3.0) by Lorc: fireball, burning-meteor, frozen-orb, snowflake-2, lightning-branches, lightning-storm, holy-symbol, sun-radiations, spark-spirit, teleport. Rasterised and styled per element (badge, glow, gold frame) for this project.
+
+## Batch 17 icons
+More game-icons.net glyphs (CC BY 3.0), restyled like the rest: kimono, desert, fur-boot, book-cover by Delapouite; cowled, book-aura, fire-ray, lightning-frequency, meteor-impact, heart-drop, ice-spear by Lorc. Used for the desert robe, Map of the Sunscar, fur-lined boots, sand veil, the Frost Nova / Holy Light books and the five Temple of the Sun spells and tomes.
+
+## Batch 18 icons
+HUD and rope glyphs from game-icons.net (CC BY 3.0): meat, sleepy, drop by Lorc; thermometer-hot, thermometer-cold, rope-coil by Delapouite. Restyled for the survival gauges and the Sun-priest's Rope.

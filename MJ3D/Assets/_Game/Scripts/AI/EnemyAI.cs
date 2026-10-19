@@ -133,9 +133,17 @@ namespace Ashvale.AI
             return false;
         }
 
+        /// <summary>A special skill (<see cref="EnemySkillSet"/>) is running: the normal brain waits.</summary>
+        public bool SkillBusy { get; set; }
+        /// <summary>The next basic attack may come at once (after a stun skill lands).</summary>
+        public void ReadyAttack() { nextAttack = Time.time; if (state == State.Recover) stateEnd = Time.time; }
+        public NavMeshAgent Agent => agent;
+        public StatusEffects Status => status;
+
         void Update()
         {
             if (state == State.Dead || definition == null) return;
+            if (SkillBusy) return;
             if (hero == null) { hero = Hero.Current; if (hero != null) tokens = hero.GetComponent<AttackTokens>(); }
 
             if (status.IsStunned)

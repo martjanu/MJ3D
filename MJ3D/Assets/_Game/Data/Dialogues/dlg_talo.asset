@@ -14,6 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_talo
   nodes:
+  - id: turnin_early_q_ch2_canyon
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_canyon
+      value: 3
+    - kind: 0
+      key: canyon_cleared
+      value: 0
+    line: "You found the Weeping Canyon \u2014 and the serpent at the bottom is dead
+      already? Then the goats are safe and the water is ours again. Ha! I owe you
+      more than water, friend."
+    choices:
+    - text: It had to be done.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_canyon
+      value: 0
   - id: turnin_q_ch2_canyon
     entry: 1
     entryConditions:

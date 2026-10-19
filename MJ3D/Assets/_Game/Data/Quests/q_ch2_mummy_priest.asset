@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 40
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_ch2_temple
   requiresFlag: 
   endsChapter: 0

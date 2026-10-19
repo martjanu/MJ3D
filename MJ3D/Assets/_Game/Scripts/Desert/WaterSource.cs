@@ -22,8 +22,19 @@ namespace Ashvale.Desert
         {
             if (!hero.TryGetComponent(out Survival.HeroDesertNeeds dn)) return;
             dn.Drink(1f);
-            dn.ChangeTemperature(-dn.BodyTemp * 0.8f);
-            UIMessageEvent.Show("You drink deeply from " + label + " and splash your face. Cool, clean water.", new Color(0.6f, 0.85f, 1f));
+            var s = World.GameSession.Current;
+            bool night = s != null && s.Clock != null && s.Clock.IsNight;
+            if (night)
+            {
+                // the desert night turns the water ice-cold: you come out of it frozen through
+                dn.ChangeTemperature(-1f - dn.BodyTemp + 0.005f);
+                UIMessageEvent.Warn("You plunge into " + label + " — the night water is ice-cold! Get warm, fast.");
+            }
+            else
+            {
+                dn.ChangeTemperature(-dn.BodyTemp * 0.8f);
+                UIMessageEvent.Show("You drink deeply from " + label + " and splash your face. Cool, clean water.", new Color(0.6f, 0.85f, 1f));
+            }
             Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.6f, 1.4f);
         }
     }

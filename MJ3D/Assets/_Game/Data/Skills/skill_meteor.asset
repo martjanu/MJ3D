@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_meteor
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_meteor
+  displayName: Meteor
+  description: 'Mark a spot: a second later a burning stone falls from the sky on
+    it, crushing and stunning everything there.'
+  shortLabel: ME
+  color: {r: 1, g: 0.38, b: 0.12, a: 1}
+  kind: 5
+  element: 1
+  manaCost: 42
+  cooldown: 9
+  castTime: 0.45
+  baseDamage: 74
+  range: 16
+  radius: 4.2
+  critChance: 0.05
+  knockback: 2
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.55
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0.9
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1.1
+  drainShare: 0.5

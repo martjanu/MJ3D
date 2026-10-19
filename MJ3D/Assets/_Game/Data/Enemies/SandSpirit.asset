@@ -15,7 +15,7 @@ MonoBehaviour:
   id: enemy_sand_spirit
   displayName: Sand Spirit
   tags: 3
-  maxHealth: 200
+  maxHealth: 125
   armor: 0
   resistances:
   - type: 0
@@ -31,7 +31,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 6
-  attackDamage: 30
+  attackDamage: 19
   attackRange: 1
   windup: 0.6
   recovery: 0.5

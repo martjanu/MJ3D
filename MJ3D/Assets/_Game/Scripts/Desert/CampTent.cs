@@ -18,31 +18,46 @@ namespace Ashvale.Desert
 
         void OnDestroy() { if (Current == this) Current = null; }
 
-        /// <summary>Use the camp kit from the bag: pitch the tent here (moves an old one).</summary>
-        public static void Pitch(Hero hero)
+        /// <summary>
+        /// Use the camp kit from the bag: the kit becomes the tent (true = pitched, the caller removes the kit
+        /// from the bag). Only one tent: while it stands somewhere, pack it up there first.
+        /// </summary>
+        public static bool Pitch(Hero hero)
         {
             var session = GameSession.Current;
-            if (hero == null || session == null) return;
+            if (hero == null || session == null) return false;
             var climate = DesertClimate.Current;
-            if (DesertManager.Current == null) { UIMessageEvent.Show("The camp kit is for the open desert."); return; }
-            if (climate != null && climate.InVillage) { UIMessageEvent.Show("No need for a tent in Sunwell — there are beds and shade here."); return; }
-            if (Cinematics.Cutscene.Active || SandwormFight.InProgress) return;
-            if (AI.EnemyAI.AwakeEnemyNear(hero.transform.position, 18f)) { UIMessageEvent.Warn("Not with enemies this close!"); return; }
+            if (DesertManager.Current == null) { UIMessageEvent.Show("The camp kit is for the open desert."); return false; }
+            if (climate != null && climate.InVillage) { UIMessageEvent.Show("No need for a tent in Sunwell — there are beds and shade here."); return false; }
+            if (Cinematics.Cutscene.Active || SandwormFight.InProgress) return false;
+            if (session.HasCamp) { UIMessageEvent.Warn("Your tent is already pitched out in the sand. Walk back and pack it up first."); return false; }
+            if (AI.EnemyAI.AwakeEnemyNear(hero.transform.position, 18f)) { UIMessageEvent.Warn("Not with enemies this close!"); return false; }
             Vector3 at = hero.transform.position + hero.transform.forward * 2.5f;
             if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
-            bool moved = Current != null;
             session.SetCamp(at);
             Spawn(at, 0f);
-            UIMessageEvent.Show(moved ? "You pack up the old camp and pitch the tent here. Right-click it to rest."
-                                      : "You pitch the tent and light a small fire. Right-click it to rest.", new Color(1f, 0.9f, 0.7f));
+            UIMessageEvent.Show("You pitch the tent and light a small fire. Right-click it to rest, or to pack it up again.", new Color(1f, 0.9f, 0.7f));
             Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 0.8f);
+            return true;
         }
 
+        /// <summary>Take the tent down: the camp kit goes back into the bag (or at your feet if the bag is full).</summary>
         public static void PackUp()
         {
             if (Current != null) Destroy(Current.gameObject);
             if (GameSession.Current != null) GameSession.Current.ClearCamp();
-            UIMessageEvent.Show("You pack the tent back into the kit.");
+            var hero = Hero.Current;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            bool hasKit = false;
+            if (inv != null) foreach (var it in inv.AllItems()) if (it.Definition.id == KitItemId) { hasKit = true; break; }
+            Items.ItemDefinition def = null;
+            if (!hasKit && inv != null && Services.TryGet(out Items.GameDatabase db)) def = db.FindItem(KitItemId);
+            if (def != null)
+            {
+                var kit = new Items.ItemInstance(def, 1);
+                if (inv.Bag.Add(kit) == 0) { Interaction.DroppedPile.DropMany(hero.transform.position, "Camp Kit", new System.Collections.Generic.List<Items.ItemInstance> { kit }); UIMessageEvent.Warn("Your bag is full: the camp kit is on the sand at your feet."); return; }
+            }
+            UIMessageEvent.Show("You pack the tent back into the camp kit.");
         }
 
         /// <summary>Build the tent at a spot (scene load, pitching).</summary>

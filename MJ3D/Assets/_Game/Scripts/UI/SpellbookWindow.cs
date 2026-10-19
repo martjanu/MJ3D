@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// Spellbook (K): every known spell with Q/W/E/R buttons to put it on a slot (the same panel as the
+    /// Spellbook (K): every known spell; drag one onto a Q/W/E/R slot (the same panel as the
     /// Skills tab of the Character window). Spells can only be swapped in town.
     /// </summary>
     public class SpellbookWindow : GameWindow

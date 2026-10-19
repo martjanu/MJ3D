@@ -61,6 +61,7 @@ namespace Ashvale.Player
             combat = GetComponent<PlayerCombat>();
             if (inv != null) inv.Changed += Refresh;
             if (combat != null) combat.Swung += OnSwung;
+            if (inv != null && GetComponent<WornGearVisuals>() == null) gameObject.AddComponent<WornGearVisuals>();   // armour and clothes too
             Refresh();
         }
 

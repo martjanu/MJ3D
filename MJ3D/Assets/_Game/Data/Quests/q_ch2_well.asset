@@ -16,7 +16,7 @@ MonoBehaviour:
   title: The Well Road
   description: Scorpions nest along the water-carriers' road. Talo needs six of them
     cleared.
-  main: 0
+  main: 1
   giver: Talo
   turnInHint: Tell Talo at the pool.
   objectives:
@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 15
     item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}
     itemCount: 3
-  requires: 
-  requiresFlag: ch2_arrived
+  requires: q_ch2_mummy_priest
+  requiresFlag: 
   endsChapter: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_furlined_boots
   displayName: Fur-lined Boots
-  description: Hot by day, a blessing by night.
+  description: Hot by day, a blessing by night. Clothes, not armour.
   shortLabel: FU
   icon: {fileID: 21300000, guid: f8de7bf7602ae5b4d9dcbc7212371e65, type: 3}
   iconColor: {r: 0.55, g: 0.4, b: 0.28, a: 1}
@@ -33,8 +33,8 @@ MonoBehaviour:
   attackInterval: 1
   range: 1.4
   twoHanded: 0
-  armor: 1.5
-  maxDurability: 80
+  armor: 0
+  maxDurability: 40
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0

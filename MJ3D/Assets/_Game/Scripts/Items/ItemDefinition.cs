@@ -7,7 +7,8 @@ namespace Ashvale.Items
     public enum ItemCategory { Weapon, Armor, Accessory, Consumable, Material, SkillBook, Quest, Misc }
 
     /// <summary>Where an item is worn. Rings fit either ring slot.</summary>
-    public enum EquipSlot { None, Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring, Amulet }
+    /// <summary>Serialized by index in item assets: only append.</summary>
+    public enum EquipSlot { None, Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring, Amulet, Face }
 
     public enum Rarity { Common, Uncommon, Rare, Epic, Legendary }
 

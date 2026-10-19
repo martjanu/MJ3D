@@ -51,8 +51,9 @@ namespace Ashvale.Quests
         {
             var l = Log;
             var def = Find(questId);
-            if (l == null || def == null || !l.Start(def)) return false;
+            if (l == null || def == null || !QuestFlow.CanStart(def) || !l.Start(def)) return false;
             UIMessageEvent.Show("New quest: " + def.title + "  (J)", new Color(0.95f, 0.85f, 0.55f));
+            if (QuestFlow.SelfHandIn.Contains(def.id) && l.StateOf(def.id) == QuestState.Complete) TurnIn(def.id);   // already done before it was taken
             return true;
         }
 
@@ -72,6 +73,7 @@ namespace Ashvale.Quests
                 EventBus.Publish(new XpGainedEvent { amount = r.xp, position = transform.position + Vector3.up * 2f });
             }
             UIMessageEvent.Show("Quest complete: " + def.title + (r.gold > 0 ? "  +" + r.gold + " gold" : ""), new Color(0.95f, 0.85f, 0.55f));
+            if (QuestFlow.AutoNext.TryGetValue(questId, out var next) && l.StateOf(next) == QuestState.Unavailable) Accept(next);   // the story moves on by itself
             if (def.endsChapter)
             {
                 var s = World.GameSession.Current;

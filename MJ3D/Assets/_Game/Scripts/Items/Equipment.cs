@@ -3,7 +3,8 @@ using System;
 namespace Ashvale.Items
 {
     /// <summary>The nine worn positions. Rings have two.</summary>
-    public enum WornSlot { Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring1, Ring2, Amulet }
+    /// <summary>Worn slots. Saves store the index: only ever append new slots at the end.</summary>
+    public enum WornSlot { Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring1, Ring2, Amulet, Face }
 
     /// <summary>
     /// What the hero wears. Pure data and slot rules (two-handed weapons block the off-hand);
@@ -11,7 +12,7 @@ namespace Ashvale.Items
     /// </summary>
     public class Equipment
     {
-        public const int SlotCount = 9;
+        public const int SlotCount = 10;
         readonly ItemInstance[] worn = new ItemInstance[SlotCount];
 
         public event Action Changed;
@@ -43,6 +44,7 @@ namespace Ashvale.Items
                 case EquipSlot.Gloves: return WornSlot.Gloves;
                 case EquipSlot.Boots: return WornSlot.Boots;
                 case EquipSlot.Amulet: return WornSlot.Amulet;
+                case EquipSlot.Face: return WornSlot.Face;
                 case EquipSlot.Ring: return worn[(int)WornSlot.Ring1] == null || worn[(int)WornSlot.Ring2] != null ? WornSlot.Ring1 : WornSlot.Ring2;
                 default: return null;
             }

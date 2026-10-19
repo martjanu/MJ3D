@@ -14,6 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_yara
   nodes:
+  - id: turnin_early_q_ch2_temple
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch2_temple
+      value: 3
+    - kind: 0
+      key: temple_cleared
+      value: 0
+    line: You found the temple... and the priest inside is already dust? Sun and
+      stars! I sent you to look, not to fight a god's servant. They'll sing about
+      this round the fire tonight.
+    choices:
+    - text: It had to be done.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch2_temple
+      value: 0
   - id: turnin_q_ch2_temple
     entry: 1
     entryConditions:

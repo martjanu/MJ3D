@@ -39,6 +39,9 @@ namespace Ashvale.Dungeon
         public string exitArrival = "dungeon_path";
         [Tooltip("Expedition boss waiting where the last floor's stairs would be.")]
         public EnemyDefinition finalBoss;
+        [Tooltip("A mini-boss guarding the stairs down on one floor (temple: the Tomb Warden). Stays dead once killed.")]
+        public EnemyDefinition miniBoss;
+        [Range(1, 5)] public int miniBossFloor = 2;
         [Tooltip("Body temperature the place pushes toward (+ warm temple, - cold canyon).")]
         [Range(-1f, 1f)] public float ambientTemperature;
         [Tooltip("Doors open with levers / pressure plates somewhere on the floor instead of keys.")]
@@ -152,6 +155,7 @@ namespace Ashvale.Dungeon
             arenaSealed = false;
             queen = null;
             long genMs = sw.ElapsedMilliseconds;
+            if (dungeonId == "temple" && floor == LastFloor) TempleFeatures.CarveHall(Layout);   // a hall big enough for the giant priest
             FloorMeshBuilder.Build(Layout, config, floorRoot.transform);
             Physics.SyncTransforms();
             floorRoot.Build();
@@ -164,6 +168,7 @@ namespace Ashvale.Dungeon
             if (!IsBossFloor) EnsureQuestEnemies(diff);
             if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
             if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
+            if (!IsHollow && miniBoss != null && floor == miniBossFloor) TempleFeatures.SpawnWarden(enemyPrefab, miniBoss, Layout, enemiesRoot, staging);
             SpawnPlacedLights(diff);
             ApplyLighting();
             Debug.Log($"[Dungeon] Floor {floor} seed {Layout.seed} (attempt {Layout.attempts}): gen {genMs} ms, total {sw.ElapsedMilliseconds} ms, " +
@@ -265,6 +270,11 @@ namespace Ashvale.Dungeon
 
             SpawnFeatures(diff);
             SpawnDecorations();
+            if (dungeonId == "temple")
+            {
+                TempleFeatures.SunChests(Layout, propsRoot, CurrentFloor);
+                if (CurrentFloor == LastFloor) TempleFeatures.BossHall(Layout, propsRoot);
+            }
 
             // Safe zone campfire
             if (Layout.HasSafeZone)

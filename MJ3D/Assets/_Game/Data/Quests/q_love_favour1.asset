@@ -16,7 +16,7 @@ MonoBehaviour:
   title: A Small Favour
   description: Cave herbs only grow where it's dark. Someone in Ashvale would very
     much like three of them.
-  main: 1
+  main: 0
   giver: A friend in Ashvale
   turnInHint: Bring the herbs back.
   objectives:
@@ -30,6 +30,6 @@ MonoBehaviour:
     rankPoints: 0
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_main_bones
   requiresFlag: guild_registered
   endsChapter: 0

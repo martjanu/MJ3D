@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: TombWarden
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_tomb_warden
+  displayName: The Tomb Warden
+  tags: 1
+  maxHealth: 1150
+  armor: 9
+  resistances:
+  - type: 7
+    multiplier: 1.5
+  - type: 5
+    multiplier: 0.5
+  moveSpeed: 3.2
+  aggroRange: 15
+  leashRange: 30
+  relentless: 1
+  packAlertRadius: 12
+  isRanged: 1
+  attackType: 1
+  attackDamage: 26
+  attackRange: 9
+  windup: 0.9
+  recovery: 0.5
+  attackCooldown: 1.5
+  knockback: 0.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 18
+  projectileColor: {r: 1, g: 0.7, b: 0.3, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  xp: 380
+  masteryKills: 999
+  lootTable: {fileID: 11400000, guid: c78bed59985351548b011dac1efefa81, type: 2}
+  visualPrefab: {fileID: 7074015151292516925, guid: c37c481eac286094e9301f98f65d29cb, type: 3}
+  visualTint: {r: 1, g: 0.72, b: 0.3, a: 1}
+  creature: 0
+  color: {r: 1, g: 0.72, b: 0.3, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: d41977a4c15c793439cb516648a865c9, type: 2}
+  scale: 1.55

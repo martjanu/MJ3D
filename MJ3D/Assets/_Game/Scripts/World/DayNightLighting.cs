@@ -45,6 +45,8 @@ namespace Ashvale.World
 
         /// <summary>0..1 sandstorm thickness (desert): fog closes in and turns the colour of sand.</summary>
         public static float StormFog { get; set; }
+        /// <summary>Camera-to-hero distance: a storm thickens beyond the hero, never hides them.</summary>
+        public static float StormViewDistance { get; set; } = 20f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; }
@@ -95,8 +97,9 @@ namespace Ashvale.World
                 RenderSettings.fogMode = FogMode.Linear;
                 float storm = Mathf.Clamp01(StormFog);
                 var sand = new Color(0.72f, 0.56f, 0.36f) * Mathf.Lerp(0.25f, 1f, day);
-                RenderSettings.fogStartDistance = Mathf.Lerp(fogStart, 1f, storm);
-                RenderSettings.fogEndDistance = Mathf.Lerp(fogEnd, 16f, storm);
+                float view = Mathf.Clamp(StormViewDistance, 8f, 60f);
+                RenderSettings.fogStartDistance = Mathf.Lerp(fogStart, view * 0.55f, storm);
+                RenderSettings.fogEndDistance = Mathf.Lerp(fogEnd, view + 14f, storm);
                 sky = Color.Lerp(sky, sand, storm);
                 RenderSettings.fogColor = sky;
             }

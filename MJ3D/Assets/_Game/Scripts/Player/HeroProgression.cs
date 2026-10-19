@@ -72,10 +72,7 @@ namespace Ashvale.Player
 
         void OnLeveledUp(int level)
         {
-            hero.RestoreAll();
-            // a level-up is a full second wind: food bar too (fatigue still needs real rest)
-            var survival = GetComponent<Survival.HeroSurvival>();
-            if (survival != null) survival.Restore(1f, survival.Needs.Fatigue);
+            // no free refill: HP, mana and food stay where they were (the new maximums just give room to grow)
             UIMessageEvent.Show($"Level {level}!  +{hero.Config.pointsPerLevel} attribute points (C)", new Color(1f, 0.85f, 0.3f));
             EventBus.Publish(new LevelUpEvent { level = level, unspentPoints = hero.Stats.UnspentPoints });
             CombatFx.Burst(transform.position + Vector3.up * 0.2f, 2.5f, new Color(1f, 0.85f, 0.3f), 0.6f);

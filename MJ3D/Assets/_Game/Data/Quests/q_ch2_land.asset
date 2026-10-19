@@ -38,6 +38,6 @@ MonoBehaviour:
     rankPoints: 20
     item: {fileID: 0}
     itemCount: 1
-  requires: 
+  requires: q_ch2_find_village
   requiresFlag: ch2_arrived
   endsChapter: 0

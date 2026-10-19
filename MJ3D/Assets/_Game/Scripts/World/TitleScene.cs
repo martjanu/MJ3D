@@ -7,7 +7,8 @@ namespace Ashvale.World
     /// <summary>
     /// Title screen background: loads the village additively, freezes the light at dusk (lamps lit),
     /// hides the name plates, adds evening haze and slowly circles the camera around Ashvale, keeping the
-    /// village to the right of the menu panel.
+    /// village to the right of the menu panel. When the saved game is in Chapter II, the camera circles
+    /// Sunwell in the Sunscar instead.
     /// </summary>
     public class TitleScene : MonoBehaviour
     {
@@ -29,17 +30,37 @@ namespace Ashvale.World
 
         /// <summary>True once the village background has loaded (the menu fades in after this).</summary>
         public static bool Loaded { get; private set; }
+        /// <summary>The title screen is up: whatever scene is loaded behind it is scenery only (no saving, no gameplay).</summary>
+        public static bool Active { get; private set; }
+
+        void Awake() => Active = true;
+
+        /// <summary>The saved game has reached Chapter II (the Sunscar), so the title shows Sunwell.</summary>
+        public static bool SaveInChapter2()
+        {
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                if (d.flags != null && (d.flags.Contains("chapter2_started") || d.flags.Contains("ch2_arrived"))) return true;
+                return d.scene == GameSession.DesertScene || d.scene == "Temple" || d.scene == "Canyon";
+            }
+            catch (System.Exception) { return false; }
+        }
 
         IEnumerator Start()
         {
             Loaded = false;
             yaw = startYaw;
-            DayNightLighting.PreviewHour = hour;
+            bool desert = SaveInChapter2();
+            DayNightLighting.PreviewHour = desert ? 18.6f : hour;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = fogColor;
+            RenderSettings.fogColor = desert ? new Color(0.42f, 0.3f, 0.24f) : fogColor;
             RenderSettings.fogStartDistance = 70f;
-            RenderSettings.fogEndDistance = 330f;
+            RenderSettings.fogEndDistance = desert ? 420f : 330f;
+            if (desert) { yield return StartCoroutine(LoadDesert()); yield break; }
             BuildLandscape();
             if (RenderSettings.skybox != null && RenderSettings.skybox.HasProperty("_Exposure"))
             {
@@ -53,6 +74,22 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(GameSession.TownScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter II: the Sunscar loaded behind the menu, the camera circling Sunwell at dusk.</summary>
+        IEnumerator LoadDesert()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.DesertScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var climate = Desert.DesertClimate.Current;
+            Vector3 village = climate != null ? climate.villageCenter : Vector3.zero;
+            center = new Vector3(village.x, Desert.Sandworm.Ground(village).y + 2f, village.z);
+            radius = 72f; height = 22f; sideOffset = 18f;
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;
@@ -127,6 +164,7 @@ namespace Ashvale.World
 
         void OnDestroy()
         {
+            Active = false;
             DayNightLighting.PreviewHour = -1f;
             Loaded = false;
         }

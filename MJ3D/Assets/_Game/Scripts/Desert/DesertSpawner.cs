@@ -44,6 +44,7 @@ namespace Ashvale.Desert
 
         void Update()
         {
+            if (World.TitleScene.Active) return;
             var hero = Hero.Current;
             if (hero == null || enemyPrefab == null || packs == null || packs.Length == 0 || Time.time < nextSpawn) return;
             nextSpawn = Time.time + 1.5f;

@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_sand_goggles
   displayName: Sand Goggles
-  description: 'Smoked glass in leather. Travel gear: sandstorms can''t blind or
-    slow you while you carry them.'
+  description: Smoked glass in leather, worn on the face (Face slot). In a sandstorm
+    you can see and walk freely.
   shortLabel: SA
   icon: {fileID: 21300000, guid: bbd3be2e887433045958fdc9518ae7b0, type: 3}
   iconColor: {r: 0.4, g: 0.35, b: 0.3, a: 1}
-  category: 7
-  slot: 0
+  category: 1
+  slot: 9
   weight: 0.3
   value: 90
   maxStack: 1
@@ -35,7 +35,7 @@ MonoBehaviour:
   range: 1.4
   twoHanded: 0
   armor: 0
-  maxDurability: 0
+  maxDurability: 40
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
@@ -54,7 +54,7 @@ MonoBehaviour:
   bagNoGear: 0
   heatProtection: 0
   coldProtection: 0
-  travelGear: 1
+  travelGear: 0
   stormProtection: 1
   restoreWater: 0
   bodyTemperature: 0
