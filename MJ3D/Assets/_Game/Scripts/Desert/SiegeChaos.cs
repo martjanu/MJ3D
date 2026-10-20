@@ -107,6 +107,9 @@ namespace Ashvale.Desert
         {
             StopAllCoroutines();
             Stop();
+            // worms and chase mounds cut off mid-move by the reset (their coroutines just stopped)
+            foreach (var w in GetComponentsInChildren<Sandworm>(true)) if (w != null) Destroy(w.gameObject);
+            for (int i = transform.childCount - 1; i >= 0; i--) { var c = transform.GetChild(i); if (c.name == "Hunting mound") Destroy(c.gameObject); }
             foreach (var g in targets)
             {
                 if (g.t == null) continue;
@@ -531,6 +534,59 @@ namespace Ashvale.Desert
             m.transform.localScale = new Vector3(2.2f, 1f, 2.8f);
             m.GetComponent<Renderer>().sharedMaterial = debrisDark;
             return m.transform;
+        }
+
+        // ---------------- the Elder's worms eat whoever is in the way ----------------
+
+        /// <summary>The nearest running villager within <paramref name="radius"/> of a point (not one already being eaten).</summary>
+        public Transform VillagerNear(Vector3 p, float radius)
+        {
+            Transform best = null; float bestD = radius;
+            foreach (var v in villagers)
+            {
+                if (v == null || hunting.Contains(v)) continue;
+                float d = Flat(v.position - p).magnitude;
+                if (d < bestD) { bestD = d; best = v; }
+            }
+            if (best != null) { hunting.Add(best); threat[best] = p; }   // claimed: no other worm goes for them
+            return best;
+        }
+
+        /// <summary>A worm that had picked this villager is gone: they're just running again.</summary>
+        public void ReleaseVillager(Transform v) { if (v == null) return; hunting.Remove(v); threat.Remove(v); }
+
+        /// <summary>Swallowed on the spot: one bite and they're gone (no dodge, no body).</summary>
+        public void DevourNow(Transform v)
+        {
+            if (v == null) return;
+            StartCoroutine(SwallowNow(v));
+        }
+
+        IEnumerator SwallowNow(Transform v)
+        {
+            threat.Remove(v);
+            villagers.Remove(v);
+            var agent = v.GetComponent<NavMeshAgent>();
+            if (agent != null) agent.enabled = false;
+            Vector3 at = v.position;
+            Audio.AudioDirector.Play(Audio.SfxKind.VoiceE, 0.9f, 1.85f, at);
+            StartCoroutine(Worm(at, at + v.forward * 2f, 1f));
+            for (float e = 0f; e < 0.5f; e += Time.deltaTime)
+            {
+                if (v == null) yield break;
+                v.position = at + Vector3.up * Mathf.Lerp(0f, 7f, Mathf.Sqrt(e / 0.5f));
+                v.Rotate(Time.deltaTime * 420f, Time.deltaTime * 700f, 0f);
+                yield return null;
+            }
+            if (v != null)
+            {
+                Audio.AudioDirector.Play(Audio.SfxKind.Eat, 1f, 0.5f, v.position);
+                SpellVfx.Burst(v.position, 1.2f, new Color(0.55f, 0.08f, 0.06f));
+                Destroy(v.gameObject);
+            }
+            hunting.Remove(v);
+            villagersEaten++;
+            if (villagersEaten % 3 == 0 && villagers.Count < 12) SpawnVillagers(2);
         }
 
         // ---------------- the hero is prey too ----------------

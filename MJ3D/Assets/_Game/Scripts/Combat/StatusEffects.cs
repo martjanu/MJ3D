@@ -27,7 +27,8 @@ namespace Ashvale.Combat
 
         void Awake() => damageable = GetComponent<Damageable>();
 
-        /// <summary>Damage over time; a stronger poison replaces a weaker one, the duration is refreshed.</summary>
+        /// <summary>Damage over time. Poison never stacks: there's only ever one; a new poisoned hit refreshes its
+        /// duration (and a stronger poison replaces a weaker one).</summary>
         public void ApplyPoison(float perSecond, float seconds, GameObject source)
         {
             if (perSecond <= 0f || seconds <= 0f) return;
@@ -37,13 +38,13 @@ namespace Ashvale.Combat
 
         void Update()
         {
-            if (!IsPoisoned || damageable == null || !damageable.IsAlive) return;
-            // Tick as whole points so damage numbers stay readable.
-            poisonAccumulated += poisonPerSecond * Time.deltaTime;
+            if (!IsPoisoned || damageable == null || !damageable.IsAlive) { poisonAccumulated = 0f; return; }
+            // One poison, one tick a second: a single readable number, however many poisoned hits landed.
+            poisonAccumulated += Time.deltaTime;
             if (poisonAccumulated >= 1f)
             {
-                int whole = Mathf.FloorToInt(poisonAccumulated);
-                poisonAccumulated -= whole;
+                poisonAccumulated -= 1f;
+                int whole = Mathf.Max(1, Mathf.RoundToInt(poisonPerSecond));
                 damageable.ApplyDamage(new DamageInfo { amount = whole, type = DamageType.Necrotic, source = poisonSource, critMultiplier = 1f, hitPoint = transform.position });
             }
         }

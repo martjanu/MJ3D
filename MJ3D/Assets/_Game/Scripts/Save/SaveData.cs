@@ -105,6 +105,8 @@ namespace Ashvale.Save
         public List<SlotItemData> worn = new List<SlotItemData>();
         /// <summary>Worn bags (slot = bag slot 0/1). Their sections come right after the base slots.</summary>
         public List<SlotItemData> bags = new List<SlotItemData>();
+        /// <summary>Item ids linked to the quick slots (keys 1 / 2); "" = empty. Missing in old saves (defaults).</summary>
+        public string[] quick;
     }
 
     [Serializable]

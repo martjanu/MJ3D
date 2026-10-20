@@ -187,6 +187,13 @@ namespace Ashvale.Desert
             from.y = elder.position.y;
             var m = SandMound.Spawn(from, elder, Random.Range(3.3f, 4.3f), hp);
             m.BitTarget += OnElderBitten;
+            if (chaos != null)
+            {
+                // it's coming for her — but anyone it passes close to is eaten first
+                m.PreyNear = p => chaos.VillagerNear(p, 4.5f);
+                m.Devour = chaos.DevourNow;
+                m.Release = chaos.ReleaseVillager;
+            }
             mounds.Add(m);
         }
 

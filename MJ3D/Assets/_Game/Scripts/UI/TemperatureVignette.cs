@@ -12,6 +12,8 @@ namespace Ashvale.UI
     public class TemperatureVignette : MonoBehaviour
     {
         static TemperatureVignette instance;
+        /// <summary>The edges only show from this much heat or cold (0..1 of the body-temperature scale).</summary>
+        public const float ShowFrom = 0.95f;
         RawImage image;
         float shown;
 
@@ -64,8 +66,10 @@ namespace Ashvale.UI
             float temp = 0f;
             if (hero != null && hero.IsAlive && hero.TryGetComponent(out HeroDesertNeeds dn) && dn.Active) temp = dn.BodyTemp;
             bool cutscene = Cinematics.Cutscene.Active;
-            float strength = cutscene ? 0f : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, Mathf.Abs(temp)));
-            if (Mathf.Abs(temp) >= HeroDesertNeeds.Danger) strength *= 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f);
+            // only at the very edge: nothing below 95% heat / cold, then it comes in clearly and pulses
+            float t = Mathf.Abs(temp);
+            float strength = cutscene || t < ShowFrom ? 0f : Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(ShowFrom, 1f, t));
+            if (strength > 0f) strength *= 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f);
             shown = Mathf.MoveTowards(shown, strength, Time.unscaledDeltaTime * 1.5f);
             Color c = temp >= 0f ? new Color(0.95f, 0.22f, 0.08f) : new Color(0.45f, 0.75f, 1f);
             c.a = shown * 0.75f;

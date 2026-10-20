@@ -36,7 +36,7 @@ MonoBehaviour:
   armor: 0
   maxDurability: 0
   restoreHealth: 0
-  restoreMana: 30
+  restoreMana: 50
   restoreStamina: 0
   restoreHunger: 0
   overSeconds: 0

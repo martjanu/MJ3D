@@ -322,7 +322,7 @@ namespace Ashvale.World
             var hero = Hero.Current;
             if (hero == null) return "No hero to save.";
             if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
-            if (Cinematics.CutsceneGallery.Active) return "Saving is off in the cutscene gallery.";
+            if (Cinematics.CutsceneGallery.Testing) return "Saving is off in the cutscene gallery and the test scenes.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || Flags.Has(Desert.Chapter2Story.ChapterDone)) return "Not now — Sunwell is falling!";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -436,6 +436,7 @@ namespace Ashvale.World
 
             if (Desert.SandwormFight.HandleDeath()) yield break;   // the Chapter II opening fight just restarts
             if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
+            if (Cinematics.BossTest.HandleDeath()) yield break;    // a boss test scene: just back on your feet
 
             if (DungeonManager.Current != null && dungeonEntry != null)
             {

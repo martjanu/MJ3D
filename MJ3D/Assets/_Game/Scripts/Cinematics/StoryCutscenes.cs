@@ -286,7 +286,7 @@ namespace Ashvale.Cinematics
             string id = pending;
             pending = null;
             var s = GameSession.Current;
-            if (id == null || s == null || Cutscene.Active || CutsceneGallery.Active) return;
+            if (id == null || s == null || Cutscene.Active || CutsceneGallery.Testing) return;
             if (id == StoryCutscenes.Orb && s.Flags.Has(OrbCutscene.SeenFlag)) return;
             if (id == StoryCutscenes.Rune && (s.Flags.Has(RuneCutscene.RuneGiven) || s.Quests.StateOf(QDeeper) != Quests.QuestState.TurnedIn
                                               || (!s.Flags.Has(StrangerHelped) && s.Quests.StateOf(QStranger) != Quests.QuestState.TurnedIn))) return;

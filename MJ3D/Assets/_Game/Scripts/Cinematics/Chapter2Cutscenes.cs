@@ -510,20 +510,21 @@ namespace Ashvale.Cinematics
             var inv = h != null ? h.GetComponent<Player.HeroInventory>() : null;
             bool hasKit = false;
             if (inv != null) foreach (var it in inv.AllItems()) if (it.Definition.id == CampTent.KitItemId) hasKit = true;
-            if (inv != null && !hasKit && !CutsceneGallery.Active && Core.Services.TryGet(out Items.GameDatabase db))
+            if (inv != null && !hasKit && !CutsceneGallery.Testing && Core.Services.TryGet(out Items.GameDatabase db))
             {
                 var kit = db.FindItem(CampTent.KitItemId);
                 if (kit != null) inv.Add(new Items.ItemInstance(kit, 1));
             }
             var s = GameSession.Current;
-            if (s != null && !CutsceneGallery.Active) s.Flags.Set("ch2_kit_given", true);
+            if (s != null && !CutsceneGallery.Testing) s.Flags.Set("ch2_kit_given", true);
             Chapter2Story.FinaleNext(1);
         }
     }
 
     // ======================================================================================================
 
-    /// <summary>Three days and three nights of sand, in a few shots: noon, a lonely camp, the storm, spiders in the dark, dawn.</summary>
+    /// <summary>Three days and three nights of sand, in a few shots: noon, a lonely camp (fire and the Elder's tent), the storm,
+    /// spiders in the dark, dawn. No captions: the light tells day from night.</summary>
     public class CrossingMontage : SunscarScene
     {
         public static void Play() { Launch<CrossingMontage>("The Crossing"); }
@@ -539,11 +540,11 @@ namespace Ashvale.Cinematics
             DayNightLighting.OverrideHour = 12.5f; DesertClimate.CinematicStorm = 0.3f;
             Vector3 a = T(40f, 140f), a2 = T(30f, 152f);
             var hero = HeroActor(a);
-            StartCoroutine(Walk(hero, a, a2, 5.5f));
-            StartCoroutine(cs.Shot(() => hero.position + new Vector3(7f, 2f, 1f), () => hero.position + new Vector3(6f, 2.6f, 4f),
+            var walk = StartCoroutine(Walk(hero, a, a2, 5.5f));
+            var cam = StartCoroutine(cs.Shot(() => hero.position + new Vector3(7f, 2f, 1f), () => hero.position + new Vector3(6f, 2.6f, 4f),
                                    () => Head(hero), () => Head(hero) + Vector3.forward * 4f, 46f, 44f, 5.5f, 0.01f));
             yield return cs.Fade(Color.black, 0f, 0.8f);
-            yield return cs.Title("DAY ONE", "", 1f);
+            yield return Cutscene.Wait(0.4f);
             yield return cs.Say(heroName, "Three days. Just keep walking.", HeroPitch, 1.4f);
             yield return cs.Fade(Color.black, 1f, 0.6f);
 
@@ -551,11 +552,13 @@ namespace Ashvale.Cinematics
             DayNightLighting.OverrideHour = 23f; DesertClimate.CinematicStorm = 0.15f;
             Vector3 c = T(-20f, 190f);
             var camp = Camp(c);
-            hero.position = c + new Vector3(1.4f, 0f, 0.4f);
+            if (walk != null) StopCoroutine(walk);   // the day's walk and shot mustn't drag the hero (or the camera) away from the fire
+            if (cam != null) StopCoroutine(cam);
+            hero.position = T(c.x + 1.4f, c.z + 0.4f);
             Face(hero, c);
-            StartCoroutine(cs.Orbit(() => c, 200f, 250f, 6f, 5f, 2.4f, 2f, Vector3.up * 0.8f, 44f, 40f, 6f));
+            cam = StartCoroutine(cs.Orbit(() => c + Vector3.forward * 1.2f, 200f, 245f, 7.5f, 6.5f, 4.2f, 3.4f, Vector3.up * 0.6f, 46f, 42f, 6f));   // high enough to see over the dune: hero, fire, tent
             yield return cs.Fade(Color.black, 0f, 0.8f);
-            yield return cs.Title("NIGHT ONE", "", 0.9f);
+            yield return Cutscene.Wait(0.4f);
             yield return cs.Say(heroName, N("{love}... are you out there somewhere?"), HeroPitch, 1.6f);
             yield return cs.Fade(Color.black, 1f, 0.6f);
             Destroy(camp);
@@ -563,12 +566,13 @@ namespace Ashvale.Cinematics
             // DAY TWO — straight through the storm
             DayNightLighting.OverrideHour = 15f; DesertClimate.CinematicStorm = 1f;
             Vector3 b = T(-10f, 215f), b2 = T(-8f, 224f);
-            StartCoroutine(Walk(hero, b, b2, 6f));
-            StartCoroutine(cs.Shot(() => hero.position + new Vector3(-2.4f, 1.8f, -3f), () => hero.position + new Vector3(-2f, 1.7f, -2.6f),
+            if (cam != null) StopCoroutine(cam);
+            walk = StartCoroutine(Walk(hero, b, b2, 6f));
+            cam = StartCoroutine(cs.Shot(() => hero.position + new Vector3(-2.4f, 1.8f, -3f), () => hero.position + new Vector3(-2f, 1.7f, -2.6f),
                                    () => Head(hero) + Vector3.forward * 3f, () => Head(hero) + Vector3.forward * 5f, 48f, 46f, 6f, 0.06f));
             StartCoroutine(Puffs(b + Vector3.forward * 4f, 6f, 5f, 0.1f));
             yield return cs.Fade(Color.black, 0f, 0.8f);
-            yield return cs.Title("DAY TWO", "", 0.9f);
+            yield return Cutscene.Wait(0.4f);
             yield return cs.Say(heroName, "Can't see... can't see a thing. North. Keep north.", HeroPitch, 1.4f);
             yield return cs.Fade(Color.black, 1f, 0.6f);
 
@@ -576,7 +580,9 @@ namespace Ashvale.Cinematics
             DayNightLighting.OverrideHour = 1.5f; DesertClimate.CinematicStorm = 0.1f;
             Vector3 n = T(10f, 238f);
             var camp2 = Camp(n);
-            hero.position = n + new Vector3(1.6f, 0f, 0f);
+            if (walk != null) StopCoroutine(walk);
+            if (cam != null) StopCoroutine(cam);
+            hero.position = T(n.x + 1.6f, n.z);
             var spiders = new List<Transform>();
             for (int i = 0; i < 3; i++)
             {
@@ -591,7 +597,6 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => n + new Vector3(-5f, 3.2f, -4f), () => n + new Vector3(-4f, 2.6f, -3f),
                                    () => hero.position + Vector3.up, () => hero.position + Vector3.up, 46f, 42f, 5.5f, 0.03f));
             yield return cs.Fade(Color.black, 0f, 0.6f);
-            yield return cs.Title("NIGHT TWO", "", 0.8f);
             yield return Cutscene.Wait(0.6f);
             yield return cs.Say(heroName, "Not tonight.", HeroPitch, 0.4f);
             for (int i = 0; i < spiders.Count; i++)
@@ -615,7 +620,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => hero.position + new Vector3(4f, 1.2f, 5f), () => hero.position + new Vector3(3f, 1.4f, 5.5f),
                                    () => Head(hero), () => Head(hero), 40f, 38f, 7f, 0.02f));
             yield return cs.Fade(Color.black, 0f, 0.8f);
-            yield return cs.Title("DAY THREE", "", 0.9f);
+            yield return Cutscene.Wait(0.4f);
             yield return cs.Say(heroName, "The water's gone... One more dune. Just one more.", HeroPitch, 1.6f);
             yield return cs.Fade(Color.black, 1f, 0.8f);
         }
@@ -627,16 +632,12 @@ namespace Ashvale.Cinematics
             root.transform.position = at;
             var fire = Resources.Load<GameObject>("Props/Campfire");
             if (fire != null) { var f = Instantiate(fire, root.transform); f.transform.position = at; }
-            var cloth = new Material(Shader.Find("Universal Render Pipeline/Lit")); cloth.SetColor("_BaseColor", new Color(0.62f, 0.45f, 0.28f));
-            foreach (float side in new[] { -1f, 1f })
-            {
-                var p = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(p.GetComponent<Collider>());
-                p.transform.SetParent(root.transform, false);
-                p.transform.position = at + new Vector3(-2.6f + side * 0.55f, 0.7f, 1.2f);
-                p.transform.rotation = Quaternion.Euler(0f, 0f, side * 38f);
-                p.transform.localScale = new Vector3(0.06f, 1.7f, 2.4f);
-                p.GetComponent<Renderer>().sharedMaterial = cloth;
-            }
+            // the Elder's tent, pitched beyond the fire (the camera looks from the south-west), its opening towards it
+            var tent = new GameObject("Montage Tent").transform;
+            tent.SetParent(root.transform, false);
+            tent.position = T(at.x - 0.8f, at.z + 3.2f);
+            tent.rotation = Quaternion.Euler(0f, 166f, 0f);
+            Desert.CampTent.BuildModel(tent, false);
             var lg = new GameObject("Fire Light"); lg.transform.SetParent(root.transform, false); lg.transform.position = at + Vector3.up * 0.8f;
             var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.3f); l.intensity = 3f; l.range = 9f;
             return root;

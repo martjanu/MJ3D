@@ -23,6 +23,20 @@ namespace Ashvale.Desert
         public Damageable Damageable { get; private set; }
         public bool Turned { get; private set; }
         public bool Done { get; private set; }
+        /// <summary>
+        /// Villagers on the way: asked every few frames for anyone close to the mound (null = nobody). A mound going for
+        /// the Elder snaps them up in passing — they die at once — then goes on for her.
+        /// </summary>
+        public System.Func<Vector3, Transform> PreyNear;
+        /// <summary>Swallow this villager now (the siege's chaos plays the worm and removes them).</summary>
+        public System.Action<Transform> Devour;
+        /// <summary>The prey it was after got away (the mound was killed or sank).</summary>
+        public System.Action<Transform> Release;
+
+        void LetGo() { if (prey != null && Release != null) Release(prey); prey = null; }
+        Transform prey;
+        float nextPreyCheck;
+
         /// <summary>Raised when it reaches its first target (the Elder) and bites.</summary>
         public event System.Action<SandMound> BitTarget;
 
@@ -78,6 +92,7 @@ namespace Ashvale.Desert
 
         void OnDied()
         {
+            LetGo();
             if (Done) return;
             Done = true;
             StopAllCoroutines();
@@ -97,6 +112,7 @@ namespace Ashvale.Desert
         /// <summary>The siege is over: sink away without a fight.</summary>
         public void Sink()
         {
+            LetGo();
             if (Done) return;
             Done = true;
             StopAllCoroutines();
@@ -112,6 +128,26 @@ namespace Ashvale.Desert
             float k = Time.time * 7f + GetInstanceID();
             mound.localScale = new Vector3(2.4f + Mathf.Sin(k) * 0.15f, 1.1f + Mathf.Sin(k * 1.3f) * 0.12f, 2.8f + Mathf.Cos(k) * 0.15f);
             if (Time.time >= nextPuff) { SpellVfx.Burst(transform.position + Vector3.up * 0.4f, 2f, Sand); nextPuff = Time.time + 0.12f; }
+            // someone in its path? they go first
+            if (!Turned && PreyNear != null && prey == null && Time.time >= nextPreyCheck)
+            {
+                nextPreyCheck = Time.time + 0.2f;
+                prey = PreyNear(transform.position);
+            }
+            if (prey != null && !Turned)
+            {
+                Vector3 pd = prey.position - transform.position; pd.y = 0f;
+                if (pd.magnitude <= 1.8f)
+                {
+                    var v = prey; prey = null;
+                    if (Devour != null) Devour(v);
+                    nextPreyCheck = Time.time + 1.2f;   // a moment to swallow before the next one
+                    return;
+                }
+                transform.position += pd.normalized * speed * 1.4f * Time.deltaTime;   // a lunge for the easy meal
+                transform.rotation = Quaternion.LookRotation(pd.normalized);
+                return;
+            }
             Vector3 d = target.position - transform.position; d.y = 0f;
             float range = Turned ? 2.6f : BiteRange;
             if (d.magnitude <= range) { StartCoroutine(Strike()); return; }

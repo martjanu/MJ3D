@@ -115,8 +115,69 @@ namespace Ashvale.Player
             Changed?.Invoke();
         }
 
+        // ---------- quick slots (keys 1 / 2) ----------
+
+        public const int QuickSlotCount = 2;
+        /// <summary>What a new hero (or an old save) has in the quick slots: a health and a mana potion.</summary>
+        public static readonly string[] QuickDefaults = { "item_minor_health_potion", "item_minor_mana_potion" };
+        readonly string[] quick = (string[])QuickDefaults.Clone();
+
+        /// <summary>The item kind linked to a quick slot ("" = empty). The slot doesn't hold items itself: it uses
+        /// them from the bags, and shows how many are left.</summary>
+        public string QuickId(int q) => q >= 0 && q < QuickSlotCount ? quick[q] ?? "" : "";
+
+        public ItemDefinition QuickItem(int q)
+        {
+            var id = QuickId(q);
+            return id.Length > 0 && Services.TryGet(out GameDatabase db) ? db.FindItem(id) : null;
+        }
+
+        /// <summary>How many of this item kind the bags hold.</summary>
+        public int CountOf(ItemDefinition d)
+        {
+            if (d == null) return 0;
+            int n = 0;
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) n += Bag[i].Count;
+            return n;
+        }
+
+        /// <summary>Link an item kind to a quick slot (null clears it). Only things you drink or eat go there.</summary>
+        public bool SetQuick(int q, ItemDefinition d)
+        {
+            if (q < 0 || q >= QuickSlotCount) return false;
+            if (d != null && !d.IsConsumable) { UIMessageEvent.Show("Only potions and food go in a quick slot."); return false; }
+            string id = d != null ? d.id : "";
+            for (int o = 0; o < QuickSlotCount; o++) if (o != q && id.Length > 0 && quick[o] == id) quick[o] = quick[q];   // swap if it's in the other one
+            quick[q] = id;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Use one of the quick slot's item from the bags (key 1 / 2).</summary>
+        public bool UseQuick(int q)
+        {
+            if (!hero.IsAlive) return false;
+            var d = QuickItem(q);
+            if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion onto it in the inventory."); return false; }
+            for (int i = 0; i < Bag.Capacity; i++)
+                if (Bag[i] != null && Bag[i].Definition == d) return Consume(i);
+            UIMessageEvent.Warn("No " + d.displayName + " left.");
+            return false;
+        }
+
+        public string[] QuickIds() => (string[])quick.Clone();
+
+        /// <summary>From a save (null or a wrong length = an old save: the defaults).</summary>
+        public void RestoreQuick(string[] ids)
+        {
+            for (int q = 0; q < QuickSlotCount; q++)
+                quick[q] = ids != null && ids.Length == QuickSlotCount ? ids[q] ?? "" : QuickDefaults[q];
+            Changed?.Invoke();
+        }
+
         void Update()
         {
+            for (int q = 0; q < QuickSlotCount; q++) if (GameInput.QuickUsePressed(q)) UseQuick(q);
             if (overTime.Count == 0) return;
             float dt = Time.deltaTime;
             for (int i = overTime.Count - 1; i >= 0; i--)

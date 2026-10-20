@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 12
   isRanged: 0
   attackType: 1
-  attackDamage: 46
+  attackDamage: 72
   attackRange: 2.6
   windup: 0.85
   recovery: 0.5

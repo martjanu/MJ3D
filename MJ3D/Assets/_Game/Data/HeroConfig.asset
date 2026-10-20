@@ -24,9 +24,9 @@ MonoBehaviour:
     healthPerLevel: 12
     healthRegenBase: 0.25
     healthRegenPerVitality: 0.05
-    manaBase: 35
-    manaPerIntelligence: 5
-    manaPerLevel: 3
+    manaBase: 100
+    manaPerIntelligence: 15
+    manaPerLevel: 8
     manaRegenBase: 0.5
     manaRegenPerIntelligence: 0.05
     spellPowerPerIntelligence: 0.05

@@ -7,7 +7,8 @@ using UnityEngine.UI;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// Player HUD: HP / mana / stamina bars (bottom left) and the Q W E R skill bar (bottom centre)
+    /// Player HUD: HP / mana / stamina bars (bottom left), the Q W E R skill bar (bottom centre) and the two
+    /// quick slots (keys 1 / 2) beside it,
     /// with cooldown overlays, not-enough-mana tint and a cast bar. Builds its own placeholder UI.
     /// </summary>
     public class HUD : MonoBehaviour
@@ -22,6 +23,9 @@ namespace Ashvale.UI
         int shownLevel = -1, shownPoints = -1;
         SkillSlotView[] slots;
         Canvas canvas;
+        HeroInventory inv;
+        readonly ItemSlotView[] quick = new ItemSlotView[HeroInventory.QuickSlotCount];
+        bool quickDirty = true;
 
         public Canvas Canvas => canvas;
 
@@ -39,13 +43,18 @@ namespace Ashvale.UI
             if (caster == null && hero != null) caster = hero.GetComponent<SkillCaster>();
             Build();
             KeyBindings.Changed += OnKeysChanged;
+            inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv != null) inv.Changed += MarkQuick;
         }
 
-        void OnDestroy() { KeyBindings.Changed -= OnKeysChanged; }
+        void OnDestroy() { KeyBindings.Changed -= OnKeysChanged; if (inv != null) inv.Changed -= MarkQuick; }
+
+        void MarkQuick() => quickDirty = true;
 
         void OnKeysChanged()
         {
             for (int i = 0; i < slots.Length; i++) slots[i].key.text = KeyBindings.Label(SkillActions[i]);
+            for (int q = 0; q < quick.Length; q++) if (quick[q] != null) quick[q].SetKey(QuickKey(q));
             shownLevel = -1;
         }
 
@@ -79,6 +88,20 @@ namespace Ashvale.UI
                 slots[i] = v;
             }
 
+            // the two quick slots (keys 1 / 2) right of the skill bar
+            const float qsize = 58f;
+            for (int q = 0; q < quick.Length; q++)
+            {
+                var v = ItemSlotView.Create("Quick " + q, root, qsize);
+                var qr = (RectTransform)v.transform;
+                qr.anchorMin = qr.anchorMax = new Vector2(0.5f, 0f); qr.pivot = new Vector2(0f, 0f);
+                qr.anchoredPosition = new Vector2(total / 2f + 22f + q * (qsize + 8f), 28f);
+                int qi = q;
+                v.Clicked += _ => { if (inv != null) inv.UseQuick(qi); };
+                v.SetKey(QuickKey(q));
+                quick[q] = v;
+            }
+
             castBar = new UIBar("Cast", root, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 120f),
                 new Vector2(260f, 14f), new Color(0.9f, 0.9f, 0.5f), "", 11);
             castBar.SetVisible(false);
@@ -100,6 +123,11 @@ namespace Ashvale.UI
             mana.Set(hero.Mana.Current, hero.Mana.Max);
             stamina.Set(hero.Stamina.Current, hero.Stamina.Max);
             if (caster != null) UpdateSlots();
+            if (quickDirty && inv != null)
+            {
+                quickDirty = false;
+                for (int q = 0; q < quick.Length; q++) { var d = inv.QuickItem(q); quick[q].ShowStock(d, inv.CountOf(d)); }
+            }
 
             var st = hero.Stats;
             xp.Set(st.Xp, st.XpToNext);
@@ -109,6 +137,8 @@ namespace Ashvale.UI
                 levelLabel.text = shownPoints > 0 ? $"<color=#FFD24D>+{shownPoints} ({KeyBindings.Label(GameAction.Character)})</color>  Lv {shownLevel}" : $"Lv {shownLevel}";
             }
         }
+
+        static string QuickKey(int q) => KeyBindings.Label(q == 0 ? GameAction.QuickSlot1 : GameAction.QuickSlot2);
 
         void UpdateSlots()
         {

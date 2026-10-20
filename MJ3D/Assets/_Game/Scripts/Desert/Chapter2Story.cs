@@ -52,7 +52,7 @@ namespace Ashvale.Desert
             if (s == null || hero == null || TitleScene.Active || Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
             UpdateReadyFlag(s, hero);
-            if (Cinematics.CutsceneGallery.Active) return;
+            if (Cinematics.CutsceneGallery.Testing) return;
             bool busy = Cinematics.Cutscene.Active || UI.DialogueWindow.IsOpen || UI.StoryScreen.IsOpen || s.IsTraveling || !hero.IsAlive
                         || VillageSiege.Active || FinaleRunning || SandwormFight.AnyActive || UI.LoadingScreen.IsShowing;
             if (busy) { settledAt = -1f; return; }
@@ -112,7 +112,7 @@ namespace Ashvale.Desert
         /// <summary>Each finale scene calls this from its end (watched or skipped).</summary>
         public static void FinaleNext(int step)
         {
-            if (Cinematics.CutsceneGallery.Active) { FinaleRunning = false; return; }   // the gallery plays each scene on its own
+            if (Cinematics.CutsceneGallery.Testing) { FinaleRunning = false; return; }   // the gallery plays each scene on its own
             var runner = DesertManager.Current;
             if (runner == null) { FinaleRunning = false; return; }
             runner.StartCoroutine(NextSoon(step));

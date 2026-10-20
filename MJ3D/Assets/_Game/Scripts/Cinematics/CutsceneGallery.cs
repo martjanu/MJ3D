@@ -25,6 +25,8 @@ namespace Ashvale.Cinematics
         const string Arrival = "gallery";
 
         public static bool Active { get; private set; }
+        /// <summary>The gallery or a boss test scene: nothing is saved and story consequences (travel, hand-ins, chains) are off.</summary>
+        public static bool Testing => Active || BossTest.Active;
         static CutsceneGallery instance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

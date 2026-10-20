@@ -14,7 +14,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class CutsceneGalleryBuilder
     {
-        const string Path = "Assets/_Game/Scenes/" + CutsceneGallery.SceneName + ".unity";
+        const string Path = "Assets/_Game/Scenes/Tests/" + CutsceneGallery.SceneName + ".unity";
 
         [MenuItem("Ashvale/Build Cutscene Gallery")]
         public static void Build()
@@ -36,7 +36,7 @@ namespace Ashvale.EditorTools
             surf.BuildNavMesh();
             if (surf.navMeshData != null)
             {
-                string navPath = "Assets/_Game/Scenes/" + CutsceneGallery.SceneName + "-NavMesh.asset";
+                string navPath = "Assets/_Game/Scenes/Tests/" + CutsceneGallery.SceneName + "-NavMesh.asset";
                 AssetDatabase.DeleteAsset(navPath);
                 AssetDatabase.CreateAsset(surf.navMeshData, navPath);
             }

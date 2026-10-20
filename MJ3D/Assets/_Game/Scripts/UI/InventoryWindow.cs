@@ -11,7 +11,8 @@ namespace Ashvale.UI
     /// Bag grid (key A). Top row: the two bag slots (left click takes an empty bag off, right click drops it with
     /// everything inside). Below: the hero's own pack, then one section per worn bag with its traits.
     /// Left click equips or uses, Ctrl+click moves an item to the next section, right click drops the stack.
-    /// The layout rebuilds itself whenever the worn bags change.
+    /// Right of the bag slots: two QUICK slots (keys 1 / 2) linked to a potion or food — drag one onto it, right
+    /// click clears it. The layout rebuilds itself whenever the worn bags change.
     /// </summary>
     public class InventoryWindow : GameWindow
     {
@@ -21,6 +22,7 @@ namespace Ashvale.UI
         HeroInventory inv;
         ItemSlotView[] slots = new ItemSlotView[0];
         readonly ItemSlotView[] bagSlots = new ItemSlotView[HeroInventory.BagSlotCount];
+        readonly ItemSlotView[] quickSlots = new ItemSlotView[HeroInventory.QuickSlotCount];
         Text gold, weight;
         RectTransform content;
         string layoutKey = "";
@@ -87,8 +89,26 @@ namespace Ashvale.UI
                 s.RightClicked += _ => inv.DropBag(bi);
                 bagSlots[b] = s;
             }
-            var hint = Label("Hint", c, "Click a bag in the pack to wear it.\nCtrl+click moves items between bags.", 2f * (SlotSize + Gap) + 4f, y + 18f, Columns * (SlotSize + Gap) - 2f * (SlotSize + Gap) - 10f, SlotSize - 6f, new Color(0.85f, 0.8f, 0.7f, 0.75f), 12, TextAnchor.MiddleLeft);
+            // quick slots (keys 1 / 2) on the right of the same row: drag a potion or food onto one
+            float qx = (Columns - HeroInventory.QuickSlotCount) * (SlotSize + Gap);
+            var qcap = Label("Quick", c, "QUICK", qx, y, 2f * (SlotSize + Gap), 18f, MenuStyle.Gold, 13);
+            qcap.fontStyle = FontStyle.Bold;
+            for (int q = 0; q < HeroInventory.QuickSlotCount; q++)
+            {
+                var s = ItemSlotView.Create("Quick Slot " + q, c, SlotSize - 6f, "Potion");
+                ((RectTransform)s.transform).anchoredPosition = new Vector2(qx + q * (SlotSize + Gap), -(y + 18f));
+                int qi = q;
+                s.DropTarget = true;
+                s.DroppedOn += (src, dst) => { if (src.Item != null) inv.SetQuick(qi, src.Item.Definition); };
+                s.Clicked += _ => inv.UseQuick(qi);
+                s.RightClicked += _ => inv.SetQuick(qi, null);
+                s.SetKey(KeyBindings.Label(qi == 0 ? GameAction.QuickSlot1 : GameAction.QuickSlot2));
+                quickSlots[q] = s;
+            }
+            float hx = 2f * (SlotSize + Gap) + 2f, hw = qx - hx - 6f;
+            var hint = Label("Hint", c, "Click a bag to wear it.\nDrag potions or food to QUICK: keys 1 / 2.", hx, y + 12f, hw, SlotSize, new Color(0.85f, 0.8f, 0.7f, 0.8f), 12, TextAnchor.MiddleLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            hint.resizeTextForBestFit = true; hint.resizeTextMinSize = 10; hint.resizeTextMaxSize = 12;
             y += BagRowH;
 
             slots = inv != null ? new ItemSlotView[inv.Bag.Capacity] : new ItemSlotView[0];
@@ -166,6 +186,8 @@ namespace Ashvale.UI
             if (KeyNow() != layoutKey) Build(content);
             for (int i = 0; i < slots.Length; i++) if (slots[i] != null) slots[i].Set(inv.Bag[i]);
             for (int b = 0; b < bagSlots.Length; b++) if (bagSlots[b] != null) bagSlots[b].Set(inv.WornBag(b));
+            for (int q = 0; q < quickSlots.Length; q++)
+                if (quickSlots[q] != null) { var d = inv.QuickItem(q); quickSlots[q].ShowStock(d, inv.CountOf(d)); }
             gold.text = inv.Bag.Gold + " gold";
             float w = inv.CarriedWeight, lim = inv.WeightLimit;
             weight.text = $"{w:0.#} / {lim:0} kg";

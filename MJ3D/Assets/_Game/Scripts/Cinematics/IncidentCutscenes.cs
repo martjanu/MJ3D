@@ -128,7 +128,7 @@ namespace Ashvale.Cinematics
             if (s != null)
             {
                 s.Flags.Set(QueenDead, true);
-                if (!CutsceneGallery.Active) s.Travel(GameSession.TownScene, IncidentArrival);   // the gallery plays each scene on its own
+                if (!CutsceneGallery.Testing) s.Travel(GameSession.TownScene, IncidentArrival);   // the gallery plays each scene on its own
             }
         }
     }
@@ -315,7 +315,7 @@ namespace Ashvale.Cinematics
             s.Flags.Set(IncidentDone, true);
             s.Flags.Set(Dialogue.StoryFlags.ChapterDone, true);
             var orb = SkyOrb.Current; if (orb != null) orb.gameObject.SetActive(false);
-            if (CutsceneGallery.Active) return;   // no quest hand-in / ending screen when only watching
+            if (CutsceneGallery.Testing) return;   // no quest hand-in / ending screen when only watching
             // the Queen's quest is complete: rewards land in the pack (Brannoc is... somewhere)
             var def = Quests.HeroQuests.Find("q_main_queen");
             if (def != null && s.Quests.StateOf(def.id) == Quests.QuestState.Complete) s.CompleteQuest(def.id);

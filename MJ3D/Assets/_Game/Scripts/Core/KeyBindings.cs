@@ -5,15 +5,15 @@ using UnityEngine.InputSystem.Controls;
 
 namespace Ashvale.Core
 {
-    /// <summary>Rebindable keyboard actions (the mouse, Esc, Enter and the digit keys stay fixed).</summary>
-    public enum GameAction { Inventory, Character, Spellbook, Quests, Map, PlaceLight, RotateLeft, RotateRight, Skill1, Skill2, Skill3, Skill4, UseRune }
+    /// <summary>Rebindable keyboard actions (the mouse, Esc and Enter stay fixed; digits answer in dialogue).</summary>
+    public enum GameAction { Inventory, Character, Spellbook, Quests, Map, PlaceLight, RotateLeft, RotateRight, Skill1, Skill2, Skill3, Skill4, UseRune, QuickSlot1, QuickSlot2 }
 
     /// <summary>Key bindings stored in PlayerPrefs ("ashvale.key.&lt;action&gt;"); GameInput reads them.</summary>
     public static class KeyBindings
     {
         static readonly Key[] Defaults =
         {
-            Key.A, Key.C, Key.K, Key.J, Key.Tab, Key.L, Key.Z, Key.X, Key.Q, Key.W, Key.E, Key.R, Key.Space
+            Key.A, Key.C, Key.K, Key.J, Key.Tab, Key.L, Key.Z, Key.X, Key.Q, Key.W, Key.E, Key.R, Key.Space, Key.Digit1, Key.Digit2
         };
         static readonly Key[] current = new Key[Defaults.Length];
         static bool loaded;
@@ -102,6 +102,8 @@ namespace Ashvale.Core
                 case GameAction.Skill2: return "Skill 2";
                 case GameAction.Skill3: return "Skill 3";
                 case GameAction.UseRune: return "Use rune";
+                case GameAction.QuickSlot1: return "Quick slot 1";
+                case GameAction.QuickSlot2: return "Quick slot 2";
                 default: return "Skill 4";
             }
         }

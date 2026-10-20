@@ -182,7 +182,7 @@ namespace Ashvale.AI
         {
             var band = new Material(Shader.Find("Universal Render Pipeline/Lit")); band.SetColor("_BaseColor", new Color(0.62f, 0.55f, 0.4f));
             var gold = new Material(Shader.Find("Universal Render Pipeline/Lit")); gold.SetColor("_BaseColor", new Color(1f, 0.78f, 0.3f)); gold.SetFloat("_Metallic", 0.4f); gold.SetFloat("_Smoothness", 0.6f);
-            var glow = new Material(gold); glow.EnableKeyword("_EMISSION"); glow.SetColor("_EmissionColor", new Color(1f, 0.7f, 0.25f) * 2.2f);
+            var glow = new Material(gold); glow.EnableKeyword("_EMISSION"); glow.SetColor("_EmissionColor", new Color(1f, 0.62f, 0.2f) * 0.55f);   // a warm glow, not a white blaze over the whole screen
             foreach (var t in visual.GetComponentsInChildren<Transform>(true))
             {
                 switch (t.name)
@@ -202,7 +202,7 @@ namespace Ashvale.AI
                         Band(t, visual, new Vector3(0f, 0.62f, -0.05f), new Vector3(1.07f, 0.045f, 0.94f), band, -4f);
                         Band(t, visual, new Vector3(0f, 0.97f, -0.05f), new Vector3(0.9f, 0.08f, 0.8f), gold, 0f);                     // crown ring
                         for (int i = 0; i < 5; i++) Band(t, visual, new Vector3(-0.3f + i * 0.15f, 1.06f, 0.36f), new Vector3(0.06f, 0.16f, 0.04f), gold, 0f);
-                        var disc = Band(t, visual, new Vector3(0f, 0.75f, -0.62f), new Vector3(1.6f, 0.03f, 1.6f), glow, 0f, PrimitiveType.Cylinder);
+                        var disc = Band(t, visual, new Vector3(0f, 0.75f, -0.62f), new Vector3(0.95f, 0.03f, 0.95f), glow, 0f, PrimitiveType.Cylinder);
                         disc.localRotation = Quaternion.Euler(90f, 0f, 0f);
                         break;
                 }
@@ -245,7 +245,7 @@ namespace Ashvale.AI
             // the bandage flies
             bandage = Line(Linen);
             bandage.startWidth = 0.14f * Size; bandage.endWidth = 0.1f * Size;
-            float reach = 0f, speed = 30f;
+            float reach = 0f, speed = 75f;   // it lashes out: you dodge on the red line, not on the bandage
             bool caught = false;
             while (reach < BandageRange)
             {
@@ -273,8 +273,8 @@ namespace Ashvale.AI
             }
 
             // caught: wrapped and stunned, the priest drags himself to the hero
-            var info = Hit(30f, DamageType.Necrotic);
-            info.stunSeconds = 1.8f;
+            var info = Hit(50f, DamageType.Necrotic);
+            info.stunSeconds = 2.4f;
             hero.Damageable.ApplyDamage(info);
             UIMessageEvent.Warn("The bandage wraps around you — you can't move!");
             Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.7f, 1.3f);
@@ -292,13 +292,17 @@ namespace Ashvale.AI
                 yield return null;
             }
             Cleanup();
-            ai.ReadyAttack();   // straight into a blow while you're still wrapped
+            // still wrapped up at his feet: he rises at once for the sand slam
+            nextSlam = Time.time + 13f;
+            var slam = Slam(true);
+            while (slam.MoveNext()) yield return slam.Current;
         }
 
-        IEnumerator Slam()
+        /// <param name="combo">Right after a bandage pull: a shorter warning (you're still tied up).</param>
+        IEnumerator Slam(bool combo = false)
         {
             Face(ToHero);
-            float warn = SlamWarn;
+            float warn = combo ? SlamWarn * 0.8f : SlamWarn;
             BossTelegraphs.Circle(transform.position, SlamRadius, warn, Sand);
             UIMessageEvent.Show("The Mummy Priest rises — get out of the ring!", Sand);
             // up...
@@ -334,7 +338,7 @@ namespace Ashvale.AI
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SendMessage("Shake", 0.5f, SendMessageOptions.DontRequireReceiver);
             if (HeroWithin(c, SlamRadius))
             {
-                var info = Hit(38f, DamageType.Physical);
+                var info = Hit(70f, DamageType.Physical);
                 info.stunSeconds = 2.8f;
                 hero.Damageable.ApplyDamage(info);
                 UIMessageEvent.Warn("Buried in sand! You're stunned!");
@@ -352,7 +356,7 @@ namespace Ashvale.AI
             float t = 0f;
             while (t < 0.6f) { t += Time.deltaTime; Face(ToHero); yield return null; }
             dir = ToHero.normalized;
-            for (int i = -1; i <= 1; i++) ArrowFrom(transform.position + Vector3.up * HandHeight + dir * Size * 0.5f, Rotate(dir, i * 14f), 26f, 13f, 6f * Size, Sand, 0.32f * Size, DamageType.Fire);
+            for (int i = -1; i <= 1; i++) ArrowFrom(transform.position + Vector3.up * HandHeight + dir * Size * 0.5f, Rotate(dir, i * 14f), 42f, 15f, 6f * Size, Sand, 0.32f * Size, DamageType.Fire);
         }
 
         LineRenderer Line(Color c)
@@ -459,7 +463,8 @@ namespace Ashvale.AI
     /// STRIKE — it rears back and lunges along a long red line, a poisoned bite at the end;
     /// TAIL SWEEP — the tail whips round in a wide ring (knocked flying, briefly stunned);
     /// VENOM RAIN — it spits a spray of venom high up that lands in burning pools around you;
-    /// COIL — at half health it coils and hisses: a ring of poison bursts out of the ground around it.
+    /// COIL — it coils and hisses: a ring of poison bursts out of the ground around it.
+    /// Fought in three phases (see <see cref="Phase"/>).
     /// </summary>
     public class SnakeSkills : EnemySkillSet
     {
@@ -477,13 +482,39 @@ namespace Ashvale.AI
             nextStrike = Time.time + 2.5f; nextSweep = Time.time + 6f; nextRain = Time.time + 8f; nextCoil = Time.time + 12f;
         }
 
+        int phase = 1;
+
+        /// <summary>Three phases by health: 1 (above 2/3) it just slithers at you and bites; 2 (below 2/3) the
+        /// lunging strike and the tail sweep; 3 (below 1/3) everything, faster: venom rain and the coil too.</summary>
+        public int Phase
+        {
+            get
+            {
+                if (ai == null || ai.Damageable == null) return 1;
+                float r = ai.Damageable.Health.Current / Mathf.Max(1f, ai.Damageable.Health.Max);
+                return r > 2f / 3f ? 1 : r > 1f / 3f ? 2 : 3;
+            }
+        }
+
         protected override IEnumerator Pick(float d)
         {
-            bool hurt = ai.Damageable != null && ai.Damageable.Health.Current < ai.Damageable.Health.Max * 0.5f;
-            if (hurt && Time.time >= nextCoil) { nextCoil = Time.time + 16f; nextSkill = Time.time + 2f; return Coil(); }
-            if (d <= SweepRadius * 0.85f && Time.time >= nextSweep) { nextSweep = Time.time + (hurt ? 8f : 11f); nextSkill = Time.time + 1.8f; return Sweep(); }
-            if (d >= 4f && d <= StrikeLength && Time.time >= nextStrike) { nextStrike = Time.time + (hurt ? 6f : 8f); nextSkill = Time.time + 1.5f; return Strike(); }
-            if (d >= 5f && Time.time >= nextRain) { nextRain = Time.time + (hurt ? 9f : 12f); nextSkill = Time.time + 1.5f; return Rain(hurt ? 7 : 5); }
+            int now = Phase;
+            if (now > phase)
+            {
+                phase = now;
+                Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.9f, 1.3f, transform.position);
+                if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.35f);
+                if (phase == 2) { UIMessageEvent.Warn("The snake rears up, hissing — it starts to strike!"); nextStrike = Time.time + 1.5f; nextSweep = Time.time + 5f; }
+                else { UIMessageEvent.Warn("Wounded, the snake goes wild — venom everywhere!"); nextCoil = Time.time + 1f; nextRain = Time.time + 6f; }
+                nextSkill = Time.time + 1f;
+                return null;
+            }
+            if (phase < 2) return null;   // phase 1: only its bite
+            bool wild = phase >= 3;
+            if (wild && Time.time >= nextCoil) { nextCoil = Time.time + 16f; nextSkill = Time.time + 2f; return Coil(); }
+            if (d <= SweepRadius * 0.85f && Time.time >= nextSweep) { nextSweep = Time.time + (wild ? 8f : 11f); nextSkill = Time.time + 1.8f; return Sweep(); }
+            if (d >= 4f && d <= StrikeLength && Time.time >= nextStrike) { nextStrike = Time.time + (wild ? 6f : 8f); nextSkill = Time.time + 1.5f; return Strike(); }
+            if (wild && d >= 5f && Time.time >= nextRain) { nextRain = Time.time + 9f; nextSkill = Time.time + 1.5f; return Rain(7); }
             return null;
         }
 
@@ -535,6 +566,7 @@ namespace Ashvale.AI
             {
                 var info = Hit(ai.Definition.attackDamage * 1.2f, DamageType.Physical);
                 info.knockback = 9f; info.stunSeconds = 1f;
+                info.poisonPerSecond = ai.Definition.poisonPerSecond; info.poisonSeconds = 5f;   // the scales drip venom too
                 hero.Damageable.ApplyDamage(info);
             }
             Face(ToHero);

@@ -15,6 +15,8 @@ namespace Ashvale.UI
     {
         /// <summary>The bag can rearrange: hold and drag an item onto another slot (move or swap).</summary>
         public bool Draggable;
+        /// <summary>Accepts items dropped on it without being draggable itself (quick slots).</summary>
+        public bool DropTarget;
         /// <summary>Inventory index this slot shows (set by the window that owns it).</summary>
         public int Index = -1;
         /// <summary>(dragged slot, slot it was dropped on) — raised on the target.</summary>
@@ -99,6 +101,32 @@ namespace Ashvale.UI
         }
 
         bool hovered;
+        Text keyLabel;
+
+        /// <summary>A quick slot: the linked item kind with how many are left (dimmed at none), or empty.</summary>
+        public void ShowStock(ItemDefinition d, int have)
+        {
+            if (d == null) { Set(null); return; }
+            Set(new ItemInstance(d, Mathf.Max(1, have)));
+            count.text = have.ToString();
+            count.color = have > 0 ? Color.white : new Color(1f, 0.45f, 0.4f);
+            if (have <= 0) { glyph.color *= new Color(1f, 1f, 1f, 0.35f); icon.color *= new Color(1f, 1f, 1f, 0.5f); label.color = new Color(1f, 1f, 1f, 0.4f); }
+            else label.color = Color.white;
+        }
+
+        /// <summary>A small key hint in the top-left corner ("1", "2").</summary>
+        public void SetKey(string key)
+        {
+            if (keyLabel == null)
+            {
+                keyLabel = UIFactory.Text("Key", transform, "", 13, new Color(1f, 0.92f, 0.7f, 0.95f), TextAnchor.UpperLeft);
+                UIFactory.Fill(keyLabel.rectTransform, 4f);
+                keyLabel.raycastTarget = false;
+                keyLabel.fontStyle = FontStyle.Bold;
+            }
+            keyLabel.text = key;
+            keyLabel.transform.SetAsLastSibling();
+        }
 
         public void OnPointerEnter(PointerEventData e) { hovered = true; if (item != null) ItemTooltip.Show(item); Hovered?.Invoke(this); }
         public void OnPointerExit(PointerEventData e) { hovered = false; ItemTooltip.Hide(); }
@@ -160,7 +188,7 @@ namespace Ashvale.UI
         public void OnDrop(PointerEventData e)
         {
             var src = dragging;
-            if (src == null || src == this || !Draggable) return;
+            if (src == null || src == this || !(Draggable || DropTarget)) return;
             DroppedOn?.Invoke(src, this);
         }
 

@@ -41,6 +41,13 @@ namespace Ashvale.Core
             return KeyBindings.Pressed((GameAction)((int)GameAction.Skill1 + slot));
         }
 
+        /// <summary>Quick slot 1 / 2 (keys 1 and 2): use a potion or food from the bags.</summary>
+        public static bool QuickUsePressed(int q)
+        {
+            if (K == null || GameplayBlocked || q < 0 || q > 1 || UI.KeyRebindButton.Listening || UI.DialogueWindow.IsOpen) return false;
+            return KeyBindings.Pressed(q == 0 ? GameAction.QuickSlot1 : GameAction.QuickSlot2);
+        }
+
         // Screens
         public static bool InventoryPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Inventory);
         public static bool CharacterPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Character);

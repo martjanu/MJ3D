@@ -77,6 +77,7 @@ namespace Ashvale.Save
                 if (inv.WornBag(b) != null) d.bags.Add(new SlotItemData { slot = b, item = ToData(inv.WornBag(b)) });
             for (int i = 0; i < inv.Bag.Capacity; i++)
                 if (inv.Bag[i] != null) d.bag.Add(new SlotItemData { slot = i, item = ToData(inv.Bag[i]) });
+            d.quick = inv.QuickIds();
             for (int i = 0; i < Equipment.SlotCount; i++)
             {
                 var it = inv.Gear[(WornSlot)i];
@@ -192,6 +193,7 @@ namespace Ashvale.Save
                         if (it != null) wornBags.Add(new KeyValuePair<int, ItemInstance>(s.slot, it));
                     }
                 inv.RestoreContents(d.inventory.gold, bag, worn, d.inventory.capacity, wornBags);
+                inv.RestoreQuick(d.inventory.quick != null && d.inventory.quick.Length > 0 ? d.inventory.quick : null);
             }
 
             if (hero.TryGetComponent(out HeroProgression prog)) prog.RestoreKills(h.killIds, h.killCounts);
