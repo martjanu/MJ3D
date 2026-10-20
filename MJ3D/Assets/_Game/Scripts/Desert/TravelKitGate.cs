@@ -68,8 +68,7 @@ namespace Ashvale.Desert
 
         /// <summary>
         /// The crossing outfit as a to-do list (shown under the quest objective): every piece of clothing, goggles,
-        /// kit, bag, and the water and food counts. A clothing line is also ticked once that protection is already
-        /// reached some other way.
+        /// kit, bag, and the water and food counts. Every piece of the outfit has to be worn.
         /// </summary>
         public static List<Need> Checklist(Player.Hero hero)
         {
@@ -77,7 +76,6 @@ namespace Ashvale.Desert
             var inv = hero != null ? hero.GetComponent<Player.HeroInventory>() : null;
             var dn = hero != null ? hero.GetComponent<Survival.HeroDesertNeeds>() : null;
             if (inv == null || dn == null) return list;
-            bool sun = dn.Protection(true) >= ProtectionNeeded, cold = dn.Protection(false) >= ProtectionNeeded;
             var worn = new HashSet<string>();
             bool goggles = false;
             for (int i = 0; i < Items.Equipment.SlotCount; i++)
@@ -97,11 +95,12 @@ namespace Ashvale.Desert
             }
             bool bag = false;
             for (int b = 0; b < Player.HeroInventory.BagSlotCount; b++) if (inv.WornBag(b) != null) bag = true;
-            list.Add(new Need { text = "Desert robe (worn)", done = sun || worn.Contains("item_desert_robe") });
-            list.Add(new Need { text = "Sun hat (worn)", done = sun || worn.Contains("item_sun_hat") });
-            list.Add(new Need { text = "Sand veil (worn)", done = sun || worn.Contains("item_sand_veil") });
-            list.Add(new Need { text = "Wool wrap round the neck (worn)", done = cold || worn.Contains("item_wool_wrap") });
-            list.Add(new Need { text = "Fur-lined boots (worn)", done = cold || worn.Contains("item_furlined_boots") });
+            // the outfit itself must be on (Elder Oshane checks it before the tent, and the stand is fought in it);
+            // the face is the goggles' (the veil only counts as sun protection)
+            list.Add(new Need { text = "Desert robe (worn)", done = worn.Contains("item_desert_robe") });
+            list.Add(new Need { text = "Sun hat (worn)", done = worn.Contains("item_sun_hat") });
+            list.Add(new Need { text = "Wool wrap round the neck (worn)", done = worn.Contains("item_wool_wrap") });
+            list.Add(new Need { text = "Fur-lined boots (worn)", done = worn.Contains("item_furlined_boots") });
             list.Add(new Need { text = "Sand goggles worn on the face", done = goggles });
             list.Add(new Need { text = "Camp kit (Elder Oshane's tent: she'll give it to you when you have the rest)", done = kit, kit = true });
             list.Add(new Need { text = "A bag on your back", done = bag });

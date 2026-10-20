@@ -55,5 +55,10 @@ MonoBehaviour:
     max: 4
     chance: 1
     always: 0
+  - item: {fileID: 11400000, guid: ad7078fd666608741ab29e8c0a7fdf0f, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    always: 1
   refreshDays: 2
   repairs: 0

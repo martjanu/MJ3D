@@ -49,10 +49,20 @@ namespace Ashvale.Desert
         Material debrisMat, debrisDark;
         int villagersEaten;
 
+        /// <summary>The live one (the siege's, or a cutscene's own).</summary>
+        public static SiegeChaos Current { get; private set; }
+        /// <summary>Falling rubble doesn't hurt the hero (cutscenes).</summary>
+        public bool Harmless { get; set; }
+        Target great;   // the Elder's Great House: never torn down during the stand (she's in front of it), only in the finale
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCurrent() => Current = null;
+
         public static SiegeChaos Create(Transform elder)
         {
             var go = new GameObject("Siege Chaos");
             var c = go.AddComponent<SiegeChaos>();
+            Current = c;
             c.elder = elder;
             c.Collect();
             return c;
@@ -68,7 +78,15 @@ namespace Ashvale.Desert
             {
                 string n = t.name;
                 Kind kind;
-                if (n.EndsWith("House") && n != "Great House") kind = Kind.House;
+                if (n == "Great House")
+                {
+                    var gr = t.GetComponentsInChildren<Renderer>();
+                    if (gr.Length == 0) continue;
+                    var gb = gr[0].bounds; foreach (var r in gr) gb.Encapsulate(r.bounds);
+                    great = new Target { t = t, kind = Kind.House, pos = t.position, rot = t.rotation, scale = t.localScale, bounds = gb, cols = t.GetComponentsInChildren<Collider>() };
+                    continue;
+                }
+                if (n.EndsWith("House")) kind = Kind.House;
                 else if (n == "Kiva") kind = Kind.House;
                 else if (n.StartsWith("tree_palm")) kind = Kind.Palm;
                 else if (n == "Wall") kind = Kind.Wall;
@@ -110,7 +128,8 @@ namespace Ashvale.Desert
             // worms and chase mounds cut off mid-move by the reset (their coroutines just stopped)
             foreach (var w in GetComponentsInChildren<Sandworm>(true)) if (w != null) Destroy(w.gameObject);
             for (int i = transform.childCount - 1; i >= 0; i--) { var c = transform.GetChild(i); if (c.name == "Hunting mound") Destroy(c.gameObject); }
-            foreach (var g in targets)
+            var all = new List<Target>(targets); if (great != null) all.Add(great);
+            foreach (var g in all)
             {
                 if (g.t == null) continue;
                 g.t.position = g.pos; g.t.rotation = g.rot; g.t.localScale = g.scale; g.down = false;
@@ -125,7 +144,7 @@ namespace Ashvale.Desert
             villagersEaten = 0;
         }
 
-        void OnDestroy() { ResetAll(); if (debrisMat != null) Destroy(debrisMat); if (debrisDark != null) Destroy(debrisDark); }
+        void OnDestroy() { if (Current == this) Current = null; ResetAll(); if (debrisMat != null) Destroy(debrisMat); if (debrisDark != null) Destroy(debrisDark); }
 
         void Update()
         {
@@ -345,7 +364,7 @@ namespace Ashvale.Desert
         void HurtNear(Bounds b, float margin, float share)
         {
             var hero = Hero.Current;
-            if (hero == null || !hero.IsAlive) return;
+            if (Harmless || hero == null || !hero.IsAlive) return;
             var big = b; big.Expand(margin * 2f);
             Vector3 p = hero.transform.position; p.y = b.center.y;
             if (!big.Contains(p)) return;
@@ -353,6 +372,54 @@ namespace Ashvale.Desert
             info.knockback = 4f; info.hitPoint = hero.transform.position + Vector3.up;
             hero.Damageable.ApplyDamage(info);
             Core.UIMessageEvent.Warn("Falling rubble!");
+        }
+
+        // ---------------- for the finale cutscene ----------------
+
+        /// <summary>A worm tears down one standing building, the one best seen looking from <paramref name="from"/>
+        /// along <paramref name="dir"/> (inside the cone, between the distances), else any. False when all are down.</summary>
+        public bool RampageToward(Vector3 from, Vector3 dir, float minDist = 12f, float maxDist = 90f, float coneDeg = 40f)
+        {
+            Target best = null; float bestScore = float.MinValue;
+            dir = Flat(dir); if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward; dir.Normalize();
+            foreach (var g in targets)
+            {
+                if (g.down || g.t == null) continue;
+                Vector3 to = Flat(g.bounds.center) - Flat(from);
+                float d = to.magnitude;
+                float score = Random.value * 0.6f + (g.kind == Kind.House ? 0.8f : g.kind == Kind.Palm ? 0.4f : 0.2f);
+                if (d >= minDist && d <= maxDist && Vector3.Angle(dir, to) <= coneDeg) score += 3f;
+                if (score > bestScore) { bestScore = score; best = g; }
+            }
+            if (best == null) return false;
+            StartCoroutine(Rampage(best));
+            return true;
+        }
+
+        /// <summary>The Great House, centre and bounds (for framing the shot).</summary>
+        public Bounds GreatHouseBounds => great != null ? great.bounds : new Bounds(center, Vector3.one);
+
+        /// <summary>The end of the Elder's Great House: <paramref name="worms"/> worms burst out of the sand all round
+        /// it and tear into it, and it caves in.</summary>
+        public IEnumerator FallOfTheGreatHouse(int worms)
+        {
+            if (great == null || great.down || great.t == null) yield break;
+            great.down = true;
+            var b = great.bounds;
+            Vector3 c = Flat(b.center);
+            float off = Random.Range(0f, 360f);
+            for (int i = 0; i < worms; i++)
+            {
+                float a = (off + i * 360f / worms + Random.Range(-12f, 12f)) * Mathf.Deg2Rad;
+                Vector3 at = c + new Vector3(Mathf.Cos(a) * (b.extents.x + 2.5f), 0f, Mathf.Sin(a) * (b.extents.z + 2.5f));
+                at = Chapter2Story.FlatGround(at);
+                StartCoroutine(Worm(at, c + Random.insideUnitSphere * 3f, Random.Range(2.6f, 3.6f)));
+                Shake(0.25f, at);
+                yield return new WaitForSeconds(Random.Range(0.12f, 0.3f));
+            }
+            yield return new WaitForSeconds(0.5f);
+            for (int k = 0; k < 3; k++) { Chunks(b, 10, 10f); yield return new WaitForSeconds(0.15f); }
+            yield return CollapseHouse(great);
         }
 
         // ---------------- villagers ----------------

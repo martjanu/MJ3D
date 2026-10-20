@@ -99,21 +99,40 @@ namespace Ashvale.Cinematics
 
         protected Transform Villager(string name, Vector3 pos, Color cloth, float scale = 1f) => Actor("VillagerVisual", name, pos, cloth, scale);
 
-        /// <summary>The hero as an actor, holding what the player has equipped.</summary>
+        /// <summary>The hero as an actor, dressed exactly like the player: weapon and off-hand in hand, and the worn
+        /// hat, face gear, robe or armour, gloves, boots and neck wrap (see <see cref="TravelOutfit"/>).</summary>
         protected Transform HeroActor(Vector3 pos)
         {
             var t = Actor("HeroVisual", heroName, pos, Color.white);
             var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
             ItemDefinition w = null, o = null;
-            if (inv != null)
+            var worn = new ItemDefinition[6];   // helmet, face, chest, gloves, boots, neck
+            if (inv != null && inv.Gear != null)
             {
                 if (inv.Gear.Weapon != null) w = inv.Gear.Weapon.Definition;
                 var off = inv.Gear[WornSlot.OffHand];
                 if (off != null) o = off.Definition;
+                WornSlot[] slots = { WornSlot.Helmet, WornSlot.Face, WornSlot.Chest, WornSlot.Gloves, WornSlot.Boots, WornSlot.Amulet };
+                for (int i = 0; i < slots.Length; i++) { var it = inv.Gear[slots[i]]; worn[i] = it != null ? it.Definition : null; }
+            }
+            if (TravelOutfit && Core.Services.TryGet(out GameDatabase db))
+            {
+                // the crossing: always the whole desert outfit (the chapter's last quest has you wear it to leave)
+                System.Func<string, ItemDefinition> f = id => db.FindItem(id);
+                worn[0] = f("item_sun_hat") ?? worn[0];
+                bool faceOk = worn[1] != null && (worn[1].id == "item_sand_goggles" || worn[1].id == "item_sand_veil");
+                if (!faceOk) worn[1] = f("item_sand_goggles") ?? worn[1];
+                worn[2] = f("item_desert_robe") ?? worn[2];
+                worn[4] = f("item_furlined_boots") ?? worn[4];
+                worn[5] = f("item_wool_wrap") ?? worn[5];
             }
             HeldGear.Dress(t.gameObject, w, o);
+            WornGearVisuals.Dress(t.gameObject, worn[0], worn[1], worn[2], worn[3], worn[4], worn[5]);
             return t;
         }
+
+        /// <summary>Scenes of the desert crossing dress the hero in the full desert outfit, whatever is worn now.</summary>
+        protected virtual bool TravelOutfit => false;
 
         // ---------------- acting ----------------
 

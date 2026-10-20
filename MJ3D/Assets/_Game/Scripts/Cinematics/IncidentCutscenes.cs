@@ -12,8 +12,8 @@ namespace Ashvale.Cinematics
 {
     /// <summary>
     /// After the Blue Flame Rune: slow motion, a low orbit around the Queen burning blue, her death scream and
-    /// collapse, the cave shaking and the ceiling coming down, then a violet circle opens under the hero — he has
-    /// no such magic — and a white-out. Ends by travelling to Ashvale for the teleport incident.
+    /// collapse, the cave shaking and the ceiling coming down, then (seen wide, from above) a circle of cold fire
+    /// burns open under the hero — he has no such magic — spins faster and faster, and a white flash takes him. Ends by travelling to Ashvale for the teleport incident.
     /// Skip = same end (she dies, the hero is taken to town).
     /// </summary>
     public class QueenDeathCutscene : StoryScene
@@ -62,18 +62,43 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < 8; i++) { cs.Shake(0.25f); yield return Cutscene.Wait(0.35f); }
             yield return cs.Shot(() => hp + new Vector3(-9f, 9f, -9f), () => hp + new Vector3(-6f, 6.5f, -6f),
                                  () => hp + Vector3.up, () => hp + Vector3.up, 50f, 46f, 2.4f, 0.06f);
-            // 4 — a violet circle opens under the hero; he has no such magic
+            // 4 — wide, from above: a circle of cold fire burns open in the floor under the hero, grows and starts to turn
             var circle = VioletCircle(actors, hp, 0.4f);
-            StartCoroutine(Grow(circle.transform, 0.4f, 4.2f, 1.2f));
-            StartCoroutine(Spin(circle.transform, 70f, 8f));
-            SpellVfx.Burst(hp + Vector3.up * 0.4f, 2.5f, new Color(0.62f, 0.3f, 1f));
+            var cm = circle.GetComponent<Renderer>().material;
+            cm.SetColor("_BaseColor", new Color(1.2f, 2.4f, 3.2f, 1f));   // the rune's cyan first
+            SpellVfx.Burst(hp + Vector3.up * 0.4f, 2.5f, new Color(0.45f, 0.85f, 1f));
+            StartCoroutine(Grow(circle.transform, 0.4f, 7.5f, 1.8f));
+            StartCoroutine(SpinUp(circle.transform, cm, 30f, 520f, 6.5f));
+            yield return cs.Shot(() => hp + new Vector3(-7.5f, 9f, -7.5f), () => hp + new Vector3(-6f, 7.5f, -6f),
+                                 () => hp + Vector3.up * 0.5f, () => hp + Vector3.up * 0.8f, 50f, 46f, 2.4f, 0.03f);
+            // he has no such magic
             StartCoroutine(TurnTo(hero, hp + new Vector3(1f, 0f, -1f), 0.5f));
-            StartCoroutine(cs.Shot(() => hp + new Vector3(2.4f, 1.5f, -2.8f), () => hp + new Vector3(1.4f, 1.4f, -1.6f),
-                                   () => hp + Vector3.up * 1.3f, () => hp + Vector3.up * 1.45f, 40f, 32f, 4f, 0.03f));
-            yield return cs.Say(heroName, "What... this isn't mine. Who's doing this?!", HeroPitch, 0.6f);
-            for (int i = 0; i < 3; i++) { SpellVfx.Burst(hp + Vector3.up * (0.5f + i * 0.6f), 1.6f, new Color(0.7f, 0.4f, 1f)); yield return Cutscene.Wait(0.25f); }
-            yield return cs.Fade(Color.white, 1f, 0.9f);
-            yield return Cutscene.Wait(0.4f);
+            StartCoroutine(cs.Shot(() => hp + new Vector3(2.4f, 1.5f, -2.8f), () => hp + new Vector3(1.8f, 1.5f, -2.1f),
+                                   () => hp + Vector3.up * 1.3f, () => hp + Vector3.up * 1.4f, 40f, 34f, 2.4f, 0.03f));
+            yield return cs.Say(heroName, "What... this isn't mine. Who's doing this?!", HeroPitch, 0.5f);
+            // back out wide: it spins faster and faster, a column of light, and he's gone
+            StartCoroutine(cs.Shot(() => hp + new Vector3(-6f, 7.5f, -6f), () => hp + new Vector3(-8f, 9.5f, -8f),
+                                   () => hp + Vector3.up * 0.8f, () => hp + Vector3.up * 1.5f, 46f, 50f, 2.4f, 0.04f));
+            for (int i = 0; i < 6; i++) { SpellVfx.Burst(hp + Vector3.up * (0.4f + i * 0.7f), 1.8f, new Color(0.7f, 0.45f, 1f)); cs.Shake(0.12f); yield return Cutscene.Wait(0.22f); }
+            SpellVfx.Burst(hp + Vector3.up, 4f, new Color(0.95f, 0.9f, 1f));
+            if (hero != null) hero.gameObject.SetActive(false);
+            cs.SetVeil(Color.white, 1f);   // the teleport: a full white flash
+            yield return Cutscene.Wait(0.7f);
+        }
+
+        /// <summary>The teleport circle turns faster and faster, cyan cooling to violet, its light swelling.</summary>
+        IEnumerator SpinUp(Transform t, Material m, float fromDeg, float toDeg, float seconds)
+        {
+            var l = t != null ? t.GetComponentInChildren<Light>() : null;
+            for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
+            {
+                if (t == null) yield break;
+                float k = e / seconds;
+                t.Rotate(0f, 0f, Mathf.Lerp(fromDeg, toDeg, k * k) * Time.unscaledDeltaTime, Space.Self);
+                if (m != null) m.SetColor("_BaseColor", Color.Lerp(new Color(1.2f, 2.4f, 3.2f, 1f), new Color(2.2f, 0.9f, 3.6f, 1f), k) * (1f + k * 0.8f));
+                if (l != null) { l.intensity = Mathf.Lerp(3f, 9f, k); l.range = Mathf.Lerp(8f, 14f, k); }
+                yield return null;
+            }
         }
 
         IEnumerator Grow(Transform t, float from, float to, float seconds)
@@ -193,7 +218,7 @@ namespace Ashvale.Cinematics
             fill.type = LightType.Point; fill.color = new Color(0.62f, 0.4f, 1f); fill.range = 30f; fill.intensity = 2.2f; fill.shadows = LightShadows.None;
             AudioDirector.MusicOverride = MusicKind.Boss;
             AudioDirector.AmbienceOverride = IsNight ? AmbienceKind.Night : AmbienceKind.Village;
-            if (orb != null) orb.Crackle = 0.45f;
+            if (orb != null) { orb.Crackle = 0.45f; orb.GrowRate = 0.12f; orb.ReplayGrowth(SkyOrb.StageRadius(3)); }   // since the Queen it swells to its full size
             cs.Letterbox(true);
 
             // 1 — out of the white: the hero by the well, dazed
@@ -252,11 +277,13 @@ namespace Ashvale.Cinematics
             StartCoroutine(SayAfter(0.6f, Romance.Name, N("{name}!"), Pitch(Romance.NpcId), 0.3f));
             yield return Cutscene.Wait(1.4f);
             yield return cs.Say(heroName, N("{love}! Take my hand... hold on!"), HeroPitch, 0.2f);
-            yield return Vanish(love, 0f);
-            yield return Cutscene.Wait(0.5f);
-            yield return Vanish(hero, 0f);
+            yield return Vanish(love, 0f, true);
+            yield return Cutscene.Wait(0.7f);
+            // the hero is taken last: a full white-out that doesn't come back
+            SpellVfx.Burst(hero.position + Vector3.up, 2.2f, new Color(1f, 0.95f, 1f));
+            cs.SetVeil(Color.white, 1f);
+            if (hero != null) hero.gameObject.SetActive(false);
             Time.timeScale = 1f;
-            yield return cs.Fade(Color.white, 1f, 0.8f);
             yield return Cutscene.Wait(1.2f);
             yield return cs.Title("THE TELEPORTATION INCIDENT", Subtitle, 2.2f);
         }
@@ -290,11 +317,14 @@ namespace Ashvale.Cinematics
             if (q != null) Destroy(q);
         }
 
-        IEnumerator Vanish(Transform t, float delay)
+        IEnumerator Vanish(Transform t, float delay, bool fullFlash = false)
         {
             yield return Cutscene.Wait(delay);
             if (t == null) yield break;
             SpellVfx.Burst(t.position + Vector3.up, 1.3f, new Color(0.65f, 0.35f, 1f));
+            SpellVfx.Burst(t.position + Vector3.up, 2.2f, new Color(1f, 0.95f, 1f));
+            StartCoroutine(FlashLight(t.position + Vector3.up * 1.2f));
+            if (fullFlash) StartCoroutine(WhiteFlash());
             Vector3 s = t.localScale;
             for (float e = 0f; e < 0.45f; e += Time.unscaledDeltaTime)
             {
@@ -307,9 +337,27 @@ namespace Ashvale.Cinematics
             if (t != null) t.gameObject.SetActive(false);
         }
 
+        /// <summary>The teleport takes someone: a burst of white light where they stood.</summary>
+        IEnumerator FlashLight(Vector3 at)
+        {
+            var go = new GameObject("Teleport Flash"); go.transform.SetParent(actors, false); go.transform.position = at;
+            var l = go.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(0.95f, 0.9f, 1f); l.range = 9f; l.shadows = LightShadows.None;
+            for (float e = 0f; e < 0.5f; e += Time.unscaledDeltaTime) { if (l == null) yield break; l.intensity = Mathf.Lerp(9f, 0f, e / 0.5f); yield return null; }
+            if (go != null) Destroy(go);
+        }
+
+        /// <summary>The whole screen goes white for an instant (she, then the hero, are taken).</summary>
+        IEnumerator WhiteFlash()
+        {
+            cs.SetVeil(Color.white, 1f);
+            yield return Cutscene.Wait(0.12f);
+            yield return cs.Fade(Color.white, 0f, 0.4f);
+        }
+
         protected override void Finish()
         {
             Time.timeScale = 1f;
+            var orb0 = SkyOrb.Current; if (orb0 != null) orb0.GrowRate = 0.6f;
             var s = GameSession.Current;
             if (s == null) return;
             s.Flags.Set(IncidentDone, true);

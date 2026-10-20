@@ -116,7 +116,7 @@ namespace Ashvale.Player
             Damageable.RegenMultiplier = underground ? 0f : RegenMultiplier;
             Mana.Tick(dt, RegenMultiplier);
             Stamina.Tick(dt, RegenMultiplier);
-            float cheat = Survival.SurvivalNeeds.CheatNoHunger ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat
+            float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
             Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat
                                   * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f);
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;

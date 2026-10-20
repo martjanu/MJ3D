@@ -132,6 +132,7 @@ namespace Ashvale.UI
             if (shop == null || session == null || trading == null) return;
             def = shop;
             counter = e.point;
+            openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;   // opened by talking to the keeper: no counter
             state = session.GetShop(def, trading.Config.maxShopStock);
             repairMode = false;
             Open();
@@ -144,6 +145,10 @@ namespace Ashvale.UI
             if (bagWindow != null) bagWindow.Close();   // the shop shows the bag itself
         }
 
+        Vector3 openedAt;
+        /// <summary>How far you may wander from the counter (or from where you spoke to the keeper) before the shop closes.</summary>
+        const float WalkAway = 2.5f, TalkedAway = 4f;
+
         void SetMode(bool repair) { repairMode = repair; Refresh(); }
 
         protected override void Update()
@@ -151,8 +156,9 @@ namespace Ashvale.UI
             base.Update();
             if (!IsOpen) return;
             var hero = Hero.Current;
-            if (counter != null && hero != null &&
-                Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, counter.transform.position) > counter.InteractRange + 2.5f)
+            if (hero != null && (counter != null
+                    ? Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, counter.transform.position) > counter.InteractRange + WalkAway
+                    : Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, openedAt) > TalkedAway))
             { Close(); return; }
             if (dirty) Refresh();
         }

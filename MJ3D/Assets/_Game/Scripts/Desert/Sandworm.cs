@@ -43,13 +43,26 @@ namespace Ashvale.Desert
         bool leaving;
         public event System.Action Defeated;
 
-        readonly List<Transform> segs = new List<Transform>();
-        Transform head;
+        readonly List<Transform> segs = new List<Transform>();   // [0] = tail .. [last] = head
+        readonly List<Vector3> segScale = new List<Vector3>();
+        readonly List<float> segRadius = new List<float>();
+        Transform head, lips, throat;
+        readonly List<Transform> teeth = new List<Transform>();
+        readonly List<float> toothAngle = new List<float>(), toothRing = new List<float>();
+        Vector3 lipsScale, throatScale;
         CapsuleCollider body;
-        float rise;          // 0 = under the sand, 1 = fully reared
+        float rise;          // 0 = under the sand, 1 = fully reared (pose mode)
+        float reach = 1f;    // how far the head stretches forward (a lunge)
         Vector3 lean = Vector3.forward;
         bool fighting, dead;
         Coroutine loop;
+        // pose mode: reared up and swaying (SetRise); otherwise the body follows a path through the sand
+        bool posed, running;
+        float blend = 1f; Vector3[] blendFrom;
+        float mouth = 0.3f, mouthTarget = 0.3f, nextSnap;
+        const float Spacing = 1.3f;
+        float BodyLength => Spacing * (Segments - 1);
+        static float Dt(bool real) => real ? Time.unscaledDeltaTime : Time.deltaTime;
 
         void Awake()
         {
@@ -62,6 +75,7 @@ namespace Ashvale.Desert
             BuildBody();
             SetRise(0f);
             Hide(true);
+            nextSnap = Time.unscaledTime + Random.Range(1.5f, 3f);
         }
 
         void OnEnable() => Current = this;
@@ -81,22 +95,45 @@ namespace Ashvale.Desert
                 float t = i / (float)(Segments - 1);
                 float r = Mathf.Lerp(3.1f, 2.3f, t);
                 // long overlapping ovals make one smooth, ringed body
-                var s = Prim(PrimitiveType.Sphere, "Segment " + i, transform, Vector3.zero, new Vector3(r, r * 1.45f, r), i % 2 == 0 ? mSand : mDark);
+                var sc = new Vector3(r, r * 1.45f, r);
+                var s = Prim(PrimitiveType.Sphere, "Segment " + i, transform, Vector3.zero, sc, i % 2 == 0 ? mSand : mDark);
                 // a thin plated ring where the segments meet
                 Prim(PrimitiveType.Cylinder, "Ridge", s.transform, new Vector3(0f, -0.3f, 0f), new Vector3(1.04f, 0.035f, 1.04f), mDark);
-                segs.Add(s.transform);
+                segs.Add(s.transform); segScale.Add(sc); segRadius.Add(r * 0.5f);
             }
             head = segs[segs.Count - 1];
-            // the maw: a dark throat ringed with fleshy lips and two rows of teeth
-            Prim(PrimitiveType.Cylinder, "Lips", head, new Vector3(0f, 0.38f, 0f), new Vector3(1.05f, 0.08f, 1.05f), mFlesh);
-            Prim(PrimitiveType.Cylinder, "Throat", head, new Vector3(0f, 0.42f, 0f), new Vector3(0.72f, 0.06f, 0.72f), mMaw);
+            AddMaw(head, mFlesh, mMaw, mTooth);
+            foreach (Transform c in head)
+            {
+                if (c.name == "Lips") { lips = c; lipsScale = c.localScale; }
+                else if (c.name == "Throat") { throat = c; throatScale = c.localScale; }
+                else if (c.name == "Tooth")
+                {
+                    teeth.Add(c);
+                    var lp = c.localPosition;
+                    toothAngle.Add(Mathf.Atan2(lp.z, lp.x));
+                    toothRing.Add(new Vector2(lp.x, lp.z).magnitude);
+                }
+            }
+        }
+
+        /// <summary>The maw on top of a head segment (a unit sphere scaled into an oval): a dark throat ringed with
+        /// fleshy lips and two rows of teeth. Every worm that shows its head has one.</summary>
+        static Material sFlesh, sMaw, sTooth;
+
+        public static void AddMaw(Transform head, Material flesh = null, Material maw = null, Material tooth = null)
+        {
+            if (sFlesh == null) { sFlesh = Mat(Flesh, 0.5f); sMaw = Mat(new Color(0.08f, 0.02f, 0.02f), 0.3f); sTooth = Mat(new Color(0.93f, 0.9f, 0.8f), 0.6f); }   // shared by the small bite-worms
+            flesh = flesh ?? sFlesh; maw = maw ?? sMaw; tooth = tooth ?? sTooth;
+            Prim(PrimitiveType.Cylinder, "Lips", head, new Vector3(0f, 0.38f, 0f), new Vector3(1.05f, 0.08f, 1.05f), flesh);
+            Prim(PrimitiveType.Cylinder, "Throat", head, new Vector3(0f, 0.42f, 0f), new Vector3(0.72f, 0.06f, 0.72f), maw);
             for (int ring = 0; ring < 2; ring++)
                 for (int k = 0; k < 12; k++)
                 {
                     float a = (k + ring * 0.5f) / 12f * Mathf.PI * 2f;
                     float rr = ring == 0 ? 0.42f : 0.3f;
-                    var tooth = Prim(PrimitiveType.Capsule, "Tooth", head, new Vector3(Mathf.Cos(a) * rr, 0.48f, Mathf.Sin(a) * rr), new Vector3(0.07f, 0.16f, 0.07f), mTooth);
-                    tooth.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * -35f, 0f, Mathf.Cos(a) * 35f);
+                    var t = Prim(PrimitiveType.Capsule, "Tooth", head, new Vector3(Mathf.Cos(a) * rr, 0.48f, Mathf.Sin(a) * rr), new Vector3(0.07f, 0.16f, 0.07f), tooth);
+                    t.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * -35f, 0f, Mathf.Cos(a) * 35f);
                 }
         }
 
@@ -117,33 +154,249 @@ namespace Ashvale.Desert
             return g;
         }
 
-        /// <summary>Lay the segments along a rising, leaning arc (rise 0 = all below the sand).</summary>
-        void SetRise(float r)
+        /// <summary>The reared-up pose (rise 0 = all below the sand): a leaning arc that ripples, sways and heaves.</summary>
+        Vector3[] PosePoints(float r)
         {
-            rise = Mathf.Clamp01(r);
-            float height = Mathf.Lerp(-12f, 10f, rise);
+            var pts = new Vector3[segs.Count];
+            float height = Mathf.Lerp(-12f, 10f, r);
             Vector3 flatLean = lean; flatLean.y = 0f; if (flatLean.sqrMagnitude < 0.01f) flatLean = Vector3.forward; flatLean.Normalize();
-            float sway = Mathf.Sin(Time.time * 1.7f) * 0.5f * rise;
+            float leanLen = Mathf.Clamp(reach, 1f, 2.2f);
+            Vector3 side = Vector3.Cross(Vector3.up, flatLean);
+            float time = Time.time;
+            float sway = Mathf.Sin(time * 1.7f) * 0.6f * r;
             for (int i = 0; i < segs.Count; i++)
             {
                 float t = i / (float)(segs.Count - 1);
                 float y = height - (1f - t) * 12f;
-                Vector3 side = Vector3.Cross(Vector3.up, flatLean) * Mathf.Sin(t * 3.1f + Time.time * 2f) * 0.35f * rise;
-                Vector3 p = new Vector3(0f, y, 0f) + flatLean * (t * t * 5f * rise) + side + flatLean * sway * t;
-                segs[i].localPosition = p;
-                // each segment faces along the body
-                Vector3 next = i < segs.Count - 1 ? segs[Mathf.Min(i + 1, segs.Count - 1)].localPosition - p : flatLean * 0.6f + Vector3.up;
-                if (i == segs.Count - 1) next = Vector3.up * 0.4f + flatLean * (0.5f + rise);
-                if (next.sqrMagnitude > 0.001f) segs[i].localRotation = Quaternion.FromToRotation(Vector3.up, next.normalized);
+                // a wave running up the body, stronger toward the head, and a slow heave
+                float wave = Mathf.Sin(t * 5.5f - time * 3.4f) * 0.6f * r * t + Mathf.Sin(t * 3.1f + time * 2f) * 0.2f * r;
+                float heave = Mathf.Sin(time * 1.3f + t) * 0.45f * r * t * t;
+                pts[i] = transform.position + new Vector3(0f, y + heave, 0f) + flatLean * (t * t * 5f * r * leanLen) + side * wave + flatLean * sway * t;
             }
-            body.center = new Vector3(0f, Mathf.Max(1f, height * 0.55f), 0f);
-            body.height = Mathf.Max(2f, height + 1f);
-            body.enabled = rise > 0.55f && !dead;   // only targetable while it is up
+            return pts;
         }
 
-        void Hide(bool hidden) { foreach (var s in segs) s.gameObject.SetActive(!hidden); }
+        /// <summary>Stand reared up (pose mode).</summary>
+        void SetRise(float r)
+        {
+            rise = Mathf.Clamp01(r);
+            posed = true;
+            var pts = PosePoints(rise);
+            if (blend < 1f && blendFrom != null)
+            {
+                blend = Mathf.Min(1f, blend + Time.unscaledDeltaTime / 0.25f);
+                float k = Ease(blend);
+                for (int i = 0; i < pts.Length; i++) pts[i] = Vector3.Lerp(blendFrom[i], pts[i], k);
+            }
+            Vector3 flatLean = lean; flatLean.y = 0f; if (flatLean.sqrMagnitude < 0.01f) flatLean = Vector3.forward; flatLean.Normalize();
+            Apply(pts, Vector3.up * 0.4f + flatLean * (0.5f + rise));
+        }
+
+        /// <summary>Put the segments on these points (tail → head), facing along the body, breathing; buried ones hidden.</summary>
+        void Apply(Vector3[] pts, Vector3 headDir)
+        {
+            float time = Time.time;
+            int visible = 0; Vector3 sum = Vector3.zero; float lo = float.MaxValue, hi = float.MinValue;
+            for (int i = 0; i < segs.Count; i++)
+            {
+                var sgm = segs[i];
+                sgm.position = pts[i];
+                Vector3 dir = i < segs.Count - 1 ? pts[i + 1] - pts[i] : headDir;
+                if (dir.sqrMagnitude > 0.0001f) sgm.rotation = Quaternion.FromToRotation(Vector3.up, dir.normalized);
+                float pulse = 1f + 0.05f * Mathf.Sin(time * 3f - i * 0.7f);   // it breathes
+                var sc = segScale[i]; sgm.localScale = new Vector3(sc.x * pulse, sc.y, sc.z * pulse);
+                bool up = pts[i].y > GroundY(pts[i]) - segRadius[i] * 1.6f;
+                if (sgm.gameObject.activeSelf != up) sgm.gameObject.SetActive(up);
+                if (up && pts[i].y > GroundY(pts[i]) + 0.5f) { visible++; sum += pts[i]; lo = Mathf.Min(lo, pts[i].y); hi = Mathf.Max(hi, pts[i].y); }
+            }
+            // the hit capsule wraps what's above the sand
+            if (visible >= 3 && !dead)
+            {
+                body.enabled = true;
+                var c = transform.InverseTransformPoint(sum / visible);
+                body.center = c; body.height = Mathf.Max(4f, hi - lo + 3f); body.radius = 2.2f;
+            }
+            else body.enabled = false;
+        }
+
+        static float GroundY(Vector3 p)
+        {
+            var t = Terrain.activeTerrain;
+            return t != null ? t.SampleHeight(p) + t.transform.position.y : 0f;
+        }
+
+        void Hide(bool hidden) { foreach (var s in segs) s.gameObject.SetActive(!hidden); if (hidden) body.enabled = false; }
 
         Vector3 HeadWorld => head.position;
+
+        Vector3[] CurrentPoints() { var p = new Vector3[segs.Count]; for (int i = 0; i < segs.Count; i++) p[i] = segs[i].position; return p; }
+
+        // ---------------- moving through the sand ----------------
+
+        /// <summary>The body follows its head along a path: each segment sits Spacing metres behind the next.</summary>
+        IEnumerator RunPath(List<Vector3> path, float sFrom, float sTo, float speed, bool real, System.Action<float> onHead = null)
+        {
+            posed = false; running = true;
+            var cum = Cumulative(path);
+            for (float s = sFrom; s < sTo; s += speed * Dt(real))
+            {
+                PlaceOnPath(path, cum, s);
+                onHead?.Invoke(s);
+                yield return null;
+            }
+            PlaceOnPath(path, cum, sTo);
+            onHead?.Invoke(sTo);
+            running = false;
+        }
+
+        void PlaceOnPath(List<Vector3> path, float[] cum, float s)
+        {
+            var pts = new Vector3[segs.Count];
+            for (int i = 0; i < segs.Count; i++) pts[i] = Sample(path, cum, s - (segs.Count - 1 - i) * Spacing);
+            Vector3 hd = Sample(path, cum, s + 0.6f) - pts[segs.Count - 1];
+            Apply(pts, hd.sqrMagnitude > 0.0001f ? hd : Vector3.up);
+        }
+
+        static float[] Cumulative(List<Vector3> path)
+        {
+            var c = new float[path.Count];
+            for (int i = 1; i < path.Count; i++) c[i] = c[i - 1] + Vector3.Distance(path[i - 1], path[i]);
+            return c;
+        }
+
+        static Vector3 Sample(List<Vector3> path, float[] cum, float s)
+        {
+            if (s <= 0f) { var d = (path[1] - path[0]).normalized; return path[0] + d * s; }
+            int n = path.Count;
+            if (s >= cum[n - 1]) { var d = (path[n - 1] - path[n - 2]).normalized; return path[n - 1] + d * (s - cum[n - 1]); }
+            int lo = 0, hi = n - 1;
+            while (hi - lo > 1) { int mid = (lo + hi) / 2; if (cum[mid] <= s) lo = mid; else hi = mid; }
+            float seg = cum[hi] - cum[lo];
+            return Vector3.Lerp(path[lo], path[hi], seg > 0.0001f ? (s - cum[lo]) / seg : 0f);
+        }
+
+        /// <summary>Where along the path the point first crosses the sand (going up, or going down after <paramref name="after"/>).</summary>
+        static float Crossing(List<Vector3> path, float[] cum, bool goingUp, float after = 0f)
+        {
+            for (int i = 1; i < path.Count; i++)
+            {
+                if (cum[i] < after) continue;
+                float g0 = GroundY(path[i - 1]), g1 = GroundY(path[i]);
+                bool a = path[i - 1].y > g0, b = path[i].y > g1;
+                if (goingUp ? (!a && b) : (a && !b)) return cum[i];
+            }
+            return goingUp ? 0f : cum[cum.Length - 1];
+        }
+
+        /// <summary>
+        /// Out of the sand in a great arc and back in: the head breaks the surface at <paramref name="from"/>, climbs to
+        /// <paramref name="apex"/> metres and dives back in at <paramref name="to"/>; the body pours after it until the
+        /// tail whips out of the first hole and follows it down.
+        /// </summary>
+        public IEnumerator Breach(Vector3 from, Vector3 to, float apex, float speed = 16f, bool realTime = true, System.Action onOut = null, System.Action onIn = null)
+        {
+            if (dead) yield break;
+            Vector3 flat = to - from; flat.y = 0f;
+            if (flat.sqrMagnitude < 1f) flat = Vector3.forward * 8f;
+            transform.position = from;
+            lean = flat;
+            var path = new List<Vector3>();
+            const int N = 90;
+            for (int i = 0; i <= N; i++)
+            {
+                float u = Mathf.Lerp(-0.42f, 1.42f, i / (float)N);
+                Vector3 p = from + flat * u;
+                float g = Mathf.Lerp(from.y, to.y, Mathf.Clamp01(u));
+                p.y = Mathf.Max(g - 16f, g + apex * 4f * u * (1f - u));
+                path.Add(p);
+            }
+            // tunnels: straight on into the deep at both ends, so the body is hidden before and after
+            Vector3 d0 = (path[0] - path[1]).normalized, d1 = (path[N] - path[N - 1]).normalized;
+            path.Insert(0, path[0] + d0 * (BodyLength + 6f));
+            path.Add(path[path.Count - 1] + d1 * (BodyLength + 6f));
+            var cum = Cumulative(path);
+            float sOut = Crossing(path, cum, true), sIn = Crossing(path, cum, false, sOut + 2f);
+            bool outFx = false, inFx = false, tailFx = false, bit = false;
+            mouthTarget = 1f;
+            Hide(false);
+            yield return RunPath(path, sOut - 1.5f, sIn + BodyLength + 2f, speed, realTime, s =>
+            {
+                if (!outFx && s >= sOut) { outFx = true; SandBurst(Sample(path, cum, sOut), 4f); Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.8f, 0.5f, Sample(path, cum, sOut)); onOut?.Invoke(); }
+                if (!bit && s > (sOut + sIn) * 0.5f) { bit = true; StartCoroutine(Snap()); }   // a bite at the top of the arc
+                if (!inFx && s >= sIn) { inFx = true; SandBurst(Sample(path, cum, sIn), 4f); onIn?.Invoke(); }
+                if (!tailFx && s - BodyLength >= sOut) { tailFx = true; SandBurst(Sample(path, cum, sOut), 2.5f); }
+            });
+            transform.position = to;
+            Hide(true);
+        }
+
+        /// <summary>Up out of the sand at <paramref name="at"/> into the reared pose (the body follows the head up the hole).</summary>
+        IEnumerator RiseAt(Vector3 at, Vector3 faceTo, float seconds, bool real)
+        {
+            transform.position = at;
+            lean = faceTo - at; lean.y = 0f; if (lean.sqrMagnitude < 0.01f) lean = Vector3.forward;
+            var pose = PosePoints(1f);
+            var path = new List<Vector3>();
+            float tunnel = BodyLength + 6f;
+            for (int i = 6; i >= 1; i--) path.Add(pose[0] + Vector3.down * tunnel * i / 6f);
+            path.AddRange(pose);
+            var cum = Cumulative(path);
+            float sEnd = cum[cum.Length - 1], sStart = Crossing(path, cum, true) - 1f;
+            Hide(false);
+            mouthTarget = 0.9f;
+            yield return RunPath(path, sStart, sEnd, Mathf.Max(4f, (sEnd - sStart) / Mathf.Max(0.1f, seconds)), real);
+            blendFrom = CurrentPoints(); blend = 0f;   // settle into the living pose
+            SetRise(1f);
+        }
+
+        /// <summary>Down into the sand head first, forward along <paramref name="dir"/> in an arc; the rest follows it in.</summary>
+        IEnumerator DiveForward(Vector3 dir, float seconds, bool real)
+        {
+            dir.y = 0f; if (dir.sqrMagnitude < 0.01f) dir = lean; dir.y = 0f; if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward; dir.Normalize();
+            var path = new List<Vector3>(CurrentPoints());
+            Vector3 h = path[path.Count - 1];
+            Vector3 hd = head.up; if (hd.y < -0.2f) hd = dir;
+            Vector3 g = h + dir * (6f + Mathf.Max(0f, h.y - GroundY(h)) * 0.3f); g.y = GroundY(g);
+            Vector3 c1 = h + hd * 3.5f + dir * 1.5f;
+            for (int i = 1; i <= 16; i++) { float t = i / 16f; path.Add((1 - t) * (1 - t) * h + 2f * (1 - t) * t * c1 + t * t * g); }   // over and down
+            Vector3 down = (g - c1).normalized;
+            for (int i = 1; i <= 8; i++) path.Add(g + (down + dir * 0.4f).normalized * (BodyLength + 6f) * i / 8f);
+            var cum = Cumulative(path);
+            float sStart = cum[segs.Count - 1], sIn = Crossing(path, cum, false, sStart), sEnd = sIn + BodyLength + 2f;
+            bool fx = false;
+            Surfaced = false;
+            mouthTarget = 0.8f;
+            yield return RunPath(path, sStart, sEnd, Mathf.Max(5f, (sEnd - sStart) / Mathf.Max(0.1f, seconds)), real,
+                s => { if (!fx && s >= sIn) { fx = true; SandBurst(g, 3.5f); } });
+            transform.position = g;
+            Hide(true);
+        }
+
+        /// <summary>The jaws: open wide, then snap shut.</summary>
+        IEnumerator Snap()
+        {
+            mouthTarget = 1f;
+            yield return new WaitForSecondsRealtime(0.28f);
+            mouthTarget = 0.02f;
+            yield return new WaitForSecondsRealtime(0.18f);
+            mouthTarget = 0.35f;
+        }
+
+        void AnimateMouth()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (posed && Time.unscaledTime >= nextSnap) { nextSnap = Time.unscaledTime + Random.Range(2.2f, 4f); StartCoroutine(Snap()); }
+            mouth = Mathf.MoveTowards(mouth, mouthTarget, dt * (mouthTarget < mouth ? 10f : 4f));
+            float m = mouth + 0.05f * Mathf.Sin(Time.time * 6f);
+            if (lips != null) lips.localScale = new Vector3(lipsScale.x * (0.9f + 0.25f * m), lipsScale.y, lipsScale.z * (0.9f + 0.25f * m));
+            if (throat != null) throat.localScale = new Vector3(throatScale.x * (0.45f + 0.75f * m), throatScale.y, throatScale.z * (0.45f + 0.75f * m));
+            for (int i = 0; i < teeth.Count; i++)
+            {
+                float a = toothAngle[i], rr = toothRing[i] * (0.8f + 0.35f * m), k = 0.35f + 1.3f * m;   // teeth splay out as it opens
+                teeth[i].localPosition = new Vector3(Mathf.Cos(a) * rr, 0.48f, Mathf.Sin(a) * rr);
+                teeth[i].localRotation = Quaternion.Euler(Mathf.Sin(a) * -35f * k, 0f, Mathf.Cos(a) * 35f * k);
+            }
+        }
 
         // ---------------- fight ----------------
 
@@ -152,8 +405,8 @@ namespace Ashvale.Desert
             if (fighting || dead) return;
             fighting = true;
             StopAllCoroutines();          // a skipped cutscene may have left it half out of the sand
-            Surfaced = false;
-            SetRise(0f); Hide(true);
+            Surfaced = false; running = false; posed = false;
+            Hide(true);
             EventBus.Publish(new BossEvent { boss = null, what = "wake" });
             UI.BossBar.Custom = this;
             loop = StartCoroutine(Fight());
@@ -164,11 +417,11 @@ namespace Ashvale.Desert
         {
             if (loop != null) StopCoroutine(loop);
             StopAllCoroutines();
-            dead = false; fighting = false; Surfaced = false;
+            dead = false; fighting = false; Surfaced = false; running = false; posed = false;
             Damageable.Revive();
             Damageable.Invulnerable = true;
             transform.position = Ground(at);
-            Hide(true); SetRise(0f);
+            Hide(true);
         }
 
         /// <summary>Gives up the hunt: dives (if up) and leaves for good. Not a kill: no reward.</summary>
@@ -185,11 +438,11 @@ namespace Ashvale.Desert
 
         IEnumerator LeaveRoutine()
         {
-            if (rise > 0.05f) yield return Dive(0.8f);
-            // a last mound of sand racing away into the dunes
             var hero = Hero.Current;
             Vector3 away = hero != null ? transform.position - hero.transform.position : Vector3.forward;
             away.y = 0f; if (away.sqrMagnitude < 0.1f) away = Vector3.forward; away.Normalize();
+            if (posed && segs[segs.Count - 1].gameObject.activeSelf) yield return DiveForward(away, 0.9f, false);
+            // a last mound of sand racing away into the dunes
             Vector3 pos = transform.position;
             for (float t = 0f; t < 2.5f; t += 0.12f)
             {
@@ -200,19 +453,20 @@ namespace Ashvale.Desert
             Destroy(gameObject);
         }
 
-        /// <summary>Played by the opening cutscene: burst out of the sand at a point, roar, sink again.</summary>
+        /// <summary>
+        /// Cutscenes and the siege: burst out of the sand at a point and rear up, alive (swaying, snapping), then
+        /// plunge forward into the ground toward <paramref name="faceTo"/> — onto a house, or over a victim.
+        /// </summary>
         public IEnumerator Emerge(Vector3 at, Vector3 faceTo, float stay, bool exact = false)
         {
-            transform.position = exact ? at : Ground(at);   // exact: the caller already picked open ground (no snapping onto a roof)
-            lean = faceTo - transform.position;
-            SandBurst(transform.position, 4f);
-            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.45f, transform.position);
-            Hide(false);
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.9f) { SetRise(Ease(t)); yield return null; }
-            SetRise(1f);
-            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.6f, transform.position);
+            at = exact ? at : Ground(at);   // exact: the caller already picked open ground (no snapping onto a roof)
+            SandBurst(at, 4f);
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.45f, at);
+            yield return RiseAt(at, faceTo, 0.8f, true);
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.6f, at);
+            StartCoroutine(Snap());
             for (float t = 0f; t < stay; t += Time.unscaledDeltaTime) { SetRise(1f); yield return null; }
-            yield return Dive(0.7f);
+            yield return DiveForward(faceTo - at, 1.1f, true);
         }
 
         IEnumerator Fight()
@@ -227,20 +481,25 @@ namespace Ashvale.Desert
                 // 1) travel under the sand toward the hero (a moving mound; eruptions in frenzy)
                 yield return Tunnel(hero, ph);
                 if (dead) yield break;
+                // 2b) from SPIT on, sometimes it breaches clean over you instead: a red line on the ground, a great
+                // arc, and the head comes down where the line ends (hit it while its body is out of the sand)
+                if (ph >= 2 && Random.value < (ph == 3 ? 0.6f : 0.45f))
+                {
+                    yield return BreachAttack(hero, ph);
+                    if (dead) yield break;
+                    continue;
+                }
                 // 2) warning circle where the hero stands, then burst out
                 Vector3 spot = Ground(hero.transform.position);
                 float warn = ph == 3 ? 0.75f : ph == 2 ? 0.95f : 1.15f;
                 BossTelegraphs.Circle(spot, 3.2f, warn, new Color(1f, 0.6f, 0.2f));
                 Rumble(spot, warn);
                 yield return new WaitForSeconds(warn);
-                transform.position = spot;
-                lean = hero.transform.position - spot; if (lean.sqrMagnitude < 0.5f) lean = Random.insideUnitSphere;
-                Hide(false);
+                Vector3 toHero = hero.transform.position - spot; if (toHero.sqrMagnitude < 0.5f) toHero = Random.insideUnitSphere;
                 SandBurst(spot, 4.5f);
                 Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.5f, spot);
                 HitHero(spot, 3.2f, 45f, 4f);
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.45f) { SetRise(Ease(t)); yield return null; }
-                SetRise(1f);
+                yield return RiseAt(spot, spot + toHero, 0.45f, false);
                 Surfaced = true;
                 Damageable.Invulnerable = false;
                 // 3) up: lunges and spit
@@ -261,8 +520,29 @@ namespace Ashvale.Desert
                     yield return null;
                 }
                 if (dead) yield break;
-                yield return Dive(0.6f);
+                var h2 = Hero.Current;
+                Vector3 diveDir = h2 != null ? h2.transform.position - transform.position : lean;
+                yield return DiveForward(Random.value < 0.5f ? diveDir : Vector3.Cross(Vector3.up, diveDir), 0.7f, false);   // over you, or off to the side
             }
+        }
+
+        /// <summary>The breach attack: a strip warns of the arc, a circle where the head comes down.</summary>
+        IEnumerator BreachAttack(Hero hero, int ph)
+        {
+            Vector3 hp = Ground(hero.transform.position);
+            Vector3 dir = hp - transform.position; dir.y = 0f; if (dir.sqrMagnitude < 1f) dir = Random.insideUnitSphere; dir.y = 0f; dir.Normalize();
+            float half = ph == 3 ? 10f : 9f;
+            Vector3 from = Ground(hp - dir * half), to = Ground(hp + dir * half);
+            float warn = ph == 3 ? 0.8f : 1.0f;
+            BossTelegraphs.Strip(from, dir, half * 2f, 2.6f, warn, new Color(1f, 0.35f, 0.25f));
+            BossTelegraphs.Circle(to, 3.4f, warn + 0.7f, new Color(1f, 0.25f, 0.15f));
+            Rumble(from, warn);
+            yield return new WaitForSeconds(warn);
+            yield return Breach(from, to, ph == 3 ? 11f : 9f, ph == 3 ? 22f : 18f, false,
+                () => { Damageable.Invulnerable = false; Surfaced = true; HitHero(from, 3f, 35f, 4f); },
+                () => { HitHero(to, 3.4f, 50f, 5f); });
+            Surfaced = false;
+            Damageable.Invulnerable = true;
         }
 
         IEnumerator Tunnel(Hero hero, int ph)
@@ -300,7 +580,7 @@ namespace Ashvale.Desert
             yield return new WaitForSeconds(warn);
             Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.7f, 0.9f, transform.position);
             // the head slams down along the strip
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f) { lean = dir * (1f + t * 2.5f); SetRise(1f - t * 0.35f); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.25f) { lean = dir; reach = 1f + t * 1.2f; SetRise(1f - t * 0.35f); yield return null; }
             var hero = Hero.Current;
             if (hero != null)
             {
@@ -309,7 +589,7 @@ namespace Ashvale.Desert
                 if (along > -1f && along < 10f && across < 1.8f) HitHero(hero.transform.position, 0.5f, 35f, 3f, true);
             }
             SandBurst(transform.position + dir * 7f, 2.5f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.4f) { lean = dir * Mathf.Lerp(3.5f, 1f, t); SetRise(Mathf.Lerp(0.65f, 1f, t)); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.4f) { lean = dir; reach = Mathf.Lerp(2.2f, 1f, t); SetRise(Mathf.Lerp(0.65f, 1f, t)); yield return null; }
         }
 
         IEnumerator Spit(Hero hero, int ph)
@@ -337,17 +617,6 @@ namespace Ashvale.Desert
             if (ball != null) Destroy(ball.gameObject);
             SandBurst(to, 2f);
             HitHero(to, 1.9f, 22f, 1.5f);
-        }
-
-        IEnumerator Dive(float seconds)
-        {
-            Surfaced = false;
-            Damageable.Invulnerable = true;
-            float from = rise;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.05f, seconds)) { SetRise(Mathf.Lerp(from, 0f, Ease(t))); yield return null; }
-            SetRise(0f);
-            SandBurst(transform.position, 3f);
-            Hide(true);
         }
 
         // ---------------- helpers ----------------
@@ -400,7 +669,8 @@ namespace Ashvale.Desert
 
         void Update()
         {
-            if (Surfaced && !dead) SetRise(rise);   // keeps the idle sway alive between coroutine steps
+            if (posed && !running && !dead && head.gameObject.activeSelf) SetRise(rise);   // keeps it alive (sway, ripple, breath) between coroutine steps
+            AnimateMouth();
         }
 
         void OnDied()

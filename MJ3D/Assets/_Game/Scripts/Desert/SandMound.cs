@@ -202,13 +202,16 @@ namespace Ashvale.Desert
             head.position = at;
             var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); mat.SetColor("_BaseColor", SandDark);
             var mouth = new Material(Shader.Find("Universal Render Pipeline/Lit")); mouth.SetColor("_BaseColor", new Color(0.35f, 0.08f, 0.07f));
+            Transform top = null;
             for (int i = 0; i < 4; i++)
             {
                 var s = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(s.GetComponent<Collider>());
                 s.transform.SetParent(head, false); s.transform.localPosition = new Vector3(0f, i * 1.1f, 0f);
                 s.transform.localScale = new Vector3(1.9f - i * 0.12f, 1.5f, 1.9f - i * 0.12f);
-                s.GetComponent<Renderer>().sharedMaterial = i == 3 ? mouth : mat;
+                s.GetComponent<Renderer>().sharedMaterial = mat;
+                top = s.transform;
             }
+            Sandworm.AddMaw(top);   // a real head: lips, throat and teeth, like the great worms
             for (float t = 0f; t < 0.35f; t += Time.deltaTime) { head.position = at + Vector3.up * Mathf.Lerp(-4.5f, 0f, t / 0.35f); yield return null; }
             yield return new WaitForSeconds(0.25f);
             for (float t = 0f; t < 0.4f; t += Time.deltaTime) { if (head == null) yield break; head.position = at + Vector3.up * Mathf.Lerp(0f, -5f, t / 0.4f); yield return null; }

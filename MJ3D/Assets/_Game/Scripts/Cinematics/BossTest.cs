@@ -97,6 +97,7 @@ namespace Ashvale.Cinematics
                     s.Flags.Set(Desert.Chapter2Story.SiegeDone, false);
                     yield return Go(GameSession.DesertScene, "gallery_desert");
                     PrepareHero(false);
+                    DesertOutfit();   // the stand is always fought in the crossing outfit (it can't be changed during it)
                     Desert.VillageSiege.Begin();
                     break;
             }
@@ -191,6 +192,21 @@ namespace Ashvale.Cinematics
             }
             hero.Damageable.Invulnerable = godMode;
             hero.RestoreAll();
+        }
+
+        /// <summary>Put the whole desert outfit on (sun hat, goggles, robe, wool wrap, fur-lined boots).</summary>
+        static void DesertOutfit()
+        {
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (inv == null || !Services.TryGet(out GameDatabase db)) return;
+            foreach (var id in new[] { "item_sun_hat", "item_sand_goggles", "item_desert_robe", "item_wool_wrap", "item_furlined_boots" })
+            {
+                var d = db.FindItem(id);
+                if (d == null) continue;
+                bool on = false;
+                for (int i = 0; i < Equipment.SlotCount; i++) { var g = inv.Gear[(WornSlot)i]; if (g != null && g.Definition == d) on = true; }
+                if (!on) inv.WearNow(d);
+            }
         }
 
         static void Give(HeroInventory inv, GameDatabase db, string id, int count)

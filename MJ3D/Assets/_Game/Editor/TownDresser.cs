@@ -95,42 +95,7 @@ namespace Ashvale.EditorTools
             int count = 0;
             foreach (var bi in Object.FindObjectsByType<Ashvale.World.BuildingInterior>(FindObjectsSortMode.None))
             {
-                var old = bi.transform.Find("Facade"); if (old != null) Object.DestroyImmediate(old.gameObject);
-                var facade = new GameObject("Facade").transform; facade.SetParent(bi.transform, false);
-                bool wood = bi.name == "Inn" || bi.name == "Blacksmith";
-                var tiles = new List<Renderer>(); var normals = new List<Vector3>();
-                var keptWalls = new List<Renderer>(); var keptNormals = new List<Vector3>();
-                for (int i = 0; i < bi.walls.Length; i++)
-                {
-                    var w = bi.walls[i];
-                    if (w == null) continue;
-                    if (w.transform.parent == facade) continue;   // tiles from an earlier run (already destroyed)
-                    keptWalls.Add(w); keptNormals.Add(bi.wallNormals[i]);
-                    var centre = w.transform.localPosition; centre.y = 0f;
-                    var size = w.transform.localScale;
-                    var n = bi.wallNormals[i];
-                    bool alongX = Mathf.Abs(n.z) > 0.5f;     // wall runs along x when its normal is +-z
-                    float len = alongX ? size.x : size.z;
-                    float thick = alongX ? size.z : size.x;
-                    var outer = centre + n * (thick / 2f);
-                    if (w.name == "Lintel")
-                    {
-                        // the door column: plain tiles above the opening only (storey 2 and up), full building height
-                        float full = 0f; foreach (var ww in bi.walls) if (ww != null && ww.name != "Lintel" && ww.transform.parent != facade) full = Mathf.Max(full, ww.transform.localScale.y);
-                        foreach (var r in TileFace(facade, outer, n, Tile, full, wood, rng, false, 1))
-                        { tiles.Add(r); normals.Add(n); }
-                        continue;
-                    }
-                    foreach (var r in TileFace(facade, outer, n, len, size.y, wood, rng, false))
-                    { tiles.Add(r); normals.Add(n); }
-                }
-                keptWalls.AddRange(tiles); keptNormals.AddRange(normals);
-                bi.walls = keptWalls.ToArray(); bi.wallNormals = keptNormals.ToArray();
-                var roofList = new List<Renderer>();
-                foreach (var r in bi.roof) if (r != null && r.transform.parent != facade) roofList.Add(r);
-                roofList.AddRange(Chimney(facade, bi.transform.Find("Roof")));
-                bi.roof = roofList.ToArray();
-                EditorUtility.SetDirty(bi);
+                DressShell(bi, rng);
                 count++;
             }
             foreach (var tr in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
@@ -158,6 +123,47 @@ namespace Ashvale.EditorTools
                 count++;
             }
             return count;
+        }
+
+        /// <summary>Kit wall tiles (windows, the door), a chimney, for one walk-in building. Idempotent.</summary>
+        internal static void DressShell(Ashvale.World.BuildingInterior bi, System.Random rng)
+        {
+            var old = bi.transform.Find("Facade"); if (old != null) Object.DestroyImmediate(old.gameObject);
+            var facade = new GameObject("Facade").transform; facade.SetParent(bi.transform, false);
+            bool wood = bi.name == "Inn" || bi.name == "Blacksmith";
+            var tiles = new List<Renderer>(); var normals = new List<Vector3>();
+            var keptWalls = new List<Renderer>(); var keptNormals = new List<Vector3>();
+            for (int i = 0; i < bi.walls.Length; i++)
+            {
+                var w = bi.walls[i];
+                if (w == null) continue;
+                if (w.transform.parent == facade) continue;   // tiles from an earlier run (already destroyed)
+                keptWalls.Add(w); keptNormals.Add(bi.wallNormals[i]);
+                var centre = w.transform.localPosition; centre.y = 0f;
+                var size = w.transform.localScale;
+                var n = bi.wallNormals[i];
+                bool alongX = Mathf.Abs(n.z) > 0.5f;     // wall runs along x when its normal is +-z
+                float len = alongX ? size.x : size.z;
+                float thick = alongX ? size.z : size.x;
+                var outer = centre + n * (thick / 2f);
+                if (w.name == "Lintel")
+                {
+                    // the door column: plain tiles above the opening only (storey 2 and up), full building height
+                    float full = 0f; foreach (var ww in bi.walls) if (ww != null && ww.name != "Lintel" && ww.transform.parent != facade) full = Mathf.Max(full, ww.transform.localScale.y);
+                    foreach (var r in TileFace(facade, outer, n, Tile, full, wood, rng, false, 1))
+                    { tiles.Add(r); normals.Add(n); }
+                    continue;
+                }
+                foreach (var r in TileFace(facade, outer, n, len, size.y, wood, rng, false))
+                { tiles.Add(r); normals.Add(n); }
+            }
+            keptWalls.AddRange(tiles); keptNormals.AddRange(normals);
+            bi.walls = keptWalls.ToArray(); bi.wallNormals = keptNormals.ToArray();
+            var roofList = new List<Renderer>();
+            foreach (var r in bi.roof) if (r != null && r.transform.parent != facade) roofList.Add(r);
+            roofList.AddRange(Chimney(facade, bi.transform.Find("Roof")));
+            bi.roof = roofList.ToArray();
+            EditorUtility.SetDirty(bi);
         }
 
         static List<Renderer> TileFace(Transform facade, Vector3 faceCentreLocal, Vector3 n, float length, float height, bool wood, System.Random rng, bool doorFace, int firstRow = 0)

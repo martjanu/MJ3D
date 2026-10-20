@@ -12,7 +12,7 @@ namespace Ashvale.Cinematics
     /// <summary>Story cutscenes started by id (dialogue effects "PlayCutscene").</summary>
     public static class StoryCutscenes
     {
-        public const string Rune = "rune", Love = "love", Orb = "orb";
+        public const string Rune = "rune", Love = "love", Orb = "orb", OrbGrows = "orb_grows";
 
         public static void Play(string id)
         {
@@ -22,6 +22,7 @@ namespace Ashvale.Cinematics
                 case Rune: RuneCutscene.Play(); break;
                 case Love: LoveCutscene.Play(); break;
                 case Orb: OrbCutscene.Play(); break;
+                case OrbGrows: OrbGrowsCutscene.Play(); break;
                 default: Debug.LogWarning("[Story] unknown cutscene " + id); break;
             }
         }
@@ -222,19 +223,17 @@ namespace Ashvale.Cinematics
             // 1 — the hero on the path, the empty air over the Hollow (camera low behind him, open grass)
             yield return cs.Shot(() => spot + back * 4.5f + side * 1.4f + Vector3.up * 1.3f, () => spot + back * 3.4f + side * 1.1f + Vector3.up * 1.5f,
                                  () => hero.position + Vector3.up * 1.4f, () => orb, 46f, 44f, 2.6f, 0.01f);
-            // 2 — the air tears: violet sparks, a rumble, and it blooms (wide, from the grass beside the path)
-            AudioDirector.Play(SfxKind.BossRoar, 0.45f, 0.5f);
-            cs.Shake(0.4f);
-            for (int i = 0; i < 5; i++) SpellVfx.Burst(orb + Random.insideUnitSphere * 1.4f, 0.7f, new Color(0.65f, 0.35f, 1f));
-            if (sky != null) sky.Crackle = 0.4f;
+            // 2 — a low hum, and out of nothing a small black orb, no bigger than a man's head (close on it)
+            AudioDirector.Play(SfxKind.BossRoar, 0.3f, 0.6f);
+            cs.Shake(0.15f);
+            if (sky != null) sky.ReplayGrowth(0f);
             yield return cs.Shot(() => OrbView(10f, -2.5f) + Vector3.up * 1.4f, () => OrbView(9.5f, -2.2f) + Vector3.up * 1.6f,
-                                 () => orb + Vector3.down * 1.2f, () => orb, 48f, 44f, 3.6f, 0.03f);
-            if (sky != null) sky.Crackle = 0f;
+                                 () => orb + Vector3.down * 0.6f, () => orb, 26f, 18f, 3.6f, 0.02f);
             // 3 — on his face, the orb's light on him
             Face(hero, OrbGround);
             StartCoroutine(cs.Shot(() => hero.position - back * 2.6f - side * 0.6f + Vector3.up * 1.35f, () => hero.position - back * 2.2f - side * 0.5f + Vector3.up * 1.4f,
                                    () => Head(hero, 1.4f), () => Head(hero, 1.45f), 34f, 30f, 5f, 0.015f));
-            yield return cs.Say(heroName, "What... is that?", HeroPitch, 0.9f);
+            yield return cs.Say(heroName, "What... is that? A little black ball, hanging in the air...", HeroPitch, 0.9f);
             yield return cs.Say(heroName, "It's right over the path to the Hollow. Brannoc needs to see this.", HeroPitch, 1.1f);
             yield return cs.Fade(Color.black, 1f, 0.9f);
         }
@@ -243,10 +242,88 @@ namespace Ashvale.Cinematics
         {
             var s = GameSession.Current;
             if (s != null) { s.Flags.Set(SeenFlag, true); s.Flags.Set(SkyOrb.Stage1, true); }
-            if (SkyOrb.Current != null) SkyOrb.Current.Crackle = 0f;
             if (returnPos != Vector3.zero) GameSession.PlaceHero(returnPos, returnYaw);
-            UIMessageEvent.Warn("A dark orb has appeared over the Hollow...");
+            UIMessageEvent.Warn("A small dark orb has appeared over the Hollow...");
             if (Cutscene.Current != null) Cutscene.Current.StartCoroutine(Unfade(Cutscene.Current));
+        }
+
+        static IEnumerator Unfade(Cutscene c) { yield return c.Fade(Color.black, 0f, 0.6f); }
+    }
+
+    /// <summary>
+    /// "Deeper" handed in: the hero steps out of the Guild into the square — a rumble, and the small orb over the
+    /// Hollow slowly swells to twice its size (no lightning: that only comes in the teleport incident). Skip = same end (the orb at its new size).
+    /// </summary>
+    public class OrbGrowsCutscene : StoryScene
+    {
+        public const string SeenFlag = "orb_grows_seen";
+        Vector3 returnPos;
+        float returnYaw;
+
+        public static void Play()
+        {
+            var h = Hero.Current;
+            var s = Launch<OrbGrowsCutscene>("Orb Grows");
+            if (h != null) { s.returnPos = h.transform.position; s.returnYaw = h.transform.eulerAngles.y; }
+        }
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            Vector3 orb = SkyOrb.Anchor;
+            var sky = SkyOrb.Current;
+            if (sky != null) { sky.GrowRate = 0f; sky.ReplayGrowth(SkyOrb.StageRadius(1)); }   // still its old size as he comes out
+            AudioDirector.MusicOverride = IsNight ? MusicKind.TownNight : MusicKind.TownDay2;
+            cs.Letterbox(true);
+
+            // 1 — out of the Guild door, down the steps into the square
+            Vector3 door = Desert.Sandworm.Ground(new Vector3(0f, 0f, 17.6f)), steps = Desert.Sandworm.Ground(new Vector3(1.6f, 0f, 12.8f));
+            var hero = HeroActor(door);
+            Vector3 toOrb = orb - steps; toOrb.y = 0f; toOrb.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toOrb);
+            StartCoroutine(cs.Fade(Color.black, 0f, 0.8f));
+            StartCoroutine(Walk(hero, door, steps, 2.2f));
+            yield return cs.Shot(() => steps + new Vector3(-2.5f, 1.7f, -5.5f), () => steps + new Vector3(-2f, 1.6f, -4.6f),
+                                 () => Head(hero, 1.2f), () => Head(hero, 1.3f), 44f, 42f, 2.4f, 0.01f);
+
+            // 2 — the ground trembles; he stops and turns to the Hollow path
+            AudioDirector.Play(SfxKind.BossRoar, 0.4f, 0.45f);
+            cs.Shake(0.35f);
+            yield return TurnTo(hero, orb, 0.6f, 0f);
+            yield return cs.Say(heroName, "...What now?", HeroPitch, 0.5f);
+
+            // 3 — over his shoulder, then close on the orb: it swells, slowly, to twice its size
+            AudioDirector.Play(SfxKind.BossRoar, 0.4f, 0.55f);
+            StartCoroutine(Rumbles());
+            yield return cs.Shot(() => steps - toOrb * 3.2f + side * 1.1f + Vector3.up * 1.8f, () => steps - toOrb * 2.8f + side * 0.9f + Vector3.up * 2.0f,
+                                 () => Head(hero, 1.4f), () => orb, 46f, 30f, 1.6f, 0.02f);
+            if (sky != null) { sky.GrowRate = 0.09f; sky.ReplayGrowth(SkyOrb.StageRadius(1)); }
+            yield return cs.Shot(() => steps - toOrb * 2.8f + side * 0.9f + Vector3.up * 2.0f, () => steps - toOrb * 2.6f + side * 0.8f + Vector3.up * 2.1f,
+                                 () => orb, () => orb, 16f, 15f, 3.6f, 0.01f);
+
+            // 4 — on his face, violet light flickering
+            StartCoroutine(cs.Shot(() => hero.position + toOrb * 2.4f - side * 0.7f + Vector3.up * 1.4f, () => hero.position + toOrb * 2f - side * 0.6f + Vector3.up * 1.45f,
+                                   () => Head(hero, 1.4f), () => Head(hero, 1.45f), 34f, 30f, 5f, 0.015f));
+            yield return cs.Say(heroName, "It's bigger. It's growing...", HeroPitch, 0.9f);
+            yield return cs.Say(heroName, "The deeper we dig into the Hollow, the hungrier it gets.", HeroPitch, 1.1f);
+            yield return cs.Fade(Color.black, 1f, 0.8f);
+        }
+
+        IEnumerator Rumbles()
+        {
+            for (int i = 0; i < 6; i++) { cs.Shake(0.12f); yield return Cutscene.Wait(0.5f); }
+        }
+
+        protected override void Finish()
+        {
+            var s = GameSession.Current;
+            if (s != null) { s.Flags.Set(SeenFlag, true); s.Flags.Set(SkyOrb.Stage1, true); s.Flags.Set(SkyOrb.Stage2, true); }
+            var sky = SkyOrb.Current;
+            if (sky != null) sky.GrowRate = 0.6f;
+            if (returnPos != Vector3.zero) GameSession.PlaceHero(returnPos, returnYaw);
+            UIMessageEvent.Warn("The orb over the Hollow has grown...");
+            if (Cutscene.Current != null) Cutscene.Current.StartCoroutine(Unfade(Cutscene.Current));
+            if (!CutsceneGallery.Testing) StoryDirector.CheckAfterCutscene(StoryCutscenes.Rune);
         }
 
         static IEnumerator Unfade(Cutscene c) { yield return c.Fade(Color.black, 0f, 0.6f); }
@@ -275,9 +352,30 @@ namespace Ashvale.Cinematics
             if (e.quest == null || e.objective != -1 || e.quest.State != Quests.QuestState.TurnedIn || e.quest.Def == null) return;
             string id = e.quest.Def.id;
             if (id == QBones) pending = StoryCutscenes.Orb;
-            else if (id == QDeeper || id == QStranger) pending = StoryCutscenes.Rune;
+            else if (id == QDeeper) pending = StoryCutscenes.OrbGrows;   // the orb swells first; the rune scene follows if it's due
+            else if (id == QStranger) pending = StoryCutscenes.Rune;
             else return;
             if (!UI.DialogueWindow.IsOpen) PlayPending();   // otherwise the dialogue window calls it on close
+        }
+
+        /// <summary>After the running cutscene ends, check for the next story scene (the rune after the orb swells).</summary>
+        public static void CheckAfterCutscene(string id)
+        {
+            var go = new GameObject("Story Next");
+            Object.DontDestroyOnLoad(go);
+            go.AddComponent<NextRunner>().id = id;
+        }
+
+        class NextRunner : MonoBehaviour
+        {
+            public string id;
+            IEnumerator Start()
+            {
+                while (Cutscene.Active) yield return null;
+                yield return new WaitForSecondsRealtime(0.8f);
+                if (!UI.DialogueWindow.IsOpen) { pending = id; PlayPending(); }
+                Destroy(gameObject);
+            }
         }
 
         /// <summary>Play the waiting scene if its story conditions hold (called when a dialogue closes).</summary>
@@ -288,6 +386,7 @@ namespace Ashvale.Cinematics
             var s = GameSession.Current;
             if (id == null || s == null || Cutscene.Active || CutsceneGallery.Testing) return;
             if (id == StoryCutscenes.Orb && s.Flags.Has(OrbCutscene.SeenFlag)) return;
+            if (id == StoryCutscenes.OrbGrows && (s.Flags.Has(OrbGrowsCutscene.SeenFlag) || s.Quests.StateOf(QDeeper) != Quests.QuestState.TurnedIn)) id = StoryCutscenes.Rune;
             if (id == StoryCutscenes.Rune && (s.Flags.Has(RuneCutscene.RuneGiven) || s.Quests.StateOf(QDeeper) != Quests.QuestState.TurnedIn
                                               || (!s.Flags.Has(StrangerHelped) && s.Quests.StateOf(QStranger) != Quests.QuestState.TurnedIn))) return;
             StoryCutscenes.Play(id);

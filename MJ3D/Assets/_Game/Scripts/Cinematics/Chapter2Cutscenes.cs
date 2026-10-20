@@ -51,7 +51,23 @@ namespace Ashvale.Cinematics
             }
         }
 
+        /// <summary>A worm breaching: out of the sand at <paramref name="at"/> in a great arc toward <paramref name="faceTo"/>
+        /// and back in, the tail following it down (<paramref name="stay"/> stretches the arc a little).</summary>
         protected IEnumerator WormBurst(Vector3 at, Vector3 faceTo, float stay, float delay = 0f)
+        {
+            yield return Cutscene.Wait(delay);
+            at = Chapter2Story.FlatGround(at);
+            Vector3 dir = faceTo - at; dir.y = 0f; if (dir.sqrMagnitude < 0.5f) dir = Random.insideUnitSphere; dir.y = 0f; dir.Normalize();
+            Vector3 to = Chapter2Story.FlatGround(at + dir * Random.Range(13f, 19f) * (0.85f + stay * 0.1f));
+            var w = Chapter2Story.DecorWorm(at);
+            w.transform.SetParent(actors, true);
+            cs.Shake(0.3f);
+            yield return w.Breach(at, to, Random.Range(7f, 10f), Random.Range(14f, 18f));
+            if (w != null) Destroy(w.gameObject);
+        }
+
+        /// <summary>A worm rearing straight up (to snatch someone, or to show itself), alive, then plunging forward.</summary>
+        protected IEnumerator WormRear(Vector3 at, Vector3 faceTo, float stay, float delay = 0f)
         {
             yield return Cutscene.Wait(delay);
             at = Chapter2Story.FlatGround(at);
@@ -81,7 +97,7 @@ namespace Ashvale.Cinematics
                 yield return Cutscene.Wait(0.1f);
             }
             AudioDirector.Play(SfxKind.VoiceE, 0.9f, 1.85f, at);
-            StartCoroutine(WormBurst(at, at + v.forward * 2f, 1.6f));
+            StartCoroutine(WormRear(at, at + v.forward * 2f, 1.6f));   // straight up under them: swallowed in the air
             for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
             {
                 if (v == null) yield break;
@@ -159,6 +175,7 @@ namespace Ashvale.Cinematics
             var b = Villager("Weaver", G(v + new Vector3(-3f, 0f, -16f)), Cloths[1]);
             Face(a, v + new Vector3(0f, 0f, -80f)); Face(b, v + new Vector3(0f, 0f, -80f));
             DesertClimate.CinematicStorm = 0f;
+            DesertClimate.CinematicWall = true;   // the storm closes round Sunwell, just past its walls
             AudioDirector.MusicOverride = MusicKind.DesertNight;
             cs.Letterbox(true);
             StartCoroutine(cs.Fade(Color.black, 0f, 0.6f));
@@ -191,6 +208,7 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             DesertClimate.CinematicStorm = null;
+            DesertClimate.CinematicWall = false;
             Core.UIMessageEvent.Show("A great sandstorm settles over the Sunscar. Out in the dunes, goggles help.", new Color(1f, 0.85f, 0.55f));
         }
     }
@@ -220,6 +238,7 @@ namespace Ashvale.Cinematics
             Vector3 hp = h != null ? h.transform.position : G(v + new Vector3(0f, 0f, 20f));
             var hero = HeroActor(hp);
             DesertClimate.CinematicStorm = big ? 0.7f : 0.5f;
+            DesertClimate.CinematicWall = true;
             AudioDirector.MusicOverride = MusicKind.DesertNight;
             cs.Letterbox(true);
             StartCoroutine(cs.Fade(Color.black, 0f, 0.5f));
@@ -227,7 +246,7 @@ namespace Ashvale.Cinematics
             // 1 — on the hero: the sand starts to shiver
             StartCoroutine(cs.Shot(() => Front(hero, 3.4f, 1.2f, 1.8f), () => Front(hero, 2.8f, 1f, 1.6f),
                                    () => Head(hero, 1f), () => Head(hero, 1.2f), 42f, 38f, 3.5f, 0.02f));
-            StartCoroutine(Rumble(big ? 3.4f : 2.2f, big ? 1f : 0.45f, big ? 0.22f : 0.3f));
+            StartCoroutine(Rumble(big ? 3.4f : 2.2f, big ? 1.4f : 0.85f, big ? 0.22f : 0.3f));
             StartCoroutine(Puffs(hp, 5f, big ? 3f : 2f, 0.1f));
             yield return Cutscene.Wait(1f);
             yield return cs.Say(heroName, big ? "Again — and harder!" : "...The ground is moving?", HeroPitch, 1f);
@@ -238,7 +257,8 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < spots.Count; i++) { var t = Villager("Villager " + i, G(spots[i]), Cloths[i % Cloths.Length]); Face(t, v); vs.Add(t); }
             StartCoroutine(cs.Shot(() => G(v + new Vector3(-14f, 0f, -12f)) + Vector3.up * 5f, () => G(v + new Vector3(-10f, 0f, -10f)) + Vector3.up * 4f,
                                    () => v + new Vector3(0f, 1.2f, 4f), () => v + new Vector3(0f, 1.4f, 6f), 48f, 44f, big ? 7f : 5.5f, 0.03f));
-            StartCoroutine(Rumble(big ? 3f : 1.4f, big ? 0.9f : 0.35f, 0.26f));
+            StartCoroutine(Rumble(big ? 3f : 1.8f, big ? 1.3f : 0.75f, 0.26f));
+            StartCoroutine(TopplesTotem(big ? 0.6f : 0.9f));
             StartCoroutine(Puffs(v + new Vector3(0f, 0f, 6f), 12f, big ? 3f : 1.5f, 0.08f));
             for (int i = 0; i < vs.Count; i++) StartCoroutine(TurnTo(vs[i], vs[i].position + Random.insideUnitSphere * 5f, 0.4f, 0.2f * i));
             yield return Cutscene.Wait(0.8f);
@@ -253,8 +273,8 @@ namespace Ashvale.Cinematics
             {
                 // 3 — in the storm beyond the wall: something huge rises
                 StartCoroutine(StormTo(0.7f, 0.9f, 3f));
-                Vector3 far = G(v + new Vector3(-8f, 0f, -66f));
-                StartCoroutine(WormBurst(far, v, 2.4f));
+                Vector3 far = G(v + new Vector3(-7f, 0f, -51f));   // at the edge of the storm wall: a shape you can just make out
+                StartCoroutine(WormRear(far, v, 2.4f));
                 StartCoroutine(cs.Shot(() => G(v + new Vector3(4f, 0f, -30f)) + Vector3.up * 3.5f, () => G(v + new Vector3(3f, 0f, -34f)) + Vector3.up * 3f,
                                        () => far + Vector3.up * 4f, () => far + Vector3.up * 9f, 46f, 40f, 4.5f, 0.04f));
                 yield return Cutscene.Wait(1.2f);
@@ -268,9 +288,60 @@ namespace Ashvale.Cinematics
             }
         }
 
+        Transform fallen;
+        Quaternion fallenRot;
+
+        /// <summary>One of the plaza's carved totems (the winged one that looks like a cross) shakes and crashes down.</summary>
+        IEnumerator TopplesTotem(float delay)
+        {
+            yield return Cutscene.Wait(delay);
+            var village = GameObject.Find("Sunwell Village");
+            if (village == null) yield break;
+            var totems = new List<Transform>();
+            foreach (Transform t in village.transform) if (t.name == "Totem") totems.Add(t);
+            if (totems.Count == 0) yield break;
+            // the one the camera is looking at right now
+            Transform pick = totems[0];
+            var cam = Camera.main;
+            if (cam != null)
+            {
+                float best = -2f;
+                foreach (var t in totems)
+                {
+                    Vector3 to = (t.position + Vector3.up * 2.5f - cam.transform.position).normalized;
+                    float d = Vector3.Dot(cam.transform.forward, to);
+                    if (d > best) { best = d; pick = t; }
+                }
+            }
+            fallen = pick; fallenRot = pick.rotation;
+            Quaternion r0 = pick.rotation;
+            for (float e = 0f; e < 0.9f; e += Time.unscaledDeltaTime)   // it rocks on its base
+            {
+                if (pick == null) yield break;
+                pick.rotation = r0 * Quaternion.Euler(Mathf.Sin(e * 30f) * 4f, 0f, Mathf.Cos(e * 26f) * 4f);
+                yield return null;
+            }
+            Vector3 dir = Vector3.Cross(Vector3.up, (Village - pick.position).normalized);   // falls across the plaza edge
+            Quaternion target = Quaternion.AngleAxis(84f, dir) * r0;
+            for (float e = 0f; e < 1f; e += Time.unscaledDeltaTime / 0.75f)
+            {
+                if (pick == null) yield break;
+                pick.rotation = Quaternion.Slerp(r0, target, e * e);   // slow, then crashing down
+                yield return null;
+            }
+            if (pick == null) yield break;
+            pick.rotation = target;
+            cs.Shake(0.6f);
+            AudioDirector.Play(SfxKind.TrapSpikes, 0.9f, 0.5f, pick.position);
+            Vector3 head = pick.position + (target * Vector3.up) * 4f;
+            for (int i = 0; i < 4; i++) VFX.SpellVfx.Burst(Vector3.Lerp(pick.position, head, i / 3f) + Vector3.up * 0.3f, 1.6f, SandColor);
+        }
+
         protected override void Finish()
         {
             DesertClimate.CinematicStorm = null;
+            DesertClimate.CinematicWall = false;
+            if (fallen != null) fallen.rotation = fallenRot;   // the village is put right again
             Core.UIMessageEvent.Show(big ? "Something is moving beneath the Sunscar. Gather your outfit and speak with Elder Oshane."
                                          : "A tremor shook the Sunscar. Nobody in Sunwell knows why.", new Color(1f, 0.85f, 0.55f));
         }
@@ -281,6 +352,7 @@ namespace Ashvale.Cinematics
     /// <summary>The Elder digs for her tent — and the worms come out of the storm on every side. The stand begins.</summary>
     public class SiegeOpening : SunscarScene
     {
+        protected override bool TravelOutfit => true;
         Transform elder;
 
         public static void Play(Transform elder)
@@ -375,6 +447,7 @@ namespace Ashvale.Cinematics
     /// <summary>The stand failed: the hero is back on their feet, ready again (a few seconds). Every retry starts here.</summary>
     public class SiegeAgain : SunscarScene
     {
+        protected override bool TravelOutfit => true;
         Transform elder;
 
         public static void Play(Transform elder)
@@ -426,11 +499,13 @@ namespace Ashvale.Cinematics
 
     /// <summary>
     /// They held: the Elder runs up with her tent and sends the hero away — the old can't outrun the storm, someone
-    /// has to remember Sunwell. The hero runs north through the falling village, worms bursting all around, and
-    /// out of the gate into the storm.
+    /// has to remember Sunwell — while worms rear up on the skyline behind them and houses cave in. The hero runs
+    /// round the Great House, turns, and watches seven worms tear the Elder's home down; then out of the north gate
+    /// and one last look back: a dozen worms rampaging through Sunwell.
     /// </summary>
     public class SunwellFalls : SunscarScene
     {
+        protected override bool TravelOutfit => true;
         Transform elder;
 
         public static void Play(Transform elder)
@@ -438,6 +513,11 @@ namespace Ashvale.Cinematics
             var s = Launch<SunwellFalls>("Sunwell Falls");
             s.elder = elder;
         }
+
+        SiegeChaos chaos;
+        bool ownChaos;
+        Vector3 viewFrom, viewDir;   // where the camera is looking right now (the horizon worms come up there)
+        bool horizon;
 
         protected override IEnumerator Run()
         {
@@ -450,21 +530,31 @@ namespace Ashvale.Cinematics
             AudioDirector.MusicOverride = MusicKind.Siege;
             cs.Letterbox(true);
             StartCoroutine(cs.Fade(Color.black, 0f, 0.4f));
+            // the village keeps falling all through the scene (the stand's own wreckage, or a fresh one in the gallery)
+            chaos = SiegeChaos.Current;
+            if (chaos == null) { chaos = SiegeChaos.Create(el); ownChaos = true; }
+            chaos.Harmless = true;
 
             // 1 — the Elder runs up with the rolled tent
             var bundle = Bundle(el);
             Vector3 meet = hs + new Vector3(0f, 0f, 1.6f);
             Face(hero, el.position);
             StartCoroutine(Walk(el, el.position, meet, 1.6f));
-            StartCoroutine(cs.Shot(() => hs + new Vector3(3.5f, 1.8f, -1.5f), () => hs + new Vector3(3f, 1.7f, 0f),
+            Vector3 cam1 = hs + new Vector3(3.5f, 1.8f, -1.5f);
+            StartCoroutine(cs.Shot(() => cam1, () => hs + new Vector3(3f, 1.7f, 0f),
                                    () => Head(el, 1.2f), () => Head(el, 1.3f), 42f, 38f, 2f, 0.02f));
+            viewFrom = cam1; viewDir = el.position - cam1;
+            horizon = true;
+            StartCoroutine(Horizon());
             StartCoroutine(Rumble(1.6f, 0.4f));
             yield return Cutscene.Wait(1.7f);
             Face(el, hero.position);
             yield return cs.Say(Elder, "Here — my tent. Take it, and go!", ElderPitch, 0.8f);
             if (bundle != null) { bundle.SetParent(hero, false); bundle.localPosition = new Vector3(0f, 1.1f, -0.3f); }
 
-            // 2 — the farewell
+            // 2 — the farewell, the village dying on the skyline behind them
+            Vector3 two = TwoShot(hero, el, 4.2f);
+            viewFrom = two; viewDir = Mid(hero, el) - two;
             StartCoroutine(cs.Shot(() => TwoShot(hero, el, 4.2f), () => TwoShot(hero, el, 3.6f),
                                    () => Mid(hero, el), () => Mid(hero, el), 40f, 36f, 9f, 0.02f));
             yield return cs.Say(heroName, "Come with me! All of you — we can make it together!", HeroPitch, 0.9f);
@@ -472,31 +562,84 @@ namespace Ashvale.Cinematics
             yield return cs.Say(Elder, "Someone has to remember Sunwell. Run north — to the coast. Go home!", ElderPitch, 1.2f);
             StartCoroutine(Rumble(1.2f, 0.7f));
             yield return cs.Say(Elder, "RUN!", ElderPitch, 0.4f);
+            horizon = false;
 
-            // 3 — the run through the falling village to the north gate
-            Vector3[] path = { hs, G(v + new Vector3(12f, 0f, 22f)), G(v + new Vector3(15f, 0f, 40f)), G(v + new Vector3(3f, 0f, 49f)), G(v + new Vector3(0f, 0f, 66f)) };
-            StartCoroutine(RunPath(hero, path, 1.9f));
-            StartCoroutine(WormBurst(G(v + new Vector3(10f, 0f, 15f)), path[2], 1.4f, 1.1f));
-            StartCoroutine(WormBurst(G(v + new Vector3(24f, 0f, 36f)), path[2], 1.6f, 2.6f));
-            StartCoroutine(WormBurst(G(v + new Vector3(-8f, 0f, 52f)), path[3], 1.4f, 4.2f));
+            // 3 — the run: round the east end of the Great House…
+            // (all inside the village wall: checked against its colliders, out only through the north gap)
+            Vector3 corner = G(v + new Vector3(22f, 0f, 24f)), behind = G(v + new Vector3(21f, 0f, 36f));
+            StartCoroutine(Walk(hero, hs, corner, 1.8f));
+            StartCoroutine(WormBurst(G(v + new Vector3(10f, 0f, 12f)), corner, 1.4f, 0.6f));
             for (int i = 0; i < 4; i++)
             {
                 var r = Villager("Fleeing " + i, G(v + new Vector3(-12f + i * 7f, 0f, 6f)), Cloths[(i + 2) % Cloths.Length]);
                 StartCoroutine(Walk(r, r.position, G(v + new Vector3(-20f + i * 12f, 0f, -20f)), 4f));
-                if (i == 1) StartCoroutine(Taken(r, 2.2f));
+                if (i == 1) StartCoroutine(Taken(r, 1.6f));
             }
             StartCoroutine(cs.Shot(() => hero.position + new Vector3(-5f, 3.5f, -5f), () => hero.position + new Vector3(-4f, 3f, -6f),
-                                   () => Head(hero, 1f), () => Head(hero, 1f), 50f, 54f, 4.4f, 0.05f));
-            yield return Cutscene.Wait(4.4f);
-            // 4 — from outside the north gate: the hero runs out into the storm, the village falls behind
-            Vector3 outside = G(v + new Vector3(-6f, 0f, 74f));
-            StartCoroutine(WormBurst(G(v + new Vector3(12f, 0f, 14f)), v, 2.6f));
-            StartCoroutine(WormBurst(G(v + new Vector3(-18f, 0f, 8f)), v, 2.6f, 0.6f));
-            StartCoroutine(StormTo(0.6f, 0.9f, 3.5f));
-            StartCoroutine(cs.Shot(() => outside + Vector3.up * 2.4f, () => outside + Vector3.up * 3.4f + Vector3.forward * 2f,
-                                   () => Head(hero), () => v + new Vector3(0f, 4f, 20f), 46f, 50f, 3.6f, 0.04f));
-            yield return Cutscene.Wait(2.6f);
-            yield return cs.Fade(Color.black, 1f, 1.2f);
+                                   () => Head(hero, 1f), () => Head(hero, 1f), 50f, 54f, 3.6f, 0.05f));
+            chaos.RampageToward(hs, Vector3.right, 10f, 50f, 50f);
+            yield return Cutscene.Wait(1.8f);
+            yield return Walk(hero, corner, behind, 1.8f);
+
+            // …where he stops and looks back: the worms take the Elder's house
+            var house = chaos.GreatHouseBounds;
+            Vector3 hc = house.center; hc.y = hero.position.y;
+            Face(hero, hc);
+            Vector3 away = hero.position - hc; away.y = 0f; away.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, away);
+            Vector3 camA = hero.position + away * 5.5f + side * 1.6f + Vector3.up * 2.4f;
+            Vector3 camB = hero.position + away * 9.5f + side * 2.6f + Vector3.up * 7f;   // rises to see all the worms round the house
+            StartCoroutine(cs.Shot(() => camA, () => camB, () => Head(hero, 1f), () => hc + Vector3.up * 5f, 52f, 60f, 5.2f, 0.04f));
+            StartCoroutine(chaos.FallOfTheGreatHouse(7));
+            StartCoroutine(Rumble(4.5f, 0.6f));
+            yield return Cutscene.Wait(2.2f);
+            yield return cs.Say(heroName, "Elder... Sunwell...", HeroPitch, 0.6f);
+            yield return Cutscene.Wait(2.4f);
+
+            // 4 — out of the north gate; one last look back: the worms have the whole village
+            Vector3 g0 = G(v + new Vector3(19f, 0f, 41.6f)), g1 = G(v + new Vector3(8f, 0f, 44.4f)), g2 = G(v + new Vector3(2f, 0f, 50f)), outside = G(v + new Vector3(-1f, 0f, 58f));
+            StartCoroutine(StormTo(0.6f, 0.4f, 3f));   // the sand thins for a moment: the last look must be seen
+            StartCoroutine(cs.Shot(() => hero.position + new Vector3(4f, 3f, 5f), () => hero.position + new Vector3(3f, 3f, 6f),
+                                   () => Head(hero, 1f), () => Head(hero, 1f), 50f, 52f, 2.4f, 0.05f));
+            yield return Walk(hero, behind, g0, 0.6f);   // between the house and the wall
+            yield return Walk(hero, g0, g1, 1.0f);
+            yield return Walk(hero, g1, g2, 0.9f);
+            yield return Walk(hero, g2, outside, 0.9f);
+            Face(hero, v + new Vector3(0f, 0f, 10f));
+            Vector3 look = v + new Vector3(0f, 3f, 16f);
+            Vector3 lastA = outside + new Vector3(-2.5f, 4f, 5f), lastB = outside + new Vector3(-1.5f, 8f, 10f);
+            StartCoroutine(cs.Shot(() => lastA, () => lastB, () => Head(hero, 1f), () => look, 52f, 60f, 6.5f, 0.04f));
+            // a dozen worms rampaging through Sunwell, and whatever still stands comes down
+            for (int i = 0; i < 12; i++)
+            {
+                float a = (i * 30f + Random.Range(-10f, 10f)) * Mathf.Deg2Rad;
+                float r = Random.Range(8f, 34f);
+                Vector3 at = v + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r + 8f);   // the near half of the village, in view
+                if (i % 3 == 2) StartCoroutine(WormRear(at, v + Random.insideUnitSphere * 10f, Random.Range(1.6f, 2.4f), 0.3f + i * 0.28f));
+                else StartCoroutine(WormBurst(at, at + Random.onUnitSphere * 10f, 2f, 0.3f + i * 0.28f));   // arcing through the ruins
+            }
+            for (int i = 0; i < 4; i++) chaos.RampageToward(outside, v - outside, 10f, 90f, 60f);
+            StartCoroutine(Rumble(5f, 0.45f));
+            yield return Cutscene.Wait(1.6f);
+            yield return cs.Say(heroName, "...Goodbye, Sunwell.", HeroPitch, 1.6f);
+            for (int i = 0; i < 3; i++) chaos.RampageToward(outside, v - outside, 10f, 90f, 60f);
+            yield return Cutscene.Wait(1.2f);
+            yield return cs.Fade(Color.black, 1f, 1.4f);
+        }
+
+        /// <summary>While they talk: worms rearing up out on the skyline behind them, buildings caving in.</summary>
+        IEnumerator Horizon()
+        {
+            int n = 0;
+            while (horizon)
+            {
+                Vector3 dir = viewDir; dir.y = 0f; if (dir.sqrMagnitude < 0.01f) dir = Vector3.forward; dir.Normalize();
+                Vector3 side = Vector3.Cross(Vector3.up, dir);
+                Vector3 at = viewFrom + dir * Random.Range(40f, 70f) + side * Random.Range(-28f, 28f);
+                StartCoroutine(WormBurst(at, at - dir * 10f + side * Random.Range(-8f, 8f), Random.Range(1.4f, 2.4f)));
+                if (n++ % 2 == 0) chaos.RampageToward(viewFrom, dir, 15f, 80f, 35f);
+                yield return Cutscene.Wait(Random.Range(1.1f, 1.7f));
+            }
         }
 
         IEnumerator RunPath(Transform t, Vector3[] path, float secondsPerLeg)
@@ -506,6 +649,9 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
+            horizon = false;
+            if (ownChaos && chaos != null) Destroy(chaos.gameObject);   // the gallery's village stands again
+            else if (chaos != null) chaos.Harmless = false;
             var h = Player.Hero.Current;
             var inv = h != null ? h.GetComponent<Player.HeroInventory>() : null;
             bool hasKit = false;
@@ -527,6 +673,7 @@ namespace Ashvale.Cinematics
     /// spiders in the dark, dawn. No captions: the light tells day from night.</summary>
     public class CrossingMontage : SunscarScene
     {
+        protected override bool TravelOutfit => true;
         public static void Play() { Launch<CrossingMontage>("The Crossing"); }
 
         protected override IEnumerator Run()
@@ -570,7 +717,6 @@ namespace Ashvale.Cinematics
             walk = StartCoroutine(Walk(hero, b, b2, 6f));
             cam = StartCoroutine(cs.Shot(() => hero.position + new Vector3(-2.4f, 1.8f, -3f), () => hero.position + new Vector3(-2f, 1.7f, -2.6f),
                                    () => Head(hero) + Vector3.forward * 3f, () => Head(hero) + Vector3.forward * 5f, 48f, 46f, 6f, 0.06f));
-            StartCoroutine(Puffs(b + Vector3.forward * 4f, 6f, 5f, 0.1f));
             yield return cs.Fade(Color.black, 0f, 0.8f);
             yield return Cutscene.Wait(0.4f);
             yield return cs.Say(heroName, "Can't see... can't see a thing. North. Keep north.", HeroPitch, 1.4f);
@@ -671,6 +817,7 @@ namespace Ashvale.Cinematics
     /// <summary>The last dune: the hero climbs it at sunset and below lies the sea — a bay, a harbour, ships, taverns.</summary>
     public class HarborReveal : SunscarScene
     {
+        protected override bool TravelOutfit => true;
         GameObject port;
 
         public static void Play() { Launch<HarborReveal>("The Coast"); }

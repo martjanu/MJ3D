@@ -370,6 +370,7 @@ namespace Ashvale.Player
         {
             var it = Bag[index];
             if (it == null || !it.Definition.IsBag) return false;
+            if (GearLocked()) return false;
             var miss = MissingRequirement(it.Definition);
             if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
             int b = bags[0] == null ? 0 : bags[1] == null ? 1 : -1;
@@ -395,6 +396,7 @@ namespace Ashvale.Player
         {
             var it = WornBag(b);
             if (it == null) return false;
+            if (GearLocked()) return false;
             int st = SectionStart(b), n = SectionSize(b);
             for (int i = st; i < st + n; i++) if (Bag[i] != null) { UIMessageEvent.Warn("Empty the " + it.Definition.displayName + " first, or right-click it to drop it with everything inside."); return false; }
             int freeOutside = 0;
@@ -413,6 +415,7 @@ namespace Ashvale.Player
         {
             var it = WornBag(b);
             if (it == null) return false;
+            if (GearLocked()) return false;
             foreach (var c in BagContents(b)) if (c.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("Take the quest items out of the bag first."); return false; }
             var contents = Bag.RemoveSlots(SectionStart(b), SectionSize(b));
             bags[b] = null;
@@ -538,6 +541,7 @@ namespace Ashvale.Player
         {
             var it = Bag[index];
             if (it == null || !it.Definition.IsEquippable) return false;
+            if (GearLocked()) return false;
             var miss = MissingRequirement(it.Definition);
             if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
             // The item leaves its slot, so one displaced piece always fits; a second needs a free slot.
@@ -549,6 +553,25 @@ namespace Ashvale.Player
         }
 
         /// <summary>Wear without checks (starting kit, loading a save). Displaced gear goes to the bag.</summary>
+        /// <summary>While the worms attack Sunwell there's no time to change: clothes, weapons and bags stay as they
+        /// are (the stand needs the desert outfit on). Food, water and potions still work.</summary>
+        public static bool GearIsLocked => Desert.VillageSiege.Active;
+
+        bool GearLocked()
+        {
+            if (!GearIsLocked) return false;
+            UIMessageEvent.Warn("No time to change clothes now — the worms are coming! Only food, water and potions.");
+            return true;
+        }
+
+        /// <summary>Put an item straight on (test scenes): no bag round-trip, no lock.</summary>
+        public void WearNow(ItemDefinition d)
+        {
+            if (d == null || !d.IsEquippable) return;
+            EquipDirect(new ItemInstance(d, 1));
+            OnContentsChanged();
+        }
+
         void EquipDirect(ItemInstance it, int preferredIndex = -1)
         {
             Gear.Equip(it, out var a, out var b);
@@ -568,6 +591,7 @@ namespace Ashvale.Player
         {
             var it = Gear[slot];
             if (it == null) return false;
+            if (GearLocked()) return false;
             if (Bag.FreeSlotsFor(it) == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
             Gear.Unequip(slot);
             ReturnToBag(it, -1);

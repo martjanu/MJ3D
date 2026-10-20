@@ -618,7 +618,7 @@ namespace Ashvale.AI
             hero.Damageable.Invulnerable = true;
             UIMessageEvent.Show("The rune shatters into blue fire!", new Color(0.55f, 0.9f, 1f));
             Audio.AudioDirector.Play(Audio.SfxKind.Victory, 0.8f, 0.7f);
-            SpellVfx.BlueWildfire(hero.transform.position, arenaRadius);
+            SpellVfx.BlueWildfire(hero.transform.position, arenaRadius, false);   // no circle yet: it opens under the hero later, as the teleport
             // the fire races out: every web burns in turn, every spider is stunned and burns
             var origin = hero.transform.position;
             foreach (var w in BurnableWeb.All.ToArray())

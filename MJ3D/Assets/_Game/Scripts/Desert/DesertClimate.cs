@@ -32,8 +32,11 @@ namespace Ashvale.Desert
         public bool StormSeason => Chapter2Story.StormSeason;
         /// <summary>Cutscenes: force a clear sky (the port) or a full storm. Null = the weather decides.</summary>
         public static float? CinematicStorm;
+        /// <summary>Village cutscenes (the storm rolling in, the quakes): a churning wall of sand just past
+        /// Sunwell's walls, so a few metres beyond them everything is lost in the storm.</summary>
+        public static bool CinematicWall;
         float gustUntil = -1f, nextGust = -1f;
-        StormWall wall;
+        StormWall wall, closeWall;
         public string ZoneName => InVillage ? "Village" : "Open desert";
 
         ParticleSystem dust;
@@ -78,6 +81,7 @@ namespace Ashvale.Desert
         {
             if (StormSeason || CinematicStorm.HasValue) { UpdateSeason(s); return; }
             if (wall != null) wall.Show(0f);
+            if (closeWall != null) closeWall.Show(0f);
             float now = AbsHour(s);
             int day = s != null && s.Clock != null ? s.Clock.Day : 1;
             if (day != rolledDay && now > stormEndHour)
@@ -139,6 +143,8 @@ namespace Ashvale.Desert
             if (cam != null) dust.transform.position = cam.transform.position + cam.transform.forward * 8f;
             if (wall == null) wall = StormWall.Create(transform, villageCenter, villageRadius + 34f);
             wall.Show(CinematicStorm.HasValue ? 0f : StormStrength);
+            if (CinematicWall && CinematicStorm.HasValue && closeWall == null) closeWall = StormWall.Create(transform, villageCenter, 60f, true);
+            if (closeWall != null) closeWall.Show(CinematicWall && CinematicStorm.HasValue ? Mathf.Clamp01(StormStrength * 1.3f) : 0f);
             // a gust stings: without goggles, sand in the eyes
             if (gust && !goggles && !InVillage && h != null && h.IsAlive && !Cinematics.Cutscene.Active && t >= nextSting)
             {

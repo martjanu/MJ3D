@@ -107,6 +107,11 @@ namespace Ashvale.Cinematics
                 SetFlags(SkyOrb.Stage1);
                 OrbCutscene.Play();
             }));
+            Add("The orb grows", "Ashvale · the square", "After \"Deeper\": the hero steps out of the Guild and the orb swells", () => InTown(() =>
+            {
+                SetFlags(SkyOrb.Stage1, SkyOrb.Stage2);
+                OrbGrowsCutscene.Play();
+            }));
             Add("Fennick & the stranger", "Ashvale · cave yard", "The orb above the Hollow, Aldric gives the Blue Flame Rune", () => InTown(() =>
             {
                 SetFlags(SkyOrb.Stage1, SkyOrb.Stage2, "stranger_arrived");
@@ -210,7 +215,7 @@ namespace Ashvale.Cinematics
         {
             var s = GameSession.Current;
             if (s == null) yield break;
-            SetFlags(SkyOrb.Stage1, SkyOrb.Stage2, SkyOrb.Stage3);
+            SetFlags(SkyOrb.Stage1, SkyOrb.Stage2, SkyOrb.Stage3, SkyOrb.Stage4);
             // the town plays it by itself when the hero arrives through the teleport
             yield return Go(GameSession.TownScene, QueenDeathCutscene.IncidentArrival);
             yield return WaitForCutscene(5f);

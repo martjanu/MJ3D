@@ -7,18 +7,22 @@ namespace Ashvale.World
     /// <summary>
     /// The dark orb hanging over the Hollow's entrance after the second main quest. A black sphere with a
     /// thin violet rim, violet motes swirling into it and a cold violet light on the yard below. It grows
-    /// at each story beat (flags orb_stage_1..3). In the teleport incident it crackles with lightning and
-    /// finally bursts (driven by the incident cutscene). Self-spawns in the town scene.
+    /// at each story beat (flags orb_stage_1..3, then queen_dead): head-sized at first, huge after the Queen.
+    /// It never throws lightning until the teleport incident, where it crackles and finally bursts (driven by
+    /// the incident cutscene). Self-spawns in the town scene.
     /// </summary>
     public class SkyOrb : MonoBehaviour
     {
         public const string Stage1 = "orb_stage_1", Stage2 = "orb_stage_2", Stage3 = "orb_stage_3";
+        /// <summary>The Spider Queen is dead (set by her death scene): the orb swells to its full, frightening size.</summary>
+        public const string Stage4 = "queen_dead";
         /// <summary>
         /// Where it hangs: right over the dirt path to the Hollow, low enough that walking to the cave you pass
         /// beneath it — impossible to miss from the village camera.
         /// </summary>
         public static readonly Vector3 Anchor = new Vector3(18.5f, 4.8f, 19f);
-        static readonly float[] Radius = { 0f, 1.2f, 1.65f, 2.1f };
+        // it starts no bigger than a man's head and grows at every story beat; only after the Queen is it huge
+        static readonly float[] Radius = { 0f, 0.22f, 0.5f, 0.95f, 2.1f };
 
         public static SkyOrb Current { get; private set; }
         public int Stage { get; private set; }
@@ -47,7 +51,7 @@ namespace Ashvale.World
         {
             var f = GameSession.Current != null ? GameSession.Current.Flags : null;
             if (f == null) return 0;
-            return f.Has(Stage3) ? 3 : f.Has(Stage2) ? 2 : f.Has(Stage1) ? 1 : 0;
+            return f.Has(Stage4) && f.Has(Stage1) ? 4 : f.Has(Stage3) ? 3 : f.Has(Stage2) ? 2 : f.Has(Stage1) ? 1 : 0;
         }
 
         void Awake()
@@ -116,6 +120,12 @@ namespace Ashvale.World
         /// <summary>Start from nothing and grow to the current stage again (the orb-appears cutscene).</summary>
         public void ReplayGrowth(float from = 0f) { size = from; Stage = StageFromFlags(); Apply(size); }
 
+        /// <summary>Metres of radius per second it swells toward its stage size (slower in a cutscene).</summary>
+        public float GrowRate { get; set; } = 0.6f;
+
+        /// <summary>The radius of a stage (0..3).</summary>
+        public static float StageRadius(int stage) => Radius[Mathf.Clamp(stage, 0, 4)];
+
         void Apply(float radius)
         {
             bool on = radius > 0.01f;
@@ -137,8 +147,8 @@ namespace Ashvale.World
                 int st = StageFromFlags();
                 if (st > Stage) { Stage = st; if (st == 1 && !Cinematics.Cutscene.Active) Core.UIMessageEvent.Warn("A dark orb has appeared over the Hollow..."); }
             }
-            float target = Radius[Mathf.Clamp(Stage, 0, 3)] * (1f + Crackle * 0.25f);
-            size = Mathf.MoveTowards(size, target, Time.unscaledDeltaTime * 0.6f);
+            float target = Radius[Mathf.Clamp(Stage, 0, 4)] * (1f + Crackle * 0.25f);
+            size = Mathf.MoveTowards(size, target, Time.unscaledDeltaTime * GrowRate);
             float pulse = 1f + 0.03f * Mathf.Sin(Time.time * 1.7f) + Crackle * 0.06f * Mathf.Sin(Time.time * 23f);
             Apply(size * pulse);
             // the rim faces the camera

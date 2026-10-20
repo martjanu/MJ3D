@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace Ashvale.Player
 {
     /// <summary>
-    /// Debug cheats (self-spawning). Ctrl+Shift+F (or F10) toggles the explorer cheat: the hunger bar stays full and the hero's light is 7x stronger underground and the hero moves 3x faster.
+    /// Debug cheats (self-spawning). Ctrl+Shift+F (or F10) toggles the explorer cheat: the hunger bar stays full and the hero's light is 7x stronger underground and the hero moves 3x faster (but never during a cutscene: those always play at normal speed).
     /// The choice is remembered between sessions (PlayerPrefs).
     /// </summary>
     public class CheatCodes : MonoBehaviour

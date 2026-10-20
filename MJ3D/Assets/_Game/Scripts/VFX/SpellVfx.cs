@@ -115,8 +115,9 @@ namespace Ashvale.VFX
         public static void Burst(Vector3 position, float radius, Color color)
         {
             if (Instance == null) return;
-            Color.RGBToHSV(color, out _, out float sat, out _);
-            bool dust = sat < 0.28f;
+            Color.RGBToHSV(color, out float hue, out float sat, out _);
+            // greys, and sand / adobe / earth tones (warm hue, not fiery): a plain dust cloud, never magic sparkles
+            bool dust = sat < 0.28f || (hue > 0.03f && hue < 0.17f && sat < 0.65f);
             float scale = Mathf.Clamp(radius / 1.5f, 0.4f, 3f);
             Instance.Play(dust ? "burst_dust" : "burst_magic", position, Quaternion.identity, scale, color, true);
         }
@@ -124,10 +125,12 @@ namespace Ashvale.VFX
         // ---------- Blue Flame Rune ("spectral wildfire") ----------
 
         /// <summary>The rune's eruption: flash, a ring of cyan fire racing out over the floor, embers, the cave lit blue.</summary>
-        public static void BlueWildfire(Vector3 center, float radius)
+        public static void BlueWildfire(Vector3 center, float radius, bool withCircle = true)
         {
             if (Instance == null) return;
-            Instance.Play("blue_wildfire", Ground(center), Quaternion.identity, Mathf.Clamp(radius / 10f, 0.6f, 2.5f), default(Color), false, true);
+            var fx = Instance.Play("blue_wildfire", Ground(center), Quaternion.identity, Mathf.Clamp(radius / 10f, 0.6f, 2.5f), default(Color), false, true);
+            if (!withCircle && fx != null)   // the rune circle is saved for the teleport (the Queen's death scene)
+                foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true)) if (ps.name == "Rune") ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);   // pooled: only this play
             Shake(0.6f, center);
         }
 

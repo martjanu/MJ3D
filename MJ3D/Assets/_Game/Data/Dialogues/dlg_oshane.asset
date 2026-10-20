@@ -26,9 +26,10 @@ MonoBehaviour:
     - kind: 5
       key: q_ch2_return_home
       value: 2
-    line: "Look at you: robe, veil, goggles, and water enough to drown a camel. You're
-      ready, child \u2014 all but a roof for the nights. Wait here. My old tent is
-      in the chest by my door, under forty years of rugs..."
+    line: "Look at you: robe and hat, the wrap round your neck, goggles on, and water
+      enough to drown a camel. You're ready, child \u2014 all but a roof for the
+      nights. Wait here. My old tent is in the chest by my door, under forty years
+      of rugs..."
     choices:
     - text: Thank you, Elder. I'll wait.
       next: 
@@ -37,6 +38,28 @@ MonoBehaviour:
       - kind: 0
         key: ch2_siege_go
         value: 0
+    onEnter: []
+  - id: not_ready_yet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: q_ch2_giant_snake
+      value: 4
+    - kind: 1
+      key: ch2_crossing_told
+      value: 0
+    - kind: 1
+      key: ch2_kit_given
+      value: 0
+    line: 'Not yet, child. Out there you''ll have no time to dress, so come to me
+      already in it: the robe and the hat, the wool wrap round your neck, the fur-lined
+      boots, goggles over your eyes. A bag on your back, water and food for three
+      days. Then my tent is yours.'
+    choices:
+    - text: I'll get ready, Elder.
+      next: 
+      conditions: []
+      effects: []
     onEnter: []
   - id: camp_kit
     entry: 1
@@ -53,10 +76,10 @@ MonoBehaviour:
     line: "Sit, child. The priest is dust, the serpent is dead, our wells run clean
       \u2014 and still the ground shakes and the storm won't lift. You want to go
       home, and I won't keep you. The coast road is three days and three nights of
-      open sand. A robe, a hat and a veil for the sun; a wool wrap and fur-lined
-      boots for the nights; goggles for the storm; a bag on your back; water and
-      food for three days. Gather all of it and come back to me. My old tent will
-      be yours."
+      open sand. A robe and a hat for the sun; a wool wrap and fur-lined boots for
+      the nights; goggles for the storm; a bag on your back; water and food for three
+      days. Gather all of it, put it on, and come back to me. My old tent will be
+      yours."
     choices:
     - text: I'll gather everything, Elder.
       next: 

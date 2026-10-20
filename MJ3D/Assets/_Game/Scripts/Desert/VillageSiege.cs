@@ -234,7 +234,10 @@ namespace Ashvale.Desert
             Vector3 at = Chapter2Story.FlatGround(center + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * Random.Range(52f, 62f));
             var w = Chapter2Story.DecorWorm(at);
             decor.Add(w.gameObject);
-            yield return w.Emerge(at, center, Random.Range(1f, 1.8f), true);
+            // arcing along the outside of the wall, in and out of the storm
+            Vector3 tangent = Vector3.Cross(Vector3.up, at - center).normalized * (Random.value < 0.5f ? 1f : -1f);
+            Vector3 to = Chapter2Story.FlatGround(at + tangent * Random.Range(14f, 20f));
+            yield return w.Breach(at, to, Random.Range(8f, 11f), Random.Range(13f, 17f), false);
             if (w != null) Destroy(w.gameObject, 0.5f);
         }
 

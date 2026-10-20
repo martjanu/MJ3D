@@ -9,9 +9,9 @@ namespace Ashvale.Desert
     public class StormWall : MonoBehaviour
     {
         ParticleSystem ps;
-        float shown = -1f;
+        float shown = -1f, rate = 30f;
 
-        public static StormWall Create(Transform parent, Vector3 center, float radius)
+        public static StormWall Create(Transform parent, Vector3 center, float radius, bool close = false)
         {
             var go = new GameObject("Storm Wall");
             go.transform.SetParent(parent, false);
@@ -19,6 +19,20 @@ namespace Ashvale.Desert
             go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // circle shape lies flat
             var w = go.AddComponent<StormWall>();
             w.Build(radius);
+            if (close)
+            {
+                // just past the village wall: lower, denser, faster-churning billows that swallow the view
+                go.transform.position = center + Vector3.up * 4f;
+                var m = w.ps.main;
+                m.startSize = new ParticleSystem.MinMaxCurve(16f, 28f);
+                m.startLifetime = new ParticleSystem.MinMaxCurve(6f, 9f);
+                m.maxParticles = 600;
+                m.startColor = new ParticleSystem.MinMaxGradient(new Color(0.8f, 0.62f, 0.4f, 0.85f), new Color(0.66f, 0.5f, 0.3f, 0.95f));
+                var sh = w.ps.shape; sh.radiusThickness = 0.12f;   // a band just outside the wall (radius 47), never inside the village
+                var vel = w.ps.velocityOverLifetime; vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.08f, 0.16f); vel.z = new ParticleSystem.MinMaxCurve(-1.5f, 1.5f);
+                var rot = w.ps.rotationOverLifetime; rot.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
+                w.rate = 75f;
+            }
             return w;
         }
 
@@ -60,7 +74,7 @@ namespace Ashvale.Desert
             if (ps == null) return;
             if (Mathf.Abs(strength - shown) < 0.02f) return;
             shown = strength;
-            var em = ps.emission; em.rateOverTime = 30f * Mathf.Clamp01(strength);
+            var em = ps.emission; em.rateOverTime = rate * Mathf.Clamp01(strength);
             if (strength > 0.02f && !ps.isPlaying) { ps.Play(); ps.Simulate(10f, true, false); ps.Play(); }   // start already full
             else if (strength <= 0.02f && ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }

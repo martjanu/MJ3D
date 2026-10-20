@@ -51,11 +51,14 @@ namespace Ashvale.UI
             UIFactory.TopLeft(gold.rectTransform, 0f, 312f, w, 20f);
         }
 
+        Vector3 openedAt;
+
         void OnRequested(ServiceRequestedEvent e)
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != Desert.CampTent.ServiceId) return;
             service = e.serviceId;
             point = e.point;
+            openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;
             Open();
         }
 
@@ -64,8 +67,9 @@ namespace Ashvale.UI
             base.Update();
             // Walked away (or something else moved the hero): close.
             var hero = Hero.Current;
-            if (IsOpen && point != null && hero != null &&
-                Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, point.transform.position) > point.InteractRange + 2.5f)
+            if (IsOpen && hero != null && (point != null
+                    ? Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, point.transform.position) > point.InteractRange + 2.5f
+                    : Ashvale.Interaction.PlayerInteraction.Distance(hero.transform.position, openedAt) > 4f))   // opened by talking to someone
                 Close();
             if (IsOpen && Time.frameCount % 15 == 0) Refresh();
         }
