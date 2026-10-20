@@ -30,6 +30,7 @@ namespace Ashvale.AI
             {
                 case "enemy_mummy_priest": e.gameObject.AddComponent<MummyPriestSkills>(); break;
                 case "enemy_giant_scorpion": e.gameObject.AddComponent<ScorpionSkills>(); break;
+                case "enemy_giant_snake": e.gameObject.AddComponent<SnakeSkills>(); break;
                 case "enemy_cursed_skeleton": e.gameObject.AddComponent<ArcherSkills>(); break;
                 case TombWardenId: e.gameObject.AddComponent<ArcherSkills>().warden = true; break;
             }
@@ -127,6 +128,23 @@ namespace Ashvale.AI
         }
 
         protected static Vector3 Rotate(Vector3 dir, float degrees) => Quaternion.Euler(0f, degrees, 0f) * dir;
+
+        /// <summary>A projectile from a given point, its hit radius as big as it looks.</summary>
+        protected void ArrowFrom(Vector3 origin, Vector3 dir, float damage, float speed, float range, Color color, float scale, DamageType type)
+        {
+            var info = Hit(damage, type);
+            CombatFx.LaunchProjectile(new ProjectileSpec
+            {
+                origin = origin, direction = dir, speed = speed, maxDistance = range, radius = Mathf.Max(0.3f, scale * 0.7f),
+                targetMask = 1 << Layers.Player, damage = info, color = color, visualScale = scale
+            });
+        }
+
+        /// <summary>How big the creature is (its definition scale, at least 1): bosses' moves grow with them.</summary>
+        protected float Size => ai != null && ai.Definition != null ? Mathf.Max(1f, ai.Definition.scale) : 1f;
+
+        /// <summary>Wait in game time (moves run inside the skill coroutine).</summary>
+        protected static IEnumerator Wait(float seconds) { for (float t = 0f; t < seconds; t += Time.deltaTime) yield return null; }
     }
 
     /// <summary>
@@ -144,7 +162,12 @@ namespace Ashvale.AI
         LineRenderer bandage;
         Transform model;
         static readonly Color Linen = new Color(0.92f, 0.86f, 0.68f), Sand = new Color(1f, 0.72f, 0.3f);
-        public const float BandageRange = 17f, SlamRadius = 6.5f;
+        // the priest is huge (scale 4.6): his moves are sized to him
+        float BandageRange => 4.4f * Size;          // ~20 m
+        float BandageWidth => 0.65f * Size;         // ~3 m strip
+        float SlamRadius => 2.3f * Size;            // ~10.5 m ring
+        float SlamWarn => 1.2f + Size * 0.18f;      // ~2 s to get out of a ring that big
+        float HandHeight => 0.75f * Size;
 
         protected override void Start()
         {
@@ -203,7 +226,7 @@ namespace Ashvale.AI
 
         protected override IEnumerator Pick(float d)
         {
-            if (d <= SlamRadius - 1f && Time.time >= nextSlam) { nextSlam = Time.time + 13f; nextSkill = Time.time + 2.5f; return Slam(); }
+            if (d <= SlamRadius * 0.8f && Time.time >= nextSlam) { nextSlam = Time.time + 13f; nextSkill = Time.time + 2.5f; return Slam(); }
             if (d >= 4.5f && d <= BandageRange - 1f && Time.time >= nextBandage) { nextBandage = Time.time + 10f; nextSkill = Time.time + 2f; return Bandage(); }
             if (d > 7f && Time.time >= nextOrbs) { nextOrbs = Time.time + 8f; nextSkill = Time.time + 1.5f; return Orbs(); }
             return null;
@@ -214,24 +237,24 @@ namespace Ashvale.AI
             Vector3 dir = ToHero.normalized;
             Face(dir);
             Vector3 from = transform.position;
-            BossTelegraphs.Strip(from, dir, BandageRange, 1.6f, 0.75f, new Color(1f, 0.25f, 0.15f));
+            BossTelegraphs.Strip(from, dir, BandageRange, BandageWidth, 0.9f, new Color(1f, 0.25f, 0.15f));
             UIMessageEvent.Show("The Mummy Priest uncoils a bandage...", Linen);
             float t = 0f;
-            while (t < 0.75f) { t += Time.deltaTime; yield return null; }
+            while (t < 0.9f) { t += Time.deltaTime; yield return null; }
 
             // the bandage flies
             bandage = Line(Linen);
-            Vector3 hand = from + Vector3.up * 2.4f;
+            bandage.startWidth = 0.14f * Size; bandage.endWidth = 0.1f * Size;
             float reach = 0f, speed = 30f;
             bool caught = false;
             while (reach < BandageRange)
             {
                 reach += speed * Time.deltaTime;
                 Vector3 tip = from + dir * Mathf.Min(reach, BandageRange);
-                bandage.SetPosition(0, transform.position + Vector3.up * 2.4f);
+                bandage.SetPosition(0, transform.position + Vector3.up * HandHeight);
                 bandage.SetPosition(1, tip + Vector3.up * 1.1f);
                 Vector3 p = hero.transform.position - tip; p.y = 0f;
-                if (p.magnitude <= 1.1f) { caught = true; break; }
+                if (p.magnitude <= BandageWidth * 0.5f + 0.3f) { caught = true; break; }
                 yield return null;
             }
             if (!caught)
@@ -241,7 +264,7 @@ namespace Ashvale.AI
                 while (back > 0f)
                 {
                     back -= speed * 1.4f * Time.deltaTime;
-                    bandage.SetPosition(0, transform.position + Vector3.up * 2.4f);
+                    bandage.SetPosition(0, transform.position + Vector3.up * HandHeight);
                     bandage.SetPosition(1, from + dir * Mathf.Max(0f, back) + Vector3.up * 1.1f);
                     yield return null;
                 }
@@ -263,7 +286,7 @@ namespace Ashvale.AI
                 float stop = 2.2f + transform.localScale.x * 0.25f;
                 if (to.magnitude > stop) Slide(to.normalized * Mathf.Min(to.magnitude - stop, 22f * Time.deltaTime));
                 Face(to);
-                bandage.SetPosition(0, transform.position + Vector3.up * 2.4f);
+                bandage.SetPosition(0, transform.position + Vector3.up * HandHeight);
                 bandage.SetPosition(1, hero.transform.position + Vector3.up * 1.1f);
                 if (to.magnitude <= stop) break;
                 yield return null;
@@ -275,16 +298,18 @@ namespace Ashvale.AI
         IEnumerator Slam()
         {
             Face(ToHero);
-            BossTelegraphs.Circle(transform.position, SlamRadius, 1.2f, Sand);
+            float warn = SlamWarn;
+            BossTelegraphs.Circle(transform.position, SlamRadius, warn, Sand);
             UIMessageEvent.Show("The Mummy Priest rises — get out of the ring!", Sand);
             // up...
             float t = 0f;
             Vector3 baseLocal = model != null ? model.localPosition : Vector3.zero;
-            while (t < 1.2f)
+            float lift = 0.35f * Size;   // he leaps a good part of his own height
+            while (t < warn)
             {
                 t += Time.deltaTime;
-                float k = t / 1.2f;
-                float h = k < 0.75f ? Mathf.SmoothStep(0f, 0.55f, k / 0.75f) : Mathf.Lerp(0.55f, 0f, (k - 0.75f) / 0.25f);
+                float k = t / warn;
+                float h = k < 0.75f ? Mathf.SmoothStep(0f, lift, k / 0.75f) : Mathf.Lerp(lift, 0f, (k - 0.75f) / 0.25f);
                 if (model != null) model.localPosition = baseLocal + Vector3.up * h;
                 yield return null;
             }
@@ -293,6 +318,18 @@ namespace Ashvale.AI
             Vector3 c = transform.position;
             CombatFx.Burst(c + Vector3.up * 0.2f, SlamRadius, Sand, 0.5f);
             VFX.SpellVfx.Burst(c, SlamRadius, Sand);
+            // the pancake: a ring of sand bursts racing out to the edge
+            for (int ring = 1; ring <= 3; ring++)
+            {
+                float r = SlamRadius * ring / 3f;
+                int n = 6 + ring * 5;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = i / (float)n * Mathf.PI * 2f;
+                    VFX.SpellVfx.Burst(c + new Vector3(Mathf.Cos(a) * r, 0.3f, Mathf.Sin(a) * r), 1.2f + Size * 0.25f, new Color(0.85f, 0.68f, 0.42f));
+                }
+            }
+            if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.6f);
             Audio.AudioDirector.Play(Audio.SfxKind.TrapSpikes, 1f, 0.5f);
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SendMessage("Shake", 0.5f, SendMessageOptions.DontRequireReceiver);
             if (HeroWithin(c, SlamRadius))
@@ -315,7 +352,7 @@ namespace Ashvale.AI
             float t = 0f;
             while (t < 0.6f) { t += Time.deltaTime; Face(ToHero); yield return null; }
             dir = ToHero.normalized;
-            for (int i = -1; i <= 1; i++) Arrow(Rotate(dir, i * 14f), 26f, 13f, 22f, Sand, 0.6f, DamageType.Fire);
+            for (int i = -1; i <= 1; i++) ArrowFrom(transform.position + Vector3.up * HandHeight + dir * Size * 0.5f, Rotate(dir, i * 14f), 26f, 13f, 6f * Size, Sand, 0.32f * Size, DamageType.Fire);
         }
 
         LineRenderer Line(Color c)
@@ -413,6 +450,183 @@ namespace Ashvale.AI
                     hero.Damageable.ApplyDamage(info);
                 }
                 yield return null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The Giant Snake (the Weeping Canyon), sized to its body (scale 3.4):
+    /// STRIKE — it rears back and lunges along a long red line, a poisoned bite at the end;
+    /// TAIL SWEEP — the tail whips round in a wide ring (knocked flying, briefly stunned);
+    /// VENOM RAIN — it spits a spray of venom high up that lands in burning pools around you;
+    /// COIL — at half health it coils and hisses: a ring of poison bursts out of the ground around it.
+    /// </summary>
+    public class SnakeSkills : EnemySkillSet
+    {
+        protected override bool Unstoppable => true;
+        protected override float FirstDelay => 2.5f;
+        float nextStrike, nextSweep, nextRain, nextCoil;
+        static readonly Color Venom = new Color(0.55f, 0.95f, 0.25f), Scale = new Color(0.4f, 0.55f, 0.3f);
+        float StrikeLength => 4.2f * Size;     // ~14 m
+        float SweepRadius => 2.3f * Size;      // ~8 m
+        float PoolRadius => 0.8f * Size;       // ~2.7 m
+
+        protected override void Start()
+        {
+            base.Start();
+            nextStrike = Time.time + 2.5f; nextSweep = Time.time + 6f; nextRain = Time.time + 8f; nextCoil = Time.time + 12f;
+        }
+
+        protected override IEnumerator Pick(float d)
+        {
+            bool hurt = ai.Damageable != null && ai.Damageable.Health.Current < ai.Damageable.Health.Max * 0.5f;
+            if (hurt && Time.time >= nextCoil) { nextCoil = Time.time + 16f; nextSkill = Time.time + 2f; return Coil(); }
+            if (d <= SweepRadius * 0.85f && Time.time >= nextSweep) { nextSweep = Time.time + (hurt ? 8f : 11f); nextSkill = Time.time + 1.8f; return Sweep(); }
+            if (d >= 4f && d <= StrikeLength && Time.time >= nextStrike) { nextStrike = Time.time + (hurt ? 6f : 8f); nextSkill = Time.time + 1.5f; return Strike(); }
+            if (d >= 5f && Time.time >= nextRain) { nextRain = Time.time + (hurt ? 9f : 12f); nextSkill = Time.time + 1.5f; return Rain(hurt ? 7 : 5); }
+            return null;
+        }
+
+        IEnumerator Strike()
+        {
+            Vector3 dir = ToHero.normalized;
+            Face(dir);
+            float length = Mathf.Min(StrikeLength, ToHero.magnitude + 3f);
+            Vector3 from = transform.position;
+            BossTelegraphs.Strip(from, dir, length, 0.75f * Size, 0.85f, new Color(1f, 0.3f, 0.1f));
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.6f, 1.6f, from);   // the hiss
+            // rears back while the line shows
+            for (float t = 0f; t < 0.85f; t += Time.deltaTime) { Slide(-dir * 1.5f * Time.deltaTime); yield return null; }
+            bool hit = false;
+            float moved = 0f, speed = length / 0.32f;
+            while (moved < length)
+            {
+                float step = Mathf.Min(speed * Time.deltaTime, length - moved);
+                Slide(dir * step);
+                moved += step;
+                if (!hit && HeroWithin(transform.position + dir * Size * 0.6f, 0.45f * Size + 0.6f))
+                {
+                    hit = true;
+                    var info = Hit(ai.Definition.attackDamage * 1.5f, DamageType.Physical);
+                    info.knockback = 4f; info.poisonPerSecond = ai.Definition.poisonPerSecond * 1.5f; info.poisonSeconds = 6f;
+                    hero.Damageable.ApplyDamage(info);
+                }
+                yield return null;
+            }
+            yield return Wait(0.6f);   // fangs in the dirt: the moment to hit it
+        }
+
+        IEnumerator Sweep()
+        {
+            Vector3 c = transform.position;
+            BossTelegraphs.Circle(c, SweepRadius, 1.15f, new Color(1f, 0.45f, 0.2f));
+            UIMessageEvent.Show("The snake's tail draws back...", Scale);
+            float start = transform.eulerAngles.y;
+            for (float t = 0f; t < 1.15f; t += Time.deltaTime) { transform.rotation = Quaternion.Euler(0f, start - 40f * (t / 1.15f), 0f); yield return null; }
+            // the whip: one fast full turn
+            for (float t = 0f; t < 0.35f; t += Time.deltaTime) { transform.rotation = Quaternion.Euler(0f, start - 40f + 400f * (t / 0.35f), 0f); yield return null; }
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i / 16f * Mathf.PI * 2f;
+                VFX.SpellVfx.Burst(c + new Vector3(Mathf.Cos(a) * SweepRadius * 0.8f, 0.4f, Mathf.Sin(a) * SweepRadius * 0.8f), 1.6f, new Color(0.6f, 0.5f, 0.38f));
+            }
+            if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.45f);
+            if (HeroWithin(c, SweepRadius))
+            {
+                var info = Hit(ai.Definition.attackDamage * 1.2f, DamageType.Physical);
+                info.knockback = 9f; info.stunSeconds = 1f;
+                hero.Damageable.ApplyDamage(info);
+            }
+            Face(ToHero);
+            yield return Wait(0.4f);
+        }
+
+        IEnumerator Rain(int globs)
+        {
+            Face(ToHero);
+            VFX.SpellVfx.CastCharge(transform, DamageType.Physical, 0.7f);
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.5f, 1.8f, transform.position);
+            yield return Wait(0.7f);
+            for (int i = 0; i < globs; i++)
+            {
+                Vector3 at = hero.transform.position + (i == 0 ? Vector3.zero : Random.insideUnitSphere * PoolRadius * 3f);
+                at.y = hero.transform.position.y;
+                StartCoroutine(Glob(transform.position + Vector3.up * Size * 0.8f, at));
+                yield return Wait(0.12f);
+            }
+        }
+
+        IEnumerator Glob(Vector3 from, Vector3 to)
+        {
+            const float flight = 1.1f;
+            BossTelegraphs.Circle(to, PoolRadius, flight, Venom);
+            var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(ball.GetComponent<Collider>());
+            ball.transform.localScale = Vector3.one * 0.25f * Size;
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", Venom); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Venom * 1.5f);
+            ball.GetComponent<Renderer>().sharedMaterial = m;
+            for (float t = 0f; t < flight; t += Time.deltaTime)
+            {
+                if (ball == null) yield break;
+                ball.transform.position = Vector3.Lerp(from, to, t / flight) + Vector3.up * Mathf.Sin(t / flight * Mathf.PI) * 2.5f * Size;
+                yield return null;
+            }
+            Destroy(ball); Destroy(m);
+            VFX.SpellVfx.Burst(to + Vector3.up * 0.3f, PoolRadius, Venom);
+            BossTelegraphs.Patch(to, PoolRadius, Venom, 5f);
+            if (hero != null && HeroWithin(to, PoolRadius))
+            {
+                var info = Hit(ai.Definition.attackDamage * 0.5f, DamageType.Physical);
+                info.poisonPerSecond = ai.Definition.poisonPerSecond; info.poisonSeconds = 4f;
+                hero.Damageable.ApplyDamage(info);
+            }
+            float end = Time.time + 5f, tick = 0.5f;
+            while (Time.time < end && hero != null)
+            {
+                tick -= Time.deltaTime;
+                if (tick <= 0f && HeroWithin(to, PoolRadius))
+                {
+                    tick = 0.5f;
+                    var info = Hit(ai.Definition.attackDamage * 0.15f, DamageType.Physical);
+                    info.poisonPerSecond = 5f; info.poisonSeconds = 3f;
+                    hero.Damageable.ApplyDamage(info);
+                }
+                yield return null;
+            }
+        }
+
+        IEnumerator Coil()
+        {
+            UIMessageEvent.Warn("The snake coils and hisses — poison bursts from the ground!");
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.8f, 1.4f, transform.position);
+            Vector3 c = transform.position;
+            // three rings of venom geysers racing outward
+            for (int ring = 1; ring <= 3; ring++)
+            {
+                float r = SweepRadius * 0.6f * ring;
+                int n = 5 + ring * 3;
+                float off = Random.Range(0f, 360f);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (off + i * 360f / n) * Mathf.Deg2Rad;
+                    StartCoroutine(Geyser(c + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r)));
+                }
+                for (float t = 0f; t < 0.6f; t += Time.deltaTime) { transform.Rotate(0f, 300f * Time.deltaTime, 0f); yield return null; }
+            }
+            Face(ToHero);
+        }
+
+        IEnumerator Geyser(Vector3 at)
+        {
+            float r = 0.45f * Size;
+            BossTelegraphs.Circle(at, r, 0.9f, Venom);
+            yield return Wait(0.9f);
+            VFX.SpellVfx.Burst(at + Vector3.up * 0.5f, r * 1.4f, Venom);
+            if (hero != null && HeroWithin(at, r))
+            {
+                var info = Hit(ai.Definition.attackDamage * 0.6f, DamageType.Physical);
+                info.poisonPerSecond = ai.Definition.poisonPerSecond; info.poisonSeconds = 4f; info.knockback = 3f;
+                hero.Damageable.ApplyDamage(info);
             }
         }
     }

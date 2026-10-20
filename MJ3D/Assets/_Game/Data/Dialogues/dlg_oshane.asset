@@ -14,6 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_oshane
   nodes:
+  - id: siege_start
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch2_outfit_but_kit
+      value: 0
+    - kind: 1
+      key: ch2_siege_done
+      value: 0
+    - kind: 5
+      key: q_ch2_return_home
+      value: 2
+    line: "Look at you: robe, veil, goggles, and water enough to drown a camel. You're
+      ready, child \u2014 all but a roof for the nights. Wait here. My old tent is
+      in the chest by my door, under forty years of rugs..."
+    choices:
+    - text: Thank you, Elder. I'll wait.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch2_siege_go
+        value: 0
+    onEnter: []
   - id: camp_kit
     entry: 1
     entryConditions:
@@ -21,34 +45,29 @@ MonoBehaviour:
       key: q_ch2_giant_snake
       value: 4
     - kind: 1
+      key: ch2_crossing_told
+      value: 0
+    - kind: 1
       key: ch2_kit_given
       value: 0
-    line: 'Sit, child. The priest of the temple is dust, the serpent of the canyon
-      is dead, and our wells run clean. Sunwell owes you more than water. Take this:
-      my own tent, flint and bedroll. It crossed the Sunscar with me when I was young
-      and foolish. Now it carries you home.'
+    line: "Sit, child. The priest is dust, the serpent is dead, our wells run clean
+      \u2014 and still the ground shakes and the storm won't lift. You want to go
+      home, and I won't keep you. The coast road is three days and three nights of
+      open sand. A robe, a hat and a veil for the sun; a wool wrap and fur-lined
+      boots for the nights; goggles for the storm; a bag on your back; water and
+      food for three days. Gather all of it and come back to me. My old tent will
+      be yours."
     choices:
-    - text: Thank you, Elder. I'll bring it home in one piece.
-      next: camp_kit2
+    - text: I'll gather everything, Elder.
+      next: 
       conditions: []
       effects:
-      - kind: 4
-        key: item_camp_kit
-        value: 1
       - kind: 0
-        key: ch2_kit_given
+        key: ch2_crossing_told
         value: 0
       - kind: 7
         key: q_ch2_return_home
         value: 0
-    onEnter: []
-  - id: camp_kit2
-    entry: 0
-    entryConditions: []
-    line: Pitch it where the sand is flat and the wind is behind a rock. Sleep in
-      it and the desert cannot take you far. And when you go north, go at dusk. The
-      coast road is long.
-    choices: []
     onEnter: []
   - id: turnin_early_q_ch2_temple
     entry: 1

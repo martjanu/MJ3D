@@ -29,7 +29,7 @@ namespace Ashvale.Desert
             var s = World.GameSession.Current;
             var hero = Player.Hero.Current;
             if (s == null || hero == null || s.Flags.Has(OutfitFlag)) return;
-            if (Missing(hero).Count == 0) { s.Flags.Set(OutfitFlag, true); s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, OutfitFlag); Core.UIMessageEvent.Show("Your outfit is complete. The coast road waits in the north.", new Color(1f, 0.85f, 0.55f)); }
+            if (Missing(hero).Count == 0) { s.Flags.Set(OutfitFlag, true); s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, OutfitFlag); Core.UIMessageEvent.Show("Your outfit is complete. The coast road starts at the signpost by Sunwell's north gate.", new Color(1f, 0.85f, 0.55f)); }
         }
         public const float ProtectionNeeded = 0.4f;
         public float InteractRange => 3.5f;
@@ -63,8 +63,61 @@ namespace Ashvale.Desert
             return miss;
         }
 
+        /// <summary>One line of the "Return Home" to-do list.</summary>
+        public struct Need { public string text; public bool done; public bool kit; }
+
+        /// <summary>
+        /// The crossing outfit as a to-do list (shown under the quest objective): every piece of clothing, goggles,
+        /// kit, bag, and the water and food counts. A clothing line is also ticked once that protection is already
+        /// reached some other way.
+        /// </summary>
+        public static List<Need> Checklist(Player.Hero hero)
+        {
+            var list = new List<Need>();
+            var inv = hero != null ? hero.GetComponent<Player.HeroInventory>() : null;
+            var dn = hero != null ? hero.GetComponent<Survival.HeroDesertNeeds>() : null;
+            if (inv == null || dn == null) return list;
+            bool sun = dn.Protection(true) >= ProtectionNeeded, cold = dn.Protection(false) >= ProtectionNeeded;
+            var worn = new HashSet<string>();
+            bool goggles = false;
+            for (int i = 0; i < Items.Equipment.SlotCount; i++)
+            {
+                var g = inv.Gear[(Items.WornSlot)i];
+                if (g == null) continue;
+                worn.Add(g.Definition.id);
+                if (g.Definition.stormProtection) goggles = true;
+            }
+            int water = 0, food = 0; bool kit = false;
+            foreach (var it in inv.AllItems())
+            {
+                var d = it.Definition;
+                if (d.id == CampTent.KitItemId) kit = true;
+                if (d.restoreWater >= 0.3f) water += it.Count;
+                else if (d.restoreHunger > 0f) food += it.Count;
+            }
+            bool bag = false;
+            for (int b = 0; b < Player.HeroInventory.BagSlotCount; b++) if (inv.WornBag(b) != null) bag = true;
+            list.Add(new Need { text = "Desert robe (worn)", done = sun || worn.Contains("item_desert_robe") });
+            list.Add(new Need { text = "Sun hat (worn)", done = sun || worn.Contains("item_sun_hat") });
+            list.Add(new Need { text = "Sand veil (worn)", done = sun || worn.Contains("item_sand_veil") });
+            list.Add(new Need { text = "Wool wrap round the neck (worn)", done = cold || worn.Contains("item_wool_wrap") });
+            list.Add(new Need { text = "Fur-lined boots (worn)", done = cold || worn.Contains("item_furlined_boots") });
+            list.Add(new Need { text = "Sand goggles worn on the face", done = goggles });
+            list.Add(new Need { text = "Camp kit (Elder Oshane's tent: she'll give it to you when you have the rest)", done = kit, kit = true });
+            list.Add(new Need { text = "A bag on your back", done = bag });
+            list.Add(new Need { text = "Water  " + Mathf.Min(water, WaterNeeded) + " / " + WaterNeeded + " waterskins", done = water >= WaterNeeded });
+            list.Add(new Need { text = "Food  " + Mathf.Min(food, FoodNeeded) + " / " + FoodNeeded, done = food >= FoodNeeded });
+            return list;
+        }
+
         public void Interact(Player.Hero hero)
         {
+            var st = World.GameSession.Current;
+            if (st != null && !st.Flags.Has(Chapter2Story.SiegeDone))
+            {
+                Core.UIMessageEvent.Show("The coast road: three days and three nights of open sand, north. Gather everything on your list, then speak with Elder Oshane before you go.", new Color(1f, 0.85f, 0.55f));
+                return;
+            }
             var miss = Missing(hero);
             if (miss.Count > 0)
             {
@@ -79,9 +132,8 @@ namespace Ashvale.Desert
         IEnumerator Ready()
         {
             Core.UIMessageEvent.Show("You are ready for the long road to the coast. Somewhere beyond it: a ship, and the way home.", new Color(1f, 0.85f, 0.55f));
-            UI.ScreenPrompt.Show("CHAPTER III", "The Long Road — coming soon", new Color(1f, 0.82f, 0.5f));
-            yield return new WaitForSecondsRealtime(3.5f);
-            UI.ScreenPrompt.Hide();
+            yield return new WaitForSecondsRealtime(1.5f);
+            UI.StoryScreen.ShowChapterTwoEnding();   // the chapter's statistics, like after Chapter I
         }
     }
 }

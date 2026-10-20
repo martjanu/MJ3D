@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Loot_Scarab
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
-  goldMax: 3
+  goldMax: 1
   entries:
   - item: {fileID: 11400000, guid: 2903d292c11954549b7c2291028c4558, type: 2}
-    chance: 0.4
+    chance: 0.54
     min: 1
     max: 1
   gearChance: 0.01

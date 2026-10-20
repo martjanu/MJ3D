@@ -154,6 +154,52 @@ namespace Ashvale.UI
                          : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
+        /// <summary>The end of Chapter II (setting off on the coast road): the chapter's own numbers, like after Chapter I.</summary>
+        public static void ShowChapterTwoEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding2();
+        }
+
+        public void ShowEnding2()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            bool b = st.Ch2Set;   // older saves didn't record where the chapter began: totals then
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All)
+            {
+                if (q.Def == null || !q.Def.id.StartsWith("q_ch2")) continue;
+                total++; if (q.State == QuestState.TurnedIn) turnedIn++;
+            }
+            int worms = s.Flags.Has(Desert.SandwormFight.DoneFlag) ? 1 : 0;
+            while (s.Flags.Has("sandworm_kill_" + (worms + 1)) && worms < 999) worms++;
+            int bosses = (s.Flags.Has("temple_cleared") ? 1 : 0) + (s.Flags.Has("canyon_cleared") ? 1 : 0) + (s.Flags.Has("temple_warden_dead") ? 1 : 0);
+            int places = 0, allPlaces = 0;
+            var dm = Desert.DesertManager.Current;
+            if (dm != null) foreach (var p in dm.Pois) if (p != null) { allPlaces++; if (p.Discovered) places++; }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days in the Sunscar", (s.Clock.Day - (b ? st.Ch2Day : 0) + (b ? 1 : 0)).ToString(), soft, gold) +
+                Row("Time played", PlayTime(st.PlaySeconds - (b ? st.Ch2Seconds : 0f)), soft, gold) +
+                Row("Enemies slain", (st.EnemiesKilled - (b ? st.Ch2Kills : 0)).ToString(), soft, gold) +
+                Row("Sandworms slain", worms.ToString(), soft, gold) +
+                Row("Guardians defeated", bosses + " of 3", soft, gold) + "|" +
+                Row("Deaths", (st.Deaths - (b ? st.Ch2Deaths : 0)).ToString(), soft, gold) +
+                Row("Gold earned", (st.GoldEarned - (b ? st.Ch2Gold : 0)).ToString(), soft, gold) +
+                Row("Places found", allPlaces > 0 ? places + " of " + allPlaces : places.ToString(), soft, gold) +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Level", s != null && Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER II · COMPLETE", "THE SUNSCAR", "Sunwell fell — and you reached the sea",
+                "The worms came out of the storm and Sunwell fell. Elder Oshane put her old tent in your arms and sent you north; " +
+                "three days and three nights later you saw the sea. A harbour, ships, and somewhere beyond them, the way home. " +
+                "Chapter III — coming soon. (Your last save is in Sunwell, just before the worms came.)",
+                lines,
+                Cinematics.CutsceneGallery.Active ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
+                Cinematics.CutsceneGallery.Active ? new System.Action[] { Close } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
         static string Row(string label, string value, string labelHex, string valueHex) =>
             "<color=#" + labelHex + ">" + label + "</color>   <color=#" + valueHex + "><b>" + value + "</b></color>\n";
 

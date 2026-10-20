@@ -11,7 +11,7 @@ namespace Ashvale.UI
     /// rarity border. Hover shows the tooltip; left click invokes <see cref="Clicked"/>.
     /// </summary>
     public class ItemSlotView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler,
-                                IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
+                                IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler, IInitializePotentialDragHandler
     {
         /// <summary>The bag can rearrange: hold and drag an item onto another slot (move or swap).</summary>
         public bool Draggable;
@@ -106,6 +106,15 @@ namespace Ashvale.UI
 
         // ---------------- drag & drop ----------------
 
+        /// <summary>
+        /// Slots that can't be dragged (worn gear) never start a drag: a click that moves the mouse a few pixels
+        /// would otherwise turn into a drag and the click (unequip) would be lost.
+        /// </summary>
+        public void OnInitializePotentialDrag(PointerEventData e)
+        {
+            if (!Draggable || item == null) e.pointerDrag = null;
+        }
+
         public void OnBeginDrag(PointerEventData e)
         {
             if (!Draggable || item == null || e.button != PointerEventData.InputButton.Left) return;
@@ -143,6 +152,9 @@ namespace Ashvale.UI
             dragging = null;
             if (ghost != null) { Destroy(ghost.gameObject); ghost = null; }
             Set(item);   // restore the faded glyph
+            // dropped back onto itself: that was a slightly shaky click, not a move
+            var over = e.pointerCurrentRaycast.gameObject;
+            if (over != null && over.transform.IsChildOf(transform) && e.button == PointerEventData.InputButton.Left) Clicked?.Invoke(this);
         }
 
         public void OnDrop(PointerEventData e)

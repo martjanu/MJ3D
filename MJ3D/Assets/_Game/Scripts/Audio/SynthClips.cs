@@ -12,7 +12,7 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing }
     public enum AmbienceKind { None, Village, Night, Cave }
 
     /// <summary>
@@ -227,6 +227,12 @@ namespace Ashvale.Audio
                 case MusicKind.Canyon: return Cave("music_canyon", 45, new[] { 0, 2, 3, 5, 7, 8, 10 }, 42f, true);
                 case MusicKind.DesertBoss: return Pad("music_desert_boss", new[] { "50,54,57", "51,55,58", "50,54,57", "48,51,55" }, 2f, 0.34f, 0.32f, 2,
                     "74:1,75:1,78:1,75:1,74:2,72:2,74:1,75:1,78:1,79:1,78:2,75:2", 3);
+                // the fall of Sunwell: driving, breathless, low drone under a racing hijaz line
+                case MusicKind.Siege: return Pad("music_siege", new[] { "38,50,54,57", "39,51,55,58", "38,50,54,57", "36,48,51,55", "38,50,54,57", "43,55,58,62", "39,51,55,58", "38,50,54,57" }, 1.6f, 0.36f, 0.4f, 2,
+                    "74:0.5,75:0.5,78:0.5,79:0.5,78:1,75:1,74:0.5,75:0.5,74:0.5,72:0.5,70:2,74:0.5,75:0.5,78:0.5,81:0.5,82:1,81:1,79:0.5,78:0.5,75:0.5,74:0.5,75:2,82:0.5,81:0.5,79:0.5,78:0.5,79:1,78:1,75:0.5,74:0.5,72:0.5,70:0.5,74:2", 3);
+                // the long walk to the coast: wide, tired, hopeful
+                case MusicKind.Crossing: return Pad("music_crossing", new[] { "50,57,62", "48,55,60", "46,53,58", "45,52,57", "50,57,62", "55,58,62", "53,57,60", "57,61,64" }, 4.5f, 0.24f, 0.05f, 1,
+                    "74:3,72:1,70:2,69:2,67:4,0:2,69:1,70:1,72:3,74:1,75:2,74:2,72:4,0:4,77:2,76:2,74:4,72:2,70:2,69:6,0:2", 0);
                 default: return null;
             }
         }

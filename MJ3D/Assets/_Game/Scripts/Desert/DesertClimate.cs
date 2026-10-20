@@ -21,8 +21,19 @@ namespace Ashvale.Desert
         /// <summary>-1 freezing .. 0 comfortable .. +1 scorching.</summary>
         public float Ambient { get; private set; }
         public bool InVillage { get; private set; }
+        /// <summary>A strong storm (or, in the storm season, a gust): slow walking without goggles, more monsters.</summary>
         public bool Storm { get; private set; }
         public float StormStrength { get; private set; }
+        /// <summary>
+        /// Chapter II, from "The Lay of the Land" on: the Sunscar never stops blowing. A haze of sand always hangs
+        /// over the dunes (from Sunwell you can't see the horizon), now and then a hard gust tears through, and on a
+        /// rare calm day it all settles.
+        /// </summary>
+        public bool StormSeason => Chapter2Story.StormSeason;
+        /// <summary>Cutscenes: force a clear sky (the port) or a full storm. Null = the weather decides.</summary>
+        public static float? CinematicStorm;
+        float gustUntil = -1f, nextGust = -1f;
+        StormWall wall;
         public string ZoneName => InVillage ? "Village" : "Open desert";
 
         ParticleSystem dust;
@@ -65,6 +76,8 @@ namespace Ashvale.Desert
 
         void UpdateStorm(GameSession s, float hour)
         {
+            if (StormSeason || CinematicStorm.HasValue) { UpdateSeason(s); return; }
+            if (wall != null) wall.Show(0f);
             float now = AbsHour(s);
             int day = s != null && s.Clock != null ? s.Clock.Day : 1;
             if (day != rolledDay && now > stormEndHour)
@@ -94,8 +107,50 @@ namespace Ashvale.Desert
             if (cam != null) dust.transform.position = cam.transform.position + cam.transform.forward * 8f;
         }
 
+        /// <summary>The storm season: haze all the time, gusts every few minutes, a rare calm day.</summary>
+        void UpdateSeason(GameSession s)
+        {
+            int day = s != null && s.Clock != null ? s.Clock.Day : 1;
+            var rng = new System.Random((s != null ? s.WorldSeed : 7) * 53 + day * 1291);
+            bool calm = rng.NextDouble() < Chapter2Story.CalmDayChance;
+            float t = Time.time;
+            if (nextGust < 0f) nextGust = t + Random.Range(60f, 150f);
+            if (!calm && gustUntil < t && t >= nextGust) { gustUntil = t + Random.Range(45f, 90f); nextGust = gustUntil + Random.Range(150f, 330f); }
+            bool gust = !calm && t < gustUntil;
+            if (CinematicStorm.HasValue) { calm = CinematicStorm.Value <= 0.01f; gust = CinematicStorm.Value > 0.8f; }
+            if (gust != Storm)
+            {
+                Storm = gust;
+                if (!InVillage && !Cinematics.Cutscene.Active)
+                    Core.UIMessageEvent.Warn(gust ? "A gust tears across the dunes. Cover your eyes!" : "The gust passes. The haze hangs on.");
+            }
+            float target = CinematicStorm.HasValue ? CinematicStorm.Value : calm ? 0f : gust ? 1f : Chapter2Story.Haze;
+            StormStrength = Mathf.MoveTowards(StormStrength, target, Time.deltaTime * (CinematicStorm.HasValue ? 2f : 0.2f));
+            bool goggles = HeroHasStormGear();
+            // in Sunwell the air is clear between the houses, but past the walls there is only the storm
+            float fog = InVillage && !CinematicStorm.HasValue ? StormStrength * 0.42f : StormStrength * (goggles ? 0.45f : 1f);
+            DayNightLighting.StormFog = fog;
+            EnsureDust();
+            var em = dust.emission; em.rateOverTime = InVillage ? 0f : 180f * StormStrength * (goggles ? 0.3f : 1f);
+            var cam = Camera.main;
+            var h = Player.Hero.Current;
+            if (CinematicStorm.HasValue) DayNightLighting.StormViewDistance = 12f;   // a cutscene: the storm closes in around the shot
+            else if (cam != null && h != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, h.transform.position);
+            if (cam != null) dust.transform.position = cam.transform.position + cam.transform.forward * 8f;
+            if (wall == null) wall = StormWall.Create(transform, villageCenter, villageRadius + 34f);
+            wall.Show(CinematicStorm.HasValue ? 0f : StormStrength);
+            // a gust stings: without goggles, sand in the eyes
+            if (gust && !goggles && !InVillage && h != null && h.IsAlive && !Cinematics.Cutscene.Active && t >= nextSting)
+            {
+                nextSting = t + 3f;
+                var info = Combat.DamageInfo.Simple(2f, Combat.DamageType.Physical, gameObject);
+                h.Damageable.ApplyDamage(info);
+            }
+        }
+        float nextSting;
+
         /// <summary>Movement multiplier from the storm (1 = none). Goggles and a veil let you walk normally.</summary>
-        public float StormSlow => StormStrength <= 0.01f || InVillage || HeroHasStormGear() ? 1f : Mathf.Lerp(1f, 0.5f, StormStrength);
+        public float StormSlow => StormStrength <= 0.01f || InVillage || HeroHasStormGear() || (StormSeason && !Storm) ? 1f : Mathf.Lerp(1f, 0.5f, StormStrength);
 
         public static bool HeroHasStormGear()
         {

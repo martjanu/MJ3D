@@ -53,6 +53,8 @@ namespace Ashvale.Player
         [Min(0)] public float armorWearPerHit = 0.5f;
         [Tooltip("Mana the hero must spend for a worn mage piece to lose all its durability (mage gear wears by spellcasting, not by hits). 0 = never.")]
         [Min(0)] public float magicWearManaLife = 4000f;
+        [Tooltip("Clothes (no armor, only sun / cold / sand protection) wear this much slower from hits than armor.")]
+        [Range(0f, 1f)] public float clothWearFactor = 0.12f;
 
         [Header("Weight")]
         [Tooltip("Slowest speed multiplier when far over the weight limit.")]

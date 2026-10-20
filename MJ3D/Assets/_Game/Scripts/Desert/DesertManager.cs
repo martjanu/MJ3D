@@ -73,9 +73,11 @@ namespace Ashvale.Desert
             VillageTrail.Build(climate != null ? climate.villageCenter : Vector3.zero, climate != null ? climate.villageRadius : 58f);
             if (session != null) session.Arrived("The Sunscar", "Far from home");
             wasInVillage = InVillageNow();   // inside or out right now (a loaded save keeps its own village-exit snapshot)
+            nextWormRoll = Time.time + 30f;
+            if (session != null && session.Flags.Has(SandwormFight.EscapedFlag) && !session.Flags.Has(SandwormFight.DoneFlag) && !wasInVillage) wormComesBack = true;
             ready = true;
             if (firstArrival) StartCoroutine(FirstArrival(session));
-            else if (session != null && session.Flags.Has("ch2_arrived") && !session.Flags.Has(SandwormFight.DoneFlag) && Hero.Current != null)
+            else if (session != null && session.Flags.Has("ch2_arrived") && !SandwormFight.Resolved(session) && Hero.Current != null && !InSafeZone())
                 StartCoroutine(ResumeWorm());   // saved in the middle of the worm fight
         }
 
@@ -86,9 +88,19 @@ namespace Ashvale.Desert
         }
 
         /// <summary>The worm is dead: Chapter II proper begins (the village, the way home).</summary>
-        public void AfterSandworm()
+        /// <summary>The opening is over: killed, or (escaped) the hero reached Sunwell with the worm still alive.</summary>
+        public void AfterSandworm(bool escaped)
         {
-            StartCoroutine(AfterSandwormRoutine());
+            StartCoroutine(AfterSandwormRoutine(escaped));
+        }
+
+        /// <summary>Close enough to Sunwell that no worm will follow.</summary>
+        bool InSafeZone()
+        {
+            var hero = Hero.Current; var climate = DesertClimate.Current;
+            if (hero == null) return false;
+            Vector3 d = hero.transform.position - (climate != null ? climate.villageCenter : Vector3.zero); d.y = 0f;
+            return d.magnitude < SandwormFight.VillageSafe;
         }
 
         /// <summary>Where the hero wakes after dying outside the village: the plaza by the pool.</summary>
@@ -103,11 +115,12 @@ namespace Ashvale.Desert
             return d.magnitude < (climate != null ? climate.villageRadius : 58f);
         }
 
-        IEnumerator AfterSandwormRoutine()
+        IEnumerator AfterSandwormRoutine(bool escaped)
         {
             yield return new WaitForSeconds(3f);
-            UIMessageEvent.Show("Sand, everywhere. The light took you far from Ashvale... There are houses to the north.", new Color(1f, 0.9f, 0.7f));
             var session = GameSession.Current;
+            if (escaped) { if (session != null) session.StartQuest(ReturnHomeQuest); yield break; }
+            UIMessageEvent.Show("Sand, everywhere. The light took you far from Ashvale... There are houses to the north.", new Color(1f, 0.9f, 0.7f));
             if (session != null) session.StartQuest(ReturnHomeQuest);
             // dying on the way to the village (before it was ever reached) also wakes you in Sunwell
             if (session != null && !session.HasVillageExitSnapshot) session.MarkLeftVillage();
@@ -126,6 +139,7 @@ namespace Ashvale.Desert
             for (float t = 0f; t < 5f && session.IsTraveling; t += Time.unscaledDeltaTime) yield return null;
             if (session.SaveGame()) UIMessageEvent.Show("Chapter II — game saved", new Color(0.8f, 0.9f, 0.7f));
             session.Flags.Set("ch2_arrived", true);
+            session.Statistics.MarkChapter2(session.Clock.Day);
             session.Flags.Set("chapter2_started", true);
             var hero = Hero.Current;
             if (hero != null)
@@ -139,6 +153,54 @@ namespace Ashvale.Desert
             if (h != null) SandwormFight.Opening(h.transform.position, h.transform.eulerAngles.y);
         }
 
+        // ---------------- roaming sandworms ----------------
+
+        bool wormComesBack;
+        float nextWormRoll, wormCooldownUntil;
+
+        /// <summary>
+        /// Out in the open desert a sandworm can always pick up the hero's scent (and the one you escaped from at the start
+        /// comes looking for you once you leave Sunwell). None follows you near the village: it turns back and sinks away.
+        /// </summary>
+        void Worms(Hero hero, GameSession session)
+        {
+            if (session == null || hero == null || !hero.IsAlive) return;
+            if (VillageSiege.Active || Chapter2Story.FinaleRunning) { if (SandwormFight.Roamer != null) SandwormFight.SendRoamerAway(); return; }
+            bool safe = InSafeZone();
+            if (SandwormFight.InProgress) { if (safe) SandwormFight.Escape(); return; }
+            var roamer = SandwormFight.Roamer;
+            if (roamer != null)
+            {
+                Vector3 d = roamer.transform.position - hero.transform.position; d.y = 0f;
+                if (safe) { SandwormFight.SendRoamerAway(); UIMessageEvent.Show("The worm turns back at the edge of Sunwell and sinks into the sand.", new Color(1f, 0.9f, 0.7f)); wormCooldownUntil = Time.time + 120f; }
+                else if (d.magnitude > 140f) { SandwormFight.SendRoamerAway(); wormCooldownUntil = Time.time + 120f; }
+                return;
+            }
+            if (!SandwormFight.Resolved(session) || safe || SandwormFight.AnyActive) return;
+            if (Time.time < wormCooldownUntil || Time.time < nextWormRoll) return;
+            bool atCamp = session.HasCamp && (session.Camp.Value - hero.transform.position).magnitude < 25f;
+            if (atCamp || NearPoi(hero.transform.position, 40f)) { nextWormRoll = Time.time + 5f; return; }
+            Vector3 v = hero.transform.position - (DesertClimate.Current != null ? DesertClimate.Current.villageCenter : Vector3.zero); v.y = 0f;
+            if (v.magnitude < SandwormFight.VillageSafe + 15f) return;   // a little way out first
+            float chance = wormComesBack ? 0.55f : 0.08f;
+            nextWormRoll = Time.time + (wormComesBack ? 20f : 40f);
+            if (Random.value > chance) return;
+            wormComesBack = false;
+            wormCooldownUntil = Time.time + 240f;
+            SandwormFight.SpawnRoamer(hero.transform.position);
+        }
+
+        bool NearPoi(Vector3 p, float r)
+        {
+            foreach (var poi in pois)
+            {
+                if (poi == null) continue;
+                Vector3 d = poi.transform.position - p; d.y = 0f;
+                if (d.magnitude < r) return true;
+            }
+            return false;
+        }
+
         void VillageTrailOnly()
         {
             var c = DesertClimate.Current;
@@ -150,6 +212,7 @@ namespace Ashvale.Desert
             if (World.TitleScene.Active) return;
             var hero = Hero.Current;
             var climate = DesertClimate.Current;
+            if (ready && hero != null) Chapter2Story.Tick(hero);   // story beats, the outfit, the siege
             if (!ready || hero == null || Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
             bool inVillage = climate != null && climate.InVillage;
@@ -164,9 +227,12 @@ namespace Ashvale.Desert
             if (session != null && inVillage != wasInVillage && !Cinematics.Cutscene.Active)
             {
                 if (inVillage) session.MarkInVillage();
-                else if (session.Flags.Has(SandwormFight.DoneFlag)) session.MarkLeftVillage();   // everything from here on is undone by dying out there
+                else if (SandwormFight.Resolved(session)) session.MarkLeftVillage();   // everything from here on is undone by dying out there
+                if (!inVillage && session.Flags.Has(SandwormFight.EscapedFlag) && !session.Flags.Has(SandwormFight.DoneFlag))
+                { wormComesBack = true; nextWormRoll = Time.time + 25f; }   // the worm you ran from is still out there
             }
             wasInVillage = inVillage;
+            if (!Cinematics.Cutscene.Active) Worms(hero, session);
             if (!Cinematics.Cutscene.Active)   // the camera tour isn't the hero walking there
                 foreach (var p in pois) if (p != null) p.CheckDiscovered(hero.transform.position);
         }

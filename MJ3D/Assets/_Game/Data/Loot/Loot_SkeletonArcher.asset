@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
   m_Name: Loot_SkeletonArcher
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
-  goldMin: 2
-  goldMax: 6
+  goldMin: 0
+  goldMax: 2
   entries:
   - item: {fileID: 11400000, guid: 48d1878075dbfb845bf5d05927f742a4, type: 2}
-    chance: 0.7
+    chance: 0.945
     min: 1
     max: 2
   - item: {fileID: 11400000, guid: fa7c55afbed707647ad7d16a25737261, type: 2}

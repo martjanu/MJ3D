@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Glacial Burst
   description: A wide ring of ice that freezes enemies solid for a moment.
   shortLabel: NOVA
-  color: {r: 0.55, g: 0.85, b: 1, a: 1}
+  color: {r: 0.45, g: 0.75, b: 1, a: 1}
   kind: 1
   element: 3
   manaCost: 35.2
@@ -24,7 +24,7 @@ MonoBehaviour:
   castTime: 0.2
   baseDamage: 22.8
   range: 12
-  radius: 6.75
+  radius: 9
   critChance: 0.05
   knockback: 0
   projectileSpeed: 16
@@ -39,3 +39,6 @@ MonoBehaviour:
   slowSeconds: 0
   healAmount: 0
   damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 4

@@ -29,7 +29,7 @@ namespace Ashvale.Desert
             var climate = DesertClimate.Current;
             if (DesertManager.Current == null) { UIMessageEvent.Show("The camp kit is for the open desert."); return false; }
             if (climate != null && climate.InVillage) { UIMessageEvent.Show("No need for a tent in Sunwell — there are beds and shade here."); return false; }
-            if (Cinematics.Cutscene.Active || SandwormFight.InProgress) return false;
+            if (Cinematics.Cutscene.Active || SandwormFight.AnyActive) return false;
             if (session.HasCamp) { UIMessageEvent.Warn("Your tent is already pitched out in the sand. Walk back and pack it up first."); return false; }
             if (AI.EnemyAI.AwakeEnemyNear(hero.transform.position, 18f)) { UIMessageEvent.Warn("Not with enemies this close!"); return false; }
             Vector3 at = hero.transform.position + hero.transform.forward * 2.5f;

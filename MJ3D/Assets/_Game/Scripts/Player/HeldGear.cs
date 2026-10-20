@@ -243,6 +243,13 @@ namespace Ashvale.Player
                     if (Kit(hm != null ? hm.lantern : null, grip, new Vector3(0f, -0.2f, 0f), Vector3.zero, 0.34f) == null)
                         Part(PrimitiveType.Cube, grip, new Vector3(0f, 0f, 0.12f), new Vector3(0.18f, 0.24f, 0.18f), Mat(new Color(1f, 0.8f, 0.4f), 2f));
                     break;
+                case "item_sunscar_map":
+                case "item_hollow_map":
+                    // a rolled map: parchment scroll with two dark caps
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.08f, 0.02f), new Vector3(0.07f, 0.17f, 0.07f), Mat(new Color(0.88f, 0.8f, 0.6f)));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.25f, 0.02f), new Vector3(0.085f, 0.012f, 0.085f), Mat(DarkWood));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, -0.09f, 0.02f), new Vector3(0.085f, 0.012f, 0.085f), Mat(DarkWood));
+                    break;
                 default:
                     // unknown gear: a generic blade for weapons, a small shield for anything else in the off hand
                     if (d.category == ItemCategory.Weapon) Blade(grip, 0.6f, 0.06f, Iron);

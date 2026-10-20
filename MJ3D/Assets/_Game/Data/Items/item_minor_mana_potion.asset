@@ -20,7 +20,7 @@ MonoBehaviour:
   iconColor: {r: 0.2, g: 0.4, b: 0.95, a: 1}
   category: 3
   slot: 0
-  weight: 0.3
+  weight: 0.51
   value: 18
   maxStack: 10
   canRollRarity: 0

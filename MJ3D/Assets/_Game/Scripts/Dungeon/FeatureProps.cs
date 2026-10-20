@@ -42,6 +42,24 @@ namespace Ashvale.Dungeon
             return -1;
         }
 
+        float nextCheck;
+
+        // walking up to the door with its key in the bag unlocks it (no need to find the click spot in the dark)
+        void Update()
+        {
+            if (Time.time < nextCheck) return;
+            nextCheck = Time.time + 0.3f;
+            var hero = Hero.Current;
+            if (hero == null || !hero.IsAlive) return;
+            Vector3 d = hero.transform.position - transform.position; d.y = 0f;
+            if (d.magnitude > 2.8f) return;
+            var inv = hero.GetComponent<HeroInventory>();
+            int slot = KeySlot(inv);
+            if (slot < 0) return;
+            inv.Bag.RemoveAt(slot, 1);
+            Open(true);
+        }
+
         /// <summary>True when the hero carries this door's key (the cursor shows a padlock otherwise).</summary>
         public bool HeroHasKey(Hero hero) => hero != null && KeySlot(hero.GetComponent<HeroInventory>()) >= 0;
 

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Storm Chain
   description: Lightning that leaps between six foes.
   shortLabel: CHAIN
-  color: {r: 0.7, g: 0.6, b: 1, a: 1}
+  color: {r: 1, g: 0.82, b: 0.45, a: 1}
   kind: 2
   element: 4
   manaCost: 32
@@ -39,3 +39,6 @@ MonoBehaviour:
   slowSeconds: 0
   healAmount: 0
   damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 3

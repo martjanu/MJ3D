@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
   m_Name: Loot_MummyPriest
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
-  goldMin: 220
-  goldMax: 380
+  goldMin: 60
+  goldMax: 110
   entries:
   - item: {fileID: 11400000, guid: 3b6b0c124308b60479f729c54650dc9e, type: 2}
     chance: 1

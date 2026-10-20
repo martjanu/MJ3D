@@ -23,7 +23,7 @@ MonoBehaviour:
   - 0.5
   - 0.25
   - 0.1
-  secondsRestedToCollapse: 600
+  secondsRestedToCollapse: 420
   fatiguePenaltyAbove: 0.75
   tiredSlowdown: 0.15
   overweightFatigueMultiplier: 1.5

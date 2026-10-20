@@ -194,7 +194,11 @@ namespace Ashvale.Items
             return n;
         }
 
-        public void AddGold(int amount) { if (amount <= 0) return; Gold += amount; Changed?.Invoke(); }
+        /// <param name="earned">False when restoring a save or a snapshot (not counted as gold earned).</param>
+        public void AddGold(int amount, bool earned = true) { if (amount <= 0) return; Gold += amount; Changed?.Invoke(); if (earned) GoldAdded?.Invoke(this, amount); }
+
+        /// <summary>Any inventory received gold (the session counts the hero's bag for "gold earned").</summary>
+        public static event System.Action<Inventory, int> GoldAdded;
 
         public bool SpendGold(int amount)
         {

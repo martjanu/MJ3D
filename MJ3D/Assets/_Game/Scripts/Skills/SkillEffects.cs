@@ -46,13 +46,22 @@ namespace Ashvale.Skills
         {
             Vector3 dir = Flat(aim - hero.transform.position);
             if (dir.sqrMagnitude < 0.01f) dir = hero.transform.forward;
+            float toAim = dir.magnitude;
             dir.Normalize();
+            // exploding spells fly to the exact point under the cursor (within range) and burst there
+            float travel = s.radius > 0f ? Mathf.Clamp(toAim - 0.7f, 0.8f, s.range) : s.range;
+            bool lob = s.style == SpellStyle.Lob;
+            if (lob && Physics.Raycast(hero.transform.position + Vector3.up, dir, out var wall, travel + 0.7f, Layers.WallMask, QueryTriggerInteraction.Ignore))
+                travel = Mathf.Max(0.8f, wall.distance - 1.2f);   // a lob still can't land beyond a wall
             CombatFx.LaunchProjectile(new ProjectileSpec
             {
                 origin = hero.transform.position + Vector3.up * 1.2f + dir * 0.7f,
                 direction = dir,
-                speed = s.projectileSpeed,
-                maxDistance = s.range,
+                speed = lob ? s.projectileSpeed * 0.8f : s.projectileSpeed,
+                maxDistance = travel,
+                arcHeight = lob ? Mathf.Clamp(travel * 0.45f, 2.5f, 6f) : 0f,
+                twin = s.style == SpellStyle.Twin,
+                blueFire = lob,
                 radius = s.projectileRadius,
                 targetMask = Layers.EnemyMask,
                 explodeRadius = s.radius,
@@ -70,6 +79,25 @@ namespace Ashvale.Skills
             for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
             if (s.element == DamageType.Ice || s.element == DamageType.Water) VFX.SpellVfx.FrostNova(c, s.radius);
             else CombatFx.Burst(c + Vector3.up * 0.3f, s.radius, s.color, 0.35f);
+            if (s.style == SpellStyle.ShardRing) hero.StartCoroutine(ShardRing(c, s.radius, s.color));
+        }
+
+        /// <summary>Glacial Burst: rings of ice shards race outward to the edge of the blast.</summary>
+        static System.Collections.IEnumerator ShardRing(Vector3 c, float radius, Color color)
+        {
+            Color deep = Color.Lerp(color, new Color(0.3f, 0.55f, 1f), 0.6f);
+            for (int ring = 1; ring <= 3; ring++)
+            {
+                float r = radius * ring / 3f;
+                int n = 6 + ring * 4;
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (i + ring * 0.37f) / n * Mathf.PI * 2f;
+                    Vector3 p = c + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r + Vector3.up * 0.4f;
+                    VFX.SpellVfx.Impact(p, DamageType.Ice, 0.7f + ring * 0.15f, deep);
+                }
+                yield return new WaitForSeconds(0.09f);
+            }
         }
 
         static void Chain(SkillDefinition s, Hero hero, Vector3 aim)
@@ -89,7 +117,18 @@ namespace Ashvale.Skills
             {
                 chainHit.Add(current);
                 Vector3 to = current.transform.position + Vector3.up * 1f;
-                CombatFx.Line(from, to, s.color, 0.2f);
+                if (s.style == SpellStyle.WhiteArc)
+                {
+                    VFX.SpellVfx.Bolt(from, to, Color.Lerp(s.color, Color.white, 0.7f), true);
+                    CombatFx.Line(from, to, Color.white, 0.25f);
+                }
+                else CombatFx.Line(from, to, s.color, 0.2f);
+                if (s.style == SpellStyle.SkyStrike)
+                {
+                    // the storm answers: a bolt straight down from the sky onto every target
+                    VFX.SpellVfx.Bolt(to + new Vector3(0.6f, 14f, -0.4f), current.transform.position, new Color(1f, 0.85f, 0.45f), true);
+                    VFX.SpellVfx.Burst(current.transform.position + Vector3.up * 0.2f, 1.2f, new Color(1f, 0.85f, 0.45f));
+                }
                 current.ApplyDamage(Damage(s, hero, mult));
                 mult *= s.chainFalloff;
                 from = to;
@@ -159,9 +198,12 @@ namespace Ashvale.Skills
             float healed = Mathf.Max(0f, r.final) * s.drainShare;
             if (healed > 0f) hero.Damageable.Heal(healed);
             Vector3 a = target.transform.position + Vector3.up * 1f, b = origin + Vector3.up * 1.2f;
-            VFX.SpellVfx.Bolt(a, b, s.color, false);
-            CombatFx.Line(a, b, new Color(0.9f, 0.1f, 0.2f), 0.35f);
-            VFX.SpellVfx.Impact(b, DamageType.Necrotic, 0.6f, s.color);
+            // a dark, smoky thread: almost black with a dull blood-red glow
+            Color dark = new Color(0.28f, 0.02f, 0.1f);
+            VFX.ShadowThread.Play(target.transform, hero.transform, a, b, 0.75f);
+            VFX.SpellVfx.Burst(a, 1.1f, new Color(0.1f, 0.09f, 0.1f));          // black smoke torn out of the victim
+            VFX.SpellVfx.Impact(a, DamageType.Necrotic, 0.9f, dark);
+            VFX.SpellVfx.Impact(b, DamageType.Necrotic, 0.6f, dark);
         }
 
         /// <summary>A lance of ice straight toward the cursor: every enemy on the line is hit and slowed.</summary>
@@ -200,6 +242,26 @@ namespace Ashvale.Skills
             for (int i = 0; i < targets.Count; i++)
                 if ((targets[i].Tags & s.damagesTags) != 0) targets[i].ApplyDamage(info);
             VFX.SpellVfx.HolyLight(c, s.radius);
+            if (s.style == SpellStyle.SunPillar) hero.StartCoroutine(SunPillar(c, s.radius));
+        }
+
+        /// <summary>Radiance: a column of sunlight drops on the caster and rays race out across the ground.</summary>
+        static System.Collections.IEnumerator SunPillar(Vector3 c, float radius)
+        {
+            Color gold = new Color(1f, 0.82f, 0.35f);
+            VFX.SpellVfx.Bolt(c + Vector3.up * 16f, c + Vector3.up * 0.2f, gold, false);
+            VFX.SpellVfx.Burst(c + Vector3.up * 0.3f, radius * 0.5f, gold);
+            const int Rays = 8;
+            for (int step = 1; step <= 4; step++)
+            {
+                float r = radius * step / 4f;
+                for (int i = 0; i < Rays; i++)
+                {
+                    float a = i / (float)Rays * Mathf.PI * 2f + step * 0.12f;
+                    VFX.SpellVfx.Burst(c + new Vector3(Mathf.Cos(a), 0.15f, Mathf.Sin(a)) * r, 0.6f, gold);
+                }
+                yield return new WaitForSeconds(0.07f);
+            }
         }
     }
 }

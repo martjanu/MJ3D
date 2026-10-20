@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Chain Lightning II
   description: Lightning that leaps further, between more foes, and hits harder.
   shortLabel: CHAIN
-  color: {r: 0.7, g: 0.6, b: 1, a: 1}
+  color: {r: 0.86, g: 0.9, b: 1, a: 1}
   kind: 2
   element: 4
   manaCost: 27
@@ -41,3 +41,4 @@ MonoBehaviour:
   damagesTags: 3
   delay: 1
   drainShare: 0.5
+  style: 7

@@ -18,6 +18,12 @@ namespace Ashvale.Combat
         public float visualScale;
         /// <summary>Optional: called with the creature hit (boss web bolts cocoon the hero).</summary>
         public System.Action<Damageable> onHit;
+        /// <summary>&gt; 0: a lob that arcs this high over everything and only bursts where it lands.</summary>
+        public float arcHeight;
+        /// <summary>A second, smaller flame spirals around the projectile (Fireball II).</summary>
+        public bool twin;
+        /// <summary>White-blue spectral fire instead of the normal flames (Inferno).</summary>
+        public bool blueFire;
     }
 
     /// <summary>
@@ -34,7 +40,9 @@ namespace Ashvale.Combat
         bool live;
         Renderer rend;
         MaterialPropertyBlock block;
-        VFX.VfxEffect trail;
+        VFX.VfxEffect trail, twinTrail;
+        Transform twinT;
+        float baseY;
 
         void Awake()
         {
@@ -54,7 +62,15 @@ namespace Ashvale.Combat
             transform.localScale = Vector3.one * (s.visualScale > 0f ? s.visualScale : 0.4f);
             // the particle trail is the visual; the graybox sphere stays hidden
             if (rend != null) rend.enabled = false;
-            trail = VFX.SpellVfx.Trail(transform, spec.damage.type, s.color, Mathf.Clamp((s.visualScale > 0f ? s.visualScale : 0.4f) / 0.45f, 0.5f, 1.6f));
+            float ts = Mathf.Clamp((s.visualScale > 0f ? s.visualScale : 0.4f) / 0.45f, 0.5f, 1.6f);
+            baseY = s.origin.y;
+            trail = s.blueFire ? VFX.SpellVfx.BlueFlames(transform, ts * 0.8f, 30f) : VFX.SpellVfx.Trail(transform, spec.damage.type, s.color, ts);
+            if (s.twin)
+            {
+                if (twinT == null) { twinT = new GameObject("Twin Flame").transform; twinT.SetParent(transform, false); }
+                twinT.localPosition = Vector3.right * 1.2f;
+                twinTrail = VFX.SpellVfx.Trail(twinT, spec.damage.type, Color.Lerp(s.color, Color.white, 0.45f), ts * 0.5f);
+            }
             if (rend != null && rend.enabled)
             {
                 rend.GetPropertyBlock(block);
@@ -69,6 +85,22 @@ namespace Ashvale.Combat
             if (!live) return;
             float step = spec.speed * Time.deltaTime;
             int mask = spec.targetMask | Layers.WallMask;
+            if (twinT != null && twinTrail != null)
+            {
+                float a = travelled * 2.2f;
+                twinT.localPosition = new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 0.8f + 0.2f, 0f) * 1.3f;
+            }
+            if (spec.arcHeight > 0f)
+            {
+                // a lob: flies over everything, bursts where it lands
+                travelled += step;
+                float k = Mathf.Clamp01(travelled / Mathf.Max(0.1f, spec.maxDistance));
+                Vector3 flat = spec.origin + spec.direction * Mathf.Min(travelled, spec.maxDistance);
+                flat.y = Mathf.Lerp(baseY, baseY - 1.1f, k) + Mathf.Sin(k * Mathf.PI) * spec.arcHeight;
+                transform.position = flat;
+                if (k >= 1f) Impact(transform.position, null);
+                return;
+            }
 
             if (Physics.SphereCast(transform.position, spec.radius, spec.direction, out var hit, step, mask, QueryTriggerInteraction.Ignore))
             {
@@ -91,7 +123,8 @@ namespace Ashvale.Combat
             {
                 var targets = CombatQuery.InSphere(point, spec.explodeRadius, spec.targetMask);
                 for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
-                if (spec.damage.type == DamageType.Fire) VFX.SpellVfx.Explosion(point, spec.explodeRadius);
+                if (spec.blueFire) { VFX.SpellVfx.BlueWildfire(point, spec.explodeRadius * 2.2f); VFX.SpellVfx.Explosion(point, spec.explodeRadius * 0.8f); }
+                else if (spec.damage.type == DamageType.Fire) VFX.SpellVfx.Explosion(point, spec.explodeRadius);
                 else VFX.SpellVfx.Impact(point, spec.damage.type, Mathf.Clamp(spec.explodeRadius / 1.5f, 1f, 2.5f), spec.color);
             }
             else
@@ -104,6 +137,7 @@ namespace Ashvale.Combat
                 VFX.SpellVfx.Impact(point, spec.damage.type, 1f, spec.color);
             }
             if (trail != null) { trail.transform.position = point; trail.Detach(1.4f); trail = null; }
+            if (twinTrail != null) { twinTrail.Detach(1f); twinTrail = null; }
             CombatFx.ReleaseProjectile(this);
         }
     }

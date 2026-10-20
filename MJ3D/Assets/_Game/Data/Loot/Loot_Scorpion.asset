@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
   m_Name: Loot_Scorpion
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
-  goldMin: 4
-  goldMax: 12
+  goldMin: 1
+  goldMax: 3
   entries:
   - item: {fileID: 11400000, guid: 0ebf43204f6637e4ca12dd750f0e8b6c, type: 2}
-    chance: 0.6
+    chance: 0.81000006
     min: 1
     max: 1
   - item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}

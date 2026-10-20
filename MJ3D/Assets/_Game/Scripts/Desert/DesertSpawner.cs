@@ -63,7 +63,7 @@ namespace Ashvale.Desert
             bool night = World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight;
             int budget = night || (climate != null && climate.Storm) ? nightBudget : dayBudget;
             if (climate != null && climate.InVillage) return;
-            if (SandwormFight.InProgress) return;   // nothing else joins the worm fight
+            if (SandwormFight.AnyActive || VillageSiege.Active || Chapter2Story.FinaleRunning) return;   // nothing else joins the worm fight
             if (live.Count >= budget || Cinematics.Cutscene.Active) return;
             SpawnPack(hp, night);
         }

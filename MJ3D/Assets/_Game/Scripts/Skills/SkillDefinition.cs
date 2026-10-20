@@ -23,6 +23,26 @@ namespace Ashvale.Skills
         Lance
     }
 
+    /// <summary>How an advanced spell looks different from its basic form (appended values only: saved in assets).</summary>
+    public enum SpellStyle
+    {
+        Plain,
+        /// <summary>Projectile: a second flame spirals around it.</summary>
+        Twin,
+        /// <summary>Projectile: a white-blue spectral fireball lobbed high, bursting into wildfire where it lands.</summary>
+        Lob,
+        /// <summary>Chain: every target is also struck by lightning from the sky.</summary>
+        SkyStrike,
+        /// <summary>Nova: a ring of ice shards bursts outward to the edge.</summary>
+        ShardRing,
+        /// <summary>Holy light: a pillar of sunlight and rays racing out across the ground.</summary>
+        SunPillar,
+        /// <summary>Drain: a dark, smoky shadow thread.</summary>
+        Shadow,
+        /// <summary>Chain: brighter, white-hot arcs.</summary>
+        WhiteArc
+    }
+
     /// <summary>
     /// One skill (= one skill book). Fireball Lv1 and Fireball Lv2 are separate assets.
     /// Damage and healing scale with the hero's spell power.
@@ -98,5 +118,9 @@ namespace Ashvale.Skills
         [Min(0)] public float delay = 1f;
         [Tooltip("Drain: share of the damage dealt that heals the hero.")]
         [Range(0f, 2f)] public float drainShare = 0.5f;
+
+        [Header("Look")]
+        [Tooltip("Advanced spells look different from the basic ones: flight, colour, animation.")]
+        public SpellStyle style = SpellStyle.Plain;
     }
 }

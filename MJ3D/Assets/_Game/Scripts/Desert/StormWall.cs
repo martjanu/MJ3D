@@ -1,0 +1,68 @@
+using UnityEngine;
+
+namespace Ashvale.Desert
+{
+    /// <summary>
+    /// The storm season seen from Sunwell: a ring of huge, slowly rolling billows of sand around the village walls,
+    /// so from inside the village the horizon is gone in every direction (the air between the houses stays clear).
+    /// </summary>
+    public class StormWall : MonoBehaviour
+    {
+        ParticleSystem ps;
+        float shown = -1f;
+
+        public static StormWall Create(Transform parent, Vector3 center, float radius)
+        {
+            var go = new GameObject("Storm Wall");
+            go.transform.SetParent(parent, false);
+            go.transform.position = center + Vector3.up * 6f;
+            go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);   // circle shape lies flat
+            var w = go.AddComponent<StormWall>();
+            w.Build(radius);
+            return w;
+        }
+
+        void Build(float radius)
+        {
+            ps = gameObject.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main;
+            m.loop = true; m.playOnAwake = false;
+            m.startLifetime = new ParticleSystem.MinMaxCurve(9f, 14f);
+            m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 1.2f);
+            m.startSize = new ParticleSystem.MinMaxCurve(26f, 44f);
+            m.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            m.startColor = new ParticleSystem.MinMaxGradient(new Color(0.78f, 0.6f, 0.38f, 0.7f), new Color(0.62f, 0.46f, 0.28f, 0.85f));
+            m.maxParticles = 320;
+            m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = radius; sh.radiusThickness = 0.15f; sh.arc = 360f;
+            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.Local;
+            vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);   // the wall slowly turns around the village
+            vel.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.25f), new GradientAlphaKey(1f, 0.75f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Smoke, VFX.VfxBlend.Alpha, 1f);
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.maxParticleSize = 3f;
+            r.sortingFudge = 50f;
+            var ts = ps.textureSheetAnimation; ts.enabled = true; ts.mode = ParticleSystemAnimationMode.Grid; ts.numTilesX = 4; ts.numTilesY = 4;
+            ts.frameOverTime = new ParticleSystem.MinMaxCurve(0f); ts.startFrame = new ParticleSystem.MinMaxCurve(0f, 15f);
+        }
+
+        /// <summary>0 = gone .. 1 = a solid wall of sand.</summary>
+        public void Show(float strength)
+        {
+            if (ps == null) return;
+            if (Mathf.Abs(strength - shown) < 0.02f) return;
+            shown = strength;
+            var em = ps.emission; em.rateOverTime = 30f * Mathf.Clamp01(strength);
+            if (strength > 0.02f && !ps.isPlaying) { ps.Play(); ps.Simulate(10f, true, false); ps.Play(); }   // start already full
+            else if (strength <= 0.02f && ps.isPlaying) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+    }
+}

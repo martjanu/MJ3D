@@ -17,11 +17,11 @@ MonoBehaviour:
   description: 'Tear the life out of the enemy nearest your cursor: it takes dark
     damage and you heal for 60 % of it.'
   shortLabel: LD
-  color: {r: 0.86, g: 0.16, b: 0.27, a: 1}
+  color: {r: 0.45, g: 0.05, b: 0.16, a: 1}
   kind: 6
   element: 5
   manaCost: 24
-  cooldown: 3
+  cooldown: 5
   castTime: 0.25
   baseDamage: 30
   range: 12
@@ -41,4 +41,5 @@ MonoBehaviour:
   healAmount: 0
   damagesTags: 3
   delay: 1
-  drainShare: 0.6
+  drainShare: 0.3
+  style: 6

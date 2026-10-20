@@ -15,14 +15,69 @@ namespace Ashvale.Desert
     /// </summary>
     public static class SandwormFight
     {
-        public const string DoneFlag = "sandworm_dead";
+        public const string DoneFlag = "sandworm_dead";            // the first worm kill (full reward)
+        public const string EscapedFlag = "sandworm_escaped";      // reached Sunwell with the worm still alive
+        const string KillFlag = "sandworm_kill_";                   // + 2, 3, ... for later kills (smaller rewards)
+        /// <summary>The worm won't come this close to Sunwell (distance from the village centre).</summary>
+        public const float VillageSafe = 88f;
+        /// <summary>The opening fight is running (dying restarts it).</summary>
         public static bool InProgress => worm != null && !done;
-        static Sandworm worm;
+        /// <summary>Any worm is hunting the hero right now (the opening one or a roaming one).</summary>
+        public static bool AnyActive => InProgress || (roamer != null && roamer.Hunting);
+        static Sandworm worm, roamer;
         static Vector3 start;
         static bool done;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { worm = null; done = false; }
+        static void Reset() { worm = null; roamer = null; done = false; }
+
+        /// <summary>The opening is over one way or the other: the worm is dead, or the hero made it to Sunwell.</summary>
+        public static bool Resolved(GameSession s) => s != null && (s.Flags.Has(DoneFlag) || s.Flags.Has(EscapedFlag));
+
+        /// <summary>The hero reached the village while the opening worm still hunted: it gives up and stays in the dunes.</summary>
+        public static void Escape()
+        {
+            if (!InProgress) return;
+            done = true;
+            var w = worm; worm = null;
+            if (w != null) { w.Defeated -= OnDefeated; w.Retreat(); }
+            var s = GameSession.Current;
+            if (s != null) s.Flags.Set(EscapedFlag, true);
+            UIMessageEvent.Warn("The worm won't come near Sunwell's walls. It sinks back into the dunes... but it's still out there.");
+            if (DesertManager.Current != null) DesertManager.Current.AfterSandworm(true);
+        }
+
+        /// <summary>A roaming worm hunts the hero out in the open desert (after the opening is over).</summary>
+        public static Sandworm SpawnRoamer(Vector3 heroPos)
+        {
+            if (roamer != null) return roamer;
+            Vector2 r = Random.insideUnitCircle.normalized * 28f;
+            var w = Spawn(heroPos + new Vector3(r.x, 0f, r.y));
+            w.Roaming = true;
+            roamer = w;
+            w.Defeated += OnRoamerDefeated;
+            w.StartFight();
+            UIMessageEvent.Warn("The ground trembles... a sandworm has your scent!");
+            return w;
+        }
+
+        /// <summary>The roaming worm gives up (the hero is near the village, or left it far behind).</summary>
+        public static void SendRoamerAway()
+        {
+            var w = roamer; roamer = null;
+            if (w == null) return;
+            w.Defeated -= OnRoamerDefeated;
+            w.Retreat();
+        }
+
+        public static Sandworm Roamer => roamer;
+
+        static int LaterKills(GameSession s)
+        {
+            int n = 0;
+            while (s != null && s.Flags.Has(KillFlag + (n + 2)) && n < 999) n++;
+            return n;
+        }
 
         public static Sandworm Spawn(Vector3 near)
         {
@@ -83,11 +138,45 @@ namespace Ashvale.Desert
             return true;
         }
 
+        static void OnRoamerDefeated()
+        {
+            roamer = null;
+            Reward();
+        }
+
         static void OnDefeated()
         {
             done = true;
+            worm = null;
+            Reward();
+            if (DesertManager.Current != null) DesertManager.Current.AfterSandworm(false);
+        }
+
+        /// <summary>The first worm ever killed pays in full; every later one less (only XP, a little gold and its teeth).</summary>
+        static void Reward()
+        {
             var s = GameSession.Current;
             var hero = Hero.Current;
+            bool first = s == null || !s.Flags.Has(DoneFlag);
+            if (!first)
+            {
+                int n = LaterKills(s);
+                s.Flags.Set(KillFlag + (n + 2), true);
+                if (hero != null)
+                {
+                    int xp = Mathf.Max(60, 600 / (n + 2)), gold = Random.Range(10, 26);
+                    hero.Stats.AddXp(xp);
+                    EventBus.Publish(new XpGainedEvent { amount = xp, position = hero.transform.position + Vector3.up * 2f });
+                    var inv = hero.GetComponent<HeroInventory>();
+                    if (inv != null)
+                    {
+                        inv.Bag.AddGold(gold);
+                        if (Services.TryGet(out GameDatabase db)) { var tooth = db.FindItem("item_worm_tooth"); if (tooth != null) inv.Add(new ItemInstance(tooth, Random.Range(1, 3))); }
+                    }
+                    UIMessageEvent.Show("Another sandworm slain.  +" + gold + " gold, +" + xp + " XP", new Color(1f, 0.85f, 0.5f));
+                }
+                return;
+            }
             if (s != null) s.Flags.Set(DoneFlag, true);
             if (hero != null)
             {
@@ -102,11 +191,11 @@ namespace Ashvale.Desert
                     {
                         var water = db.FindItem("item_waterskin"); if (water != null) inv.Add(new ItemInstance(water, 3));
                         var pulp = db.FindItem("item_cactus_pulp"); if (pulp != null) inv.Add(new ItemInstance(pulp, 2));
+                        var tooth = db.FindItem("item_worm_tooth"); if (tooth != null) inv.Add(new ItemInstance(tooth, 3));
                     }
                 }
                 UIMessageEvent.Show("The Great Sandworm is dead!  +" + gold + " gold, +" + xp + " XP", new Color(1f, 0.85f, 0.5f));
             }
-            if (DesertManager.Current != null) DesertManager.Current.AfterSandworm();
         }
     }
 }

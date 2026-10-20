@@ -158,5 +158,9 @@ namespace Ashvale.Save
     {
         public int enemiesKilled, deaths, deepestFloor, goldEarned;
         public float playSeconds;
+        // Chapter II: the numbers when it began (appended; older saves read false / 0)
+        public bool ch2Set;
+        public int ch2Kills, ch2Deaths, ch2Gold, ch2Day;
+        public float ch2Seconds;
     }
 }

@@ -20,11 +20,11 @@ MonoBehaviour:
   kind: 4
   element: 7
   manaCost: 25
-  cooldown: 10
+  cooldown: 16
   castTime: 0.5
   baseDamage: 20
   range: 12
-  radius: 5
+  radius: 6.75
   critChance: 0.05
   knockback: 0
   projectileSpeed: 16
@@ -37,5 +37,8 @@ MonoBehaviour:
   rootSeconds: 0
   slowFactor: 1
   slowSeconds: 0
-  healAmount: 35
+  healAmount: 18
   damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 0

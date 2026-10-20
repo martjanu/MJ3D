@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Loot_GiantRat
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
-  goldMax: 2
+  goldMax: 1
   entries:
   - item: {fileID: 11400000, guid: 1ab6f350596027c4cbdb6ec8de7b0d9e, type: 2}
-    chance: 0.7
+    chance: 0.945
     min: 1
     max: 1
   gearChance: 0.03

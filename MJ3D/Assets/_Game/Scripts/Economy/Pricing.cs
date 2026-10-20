@@ -13,8 +13,11 @@ namespace Ashvale.Economy
         public static int BuyPrice(EconomyConfig cfg, ItemInstance it, float charismaFactor)
             => Mathf.Max(1, Mathf.RoundToInt(it.UnitValue * cfg.buyMarkup * charismaFactor));
 
+        /// <summary>Spell books cost a fortune to buy but traders pay little for them (a quarter of the usual rate).</summary>
+        public const float BookSellShare = 0.25f;
+
         public static int SellPrice(EconomyConfig cfg, ItemInstance it, float charismaFactor)
-            => Mathf.Max(0, Mathf.RoundToInt(it.UnitValue * cfg.sellRate / charismaFactor));
+            => Mathf.Max(0, Mathf.RoundToInt(it.UnitValue * cfg.sellRate / charismaFactor * (it.Definition != null && it.Definition.category == ItemCategory.SkillBook ? BookSellShare : 1f)));
 
         /// <summary>0 when undamaged or unbreakable.</summary>
         public static int RepairCost(EconomyConfig cfg, ItemInstance it, float charismaFactor)

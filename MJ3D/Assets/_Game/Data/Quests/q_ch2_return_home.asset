@@ -14,22 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
   id: q_ch2_return_home
   title: Return Home
-  description: "The light threw you across the world, into a desert under a burning
-    sky. Ashvale is somewhere far to the north, and so \u2014 maybe \u2014 is everyone
-    you know. Find a way home."
+  description: 'The light threw you across the world, into a desert under a burning
+    sky. Ashvale is somewhere far to the north. The coast road is three days and
+    three nights of open sand: gather everything for the crossing, then go to Elder
+    Oshane. She promised you her own tent.'
   main: 1
   giver: Yourself
-  turnInHint: There is no road home yet. Prepare for the crossing.
+  turnInHint: Reach the coast.
   objectives:
   - kind: 5
-    key: ch2_outfit_ready
+    key: ch2_outfit_but_kit
     count: 1
-    text: Gather a full outfit for the crossing (robe, hat, boots, wrap, veil, goggles,
-      camp kit)
+    text: Gather everything for the crossing (the list below)
+  - kind: 5
+    key: ch2_siege_done
+    count: 1
+    text: Get Elder Oshane's tent
   - kind: 5
     key: ch3_departure
     count: 1
-    text: Cross the Sunscar to the port (Chapter III)
+    text: Cross the Sunscar to the coast
   reward:
     gold: 0
     xp: 0

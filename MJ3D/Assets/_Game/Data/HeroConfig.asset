@@ -38,8 +38,8 @@ MonoBehaviour:
     staminaRegenBase: 9
     staminaRegenPerEndurance: 1
     damagePerStrength: 0.04
-    carryBase: 30
-    carryPerStrength: 3
+    carryBase: 20
+    carryPerStrength: 2
     attackSpeedPerDexterity: 0.02
     critBase: 0.05
     critPerDexterity: 0.005
@@ -76,5 +76,6 @@ MonoBehaviour:
     equipped: 0
   weaponWearPerHit: 0.5
   armorWearPerHit: 0.5
-  magicWearManaLife: 4000
+  magicWearManaLife: 12000
+  clothWearFactor: 0.12
   minOverweightSpeed: 0.4

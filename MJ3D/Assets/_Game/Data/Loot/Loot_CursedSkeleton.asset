@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
   m_Name: Loot_CursedSkeleton
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
-  goldMin: 8
-  goldMax: 20
+  goldMin: 2
+  goldMax: 5
   entries:
   - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
     chance: 0.12

@@ -94,7 +94,7 @@ namespace Ashvale.Player
 
         void Start()
         {
-            Bag.AddGold(cfg.startingGold);
+            Bag.AddGold(cfg.startingGold, false);
             if (cfg.startingItems == null) return;
             foreach (var s in cfg.startingItems)
             {
@@ -253,7 +253,7 @@ namespace Ashvale.Player
                 hero.Stats.RemoveModifiersFrom(it);
             }
             Bag.Clear();
-            Bag.AddGold(gold);
+            Bag.AddGold(gold, false);
             var overflow = new List<ItemInstance>();
             foreach (var kv in bag)
             {
@@ -521,7 +521,7 @@ namespace Ashvale.Player
         /// <summary>
         /// Mage gear (robes, gloves, boots made for spellcasters) wears from the magic run through it, not from
         /// blows: every worn mage piece loses its full durability over <see cref="HeroConfig.magicWearManaLife"/>
-        /// mana spent (4000 by default, about 160 casts of a 25-mana spell, a few dungeon floors).
+        /// mana spent (12000 since batch 19: about 480 casts of a 25-mana spell).
         /// </summary>
         public void OnManaSpent(float mana)
         {
@@ -554,7 +554,7 @@ namespace Ashvale.Player
                 count++;
                 if (Random.Range(0, count) == 0) pick = it;   // reservoir pick, no allocation
             }
-            if (pick != null) Wear(pick, cfg.armorWearPerHit);
+            if (pick != null) Wear(pick, cfg.armorWearPerHit * (pick.Armor <= 0f ? cfg.clothWearFactor : 1f));   // cloth is tough: it doesn't block blows
         }
 
         void Wear(ItemInstance it, float amount)

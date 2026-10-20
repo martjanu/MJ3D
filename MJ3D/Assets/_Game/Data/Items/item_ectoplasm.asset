@@ -20,10 +20,12 @@ MonoBehaviour:
   iconColor: {r: 0.6, g: 0.95, b: 0.9, a: 1}
   category: 4
   slot: 0
-  weight: 0.1
-  value: 12
+  weight: 0.16
+  value: 14
   maxStack: 20
   canRollRarity: 0
+  maxRarity: 2
+  role: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -47,3 +49,11 @@ MonoBehaviour:
   placeable: 0
   revealsMap: 0
   bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

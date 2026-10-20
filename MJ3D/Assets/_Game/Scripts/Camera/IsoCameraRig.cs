@@ -50,6 +50,8 @@ namespace Ashvale.CameraSystem
 
         /// <summary>Current yaw in degrees.</summary>
         public float Yaw => yaw;
+        /// <summary>The zoom the camera eases toward (clamped to the wheel range).</summary>
+        public float Distance { get => distance; set => distance = Mathf.Clamp(value, minDistance, maxDistance); }
 
         /// <summary>Add camera shake (0..1). Hits add up; shake = trauma squared, decays over time.</summary>
         public void AddTrauma(float amount) { if (Core.GameSettings.ScreenShake) trauma = Mathf.Clamp01(trauma + amount); }

@@ -230,6 +230,7 @@ namespace Ashvale.Audio
             if (e.what == "wake") { bossFight = true; nextCheck = 0f; Play(SfxKind.BossRoar); }
             else if (e.what == "phase") Play(SfxKind.BossRoar, 0.8f, 1.15f);
             else if (e.what == "dead") { bossFight = false; nextCheck = 0f; Play(SfxKind.Victory); }
+            else if (e.what == "gone") { bossFight = false; nextCheck = 0f; }   // it gave up (no victory fanfare)
         }
     }
 }

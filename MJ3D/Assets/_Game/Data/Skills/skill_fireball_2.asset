@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'A heavier fireball from the sun-priests'' archive: more damage, a
     wider blast.'
   shortLabel: FIRE
-  color: {r: 1, g: 0.45, b: 0.1, a: 1}
+  color: {r: 1, g: 0.6, b: 0.15, a: 1}
   kind: 0
   element: 1
   manaCost: 24.300001
@@ -25,7 +25,7 @@ MonoBehaviour:
   castTime: 0.35
   baseDamage: 38.4
   range: 14
-  radius: 3.2
+  radius: 4.3
   critChance: 0.05
   knockback: 2
   projectileSpeed: 16
@@ -42,3 +42,4 @@ MonoBehaviour:
   damagesTags: 3
   delay: 1
   drainShare: 0.5
+  style: 1

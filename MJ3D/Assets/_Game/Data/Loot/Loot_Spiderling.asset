@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Loot_Spiderling
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
-  goldMax: 2
+  goldMax: 1
   entries:
   - item: {fileID: 11400000, guid: 629307c66b6d3eb4bad754f231763b8a, type: 2}
-    chance: 0.25
+    chance: 0.3375
     min: 1
     max: 1
   gearChance: 0

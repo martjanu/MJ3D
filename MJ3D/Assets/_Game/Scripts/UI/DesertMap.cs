@@ -8,7 +8,7 @@ namespace Ashvale.UI
     /// <summary>
     /// The Sunscar world map (Tab in the desert, needs the map Pell always sells in the village): a painted overview
     /// of the dunes with every place marked — bright once you've been there, faded with a "?" until then — and a red
-    /// marker for you. North is up.
+    /// marker for you. It turns with the camera: up on the map is up on screen (the gold N shows north).
     /// Builds its own overlay canvas in the Gilded Dusk style.
     /// </summary>
     public class DesertMap : MonoBehaviour
@@ -63,7 +63,11 @@ namespace Ashvale.UI
             title = UIFactory.Text("Title", panel, MenuStyle.Spaced("THE SUNSCAR"), 22, MenuStyle.Gold);
             title.font = MenuStyle.Display != null ? MenuStyle.Display : title.font;
             UIFactory.TopLeft(title.rectTransform, 0f, 10f, Size + 60f, 40f);
-            mapRect = UIFactory.Rect("Map", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -6f), new Vector2(Size, Size));
+            // a square window onto the map; the map itself turns inside it with the camera
+            var view = UIFactory.Rect("View", panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -6f), new Vector2(Size, Size));
+            var viewBg = view.gameObject.AddComponent<Image>(); viewBg.color = new Color(0.72f, 0.58f, 0.38f);
+            view.gameObject.AddComponent<RectMask2D>();
+            mapRect = UIFactory.Rect("Map", view, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Size, Size));
             image = mapRect.gameObject.AddComponent<RawImage>();
             image.texture = Resources.Load<Texture2D>("Maps/Sunscar");
             image.color = image.texture != null ? Color.white : new Color(0.75f, 0.6f, 0.4f);
@@ -107,7 +111,23 @@ namespace Ashvale.UI
                     t.fontStyle = FontStyle.Bold;
                     markers.Add(r.gameObject);
                 }
+            var n = UIFactory.Rect("North", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, Size * 0.5f - 24f), new Vector2(40f, 40f));
+            var nt = UIFactory.Text("N", n, "N", 26, MenuStyle.Gold); nt.fontStyle = FontStyle.Bold;
+            UIFactory.Fill(nt.rectTransform);
+            nt.gameObject.AddComponent<Outline>().effectColor = new Color(0.15f, 0.08f, 0.03f, 0.9f);
+            markers.Add(n.gameObject);
             heroMark.SetAsLastSibling();
+        }
+
+        /// <summary>Up on the map = up on screen: turn the map by the camera's yaw, keep icons and names upright.</summary>
+        void ApplyRotation()
+        {
+            var rig = CameraSystem.IsoCameraRig.Main;
+            float yaw = rig != null ? rig.Yaw : 0f;
+            mapRect.localRotation = Quaternion.Euler(0f, 0f, yaw);
+            var upright = Quaternion.Euler(0f, 0f, -yaw);
+            foreach (var m in markers) if (m != null) m.transform.localRotation = upright;
+            heroMark.localRotation = upright;
         }
 
         void Update()
@@ -116,6 +136,7 @@ namespace Ashvale.UI
             if (DesertManager.Current == null) { Close(); return; }
             var hero = Hero.Current;
             if (hero != null) heroMark.anchoredPosition = ToMap(hero.transform.position);
+            ApplyRotation();
             GameWindow.HandleEsc();
         }
     }

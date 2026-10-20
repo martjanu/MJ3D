@@ -52,3 +52,9 @@ MonoBehaviour:
   bagSlots: 0
   bagWeightFactor: 1
   bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

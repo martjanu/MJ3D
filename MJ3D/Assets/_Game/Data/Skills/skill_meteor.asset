@@ -25,7 +25,7 @@ MonoBehaviour:
   castTime: 0.45
   baseDamage: 74
   range: 16
-  radius: 4.2
+  radius: 5.7
   critChance: 0.05
   knockback: 2
   projectileSpeed: 16
@@ -42,3 +42,4 @@ MonoBehaviour:
   damagesTags: 3
   delay: 1.1
   drainShare: 0.5
+  style: 0

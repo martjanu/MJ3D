@@ -21,8 +21,8 @@ MonoBehaviour:
   iconColor: {r: 1, g: 0.9, b: 0.45, a: 1}
   category: 5
   slot: 0
-  weight: 1
-  value: 240
+  weight: 2
+  value: 1700
   maxStack: 5
   canRollRarity: 0
   maxRarity: 2

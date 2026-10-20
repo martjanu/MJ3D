@@ -32,7 +32,7 @@ namespace Ashvale.UI
         void OnBoss(BossEvent e)
         {
             if (e.what == "wake") { boss = e.boss; shownPhase = 0; }
-            if (e.what == "dead") boss = null;
+            if (e.what == "dead" || e.what == "gone") boss = null;
         }
 
         /// <summary>Expedition bosses (Mummy Priest, Giant Snake) are plain enemies: the bar shows while you're close.</summary>

@@ -32,15 +32,23 @@ namespace Ashvale.Cinematics
 
         class Entry
         {
+            public int chapter;
             public string title, where, note;
             public System.Func<IEnumerator> play;
         }
 
+        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II" };
+        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell" };
+
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
         GameObject menu;
-        Text status, loveLabel;
-        bool busy, playAll, lira;
+        Text status, listTitle;
+        GameObject chaptersPage, listPage;
+        RectTransform listContent;
+        int chapter = 1;
+        readonly List<int> queue = new List<int>();
+        bool busy, lira;
 
         void Awake()
         {
@@ -83,13 +91,14 @@ namespace Ashvale.Cinematics
             if (s != null && s.IsTraveling) s.Arrived(null, null);   // this scene has no manager of its own to end the travel
             Time.timeScale = 1f;
             GameInput.GameplayBlocked = true;   // the hero just stands in the gallery
-            if (!busy) ShowMenu(true);
+            if (!busy) { ShowMenu(true); if (listPage != null && listPage.activeSelf) OpenChapter(chapter); }
         }
 
         // ================================================================= the list
 
         void Define()
         {
+            chapterOf = 1;
             Add("Opening", "Ashvale · new game", "Corwin Hale's last descent, the newcomer arrives", () => InTown(() => OpeningCutscene.Play(HeroName())));
             Add("The orb appears", "Ashvale · Hollow path", "Right after the bones are handed in: the orb blooms over the path", () => InTown(() =>
             {
@@ -101,7 +110,7 @@ namespace Ashvale.Cinematics
                 SetFlags(SkyOrb.Stage1, SkyOrb.Stage2, "stranger_arrived");
                 RuneCutscene.Play();
             }));
-            Add("Falling in love", "Ashvale · bench by the well", "After the date — with the chosen girl (toggle below)", () => InTown(() =>
+            Add("Falling in love", "Ashvale · bench by the well", "After the date, on the bench by the well", () => InTown(() =>
             {
                 SetFlags(Romance.MetFlag, Romance.Favour1, Romance.Favour2, Romance.DateDone);
                 LoveCutscene.Play();
@@ -109,12 +118,25 @@ namespace Ashvale.Cinematics
             Add("The Queen's death", "Mossfang Hollow · floor 5", "Blue Flame Rune finale, the Queen dies, the cave collapses", QueenDeath);
             Add("The teleport incident", "Ashvale · cave yard", "The orb bursts and takes the whole village", Incident);
             Add("Chapter I ending screen", "Ashvale", "Statistics card after the incident", EndingScreen);
-            Add("Chapter II: finding Sunwell", "The Sunscar · south of the village", "After the long walk: walls, palms — civilization, finally", FindSunwell);
-            Add("Chapter II: waking in the sand", "The Sunscar", "The hero wakes, the Great Sandworm bursts out (the fight is skipped here)", DesertArrival);
+
+            chapterOf = 2;
+            Add("Waking in the sand", "The Sunscar", "The hero wakes, the Great Sandworm bursts out", DesertArrival);
+            Add("Finding Sunwell", "The Sunscar · south of the village", "After the long walk: walls, palms — civilization, finally", FindSunwell);
+            Add("The storm rolls in", "Sunwell", "After \"The Lay of the Land\": a wall of sand from the south", () => InSunwell(() => StormRollsIn.Play()));
+            Add("A tremor", "Sunwell", "After the Mummy Priest: the ground shakes for the first time", () => InSunwell(() => Tremor.Play(false)));
+            Add("The great quake", "Sunwell", "After the Serpent: a far bigger quake, something rises in the storm", () => InSunwell(() => Tremor.Play(true)));
+            Add("The worms come", "Sunwell · the plaza", "The Elder digs for her tent — worms out of the storm on every side", () => InSunwell(() => SiegeOpening.Play(StageElder())));
+            Add("Back on your feet", "Sunwell · the plaza", "The short intro after a failed stand: up, and again", () => InSunwell(() => SiegeAgain.Play(StageElder())));
+            Add("Sunwell falls", "Sunwell · the north gate", "The Elder's farewell, the run through the falling village", () => InSunwell(() => SunwellFalls.Play(StageElder())));
+            Add("Three days of sand", "The Sunscar · the north", "Day and night, the storm, spiders in the dark, dawn", () => InSunwell(() => CrossingMontage.Play()));
+            Add("The harbour", "The coast", "The last dune: the sea, ships and a harbour town", () => InSunwell(() => HarborReveal.Play()));
+            Add("Chapter II ending screen", "The coast", "Statistics card at the end of the chapter", EndingScreen2);
         }
 
+        int chapterOf = 1;
+
         void Add(string title, string where, string note, System.Func<IEnumerator> play) =>
-            entries.Add(new Entry { title = title, where = where, note = note, play = play });
+            entries.Add(new Entry { chapter = chapterOf, title = title, where = where, note = note, play = play });
 
         static string HeroName()
         {
@@ -206,6 +228,56 @@ namespace Ashvale.Cinematics
             if (s != null && SceneManager.GetActiveScene().name == GameSession.DesertScene) yield return new WaitForSecondsRealtime(6f);
         }
 
+        // ---------------- Chapter II staging
+
+        readonly List<GameObject> hiddenNpcs = new List<GameObject>();
+        GameObject stagedElder;
+
+        /// <summary>To the desert (only if not already there), Sunwell's plaza, then the scene; the village comes back after.</summary>
+        IEnumerator InSunwell(System.Action start)
+        {
+            SetFlags("ch2_arrived", Desert.SandwormFight.DoneFlag, "poi_village");
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            if (SceneManager.GetActiveScene().name != GameSession.DesertScene || s.IsTraveling) yield return Go(GameSession.DesertScene, "gallery_desert");
+            GameSession.PlaceHero(Desert.Sandworm.Ground(Desert.VillageSiege.HeroSpot), 0f);
+            yield return new WaitForSecondsRealtime(0.3f);
+            start();
+            yield return WaitForCutscene(3f);
+            if (stagedElder != null) Destroy(stagedElder);
+            foreach (var g in hiddenNpcs) if (g != null) g.SetActive(true);
+            hiddenNpcs.Clear();
+        }
+
+        /// <summary>The Elder for the siege scenes (as in the game: the real villagers step off stage).</summary>
+        Transform StageElder()
+        {
+            foreach (var n in Npc.NpcBrain.All.ToArray())
+                if (n != null && n.gameObject.activeSelf) { n.gameObject.SetActive(false); hiddenNpcs.Add(n.gameObject); }
+            var root = new GameObject("Elder (gallery)");
+            root.transform.position = Desert.Sandworm.Ground(Desert.VillageSiege.ElderSpot);
+            var prefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
+            if (prefab != null)
+            {
+                var v = Instantiate(prefab, root.transform);
+                CharacterVisual.Tint(v, new Color(0.86f, 0.82f, 0.74f));
+                root.AddComponent<CharacterAnimator>().Bind(v.GetComponentInChildren<Animator>());
+            }
+            stagedElder = root;
+            return root.transform;
+        }
+
+        IEnumerator EndingScreen2()
+        {
+            SetFlags("ch2_arrived", Desert.SandwormFight.DoneFlag, "poi_village");
+            var gs = GameSession.Current;
+            if (gs != null && (SceneManager.GetActiveScene().name != GameSession.DesertScene || gs.IsTraveling)) yield return Go(GameSession.DesertScene, "gallery_desert");
+            StoryScreen.ShowChapterTwoEnding();
+            yield return null;
+            Status("Close the screen to come back.");
+            while (StoryScreen.IsOpen) yield return null;
+        }
+
         IEnumerator FindSunwell()
         {
             var s = GameSession.Current;
@@ -239,23 +311,25 @@ namespace Ashvale.Cinematics
 
         // ================================================================= running
 
+        /// <summary>Play one scene, or (all) every scene of the open chapter in order.</summary>
         void Play(int index, bool all)
         {
             if (busy) return;
-            playAll = all;
-            StartCoroutine(Run(index));
+            queue.Clear();
+            if (all) { for (int i = 0; i < entries.Count; i++) if (entries[i].chapter == chapter) queue.Add(i); }
+            else queue.Add(index);
+            StartCoroutine(Run());
         }
 
-        IEnumerator Run(int index)
+        IEnumerator Run()
         {
             busy = true;
             ShowMenu(false);
-            for (int i = index; i < entries.Count; i++)
+            foreach (int i in queue)
             {
                 if (GameSession.Current == null) break;
                 Status("");
                 yield return entries[i].play();
-                if (!playAll) break;
             }
             busy = false;
             var s = GameSession.Current;
@@ -279,6 +353,8 @@ namespace Ashvale.Cinematics
             GameInput.GameplayBlocked = true;
         }
 
+        const float PanelW = 720f, PanelH = 700f;
+
         void BuildMenu()
         {
             canvas = MenuStyle.CreateCanvas("Cutscene Gallery", 900, transform);
@@ -294,40 +370,78 @@ namespace Ashvale.Cinematics
             var panel = UIFactory.Image("Panel", root, MenuStyle.Ink, true);
             var prt = panel.rectTransform;
             prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
-            prt.anchoredPosition = Vector2.zero; prt.sizeDelta = new Vector2(700f, 660f);
+            prt.anchoredPosition = Vector2.zero; prt.sizeDelta = new Vector2(PanelW, PanelH);
             MenuStyle.Frame(panel.rectTransform, 0.55f, 6f);
 
             var title = MenuStyle.Label("Title", panel.transform, MenuStyle.Spaced("CUTSCENE GALLERY"), MenuStyle.Display, 26, MenuStyle.Gold, TextAnchor.MiddleCenter);
-            MenuStyle.At(title, 0f, 22f, 700f, 40f);
+            MenuStyle.At(title, 0f, 22f, PanelW, 40f);
             var sub = MenuStyle.Label("Sub", panel.transform, "Every story scene, for checking how it looks. SKIP or Esc ends a scene early.", MenuStyle.BodyItalic, 16, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
-            MenuStyle.At(sub, 0f, 62f, 700f, 24f);
-            MenuStyle.Ornament(panel.transform, 230f, 94f, 240f, MenuStyle.GoldLine);
+            MenuStyle.At(sub, 0f, 62f, PanelW, 24f);
+            MenuStyle.Ornament(panel.transform, PanelW / 2f - 120f, 94f, 240f, MenuStyle.GoldLine);
 
-            float y = 112f;
-            for (int i = 0; i < entries.Count; i++)
+            // page 1: the chapters
+            chaptersPage = new GameObject("Chapters", typeof(RectTransform));
+            chaptersPage.transform.SetParent(panel.transform, false);
+            Fill((RectTransform)chaptersPage.transform);
+            float y = 150f;
+            for (int c = 1; c < ChapterNames.Length; c++)
             {
-                int idx = i;
-                var e = entries[i];
-                MenuStyle.MenuItem(panel.transform, (i + 1) + ".  " + e.title, 40f, y, 620f, () => Play(idx, false), 19, 34f);
-                var note = MenuStyle.Label("Note " + i, panel.transform, e.where + "  ·  " + e.note, MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
-                MenuStyle.At(note, 74f, y + 31f, 600f, 20f);
-                y += 54f;
+                int ch = c;
+                int count = 0; foreach (var e in entries) if (e.chapter == c) count++;
+                MenuStyle.MenuItem(chaptersPage.transform, ChapterNames[c], 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
+                var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, ChapterSubs[c] + "  ·  " + count + " scenes", MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
+                y += 110f;
             }
+            MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
+            MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);
 
-            MenuStyle.Line("Rule", panel.transform, 40f, y + 6f, 620f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
-            MenuStyle.MenuItem(panel.transform, "Play all in order", 40f, y + 16f, 300f, () => Play(0, true), 18, 38f);
-            var love = MenuStyle.MenuItem(panel.transform, "Girl", 380f, y + 16f, 280f, ToggleLove, 18, 38f);
-            loveLabel = love.GetComponentInChildren<Text>();
-            UpdateLove();
-            MenuStyle.MenuItem(panel.transform, "Quit to title", 40f, y + 58f, 300f, Quit, 16, 34f);
+            // page 2: the scenes of one chapter (scrolls)
+            listPage = new GameObject("Scenes", typeof(RectTransform));
+            listPage.transform.SetParent(panel.transform, false);
+            Fill((RectTransform)listPage.transform);
+            listTitle = MenuStyle.Label("Chapter Title", listPage.transform, "", MenuStyle.Display, 20, MenuStyle.Gold, TextAnchor.MiddleCenter);
+            MenuStyle.At(listTitle, 0f, 104f, PanelW, 30f);
+            listContent = UIScroll.Create(listPage.transform, 40f, 140f, PanelW - 80f, PanelH - 270f);
+            MenuStyle.Line("Rule", listPage.transform, 50f, PanelH - 120f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
+            MenuStyle.MenuItem(listPage.transform, "Play all in order", 50f, PanelH - 110f, 300f, () => Play(0, true), 18, 38f);
+            MenuStyle.MenuItem(listPage.transform, "Back to chapters", 380f, PanelH - 110f, 290f, ShowChapters, 18, 38f);
 
             status = MenuStyle.Label("Status", panel.transform, "", MenuStyle.BodyItalic, 16, MenuStyle.Danger, TextAnchor.MiddleCenter);
-            MenuStyle.At(status, 0f, y + 96f, 700f, 26f);
-            prt.sizeDelta = new Vector2(700f, y + 130f);   // grows with the number of scenes
+            MenuStyle.At(status, 0f, PanelH - 52f, PanelW, 26f);
+            ShowChapters();
         }
 
-        void ToggleLove() { lira = !lira; UpdateLove(); }
-        void UpdateLove() { if (loveLabel != null) loveLabel.text = MenuStyle.Spaced(lira ? "GIRL: LIRA" : "GIRL: ELIN"); }
+        static void Fill(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
+
+        void ShowChapters()
+        {
+            chaptersPage.SetActive(true);
+            listPage.SetActive(false);
+        }
+
+        void OpenChapter(int c)
+        {
+            chapter = c;
+            chaptersPage.SetActive(false);
+            listPage.SetActive(true);
+            listTitle.text = MenuStyle.Spaced(ChapterNames[c]) + "   ·   " + ChapterSubs[c];
+            for (int i = listContent.childCount - 1; i >= 0; i--) Destroy(listContent.GetChild(i).gameObject);
+            float y = 4f;
+            int n = 0;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var e = entries[i];
+                if (e.chapter != c) continue;
+                int idx = i;
+                n++;
+                MenuStyle.MenuItem(listContent, n + ".  " + e.title, 0f, y, PanelW - 110f, () => Play(idx, false), 19, 34f);
+                var note = MenuStyle.Label("Note " + i, listContent, e.where + "  ·  " + e.note, MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                MenuStyle.At(note, 34f, y + 31f, PanelW - 150f, 20f);
+                y += 58f;
+            }
+            UIScroll.SetHeight(listContent, y + 8f);
+        }
 
         void Quit()
         {

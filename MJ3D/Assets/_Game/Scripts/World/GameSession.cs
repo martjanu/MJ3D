@@ -148,6 +148,7 @@ namespace Ashvale.World
         {
             EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
+            Items.Inventory.GoldAdded += OnGoldAdded;
             EventBus.Subscribe<FloorEnteredEvent>(OnFloorEntered);
         }
 
@@ -155,10 +156,17 @@ namespace Ashvale.World
         {
             EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Unsubscribe<EnemyKilledEvent>(OnEnemyKilled);
+            Items.Inventory.GoldAdded -= OnGoldAdded;
             EventBus.Unsubscribe<FloorEnteredEvent>(OnFloorEntered);
         }
 
         void OnEnemyKilled(EnemyKilledEvent e) => Statistics.EnemiesKilled++;
+
+        void OnGoldAdded(Items.Inventory bag, int amount)
+        {
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (inv != null && bag == inv.Bag && !IsTraveling) Statistics.GoldEarned += amount;
+        }
         void OnFloorEntered(FloorEnteredEvent e) { if (e.floor > Statistics.DeepestFloor) Statistics.DeepestFloor = e.floor; }
 
         public DungeonState GetOrCreateDungeon(int seed, int safeZones)
@@ -315,6 +323,7 @@ namespace Ashvale.World
             if (hero == null) return "No hero to save.";
             if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
             if (Cinematics.CutsceneGallery.Active) return "Saving is off in the cutscene gallery.";
+            if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || Flags.Has(Desert.Chapter2Story.ChapterDone)) return "Not now — Sunwell is falling!";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";
@@ -426,6 +435,7 @@ namespace Ashvale.World
             if (hero == null || hero.IsAlive) yield break;
 
             if (Desert.SandwormFight.HandleDeath()) yield break;   // the Chapter II opening fight just restarts
+            if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
 
             if (DungeonManager.Current != null && dungeonEntry != null)
             {

@@ -21,7 +21,7 @@ MonoBehaviour:
   iconColor: {r: 0.55, g: 0.45, b: 0.85, a: 1}
   category: 0
   slot: 1
-  weight: 3
+  weight: 3.9
   value: 180
   maxStack: 1
   canRollRarity: 1
@@ -61,3 +61,11 @@ MonoBehaviour:
   placeable: 0
   revealsMap: 0
   bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0

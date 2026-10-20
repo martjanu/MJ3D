@@ -33,3 +33,6 @@ More game-icons.net glyphs (CC BY 3.0), restyled like the rest: kimono, desert, 
 
 ## Batch 18 icons
 HUD and rope glyphs from game-icons.net (CC BY 3.0): meat, sleepy, drop by Lorc; thermometer-hot, thermometer-cold, rope-coil by Delapouite. Restyled for the survival gauges and the Sun-priest's Rope.
+
+## Batch 19 icons
+Material glyphs from game-icons.net (CC BY 3.0), via the Iconify game-icons set: fangs, bandage-roll, insect-jaws, feather, dust-cloud (Lorc / Delapouite). Restyled like the other item icons for the Sandworm Tooth, Grave Linen, Crawler Chitin, Vulture Feather and Spirit Dust.

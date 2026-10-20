@@ -36,6 +36,11 @@ namespace Ashvale.Desert
         public int Phase => Damageable.Health.Current > MaxHealth * 0.66f ? 1 : Damageable.Health.Current > MaxHealth * 0.33f ? 2 : 3;
         public string PhaseLabel => Phase == 1 ? "HUNT" : Phase == 2 ? "SPIT" : "FRENZY";
         public bool Surfaced { get; private set; }
+        /// <summary>A roaming worm (after the opening): the hero's death is an ordinary death, no retry.</summary>
+        public bool Roaming { get; set; }
+        /// <summary>Hunting the hero right now.</summary>
+        public bool Hunting => fighting && !dead && !leaving;
+        bool leaving;
         public event System.Action Defeated;
 
         readonly List<Transform> segs = new List<Transform>();
@@ -166,10 +171,39 @@ namespace Ashvale.Desert
             Hide(true); SetRise(0f);
         }
 
-        /// <summary>Played by the opening cutscene: burst out of the sand at a point, roar, sink again.</summary>
-        public IEnumerator Emerge(Vector3 at, Vector3 faceTo, float stay)
+        /// <summary>Gives up the hunt: dives (if up) and leaves for good. Not a kill: no reward.</summary>
+        public void Retreat()
         {
-            transform.position = Ground(at);
+            if (dead || leaving) return;
+            leaving = true; fighting = false;
+            StopAllCoroutines();
+            Damageable.Invulnerable = true;
+            if (UI.BossBar.Custom == this) UI.BossBar.Custom = null;
+            EventBus.Publish(new BossEvent { boss = null, what = "gone" });
+            StartCoroutine(LeaveRoutine());
+        }
+
+        IEnumerator LeaveRoutine()
+        {
+            if (rise > 0.05f) yield return Dive(0.8f);
+            // a last mound of sand racing away into the dunes
+            var hero = Hero.Current;
+            Vector3 away = hero != null ? transform.position - hero.transform.position : Vector3.forward;
+            away.y = 0f; if (away.sqrMagnitude < 0.1f) away = Vector3.forward; away.Normalize();
+            Vector3 pos = transform.position;
+            for (float t = 0f; t < 2.5f; t += 0.12f)
+            {
+                pos = Ground(pos + away * 1.6f);
+                SpellVfx.Burst(pos + Vector3.up * 0.2f, 1.2f, Sand);
+                yield return new WaitForSeconds(0.12f);
+            }
+            Destroy(gameObject);
+        }
+
+        /// <summary>Played by the opening cutscene: burst out of the sand at a point, roar, sink again.</summary>
+        public IEnumerator Emerge(Vector3 at, Vector3 faceTo, float stay, bool exact = false)
+        {
+            transform.position = exact ? at : Ground(at);   // exact: the caller already picked open ground (no snapping onto a roof)
             lean = faceTo - transform.position;
             SandBurst(transform.position, 4f);
             Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.45f, transform.position);

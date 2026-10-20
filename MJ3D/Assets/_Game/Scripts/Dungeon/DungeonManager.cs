@@ -87,8 +87,12 @@ namespace Ashvale.Dungeon
             staging.SetParent(transform, false);
         }
 
+        bool regionPromptShown;
+
         void OnDestroy()
         {
+            // left within a moment of arriving: the coroutine that hides the region name died with us
+            if (regionPromptShown) UI.ScreenPrompt.Hide();
             EnemyAI.GlobalDamageMultiplier = 1f;
             if (!IsHollow) Survival.HeroDesertNeeds.OverrideAmbient = null;
             if (Current == this) Current = null;
@@ -325,6 +329,8 @@ namespace Ashvale.Dungeon
                 var lockBox = PropFactory.Primitive(PrimitiveType.Cube, "Lock", root.transform, new Vector3(0f, 1.1f, 0.2f), new Vector3(0.4f, 0.4f, 0.2f), new Color(0.85f, 0.7f, 0.3f));
                 var door = root.AddComponent<LockedDoor>();
                 door.keyId = d.keyId; door.doorId = d.id;
+                // a lantern over the gate so it can be found in the dark (canyon, deep floors)
+                AddLight(root.transform, new Color(1f, 0.72f, 0.38f), 2.2f, 8f, centre + Vector3.up * 2.8f + root.transform.forward * 0.6f);
                 var ob = root.GetComponent<UnityEngine.AI.NavMeshObstacle>();
                 ob.size = new Vector3(span, 2.4f, 0.8f); ob.center = new Vector3(0f, 1.2f, 0f);
                 int id = d.id;
@@ -518,8 +524,10 @@ namespace Ashvale.Dungeon
         {
             yield return new WaitForSeconds(0.8f);
             UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", new Color(1f, 0.82f, 0.55f));
+            regionPromptShown = true;
             yield return new WaitForSecondsRealtime(2.6f);
             UI.ScreenPrompt.Hide();
+            regionPromptShown = false;
             var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
             var s = GameSession.Current;
             if (hq != null && !string.IsNullOrEmpty(expeditionQuest) && s != null && !s.Flags.Has(BossClearedFlag)) hq.Accept(expeditionQuest);
