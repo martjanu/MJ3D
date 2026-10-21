@@ -51,6 +51,28 @@ namespace Ashvale.Npc
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => definition != null && definition.dialogue != null && !talking && !Inside;
 
+        /// <summary>A story script is moving this NPC (the keeper's walk to town, a ship's crew): no schedule, no bed, no doors.</summary>
+        public bool Directed { get; private set; }
+        public NavMeshAgent Agent => agent;
+
+        /// <summary>Hand the NPC to a story script (or give it back to its schedule).</summary>
+        public void Direct(bool on)
+        {
+            if (agent == null) agent = GetComponent<NavMeshAgent>();
+            Directed = on;
+            StopAllCoroutines();
+            waking = false;
+            if (on)
+            {
+                if (Asleep) { Asleep = false; if (zzz != null) Destroy(zzz); transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); }
+                if (Inside) { Inside = false; SetVisible(true); }
+                Hold(false); roamUntil = 0f; spot = null; spotId = null; AtSpot = false;
+                agent.enabled = true;
+                if (NavMesh.SamplePosition(transform.position, out var hit, 4f, NavMesh.AllAreas)) agent.Warp(hit.position);
+            }
+            else { spot = null; spotId = null; AtSpot = false; nextCheck = 0f; }
+        }
+
         void Awake() => agent = GetComponent<NavMeshAgent>();
 
         void OnEnable() { All.Add(this); }
@@ -71,7 +93,7 @@ namespace Ashvale.Npc
             agent.stoppingDistance = 0.2f;
             agent.avoidancePriority = 60;
             // Start the day already at the right place.
-            UpdateSchedule(true);
+            if (!Directed) UpdateSchedule(true);
         }
 
         public void Interact(Hero hero)
@@ -97,6 +119,11 @@ namespace Ashvale.Npc
         {
             if (Asleep) Snore();
             if (waking) return;
+            if (Directed)
+            {
+                if (talking && Hero.Current != null) Face(Hero.Current.transform.position - transform.position);
+                return;
+            }
             if (talking)
             {
                 var hero = Hero.Current;

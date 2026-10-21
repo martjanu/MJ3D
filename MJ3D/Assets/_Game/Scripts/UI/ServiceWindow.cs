@@ -112,8 +112,12 @@ namespace Ashvale.UI
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     description.text = met ? "A narrow cot by the stove, a blanket that smells of lamp oil. Tobias doesn't mind — nothing comes up these stairs."
                                            : "Someone's spare cot. You'd better ask whoever lives here first.";
-                    actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(HeroRest.HoursUntil(now, 6f))) Close(); } });
-                    actions.Add(new Action { label = "Sleep until dusk (" + HeroRest.HoursUntil(now, 18f).ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(HeroRest.HoursUntil(now, 18f))) Close(); } });
+                    {
+                        // only ever to the next change of light: at night until dawn, by day until dusk
+                        bool night = HeroRest.IsNightHour(now);
+                        float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
+                        actions.Add(new Action { label = (night ? "Sleep until dawn (" : "Sleep until dusk (") + hrs.ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(hrs)) Close(); } });
+                    }
                     break;
                 }
                 case ServicePoint.Fountain:
@@ -148,10 +152,15 @@ namespace Ashvale.UI
                     description.text = Coast.CoastManager.Current != null ? "Your tent inside the walls of the town square. Sleeping here is safe, restores your energy and saves." : "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     Vector3 tent = point != null ? point.transform.position : hero.transform.position;
-                    actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 6f))) Close(); } });
-                    actions.Add(new Action { label = "Sleep until dusk (" + HeroRest.HoursUntil(now, 18f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 18f))) Close(); } });
+                    {
+                        bool night = HeroRest.IsNightHour(now);
+                        float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
+                        actions.Add(new Action { label = (night ? "Sleep until dawn (" : "Sleep until dusk (") + hrs.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, hrs)) Close(); } });
+                    }
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
-                    actions.Add(new Action { label = "Pack up the tent", enabled = true, run = () => { Desert.CampTent.PackUp(); Close(); } });
+                    // in Saltreach the tent stays where it was pitched (there's nowhere else to go)
+                    if (Coast.CoastManager.Current == null)
+                        actions.Add(new Action { label = "Pack up the tent", enabled = true, run = () => { Desert.CampTent.PackUp(); Close(); } });
                     break;
                 }
                 default:

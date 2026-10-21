@@ -140,6 +140,17 @@ namespace Ashvale.Cinematics
 
             chapterOf = 3;
             Add("The last dune", "Saltreach · the dune", "Hoping for a port — and the harbour below is dead", () => OnCoast(() => SaltreachReveal.Play()));
+            Add("The keeper's window", "Saltreach · the lighthouse", "\"Show me what you mean.\" — the fishmen crawl up out of the harbour", () => OnCoast(() => KeeperWindowCutscene.Play()));
+            Add("Mending the lamp", "Saltreach · the lamp room", "After \"Mending the Light\": the five parts go in, the clockwork turns", () => OnCoast(() => LampRepairCutscene.Play()));
+            Add("The light", "Saltreach · the lighthouse", "Twenty flasks of oil, a match — the beam goes out over the sea", () => OnCoast(() => LampLitCutscene.Play()));
+            Add("The full moon", "Saltreach · the camp", "The night by the tent: fog on the sea and a wreck of a ship gliding past", () => OnCoast(() => FullMoonCutscene.Play()));
+            Add("Homeward", "Saltreach · the camp", "Tobias remembers his lamp and sets off home alone", () => OnCoast(() => KeeperHomewardCutscene.Play()));
+            Add("A ship!", "Saltreach · the west quay", "The morning after: a ship comes in to the quay", () => OnCoast(() => ShipArrivesCutscene.Play()));
+            Add("Farewell", "Saltreach · aboard", "She casts off; Tobias waves from his window", () => OnCoast(() =>
+            {
+                if (Coast.RescueShip.Current != null && Coast.RescueShip.Current.Ship == null) Coast.RescueShip.Current.Moor(true);
+                SailAwayCutscene.Play();
+            }));
         }
 
         int chapterOf = 1;

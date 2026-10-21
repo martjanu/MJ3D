@@ -173,6 +173,7 @@ namespace Ashvale.Items
         {
             { "item_dungeon_key", 1 }, { "item_blue_flame_rune", 1 }, { "item_flour_sack", 1 }, { "item_garrick_token", 1 },
             { "item_letter_reference", 1 }, { "item_star_chart", 2 }, { "item_sunpriest_rope", 2 },
+            { "item_saltreach_sketch", 3 }, { "item_lamp_prism", 3 }, { "item_lamp_burner", 3 }, { "item_lamp_chimney", 3 }, { "item_lamp_reflector", 3 }, { "item_lamp_clockwork", 3 },
         };
 
         /// <summary>A quest item still needed: can't be dropped, stored, sold or lost.</summary>

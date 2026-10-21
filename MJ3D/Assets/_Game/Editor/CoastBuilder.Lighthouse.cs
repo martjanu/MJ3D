@@ -277,6 +277,8 @@ namespace Ashvale.EditorTools
             DialogueEffect[] met = { new DialogueEffect { kind = EffectKind.SetFlag, key = "met_keeper", value = 1 } };
             DialogueCondition[] QS(string q, Quests.QuestState st) => new[] { new DialogueCondition { kind = ConditionKind.QuestState, key = q, value = (int)st } };
             DialogueEffect Fx(EffectKind k, string key) => new DialogueEffect { kind = k, key = key, value = 0 };
+            DialogueCondition[] Fl(string flag, bool set) => new[] { new DialogueCondition { kind = set ? ConditionKind.FlagSet : ConditionKind.FlagNotSet, key = flag } };
+            DialogueCondition[] And(DialogueCondition[] a1, DialogueCondition[] a2) { var l = new System.Collections.Generic.List<DialogueCondition>(a1); l.AddRange(a2); return l.ToArray(); }
             DialogueChoice C(string text, string next, DialogueCondition[] when = null, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, conditions = when, effects = fx };
             string tide = CoastManager.TideQuest, fish = CoastManager.FishQuest;
             // the window comes first: until he has shown you, every talk leads there
@@ -304,6 +306,44 @@ namespace Ashvale.EditorTools
                 new DialogueNode { id = "fish_job",
                     line = "Now? Now I'm hungry. I can't leave the lamp, and the pier's no place for an old man after dark. Bring me fish — thirty of them, any kind, raw — and I'll keep you in oil and good advice.",
                     choices = new[] { C("Thirty fish. I'll bring them.", "", null, Fx(EffectKind.StartQuest, fish)), C("Later.", "") } },
+                // ---- the lamp, the night in town, the walk home, the ship (latest first)
+                new DialogueNode { id = "ship_here", entry = true, entryConditions = Fl(Chapter3Story.ShipHere, true),
+                    line = "So she came. A real ship, at my quay. ...Go with them. Don't argue — someone has to keep the light, and it isn't going to be you. I'll be at the window when you sail.", choices = ask },
+                new DialogueNode { id = "homeward_on", entry = true, entryConditions = And(Fl(Chapter3Story.Homeward, true), Fl(Chapter3Story.Home, false)),
+                    line = "Keep them off me, lad! Not far now — not far!", choices = new[] { C("I'm right here.", "") } },
+                new DialogueNode { id = "home_done", entry = true, entryConditions = Fl(Chapter3Story.Home, true),
+                    line = "Never again. Not for all the fish in the sea. ...Still. What a night, eh? What a sea. Keep an eye out at dawn — a light like ours, somebody's bound to see it.", choices = ask },
+                new DialogueNode { id = "stay", entry = true, entryConditions = And(Fl(Chapter3Story.NightDone, true), Fl(Chapter3Story.Homeward, false)),
+                    line = "Morning, and we're both still here! I'd like to stay a little longer. Sun on my face, water I can hear. Don't rush me.",
+                    choices = new[] { C("It'll be dark soon enough — that's no good.", "stay2"), C("All right. Stay a while.", "") } },
+                new DialogueNode { id = "stay2",
+                    line = "I know, I know. Let me stay a while. Just a while longer. I'll go in good time, you'll see.", choices = new[] { C("...All right.", "") } },
+                new DialogueNode { id = "camp", entry = true, entryConditions = And(Fl(Chapter3Story.AtCamp, true), Fl(Chapter3Story.NightDone, false)),
+                    line = "Listen to that fountain. A year I've heard nothing but wind and the lamp ticking. ...Mind the dark tonight. They know I'm down here — I can feel it.", choices = ask },
+                new DialogueNode { id = "walking", entry = true, entryConditions = And(Fl(Chapter3Story.Walking, true), Fl(Chapter3Story.AtCamp, false)),
+                    line = "Don't rush me! These legs have climbed those stairs every night for forty years. We'll get there. Before dark, mind — before dark.", choices = new[] { C("Take your time.", "") } },
+                new DialogueNode { id = "shore_on", entry = true, entryConditions = And(QS(Chapter3Story.ShoreQuest, Quests.QuestState.Active), Fl(Chapter3Story.Walking, false)),
+                    line = "First light, then. I'll come down myself — slowly — and walk to your camp in the square. Meet me on the way if you like.", choices = ask },
+                new DialogueNode { id = "shore_ask", entry = true, entryConditions = And(Fl(LighthouseLamp.LitFlag, true), QS(Chapter3Story.ShoreQuest, Quests.QuestState.Unavailable)),
+                    line = "She burns. Look at her. ...I've a fancy, now she's lit. I haven't set foot in the town in a year. I'd like to sit by your fire in the square, drink from the fountain, sleep one night under the sky. Will you walk me down? I'd leave at first light — and I'm slow. It'd take me all day.",
+                    choices = new[] { C("I'll walk with you.", "", null, Fx(EffectKind.StartQuest, Chapter3Story.ShoreQuest)), C("Not yet.", "") } },
+                new DialogueNode { id = "oil_done", entry = true, entryConditions = QS(Chapter3Story.OilQuest, Quests.QuestState.Complete), onEnter = new[] { Fx(EffectKind.CompleteQuest, Chapter3Story.OilQuest) },
+                    line = "Twenty flasks! She'll drink every drop. Come — let's light her.",
+                    choices = new[] { C("Light it.", "", null, Fx(EffectKind.PlayCutscene, Cinematics.StoryCutscenes.LampLit)) } },
+                new DialogueNode { id = "light_wait", entry = true, entryConditions = And(QS(Chapter3Story.OilQuest, Quests.QuestState.TurnedIn), Fl(LighthouseLamp.LitFlag, false)),
+                    line = "The oil's in. All she needs is a match.", choices = new[] { C("Light it.", "", null, Fx(EffectKind.PlayCutscene, Cinematics.StoryCutscenes.LampLit)), C("Later.", "") } },
+                new DialogueNode { id = "oil_on", entry = true, entryConditions = QS(Chapter3Story.OilQuest, Quests.QuestState.Active),
+                    line = "Twenty flasks of oil. The chandlery, the warehouses, every lamp in every house — she drinks like a sailor.", choices = ask },
+                new DialogueNode { id = "parts_done", entry = true, entryConditions = QS(Chapter3Story.PartsQuest, Quests.QuestState.Complete), onEnter = new[] { Fx(EffectKind.CompleteQuest, Chapter3Story.PartsQuest) },
+                    line = "All five! The prism — the burner — and the clockwork, look at it! Come here, help me fit them. Hold this. No, the other way.",
+                    choices = new[] { C("Let's mend it.", "", null, Fx(EffectKind.PlayCutscene, Cinematics.StoryCutscenes.LampRepair)) } },
+                new DialogueNode { id = "repair_wait", entry = true, entryConditions = And(QS(Chapter3Story.PartsQuest, Quests.QuestState.TurnedIn), QS(Chapter3Story.OilQuest, Quests.QuestState.Unavailable)),
+                    line = "The parts are all here. Shall we fit them?", choices = new[] { C("Let's mend it.", "", null, Fx(EffectKind.PlayCutscene, Cinematics.StoryCutscenes.LampRepair)), C("Later.", "") } },
+                new DialogueNode { id = "parts_on", entry = true, entryConditions = QS(Chapter3Story.PartsQuest, Quests.QuestState.Active),
+                    line = "A prism, a burner, a chimney glass, a reflector and the clockwork. Five pieces. Look at my map — I've circled the houses. People took things home when the light went dim.", choices = ask },
+                new DialogueNode { id = "lamp_idea", entry = true, entryConditions = And(QS(fish, Quests.QuestState.TurnedIn), QS(Chapter3Story.PartsQuest, Quests.QuestState.Unavailable)),
+                    line = "I've been thinking. Up here, with a full belly, a man thinks. That lamp — she's half blind. The prism cracked years back, the burner's gone, the clockwork's seized. If she burned properly, a passing ship would see her and put in. A ship, lad. Five parts — and I know where folk took them. Here, I'll draw you a map.",
+                    choices = new[] { C("I'll find them.", "", null, Fx(EffectKind.StartQuest, Chapter3Story.PartsQuest), new DialogueEffect { kind = EffectKind.GiveItem, key = UI.SketchMap.ItemId, value = 1 }), C("Later.", "") } },
                 // the first meeting, and coming back before he has shown you
                 new DialogueNode { id = "first", entry = true, entryConditions = firstTime, onEnter = met,
                     line = "Footsteps on my stairs — and two legs, not six. Well, well. Tobias Wren. I keep the light. Somebody has to. ...You don't know, do you? What comes out at night.", choices = ask },

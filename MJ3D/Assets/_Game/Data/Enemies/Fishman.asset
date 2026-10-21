@@ -23,10 +23,10 @@ MonoBehaviour:
   - type: 5
     multiplier: 0.5
   moveSpeed: 3.4
-  aggroRange: 13
+  aggroRange: 3.5
   leashRange: 80
   relentless: 1
-  packAlertRadius: 10
+  packAlertRadius: 14
   isRanged: 0
   attackType: 0
   attackDamage: 16
@@ -45,7 +45,7 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
-  xp: 40
+  xp: 110
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: d4945464ca3bd8142ac9c10832b894c9, type: 2}
   visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}

@@ -104,6 +104,8 @@ namespace Ashvale.EditorTools
             }
             tide.fishman = AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Fishman.asset");
             tide.deepFishman = AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/DeepFishman.asset");
+            // the ship that comes in once the light burns (CoastBuilder.Ship.cs)
+            BuildRescueShip(mgr.transform);
 
             Spawn(GameSession.ArriveChapter3, SaltreachMap.DuneCrest, 0f);
             Spawn("gallery_coast", SaltreachMap.WakeSpot, 0f);

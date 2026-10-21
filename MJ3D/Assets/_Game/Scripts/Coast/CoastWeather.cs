@@ -50,6 +50,7 @@ namespace Ashvale.Coast
             Current = null;
             RainSlow = 1f;
             DayNightLighting.StormFog = 0f;
+            DayNightLighting.RainBlind = 0f;
             DayNightLighting.Overcast = 0f;
             DayNightLighting.StormColor = new Color(0.72f, 0.56f, 0.36f);
         }
@@ -57,6 +58,27 @@ namespace Ashvale.Coast
         /// <summary>No rain until the keeper's second job (thirty fish) is done; from then on the storms come in.</summary>
         public static bool RainUnlocked(GameSession s) =>
             s != null && s.Quests.StateOf(CoastManager.FishQuest) == Quests.QuestState.TurnedIn;
+
+        /// <summary>The day (clock Day number) whose dawn brings the first rain: the morning after Thirty Fish is handed in.</summary>
+        public const string FirstRainKey = "ch3_first_rain_day";
+        /// <summary>The first rain starts at dawn and lasts long, well into the dusk.</summary>
+        const float FirstRainHours = 15f;
+
+        /// <summary>Remember when the first rain comes (called when the fish are handed in).</summary>
+        public static void ScheduleFirstRain(GameSession s)
+        {
+            if (s == null || s.Clock == null || s.Flags.HasNumber(FirstRainKey)) return;
+            s.Flags.SetNumber(FirstRainKey, s.Clock.Hour >= 6f ? s.Clock.Day + 1 : s.Clock.Day);
+        }
+
+        static bool FirstRainWindow(GameSession s, float abs, out bool before)
+        {
+            before = true;
+            if (s == null || !s.Flags.HasNumber(FirstRainKey)) return false;
+            float from = (s.Flags.Number(FirstRainKey) - 1) * 24f + 6f;
+            before = abs < from;
+            return abs >= from && abs < from + FirstRainHours;
+        }
 
         static float AbsHour(GameSession s) => s != null && s.Clock != null ? (s.Clock.Day - 1) * 24f + s.Clock.Hour : 12f;
 
@@ -99,7 +121,10 @@ namespace Ashvale.Coast
             int seg = SegmentOf(now, out float a, out float b);
             if (seg != rolledSegment) Roll(s, seg, a, b);
 
-            bool rainy = now >= rainFrom && now < rainTo && RainUnlocked(s);
+            // the first rain is set (the morning after the fish); before it none, after it the rolled weather
+            bool first = FirstRainWindow(s, now, out bool beforeFirst);
+            bool rainy = RainUnlocked(s) && (first || (!beforeFirst && now >= rainFrom && now < rainTo));
+            if (RainUnlocked(s) && beforeFirst && !first && s != null && !s.Flags.HasNumber(FirstRainKey)) ScheduleFirstRain(s);   // older saves
             CoastSky sky = Forced ?? (rainy ? CoastSky.Rain : overcastSeg ? CoastSky.Overcast : CoastSky.Clear);
             if (sky != Sky)
             {
@@ -127,12 +152,14 @@ namespace Ashvale.Coast
             DayNightLighting.Overcast = Cloud;
             DayNightLighting.StormColor = new Color(0.42f, 0.47f, 0.52f);
             DayNightLighting.StormFog = wet * (hat ? 0.3f : 0.92f);
+            // a downpour without a rain hat: you can barely see past the end of your arm
+            DayNightLighting.RainBlind = wet * (hat ? 0.25f : 1f);
             var cam = Camera.main;
             if (cam != null && hero != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, hero.transform.position);
-            RainSlow = roof || coat || Cinematics.Cutscene.Active ? 1f : Mathf.Lerp(1f, 0.72f, RainStrength);
+            RainSlow = roof || coat || Cinematics.Cutscene.Active ? 1f : Mathf.Lerp(1f, 0.55f, RainStrength);
 
             EnsureParticles();
-            var em = rain.emission; em.rateOverTime = 1400f * RainStrength * (roof ? 0f : 1f);
+            var em = rain.emission; em.rateOverTime = 2600f * RainStrength * (roof ? 0f : 1f);
             var em2 = splash.emission; em2.rateOverTime = 160f * RainStrength * (roof ? 0f : 1f);
             if (cam != null || hero != null)
             {

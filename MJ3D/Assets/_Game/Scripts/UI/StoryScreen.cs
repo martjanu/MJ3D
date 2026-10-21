@@ -139,8 +139,7 @@ namespace Ashvale.UI
                 Row("Days in Ashvale", s.Clock.Day.ToString(), soft, gold) +
                 Row("Time played", PlayTime(st.PlaySeconds), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
-                Row("Deepest floor", st.DeepestFloor.ToString(), soft, gold) + "|" +
-                Row("Deaths", st.Deaths.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Gold earned", st.GoldEarned.ToString(), soft, gold) +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
                 Row("Guild rank", s.Quests.CurrentRank.ToString(), soft, gold);
@@ -201,6 +200,45 @@ namespace Ashvale.UI
                 Cinematics.CutsceneGallery.Active ? new System.Action[] { Close }
                 : chapter3 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter3(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
                 : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
+        /// <summary>Saltreach left behind (as far as the story goes for now): a card, then back to the title.</summary>
+        public static void ShowChapterThreeSoFar()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding3();
+        }
+
+        public void ShowEnding3()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All)
+            {
+                if (q.Def == null || !q.Def.id.StartsWith("q_ch3")) continue;
+                total++; if (q.State == QuestState.TurnedIn) turnedIn++;
+            }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days in Saltreach", s.Clock.Day.ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            Show("CHAPTER III · TO BE CONTINUED", "THE KITTIWAKE", "Five days across the open sea",
+                "You mended the old lamp, and a ship saw it. Tobias Wren stays behind to keep the light; you stand at the rail and watch the harbour of the drowned town fall away. " +
+                "Five days and five nights to Port Vell — the voyage is still to come. (Your last save is aboard, just before she cast off.)",
+                lines,
+                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
+        static void RestoreHero()
+        {
+            foreach (var h in FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);
         }
 
         static string Row(string label, string value, string labelHex, string valueHex) =>

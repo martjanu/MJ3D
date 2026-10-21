@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_lamp_parts
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_lamp_parts
+  title: Mending the Light
+  description: "The great lamp has been half blind for years. If it burned properly,
+    a passing ship would see it and put in. Five parts are missing \u2014 and Tobias
+    swears they're all still somewhere in the town: search the houses and their chests."
+  main: 1
+  giver: Tobias Wren
+  turnInHint: Bring the parts up to Tobias.
+  objectives:
+  - kind: 1
+    key: item_lamp_prism
+    count: 1
+    text: A lamp prism (the old captain kept things safe)
+  - kind: 1
+    key: item_lamp_burner
+    count: 1
+    text: A brass burner (someone smoked fish with it)
+  - kind: 1
+    key: item_lamp_chimney
+    count: 1
+    text: A lamp chimney (the chandlery sold glass)
+  - kind: 1
+    key: item_lamp_reflector
+    count: 1
+    text: A silvered reflector (the harbour office?)
+  - kind: 1
+    key: item_lamp_clockwork
+    count: 1
+    text: "The clockwork drive (never delivered \u2014 a warehouse?)"
+  reward:
+    gold: 0
+    xp: 1200
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

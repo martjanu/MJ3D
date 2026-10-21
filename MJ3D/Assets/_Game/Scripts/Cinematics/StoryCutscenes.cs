@@ -12,7 +12,9 @@ namespace Ashvale.Cinematics
     /// <summary>Story cutscenes started by id (dialogue effects "PlayCutscene").</summary>
     public static class StoryCutscenes
     {
-        public const string Rune = "rune", Love = "love", Orb = "orb", OrbGrows = "orb_grows", KeeperWindow = "keeper_window";
+        public const string Rune = "rune", Love = "love", Orb = "orb", OrbGrows = "orb_grows", KeeperWindow = "keeper_window",
+            LampRepair = "lamp_repair", LampLit = "lamp_lit", FullMoon = "full_moon", KeeperHomeward = "keeper_homeward",
+            ShipArrives = "ship_arrives", SailAway = "sail_away";
 
         public static void Play(string id)
         {
@@ -24,6 +26,12 @@ namespace Ashvale.Cinematics
                 case Orb: OrbCutscene.Play(); break;
                 case OrbGrows: OrbGrowsCutscene.Play(); break;
                 case KeeperWindow: KeeperWindowCutscene.Play(); break;
+                case LampRepair: LampRepairCutscene.Play(); break;
+                case LampLit: LampLitCutscene.Play(); break;
+                case FullMoon: FullMoonCutscene.Play(); break;
+                case KeeperHomeward: KeeperHomewardCutscene.Play(); break;
+                case ShipArrives: ShipArrivesCutscene.Play(); break;
+                case SailAway: SailAwayCutscene.Play(); break;
                 default: Debug.LogWarning("[Story] unknown cutscene " + id); break;
             }
         }

@@ -135,6 +135,15 @@ namespace Ashvale.AI
 
         /// <summary>A special skill (<see cref="EnemySkillSet"/>) is running: the normal brain waits.</summary>
         public bool SkillBusy { get; set; }
+        /// <summary>Something else decided this one has spotted the hero (e.g. a fishman's sight check): start the chase.</summary>
+        public void Notice(bool alertPack) { if (state == State.Idle || state == State.Return) Aggro(alertPack); }
+
+        /// <summary>
+        /// Someone other than the hero to go after (an NPC being escorted). While it is set and alive the chase and the
+        /// blows go to it; when the hero hits this enemy it turns back on the hero.
+        /// </summary>
+        public Damageable AltTarget { get; set; }
+
         /// <summary>The next basic attack may come at once (after a stun skill lands).</summary>
         public void ReadyAttack() { nextAttack = Time.time; if (state == State.Recover) stateEnd = Time.time; }
         public NavMeshAgent Agent => agent;
@@ -156,8 +165,10 @@ namespace Ashvale.AI
             agent.speed = definition.moveSpeed * speedMul;
             if (definition.role == EnemyRole.Captain && Time.time >= nextThink - ThinkInterval * 0.5f) Rally();
 
-            bool heroAlive = hero != null && hero.IsAlive;
-            Vector3 heroPos = heroAlive ? hero.transform.position : Vector3.zero;
+            if (AltTarget != null && !AltTarget.IsAlive) AltTarget = null;
+            bool alt = AltTarget != null;
+            bool heroAlive = alt || (hero != null && hero.IsAlive);
+            Vector3 heroPos = alt ? AltTarget.transform.position : heroAlive ? hero.transform.position : Vector3.zero;
             Vector3 toHero = heroPos - transform.position; toHero.y = 0f;
             float dist = toHero.magnitude;
 
@@ -167,7 +178,7 @@ namespace Ashvale.AI
                     if (Time.time >= nextThink)
                     {
                         nextThink = Time.time + ThinkInterval;
-                        if (heroAlive && dist <= definition.aggroRange &&
+                        if (heroAlive && dist <= definition.aggroRange && Mathf.Abs(heroPos.y - transform.position.y) < 2.6f &&
                             CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask))
                         {
                             if (Stolen != null) StartFlee(heroPos); else Aggro(true);
@@ -181,7 +192,7 @@ namespace Ashvale.AI
                     bool canSee = !definition.isRanged || CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask);
                     if (dist <= reach && canSee && Time.time >= nextAttack)
                     {
-                        if (tokens == null || tokens.TryAcquire(this, definition.isRanged)) { StartWindUp(); break; }
+                        if (alt || tokens == null || tokens.TryAcquire(this, definition.isRanged)) { StartWindUp(); break; }
                         WaitAround(heroPos, reach + 1.5f);   // no free slot: circle at a distance
                         break;
                     }
@@ -286,6 +297,7 @@ namespace Ashvale.AI
             }
             else if (dist <= definition.attackRange + Damageable.Radius + 1f)
             {
+                if (AltTarget != null) { AltTarget.ApplyDamage(info); return; }
                 hero.Damageable.ApplyDamage(info);
                 if (definition.role == EnemyRole.Scavenger && Stolen == null && Random.value < 0.5f && TrySteal()) StartFlee(heroPos);
             }
@@ -411,6 +423,7 @@ namespace Ashvale.AI
 
         void OnDamaged(DamageResult r, DamageInfo info)
         {
+            if (AltTarget != null && hero != null && info.source == hero.gameObject) AltTarget = null;   // the hero hit it: now it's the hero
             if (Stolen != null && state != State.Flee && state != State.Dead) { StartFlee(hero != null ? hero.transform.position : transform.position); return; }
             if (state == State.Idle || state == State.Return) Aggro(true);
         }

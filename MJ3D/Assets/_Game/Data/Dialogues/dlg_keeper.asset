@@ -115,6 +115,438 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: ship_here
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_ship_here
+      value: 0
+    line: "So she came. A real ship, at my quay. ...Go with them. Don't argue \u2014
+      someone has to keep the light, and it isn't going to be you. I'll be at the
+      window when you sail."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: homeward_on
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_keeper_homeward
+      value: 0
+    - kind: 1
+      key: ch3_keeper_home
+      value: 0
+    line: "Keep them off me, lad! Not far now \u2014 not far!"
+    choices:
+    - text: I'm right here.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: home_done
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_keeper_home
+      value: 0
+    line: "Never again. Not for all the fish in the sea. ...Still. What a night,
+      eh? What a sea. Keep an eye out at dawn \u2014 a light like ours, somebody's
+      bound to see it."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stay
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_keeper_night_done
+      value: 0
+    - kind: 1
+      key: ch3_keeper_homeward
+      value: 0
+    line: Morning, and we're both still here! I'd like to stay a little longer. Sun
+      on my face, water I can hear. Don't rush me.
+    choices:
+    - text: "It'll be dark soon enough \u2014 that's no good."
+      next: stay2
+      conditions: []
+      effects: []
+    - text: All right. Stay a while.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stay2
+    entry: 0
+    entryConditions: []
+    line: I know, I know. Let me stay a while. Just a while longer. I'll go in good
+      time, you'll see.
+    choices:
+    - text: ...All right.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: camp
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_keeper_at_camp
+      value: 0
+    - kind: 1
+      key: ch3_keeper_night_done
+      value: 0
+    line: "Listen to that fountain. A year I've heard nothing but wind and the lamp
+      ticking. ...Mind the dark tonight. They know I'm down here \u2014 I can feel
+      it."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: walking
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_keeper_walking
+      value: 0
+    - kind: 1
+      key: ch3_keeper_at_camp
+      value: 0
+    line: "Don't rush me! These legs have climbed those stairs every night for forty
+      years. We'll get there. Before dark, mind \u2014 before dark."
+    choices:
+    - text: Take your time.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: shore_on
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_shore_leave
+      value: 2
+    - kind: 1
+      key: ch3_keeper_walking
+      value: 0
+    line: "First light, then. I'll come down myself \u2014 slowly \u2014 and walk
+      to your camp in the square. Meet me on the way if you like."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: shore_ask
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch3_lamp_lit
+      value: 0
+    - kind: 5
+      key: q_ch3_shore_leave
+      value: 0
+    line: "She burns. Look at her. ...I've a fancy, now she's lit. I haven't set
+      foot in the town in a year. I'd like to sit by your fire in the square, drink
+      from the fountain, sleep one night under the sky. Will you walk me down? I'd
+      leave at first light \u2014 and I'm slow. It'd take me all day."
+    choices:
+    - text: I'll walk with you.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_shore_leave
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: oil_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_oil
+      value: 3
+    line: "Twenty flasks! She'll drink every drop. Come \u2014 let's light her."
+    choices:
+    - text: Light it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 10
+        key: lamp_lit
+        value: 0
+    onEnter:
+    - kind: 8
+      key: q_ch3_lamp_oil
+      value: 0
+  - id: light_wait
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_oil
+      value: 4
+    - kind: 1
+      key: ch3_lamp_lit
+      value: 0
+    line: The oil's in. All she needs is a match.
+    choices:
+    - text: Light it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 10
+        key: lamp_lit
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: oil_on
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_oil
+      value: 2
+    line: "Twenty flasks of oil. The chandlery, the warehouses, every lamp in every
+      house \u2014 she drinks like a sailor."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: parts_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_parts
+      value: 3
+    line: "All five! The prism \u2014 the burner \u2014 and the clockwork, look at
+      it! Come here, help me fit them. Hold this. No, the other way."
+    choices:
+    - text: Let's mend it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 10
+        key: lamp_repair
+        value: 0
+    onEnter:
+    - kind: 8
+      key: q_ch3_lamp_parts
+      value: 0
+  - id: repair_wait
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_parts
+      value: 4
+    - kind: 5
+      key: q_ch3_lamp_oil
+      value: 0
+    line: The parts are all here. Shall we fit them?
+    choices:
+    - text: Let's mend it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 10
+        key: lamp_repair
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: parts_on
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_lamp_parts
+      value: 2
+    line: "A prism, a burner, a chimney glass, a reflector and the clockwork. Five
+      pieces. Look at my map \u2014 I've circled the houses. People took things home
+      when the light went dim."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: lamp_idea
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_fish
+      value: 4
+    - kind: 5
+      key: q_ch3_lamp_parts
+      value: 0
+    line: "I've been thinking. Up here, with a full belly, a man thinks. That lamp
+      \u2014 she's half blind. The prism cracked years back, the burner's gone, the
+      clockwork's seized. If she burned properly, a passing ship would see her and
+      put in. A ship, lad. Five parts \u2014 and I know where folk took them. Here,
+      I'll draw you a map."
+    choices:
+    - text: I'll find them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_lamp_parts
+        value: 0
+      - kind: 4
+        key: item_saltreach_sketch
+        value: 1
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: first
     entry: 1
     entryConditions:

@@ -58,6 +58,8 @@ namespace Ashvale.Coast
             yield return null;
             if (TitleScene.Active) yield break;   // scenery behind the title menu
             if (GetComponent<WaterFishing>() == null) gameObject.AddComponent<WaterFishing>();   // click the water with the rod in hand
+            if (GetComponent<Chapter3Story>() == null) gameObject.AddComponent<Chapter3Story>();   // the keeper's walks, the full moon, the ship
+            if (FindAnyObjectByType<SeaFog>() == null) new GameObject("Sea Fog").AddComponent<SeaFog>();
             var session = GameSession.Current;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter3;
             bool firstArrival = session != null && !session.Flags.Has(ArrivedFlag) && !Cinematics.CutsceneGallery.Testing;
@@ -80,6 +82,7 @@ namespace Ashvale.Coast
             }
             if (session != null && session.HasCamp) Desert.CampTent.Spawn(session.Camp.Value, 180f);   // the tent in the town hall
             if (session != null) session.Arrived("Saltreach", firstArrival ? "The harbour" : "The silent harbour");
+            if (session != null && !string.IsNullOrEmpty(session.RewindReason)) { UIMessageEvent.Warn(session.RewindReason); session.RewindReason = null; }
             HeroInSquare = Hero.Current != null && SaltreachMap.InSquare(Hero.Current.transform.position);
             ready = true;
             if (firstArrival) StartCoroutine(FirstArrival(session));

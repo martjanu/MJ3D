@@ -1,0 +1,217 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using Ashvale.Player;
+using Unity.AI.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Ashvale.Coast
+{
+    /// <summary>
+    /// Sets up an instance of the three-masted ship model (Assets/Models/RescueShip, built in Blender) by its part names:
+    /// <c>Walk_*</c> are decks you walk on (Ground), <c>Wall_*</c> and the hull block (Wall), <c>*Hidden_*</c> are
+    /// colliders only, <c>Deco_*</c>, bands and sails are just looks. Parts ending in <c>_QD</c> (the quarterdeck) and
+    /// <c>_FC</c> (the forecastle) are the roofs of the cabins: they — and the rig above — are hidden while the hero is
+    /// in the cabins under them, so you can see inside. Three sets of sails: furled (moored), set, and torn (the ghost).
+    /// A walkable ship builds its own NavMesh and links its gangway to the quay.
+    /// </summary>
+    public class ShipRig : MonoBehaviour
+    {
+        public enum SailSet { Furled, Set, Torn }
+
+        readonly List<Renderer> roofAft = new List<Renderer>(), roofFore = new List<Renderer>(), rig = new List<Renderer>();
+        readonly List<Collider> roofAftCols = new List<Collider>(), roofForeCols = new List<Collider>();
+        GameObject sailsSet, sailsFurled, sailsTorn, gangway, gangwayOther;
+        NavMeshSurface surface;
+        NavMeshLink link;
+        bool aftHidden, foreHidden, walkable;
+        readonly List<Light> lamps = new List<Light>();
+
+        /// <summary>Blender (x, y, z) of a point on the model → this ship's local space (the FBX import mirrors x and flips y into -z).</summary>
+        public static Vector3 B(float x, float y, float z) => new Vector3(-x, z, -y);
+
+        public static ShipRig Spawn(GameObject model, Transform parent, Vector3 pos, float yaw, bool walkable, bool ghost, string name = "Ship")
+        {
+            if (model == null) return null;
+            var go = Instantiate(model, pos, Quaternion.Euler(0f, yaw, 0f), parent);
+            go.name = name;
+            var r = go.AddComponent<ShipRig>();
+            r.Setup(walkable, ghost);
+            return r;
+        }
+
+        void Setup(bool walk, bool ghost)
+        {
+            walkable = walk;
+            foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
+            {
+                var go = mf.gameObject; string n = go.name;
+                var rend = go.GetComponent<Renderer>();
+                bool hidden = n.Contains("Hidden_");
+                bool isWalk = n.StartsWith("Walk") , isWall = n.StartsWith("Wall") || n == "Hull";
+                if (n.StartsWith("Sails_Set")) sailsSet = go; else if (n.StartsWith("Sails_Furled")) sailsFurled = go; else if (n.StartsWith("Sails_Torn")) sailsTorn = go;
+                if (n.StartsWith("Walk_Gangway_R")) gangway = go; else if (n.StartsWith("Walk_Gangway_L")) gangwayOther = go;
+                if (hidden && rend != null) rend.enabled = false;
+                if (rend != null) rend.shadowCastingMode = n.StartsWith("Deco_Rigging") ? UnityEngine.Rendering.ShadowCastingMode.Off : rend.shadowCastingMode;
+                Collider col = null;
+                if (walk && (isWalk || isWall))
+                {
+                    var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; col = mc;
+                    go.layer = isWalk ? Layers.Ground : Layers.Wall;
+                }
+                else if (!walk && n == "Hull")
+                {
+                    var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; go.layer = Layers.Wall;
+                }
+                if (n.EndsWith("_QD")) { if (rend != null) roofAft.Add(rend); if (col != null) roofAftCols.Add(col); }
+                if (n.EndsWith("_FC")) { if (rend != null) roofFore.Add(rend); if (col != null) roofForeCols.Add(col); }
+                if (n.StartsWith("Deco_Masts") || n.StartsWith("Deco_Rigging") || n.StartsWith("Sails_")) if (rend != null) rig.Add(rend);
+            }
+            if (gangwayOther != null) gangwayOther.SetActive(false);   // the sea side
+            if (ghost) MakeGhost();
+            Sails(ghost ? SailSet.Torn : SailSet.Furled);
+            AddLamps(ghost);
+        }
+
+        public void Sails(SailSet s)
+        {
+            if (sailsSet != null) sailsSet.SetActive(s == SailSet.Set);
+            if (sailsFurled != null) sailsFurled.SetActive(s == SailSet.Furled);
+            if (sailsTorn != null) sailsTorn.SetActive(s == SailSet.Torn);
+        }
+
+        /// <summary>The gangway down to the quay (out by day, pulled in at night).</summary>
+        public void Gangway(bool down)
+        {
+            if (gangway != null) gangway.SetActive(down);
+            if (link != null) link.enabled = down;
+        }
+
+        /// <summary>Build the ship's own NavMesh where it lies now, and link the foot of the gangway to the quay below it.</summary>
+        public void BuildNavMesh()
+        {
+            if (!walkable) return;
+            surface = GetComponent<NavMeshSurface>();
+            if (surface == null) surface = gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = (1 << Layers.Ground) | (1 << Layers.Wall);
+            surface.BuildNavMesh();
+            if (gangway == null) return;
+            // the link starts on the gangway where it still hangs over the water (further down, the quay's own NavMesh lies under
+            // it and the link would snap to that), and ends on the quay a step past the gangway's foot
+            Vector3 foot = transform.TransformPoint(B(9.9f, 4.2f, -0.22f));
+            Vector3 ground = transform.TransformPoint(B(15.0f, 4.2f, -1.0f));
+            if (NavMesh.SamplePosition(ground, out var hit, 3f, NavMesh.AllAreas)) ground = hit.position;
+            link = gameObject.GetComponent<NavMeshLink>() ?? gameObject.AddComponent<NavMeshLink>();
+            link.startPoint = transform.InverseTransformPoint(foot);
+            link.endPoint = transform.InverseTransformPoint(ground);
+            link.width = 1.3f; link.bidirectional = true;
+            link.UpdateLink();
+        }
+
+        /// <summary>Is this point aboard (on a deck or in a cabin)?</summary>
+        public bool Aboard(Vector3 world)
+        {
+            var p = transform.InverseTransformPoint(world);
+            return Mathf.Abs(p.x) < 8.6f && p.z > -41.8f && p.z < 41.5f && p.y > -0.8f && p.y < 6f;
+        }
+
+        void LateUpdate()
+        {
+            if (!walkable) return;
+            var hero = Hero.Current;
+            bool aft = false, fore = false;
+            if (hero != null)
+            {
+                var p = transform.InverseTransformPoint(hero.transform.position);
+                bool below = p.y < 2.4f && p.y > -0.8f && Mathf.Abs(p.x) < 8.4f;
+                aft = below && p.z < -18.1f && p.z > -41.6f;
+                fore = below && p.z > 24.1f && p.z < 40.8f;
+            }
+            if (aft != aftHidden) { aftHidden = aft; Show(roofAft, roofAftCols, !aft); }
+            HideUpstairs(aft, fore);
+            if (fore != foreHidden) { foreHidden = fore; Show(roofFore, roofForeCols, !fore); }
+            bool rigOn = !(aft || fore);
+            foreach (var r in rig) if (r != null) r.enabled = rigOn;
+            // the cabin lamps glow brighter after dark
+            float k = CoastTime.IsDark(World.GameSession.Current != null && World.GameSession.Current.Clock != null ? World.GameSession.Current.Clock.Hour : 12f) ? 1f : 0.45f;
+            foreach (var l in lamps) if (l != null) l.intensity = l.range > 9f ? 2.4f * k : 1.6f * k;
+        }
+
+        readonly List<GameObject> hiddenPeople = new List<GameObject>();
+
+        /// <summary>People standing on the hidden deck above (the crew on the quarterdeck) vanish with it.</summary>
+        void HideUpstairs(bool aft, bool fore)
+        {
+            foreach (var g in hiddenPeople) if (g != null) g.SetActive(true);
+            hiddenPeople.Clear();
+            if (!aft && !fore) return;
+            foreach (var n in Npc.NpcBrain.All)
+            {
+                if (n == null) continue;
+                var p = transform.InverseTransformPoint(n.transform.position);
+                bool up = p.y > 2.4f && Mathf.Abs(p.x) < 9f && ((aft && p.z < -17.5f && p.z > -42f) || (fore && p.z > 23.5f && p.z < 41f));
+                if (!up) continue;
+                foreach (Transform c in n.transform) if (c.gameObject.activeSelf) { c.gameObject.SetActive(false); hiddenPeople.Add(c.gameObject); }
+            }
+        }
+
+        static void Show(List<Renderer> rs, List<Collider> cs, bool on)
+        {
+            foreach (var r in rs) if (r != null) r.enabled = on;
+            foreach (var c in cs) if (c != null) c.enabled = on;   // or a click inside the cabin would land on the roof
+        }
+
+        void AddLamps(bool ghost)
+        {
+            var warm = ghost ? new Color(0.4f, 1f, 0.75f) : new Color(1f, 0.72f, 0.38f);
+            Vector3[] cabin =
+            {
+                B(0f, 35.5f, 2.2f), B(-3.6f, 31f, 2.2f), B(-4.2f, 22.5f, 2.2f), B(4.3f, 24.5f, 2.2f), B(0f, 22.5f, 2.2f),
+                B(0f, -28.5f, 2.0f), B(0f, -25.3f, 2.0f), B(0f, -34f, 2.0f),
+            };
+            if (!ghost)
+                foreach (var p in cabin) lamps.Add(Lamp(p, warm, 6.5f));
+            foreach (var p in new[] { B(-4.4f, 41.8f, 6.9f), B(0f, 41.8f, 7.5f), B(4.4f, 41.8f, 6.9f) }) lamps.Add(Lamp(p, warm, 12f));
+        }
+
+        Light Lamp(Vector3 local, Color c, float range)
+        {
+            var go = new GameObject("Lamp"); go.transform.SetParent(transform, false); go.transform.localPosition = local;
+            var l = go.AddComponent<Light>(); l.type = LightType.Point; l.color = c; l.range = range; l.intensity = 1.6f; l.shadows = LightShadows.None;
+            return l;
+        }
+
+        /// <summary>The ghost ship: everything a dead sea-green, faintly glowing, the sails in rags.</summary>
+        void MakeGhost()
+        {
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            var cache = new Dictionary<Material, Material>();
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var src = mats[i];
+                    if (src == null) continue;
+                    if (!cache.TryGetValue(src, out var g))
+                    {
+                        g = new Material(sh);
+                        Color b = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color;
+                        float lum = b.grayscale;
+                        var c = Color.Lerp(new Color(0.05f, 0.09f, 0.08f), new Color(0.35f, 0.5f, 0.45f), lum);
+                        g.SetColor("_BaseColor", c);
+                        g.EnableKeyword("_EMISSION");
+                        g.SetColor("_EmissionColor", new Color(0.05f, 0.22f, 0.16f) * (0.6f + lum));
+                        g.SetFloat("_Smoothness", 0.15f);
+                        cache[src] = g;
+                    }
+                    mats[i] = g;
+                }
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+    }
+}

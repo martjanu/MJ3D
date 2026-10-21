@@ -377,6 +377,7 @@ namespace Ashvale.Player
             else if (it.Definition.teleportsToTown) ReadTeleportScroll(index);
             else if (it.Definition.IsConsumable) Consume(index);
             else if (it.Definition.revealsMap) UIMessageEvent.Show("Press Tab to study the map.");
+            else if (it.Definition.id == UI.SketchMap.ItemId) UI.SketchMap.Toggle();
             else if (it.Definition.id == Desert.CampTent.KitItemId) { if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); } }
         }
 

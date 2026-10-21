@@ -8,6 +8,7 @@ namespace Ashvale.Save
     {
         public int EnemiesKilled { get; set; }
         public int Deaths { get; set; }
+        /// <summary>No longer tracked or shown (going deeper isn't the point); kept so old saves still load.</summary>
         public int DeepestFloor { get; set; }
         public int GoldEarned { get; set; }
         public float PlaySeconds { get; set; }

@@ -153,10 +153,31 @@ namespace Ashvale.EditorTools
             Book("skill_frost_lance", "skill_riptide", "Riptide", "A wave rolls out in a straight line, hitting and slowing everything in its path.", 1.25f, 1.1f, SpellStyle.Riptide,
                  s => { s.projectileRadius = Mathf.Max(1.4f, s.projectileRadius * 1.5f); s.slowFactor = 0.5f; s.slowSeconds = 2.5f; s.range = Mathf.Max(14f, s.range); });
 
+            // ---- the lighthouse lamp's missing parts (Chapter III quest items, hidden in five houses)
+            foreach (var part in new[]
+            {
+                new[] { "item_lamp_prism", "Lamp Prism", "A heavy ring of cut glass, wrapped in oilcloth: one of the great lens's prisms. Tobias will want this." },
+                new[] { "item_lamp_burner", "Brass Burner", "A lighthouse burner with three wicks, its brass gone green. Tobias will want this." },
+                new[] { "item_lamp_chimney", "Lamp Chimney", "A tall glass chimney, not a crack in it — a small miracle. Tobias will want this." },
+                new[] { "item_lamp_reflector", "Silvered Reflector", "A curved silvered mirror the size of a shield, still bright under the dust. Tobias will want this." },
+                new[] { "item_lamp_clockwork", "Clockwork Drive", "Gears, a spring and a governor in an iron case: what turns a lighthouse lamp. Tobias will want this." },
+            })
+                I(part[0], part[1], ItemCategory.Quest, part[2], 0, 1.5f, new Color(0.85f, 0.75f, 0.45f));
+
+            // ---- what the harbour gives back instead of fish (junk: worth a copper or two to Tobias)
+            I("item_junk_boot", "Old Boot", ItemCategory.Misc, "A sea boot, full of water and one very surprised crab. Someone's foot was in this once.", 2, 0.8f, new Color(0.3f, 0.2f, 0.12f));
+            I("item_junk_bottle", "Green Bottle", ItemCategory.Misc, "A green glass bottle with the cork still in. Empty — no message, sadly.", 3, 0.4f, new Color(0.25f, 0.5f, 0.3f));
+            I("item_junk_tin", "Rusty Tin", ItemCategory.Misc, "A tin of something long gone to rust and brine.", 1, 0.3f, new Color(0.55f, 0.35f, 0.25f));
+            I("item_junk_net", "Tangled Net", ItemCategory.Misc, "A wad of old net and weed. Might be mended, by someone with a lot of patience.", 4, 1.2f, new Color(0.45f, 0.42f, 0.3f));
+            I("item_junk_driftwood", "Driftwood", ItemCategory.Misc, "A sea-bleached branch, smooth as bone.", 1, 1.0f, new Color(0.6f, 0.55f, 0.45f));
+            // ---- Tobias's map of the town, with the houses where the lamp parts went (given with "Mending the Light")
+            I(UI.SketchMap.ItemId, "Tobias's Sketch Map", ItemCategory.Quest,
+              "The town drawn from memory in pencil on the back of a log page, five houses circled in red. Left-click it (or press Tab) to look.", 0, 0.1f, new Color(0.85f, 0.78f, 0.6f));
+
             // ---- the first quest: survive
             var q = Quest(CoastManager.SurviveQuest, "Salt and Silence", true, "Yourself",
                 "Saltreach is empty: no people, no smoke, no boats moving. Before anything else you have to stay alive here — water, food, a place to sleep. The town square looks like the safest place in town.",
-                "You can survive here. For now.", Rw(30, 220),
+                "You can survive here. For now.", Rw(0, 220),
                 Obj(ObjectiveKind.Flag, "ch3_waterskin", 1, "Find something to carry water in"),
                 Obj(ObjectiveKind.Flag, "ch3_filled_skin", 1, "Fill it at the fountain in the square"),
                 Obj(ObjectiveKind.Flag, "ch3_rod", 1, "Find a fishing rod (a fisherman's hut by the west pier?)"),
@@ -167,7 +188,7 @@ namespace Ashvale.EditorTools
             // ---- the second: is anyone left? (the keeper in the lighthouse)
             var q2 = Quest(CoastManager.SurvivorQuest, "Is Anyone Left?", true, "Yourself",
                 "A whole town can't simply vanish. Someone must still be here — at night a lamp burns at the top of the lighthouse at the end of the breakwater.",
-                "You're not alone in Saltreach after all.", Rw(20, 200),
+                "You're not alone in Saltreach after all.", Rw(0, 200),
                 Obj(ObjectiveKind.Flag, "met_keeper", 1, "Find a survivor (a light burns in the lighthouse at night)"));
 
             // ---- fishmen, the keeper's two jobs and his shop (CoastBuilder.Fishmen.cs)

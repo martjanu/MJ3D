@@ -20,6 +20,23 @@ namespace Ashvale.Dialogue
             if (on) flags.Add(flag); else flags.Remove(flag);
         }
 
+        /// <summary>A small whole number kept with the flags (saved with them as "key#value").</summary>
+        public int Number(string key, int fallback = 0)
+        {
+            string pre = key + "#";
+            foreach (var f in flags) if (f.StartsWith(pre) && int.TryParse(f.Substring(pre.Length), out int v)) return v;
+            return fallback;
+        }
+
+        public bool HasNumber(string key) { string pre = key + "#"; foreach (var f in flags) if (f.StartsWith(pre)) return true; return false; }
+
+        public void SetNumber(string key, int value)
+        {
+            string pre = key + "#";
+            flags.RemoveWhere(f => f.StartsWith(pre));
+            flags.Add(pre + value);
+        }
+
         public List<string> ToList() { var l = new List<string>(flags); l.Sort(); return l; }
 
         public void Restore(IEnumerable<string> list)

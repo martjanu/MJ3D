@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_crew_captain
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_crew_captain
+  nodes:
+  - id: first
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: met_captain
+      value: 0
+    line: "Maren Holt, master of the Kittiwake. We were three days out of Port Vell
+      when we saw your light \u2014 the first light on this coast in a year. I didn't
+      believe it."
+    choices:
+    - text: What did you hear in Port Vell?
+      next: heard
+      conditions: []
+      effects: []
+    - text: Can you take me with you?
+      next: take
+      conditions: []
+      effects: []
+    - text: How long is the crossing?
+      next: crossing
+      conditions: []
+      effects: []
+    - text: The keeper won't come.
+      next: keeper
+      conditions: []
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: met_captain
+      value: 1
+  - id: again
+    entry: 1
+    entryConditions: []
+    line: Still ashore? We sail before dark. I'll not keep my people in this place
+      one minute after sundown.
+    choices:
+    - text: What did you hear in Port Vell?
+      next: heard
+      conditions: []
+      effects: []
+    - text: Can you take me with you?
+      next: take
+      conditions: []
+      effects: []
+    - text: How long is the crossing?
+      next: crossing
+      conditions: []
+      effects: []
+    - text: The keeper won't come.
+      next: keeper
+      conditions: []
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: crossing
+    entry: 0
+    entryConditions: []
+    line: "Five days of open sea to Port Vell, if the wind holds and the sea behaves.
+      Five days, five nights. Bring a strong stomach \u2014 and pray none of those
+      nights is a full moon."
+    choices:
+    - text: Can you take me with you?
+      next: take
+      conditions: []
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: heard
+    entry: 0
+    entryConditions: []
+    line: "That the coast had gone quiet. That ships which put in here never came
+      out again. A fisherman swore he'd watched a whole village walk down into the
+      sea, singing. We'd never have come in \u2014 if not for the light."
+    choices:
+    - text: Can you take me with you?
+      next: take
+      conditions: []
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: take
+    entry: 0
+    entryConditions: []
+    line: "You've a berth if you're aboard by dusk \u2014 five days to Port Vell,
+      and you'll earn your keep. My people come back from the town in the late afternoon;
+      I'll wait at the foot of the gangway for you \u2014 last of all. Don't make
+      me wait into the dark."
+    choices:
+    - text: I'll be there.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: keeper
+    entry: 0
+    entryConditions: []
+    line: "Some men belong to their light. Leave him be \u2014 and thank him for
+      me. Without that lamp we'd have run onto the Teeth and never known this place
+      was here."
+    choices:
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

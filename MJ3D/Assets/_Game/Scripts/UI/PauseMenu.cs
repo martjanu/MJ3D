@@ -145,8 +145,7 @@ namespace Ashvale.UI
             var st = s.Statistics;
             stats.text = s.HeroName + "  ·  Day " + s.Clock.Day + ", " + s.Clock.TimeLabel() + "\n" +
                          "Enemies defeated: " + st.EnemiesKilled + "\n" +
-                         "Deaths: " + st.Deaths + "\n" +
-                         "Deepest floor: " + (st.DeepestFloor > 0 ? st.DeepestFloor.ToString() : "—");
+                         "Deaths: " + st.Deaths;
             if (blocked != null && string.IsNullOrEmpty(status.text)) status.text = blocked;
             if (!SaveSystem.Exists() && string.IsNullOrEmpty(status.text)) status.text = "No saved game yet: the game saves automatically when you enter the village, or use Save Game.";
         }

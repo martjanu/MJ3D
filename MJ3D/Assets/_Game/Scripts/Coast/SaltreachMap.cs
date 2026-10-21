@@ -44,6 +44,9 @@ namespace Ashvale.Coast
         /// <summary>The ship still tied at the quay (boardable).</summary>
         public static readonly Vector3 QuayShip = new Vector3(-84f, 0f, 61f);
 
+        /// <summary>The breakwater and the lighthouse rock: fishmen never wander out there (they only follow you there).</summary>
+        public static bool FishmenAvoid(Vector3 p) => p.x > 125f && p.z > 42f;
+
         public static bool InSquare(Vector3 p)
         {
             Vector3 d = p - SquareCenter;

@@ -149,6 +149,17 @@ namespace Ashvale.EditorTools
             new Unique { kind = "doctor", piece = "SR_Bookcase", id = "doctor_whirlpool", items = new[] { "item_book_skill_whirlpool" }, counts = new[] { 1 } },
             new Unique { kind = "school", piece = "SR_Desk", id = "school_riptide", items = new[] { "item_book_skill_riptide" }, counts = new[] { 1 } },
             new Unique { kind = "tavern", piece = "SR_Dresser", id = "tavern_geyser", items = new[] { "item_book_skill_geyser" }, counts = new[] { 1 } },
+            // the lighthouse lamp's parts (the keeper's fourth job): one in each of five houses
+            new Unique { kind = "captain", piece = "SR_Bookcase", id = "lamp_prism", items = new[] { "item_lamp_prism" }, counts = new[] { 1 },
+                         note = "Behind the old captain's books, wrapped in oilcloth: a ring of cut glass — a lighthouse prism! He must have taken it home to keep it safe." },
+            new Unique { kind = "smokehouse", piece = "SR_Crate", id = "lamp_burner", items = new[] { "item_lamp_burner" }, counts = new[] { 1 },
+                         note = "Under the smoked-fish nets: a brass three-wick burner. Someone was using it to smoke herring." },
+            new Unique { kind = "chandlery", piece = "SR_Crate", id = "lamp_chimney", items = new[] { "item_lamp_chimney" }, counts = new[] { 1 },
+                         note = "Packed in straw at the bottom of the crate: a tall lamp chimney, not even chipped." },
+            new Unique { kind = "office", piece = "SR_Desk", id = "lamp_reflector", items = new[] { "item_lamp_reflector" }, counts = new[] { 1 },
+                         note = "Wedged behind the harbourmaster's desk: a curved silvered reflector, \"Saltreach Light\" stamped on the back." },
+            new Unique { kind = "warehouse", piece = "SR_Crate", id = "lamp_clockwork", items = new[] { "item_lamp_clockwork" }, counts = new[] { 1 },
+                         note = "In a crate addressed to the lighthouse that never got delivered: the clockwork drive for the lamp." },
         };
         static readonly HashSet<string> usedUniques = new HashSet<string>();
 

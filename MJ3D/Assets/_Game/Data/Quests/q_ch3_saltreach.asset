@@ -46,7 +46,7 @@ MonoBehaviour:
     count: 1
     text: Pitch your camp kit in the town square (right-click it in the bag)
   reward:
-    gold: 30
+    gold: 0
     xp: 220
     rankPoints: 0
     item: {fileID: 0}

@@ -25,7 +25,7 @@ MonoBehaviour:
     count: 1
     text: Find a survivor (a light burns in the lighthouse at night)
   reward:
-    gold: 20
+    gold: 0
     xp: 200
     rankPoints: 0
     item: {fileID: 0}

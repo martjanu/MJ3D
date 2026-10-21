@@ -71,6 +71,33 @@ namespace Ashvale.World
             Finish(hero, agent, up);
         }
 
+        /// <summary>The lighthouse stair (the one climbed in one go), if this scene has one.</summary>
+        public static StairWay Spiral { get { foreach (var s in FindObjectsByType<StairWay>(FindObjectsSortMode.None)) if (s.Scripted) return s; return null; } }
+
+        /// <summary>Someone else (an NPC) goes up or down the whole flight: off the NavMesh, then set down at the other end.</summary>
+        public IEnumerator CarryUp(Transform who, bool up, float speed, System.Action<bool> done = null)
+        {
+            var agent = who.GetComponent<NavMeshAgent>();
+            if (agent != null) agent.enabled = false;
+            var pts = new List<Vector3> { who.position };
+            if (up) pts.AddRange(path); else for (int i = path.Length - 1; i >= 0; i--) pts.Add(path[i]);
+            pts.Add(up ? top : bottom);
+            for (int i = 1; i < pts.Count; i++)
+            {
+                while (who != null && (who.position - pts[i]).sqrMagnitude > 0.0004f)
+                {
+                    Vector3 step = Vector3.MoveTowards(who.position, pts[i], speed * Time.deltaTime);
+                    Vector3 flat = step - who.position; flat.y = 0f;
+                    if (flat.sqrMagnitude > 0.000001f) who.rotation = Quaternion.Slerp(who.rotation, Quaternion.LookRotation(flat), Time.deltaTime * 10f);
+                    who.position = step;
+                    yield return null;
+                }
+                if (who == null) { done?.Invoke(false); yield break; }
+            }
+            if (agent != null) { agent.enabled = true; agent.Warp(up ? top : bottom); }
+            done?.Invoke(true);
+        }
+
         void Finish(Hero hero, NavMeshAgent agent, bool up)
         {
             if (hero != null)

@@ -45,8 +45,13 @@ namespace Ashvale.Cinematics
 
             // 1 — in the lamp room, at the south window
             StartCoroutine(cs.Fade(Color.black, 0f, 1f));
-            Vector3 pair = (keeper.position + hero.position) * 0.5f + Vector3.up * 1.3f;
-            yield return cs.Shot(() => P(1.4f, 250f, Top + 2.6f), () => P(1.6f, 240f, Top + 2.4f), () => pair, () => pair + (quay - pair).normalized * 1.5f, 50f, 46f, 3.5f, 0.01f);
+            // a cold moonlight through the glass, so their faces read against the dark room
+            fill = new GameObject("Window moonlight").AddComponent<Light>();
+            fill.type = LightType.Point; fill.range = 7f; fill.intensity = 2.2f; fill.color = new Color(0.62f, 0.72f, 0.95f); fill.shadows = LightShadows.None;
+            fill.transform.position = P(5.6f, 187f, Top + 2.6f);
+            Vector3 pair = (keeper.position + hero.position) * 0.5f + Vector3.up * 1.45f;
+            // from the window, looking back in at the two of them
+            yield return cs.Shot(() => P(8.0f, 194f, Top + 2.0f), () => P(7.6f, 186f, Top + 1.9f), () => pair, () => pair, 38f, 34f, 3.5f, 0.01f);
             yield return cs.Say("Tobias Wren", "Come here. To the glass. Look — down there, by the quay.", Pitch("npc_keeper"), 1.4f);
 
             // 2 — out of the window, down onto the quay: one comes up out of the water... then three more
@@ -71,13 +76,15 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(1.5f);
 
             // 3 — back inside
-            StartCoroutine(cs.Shot(() => P(1.2f, 255f, Top + 2.3f), () => P(1.3f, 245f, Top + 2.2f), () => Head(hero), () => Head(keeper), 46f, 42f, 14f, 0.01f));
+            StartCoroutine(cs.Shot(() => P(7.9f, 190f, Top + 2.0f), () => P(7.7f, 184f, Top + 1.9f), () => pair, () => pair, 36f, 32f, 14f, 0.01f));
             yield return cs.Say(heroName, "What... are they?", HeroPitch, 1.1f);
             yield return cs.Say("Tobias Wren", "The town. What the sea gave back of it. Every night, as soon as the light goes, they crawl up and go looking.", Pitch("npc_keeper"), 1.6f);
             yield return cs.Say("Tobias Wren", "At dusk they're slow and stupid. In the black hours they're something else — stronger, and they have tricks.", Pitch("npc_keeper"), 1.6f);
-            yield return cs.Say("Tobias Wren", "Kill five of them for me. Then three more in the dead of night, when it's pitch black. Then come back and tell me I'm not mad.", Pitch("npc_keeper"), 1.8f);
+            yield return cs.Say("Tobias Wren", "Kill five of them for me. Then three more in the dead of night, when it's black as tar. Then come back and tell me I'm not mad.", Pitch("npc_keeper"), 1.8f);
             yield return cs.Fade(Color.black, 1f, 1f);
         }
+
+        Light fill;
 
         static float LhWall() => 6.1f;
 
@@ -99,6 +106,7 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             DayNightLighting.OverrideHour = -1f;   // (the cutscene clears the music overrides itself)
+            if (fill != null) Destroy(fill.gameObject);
             // the NPCs were hidden (the keeper is played by an actor): bring them back
             foreach (var n in Object.FindObjectsByType<Npc.NpcBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)) n.gameObject.SetActive(true);
             var s = GameSession.Current;

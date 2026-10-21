@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_crew_sailor_a
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_crew_sailor_a
+  nodes:
+  - id: first
+    entry: 1
+    entryConditions: []
+    line: "Whole town and not a soul. Doors open, bread on the tables gone to stone...
+      Gives me the shivers. Five days of open sea back to Port Vell \u2014 never
+      thought I'd be glad of it."
+    choices:
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

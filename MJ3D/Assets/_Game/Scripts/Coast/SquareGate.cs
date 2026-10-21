@@ -56,6 +56,41 @@ namespace Ashvale.Coast
             moving = false;
         }
 
+        /// <summary>Someone else lifts the bar (Tobias on his way through).</summary>
+        public void OpenBy(string who)
+        {
+            if (!Closed || moving) return;
+            var s = GameSession.Current;
+            if (s != null) s.Flags.Set(Flag, false);
+            Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.7f, 0.85f, transform.position);
+            if (!string.IsNullOrEmpty(who)) UIMessageEvent.Show(who + " lifts the bar and swings the gate open.", new Color(0.8f, 0.85f, 0.9f));
+            StartCoroutine(Swing(false));
+        }
+
+        float battered;
+        float nextBash;
+
+        /// <summary>On the frenzied nights (the keeper out in town) the fishmen hammer at a closed gate until it gives.</summary>
+        void Update()
+        {
+            if (!Closed || moving || !Chapter3Story.Frenzy || FishmanTide.Current == null) { if (!Closed) battered = 0f; return; }
+            int n = FishmanTide.Current.CountNear(transform.position, 3.5f);
+            if (n == 0) return;
+            battered += Time.deltaTime * Mathf.Min(3, n);
+            if (Time.time >= nextBash)
+            {
+                nextBash = Time.time + 1.1f;
+                Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.6f, 0.45f, transform.position);
+                VFX.SpellVfx.Burst(transform.position + Vector3.up * 1.4f, 0.4f, new Color(0.55f, 0.5f, 0.45f));
+            }
+            if (battered < 22f) return;
+            battered = 0f;
+            var s = GameSession.Current;
+            if (s != null) s.Flags.Set(Flag, false);
+            UIMessageEvent.Warn("The bar snaps — the gate bursts open! They're coming in!");
+            StartCoroutine(Swing(false));
+        }
+
         void Set(bool closed, bool instant)
         {
             Closed = closed;

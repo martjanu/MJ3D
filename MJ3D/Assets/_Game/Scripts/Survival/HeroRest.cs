@@ -157,6 +157,9 @@ namespace Ashvale.Survival
         // ---------------- camp tent (Chapter II) ----------------
 
         /// <summary>Hours from now until the clock reads <paramref name="targetHour"/> (at least one).</summary>
+        /// <summary>Dusk to dawn (18:00–06:00): a bed then sleeps until dawn; otherwise until dusk.</summary>
+        public static bool IsNightHour(float hour) => hour >= 18f || hour < 6f;
+
         public static float HoursUntil(float now, float targetHour) { float h = (targetHour - now + 24f) % 24f; return h < 1f ? h + 24f : h; }
 
         /// <summary>Sleep in the pitched tent: safe, restores everything, saves, and the tent becomes where you wake after dying out here.</summary>

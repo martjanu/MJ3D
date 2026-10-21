@@ -58,9 +58,14 @@ namespace Ashvale.World
         public static Color StormColor { get; set; } = new Color(0.72f, 0.56f, 0.36f);
         /// <summary>0..1 cloud cover (the coast): a dimmer, greyer sun and sky.</summary>
         public static float Overcast { get; set; }
+        /// <summary>0..1 a hard downpour with nothing on your head: the fog closes in to just past the hero, and it all goes dim.</summary>
+        public static float RainBlind { get; set; }
+        /// <summary>0..1 a full moon: the black hours become a bright, cold blue night instead.</summary>
+        public static float FullMoon { get; set; }
+        static readonly Color MoonBlue = new Color(0.55f, 0.68f, 1f), MoonAmbient = new Color(0.16f, 0.22f, 0.38f), MoonSky = new Color(0.1f, 0.15f, 0.3f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); }
+        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; }
 
         void Update()
         {
@@ -102,15 +107,18 @@ namespace Ashvale.World
             sun.color = Color.Lerp(moonColor, sunColor, day);
             float cloud = Mathf.Clamp01(Overcast);
             float black = pitchBlackNights ? Coast.CoastTime.Blackness(hour) : 0f;   // 0 in the dusk gloom, 1 in the dead of night
-            float moon = pitchBlackNights ? duskMoon : moonIntensity;
+            float fm = Mathf.Clamp01(FullMoon) * (1f - day);
+            black *= 1f - fm;   // a full moon: no black hours
+            float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f, fm);
             sun.intensity = Mathf.Lerp(Mathf.Max(0.001f, moon * (1f - black)), dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
             if (cloud > 0f) sun.color = Color.Lerp(sun.color, new Color(0.75f, 0.8f, 0.85f) * sun.color.maxColorComponent, cloud * 0.7f);
+            if (fm > 0f) sun.color = Color.Lerp(sun.color, MoonBlue, fm);
             float lit = day;
-            var amb = Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, Black, black), ambientDay, lit);
+            var amb = Color.Lerp(Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, MoonAmbient, fm), Black, black), ambientDay, lit);
             if (pitchBlackNights) RenderSettings.reflectionIntensity = Mathf.Lerp(Mathf.Max(0.01f, 0.35f * (1f - black)), 1f, lit);   // no sky sheen in the black hours
             RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f * (1f - black), 0.85f, lit), cloud * 0.6f) : amb;
 
-            var sky = Color.Lerp(Color.Lerp(skyNight, Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
+            var sky = Color.Lerp(Color.Lerp(Color.Lerp(skyNight, MoonSky, fm), Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
             if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f * (1f - black), 1f, lit), cloud * 0.75f);
             if (driveFog)
             {
@@ -119,11 +127,14 @@ namespace Ashvale.World
                 float storm = Mathf.Clamp01(StormFog);
                 var sand = StormColor * Mathf.Lerp(0.25f, 1f, day);
                 float view = Mathf.Clamp(StormViewDistance, 8f, 60f);
-                RenderSettings.fogStartDistance = Mathf.Lerp(fogStart, view * 0.55f, storm);
-                RenderSettings.fogEndDistance = Mathf.Lerp(fogEnd, view + 14f, storm);
+                float blind = Mathf.Clamp01(RainBlind);
+                RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(fogStart, view * 0.55f, storm), view * 0.62f, blind);
+                RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(fogEnd, view + 14f, storm), view + 7f, blind);
                 sky = Color.Lerp(sky, sand, storm);
+                if (blind > 0f) sky = Color.Lerp(sky, sky * 0.55f, blind);
                 RenderSettings.fogColor = sky;
             }
+            if (RainBlind > 0f) { RenderSettings.ambientLight *= Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(RainBlind)); sun.intensity *= Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(RainBlind)); }
             var cam = Camera.main;
             if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = sky;
 

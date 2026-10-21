@@ -21,7 +21,26 @@ namespace Ashvale.Coast
         static FishingGame current;
 
         /// <summary>A catch: what bites at this spot, how hard it fights (0 easy .. 1 wild).</summary>
-        struct Catch { public string id; public float weight, fight; public bool nightOnly; public int taps; }
+        struct Catch { public string id; public float weight, fight; public bool nightOnly, junk, fishman; public int taps; }
+
+        /// <summary>Once the fishmen are about: one bite in five is one of them, and it comes up the line.</summary>
+        const float FishmanChance = 0.2f;
+        static readonly Catch FishmanCatch = new Catch { id = "fishman", fight = 0.9f, taps = 6, fishman = true };
+
+        // ---- a fished-out spot: every catch near the same place makes the next bite slower; it recovers with time
+        struct Pressure { public float load, at; }
+        static readonly System.Collections.Generic.Dictionary<Vector2Int, Pressure> pressure = new System.Collections.Generic.Dictionary<Vector2Int, Pressure>();
+        const float CellSize = 10f, RecoverPerSecond = 1f / 45f;
+        static Vector2Int Cell(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / CellSize), Mathf.FloorToInt(p.z / CellSize));
+        static float Load(Vector3 p)
+        {
+            if (!pressure.TryGetValue(Cell(p), out var q)) return 0f;
+            return Mathf.Max(0f, q.load - (Time.time - q.at) * RecoverPerSecond);
+        }
+        static void AddLoad(Vector3 p) { pressure[Cell(p)] = new Pressure { load = Load(p) + 1f, at = Time.time }; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetPressure() { pressure.Clear(); }
 
         /// <summary>Clicks within one second to pull it out (0 = the default 5 for the common fish).</summary>
         const int DefaultTaps = 5;
@@ -33,6 +52,12 @@ namespace Ashvale.Coast
             new Catch { id = "item_fish_mackerel_raw", weight = 32f, fight = 0.4f },
             new Catch { id = "item_fish_eel_raw", weight = 22f, fight = 0.75f, nightOnly = true },
             new Catch { id = "item_pearl", weight = 2.5f, fight = 0.5f },
+            // the harbour is full of rubbish: boots, bottles, old nets...
+            new Catch { id = "item_junk_boot", weight = 7f, fight = 0.1f, taps = 3, junk = true },
+            new Catch { id = "item_junk_bottle", weight = 6f, fight = 0.1f, taps = 3, junk = true },
+            new Catch { id = "item_junk_tin", weight = 5f, fight = 0.1f, taps = 3, junk = true },
+            new Catch { id = "item_junk_net", weight = 4f, fight = 0.2f, taps = 4, junk = true },
+            new Catch { id = "item_junk_driftwood", weight = 4f, fight = 0.1f, taps = 3, junk = true },
         };
         static readonly Catch[] DeepCatch =
         {
@@ -40,6 +65,10 @@ namespace Ashvale.Coast
             new Catch { id = "item_fish_cod_raw", weight = 40f, fight = 0.6f },
             new Catch { id = "item_fish_eel_raw", weight = 18f, fight = 0.75f, nightOnly = true },
             new Catch { id = "item_pearl", weight = 5f, fight = 0.5f },
+            new Catch { id = "item_junk_boot", weight = 5f, fight = 0.1f, taps = 3, junk = true },
+            new Catch { id = "item_junk_bottle", weight = 5f, fight = 0.1f, taps = 3, junk = true },
+            new Catch { id = "item_junk_net", weight = 5f, fight = 0.2f, taps = 4, junk = true },
+            new Catch { id = "item_junk_driftwood", weight = 4f, fight = 0.1f, taps = 3, junk = true },
         };
 
         Hero hero;
@@ -102,8 +131,10 @@ namespace Ashvale.Coast
                 yield return Cast();
                 if (Interrupted()) break;
                 var c = Roll();
-                // waiting: small nibbles now and then; striking early scares the fish off
-                float wait = Random.Range(2.5f, 8f), t = 0f, nextNibble = Random.Range(0.8f, 2.2f);
+                // waiting: small nibbles now and then; striking early scares the fish off. Fished out here? Longer.
+                float load = Load(spot.BobberPoint);
+                float wait = Random.Range(2.5f, 8f) * (1f + 0.7f * load), t = 0f, nextNibble = Random.Range(0.8f, 2.2f);
+                if (load >= 3f && !toldWary) { toldWary = true; UIMessageEvent.Show("The fish here are getting wary. Try another spot — or come back later.", new Color(0.7f, 0.85f, 0.95f)); }
                 bool early = false;
                 Prompt("Wait for a bite...   (right-click: stop)");
                 while (t < wait)
@@ -136,16 +167,33 @@ namespace Ashvale.Coast
                 if (!struck) { Prompt("It got away with the bait."); yield return Wait(1.2f); continue; }
 
                 bool caught = false;
+                if (c.fishman) Prompt("Something heavy! Something HUGE —");
                 yield return Reel(c, r => caught = r);
                 if (Interrupted()) break;
-                if (caught) yield return FlyToHands(c);
+                if (caught && c.fishman) { HookedFishman(); break; }
+                if (!caught && c.fishman) { UIMessageEvent.Show("The line snaps. Something big slid back down into the dark.", new Color(0.75f, 0.85f, 0.95f)); yield return Wait(1f); continue; }
+                if (caught) { AddLoad(spot.BobberPoint); yield return FlyToHands(c); }
                 yield return Wait(0.8f);
             }
             Close();
         }
 
+        bool toldWary;
+
+        /// <summary>It wasn't a fish: a fishman comes up the line onto the pier and goes for you.</summary>
+        void HookedFishman()
+        {
+            Vector3 water = spot.BobberPoint + Vector3.down * 1.4f;
+            Vector3 land = hero.transform.position + (spot.BobberPoint - hero.transform.position).normalized * 1.6f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(land, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) land = hit.position;
+            else land = hero.transform.position;
+            UIMessageEvent.Warn("That's no fish — it's climbing up your line!");
+            if (FishmanTide.Current != null) FishmanTide.Current.SpawnHooked(water, land);
+        }
+
         Catch Roll()
         {
+            if (FishmanTide.Unlocked(World.GameSession.Current) && FishmanTide.Current != null && Random.value < FishmanChance) return FishmanCatch;
             var table = spot.water == FishingSpot.Water.Deep ? DeepCatch : PierCatch;
             var s = World.GameSession.Current;
             bool night = s != null && s.Clock != null && s.Clock.IsNight;
@@ -252,7 +300,7 @@ namespace Ashvale.Coast
         {
             var fishGo = BuildFish(c.id);
             fishGo.transform.localScale = Vector3.one * 1.8f;   // readable from the game camera
-            Prompt(c.id == "item_pearl" ? "Something in the shell..." : "Got it!");
+            Prompt(c.id == "item_pearl" ? "Something in the shell..." : c.junk ? "...Oh. That's not a fish." : "Got it!");
             Vector3 from = spot.BobberPoint;
             VFX.SpellVfx.Burst(from + Vector3.up * 0.1f, 0.9f, new Color(0.8f, 0.92f, 1f));
             Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 1.2f);
@@ -285,6 +333,18 @@ namespace Ashvale.Coast
         {
             var root = new GameObject("Caught " + id);
             root.transform.SetParent(transform, false);
+            if (id.StartsWith("item_junk_"))
+            {
+                var j = GameObject.CreatePrimitive(id.Contains("bottle") ? PrimitiveType.Capsule : id.Contains("driftwood") ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+                Destroy(j.GetComponent<Collider>());
+                j.transform.SetParent(root.transform, false);
+                j.transform.localScale = id.Contains("bottle") ? new Vector3(0.08f, 0.14f, 0.08f) : id.Contains("driftwood") ? new Vector3(0.08f, 0.25f, 0.08f)
+                                        : id.Contains("boot") ? new Vector3(0.12f, 0.2f, 0.26f) : new Vector3(0.18f, 0.12f, 0.18f);
+                Color jc = id.Contains("bottle") ? new Color(0.25f, 0.5f, 0.3f) : id.Contains("boot") ? new Color(0.25f, 0.17f, 0.1f)
+                         : id.Contains("tin") ? new Color(0.5f, 0.35f, 0.25f) : id.Contains("net") ? new Color(0.45f, 0.42f, 0.32f) : new Color(0.55f, 0.48f, 0.38f);
+                j.GetComponent<Renderer>().sharedMaterial = Mat(jc, 0f);
+                return root;
+            }
             if (id == "item_pearl")
             {
                 var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -325,9 +385,9 @@ namespace Ashvale.Coast
                 Interaction.DroppedPile.DropMany(hero.transform.position, def.displayName, new System.Collections.Generic.List<ItemInstance> { it });
                 UIMessageEvent.Warn("Your bag is full: the " + def.displayName + " flops onto the planks.");
             }
-            else UIMessageEvent.Show(c.id == "item_pearl" ? "Not a fish — an oyster, and a pearl inside!" : "You land a " + def.displayName.Replace("Raw ", "").ToLower() + "!", new Color(0.7f, 0.9f, 1f));
+            else UIMessageEvent.Show(c.id == "item_pearl" ? "Not a fish — an oyster, and a pearl inside!" : c.junk ? "You reel in... " + def.displayName.ToLower() + ". Lovely." : "You land a " + def.displayName.Replace("Raw ", "").ToLower() + "!", new Color(0.7f, 0.9f, 1f));
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1.1f);
-            World.GameSession.Mark("ch3_caught");
+            if (!c.junk) World.GameSession.Mark("ch3_caught");
         }
 
         IEnumerator Wait(float seconds)

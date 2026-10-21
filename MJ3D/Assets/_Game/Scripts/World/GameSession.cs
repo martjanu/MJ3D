@@ -114,6 +114,38 @@ namespace Ashvale.World
         public bool HasDuskSnapshot => duskSnapshot != null;
         public void TakeDuskSnapshot() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath) duskSnapshot = CaptureState(); }
         public void ClearDuskSnapshot() => duskSnapshot = null;
+
+        /// <summary>
+        /// A story checkpoint in Saltreach (the keeper sets off home): if the hero or the one being escorted dies,
+        /// everything goes back to this moment and the hero stands where they stood. Wins over the dusk snapshot.
+        /// </summary>
+        SaveData coastCheckpoint;
+        public bool HasCoastCheckpoint => coastCheckpoint != null;
+        public void TakeCoastCheckpoint() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath) coastCheckpoint = CaptureState(); }
+        public void ClearCoastCheckpoint() => coastCheckpoint = null;
+
+        /// <summary>Back to the coast checkpoint (or, without one, to the start of this dusk). False if there is neither.</summary>
+        public bool RewindCoast(string why)
+        {
+            var snap = coastCheckpoint ?? duskSnapshot;
+            if (snap == null) return false;
+            Flags.Restore(snap.flags);
+            RestoreQuests(snap);
+            ApplyHeroState(snap);
+            Clock.SetTotalMinutes(snap.clockMinutes);
+            if (coastCheckpoint != null)
+            {
+                LoadPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
+                LoadYaw = snap.yaw;
+                RewindReason = why;
+                Travel(CoastScene, ArriveLoad);
+            }
+            else { RewindReason = why; Travel(CoastScene, ArriveCoastRespawn); }
+            return true;
+        }
+
+        /// <summary>Shown once after a rewind (what went wrong).</summary>
+        public string RewindReason { get; set; }
         bool handlingDeath;
 
         /// <summary>
@@ -169,7 +201,6 @@ namespace Ashvale.World
             EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
             Items.Inventory.GoldAdded += OnGoldAdded;
-            EventBus.Subscribe<FloorEnteredEvent>(OnFloorEntered);
         }
 
         void OnDisable()
@@ -177,7 +208,6 @@ namespace Ashvale.World
             EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Unsubscribe<EnemyKilledEvent>(OnEnemyKilled);
             Items.Inventory.GoldAdded -= OnGoldAdded;
-            EventBus.Unsubscribe<FloorEnteredEvent>(OnFloorEntered);
         }
 
         void OnEnemyKilled(EnemyKilledEvent e) => Statistics.EnemiesKilled++;
@@ -187,7 +217,6 @@ namespace Ashvale.World
             var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
             if (inv != null && bag == inv.Bag && !IsTraveling) Statistics.GoldEarned += amount;
         }
-        void OnFloorEntered(FloorEnteredEvent e) { if (e.floor > Statistics.DeepestFloor) Statistics.DeepestFloor = e.floor; }
 
         public DungeonState GetOrCreateDungeon(int seed, int safeZones)
         {
@@ -508,6 +537,7 @@ namespace Ashvale.World
                 yield break;
             }
             // Chapter III: died in the night in Saltreach — back to the start of this dusk, waking by the fountain
+            if (SceneManager.GetActiveScene().name == CoastScene && coastCheckpoint != null && RewindCoast("You fall... and wake where it began.")) yield break;
             if (SceneManager.GetActiveScene().name == CoastScene && duskSnapshot != null)
             {
                 var snap = duskSnapshot;

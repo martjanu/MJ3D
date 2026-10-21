@@ -26,7 +26,7 @@ MonoBehaviour:
     count: 30
     text: Catch fish (any kind, raw)
   reward:
-    gold: 120
+    gold: 0
     xp: 800
     rankPoints: 0
     item: {fileID: 0}
