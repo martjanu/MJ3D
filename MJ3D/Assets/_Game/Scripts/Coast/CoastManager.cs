@@ -60,7 +60,12 @@ namespace Ashvale.Coast
                 GameSession.PlaceHero(Ground(SaltreachMap.WakeSpot), 0f);
                 UIMessageEvent.Warn("You wake by the fountain, aching all over...");
             }
-            else if (id == GameSession.ArriveLoad && session != null) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            else if (id == GameSession.ArriveLoad && session != null)
+            {
+                // saves from before the dune was moved (or anywhere past the edge of the world): back on the crest
+                if (session.LoadPosition.z < SaltreachMap.DuneCrest.z - 2f) GameSession.PlaceHero(Ground(SaltreachMap.DuneCrest), 0f);
+                else GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            }
             else
             {
                 var spawn = SpawnPoint.Find(id) ?? SpawnPoint.Find(GameSession.ArriveChapter3);

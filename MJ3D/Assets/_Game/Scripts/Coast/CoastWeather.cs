@@ -54,6 +54,10 @@ namespace Ashvale.Coast
             DayNightLighting.StormColor = new Color(0.72f, 0.56f, 0.36f);
         }
 
+        /// <summary>The first days are calm: no rain until the first quest ("Salt and Silence") is done.</summary>
+        public static bool RainUnlocked(GameSession s) =>
+            s != null && s.Quests.StateOf(CoastManager.SurviveQuest) == Quests.QuestState.TurnedIn;
+
         static float AbsHour(GameSession s) => s != null && s.Clock != null ? (s.Clock.Day - 1) * 24f + s.Clock.Hour : 12f;
 
         /// <summary>Day segment 6..20, night segment 20..6 (next morning). Index counts them from day 1's dawn.</summary>
@@ -95,7 +99,8 @@ namespace Ashvale.Coast
             int seg = SegmentOf(now, out float a, out float b);
             if (seg != rolledSegment) Roll(s, seg, a, b);
 
-            CoastSky sky = Forced ?? (now >= rainFrom && now < rainTo ? CoastSky.Rain : overcastSeg ? CoastSky.Overcast : CoastSky.Clear);
+            bool rainy = now >= rainFrom && now < rainTo && RainUnlocked(s);
+            CoastSky sky = Forced ?? (rainy ? CoastSky.Rain : overcastSeg ? CoastSky.Overcast : CoastSky.Clear);
             if (sky != Sky)
             {
                 bool wasRain = Sky == CoastSky.Rain;

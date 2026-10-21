@@ -27,8 +27,9 @@ namespace Ashvale.Coast
         public static readonly Vector3 WakeSpot = new Vector3(-4f, 0f, 2f);
 
         /// <summary>The dune south of town where Chapter III starts, looking north at the bay.</summary>
-        public static readonly Vector3 DuneCrest = new Vector3(6f, 0f, -118f);
-        public static readonly Vector3 DuneBelow = new Vector3(4f, 0f, -132f);
+        public static readonly Vector3 DuneCrest = new Vector3(3f, 0f, -64f);
+        /// <summary>Behind the crest (cutscene only: the walkable world ends at the crest).</summary>
+        public static readonly Vector3 DuneBelow = new Vector3(2f, 0f, -78f);
 
         public static readonly Vector3 Lighthouse = new Vector3(138f, 0f, 104f);
         public static readonly Vector3 Chapel = new Vector3(-112f, 0f, -26f);

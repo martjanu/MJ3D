@@ -118,7 +118,7 @@ namespace Ashvale.UI
                 case Desert.CampTent.ServiceId:
                 {
                     Title.text = "Camp";
-                    description.text = Coast.CoastManager.Current != null ? "Your tent in the old town hall. Sleeping here is safe and saves." : "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
+                    description.text = Coast.CoastManager.Current != null ? "Your tent inside the walls of the town square. Sleeping here is safe, restores your energy and saves." : "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     Vector3 tent = point != null ? point.transform.position : hero.transform.position;
                     actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 6f))) Close(); } });

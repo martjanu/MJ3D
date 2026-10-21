@@ -161,8 +161,8 @@ namespace Ashvale.EditorTools
                 Obj(ObjectiveKind.Flag, "ch3_filled_skin", 1, "Fill it at the fountain in the square"),
                 Obj(ObjectiveKind.Flag, "ch3_rod", 1, "Find a fishing rod (a fisherman's hut by the west pier?)"),
                 Obj(ObjectiveKind.Flag, "ch3_caught", 1, "Catch a fish from a pier"),
-                Obj(ObjectiveKind.Flag, "ch3_cooked", 1, "Cook it at the fire in the square"),
-                Obj(ObjectiveKind.Flag, "ch3_tent", 1, "Pitch your camp kit in the town hall"));
+                Obj(ObjectiveKind.Flag, "ch3_cooked", 1, "Cook it at your camp fire (pitch the tent in the square)"),
+                Obj(ObjectiveKind.Flag, "ch3_tent", 1, "Pitch your camp kit in the town square (right-click it in the bag)"));
 
             var so = new SerializedObject(db);
             Append(so.FindProperty("items"), items.ToArray());

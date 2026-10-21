@@ -62,11 +62,12 @@ namespace Ashvale.UI
         {
             corpses.Clear();
             corpses.Add(clicked);
+            if (clicked.IsContainer) return;
             int n = Physics.OverlapSphereNonAlloc(clicked.transform.position, GatherRadius, overlap, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
                 var c = overlap[i].GetComponentInParent<Corpse>();
-                if (c == null || c.IsEmpty || corpses.Contains(c)) continue;
+                if (c == null || c.IsEmpty || c.IsContainer || corpses.Contains(c)) continue;
                 corpses.Add(c);
             }
         }

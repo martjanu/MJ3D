@@ -1,0 +1,89 @@
+using Ashvale.Player;
+using UnityEngine;
+
+namespace Ashvale.World
+{
+    /// <summary>
+    /// A house with storeys (Saltreach): while the hero is inside, everything above the floor they stand on is
+    /// hidden — upstairs and the roof while on the ground floor, the roof while upstairs, the ground floor too
+    /// while down in the cellar — so the 45° camera always sees the room the hero is in. Inner walls of the hero's
+    /// own floor hide while they stand between the camera and the hero. Works with <see cref="BuildingInterior"/>,
+    /// which hides the outer walls facing the camera.
+    /// </summary>
+    [RequireComponent(typeof(BuildingInterior))]
+    public class HouseLevels : MonoBehaviour
+    {
+        [Tooltip("Height of the upper floor above this object's origin (0 = single storey).")]
+        public float upperFloorY;
+        [Tooltip("Cellar floor below the origin (0 = no cellar), e.g. -2.6.")]
+        public float cellarFloorY;
+        public Renderer[] roof = new Renderer[0];
+        public Renderer[] upper = new Renderer[0];
+        public Renderer[] ground = new Renderer[0];
+        public Renderer[] cellar = new Renderer[0];
+        [Tooltip("Furniture and clutter: drawn only while the hero is inside (nobody sees it through the roof).")]
+        public Renderer[] contents = new Renderer[0];
+        [Header("Inner walls")]
+        public Renderer[] partitions = new Renderer[0];
+        [Tooltip("Local normal of each inner wall (either side).")]
+        public Vector3[] partitionNormals = new Vector3[0];
+        [Tooltip("Floor of each inner wall: 1 cellar, 2 ground, 3 upper.")]
+        public int[] partitionLevels = new int[0];
+
+        BuildingInterior bi;
+        int shown = -99;   // 0 outside, 1 cellar, 2 ground, 3 upper
+        Transform cam;
+
+        void Awake() => bi = GetComponent<BuildingInterior>();
+
+        void Start() => Apply(0);
+
+        void Update()
+        {
+            var hero = Hero.Current;
+            int level = 0;
+            if (hero != null && bi != null && bi.Contains(hero.transform.position))
+            {
+                float y = transform.InverseTransformPoint(hero.transform.position).y;
+                level = cellarFloorY < -0.1f && y < -1.2f ? 1 : upperFloorY > 0.1f && y > upperFloorY - 0.6f ? 3 : 2;
+            }
+            if (level != shown) Apply(level);
+            if (level == 0 || partitions == null || partitions.Length == 0) return;
+            if (cam == null) { var c = Camera.main; if (c == null) return; cam = c.transform; }
+            for (int i = 0; i < partitions.Length; i++)
+            {
+                var r = partitions[i];
+                if (r == null) continue;
+                int pl = i < partitionLevels.Length ? partitionLevels[i] : 2;
+                if (pl != level) { r.enabled = Visible(pl, level); continue; }
+                // an inner wall between the camera and the hero is hidden
+                Vector3 n = transform.TransformDirection(i < partitionNormals.Length ? partitionNormals[i] : Vector3.forward);
+                Vector3 p = r.bounds.center;
+                float sh = Vector3.Dot(n, hero.transform.position - p), sc = Vector3.Dot(n, cam.position - p);
+                r.enabled = !(sh * sc < 0f);
+            }
+        }
+
+        static bool Visible(int partLevel, int heroLevel)
+        {
+            if (heroLevel == 0) return false;   // nobody sees inner walls through the roof
+            if (partLevel == 3) return heroLevel == 3;
+            if (partLevel == 2) return heroLevel != 1;
+            return heroLevel == 1;
+        }
+
+        void Apply(int level)
+        {
+            shown = level;
+            Set(roof, level == 0);
+            Set(upper, level == 0 || level == 3);
+            Set(ground, level != 1);
+            Set(cellar, level == 1);
+            if (level == 0) Set(contents, false);
+            for (int i = 0; i < partitions.Length; i++)
+                if (partitions[i] != null) partitions[i].enabled = Visible(i < partitionLevels.Length ? partitionLevels[i] : 2, level);
+        }
+
+        static void Set(Renderer[] rs, bool on) { if (rs != null) foreach (var r in rs) if (r != null) r.enabled = on; }
+    }
+}

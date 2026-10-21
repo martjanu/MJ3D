@@ -41,6 +41,10 @@ namespace Ashvale.Interaction
         bool emptied;
 
         public void SetTitle(string title) => Title = title;
+        /// <summary>A searched container (a chest, a cupboard): looted on its own, never grouped with bodies.</summary>
+        public bool IsContainer { get; set; }
+        /// <summary>Coins in a container (searched houses).</summary>
+        public void SetGold(int gold) { Gold = Mathf.Max(0, gold); emptied = false; Changed?.Invoke(); }
 
         /// <summary>Roll loot. Called once when the enemy dies.</summary>
         public void Fill(LootTable table, string ownerName, System.Random rng = null)

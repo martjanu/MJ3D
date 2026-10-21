@@ -30,7 +30,7 @@ namespace Ashvale.Desert
             var coast = Coast.CoastManager.Current;
             if (coast != null)
             {
-                if (!coast.InTownHall(hero.transform.position)) { UIMessageEvent.Show("Not out here. The town hall on the square is the only roof in Saltreach the sea things can't reach — pitch it there."); return false; }
+                if (!Coast.SaltreachMap.InSquare(hero.transform.position)) { UIMessageEvent.Show("Not out here. Only the walled town square is safe enough to sleep in — pitch the tent there."); return false; }
             }
             else if (DesertManager.Current == null) { UIMessageEvent.Show("The camp kit is for the open desert."); return false; }
             if (climate != null && climate.InVillage) { UIMessageEvent.Show("No need for a tent in Sunwell — there are beds and shade here."); return false; }
@@ -41,7 +41,7 @@ namespace Ashvale.Desert
             if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
             session.SetCamp(at);
             Spawn(at, 0f);
-            UIMessageEvent.Show(coast != null ? "You pitch the tent in the dusty town hall. A home, of sorts. Right-click it to sleep." : "You pitch the tent and light a small fire. Right-click it to rest, or to pack it up again.", new Color(1f, 0.9f, 0.7f));
+            UIMessageEvent.Show(coast != null ? "You pitch the tent inside the square's walls. A home, of sorts. Right-click it to sleep." : "You pitch the tent and light a small fire. Right-click it to rest, or to pack it up again.", new Color(1f, 0.9f, 0.7f));
             if (coast != null) GameSession.Mark("ch3_tent");
             Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 0.8f);
             return true;

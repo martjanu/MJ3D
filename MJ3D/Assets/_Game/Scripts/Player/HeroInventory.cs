@@ -459,6 +459,12 @@ namespace Ashvale.Player
             var it = Bag[index];
             if (it == null) return false;
             if (it.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("You can't drop " + it.Name + "."); return false; }
+            if (it.Definition.id == Desert.CampTent.KitItemId)
+            {
+                // the camp kit is never thrown away: right-click pitches it where you stand (if you may camp here)
+                if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); return true; }
+                return false;
+            }
             it = Bag.TakeAt(index);
             if (it == null) return false;
             Interaction.DroppedPile.Drop(transform.position, transform.forward, it);

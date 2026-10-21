@@ -40,11 +40,11 @@ MonoBehaviour:
   - kind: 5
     key: ch3_cooked
     count: 1
-    text: Cook it at the fire in the square
+    text: Cook it at your camp fire (pitch the tent in the square)
   - kind: 5
     key: ch3_tent
     count: 1
-    text: Pitch your camp kit in the town hall
+    text: Pitch your camp kit in the town square (right-click it in the bag)
   reward:
     gold: 30
     xp: 220

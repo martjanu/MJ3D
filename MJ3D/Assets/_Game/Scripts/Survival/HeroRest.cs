@@ -173,7 +173,7 @@ namespace Ashvale.Survival
             yield return Begin("You crawl into the tent and pull the flap shut...");
             yield return SleepCore(hours, 0f);
             if (GameSession.Current != null) GameSession.Current.MarkCampCheckpoint();
-            yield return End(true, Coast.CoastManager.Current != null ? "You wake in your tent in the town hall, rested. Outside, gulls and the sea." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
+            yield return End(true, Coast.CoastManager.Current != null ? "You wake in your tent in the square, rested. Gulls, and the sea beyond the walls." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
         }
 
         // ---------------- time skips ----------------

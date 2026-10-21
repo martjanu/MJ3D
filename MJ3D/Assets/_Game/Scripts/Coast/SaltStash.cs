@@ -9,9 +9,9 @@ using UnityEngine;
 namespace Ashvale.Coast
 {
     /// <summary>
-    /// Something left behind in Saltreach — a sea chest, a pantry shelf, a crate on the quay, a lantern on a hook.
-    /// Searching it once puts its contents in the bag (the rest at your feet if the bag is full); remembered by the
-    /// story flag "stash_&lt;id&gt;" so it stays empty after loading.
+    /// Something left behind in Saltreach — a sea chest, a pantry, a wardrobe, a desk drawer. Clicking it opens the
+    /// loot window (like a body: take items one by one or "Take all"). What has been taken is remembered in story
+    /// flags ("stash_&lt;id&gt;_&lt;n&gt;", gold "stash_&lt;id&gt;_g", all of it "stash_&lt;id&gt;"), so it stays taken after loading.
     /// </summary>
     public class SaltStash : MonoBehaviour, IInteractable
     {
@@ -19,45 +19,82 @@ namespace Ashvale.Coast
         public string label = "an old sea chest";
         public string[] itemIds = new string[0];
         public int[] counts = new int[0];
-        [Tooltip("Shown on searching (optional).")]
+        public int gold;
+        [Tooltip("Shown the first time it is opened (optional).")]
         [TextArea] public string note;
-        [Tooltip("Hidden once searched (a lantern on a hook, a rod by the door); chests stay.")]
+        [Tooltip("Hidden once emptied (a lantern on a hook, a rod by the door); furniture stays.")]
         public bool vanish;
         public float range = 2.6f;
 
+        Corpse box;
+        readonly Dictionary<ItemInstance, int> entry = new Dictionary<ItemInstance, int>();
+
         public string Flag => "stash_" + id;
-        public bool Searched => GameSession.Current != null && GameSession.Current.Flags.Has(Flag);
+        static Dialogue.StoryFlags Flags => GameSession.Current != null ? GameSession.Current.Flags : null;
+        public bool Searched => Flags != null && Flags.Has(Flag);
         public float InteractRange => range;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => !Searched;
 
-        void Start() { if (vanish && Searched) gameObject.SetActive(false); }
+        void Start()
+        {
+            if (Searched) { if (vanish) gameObject.SetActive(false); return; }
+            Fill();
+        }
+
+        void Fill()
+        {
+            if (box != null) return;
+            box = gameObject.AddComponent<Corpse>();
+            box.IsContainer = true;
+            box.SetTitle(Capital(label));
+            var f = Flags;
+            Services.TryGet(out GameDatabase db);
+            for (int i = 0; i < itemIds.Length; i++)
+            {
+                if (f != null && f.Has(Flag + "_" + i)) continue;
+                var def = db != null ? db.FindItem(itemIds[i]) : null;
+                if (def == null) continue;
+                var it = new ItemInstance(def, i < counts.Length ? Mathf.Max(1, counts[i]) : 1);
+                entry[it] = i;
+                box.AddItem(it);
+            }
+            if (gold > 0 && (f == null || !f.Has(Flag + "_g"))) box.SetGold(gold);
+            box.Changed += Remember;
+        }
+
+        static string Capital(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
+
+        /// <summary>After every take: mark what has gone; all gone = searched.</summary>
+        void Remember()
+        {
+            var f = Flags;
+            if (f == null || box == null) return;
+            var left = new HashSet<ItemInstance>(box.Items);
+            foreach (var kv in entry) if (!left.Contains(kv.Key)) f.Set(Flag + "_" + kv.Value, true);
+            if (gold > 0 && box.Gold <= 0) f.Set(Flag + "_g", true);
+            if (box.IsEmpty)
+            {
+                f.Set(Flag, true);
+                if (vanish) Invoke(nameof(Hide), 0.3f);
+            }
+        }
+
+        void Hide() => gameObject.SetActive(false);
 
         public void Interact(Hero hero)
         {
             if (hero == null || Searched) return;
-            var s = GameSession.Current;
-            if (s == null || !Services.TryGet(out GameDatabase db)) return;
-            var inv = hero.GetComponent<HeroInventory>();
-            var names = new List<string>();
-            var spill = new List<ItemInstance>();
-            for (int i = 0; i < itemIds.Length; i++)
+            Fill();
+            var f = Flags;
+            if (f != null && !string.IsNullOrEmpty(note) && !f.Has(Flag + "_seen"))
             {
-                var def = db.FindItem(itemIds[i]);
-                if (def == null) continue;
-                int n = i < counts.Length ? Mathf.Max(1, counts[i]) : 1;
-                var it = new ItemInstance(def, n);
-                int added = inv != null ? inv.Bag.Add(it) : 0;
-                if (added < n) spill.Add(new ItemInstance(def, n - added));
-                names.Add(n > 1 ? n + " × " + def.displayName : def.displayName);
+                f.Set(Flag + "_seen", true);
+                UIMessageEvent.Show(note, new Color(0.75f, 0.85f, 0.95f));
             }
-            if (spill.Count > 0) DroppedPile.DropMany(hero.transform.position, "Found", spill);
-            s.Flags.Set(Flag, true);
-            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 0.95f);
-            string found = names.Count > 0 ? "You search " + label + ": " + string.Join(", ", names.ToArray()) + "." : "You search " + label + ". Nothing.";
-            UIMessageEvent.Show(found + (spill.Count > 0 ? " (Your bag is full — the rest is at your feet.)" : ""), new Color(0.85f, 0.8f, 0.65f));
-            if (!string.IsNullOrEmpty(note)) UIMessageEvent.Show(note, new Color(0.75f, 0.85f, 0.95f));
-            if (vanish) gameObject.SetActive(false);
+            Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.5f, 1.3f);
+            if (box.IsEmpty) { UIMessageEvent.Show("You search " + label + ". Nothing.", new Color(0.85f, 0.8f, 0.65f)); f?.Set(Flag, true); return; }
+            box.Interact(hero);
         }
     }
 }

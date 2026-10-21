@@ -17,6 +17,8 @@ namespace Ashvale.World
         public Vector3[] wallNormals;
         [Tooltip("Hidden too while inside (name plate above the roof).")]
         public GameObject[] hideWhenInside;
+        [Tooltip("How far below the floor still counts as inside (a cellar).")]
+        public float below = 1f;
 
         bool inside;
         Transform cam;
@@ -53,7 +55,7 @@ namespace Ashvale.World
         public bool Contains(Vector3 world)
         {
             var p = transform.InverseTransformPoint(world);
-            return Mathf.Abs(p.x) <= interiorSize.x * 0.5f + 0.3f && Mathf.Abs(p.z) <= interiorSize.z * 0.5f + 0.3f && p.y > -1f && p.y < 4f;
+            return Mathf.Abs(p.x) <= interiorSize.x * 0.5f + 0.3f && Mathf.Abs(p.z) <= interiorSize.z * 0.5f + 0.3f && p.y > -below && p.y < Mathf.Max(4f, interiorSize.y + 0.5f);
         }
 
         /// <summary>A wall whose outside points back toward the camera stands between the camera and the room.</summary>

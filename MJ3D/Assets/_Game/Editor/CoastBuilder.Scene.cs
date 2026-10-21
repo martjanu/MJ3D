@@ -25,7 +25,7 @@ namespace Ashvale.EditorTools
         const float HalfX = 260f, HalfZ = 180f, TerrainHeight = 60f, BaseY = 15f;
 
         static int groundLayer, wallLayer, interactLayer;
-        static Material mPlaster, mPlasterDark, mStone, mRoof, mRoofDark, mPlanks, mWood, mDark, mSea, mGlass, mWaterClear, mQuay, mIron, mGrave;
+        static Material mPlaster, mPlasterDark, mStone, mRoof, mRoofDark, mPlanks, mWood, mDark, mSea, mGlass, mWaterClear, mQuay, mIron, mGrave, mCellar;
         static Transform root;
         static readonly List<Light> lamps = new List<Light>();
 
@@ -71,6 +71,8 @@ namespace Ashvale.EditorTools
             surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
             surface.layerMask = (1 << groundLayer) | (1 << wallLayer);
 
+            PlanTown();
+            usedUniques.Clear(); fm.Clear();
             var terrain = BuildTerrain(root);
             BuildSea(root);
             BuildQuay();
@@ -103,6 +105,7 @@ namespace Ashvale.EditorTools
             string navPath = SceneDir + "/NavMesh-Coast.asset";
             AssetDatabase.DeleteAsset(navPath);
             AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+            PruneStashes();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
@@ -130,11 +133,14 @@ namespace Ashvale.EditorTools
             // the town strip: street level 0 at the quay, rising gently up the old town's slope
             float h = z < -5f ? (-5f - z) * 0.12f : 0f;
             // the dune beyond the town, the crest where Chapter III begins
-            if (z < -48f)
+            // the dune right behind the town: one short climb from the old town's top lane to the crest where
+            // Chapter III begins. Beyond the crest the desert rolls away (scenery only: the edge of the walkable world).
+            float crestZ = SaltreachMap.DuneCrest.z;
+            if (z < -44f)
             {
-                float dune = Mathf.Lerp(5.2f, 17f, Smooth(-48f, -116f, z));
-                if (z < -120f) dune = Mathf.Lerp(17f, 9f, Smooth(-120f, -180f, z));
-                float n = (Mathf.PerlinNoise(x * 0.025f + 3f, z * 0.025f) - 0.5f) * 4f * Smooth(-55f, -80f, z);
+                float dune = Mathf.Lerp(4.7f, 12f, Smooth(-44f, crestZ, z));
+                if (z < crestZ - 3f) dune = Mathf.Lerp(12f, 7f, Smooth(crestZ - 3f, crestZ - 60f, z)) + Mathf.Lerp(0f, 6f, Smooth(crestZ - 60f, -180f, z));
+                float n = (Mathf.PerlinNoise(x * 0.025f + 3f, z * 0.025f) - 0.5f) * 4f * Smooth(crestZ - 4f, crestZ - 20f, z);
                 h = Mathf.Max(h, dune + n);
             }
             // west: cliffs (with a gap down to the cove), east: a rocky headland
@@ -153,6 +159,7 @@ namespace Ashvale.EditorTools
                 float depth = beach ? -(z - seaStart) * 0.25f - 0.2f : -4f - (z - seaStart) * 0.12f;
                 h = Mathf.Min(h, Mathf.Max(-14f, depth));
             }
+            if (!suppressFlats) h = ApplyFlats(x, z, h);
             return h;
         }
 
@@ -212,11 +219,12 @@ namespace Ashvale.EditorTools
                     else if (town)
                     {
                         float n = Mathf.PerlinNoise(x * 0.08f, z * 0.08f);
-                        bool street = Mathf.Abs(x) < 4f || Mathf.Abs(z - 44f) < 9f || Mathf.Abs(z + 8f) < 3f || Mathf.Abs(z + 28f) < 3f;
+                        bool street = Mathf.Abs(x) < 3.5f || Mathf.Abs(z - 44f) < 9f || Mathf.Abs(z + 8f) < 3f || Mathf.Abs(z + 28f) < 3f;
                         if (street) { w1 = 0.8f; w4 = 0.2f; }
                         else if (n > 0.55f) { w2 = 0.6f; w4 = 0.4f; }
                         else { w4 = 0.6f; w1 = 0.4f; }
                     }
+                    else if (z < -44f && z > SaltreachMap.DuneCrest.z - 2f && Mathf.Abs(x - Mathf.Lerp(0f, SaltreachMap.DuneCrest.x, Mathf.InverseLerp(-44f, SaltreachMap.DuneCrest.z, z))) < 2.2f) { w4 = 0.7f; w0 = 0.3f; }   // the track down the dune
                     else if (z < -46f) { w0 = 1f; if (Mathf.PerlinNoise(x * 0.05f, z * 0.05f) > 0.62f) { w2 = 0.5f; w0 = 0.5f; } }
                     else { w2 = 0.7f; w4 = 0.3f; }
                     float rk = Mathf.Clamp01((steep - 30f) / 12f);
@@ -289,6 +297,7 @@ namespace Ashvale.EditorTools
             mWood = Mat("Driftwood", new Color(0.42f, 0.36f, 0.3f), 0.1f, "Town/Timber");
             mDark = Mat("Dark Doorway", new Color(0.02f, 0.02f, 0.025f), 0f);
             mIron = Mat("Rusted Iron", new Color(0.32f, 0.26f, 0.22f), 0.35f, null, 0.5f);
+            mCellar = Mat("Cellar Earth", new Color(0.34f, 0.29f, 0.24f), 0.05f);
             mGrave = Mat("Grave Stone", new Color(0.55f, 0.57f, 0.58f), 0.15f);
             mSea = Transparent("Sea", new Color(0.1f, 0.24f, 0.3f, 0.86f), 0.92f);
             mSea.SetFloat("_Metallic", 0.15f);
@@ -374,11 +383,38 @@ namespace Ashvale.EditorTools
             sea.GetComponent<Renderer>().sharedMaterial = mSea;
             sea.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the hero never wades in: nothing under the waterline is walkable
+            // (terrain spans reach down to the terrain's bottom, so a volume must never sit under land: it starts at
+            // the quay edge, and further out along the cove beach)
             var vol = new GameObject("No Walking In The Sea").AddComponent<NavMeshModifierVolume>();
             vol.transform.SetParent(parent, false);
-            vol.transform.position = new Vector3(0f, -10.5f, 120f);
-            vol.size = new Vector3(1200f, 19f, 300f);
+            float z0 = SaltreachMap.QuayZ + 0.6f;
+            vol.transform.position = new Vector3(155f, -10.5f, (z0 + 270f) / 2f);
+            vol.size = new Vector3(610f, 19f, 270f - z0);   // x -150 .. 460, top 1 m under the water line
             vol.area = 1;
+            vol.gameObject.layer = groundLayer;   // the surface only reads volumes on its own layers
+            var cove = new GameObject("No Walking In The Cove").AddComponent<NavMeshModifierVolume>();
+            cove.transform.SetParent(parent, false);
+            cove.transform.position = new Vector3(-205f, -10.5f, (52f + 270f) / 2f);
+            cove.size = new Vector3(110f, 19f, 218f);
+            cove.area = 1;
+            cove.gameObject.layer = groundLayer;
+            // the edge of the world: nothing past the dune crest (or far out along the shore) is walkable
+            var edge = new GameObject("World Edge (behind the dune)").AddComponent<NavMeshModifierVolume>();
+            edge.transform.SetParent(parent, false);
+            float back = SaltreachMap.DuneCrest.z - 2.5f;
+            edge.transform.position = new Vector3(0f, 10f, (back - 200f) / 2f);
+            edge.size = new Vector3(1200f, 80f, back + 200f);
+            edge.area = 1;
+            edge.gameObject.layer = groundLayer;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var e = new GameObject("World Edge (shore)").AddComponent<NavMeshModifierVolume>();
+                e.transform.SetParent(parent, false);
+                e.transform.position = new Vector3(side * 245f, 10f, 0f);
+                e.size = new Vector3(30f, 80f, 400f);
+                e.area = 1;
+                e.gameObject.layer = groundLayer;
+            }
         }
 
         static void BuildQuay()
@@ -419,7 +455,6 @@ namespace Ashvale.EditorTools
                 Box("Crane Hook Crate", q, new Vector3(x, 4.1f, 55f), new Vector3(1f, 1f, 1f), mWood, 0, 20f, false);
             }
             // warehouses (closed) on the east quay
-            for (int i = 0; i < 2; i++) Warehouse(q, new Vector3(100f + i * 24f, 0f, 33f));
             // the fishing spot on the quay right by the square
             Fishing(q, new Vector3(12f, 0f, 51.4f), 0f, "the quay", 6f);
         }
@@ -486,25 +521,11 @@ namespace Ashvale.EditorTools
             var wc = ws.AddComponent<SphereCollider>(); wc.radius = 2.1f;
             var w = ws.AddComponent<WaterSource>(); w.label = "the fountain"; w.range = 3.4f;
 
-            // the fire pit: cooking
-            var fire = Model("SR_FirePit", s, SaltreachMap.FirePit, 30f, false);
-            var fp = new GameObject("Square Fire");
-            fp.transform.SetParent(s, false); fp.transform.position = SaltreachMap.FirePit; fp.layer = interactLayer;
-            var fc = fp.AddComponent<BoxCollider>(); fc.center = new Vector3(0f, 0.5f, 0f); fc.size = new Vector3(2f, 1f, 1.6f);
-            var sp = fp.AddComponent<ServicePoint>(); sp.serviceId = ServicePoint.SquareFire; sp.range = 2.8f;
-            var ember = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            Object.DestroyImmediate(ember.GetComponent<Collider>());
-            ember.name = "Embers"; ember.transform.SetParent(fp.transform, false);
-            ember.transform.localPosition = new Vector3(0f, 0.25f, 0f); ember.transform.localScale = new Vector3(0.7f, 0.25f, 0.7f);
-            var em = Mat("Embers", new Color(1f, 0.45f, 0.12f), 0.3f); em.EnableKeyword("_EMISSION"); em.SetColor("_EmissionColor", new Color(1f, 0.45f, 0.12f) * 3f);
-            ember.GetComponent<Renderer>().sharedMaterial = em;
-            var lg = new GameObject("Fire Light"); lg.transform.SetParent(fp.transform, false); lg.transform.localPosition = new Vector3(0f, 1.2f, 0f);
-            var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.3f); l.range = 14f; l.intensity = 2f; l.shadows = LightShadows.Soft;
-            ember.AddComponent<FireFlicker>().fireLight = l;
+            // no fire pit: you cook at your own tent's fire (pitched in the square)
 
             // benches, barrels, a cart
             Box("Bench", s, new Vector3(11.5f, 0.25f, -2.5f), new Vector3(2.2f, 0.5f, 0.6f), mWood, wallLayer, 20f);
-            Box("Bench", s, new Vector3(4.5f, 0.25f, -3.2f), new Vector3(2.2f, 0.5f, 0.6f), mWood, wallLayer, -15f);
+            Box("Bench", s, new Vector3(6.5f, 0.25f, -3.2f), new Vector3(2.2f, 0.5f, 0.6f), mWood, wallLayer, -15f);
             Model("SR_Barrel", s, new Vector3(-16.5f, 0f, 18f), 0f, true);
             Model("SR_Barrel", s, new Vector3(-15.4f, 0f, 18.6f), 40f, true);
             Model("SR_Crate", s, new Vector3(16.6f, 0f, -6.5f), 12f, true);
@@ -651,49 +672,12 @@ namespace Ashvale.EditorTools
         {
             openHouses.Clear();
             var g = Group("Houses");
-            var rng = new System.Random(2026);
-            // the harbour row: doors face the quay (north)
-            int n = 0;
-            for (float x = -140f; x <= 140f; x += 13f)
+            foreach (var p in plans)
             {
-                if (Mathf.Abs(x) < 26f) continue;
-                if (x > 88f) continue;   // the warehouses stand there
-                float w = rng.NextDouble() < 0.5 ? 8f : 10f, d = 8f, h = rng.NextDouble() < 0.3 ? 6f : 4f;
-                Vector3 c = new Vector3(x, 0f, 32f);
-                bool open = n % 3 != 1;
-                if (open) openHouses.Add(Shell(g, "Harbour House " + n, c, 180f, w, d, h, rng.NextDouble() < 0.5 ? mPlaster : mPlasterDark, rng.NextDouble() < 0.5 ? mRoof : mRoofDark, 2f, true));
-                else SolidHouse(g, "Harbour House " + n, c, 180f, w, d, h, mPlasterDark, mRoofDark);
-                n++;
+                var b = BuildHouse(g, p);
+                openHouses.Add(b.bi);
             }
-            // houses around the square, outside its walls (solid)
-            foreach (var p in new[] { new Vector3(-26f, 0f, 12f), new Vector3(-26f, 0f, -2f), new Vector3(26f, 0f, -4f), new Vector3(-13f, 0f, -16f), new Vector3(13f, 0f, -16f) })
-                SolidHouse(g, "Square House", p + Vector3.up * HeightAt(p.x, p.z), p.x < -20f ? 90f : p.x > 20f ? -90f : 0f, 8f, 8f, 5f, mPlasterDark, mRoof);
-            // the old town up the slope: two rows along the lanes at z -20 and -36
-            foreach (float z in new[] { -21f, -37f })
-                for (float x = -128f; x <= 128f; x += 12f)
-                {
-                    if (Mathf.Abs(x) < 10f) continue;
-                    if (z > -30f && Mathf.Abs(x) < 22f) continue;   // the square houses stand there
-                    if (Mathf.Abs(x - SaltreachMap.Chapel.x) < 20f) continue;   // the chapel and its cemetery
-                    float yaw = z > -30f ? 0f : 180f;
-                    float w = rng.NextDouble() < 0.5 ? 8f : 9f, d = 7f, h = rng.NextDouble() < 0.35 ? 6f : 4f;
-                    Vector3 c = new Vector3(x + (float)(rng.NextDouble() - 0.5) * 2f, 0f, z);
-                    c.y = HeightAt(c.x, c.z) + 0.1f;
-                    bool open = rng.NextDouble() < 0.55;
-                    if (open) openHouses.Add(Shell(g, "Old Town House " + n, c, yaw, w, d, h, rng.NextDouble() < 0.6 ? mPlaster : mPlasterDark, rng.NextDouble() < 0.5 ? mRoof : mRoofDark, 2f, true));
-                    else SolidHouse(g, "Old Town House " + n, c, yaw, w, d, h, rng.NextDouble() < 0.5 ? mPlaster : mPlasterDark, mRoofDark);
-                    n++;
-                }
-            // the fisherman's hut by the west pier (the rod), the chandlery (lantern and oil), the harbour office
-            var hut = Shell(g, "Fisherman's Hut", new Vector3(-58f, 0f, 44.5f), 90f, 6f, 6f, 3.4f, mPlanks, mRoofDark, 1.8f, false);
-            openHouses.Add(hut);
-            Model("SR_LobsterPot", hut.transform, hut.transform.TransformPoint(new Vector3(1.5f, 0.1f, 1.5f)), 30f, false);
-            Model("SR_FishNet", hut.transform, hut.transform.TransformPoint(new Vector3(0f, 0.1f, 2.2f)), 90f, false, 0.7f);
-            var chand = Shell(g, "Chandlery", new Vector3(36f, 0f, 21f), 90f, 10f, 8f, 4.5f, mPlaster, mRoof, 2.2f, true);
-            Box("Counter", chand.transform, chand.transform.TransformPoint(new Vector3(0f, 0.5f, 0.5f)), new Vector3(4f, 1f, 0.7f), mWood, wallLayer, 90f);
-            var office = Shell(g, "Harbour Office", new Vector3(-36f, 0f, 21f), -90f, 10f, 8f, 5f, mPlasterDark, mRoofDark, 2.2f, true);
-            Box("Desk", office.transform, office.transform.TransformPoint(new Vector3(1.5f, 0.45f, 1.5f)), new Vector3(2f, 0.9f, 1f), mWood, wallLayer, -90f);
-            Box("Ledger Shelf", office.transform, office.transform.TransformPoint(new Vector3(0f, 1.2f, 3.6f)), new Vector3(4f, 2.4f, 0.5f), mWood, wallLayer, -90f);
+            Debug.Log("[Coast] houses: " + plans.Count + " (" + plans.FindAll(x => x.upper).Count + " with an upstairs, " + plans.FindAll(x => x.cellar).Count + " with a cellar)");
         }
 
         // ====================================================================== piers, ships, lighthouse
@@ -867,59 +851,6 @@ namespace Ashvale.EditorTools
             Stash(g, "gate_satchel", "a dropped satchel", new Vector3(1.5f, 0f, SaltreachMap.SquareCenter.z - SaltreachMap.SquareHalf.y + 2.5f), "satchel",
                   new[] { "item_refill_waterskin", "item_ship_biscuit" }, new[] { 1, 2 },
                   "The satchel's strap is torn clean through. There's a waterskin inside, still sloshing — whoever carried it never got to drink.", true);
-            // the fisherman's hut: the rod, salted fish
-            var hut = GameObject.Find("Fisherman's Hut");
-            if (hut != null)
-            {
-                var bi = hut.GetComponent<BuildingInterior>();
-                Stash(g, "hut_rod", "the rod rack", Inside(bi, -1.6f, 1.6f), null, new[] { "item_fishing_rod", "item_boathook" }, new[] { 1, 1 },
-                      "A good rod, waxed line, the hook still sharp. And a boathook leaning by it.", false);
-                Box("Rod Rack", g, Inside(bi, -1.6f, 2.4f) + Vector3.up * 1f, new Vector3(1.2f, 2f, 0.2f), mWood, 0, 90f, false);
-                Stash(g, "hut_barrel", "a barrel by the door", Inside(bi, 1.6f, -1.6f), "SR_Barrel_Fish", new[] { "item_salted_fish" }, new[] { 3 });
-            }
-            // the chandlery: a storm lantern, oil
-            var ch = GameObject.Find("Chandlery");
-            if (ch != null)
-            {
-                var bi = ch.GetComponent<BuildingInterior>();
-                Stash(g, "chandlery_lantern", "the chandler's counter", Inside(bi, -1.5f, 0.5f), "lantern", new[] { "item_storm_lantern", "item_lantern_oil" }, new[] { 1, 2 },
-                      "A storm lantern, still half full. The nights here are black as tar — you'll want it.", false);
-                Stash(g, "chandlery_shelf", "the chandlery shelves", Inside(bi, 2.5f, 2.8f), "shelf", new[] { "item_lantern_oil", "item_sou_wester" }, new[] { 2, 1 });
-            }
-            // the harbour office: the harbourmaster's things, a water tome
-            var of = GameObject.Find("Harbour Office");
-            if (of != null)
-            {
-                var bi = of.GetComponent<BuildingInterior>();
-                Stash(g, "office_chest", "the harbourmaster's sea chest", Inside(bi, -2.5f, 2f), "chest", new[] { "item_harbourmaster_cap", "item_anchor_shield", "item_book_skill_tide_bolt" }, new[] { 1, 1, 1 },
-                      "Under the cap, a book with a sodden blue cover: \"Tide Bolt\". The last page of the harbour log is torn out.", false);
-            }
-            // houses: food, coast gear and the other water tomes
-            string[][] loot =
-            {
-                new[] { "item_red_apple", "item_ship_biscuit" }, new[] { "item_salted_fish" }, new[] { "item_red_apple" },
-                new[] { "item_sea_boots" }, new[] { "item_book_skill_whirlpool" }, new[] { "item_coral_charm" },
-                new[] { "item_lantern_oil", "item_ship_biscuit" }, new[] { "item_sailors_cutlass" }, new[] { "item_pearl_ring" },
-                new[] { "item_book_skill_riptide" }, new[] { "item_harpoon" }, new[] { "item_salted_fish", "item_red_apple" },
-                new[] { "item_oilskin_coat" }, new[] { "item_lantern_oil" }, new[] { "item_book_skill_geyser" },
-            };
-            int[][] counts =
-            {
-                new[] { 3, 2 }, new[] { 2 }, new[] { 4 }, new[] { 1 }, new[] { 1 }, new[] { 1 }, new[] { 1, 2 }, new[] { 1 }, new[] { 1 },
-                new[] { 1 }, new[] { 1 }, new[] { 2, 2 }, new[] { 1 }, new[] { 2 }, new[] { 1 },
-            };
-            var rng = new System.Random(77);
-            int li = 0;
-            for (int i = 0; i < openHouses.Count && li < loot.Length; i++)
-            {
-                var b = openHouses[i];
-                if (b.name == "Fisherman's Hut") continue;
-                if (i % 2 == 1 && li > 3) continue;   // spread them out
-                string kind = loot[li][0].StartsWith("item_book") || loot[li][0].Contains("ring") || loot[li][0].Contains("charm") ? "chest" : loot[li][0].Contains("apple") || loot[li][0].Contains("biscuit") || loot[li][0].Contains("salted") ? "shelf" : "chest";
-                float lx = (b.interiorSize.x / 2f - 1f) * (rng.NextDouble() < 0.5 ? -1f : 1f), lz = b.interiorSize.z / 2f - 0.9f;
-                Stash(g, "house_" + li, kind == "shelf" ? "a pantry shelf" : "a chest under the window", Inside(b, lx, lz), kind, loot[li], counts[li]);
-                li++;
-            }
             // on the cove beach: something washed up
             Stash(g, "cove_wash", "a sea chest washed up on the sand", G(-170f, 42f), "chest", new[] { "item_pearl", "item_lantern_oil" }, new[] { 2, 1 },
                   "The lock is rusted through. Inside: oilcloth, two pearls, and a letter too wet to read.");
