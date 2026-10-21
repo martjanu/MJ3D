@@ -41,6 +41,11 @@ namespace Ashvale.Npc
         /// <summary>Gone in through their front door (night): hidden, not interactable, the house is locked.</summary>
         public bool Inside { get; private set; }
         public string HomeSpotId => Inside ? spotId : null;
+        /// <summary>Lying in bed at a <see cref="NpcSpot.lieAt"/> spot: in view, but won't talk.</summary>
+        public bool Asleep { get; private set; }
+        bool waking;
+        float roamUntil;
+        GameObject zzz, book;
 
         public float InteractRange => 4f;   // generous: some NPCs stand behind counters
         public Vector3 InteractPoint => transform.position;
@@ -50,6 +55,7 @@ namespace Ashvale.Npc
 
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
+        void OnDestroy() { if (zzz != null) Destroy(zzz); }
 
         public void Configure(NpcDefinition def)
         {
@@ -68,7 +74,15 @@ namespace Ashvale.Npc
             UpdateSchedule(true);
         }
 
-        public void Interact(Hero hero) => EventBus.Publish(new TalkRequestedEvent { npc = this });
+        public void Interact(Hero hero)
+        {
+            if (Asleep)
+            {
+                UIMessageEvent.Show(spot != null && !string.IsNullOrEmpty(spot.sleepMessage) ? spot.sleepMessage : DisplayName + " is fast asleep.", new Color(0.8f, 0.85f, 0.95f));
+                return;
+            }
+            EventBus.Publish(new TalkRequestedEvent { npc = this });
+        }
 
         /// <summary>The dialogue window sets this while the talk lasts; the NPC stops and faces the hero.</summary>
         public void SetTalking(bool on)
@@ -81,6 +95,8 @@ namespace Ashvale.Npc
 
         void Update()
         {
+            if (Asleep) Snore();
+            if (waking) return;
             if (talking)
             {
                 var hero = Hero.Current;
@@ -92,7 +108,7 @@ namespace Ashvale.Npc
                 nextCheck = Time.time + 0.5f;
                 UpdateSchedule(false);
             }
-            if (spot == null || Inside) return;
+            if (spot == null || Inside || Asleep) return;
             float d = PlayerInteraction.Distance(transform.position, spot.transform.position);
             bool arrived = d <= 0.45f;
             if (arrived != AtSpot)
@@ -101,6 +117,7 @@ namespace Ashvale.Npc
                 if (arrived && agent.isOnNavMesh) agent.ResetPath();
             }
             if (AtSpot) Face(spot.transform.forward);
+            Roam();
             // walled in (a counter's corner of the NavMesh, a crowd): after a few seconds without progress, slip
             // through to the spot as if by a back door, so nobody is ever left standing in the street at night
             if (!AtSpot && agent.isOnNavMesh)
@@ -109,6 +126,7 @@ namespace Ashvale.Npc
                 else if ((stuckFor += Time.deltaTime) > 4f) { stuckFor = 0f; WarpTo(spot); }
             }
             else stuckFor = 0f;
+            if (AtSpot && spot.lieAt != null) { LieDown(); return; }
             if (AtSpot && spot.home) GoInside(true);
             // the door spot itself may sit just off the NavMesh: close enough and stopped also counts
             else if (spot.home && d < 1.8f && agent.isOnNavMesh && !agent.pathPending && agent.remainingDistance < 0.6f) GoInside(true);
@@ -122,6 +140,103 @@ namespace Ashvale.Npc
             if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) p = hit.position;
             agent.Warp(p);
             transform.rotation = s.transform.rotation;
+        }
+
+        /// <summary>Into bed (a <see cref="NpcSpot.lieAt"/> spot): off the NavMesh, lying on the mattress.</summary>
+        void LieDown()
+        {
+            if (Asleep || spot == null || spot.lieAt == null) return;
+            Asleep = true;
+            Hold(false); roamUntil = 0f;
+            if (agent.isOnNavMesh) agent.ResetPath();
+            agent.enabled = false;
+            transform.SetPositionAndRotation(spot.lieAt.position, spot.lieAt.rotation * Quaternion.Euler(-90f, 0f, 0f));
+        }
+
+        /// <summary>Waking: sits up, swings out of bed and stands beside it, then the day (or night) goes on.</summary>
+        System.Collections.IEnumerator WakeUp()
+        {
+            waking = true;
+            Asleep = false;
+            if (zzz != null) Destroy(zzz);
+            var from = transform.position; var fromRot = transform.rotation;
+            var to = spot != null ? spot.transform.position : transform.position;
+            if (NavMesh.SamplePosition(to, out var hit, 3f, NavMesh.AllAreas)) to = hit.position;
+            var toRot = spot != null ? spot.transform.rotation : Quaternion.identity;
+            // sit up (still on the mattress), then out of bed
+            var sit = Quaternion.Slerp(fromRot, toRot, 0.75f);
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.9f) { transform.rotation = Quaternion.Slerp(fromRot, sit, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            var mid = from + Vector3.up * 0.1f;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.8f)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                transform.SetPositionAndRotation(Vector3.Lerp(mid, to, k), Quaternion.Slerp(sit, toRot, k));
+                yield return null;
+            }
+            agent.enabled = true;
+            agent.Warp(to);
+            AtSpot = false;
+            waking = false;
+            nextCheck = 0f;
+        }
+
+        /// <summary>Floating "z z z" over a sleeper's head.</summary>
+        void Snore()
+        {
+            if (zzz == null)
+            {
+                zzz = new GameObject("Zzz");
+                var tm = zzz.AddComponent<TextMesh>();
+                var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                tm.font = font; zzz.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                tm.text = "z Z z"; tm.characterSize = 0.09f; tm.fontSize = 48; tm.anchor = TextAnchor.MiddleCenter;
+                tm.color = new Color(0.85f, 0.9f, 1f, 0.9f);
+            }
+            var hero = Hero.Current;
+            bool near = hero != null && Mathf.Abs(hero.transform.position.y - transform.position.y) < 2.5f && (hero.transform.position - transform.position).sqrMagnitude < 400f;
+            zzz.SetActive(near);   // only for whoever is in the room with him
+            Vector3 head = spot != null && spot.lieAt != null ? spot.lieAt.position - spot.lieAt.forward * 1.5f : transform.position;
+            zzz.transform.position = head + Vector3.up * (0.75f + Mathf.Sin(Time.time * 1.6f) * 0.12f);
+            var cam = Camera.main;
+            if (cam != null) zzz.transform.rotation = Quaternion.LookRotation(zzz.transform.position - cam.transform.position);
+        }
+
+        /// <summary>At a spot with somewhere to potter (the keeper's lamp room): linger, then move on to the next place.</summary>
+        void Roam()
+        {
+            var home = NpcSpot.Find(spotId);
+            if (home == null || home.roam == null || home.roam.Length == 0 || !AtSpot) return;
+            if (roamUntil <= 0f)
+            {
+                roamUntil = Time.time + Random.Range(spot.stay.x, spot.stay.y);
+                Hold(spot.reads);
+                if (TryGetComponent(out Player.CharacterAnimator anim)) anim.Interact();
+                return;
+            }
+            if (Time.time < roamUntil) return;
+            NpcSpot next = spot;
+            for (int i = 0; i < 6 && next == spot; i++) next = home.roam[Random.Range(0, home.roam.Length)];
+            if (next == null || next == spot) { roamUntil = 0f; return; }
+            spot = next; AtSpot = false; roamUntil = 0f; Hold(false);
+            if (agent.isOnNavMesh) agent.SetDestination(spot.transform.position);
+        }
+
+        /// <summary>A book in hand while reading.</summary>
+        void Hold(bool reading)
+        {
+            if (!reading) { if (book != null) book.SetActive(false); return; }
+            if (book == null)
+            {
+                book = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                book.name = "Book"; Destroy(book.GetComponent<Collider>());
+                book.transform.SetParent(transform, false);
+                book.transform.localPosition = new Vector3(0f, 1.15f, 0.38f);
+                book.transform.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+                book.transform.localScale = new Vector3(0.26f, 0.04f, 0.19f);
+                var r = book.GetComponent<Renderer>();
+                r.material.color = new Color(0.42f, 0.18f, 0.12f);
+            }
+            book.SetActive(true);
         }
 
         /// <summary>In through the door: the villager vanishes from the street and the house counts as locked.</summary>
@@ -170,9 +285,12 @@ namespace Ashvale.Npc
             Activity = entry;
             if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(spot.transform.position); return; }
             if (Inside) ComeOut();
+            if (Asleep) { if (!waking) StartCoroutine(WakeUp()); return; }
             spotId = entry.spot;
             spot = NpcSpot.Find(spotId);
+            if (spot != null && spot.roam != null && spot.roam.Length > 0 && spot.roam[0] != null) spot = spot.roam[0];   // potter about, starting with the first
             AtSpot = false;
+            Hold(false); roamUntil = 0f;
             if (spot == null) return;
             if (teleport || !agent.isOnNavMesh)
             {
@@ -181,7 +299,8 @@ namespace Ashvale.Npc
                 agent.Warp(p);
                 transform.rotation = spot.transform.rotation;
                 AtSpot = true;
-                if (spot.home) GoInside(false);   // the town loads at night: already in bed
+                if (spot.lieAt != null) LieDown();   // loaded while they sleep: already in bed
+                else if (spot.home) GoInside(false);   // the town loads at night: already in bed
             }
             else agent.SetDestination(spot.transform.position);
         }

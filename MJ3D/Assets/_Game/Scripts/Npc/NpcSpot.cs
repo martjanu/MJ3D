@@ -13,6 +13,16 @@ namespace Ashvale.Npc
         public bool home;
         [Tooltip("Shown in the locked-door message, e.g. \"the inn\".")]
         public string houseName;
+        [Tooltip("A bed: on reaching this spot the NPC lies down here (feet at this point, head away from its forward) and sleeps, still in view.")]
+        public Transform lieAt;
+        [Tooltip("Shown when the hero tries to talk to the sleeper.")]
+        [TextArea] public string sleepMessage;
+        [Tooltip("Somewhere to potter about: while the schedule says this spot, the NPC goes from one of these to the next (the first one first), lingering a while at each.")]
+        public NpcSpot[] roam = new NpcSpot[0];
+        [Tooltip("Lingering here, the NPC reads (a book in hand).")]
+        public bool reads;
+        [Tooltip("How long to linger here when roaming (seconds, min..max).")]
+        public Vector2 stay = new Vector2(10f, 22f);
 
         static readonly List<NpcSpot> all = new List<NpcSpot>();
 

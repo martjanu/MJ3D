@@ -416,7 +416,7 @@ namespace Ashvale.Player
             var it = WornBag(b);
             if (it == null) return false;
             if (GearLocked()) return false;
-            foreach (var c in BagContents(b)) if (c.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("Take the quest items out of the bag first."); return false; }
+            foreach (var c in BagContents(b)) if (c.Definition.IsBoundQuestItem) { UIMessageEvent.Warn("Take the quest items out of the bag first."); return false; }
             var contents = Bag.RemoveSlots(SectionStart(b), SectionSize(b));
             bags[b] = null;
             hero.Stats.RemoveModifiersFrom(it);
@@ -458,7 +458,7 @@ namespace Ashvale.Player
         {
             var it = Bag[index];
             if (it == null) return false;
-            if (it.Definition.category == ItemCategory.Quest) { UIMessageEvent.Warn("You can't drop " + it.Name + "."); return false; }
+            if (it.Definition.IsBoundQuestItem) { UIMessageEvent.Warn("You can't drop " + it.Name + "."); return false; }
             if (it.Definition.id == Desert.CampTent.KitItemId)
             {
                 // the camp kit is never thrown away: right-click pitches it where you stand (if you may camp here)
@@ -482,6 +482,13 @@ namespace Ashvale.Player
             var it = CarriedLight;
             if (it == null || !it.Definition.Breakable) return false;
             bool gone = it.Wear(amount);
+            if (gone && it.Definition.IsOilLamp)
+            {
+                // a lantern doesn't burn away: it just goes out until it gets oil
+                UIMessageEvent.Warn("Your " + it.Definition.displayName + " is out of oil.");
+                OnContentsChanged();
+                return true;
+            }
             if (gone)
             {
                 Gear.Remove(it);
@@ -548,26 +555,53 @@ namespace Ashvale.Player
             return true;
         }
 
-        /// <summary>Lantern oil: tops up the carried light (or the emptiest lantern in the bag) that burns fuel.</summary>
+        /// <summary>Lantern oil (left-click): fills the held lantern (or the emptiest one in the bag). One flask is a
+        /// minute of light; as many flasks are poured as the lantern has room for.</summary>
         bool Refuel(int index)
         {
             var oil = Bag[index];
             ItemInstance target = null;
             var held = CarriedLight;
-            if (held != null && held.Definition.Breakable && held.Definition.burnSeconds > 0f && held.Durability01 < 0.98f && !held.Definition.id.Contains("torch")) target = held;
+            if (held != null && held.Definition.IsOilLamp && held.Durability01 < 0.999f) target = held;
             if (target == null)
                 for (int i = 0; i < Bag.Capacity; i++)
                 {
                     var b = Bag[i];
-                    if (b == null || !b.Definition.IsLight || !b.Definition.Breakable || b.Definition.burnSeconds <= 0f || b.Durability01 >= 0.98f || b.Definition.id.Contains("torch")) continue;
+                    if (b == null || !b.Definition.IsOilLamp || b.Durability01 >= 0.999f) continue;
                     if (target == null || b.Durability01 < target.Durability01) target = b;
                 }
-            if (target == null) { UIMessageEvent.Show("No lantern that needs oil."); return false; }
-            if (!Bag.RemoveAt(index, 1)) return false;
-            target.Refill(target.MaxDurability * oil.Definition.refuelLight);
+            if (target == null) { UIMessageEvent.Show(held != null && held.Definition.IsOilLamp ? "Your lantern is full." : "No lantern that needs oil."); return false; }
+            float perFlask = target.MaxDurability * ItemDefinition.OilSeconds / target.Definition.burnSeconds;
+            float room = target.MaxDurability - target.Durability;
+            int flasks = Mathf.Clamp(Mathf.CeilToInt(room / perFlask - 0.05f), 1, oil.Count);
+            if (!Bag.RemoveAt(index, flasks)) return false;
+            target.Refill(perFlask * flasks);
             warnedLow.Remove(target);
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.7f);
-            UIMessageEvent.Show("You fill the " + target.Definition.displayName + " with oil (" + Mathf.RoundToInt(target.Durability01 * 100f) + "%).", new Color(1f, 0.85f, 0.5f));
+            float minutes = target.Durability / target.MaxDurability * target.Definition.burnSeconds / 60f;
+            UIMessageEvent.Show("You pour " + flasks + (flasks == 1 ? " flask" : " flasks") + " of oil into the " + target.Definition.displayName + " (" + Mathf.RoundToInt(minutes) + " min of light).", new Color(1f, 0.85f, 0.5f));
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Take the held lantern off to set it on the ground (any scene). Null if not holding an oil lamp.</summary>
+        public ItemInstance TakeHeldLantern()
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.IsOilLamp) return null;
+            Gear.Remove(it);
+            hero.Stats.RemoveModifiersFrom(it);
+            OnContentsChanged();
+            return it;
+        }
+
+        /// <summary>Pick a lantern straight back into the off-hand (whatever was there goes to the bag). False if no room.</summary>
+        public bool HoldLantern(ItemInstance it)
+        {
+            if (it == null) return false;
+            var off = Gear[WornSlot.OffHand];
+            if (off != null && Bag.FreeSlotsFor(off) < 1) { UIMessageEvent.Warn("Inventory full"); return false; }
+            EquipDirect(it);   // whatever was in the off-hand goes back to the bag
             OnContentsChanged();
             return true;
         }

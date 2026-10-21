@@ -40,7 +40,8 @@ namespace Ashvale.Dungeon
         {
             var inv = hero.GetComponent<HeroInventory>();
             if (inv == null) return;
-            if (inv.Add(Item) <= 0) { UIMessageEvent.Warn("Inventory full"); return; }
+            if (Item.Definition.IsOilLamp) { if (!inv.HoldLantern(Item)) return; }
+            else if (inv.Add(Item) <= 0) { UIMessageEvent.Warn("Inventory full"); return; }
             var s = GameSession.Current;
             if (s != null && s.Dungeon != null)
             {

@@ -61,6 +61,16 @@ namespace Ashvale.World
             piles.RemoveAll(p => p.scene == scene);
             foreach (var pile in DroppedPile.All)
                 if (pile != null) piles.Add(ToData(pile, scene));
+            foreach (var l in GroundLantern.All) if (l != null && l.Item != null) piles.Add(LanternData(l, scene));
+        }
+
+        /// <summary>A set-down lantern rides along with the scene's sacks (marked by its title).</summary>
+        static PileData LanternData(GroundLantern l, string scene)
+        {
+            var pos = l.transform.position;
+            var d = new PileData { scene = scene, title = GroundLantern.PileTitle, x = pos.x, y = pos.y, z = pos.z, droppedAt = Now };
+            d.items.Add(GameStateMapper.ToData(l.Item));
+            return d;
         }
 
         static PileData ToData(DroppedPile pile, string scene)
@@ -80,10 +90,12 @@ namespace Ashvale.World
             {
                 if (p.scene != scene.name) continue;
                 piles.Remove(p);
-                if (now - p.droppedAt >= PileLifetimeMinutes) continue;   // someone took it while you were away
+                bool lantern = p.title == GroundLantern.PileTitle;
+                if (!lantern && now - p.droppedAt >= PileLifetimeMinutes) continue;   // someone took it while you were away
                 var items = new List<ItemInstance>();
                 foreach (var d in p.items) { var it = GameStateMapper.FromData(d, db); if (it != null) items.Add(it); }
                 if (items.Count == 0) continue;
+                if (lantern) { GroundLantern.Place(items[0], new Vector3(p.x, p.y, p.z)); continue; }
                 DroppedPile.Restore(new Vector3(p.x, p.y, p.z), p.title, items, p.droppedAt);
             }
         }
@@ -101,6 +113,7 @@ namespace Ashvale.World
             {
                 data.piles.RemoveAll(p => p.scene == scene);
                 foreach (var pile in DroppedPile.All) if (pile != null) data.piles.Add(ToData(pile, scene));
+                foreach (var l in GroundLantern.All) if (l != null && l.Item != null) data.piles.Add(LanternData(l, scene));
             }
         }
 

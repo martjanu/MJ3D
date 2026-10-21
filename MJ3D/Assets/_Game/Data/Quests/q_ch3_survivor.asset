@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_survivor
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_survivor
+  title: Is Anyone Left?
+  description: "A whole town can't simply vanish. Someone must still be here \u2014
+    at night a lamp burns at the top of the lighthouse at the end of the breakwater."
+  main: 1
+  giver: Yourself
+  turnInHint: You're not alone in Saltreach after all.
+  objectives:
+  - kind: 5
+    key: met_keeper
+    count: 1
+    text: Find a survivor (a light burns in the lighthouse at night)
+  reward:
+    gold: 20
+    xp: 200
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

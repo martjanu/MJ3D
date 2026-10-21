@@ -90,7 +90,7 @@ namespace Ashvale.UI
                 for (int i = 0; i < inv.Bag.Capacity; i++)
                 {
                     var it = inv.Bag[i];
-                    if (it != null && it.Definition.category != ItemCategory.Quest) carriedIndex.Add(i);
+                    if (it != null && !it.Definition.IsBoundQuestItem) carriedIndex.Add(i);
                 }
             int count = Mathf.Max(12, carriedIndex.Count);
             if (carried != null && carried.Length == count) return;

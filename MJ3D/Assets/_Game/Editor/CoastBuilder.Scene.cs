@@ -736,32 +736,7 @@ namespace Ashvale.EditorTools
             }
         }
 
-        static void BuildLighthouse()
-        {
-            var g = Group("Lighthouse");
-            // the breakwater: from the east end of the quay out to the lighthouse
-            Vector3 a = new Vector3(134f, 0f, 46f), b = SaltreachMap.Lighthouse + new Vector3(0f, 0f, -6f);
-            Vector3 mid = (a + b) * 0.5f, d = b - a;
-            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            Box("Breakwater", g, new Vector3(mid.x, -1.6f, mid.z), new Vector3(7f, 3.4f, d.magnitude + 4f), mStone, groundLayer, yaw);
-            Box("Breakwater Kerb L", g, mid + Quaternion.Euler(0f, yaw, 0f) * new Vector3(-3.3f, 0.45f, 0f), new Vector3(0.5f, 0.9f, d.magnitude + 4f), mStone, wallLayer, yaw);
-            Box("Breakwater Kerb R", g, mid + Quaternion.Euler(0f, yaw, 0f) * new Vector3(3.3f, 0.45f, 0f), new Vector3(0.5f, 0.9f, d.magnitude + 4f), mStone, wallLayer, yaw);
-            var lh = Model("SR_Lighthouse", g, SaltreachMap.Lighthouse + new Vector3(0f, -0.1f, 0f), 180f, true);
-            if (lh == null) Cyl("Lighthouse", g, SaltreachMap.Lighthouse + Vector3.up * 10f, new Vector3(7f, 10f, 7f), mPlaster, true);
-            else
-            {
-                // the wall block is walkable around the tower
-                var wallSec = lh.transform.Find("SR_Lighthouse_WallSection");
-                Box("Lighthouse Base Walk", g, SaltreachMap.Lighthouse + new Vector3(0f, -0.3f, 0f), new Vector3(12f, 0.6f, 11f), null, groundLayer).GetComponent<Renderer>().enabled = false;
-                Object.DestroyImmediate(lh.GetComponent<BoxCollider>());
-                Cyl("Tower Blocker", g, SaltreachMap.Lighthouse + Vector3.up * 5f, new Vector3(7f, 5f, 7f), mStone, true).GetComponent<Renderer>().enabled = false;
-            }
-            var door = new GameObject("Lighthouse Door"); door.transform.SetParent(g, false);
-            door.transform.position = SaltreachMap.Lighthouse + new Vector3(0f, 0f, -3.9f); door.layer = interactLayer;
-            var dc = door.AddComponent<BoxCollider>(); dc.size = new Vector3(2f, 2.6f, 0.8f); dc.center = new Vector3(0f, 1.3f, 0f);
-            var dw = door.AddComponent<Doorway>(); dw.kind = Doorway.Kind.Message; dw.range = 3f;
-            dw.message = "The lighthouse door is barred from inside. Far above, something moves past a window — and a lamp is lit, just for a moment.";
-        }
+        // BuildLighthouse: CoastBuilder.Lighthouse.cs
 
         // ====================================================================== chapel, cemetery, cove
 

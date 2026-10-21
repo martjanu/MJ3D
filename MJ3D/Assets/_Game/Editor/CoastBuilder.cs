@@ -56,12 +56,12 @@ namespace Ashvale.EditorTools
                 "Ash wood, a brass reel and a good hook. Carry it and fish from the piers: cast, wait for the bobber to dip, strike, and reel.", 40, 1.2f, new Color(0.6f, 0.45f, 0.3f));
             rod.fishingRod = true;
             var oil = I("item_lantern_oil", "Lantern Oil", ItemCategory.Consumable,
-                "A stoppered flask of whale oil. Use it to refill a storm lantern (half a tank).", 12, 0.4f, new Color(0.85f, 0.7f, 0.35f), 10);
-            oil.refuelLight = 0.5f;
+                "A stoppered flask of whale oil: a minute of light in a storm lantern. Left-click it to fill your lantern.", 12, 0.4f, new Color(0.85f, 0.7f, 0.35f), 100);
+            oil.refuelLight = 1f;   // any value > 0 marks it as lamp oil; one flask = ItemDefinition.OilSeconds of light
             var lantern = I("item_storm_lantern", "Storm Lantern", ItemCategory.Misc,
-                "A ship's lantern in a brass cage, made to burn in wind and rain. Hold it in your off-hand: Saltreach's nights are pitch black. It burns oil while lit.",
+                "A ship's lantern in a brass cage, made to burn in wind and rain. It burns whenever you hold it in your off-hand, a flask of oil a minute (holds 30). Click it in your off-hand to set it down; click it on the ground to pick it up again.",
                 120, 1.2f, new Color(0.95f, 0.75f, 0.35f), 1, "item_lantern");
-            lantern.category = ItemCategory.Misc; lantern.maxDurability = 100f; lantern.burnSeconds = 420f; lantern.lightRange = 14f; lantern.lightIntensity = 1.6f;
+            lantern.category = ItemCategory.Misc; lantern.maxDurability = 100f; lantern.burnSeconds = 1800f; lantern.lightRange = 14f;   /* 30 flasks of oil */ lantern.lightIntensity = 1.6f;
             lantern.lightColor = new Color(1f, 0.8f, 0.5f); lantern.placeable = false; lantern.slot = EquipSlot.OffHand;
 
             // ---- fish: raw (cook at a fire) and cooked
@@ -164,14 +164,20 @@ namespace Ashvale.EditorTools
                 Obj(ObjectiveKind.Flag, "ch3_cooked", 1, "Cook it at your camp fire (pitch the tent in the square)"),
                 Obj(ObjectiveKind.Flag, "ch3_tent", 1, "Pitch your camp kit in the town square (right-click it in the bag)"));
 
+            // ---- the second: is anyone left? (the keeper in the lighthouse)
+            var q2 = Quest(CoastManager.SurvivorQuest, "Is Anyone Left?", true, "Yourself",
+                "A whole town can't simply vanish. Someone must still be here — at night a lamp burns at the top of the lighthouse at the end of the breakwater.",
+                "You're not alone in Saltreach after all.", Rw(20, 200),
+                Obj(ObjectiveKind.Flag, "met_keeper", 1, "Find a survivor (a light burns in the lighthouse at night)"));
+
             var so = new SerializedObject(db);
             Append(so.FindProperty("items"), items.ToArray());
             Append(so.FindProperty("skills"), skills.ToArray());
-            Append(so.FindProperty("quests"), new Object[] { q });
+            Append(so.FindProperty("quests"), new Object[] { q, q2 });
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Coast] data: " + items.Count + " items, " + skills.Count + " water spells, 1 quest.");
+            Debug.Log("[Coast] data: " + items.Count + " items, " + skills.Count + " water spells, 2 quests.");
         }
 
         /// <summary>New icon PNGs import as sprites (single, no mipmaps), like the rest.</summary>

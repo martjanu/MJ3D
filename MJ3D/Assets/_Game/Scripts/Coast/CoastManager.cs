@@ -15,6 +15,8 @@ namespace Ashvale.Coast
     {
         public const string ArrivedFlag = "ch3_arrived";
         public const string SurviveQuest = "q_ch3_saltreach";
+        /// <summary>Find a survivor: the lighthouse keeper (met_keeper, set by his dialogue).</summary>
+        public const string SurvivorQuest = "q_ch3_survivor";
         [SerializeField, Range(1f, 10f)] float regenMultiplier = 4f;
 
         public static CoastManager Current { get; private set; }
@@ -86,6 +88,7 @@ namespace Ashvale.Coast
             session.Flags.Set(ArrivedFlag, true);
             session.Quests.RemoveWhere(q => !q.StartsWith("q_ch3"));
             session.StartQuest(SurviveQuest);
+            session.StartQuest(SurvivorQuest);
             yield return new WaitForSeconds(0.5f);
             if (session.SaveGame()) UIMessageEvent.Show("Chapter III — game saved", new Color(0.7f, 0.82f, 0.9f));
             yield return new WaitForSeconds(2.5f);
@@ -130,6 +133,13 @@ namespace Ashvale.Coast
                 if (it.Definition.fishingRod) GameSession.Mark("ch3_rod");
             }
             var s = GameSession.Current;
+            if (s != null && s.Flags.Has(ArrivedFlag) && s.Quests.StateOf(SurvivorQuest) == Quests.QuestState.Unavailable)
+                s.StartQuest(SurvivorQuest);   // saves from before the quest existed
+            if (s != null && s.Quests.StateOf(SurvivorQuest) == Quests.QuestState.Complete && !Cinematics.Cutscene.Active)
+            {
+                s.CompleteQuest(SurvivorQuest);
+                UIMessageEvent.Show("Tobias Wren, the lighthouse keeper. Someone else is alive in Saltreach.", new Color(0.75f, 0.85f, 0.95f));
+            }
             if (s != null && s.Quests.StateOf(SurviveQuest) == Quests.QuestState.Complete && !Cinematics.Cutscene.Active)
             {
                 s.CompleteQuest(SurviveQuest);

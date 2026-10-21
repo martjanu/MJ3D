@@ -72,6 +72,9 @@ namespace Ashvale.World
         public string HeroName { get; set; } = "Adventurer";
         /// <summary>Story flags (guild registration, who you met...). Saved; reverted by the death reset like everything else.</summary>
         public StoryFlags Flags { get; private set; } = new StoryFlags();
+
+        /// <summary>The chapter being played: 1 Ashvale, 2 the Sunscar, 3 Saltreach.</summary>
+        public int Chapter => Flags.Has("chapter2_done") ? 3 : Flags.Has(StoryFlags.ChapterDone) ? 2 : 1;
         public bool IsRegistered => Flags.Has(StoryFlags.Registered);
 
         /// <summary>Quests and adventurer rank (Collect objectives read the hero's bag).</summary>
@@ -350,6 +353,7 @@ namespace Ashvale.World
             if (hero == null) return "No hero to save.";
             if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
             if (Cinematics.CutsceneGallery.Testing) return "Saving is off in the cutscene gallery and the test scenes.";
+            if (StartedInScene) return "Saving is off: this game was started straight from a scene in the editor, not from the title screen.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -509,12 +513,24 @@ namespace Ashvale.World
         {
             if (Current != null || FindAnyObjectByType<Hero>() != null) return;
             if (SceneManager.GetActiveScene().name == TitleScene) return;   // the title screen creates the rig itself
+            // Play pressed in a game scene (Town, Coast, a test level...): a throwaway new game. It must never
+            // autosave over the real save slot.
+            StartedInScene = true;
+            SceneManager.sceneLoaded -= BackToTitle;
+            SceneManager.sceneLoaded += BackToTitle;
             var prefab = Resources.Load<GameObject>("GameRoot");
             if (prefab == null) { Debug.LogWarning("[GameSession] Resources/GameRoot prefab not found."); return; }
             Instantiate(prefab).name = "GameRoot";
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Current = null;
+        static void ResetStatics() { Current = null; StartedInScene = false; }
+
+        /// <summary>The rig was spawned by <see cref="Bootstrap"/> because Play started in a game scene rather than
+        /// the title screen (editor testing). Such a session never writes the save slot.</summary>
+        public static bool StartedInScene { get; private set; }
+
+        /// <summary>Quitting to the title screen ends the throwaway game: a game started from there saves normally.</summary>
+        static void BackToTitle(Scene scene, LoadSceneMode mode) { if (scene.name == TitleScene) StartedInScene = false; }
     }
 }

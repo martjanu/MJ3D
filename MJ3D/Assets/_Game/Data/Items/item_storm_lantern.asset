@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_storm_lantern
   displayName: Storm Lantern
-  description: 'A ship''s lantern in a brass cage, made to burn in wind and rain.
-    Hold it in your off-hand: Saltreach''s nights are pitch black. It burns oil while
-    lit.'
+  description: A ship's lantern in a brass cage, made to burn in wind and rain. It
+    burns whenever you hold it in your off-hand, a flask of oil a minute (holds 30).
+    Click it in your off-hand to set it down; click it on the ground to pick it up
+    again.
   shortLabel: ST
   icon: {fileID: 21300000, guid: 2bbe458ecbf051d49bf196be1629c984, type: 3}
   iconColor: {r: 0.95, g: 0.75, b: 0.35, a: 1}
@@ -47,7 +48,7 @@ MonoBehaviour:
   lightRange: 14
   lightIntensity: 1.6
   lightColor: {r: 1, g: 0.8, b: 0.5, a: 1}
-  burnSeconds: 420
+  burnSeconds: 1800
   placeable: 0
   revealsMap: 0
   bagSlots: 0

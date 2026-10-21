@@ -52,12 +52,14 @@ namespace Ashvale.UI
         }
 
         Vector3 openedAt;
+        string label;
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != Desert.CampTent.ServiceId) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != Desert.CampTent.ServiceId) return;
             service = e.serviceId;
             point = e.point;
+            label = e.label;
             openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;
             Open();
         }
@@ -103,6 +105,20 @@ namespace Ashvale.UI
                     description.text = "A fire pit in the middle of the square, ringed with sea-smoothed stones. Someone kept it going, once.\nCook your catch here: raw fish isn't food until it's been over a fire.";
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
+                case ServicePoint.Fountain:
+                {
+                    Title.text = "Fountain";
+                    string where = string.IsNullOrEmpty(label) ? "the fountain" : label;
+                    var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
+                    var bag = hero.GetComponent<HeroInventory>();
+                    int skins = 0, empty = 0;
+                    if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
+                    description.text = "Water still runs clear from " + where + ", cold and clean.\n" +
+                                       (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
+                    actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => { if (Desert.WaterSource.DrinkHere(hero, where)) { } } });
+                    actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, where) });
+                    break;
+                }
                 case ServicePoint.Campfire:
                     Title.text = "Campfire";
                     description.text = "A small fire in a quiet corner of the cave. Sleeping here is risky: something may find you.";

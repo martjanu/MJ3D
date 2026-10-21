@@ -191,7 +191,7 @@ namespace Ashvale.UI
                 case ItemCategory.Consumable: return "Consumable";
                 case ItemCategory.Material: return "Material";
                 case ItemCategory.SkillBook: return "Skill book";
-                case ItemCategory.Quest: return "Quest item";
+                case ItemCategory.Quest: return d.IsBoundQuestItem ? "Quest item" : "Keepsake (no longer needed)";
                 default: return "Item";
             }
         }

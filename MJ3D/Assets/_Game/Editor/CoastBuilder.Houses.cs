@@ -222,6 +222,8 @@ namespace Ashvale.EditorTools
             public readonly List<Renderer> parts = new List<Renderer>(); public readonly List<Vector3> partN = new List<Vector3>(); public readonly List<int> partL = new List<int>();
             public readonly List<Rect> reservedG = new List<Rect>(), reservedU = new List<Rect>(), reservedC = new List<Rect>();
             public readonly List<RoomSpec> rooms = new List<RoomSpec>();
+            /// <summary>Stair click boxes and the floors they take clicks on (23 = ground or upper, 12 = cellar or ground).</summary>
+            public readonly List<Collider> stairPicks = new List<Collider>(); public readonly List<int> stairPickLevels = new List<int>();
         }
 
         public class RoomSpec { public string role; public Rect r; public int level; public float y; }
@@ -402,6 +404,7 @@ namespace Ashvale.EditorTools
                 float ly = t.InverseTransformPoint(st.transform.position).y;
                 picks.Add(pc); pickL.Add(ly < -1.2f ? 1 : p.upper && ly > GroundH - 0.6f ? 3 : 2);
             }
+            picks.AddRange(b.stairPicks); pickL.AddRange(b.stairPickLevels);
             lv.picks = picks.ToArray(); lv.pickLevels = pickL.ToArray();
             b.lv = lv;
             t.gameObject.isStatic = true;
@@ -502,6 +505,19 @@ namespace Ashvale.EditorTools
             var ramp = Box("Stair Ramp", holder, LP(0f, rise / 2f, run / 2f), new Vector3(width, 0.1f, slope + 0.2f), null, groundLayer, yaw);
             ramp.transform.rotation = t.rotation * q * Quaternion.Euler(pitch, 0f, 0f);
             ramp.GetComponent<Renderer>().enabled = false;
+            // click the stairs to use them: from below you go up, from above you come down
+            {
+                var click = new GameObject(cellar ? "Cellar Stairs (click)" : "Stairs (click)");
+                click.transform.SetParent(holder, false);
+                click.transform.position = LP(0f, rise / 2f, run / 2f);
+                click.transform.rotation = t.rotation * q;
+                click.layer = interactLayer;
+                var bc = click.AddComponent<BoxCollider>(); bc.size = new Vector3(width, Mathf.Abs(rise) + 0.4f, run);
+                var sw = click.AddComponent<StairWay>();
+                Vector3 a = LP(0f, 0f, -0.7f), z = LP(0f, rise, run + 0.9f);
+                sw.bottom = a.y < z.y ? a : z; sw.top = a.y < z.y ? z : a;
+                b.stairPicks.Add(bc); b.stairPickLevels.Add(cellar ? 12 : 23);
+            }
             if (!cellar)
             {
                 // the space under the stairs is a closet (nobody walks under a low ceiling)

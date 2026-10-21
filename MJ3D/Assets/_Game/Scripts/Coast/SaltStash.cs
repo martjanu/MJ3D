@@ -82,13 +82,15 @@ namespace Ashvale.Coast
 
         void Hide() => gameObject.SetActive(false);
 
-        public const string RodId = "item_fishing_rod", LanternId = "item_storm_lantern";
+        public const string RodId = "item_fishing_rod", LanternId = "item_storm_lantern", SkinId = "item_refill_waterskin";
 
         /// <summary>
-        /// The few things nobody gets far without in Saltreach. Every first look into something counts; while the hero
-        /// has no fishing rod, the n-th search finds one with chance n/10 (the 10th is certain), and a storm lantern
-        /// the same way by the 8th. So wherever you start searching, the first quest can always be done.
+        /// The few things nobody gets far without in Saltreach. Every first look into something counts: the 10th
+        /// search always turns up a fishing rod and the 20th a storm lantern (the 5th a sailor's waterskin) (later ones too, until the hero owns one),
+        /// so wherever you start searching, the first quest can always be done.
         /// </summary>
+        public const int SkinAt = 5, RodAt = 10, LanternAt = 20;
+
         void Lifeline(Hero hero, Dialogue.StoryFlags f)
         {
             if (f == null || box == null || f.Has(Flag + "_o")) return;
@@ -97,8 +99,18 @@ namespace Ashvale.Coast
             foreach (var x in f.ToList()) if (x.StartsWith("stash_") && x.EndsWith("_o")) n++;
             var inv = hero.GetComponent<HeroInventory>();
             if (inv == null || !Services.TryGet(out GameDatabase db)) return;
-            if (!inv.HasFishingRod() && !Holds(RodId) && Random.value < n / 10f) Give(db, RodId);
-            if (!Owns(inv, LanternId) && !Holds(LanternId) && Random.value < n / 8f) Give(db, LanternId);
+            if (n >= SkinAt && !Owns(inv, SkinId) && !Waiting(SkinId)) Give(db, SkinId);
+            if (n >= RodAt && !inv.HasFishingRod() && !Waiting(RodId)) Give(db, RodId);
+            if (n >= LanternAt && !Owns(inv, LanternId) && !Waiting(LanternId)) Give(db, LanternId);
+        }
+
+        /// <summary>One already lies in a searched chest, not taken yet (go back for it): don't hand out another.</summary>
+        static bool Waiting(string itemId)
+        {
+            var f = Flags;
+            foreach (var st in FindObjectsByType<SaltStash>(FindObjectsSortMode.None))
+                if (st.box != null && f != null && f.Has(st.Flag + "_o") && st.Holds(itemId)) return true;   // only chests already opened
+            return false;
         }
 
         bool Holds(string itemId) { foreach (var it in box.Items) if (it.Definition.id == itemId) return true; return false; }
@@ -108,7 +120,10 @@ namespace Ashvale.Coast
         void Give(GameDatabase db, string itemId)
         {
             var def = db.FindItem(itemId);
-            if (def != null) box.AddItem(new ItemInstance(def, 1));
+            if (def == null) return;
+            var it = new ItemInstance(def, 1);
+            if (def.refillable) it.Wear(it.MaxDurability);   // a waterskin turns up empty: fill it at the fountain
+            box.AddItem(it);
         }
 
         public void Interact(Hero hero)

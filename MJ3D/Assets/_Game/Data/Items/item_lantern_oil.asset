@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_lantern_oil
   displayName: Lantern Oil
-  description: A stoppered flask of whale oil. Use it to refill a storm lantern (half
-    a tank).
+  description: 'A stoppered flask of whale oil: a minute of light in a storm lantern.
+    Left-click it to fill your lantern.'
   shortLabel: LA
   icon: {fileID: 21300000, guid: c10e8b21be6bac640b34719f1697aa2b, type: 3}
   iconColor: {r: 0.85, g: 0.7, b: 0.35, a: 1}
@@ -23,7 +23,7 @@ MonoBehaviour:
   slot: 0
   weight: 0.4
   value: 12
-  maxStack: 10
+  maxStack: 100
   canRollRarity: 0
   maxRarity: 2
   role: 0
@@ -59,7 +59,7 @@ MonoBehaviour:
   restoreWater: 0
   bodyTemperature: 0
   refillable: 0
-  refuelLight: 0.5
+  refuelLight: 1
   cooksInto: {fileID: 0}
   rainHat: 0
   rainCoat: 0

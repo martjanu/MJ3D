@@ -84,7 +84,12 @@ namespace Ashvale.World
             Set(cellar, level == 1);
             if (level == 0) Set(contents, false);
             for (int i = 0; i < picks.Length; i++)
-                if (picks[i] != null) picks[i].enabled = level != 0 && (i < pickLevels.Length ? pickLevels[i] : 2) == level;
+                if (picks[i] != null)
+                {
+                    // a two-digit code is two floors (stairs: 23 = ground or upper, 12 = cellar or ground)
+                    int pl = i < pickLevels.Length ? pickLevels[i] : 2;
+                    picks[i].enabled = level != 0 && (pl == level || (pl >= 10 && (pl / 10 == level || pl % 10 == level)));
+                }
             for (int i = 0; i < partitions.Length; i++)
                 if (partitions[i] != null) partitions[i].enabled = Visible(i < partitionLevels.Length ? partitionLevels[i] : 2, level);
         }

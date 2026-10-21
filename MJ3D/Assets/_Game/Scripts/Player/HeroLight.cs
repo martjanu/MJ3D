@@ -41,6 +41,7 @@ namespace Ashvale.Player
         void Update()
         {
             if (inv == null) return;
+            HandlePlacing();
             inDungeon = DungeonManager.Current != null;
             var session = World.GameSession.Current;
             bool onCoast = Coast.CoastManager.Current != null;
@@ -52,7 +53,9 @@ namespace Ashvale.Player
                 var d = it.Definition;
                 flicker += Time.deltaTime * 9f;
                 float f = d.burnSeconds > 0f ? 1f + Mathf.Sin(flicker) * 0.06f + Mathf.Sin(flicker * 2.7f) * 0.04f : 1f;
-                point.enabled = dark;
+                // a lantern burns whenever it is held, day or night, until the oil runs out; a torch is lit when it's dark
+                bool lamp = d.IsOilLamp;
+                point.enabled = lamp ? it.Durability > 0f : dark;
                 // a burning torch keeps its full glow for most of its life, then the circle of light shrinks as it gutters out
                 float fuel = d.burnSeconds > 0f && d.maxDurability > 0f ? it.Durability01 : 1f;
                 float strength = Mathf.Lerp(0.3f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fuel / 0.5f)));
@@ -60,7 +63,7 @@ namespace Ashvale.Player
                 point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
                 bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil
-                if ((inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f)
+                if ((lamp || inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f && it.Durability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);
                 if (inDungeon && d.placeable && GameInput.PlaceLightPressed) PlaceDown();
             }
@@ -85,6 +88,71 @@ namespace Ashvale.Player
                 point.intensity = baseInt * 7f;
                 if (it == null) point.color = new Color(1f, 0.85f, 0.65f);
             }
+        }
+
+        // ---------------- setting a held lantern down: left-click the ground ----------------
+
+        Vector3? placeAt;
+        float placeIssued;
+
+        /// <summary>
+        /// Holding a lantern: a left-click on the ground sends the hero there to set it down (it keeps burning
+        /// there; right-click it to pick it straight back up). Any other order (a right-click move, a target) cancels.
+        /// </summary>
+        void HandlePlacing()
+        {
+            var held = inv.CarriedLight;
+            if (held == null || !held.Definition.IsOilLamp) { placeAt = null; return; }
+            var hero = GetComponent<Hero>();
+            if (GameInput.MovePressed) placeAt = null;
+            if (GameInput.SelectPressed && hero != null && hero.IsAlive && hero.Movement.AcceptInput && Camera.main != null)
+            {
+                var ray = GameInput.MouseRay(Camera.main);
+                if (CursorPick.Target(ray, 200f) == null &&
+                    Physics.Raycast(ray, out var hit, 200f, Layers.GroundMask, QueryTriggerInteraction.Ignore) &&
+                    UnityEngine.AI.NavMesh.SamplePosition(hit.point, out var nav, 1f, UnityEngine.AI.NavMesh.AllAreas) &&
+                    hero.Movement.MoveTo(nav.position))
+                { placeAt = nav.position; placeIssued = Time.time; }
+            }
+            if (placeAt.HasValue)
+            {
+                Vector3 d = placeAt.Value - transform.position; d.y = 0f;
+                // can't get right there (a fountain basin, a wall): set it down where the walk ends
+                var agent = GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (agent != null && agent.velocity.sqrMagnitude > 0.04f) placeIssued = Mathf.Max(placeIssued, Time.time - 0.2f);   // still walking
+                bool ended = agent != null && agent.enabled && !agent.pathPending && Time.time - placeIssued > 0.6f && agent.velocity.sqrMagnitude < 0.01f;
+                if (ended && d.magnitude >= 1.1f) { placeAt = null; hero.Movement.Stop(); SetDownLantern(); return; }
+                if (d.magnitude < 1.1f)
+                {
+                    var at = placeAt.Value;
+                    placeAt = null;
+                    hero.Movement.Stop();
+                    SetDownLanternAt(at);
+                }
+            }
+        }
+
+        /// <summary>Set the held lantern down in front of the hero (it keeps burning there). Click it to pick it up.</summary>
+        public bool SetDownLantern()
+        {
+            var pos = transform.position + transform.forward * 0.7f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(pos, out var hit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) pos = hit.position;
+            return SetDownLanternAt(pos);
+        }
+
+        public bool SetDownLanternAt(Vector3 pos)
+        {
+            var held = inv != null ? inv.CarriedLight : null;
+            if (held == null || !held.Definition.IsOilLamp) return false;
+            var dm = DungeonManager.Current;
+            if (dm != null && dm.IsLoading) return false;
+            var it = inv.TakeHeldLantern();
+            if (it == null) return false;
+            if (dm != null) dm.PlaceLight(it, pos);
+            else World.GroundLantern.Place(it, pos);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.5f, 0.8f);
+            UIMessageEvent.Show("You set the " + it.Definition.displayName + " down.", new Color(0.9f, 0.86f, 0.7f));
+            return true;
         }
 
         void PlaceDown()

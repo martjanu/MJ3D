@@ -152,6 +152,30 @@ namespace Ashvale.Items
         public bool fishingRod;
 
         public bool IsLight => lightRange > 0f;
+        /// <summary>A lantern that burns oil (not a torch): stays lit whenever it is held, is refilled with oil
+        /// (one flask = <see cref="OilSeconds"/> of light), never burns away, and can be set down on the ground.</summary>
+        public bool IsOilLamp => IsLight && maxDurability > 0f && burnSeconds > 0f && !(id ?? "").Contains("torch");
+        public const float OilSeconds = 60f;
+
+        /// <summary>The chapter each story item is needed in. Once that chapter is over the item is an ordinary
+        /// keepsake: it can be dropped, stored or left behind. Items not listed stay bound for good.</summary>
+        static readonly System.Collections.Generic.Dictionary<string, int> questChapters = new System.Collections.Generic.Dictionary<string, int>
+        {
+            { "item_dungeon_key", 1 }, { "item_blue_flame_rune", 1 }, { "item_flour_sack", 1 }, { "item_garrick_token", 1 },
+            { "item_letter_reference", 1 }, { "item_star_chart", 2 }, { "item_sunpriest_rope", 2 },
+        };
+
+        /// <summary>A quest item still needed: can't be dropped, stored, sold or lost.</summary>
+        public bool IsBoundQuestItem
+        {
+            get
+            {
+                if (category != ItemCategory.Quest) return false;
+                if (!questChapters.TryGetValue(id ?? "", out int ch)) return true;
+                var s = World.GameSession.Current;
+                return s == null || s.Chapter <= ch;
+            }
+        }
         public bool IsBag => bagSlots > 0;
         public bool IsEquippable => slot != EquipSlot.None;
         public bool IsStackable => maxStack > 1;

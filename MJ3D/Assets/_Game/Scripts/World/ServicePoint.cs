@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Ashvale.World
 {
     /// <summary>A service was used (inn counter, hearth, campfire...). The service window opens for it.</summary>
-    public struct ServiceRequestedEvent { public string serviceId; public ServicePoint point; }
+    public struct ServiceRequestedEvent { public string serviceId; public ServicePoint point; public string label; public Vector3 at; }
 
     /// <summary>
     /// Right-click target for a town or dungeon service: the inn counter, the hearth, a campfire, a shop
@@ -20,6 +20,8 @@ namespace Ashvale.World
         public const string Campfire = "campfire";
         /// <summary>Saltreach: the fire pit in the town-hall square (cooking).</summary>
         public const string SquareFire = "square_fire";
+        /// <summary>Saltreach: a fountain or well (drink, or fill the waterskin).</summary>
+        public const string Fountain = "fountain";
 
         public string serviceId;
         [TextArea] public string message;
