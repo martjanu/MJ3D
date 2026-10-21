@@ -19,7 +19,7 @@ namespace Ashvale.EditorTools
         const float LhWallIn = 5.7f, LhWallT = 0.6f, LhStairR = 4.55f, LhStairW = 2.2f, LhDisc = 3.4f, LhFloorH = 4.5f;
         const float LhStairStart = 215f, LhStepDeg = 12f;
         const int LhStepsPerFloor = 24, LhFloors = 4;   // hall, oil store, log room, lamp room
-        public const string KeeperSpot = "lighthouse_keeper", KeeperBed = "lighthouse_keeper_bed";
+        public const string KeeperSpot = "lighthouse_keeper", KeeperBed = "lighthouse_keeper_bed", KeeperShop = "shop_keeper";
 
         static Material mLhRed;
 
@@ -210,7 +210,14 @@ namespace Ashvale.EditorTools
             Put(3, "SR_Desk", wallR - 0.2f, 212f, 32f); Put(3, "SR_Chair", wallR - 1.0f, 212f, 212f);
             Put(3, "SR_Bookcase", wallR - 0.1f, 240f, 60f); Put(3, "SR_Bookcase", wallR - 0.1f, 256f, 76f);
             Put(3, "SR_RockingChair", wallR - 0.6f, 286f, 106f); Put(3, "SR_Rug", 4.2f, 286f, 106f);
-            Put(3, "SR_SeaChest", wallR - 0.2f, 36f, 216f); Put(3, "SR_CoatRack", wallR - 0.2f, 306f, 126f);
+            Put(3, "SR_SmallBed", wallR - 0.45f, 38f, 218f);   // the spare cot (sleep here once you've met him) Put(3, "SR_CoatRack", wallR - 0.2f, 306f, 126f);
+
+            var cot = new GameObject("Spare Cot (sleep)"); cot.transform.SetParent(tower, false);
+            cot.transform.position = P(wallR - 0.45f, 38f, topY + 0.4f); cot.layer = interactLayer;
+            var cotCol = cot.AddComponent<BoxCollider>(); cotCol.size = new Vector3(1.6f, 1f, 2.2f);
+            cot.transform.rotation = Quaternion.Euler(0f, 218f, 0f);
+            var cotSp = cot.AddComponent<ServicePoint>(); cotSp.serviceId = ServicePoint.LighthouseCot; cotSp.range = 2.4f;
+            picks.Add(cotCol); pickF.Add(LhFloors - 1);
 
             tl.radius = LhWallIn + LhWallT + 0.2f;
             tl.floorY = new float[LhFloors]; for (int f = 0; f < LhFloors; f++) tl.floorY[f] = f * LhFloorH;
@@ -268,9 +275,15 @@ namespace Ashvale.EditorTools
             dlg.id = "dlg_keeper";
             DialogueCondition[] firstTime = { new DialogueCondition { kind = ConditionKind.FlagNotSet, key = "met_keeper" } };
             DialogueEffect[] met = { new DialogueEffect { kind = EffectKind.SetFlag, key = "met_keeper", value = 1 } };
-            DialogueChoice C(string text, string next) => new DialogueChoice { text = text, next = next };
+            DialogueCondition[] QS(string q, Quests.QuestState st) => new[] { new DialogueCondition { kind = ConditionKind.QuestState, key = q, value = (int)st } };
+            DialogueEffect Fx(EffectKind k, string key) => new DialogueEffect { kind = k, key = key, value = 0 };
+            DialogueChoice C(string text, string next, DialogueCondition[] when = null, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, conditions = when, effects = fx };
+            string tide = CoastManager.TideQuest, fish = CoastManager.FishQuest;
+            // the window comes first: until he has shown you, every talk leads there
+            var show = C("Show me what you mean.", "", QS(tide, Quests.QuestState.Unavailable), Fx(EffectKind.PlayCutscene, Cinematics.StoryCutscenes.KeeperWindow));
             var ask = new[]
             {
+                show,
                 C("What happened to Saltreach?", "what"),
                 C("Do they ever come up here?", "safe"),
                 C("Why do you stay?", "why"),
@@ -278,14 +291,34 @@ namespace Ashvale.EditorTools
             };
             dlg.nodes = new[]
             {
+                // turn-ins first
+                new DialogueNode { id = "fish_done", entry = true, entryConditions = QS(fish, Quests.QuestState.Complete), onEnter = new[] { Fx(EffectKind.CompleteQuest, fish) },
+                    line = "Thirty! Herring, mackerel, an eel that bit me... I'll salt the lot. I'll eat like a harbourmaster till spring. Mark my words — the weather's turning. When the rain comes in off the sea, so do more of them. Want a sou'wester? I've a spare or two, for a price.", choices = ask },
+                new DialogueNode { id = "tide_done", entry = true, entryConditions = QS(tide, Quests.QuestState.Complete), onEnter = new[] { Fx(EffectKind.CompleteQuest, tide) },
+                    line = "You've seen them in the black hours, then. Bigger. Meaner. Tricks. So I'm not mad. Ha! ...Good. Then you'll understand why I don't go down there.",
+                    choices = new[] { C("What now?", "fish_job") } },
+                // he asked, you said "later": the job is still there
+                new DialogueNode { id = "fish_ask", entry = true, entryConditions = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(QS(tide, Quests.QuestState.TurnedIn), QS(fish, Quests.QuestState.Unavailable))),
+                    line = "Still hungry up here. Thirty fish, any kind, raw — have you thought about it?",
+                    choices = new[] { C("Thirty fish. I'll bring them.", "", null, Fx(EffectKind.StartQuest, fish)), C("Not yet.", "") } },
+                new DialogueNode { id = "fish_job",
+                    line = "Now? Now I'm hungry. I can't leave the lamp, and the pier's no place for an old man after dark. Bring me fish — thirty of them, any kind, raw — and I'll keep you in oil and good advice.",
+                    choices = new[] { C("Thirty fish. I'll bring them.", "", null, Fx(EffectKind.StartQuest, fish)), C("Later.", "") } },
+                // the first meeting, and coming back before he has shown you
                 new DialogueNode { id = "first", entry = true, entryConditions = firstTime, onEnter = met,
-                    line = "Footsteps on my stairs — and two legs, not six. Well, well. Tobias Wren. I keep the light. Somebody has to.", choices = ask },
+                    line = "Footsteps on my stairs — and two legs, not six. Well, well. Tobias Wren. I keep the light. Somebody has to. ...You don't know, do you? What comes out at night.", choices = ask },
+                new DialogueNode { id = "not_shown", entry = true, entryConditions = QS(tide, Quests.QuestState.Unavailable),
+                    line = "You came back. Good. Come to the window — there's something you need to see before you go walking about after dark.", choices = ask },
+                new DialogueNode { id = "tide_on", entry = true, entryConditions = QS(tide, Quests.QuestState.Active),
+                    line = "Five at dusk. Three in the dead of night, when it's black as tar. Then come and tell me I'm not mad.", choices = ask },
+                new DialogueNode { id = "fish_on", entry = true, entryConditions = QS(fish, Quests.QuestState.Active),
+                    line = "Thirty fish, raw, any kind. My stomach's talking louder than the sea.", choices = ask },
                 new DialogueNode { id = "again", entry = true,
                     line = "Back up all those stairs? Mind the lamp, it bites. What is it?", choices = ask },
                 new DialogueNode { id = "what",
                     line = "The sea came up into them. Not the water — something in it. The night the sky over the hills tore open, violet as a bruise, half the town walked into the surf. The rest crawl back out of it at dusk.", choices = ask },
                 new DialogueNode { id = "safe",
-                    line = "Never. Four floors of stairs, a door I bar at night, and they hate the light. Fish don't climb. You're safe up here — as safe as anyone is in Saltreach.", choices = ask },
+                    line = "Never. Four floors of stairs, and they hate the light. Fish don't climb. You can sleep on my spare cot if you like — safest bed in Saltreach.", choices = ask },
                 new DialogueNode { id = "why",
                     line = "Ships still pass, far out. If the light goes dark they'll run onto the Teeth. So I light it every dusk, and I write down every night in the log. Forty years. Not stopping now.", choices = ask },
             };
@@ -296,7 +329,7 @@ namespace Ashvale.EditorTools
             if (n == null) { n = ScriptableObject.CreateInstance<NpcDefinition>(); AssetDatabase.CreateAsset(n, path); }
             n.id = "npc_keeper"; n.displayName = "Tobias Wren"; n.title = "the lighthouse keeper";
             n.personality = "Half mad, kind, talks to his lamp. Keeps a log of every night. The last man in Saltreach.";
-            n.bodyColor = new Color(0.25f, 0.3f, 0.4f); n.height = 0.95f; n.dialogue = dlg; n.runsService = "";
+            n.bodyColor = new Color(0.25f, 0.3f, 0.4f); n.height = 0.95f; n.dialogue = dlg; n.runsService = KeeperShop;   // trades: rain gear, oil; buys your odds and ends
             // awake from dusk until sunrise (the coast day: CoastTime), asleep through the day
             n.schedule = new[]
             {

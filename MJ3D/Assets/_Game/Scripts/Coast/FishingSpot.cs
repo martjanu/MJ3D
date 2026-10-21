@@ -36,6 +36,7 @@ namespace Ashvale.Coast
             if (hero == null || !hero.IsAlive || FishingGame.Running || Cinematics.Cutscene.Active) return;
             var inv = hero.GetComponent<HeroInventory>();
             if (inv == null || !inv.HasFishingRod()) { UIMessageEvent.Show("Good water for fishing — if only you had a rod."); return; }
+            if (!inv.HoldingFishingRod) { UIMessageEvent.Show("Take the fishing rod in your hands first (equip it), then click the water."); return; }
             if (AI.EnemyAI.AwakeEnemyNear(hero.transform.position, 14f)) { UIMessageEvent.Warn("Not with enemies this close!"); return; }
             FishingGame.Begin(hero, this);
         }

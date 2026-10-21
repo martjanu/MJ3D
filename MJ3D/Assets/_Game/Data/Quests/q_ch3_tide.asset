@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_tide
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_tide
+  title: The Tide Comes In
+  description: "Every night, as the light goes, the drowned town crawls up out of
+    the harbour. Tobias says the ones that come out in the black hours are worse.
+    Kill some at dusk and some in the dead of night \u2014 then go back up the lighthouse
+    and tell him he isn't mad."
+  main: 1
+  giver: Tobias Wren
+  turnInHint: Climb back up to Tobias at the top of the lighthouse.
+  objectives:
+  - kind: 0
+    key: enemy_fishman
+    count: 5
+    text: Kill fishmen at dusk
+  - kind: 0
+    key: enemy_fishman_deep
+    count: 3
+    text: Kill fishmen in the dead of night (pitch black)
+  reward:
+    gold: 80
+    xp: 900
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

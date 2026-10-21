@@ -95,6 +95,15 @@ namespace Ashvale.EditorTools
             var mgr = new GameObject("Coast Manager");
             mgr.AddComponent<CoastManager>();
             mgr.AddComponent<CoastWeather>();
+            // the fishmen: out of the sea from dusk (CoastBuilder.Fishmen.cs has their data)
+            var tide = mgr.AddComponent<FishmanTide>();
+            foreach (var g in AssetDatabase.FindAssets("t:Prefab"))
+            {
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g));
+                if (go != null && go.GetComponent<Ashvale.AI.EnemyAI>() != null) { tide.enemyPrefab = go.GetComponent<Ashvale.AI.EnemyAI>(); break; }
+            }
+            tide.fishman = AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Fishman.asset");
+            tide.deepFishman = AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/DeepFishman.asset");
 
             Spawn(GameSession.ArriveChapter3, SaltreachMap.DuneCrest, 0f);
             Spawn("gallery_coast", SaltreachMap.WakeSpot, 0f);
@@ -511,8 +520,8 @@ namespace Ashvale.EditorTools
             Wall("Wall E-2", new Vector3(hx, 0f, c.z + 4.5f), new Vector3(hx, 0f, north));
             Wall("Wall S-W", new Vector3(-hx, 0f, south), new Vector3(-2.8f, 0f, south));
             Wall("Wall S-E", new Vector3(2.8f, 0f, south), new Vector3(hx, 0f, south));
-            Gate(s, new Vector3(0f, 0f, south), 0f);
-            Gate(s, new Vector3(hx, 0f, c.z + 1.75f), 90f);
+            Gate(s, new Vector3(0f, 0f, south), 0f, "gate_south", 1f);
+            Gate(s, new Vector3(hx, 0f, c.z + 1.75f), 90f, "gate_east", -1f);
 
             // the fountain: drink, and fill the waterskin
             var f = Model("SR_Fountain", s, SaltreachMap.Fountain, 0f, true);
@@ -535,15 +544,37 @@ namespace Ashvale.EditorTools
             TownHall(s);
         }
 
-        static void Gate(Transform parent, Vector3 at, float yaw)
+        /// <summary>A gate in the square wall: two iron leaves you can swing shut from inside (<see cref="SquareGate"/>).</summary>
+        static void Gate(Transform parent, Vector3 at, float yaw, string id, float inside)
         {
             var q = Quaternion.Euler(0f, yaw, 0f);
             foreach (float side in new[] { -1f, 1f })
                 Box("Gate Pillar", parent, at + q * new Vector3(side * 3.1f, 2.1f, 0f), new Vector3(1.1f, 4.6f, 1.1f), mStone, wallLayer, yaw);
             Box("Gate Lintel", parent, at + q * new Vector3(0f, 4.2f, 0f), new Vector3(7.2f, 0.7f, 1f), mStone, 0, yaw, false);
-            // the iron gate leaves hang open, rusted in place
-            foreach (float side in new[] { -1f, 1f })
-                Box("Gate Leaf", parent, at + q * new Vector3(side * 2.6f, 1.5f, -1.1f), new Vector3(0.08f, 3f, 2.2f), mIron, 0, yaw + side * 8f, false);
+            var g = new GameObject("Square Gate (" + id + ")");
+            g.transform.SetParent(parent, false); g.transform.position = at; g.transform.rotation = q; g.layer = interactLayer;
+            var click = g.AddComponent<BoxCollider>(); click.center = new Vector3(0f, 1.5f, 0f); click.size = new Vector3(5.2f, 3f, 1.4f);
+            var gate = g.AddComponent<SquareGate>(); gate.id = id; gate.inside = inside;
+            Transform Leaf(float side)
+            {
+                var pivot = new GameObject(side < 0f ? "Leaf Hinge L" : "Leaf Hinge R").transform;
+                pivot.SetParent(g.transform, false); pivot.localPosition = new Vector3(side * 2.55f, 0f, 0f);
+                var leaf = GameObject.CreatePrimitive(PrimitiveType.Cube); leaf.name = "Gate Leaf"; Object.DestroyImmediate(leaf.GetComponent<Collider>());
+                leaf.transform.SetParent(pivot, false); leaf.transform.localPosition = new Vector3(-side * 1.27f, 1.55f, 0f); leaf.transform.localScale = new Vector3(2.5f, 3.1f, 0.08f);
+                leaf.GetComponent<Renderer>().sharedMaterial = mIron;
+                for (int i = 0; i < 4; i++)   // a few bars, so it reads as a gate
+                {
+                    var bar = GameObject.CreatePrimitive(PrimitiveType.Cube); bar.name = "Bar"; Object.DestroyImmediate(bar.GetComponent<Collider>());
+                    bar.transform.SetParent(pivot, false); bar.transform.localPosition = new Vector3(-side * (0.3f + i * 0.62f), 1.55f, 0.06f); bar.transform.localScale = new Vector3(0.09f, 3.2f, 0.1f);
+                    bar.GetComponent<Renderer>().sharedMaterial = mWood;
+                }
+                return pivot;
+            }
+            gate.leafA = Leaf(-1f); gate.leafB = Leaf(1f);
+            var blockGo = new GameObject("Gate Block"); blockGo.transform.SetParent(g.transform, false); blockGo.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            var ob = blockGo.AddComponent<UnityEngine.AI.NavMeshObstacle>(); ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box; ob.size = new Vector3(5.4f, 3f, 0.9f); ob.carving = true; ob.carveOnlyStationary = false;
+            ob.enabled = false;
+            gate.block = ob;
         }
 
         static void TownHall(Transform parent)

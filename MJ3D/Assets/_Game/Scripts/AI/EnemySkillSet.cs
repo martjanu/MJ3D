@@ -33,6 +33,7 @@ namespace Ashvale.AI
                 case "enemy_giant_snake": e.gameObject.AddComponent<SnakeSkills>(); break;
                 case "enemy_cursed_skeleton": e.gameObject.AddComponent<ArcherSkills>(); break;
                 case TombWardenId: e.gameObject.AddComponent<ArcherSkills>().warden = true; break;
+                case "enemy_fishman": case "enemy_fishman_deep": e.gameObject.AddComponent<FishmanSkills>(); break;
             }
         }
 
@@ -382,6 +383,78 @@ namespace Ashvale.AI
     /// Giant Scorpion: TAIL LUNGE — it digs in, then charges along a red line, striking with the tail (poison);
     /// VENOM SPRAY — spits a pool of venom where you stand that burns while you stay in it.
     /// </summary>
+    /// <summary>
+    /// Saltreach's fishmen. At dusk they only claw (no tricks). In the black hours of the night they also
+    /// LUNGE — a low, wet leap along a short red line — and SLAM brine: a pool marked at your feet bursts
+    /// a moment later, knocking you back and slowing you.
+    /// </summary>
+    public class FishmanSkills : EnemySkillSet
+    {
+        float nextLunge, nextSlam;
+        static readonly Color Brine = new Color(0.35f, 0.75f, 0.8f);
+
+        protected override void Start()
+        {
+            base.Start();
+            nextLunge = Time.time + Random.Range(2f, 5f); nextSlam = Time.time + Random.Range(4f, 8f);
+        }
+
+        static bool DeadOfNight()
+        {
+            var s = World.GameSession.Current;
+            return s != null && s.Clock != null && Coast.CoastTime.Blackness(s.Clock.Hour) > 0.5f;
+        }
+
+        protected override IEnumerator Pick(float d)
+        {
+            if (!DeadOfNight()) return null;
+            if (d >= 3f && d <= 8f && Time.time >= nextLunge) { nextLunge = Time.time + Random.Range(7f, 10f); nextSkill = Time.time + 1.5f; return Lunge(); }
+            if (d <= 7f && Time.time >= nextSlam) { nextSlam = Time.time + Random.Range(9f, 13f); nextSkill = Time.time + 1.5f; return Slam(); }
+            return null;
+        }
+
+        IEnumerator Lunge()
+        {
+            Vector3 dir = ToHero.normalized;
+            Face(dir);
+            float length = Mathf.Min(8f, ToHero.magnitude + 1.5f);
+            BossTelegraphs.Strip(transform.position, dir, length, 1.4f, 0.45f, new Color(0.3f, 0.8f, 0.85f));
+            yield return Wait(0.45f);
+            bool hit = false;
+            float moved = 0f, speed = length / 0.3f;
+            while (moved < length)
+            {
+                float step = Mathf.Min(speed * Time.deltaTime, length - moved);
+                Slide(dir * step);
+                moved += step;
+                if (!hit && HeroWithin(transform.position, 1.4f))
+                {
+                    hit = true;
+                    var info = Hit(ai.Definition.attackDamage * 1.4f, DamageType.Physical);
+                    info.knockback = 2f;
+                    hero.Damageable.ApplyDamage(info);
+                }
+                yield return null;
+            }
+            yield return Wait(0.35f);
+        }
+
+        IEnumerator Slam()
+        {
+            Vector3 at = hero.transform.position;
+            Face(at - transform.position);
+            BossTelegraphs.Circle(at, 2.2f, 0.8f, Brine);
+            yield return Wait(0.8f);
+            VFX.SpellVfx.Burst(at + Vector3.up * 0.2f, 1.1f, Brine);
+            if (HeroWithin(at, 2.2f))
+            {
+                var info = Hit(ai.Definition.attackDamage * 1.1f, DamageType.Physical);
+                info.knockback = 2.5f; info.slowFactor = 0.55f; info.slowSeconds = 2.5f;
+                hero.Damageable.ApplyDamage(info);
+            }
+        }
+    }
+
     public class ScorpionSkills : EnemySkillSet
     {
         float nextLunge, nextSpray;

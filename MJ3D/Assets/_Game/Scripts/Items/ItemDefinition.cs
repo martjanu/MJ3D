@@ -157,6 +157,16 @@ namespace Ashvale.Items
         public bool IsOilLamp => IsLight && maxDurability > 0f && burnSeconds > 0f && !(id ?? "").Contains("torch");
         public const float OilSeconds = 60f;
 
+        /// <summary>An item id pattern with one '*' (e.g. "item_fish_*_raw": any raw fish), or an exact id.</summary>
+        public static bool IdMatches(string pattern, string id)
+        {
+            if (string.IsNullOrEmpty(pattern) || id == null) return false;
+            int star = pattern.IndexOf('*');
+            if (star < 0) return pattern == id;
+            string head = pattern.Substring(0, star), tail = pattern.Substring(star + 1);
+            return id.Length >= head.Length + tail.Length && id.StartsWith(head) && id.EndsWith(tail);
+        }
+
         /// <summary>The chapter each story item is needed in. Once that chapter is over the item is an ordinary
         /// keepsake: it can be dropped, stored or left behind. Items not listed stay bound for good.</summary>
         static readonly System.Collections.Generic.Dictionary<string, int> questChapters = new System.Collections.Generic.Dictionary<string, int>

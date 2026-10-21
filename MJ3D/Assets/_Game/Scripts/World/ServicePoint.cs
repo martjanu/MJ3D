@@ -22,6 +22,8 @@ namespace Ashvale.World
         public const string SquareFire = "square_fire";
         /// <summary>Saltreach: a fountain or well (drink, or fill the waterskin).</summary>
         public const string Fountain = "fountain";
+        /// <summary>Saltreach: the spare cot in the lighthouse (sleep, once you've met the keeper).</summary>
+        public const string LighthouseCot = "lighthouse_cot";
 
         public string serviceId;
         [TextArea] public string message;

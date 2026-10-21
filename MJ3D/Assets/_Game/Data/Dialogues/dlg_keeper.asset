@@ -14,6 +14,107 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_keeper
   nodes:
+  - id: fish_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_fish
+      value: 3
+    line: "Thirty! Herring, mackerel, an eel that bit me... I'll salt the lot. I'll
+      eat like a harbourmaster till spring. Mark my words \u2014 the weather's turning.
+      When the rain comes in off the sea, so do more of them. Want a sou'wester?
+      I've a spare or two, for a price."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch3_fish
+      value: 0
+  - id: tide_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_tide
+      value: 3
+    line: You've seen them in the black hours, then. Bigger. Meaner. Tricks. So I'm
+      not mad. Ha! ...Good. Then you'll understand why I don't go down there.
+    choices:
+    - text: What now?
+      next: fish_job
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 8
+      key: q_ch3_tide
+      value: 0
+  - id: fish_ask
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_tide
+      value: 4
+    - kind: 5
+      key: q_ch3_fish
+      value: 0
+    line: "Still hungry up here. Thirty fish, any kind, raw \u2014 have you thought
+      about it?"
+    choices:
+    - text: Thirty fish. I'll bring them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_fish
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: fish_job
+    entry: 0
+    entryConditions: []
+    line: "Now? Now I'm hungry. I can't leave the lamp, and the pier's no place for
+      an old man after dark. Bring me fish \u2014 thirty of them, any kind, raw \u2014
+      and I'll keep you in oil and good advice."
+    choices:
+    - text: Thirty fish. I'll bring them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_fish
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: first
     entry: 1
     entryConditions:
@@ -21,8 +122,19 @@ MonoBehaviour:
       key: met_keeper
       value: 0
     line: "Footsteps on my stairs \u2014 and two legs, not six. Well, well. Tobias
-      Wren. I keep the light. Somebody has to."
+      Wren. I keep the light. Somebody has to. ...You don't know, do you? What comes
+      out at night."
     choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
     - text: What happened to Saltreach?
       next: what
       conditions: []
@@ -43,11 +155,128 @@ MonoBehaviour:
     - kind: 0
       key: met_keeper
       value: 1
+  - id: not_shown
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_tide
+      value: 0
+    line: "You came back. Good. Come to the window \u2014 there's something you need
+      to see before you go walking about after dark."
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: tide_on
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_tide
+      value: 2
+    line: Five at dusk. Three in the dead of night, when it's black as tar. Then
+      come and tell me I'm not mad.
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: fish_on
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_fish
+      value: 2
+    line: Thirty fish, raw, any kind. My stomach's talking louder than the sea.
+    choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
+    - text: What happened to Saltreach?
+      next: what
+      conditions: []
+      effects: []
+    - text: Do they ever come up here?
+      next: safe
+      conditions: []
+      effects: []
+    - text: Why do you stay?
+      next: why
+      conditions: []
+      effects: []
+    - text: I'll leave you to your light.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: again
     entry: 1
     entryConditions: []
     line: Back up all those stairs? Mind the lamp, it bites. What is it?
     choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
     - text: What happened to Saltreach?
       next: what
       conditions: []
@@ -72,6 +301,16 @@ MonoBehaviour:
       the sky over the hills tore open, violet as a bruise, half the town walked
       into the surf. The rest crawl back out of it at dusk."
     choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
     - text: What happened to Saltreach?
       next: what
       conditions: []
@@ -92,10 +331,19 @@ MonoBehaviour:
   - id: safe
     entry: 0
     entryConditions: []
-    line: "Never. Four floors of stairs, a door I bar at night, and they hate the
-      light. Fish don't climb. You're safe up here \u2014 as safe as anyone is in
-      Saltreach."
+    line: "Never. Four floors of stairs, and they hate the light. Fish don't climb.
+      You can sleep on my spare cot if you like \u2014 safest bed in Saltreach."
     choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
     - text: What happened to Saltreach?
       next: what
       conditions: []
@@ -120,6 +368,16 @@ MonoBehaviour:
       Teeth. So I light it every dusk, and I write down every night in the log. Forty
       years. Not stopping now.
     choices:
+    - text: Show me what you mean.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_tide
+        value: 0
+      effects:
+      - kind: 10
+        key: keeper_window
+        value: 0
     - text: What happened to Saltreach?
       next: what
       conditions: []

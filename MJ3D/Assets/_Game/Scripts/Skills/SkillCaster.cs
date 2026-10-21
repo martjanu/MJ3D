@@ -114,7 +114,7 @@ namespace Ashvale.Skills
             var inv = hero.GetComponent<HeroInventory>();
             if (inv != null) inv.OnManaSpent(s.manaCost);
 
-            cooldownUntil[i] = Time.time + s.cooldown;
+            cooldownUntil[i] = Time.time + Mathf.Max(s.cooldown, 0.5f);   // nothing casts faster than twice a second
             castPoint = aim;
             hero.Movement.Stop();
             if (TryGetComponent(out PlayerCombat combat)) combat.ClearTarget();

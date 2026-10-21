@@ -63,7 +63,7 @@ namespace Ashvale.Quests
             var l = Log;
             var def = Find(questId);
             if (l == null || def == null) return false;
-            if (!l.TurnIn(questId, (id, n) => { var d = Item(id); if (d != null) inventory.RemoveItems(d, n); })) return false;
+            if (!l.TurnIn(questId, (id, n) => { if (id.Contains("*")) inventory.RemoveMatching(id, n); else { var d = Item(id); if (d != null) inventory.RemoveItems(d, n); } })) return false;
             var r = def.reward;
             if (r.gold > 0) inventory.Bag.AddGold(r.gold);
             if (r.item != null) inventory.Add(new ItemInstance(r.item, Mathf.Max(1, r.itemCount)));

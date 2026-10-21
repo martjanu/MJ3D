@@ -14,13 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_fishing_rod
   displayName: Fishing Rod
-  description: 'Ash wood, a brass reel and a good hook. Carry it and fish from the
-    piers: cast, wait for the bobber to dip, strike, and reel.'
+  description: "Ash wood, a brass reel and a good hook. Hold it in both hands, go
+    out on a pier or the breakwater and click the water to cast. Wait for the bite,
+    strike, then pull \u2014 fast."
   shortLabel: FI
   icon: {fileID: 21300000, guid: c92d99aecc2471747842249b6ab08dbd, type: 3}
   iconColor: {r: 0.6, g: 0.45, b: 0.3, a: 1}
   category: 7
-  slot: 0
+  slot: 1
   weight: 1.2
   value: 40
   maxStack: 1
@@ -33,7 +34,7 @@ MonoBehaviour:
   damageType: 0
   attackInterval: 1
   range: 1.4
-  twoHanded: 0
+  twoHanded: 1
   armor: 0
   maxDurability: 0
   restoreHealth: 0

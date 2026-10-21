@@ -17,6 +17,10 @@ namespace Ashvale.Coast
         public const string SurviveQuest = "q_ch3_saltreach";
         /// <summary>Find a survivor: the lighthouse keeper (met_keeper, set by his dialogue).</summary>
         public const string SurvivorQuest = "q_ch3_survivor";
+        /// <summary>The keeper's first job: kill fishmen at dusk and in the dead of night.</summary>
+        public const string TideQuest = "q_ch3_tide";
+        /// <summary>The keeper's second job: thirty fish. Rain comes after it.</summary>
+        public const string FishQuest = "q_ch3_fish";
         [SerializeField, Range(1f, 10f)] float regenMultiplier = 4f;
 
         public static CoastManager Current { get; private set; }
@@ -53,6 +57,7 @@ namespace Ashvale.Coast
         {
             yield return null;
             if (TitleScene.Active) yield break;   // scenery behind the title menu
+            if (GetComponent<WaterFishing>() == null) gameObject.AddComponent<WaterFishing>();   // click the water with the rod in hand
             var session = GameSession.Current;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter3;
             bool firstArrival = session != null && !session.Flags.Has(ArrivedFlag) && !Cinematics.CutsceneGallery.Testing;
@@ -60,7 +65,7 @@ namespace Ashvale.Coast
             else if (id == GameSession.ArriveCoastRespawn)
             {
                 GameSession.PlaceHero(Ground(SaltreachMap.WakeSpot), 0f);
-                UIMessageEvent.Warn("You wake by the fountain, aching all over...");
+                UIMessageEvent.Warn(session != null && session.HasDuskSnapshot ? "You wake by the fountain as the light fails... dusk again, as if the night never happened." : "You wake by the fountain, aching all over...");
             }
             else if (id == GameSession.ArriveLoad && session != null)
             {
@@ -95,8 +100,27 @@ namespace Ashvale.Coast
             UIMessageEvent.Show("No one. Not a soul... Find water first — there should be a fountain in the square.", new Color(0.75f, 0.85f, 0.95f));
         }
 
+        float lastHour = -1f;
+
+        /// <summary>Dusk begins: remember everything (dying tonight puts it back). Dawn: forget it.</summary>
+        void WatchDusk(GameSession s)
+        {
+            if (s == null || s.Clock == null) return;
+            float h = s.Clock.Hour;
+            bool dark = CoastTime.IsDark(h);
+            if (lastHour >= 0f)
+            {
+                bool wasDark = CoastTime.IsDark(lastHour);
+                if (dark && !wasDark) { s.TakeDuskSnapshot(); }
+                if (!dark && wasDark) s.ClearDuskSnapshot();
+            }
+            else if (dark && !s.HasDuskSnapshot) s.TakeDuskSnapshot();   // loaded at night: from here
+            lastHour = h;
+        }
+
         void Update()
         {
+            if (ready && !Cinematics.Cutscene.Active && Hero.Current != null && Hero.Current.IsAlive) WatchDusk(GameSession.Current);
             if (!ready || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.25f;
             var hero = Hero.Current;
@@ -110,10 +134,10 @@ namespace Ashvale.Coast
                 if (now && !Cinematics.Cutscene.Active && hero.IsAlive)
                 {
                     var s = GameSession.Current;
-                    if (Time.time - lastSquareSave > 90f && s != null && s.SaveGame())
+                    if (Time.time - lastSquareSave > 20f && s != null && s.SaveGame())
                     {
                         lastSquareSave = Time.time;
-                        UIMessageEvent.Show("The square. Walls, water, the old fire — safe. Game saved.", new Color(0.75f, 0.85f, 0.95f));
+                        UIMessageEvent.Show("The square. Walls, water, your camp — safe. Game saved.", new Color(0.75f, 0.85f, 0.95f));
                     }
                 }
             }

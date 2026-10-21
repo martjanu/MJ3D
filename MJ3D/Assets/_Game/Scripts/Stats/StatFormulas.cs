@@ -31,6 +31,12 @@ namespace Ashvale.Stats
         [Tooltip("Extra crit chance per Dexterity above 5 while a Rogue weapon is equipped (0.004 = 0.4%).")]
         public float bladeCritPerDexterity = 0.004f;
 
+        [Header("Caps (however high the attributes and gear go)")]
+        [Tooltip("Mana regenerated per second can never go above this.")]
+        public float maxManaRegen = 4f;
+        public float maxHealthRegen = 5f;
+        public float maxStaminaRegen = 15f;
+
         [Header("Stamina (Endurance)")]
         public float staminaBase = 75f;
         public float staminaPerEndurance = 5f;

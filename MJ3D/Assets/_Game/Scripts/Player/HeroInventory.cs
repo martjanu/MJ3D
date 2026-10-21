@@ -276,6 +276,21 @@ namespace Ashvale.Player
             return true;
         }
 
+        /// <summary>Remove <paramref name="count"/> items whose id matches a pattern ("item_fish_*_raw"), any kinds mixed.</summary>
+        public bool RemoveMatching(string pattern, int count)
+        {
+            for (int i = 0; i < Bag.Capacity && count > 0; i++)
+            {
+                var it = Bag[i];
+                if (it == null || !ItemDefinition.IdMatches(pattern, it.Definition.id)) continue;
+                int n = Mathf.Min(count, it.Count);
+                Bag.RemoveAt(i, n);
+                count -= n;
+            }
+            OnContentsChanged();
+            return count == 0;
+        }
+
         /// <summary>An item's numbers changed (upgrade): if it is worn, re-apply its stat bonuses.</summary>
         public void RefreshWornBonuses(ItemInstance it)
         {
@@ -615,6 +630,9 @@ namespace Ashvale.Player
             if (n > 0) OnContentsChanged();
             return n;
         }
+
+        /// <summary>The rod is in the hero's hands (fishing needs it equipped).</summary>
+        public bool HoldingFishingRod => Gear != null && Gear.Weapon != null && Gear.Weapon.Definition.fishingRod;
 
         public bool HasFishingRod()
         {

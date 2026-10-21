@@ -54,9 +54,9 @@ namespace Ashvale.Coast
             DayNightLighting.StormColor = new Color(0.72f, 0.56f, 0.36f);
         }
 
-        /// <summary>The first days are calm: no rain until the first quest ("Salt and Silence") is done.</summary>
+        /// <summary>No rain until the keeper's second job (thirty fish) is done; from then on the storms come in.</summary>
         public static bool RainUnlocked(GameSession s) =>
-            s != null && s.Quests.StateOf(CoastManager.SurviveQuest) == Quests.QuestState.TurnedIn;
+            s != null && s.Quests.StateOf(CoastManager.FishQuest) == Quests.QuestState.TurnedIn;
 
         static float AbsHour(GameSession s) => s != null && s.Clock != null ? (s.Clock.Day - 1) * 24f + s.Clock.Hour : 12f;
 

@@ -141,6 +141,10 @@ namespace Ashvale.Stats
                 cache[i] = Mathf.Max(0f, v);
             }
             cache[(int)Stat.CritChance] = Mathf.Clamp(cache[(int)Stat.CritChance], 0f, 0.75f);
+            // regeneration has a ceiling: a big Intelligence buys a deep pool, not endless casting
+            cache[(int)Stat.ManaRegen] = Mathf.Min(cache[(int)Stat.ManaRegen], formulas.maxManaRegen);
+            cache[(int)Stat.HealthRegen] = Mathf.Min(cache[(int)Stat.HealthRegen], formulas.maxHealthRegen);
+            cache[(int)Stat.StaminaRegen] = Mathf.Min(cache[(int)Stat.StaminaRegen], formulas.maxStaminaRegen);
             cache[(int)Stat.MoveSpeed] = Mathf.Max(0.2f, cache[(int)Stat.MoveSpeed]);
             cache[(int)Stat.AttackSpeed] = Mathf.Max(0.2f, cache[(int)Stat.AttackSpeed]);
         }

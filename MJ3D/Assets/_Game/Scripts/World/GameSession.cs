@@ -86,6 +86,12 @@ namespace Ashvale.World
         {
             var hero = Hero.Current;
             if (hero == null || !hero.TryGetComponent(out HeroInventory inv) || !Services.TryGet(out GameDatabase db)) return 0;
+            if (itemId != null && itemId.Contains("*"))
+            {
+                int n = 0;   // a pattern ("item_fish_*_raw"): any matching item in the bag
+                for (int i = 0; i < inv.Bag.Capacity; i++) { var it = inv.Bag[i]; if (it != null && ItemDefinition.IdMatches(itemId, it.Definition.id)) n += it.Count; }
+                return n;
+            }
             var def = db.FindItem(itemId);
             return def != null ? inv.Bag.CountOf(def) : 0;
         }
@@ -103,6 +109,11 @@ namespace Ashvale.World
 
         SaveData dungeonEntry;
         SaveData villageExit;
+        /// <summary>Chapter III: everything as it was when tonight's dusk began. Dying before dawn puts it all back.</summary>
+        SaveData duskSnapshot;
+        public bool HasDuskSnapshot => duskSnapshot != null;
+        public void TakeDuskSnapshot() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath) duskSnapshot = CaptureState(); }
+        public void ClearDuskSnapshot() => duskSnapshot = null;
         bool handlingDeath;
 
         /// <summary>
@@ -494,6 +505,17 @@ namespace Ashvale.World
                 Camp = snap.hasCamp ? new Vector3(snap.campX, snap.campY, snap.campZ) : (Vector3?)null;
                 RespawnPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
                 Travel(DesertScene, atCamp ? ArriveCampRespawn : ArriveVillageRespawn);
+                yield break;
+            }
+            // Chapter III: died in the night in Saltreach — back to the start of this dusk, waking by the fountain
+            if (SceneManager.GetActiveScene().name == CoastScene && duskSnapshot != null)
+            {
+                var snap = duskSnapshot;
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Clock.SetTotalMinutes(snap.clockMinutes);
+                Travel(CoastScene, ArriveCoastRespawn);
                 yield break;
             }
             if (LoadGame()) yield break;

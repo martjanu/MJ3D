@@ -30,6 +30,6 @@ MonoBehaviour:
   - startHour: 18
     spot: lighthouse_keeper
     activity: tending the lamp
-  runsService: 
+  runsService: shop_keeper
   appearsWithFlag: 
   goneWithFlag: 

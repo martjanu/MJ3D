@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_keeper
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_keeper
+  shopName: The Keeper's Stores
+  keeper: Tobias Wren
+  greeting: "Oil, oilskins and hard biscuit. And I'll take whatever junk you've dragged
+    up my stairs \u2014 I can always use it for something."
+  buys: 000000000100000002000000040000000300000007000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: cb51ba6310e22694eb40654ee577f55d, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: e626f3e832413b04db68ce75eb96cb50, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    min: 8
+    max: 20
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: bb65a4104a7b71441b455c968b8a0efd, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 0
+  - item: {fileID: 11400000, guid: 366b331bcfbfd9149b59f9b391d8b439, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+    always: 0
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 1
+    max: 3
+    chance: 0.7
+    always: 0
+  refreshDays: 2
+  repairs: 0

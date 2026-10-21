@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_fish
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_fish
+  title: Thirty Fish
+  description: "Tobias can't leave the lamp, and the piers are no place for an old
+    man after dark. Catch him thirty fish \u2014 any kind, raw \u2014 and bring them
+    up to him."
+  main: 1
+  giver: Tobias Wren
+  turnInHint: Bring the fish up to Tobias in the lighthouse.
+  objectives:
+  - kind: 1
+    key: item_fish_*_raw
+    count: 30
+    text: Catch fish (any kind, raw)
+  reward:
+    gold: 120
+    xp: 800
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

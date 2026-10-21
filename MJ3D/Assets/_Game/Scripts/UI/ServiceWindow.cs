@@ -56,7 +56,7 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != Desert.CampTent.ServiceId) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -105,6 +105,17 @@ namespace Ashvale.UI
                     description.text = "A fire pit in the middle of the square, ringed with sea-smoothed stones. Someone kept it going, once.\nCook your catch here: raw fish isn't food until it's been over a fire.";
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
+                case ServicePoint.LighthouseCot:
+                {
+                    Title.text = "Spare Cot";
+                    bool met = GameSession.Current != null && GameSession.Current.Flags.Has("met_keeper");
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    description.text = met ? "A narrow cot by the stove, a blanket that smells of lamp oil. Tobias doesn't mind — nothing comes up these stairs."
+                                           : "Someone's spare cot. You'd better ask whoever lives here first.";
+                    actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(HeroRest.HoursUntil(now, 6f))) Close(); } });
+                    actions.Add(new Action { label = "Sleep until dusk (" + HeroRest.HoursUntil(now, 18f).ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(HeroRest.HoursUntil(now, 18f))) Close(); } });
+                    break;
+                }
                 case ServicePoint.Fountain:
                 {
                     Title.text = "Fountain";

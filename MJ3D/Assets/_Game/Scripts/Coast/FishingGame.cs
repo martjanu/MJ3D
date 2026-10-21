@@ -44,6 +44,7 @@ namespace Ashvale.Coast
 
         Hero hero;
         FishingSpot spot;
+        readonly System.Collections.Generic.List<GameObject> hiddenGrip = new System.Collections.Generic.List<GameObject>();
         GameObject rod, bobber;
         LineRenderer line;
         Canvas canvas;
@@ -83,6 +84,8 @@ namespace Ashvale.Coast
             if (face.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(face);
             BuildRod();
             BuildUi();
+            // the rod in the hero's hand is replaced by the fishing rig while fishing (one rod, not two)
+            foreach (var a in hero.GetComponentsInChildren<GripAligner>(true)) if (a.right && a.gameObject.activeSelf) { a.gameObject.SetActive(false); hiddenGrip.Add(a.gameObject); }
             yield return null;   // the click that opened fishing doesn't count as a strike
 
             bool first = true;
@@ -429,8 +432,11 @@ namespace Ashvale.Coast
 
         void Prompt(string text) { if (prompt != null) prompt.text = text; }
 
+        void ShowGrip() { foreach (var g in hiddenGrip) if (g != null) g.SetActive(true); hiddenGrip.Clear(); }
+
         void Close()
         {
+            ShowGrip();
             if (hero != null) hero.Movement.AcceptInput = true;
             GameInput.GameplayBlocked = false;
             if (rod != null) Destroy(rod);
@@ -442,6 +448,7 @@ namespace Ashvale.Coast
         {
             if (current != this) return;
             current = null;
+            ShowGrip();
             if (rod != null) Destroy(rod);
             if (hero != null) hero.Movement.AcceptInput = true;
             GameInput.GameplayBlocked = false;

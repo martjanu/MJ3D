@@ -176,6 +176,22 @@ namespace Ashvale.Survival
             yield return End(true, Coast.CoastManager.Current != null ? "You wake in your tent in the square, rested. Gulls, and the sea beyond the walls." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
         }
 
+        /// <summary>The spare cot in the lighthouse lamp room (the keeper lets you, once you've met).</summary>
+        public bool SleepInLighthouse(float hours)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(LighthouseSleep(hours));
+            return true;
+        }
+
+        IEnumerator LighthouseSleep(float hours)
+        {
+            yield return Begin("You stretch out on the keeper's spare cot. The lamp ticks and hums overhead...");
+            yield return SleepCore(hours, 0f);
+            yield return End(true, "You wake in the lighthouse, rested. Tobias is muttering over his log.");
+        }
+
         // ---------------- time skips ----------------
 
         IEnumerator WorkThenSleep()

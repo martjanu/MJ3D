@@ -53,8 +53,8 @@ namespace Ashvale.EditorTools
                 "A tarred leather skin with a wooden stopper. Holds five good drinks, and can be filled again at any fountain or well.", 25, 0.8f, new Color(0.45f, 0.6f, 0.8f));
             skin.refillable = true; skin.maxDurability = 5f; skin.restoreWater = 0.45f;
             var rod = I("item_fishing_rod", "Fishing Rod", ItemCategory.Misc,
-                "Ash wood, a brass reel and a good hook. Carry it and fish from the piers: cast, wait for the bobber to dip, strike, and reel.", 40, 1.2f, new Color(0.6f, 0.45f, 0.3f));
-            rod.fishingRod = true;
+                "Ash wood, a brass reel and a good hook. Hold it in both hands, go out on a pier or the breakwater and click the water to cast. Wait for the bite, strike, then pull — fast.", 40, 1.2f, new Color(0.6f, 0.45f, 0.3f));
+            rod.fishingRod = true; rod.slot = EquipSlot.Weapon; rod.twoHanded = true;   // in both hands (a lantern still fits in the other)
             var oil = I("item_lantern_oil", "Lantern Oil", ItemCategory.Consumable,
                 "A stoppered flask of whale oil: a minute of light in a storm lantern. Left-click it to fill your lantern.", 12, 0.4f, new Color(0.85f, 0.7f, 0.35f), 100);
             oil.refuelLight = 1f;   // any value > 0 marks it as lamp oil; one flask = ItemDefinition.OilSeconds of light
@@ -170,14 +170,22 @@ namespace Ashvale.EditorTools
                 "You're not alone in Saltreach after all.", Rw(20, 200),
                 Obj(ObjectiveKind.Flag, "met_keeper", 1, "Find a survivor (a light burns in the lighthouse at night)"));
 
+            // ---- fishmen, the keeper's two jobs and his shop (CoastBuilder.Fishmen.cs)
+            var moreQuests = new List<Object>(); var shopList = new List<Object>(); var enemyList = new List<Object>();
+            BuildFishmenData(moreQuests, shopList, enemyList);
+
             var so = new SerializedObject(db);
             Append(so.FindProperty("items"), items.ToArray());
             Append(so.FindProperty("skills"), skills.ToArray());
-            Append(so.FindProperty("quests"), new Object[] { q, q2 });
+            var allQuests = new List<Object> { q, q2 }; allQuests.AddRange(moreQuests);
+            Append(so.FindProperty("quests"), allQuests.ToArray());
+            Append(so.FindProperty("shops"), shopList.ToArray());
+            var enemiesProp = so.FindProperty("enemies");
+            if (enemiesProp != null) Append(enemiesProp, enemyList.ToArray());
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
-            Debug.Log("[Coast] data: " + items.Count + " items, " + skills.Count + " water spells, 2 quests.");
+            Debug.Log("[Coast] data: " + items.Count + " items, " + skills.Count + " water spells, " + allQuests.Count + " quests, the fishmen and the keeper's shop.");
         }
 
         /// <summary>New icon PNGs import as sprites (single, no mipmaps), like the rest.</summary>
