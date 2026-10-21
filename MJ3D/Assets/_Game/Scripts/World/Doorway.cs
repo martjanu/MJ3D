@@ -40,10 +40,11 @@ namespace Ashvale.World
             var s = GameSession.Current;
             if (string.IsNullOrEmpty(keyFlag) || s == null || s.Flags.Has(keyFlag)) return true;
             var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
-            bool has = false;
-            if (inv != null) foreach (var it in inv.AllItems()) if (it.Definition.id == keyItem) { has = true; break; }
-            if (!has) { UIMessageEvent.Warn(string.IsNullOrEmpty(lockedMessage) ? "You can't get down here." : lockedMessage); return false; }
+            Items.ItemDefinition key = null;
+            if (inv != null) foreach (var it in inv.AllItems()) if (it.Definition.id == keyItem) { key = it.Definition; break; }
+            if (key == null) { UIMessageEvent.Warn(string.IsNullOrEmpty(lockedMessage) ? "You can't get down here." : lockedMessage); return false; }
             s.Flags.Set(keyFlag, true);
+            inv.RemoveItems(key, 1);   // used up: the rope stays tied here for good
             CanyonRope.Build(transform);
             if (!string.IsNullOrEmpty(unlockMessage)) UIMessageEvent.Show(unlockMessage, new Color(1f, 0.85f, 0.55f));
             return true;

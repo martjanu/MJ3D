@@ -10,9 +10,10 @@ using UnityEngine.UI;
 namespace Ashvale.Coast
 {
     /// <summary>
-    /// Fishing: cast, wait for the bobber to dip, strike (click / Space) before the fish lets go, then reel — hold
-    /// the button to push the green zone right, let go and it drifts left; keep the fish inside it until the catch
-    /// bar fills. Lose it and it's off the hook. Right-click or Esc stops fishing. Raw fish must be cooked at a fire.
+    /// Fishing: cast, wait for the bobber to dip, strike (click / Space) before the fish lets go, then pull it out —
+    /// click fast: a set number of clicks within one second (5 for the common fish) before the fish tires you out.
+    /// Landed, it flies out of the water into the hero's hands and into the bag. Right-click or Esc stops fishing.
+    /// Raw fish must be cooked at a fire.
     /// </summary>
     public class FishingGame : MonoBehaviour
     {
@@ -20,7 +21,11 @@ namespace Ashvale.Coast
         static FishingGame current;
 
         /// <summary>A catch: what bites at this spot, how hard it fights (0 easy .. 1 wild).</summary>
-        struct Catch { public string id; public float weight, fight; public bool nightOnly; }
+        struct Catch { public string id; public float weight, fight; public bool nightOnly; public int taps; }
+
+        /// <summary>Clicks within one second to pull it out (0 = the default 5 for the common fish).</summary>
+        const int DefaultTaps = 5;
+        const float TapWindow = 1f, PullTime = 4f;
 
         static readonly Catch[] PierCatch =
         {
@@ -130,7 +135,7 @@ namespace Ashvale.Coast
                 bool caught = false;
                 yield return Reel(c, r => caught = r);
                 if (Interrupted()) break;
-                if (caught) Land(c);
+                if (caught) yield return FlyToHands(c);
                 yield return Wait(0.8f);
             }
             Close();
@@ -191,40 +196,118 @@ namespace Ashvale.Coast
             for (float t = 0f; t < 0.18f; t += Time.deltaTime) { SetBobberDepth(-0.12f); yield return null; }
         }
 
+        /// <summary>The pull: <see cref="Catch.taps"/> clicks inside any one second before the fish wins (a few seconds).</summary>
         IEnumerator Reel(Catch c, System.Action<bool> done)
         {
+            int need = c.taps > 0 ? c.taps : DefaultTaps;
             panel.gameObject.SetActive(true);
-            Prompt("Hold to reel — keep the fish in the green!");
-            float zoneW = Mathf.Lerp(0.34f, 0.2f, c.fight);   // 0..1 of the bar
-            float zonePos = 0.5f - zoneW / 2f, zoneVel = 0f;
-            float fish = 0.5f, fishTarget = 0.5f, nextTurn = 0f;
-            float progress = 0.3f;
-            float speed = Mathf.Lerp(0.35f, 1.1f, c.fight);
+            fishMark.gameObject.SetActive(false);
+            var presses = new System.Collections.Generic.List<float>();
+            float t = 0f;
+            Prompt("Pull!  Click fast — " + need + " times in a second!");
+            yield return null;   // the strike click doesn't count as a pull
             while (true)
             {
                 if (Interrupted()) { done(false); yield break; }
-                float dt = Time.deltaTime;
-                // the fish darts about: new target every so often, wilder fish turn faster and further
-                nextTurn -= dt;
-                if (nextTurn <= 0f) { fishTarget = Mathf.Clamp01(fish + Random.Range(-0.55f, 0.55f) * (0.5f + c.fight)); nextTurn = Random.Range(0.35f, 1.3f) * (1.2f - c.fight * 0.7f); }
-                fish = Mathf.MoveTowards(fish, fishTarget, dt * speed);
-                // the player's zone: holding pushes right, letting go it falls back left
-                zoneVel += (StrikeHeld ? 2.6f : -2.2f) * dt;
-                zoneVel = Mathf.Clamp(zoneVel, -1.1f, 1.1f);
-                zonePos += zoneVel * dt;
-                if (zonePos < 0f) { zonePos = 0f; zoneVel = Mathf.Max(0f, zoneVel) * 0.3f; }
-                if (zonePos > 1f - zoneW) { zonePos = 1f - zoneW; zoneVel = Mathf.Min(0f, zoneVel) * 0.3f; }
-                bool inside = fish >= zonePos && fish <= zonePos + zoneW;
-                progress += (inside ? 0.28f : -0.22f - c.fight * 0.08f) * dt;
-                Place(zone, zonePos, zoneW);
-                Place(fishMark, fish - 0.012f, 0.024f);
-                progressFill.anchorMax = new Vector2(Mathf.Clamp01(progress), 1f);
-                Bob(0.1f, 9f);
-                if (progress >= 1f) { done(true); break; }
-                if (progress <= 0f) { Prompt("The line goes slack. It's gone."); Audio.AudioDirector.Play(Audio.SfxKind.UiClose, 0.5f, 0.7f); done(false); break; }
+                t += Time.deltaTime;
+                if (StrikePressed)
+                {
+                    presses.Add(t);
+                    Audio.AudioDirector.Play(Audio.SfxKind.UiTick, 0.35f, 1f + presses.Count * 0.04f);
+                    StartCoroutine(Tug());
+                }
+                presses.RemoveAll(x => t - x > TapWindow);
+                int n = presses.Count;
+                Place(zone, 0f, Mathf.Clamp01(n / (float)need));                          // the pull: clicks in the last second
+                progressFill.anchorMax = new Vector2(Mathf.Clamp01(1f - t / PullTime), 1f); // the fish's strength running out your time
+                Prompt("Pull!  " + n + " / " + need);
+                Bob(0.12f, 11f);
+                if (n >= need) { done(true); break; }
+                if (t >= PullTime) { Prompt("Too slow — it shakes the hook loose."); Audio.AudioDirector.Play(Audio.SfxKind.UiClose, 0.5f, 0.7f); done(false); break; }
                 yield return null;
             }
+            fishMark.gameObject.SetActive(true);
             panel.gameObject.SetActive(false);
+        }
+
+        /// <summary>Each click yanks the rod tip up a little.</summary>
+        IEnumerator Tug()
+        {
+            if (rod == null) yield break;
+            var baseRot = Quaternion.Euler(55f, 0f, 0f);
+            for (float k = 0f; k < 0.12f; k += Time.deltaTime)
+            {
+                if (rod == null) yield break;
+                rod.transform.localRotation = baseRot * Quaternion.Euler(-14f * Mathf.Sin(k / 0.12f * Mathf.PI), 0f, 0f);
+                yield return null;
+            }
+            if (rod != null) rod.transform.localRotation = baseRot;
+        }
+
+        /// <summary>The catch leaps out of the water in an arc into the hero's hands, is held up a moment, then bagged.</summary>
+        IEnumerator FlyToHands(Catch c)
+        {
+            var fishGo = BuildFish(c.id);
+            fishGo.transform.localScale = Vector3.one * 1.8f;   // readable from the game camera
+            Prompt(c.id == "item_pearl" ? "Something in the shell..." : "Got it!");
+            Vector3 from = spot.BobberPoint;
+            VFX.SpellVfx.Burst(from + Vector3.up * 0.1f, 0.9f, new Color(0.8f, 0.92f, 1f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 1.2f);
+            bobber.SetActive(false);
+            const float flight = 0.65f;
+            for (float t = 0f; t < flight; t += Time.deltaTime)
+            {
+                if (hero == null) break;
+                float k = t / flight;
+                Vector3 to = Hands();
+                fishGo.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 2.6f;
+                fishGo.transform.rotation = Quaternion.LookRotation((to - from).normalized + Vector3.up * 0.0001f) * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 40f) * 35f);
+                yield return null;
+            }
+            // held up in both hands, still flapping
+            for (float t = 0f; t < 0.7f; t += Time.deltaTime)
+            {
+                if (hero == null) break;
+                fishGo.transform.position = Hands();
+                fishGo.transform.rotation = Quaternion.LookRotation(hero.transform.right) * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 30f) * 20f * (1f - t / 0.7f));
+                yield return null;
+            }
+            Destroy(fishGo);
+            Land(c);
+        }
+
+        Vector3 Hands() => hero.transform.position + hero.transform.forward * 0.45f + Vector3.up * 1.25f;
+
+        GameObject BuildFish(string id)
+        {
+            var root = new GameObject("Caught " + id);
+            root.transform.SetParent(transform, false);
+            if (id == "item_pearl")
+            {
+                var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Destroy(shell.GetComponent<Collider>());
+                shell.transform.SetParent(root.transform, false);
+                shell.transform.localScale = new Vector3(0.22f, 0.09f, 0.18f);
+                shell.GetComponent<Renderer>().sharedMaterial = Mat(new Color(0.45f, 0.42f, 0.38f), 0f);
+                return root;
+            }
+            Color body = id.Contains("mackerel") ? new Color(0.35f, 0.55f, 0.6f) : id.Contains("eel") ? new Color(0.22f, 0.24f, 0.2f)
+                       : id.Contains("cod") ? new Color(0.6f, 0.55f, 0.42f) : new Color(0.72f, 0.78f, 0.82f);
+            float len = id.Contains("eel") ? 0.7f : id.Contains("cod") ? 0.5f : 0.36f;
+            var b = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Destroy(b.GetComponent<Collider>());
+            b.transform.SetParent(root.transform, false);
+            b.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            b.transform.localScale = new Vector3(id.Contains("eel") ? 0.06f : 0.1f, len / 2f, id.Contains("eel") ? 0.06f : 0.14f);
+            b.GetComponent<Renderer>().sharedMaterial = Mat(body, 0f);
+            var tail = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(tail.GetComponent<Collider>());
+            tail.transform.SetParent(root.transform, false);
+            tail.transform.localPosition = new Vector3(0f, 0f, -len / 2f - 0.04f);
+            tail.transform.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            tail.transform.localScale = new Vector3(0.02f, 0.11f, 0.11f);
+            tail.GetComponent<Renderer>().sharedMaterial = Mat(body * 0.8f, 0f);
+            return root;
         }
 
         void Land(Catch c)
@@ -241,7 +324,6 @@ namespace Ashvale.Coast
             }
             else UIMessageEvent.Show(c.id == "item_pearl" ? "Not a fish — an oyster, and a pearl inside!" : "You land a " + def.displayName.Replace("Raw ", "").ToLower() + "!", new Color(0.7f, 0.9f, 1f));
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1.1f);
-            VFX.SpellVfx.Burst(spot.BobberPoint + Vector3.up * 0.2f, 0.9f, new Color(0.8f, 0.92f, 1f));
             World.GameSession.Mark("ch3_caught");
         }
 

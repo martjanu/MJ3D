@@ -82,6 +82,35 @@ namespace Ashvale.Coast
 
         void Hide() => gameObject.SetActive(false);
 
+        public const string RodId = "item_fishing_rod", LanternId = "item_storm_lantern";
+
+        /// <summary>
+        /// The few things nobody gets far without in Saltreach. Every first look into something counts; while the hero
+        /// has no fishing rod, the n-th search finds one with chance n/10 (the 10th is certain), and a storm lantern
+        /// the same way by the 8th. So wherever you start searching, the first quest can always be done.
+        /// </summary>
+        void Lifeline(Hero hero, Dialogue.StoryFlags f)
+        {
+            if (f == null || box == null || f.Has(Flag + "_o")) return;
+            f.Set(Flag + "_o", true);
+            int n = 0;
+            foreach (var x in f.ToList()) if (x.StartsWith("stash_") && x.EndsWith("_o")) n++;
+            var inv = hero.GetComponent<HeroInventory>();
+            if (inv == null || !Services.TryGet(out GameDatabase db)) return;
+            if (!inv.HasFishingRod() && !Holds(RodId) && Random.value < n / 10f) Give(db, RodId);
+            if (!Owns(inv, LanternId) && !Holds(LanternId) && Random.value < n / 8f) Give(db, LanternId);
+        }
+
+        bool Holds(string itemId) { foreach (var it in box.Items) if (it.Definition.id == itemId) return true; return false; }
+
+        static bool Owns(HeroInventory inv, string itemId) { foreach (var it in inv.AllItems()) if (it.Definition.id == itemId) return true; return false; }
+
+        void Give(GameDatabase db, string itemId)
+        {
+            var def = db.FindItem(itemId);
+            if (def != null) box.AddItem(new ItemInstance(def, 1));
+        }
+
         public void Interact(Hero hero)
         {
             if (hero == null || Searched) return;
@@ -92,6 +121,7 @@ namespace Ashvale.Coast
                 f.Set(Flag + "_seen", true);
                 UIMessageEvent.Show(note, new Color(0.75f, 0.85f, 0.95f));
             }
+            Lifeline(hero, f);
             Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.5f, 1.3f);
             if (box.IsEmpty) { UIMessageEvent.Show("You search " + label + ". Nothing.", new Color(0.85f, 0.8f, 0.65f)); f?.Set(Flag, true); return; }
             box.Interact(hero);

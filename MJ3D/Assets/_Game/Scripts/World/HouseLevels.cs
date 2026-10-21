@@ -23,6 +23,9 @@ namespace Ashvale.World
         public Renderer[] cellar = new Renderer[0];
         [Tooltip("Furniture and clutter: drawn only while the hero is inside (nobody sees it through the roof).")]
         public Renderer[] contents = new Renderer[0];
+        [Tooltip("Search spots (furniture you can open) and the floor each is on: only those on the hero's floor can be clicked.")]
+        public Collider[] picks = new Collider[0];
+        public int[] pickLevels = new int[0];
         [Header("Inner walls")]
         public Renderer[] partitions = new Renderer[0];
         [Tooltip("Local normal of each inner wall (either side).")]
@@ -80,10 +83,23 @@ namespace Ashvale.World
             Set(ground, level != 1);
             Set(cellar, level == 1);
             if (level == 0) Set(contents, false);
+            for (int i = 0; i < picks.Length; i++)
+                if (picks[i] != null) picks[i].enabled = level != 0 && (i < pickLevels.Length ? pickLevels[i] : 2) == level;
             for (int i = 0; i < partitions.Length; i++)
                 if (partitions[i] != null) partitions[i].enabled = Visible(i < partitionLevels.Length ? partitionLevels[i] : 2, level);
         }
 
-        static void Set(Renderer[] rs, bool on) { if (rs != null) foreach (var r in rs) if (r != null) r.enabled = on; }
+        /// <summary>Show or hide a group. A hidden floor's colliders go too, so a click on the floor below isn't caught
+        /// by the invisible floor above it (the hero would walk upstairs). The NavMesh is baked, so walking is unaffected.</summary>
+        static void Set(Renderer[] rs, bool on)
+        {
+            if (rs == null) return;
+            foreach (var r in rs)
+            {
+                if (r == null) continue;
+                r.enabled = on;
+                if (r.TryGetComponent<Collider>(out var c)) c.enabled = on;
+            }
+        }
     }
 }

@@ -50,6 +50,7 @@ namespace Ashvale.EditorTools
             var dso = new SerializedObject(dn);
             dso.FindProperty("sun").objectReferenceValue = sun;
             dso.FindProperty("sunYaw").floatValue = -30f;
+            dso.FindProperty("pitchBlackNights").boolValue = true;   // Saltreach nights: nothing without a light
             dso.FindProperty("dayIntensity").floatValue = 1.45f;
             dso.FindProperty("noonColor").colorValue = new Color(1f, 0.97f, 0.9f);
             dso.FindProperty("lowSunColor").colorValue = new Color(1f, 0.6f, 0.42f);

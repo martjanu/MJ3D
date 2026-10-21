@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ashvale.Coast;
+using Ashvale.World;
 using UnityEditor;
 using UnityEngine;
 
@@ -71,14 +72,14 @@ namespace Ashvale.EditorTools
             var food = new[] { new Loot("item_salted_fish", 1, 3, 0.45f), new Loot("item_ship_biscuit", 1, 3, 0.45f), new Loot("item_red_apple", 1, 4, 0.35f) };
             switch (kind)
             {
-                case "fisher": case "hut": return Join(food, new Loot("item_fish_herring_raw", 1, 3, 0.3f), new Loot("item_lantern_oil", 1, 1, 0.3f));
+                case "fisher": case "hut": return Join(food, new Loot("item_fish_herring_raw", 1, 3, 0.3f), new Loot("item_lantern_oil", 1, 1, 0.3f), new Loot("item_storm_lantern", 1, 1, 0.06f));
                 case "netmaker": return Join(food, new Loot("item_lantern_oil", 1, 2, 0.35f), new Loot("item_torch", 1, 1, 0.2f));
                 case "family": return Join(food, new Loot("item_red_apple", 2, 4, 0.4f), new Loot("item_minor_health_potion", 1, 1, 0.15f));
                 case "widow": return Join(food, new Loot("item_regen_draught", 1, 1, 0.25f), new Loot("item_pearl", 1, 1, 0.12f));
                 case "poor": return new[] { new Loot("item_ship_biscuit", 1, 2, 0.4f), new Loot("item_salted_fish", 1, 1, 0.3f) };
                 case "sailor": case "boarding": return Join(food, new Loot("item_lantern_oil", 1, 1, 0.25f), new Loot("item_stamina_tonic", 1, 1, 0.2f));
                 case "clerk": case "office": return new[] { new Loot("item_lantern_oil", 1, 2, 0.3f), new Loot("item_ship_biscuit", 1, 2, 0.3f) };
-                case "chandlery": return new[] { new Loot("item_lantern_oil", 1, 3, 0.6f), new Loot("item_torch", 1, 2, 0.4f) };
+                case "chandlery": return new[] { new Loot("item_lantern_oil", 1, 3, 0.6f), new Loot("item_torch", 1, 2, 0.4f), new Loot("item_storm_lantern", 1, 1, 0.2f) };
                 case "tavern": return Join(food, new Loot("item_bread", 1, 3, 0.4f), new Loot("item_stamina_tonic", 1, 1, 0.2f));
                 case "baker": return new[] { new Loot("item_bread", 2, 4, 0.7f), new Loot("item_ship_biscuit", 2, 5, 0.6f), new Loot("item_red_apple", 1, 3, 0.3f) };
                 case "doctor": return new[] { new Loot("item_minor_health_potion", 1, 2, 0.6f), new Loot("item_minor_mana_potion", 1, 2, 0.45f), new Loot("item_regen_draught", 1, 1, 0.35f) };
@@ -86,8 +87,28 @@ namespace Ashvale.EditorTools
                 case "captain": return Join(food, new Loot("item_pearl", 1, 2, 0.35f), new Loot("item_lantern_oil", 1, 1, 0.3f));
                 case "carpenter": case "cooper": return new[] { new Loot("item_lantern_oil", 1, 2, 0.35f), new Loot("item_torch", 1, 2, 0.3f), new Loot("item_ship_biscuit", 1, 2, 0.3f) };
                 case "smokehouse": return new[] { new Loot("item_salted_fish", 2, 5, 0.8f) };
-                case "warehouse": return new[] { new Loot("item_salted_fish", 1, 4, 0.5f), new Loot("item_lantern_oil", 1, 2, 0.4f), new Loot("item_ship_biscuit", 2, 4, 0.4f) };
+                case "warehouse": return new[] { new Loot("item_salted_fish", 1, 4, 0.5f), new Loot("item_lantern_oil", 1, 2, 0.4f), new Loot("item_ship_biscuit", 2, 4, 0.4f), new Loot("item_storm_lantern", 1, 1, 0.08f) };
                 default: return food;
+            }
+        }
+
+        /// <summary>One entry from a household's pool, weighted by its chance.</summary>
+        static Loot PickOne(Loot[] pool, System.Random rng)
+        {
+            float sum = 0f; foreach (var l in pool) sum += l.chance;
+            if (sum <= 0f) return null;
+            float x = (float)rng.NextDouble() * sum;
+            foreach (var l in pool) { x -= l.chance; if (x <= 0f) return l; }
+            return pool[pool.Length - 1];
+        }
+
+        static int SmallGold(string kind, System.Random rng)
+        {
+            switch (kind)
+            {
+                case "captain": case "office": case "tavern": return rng.Next(3, 9);
+                case "poor": return 1;
+                default: return rng.Next(1, 5);
             }
         }
 
@@ -328,17 +349,29 @@ namespace Ashvale.EditorTools
         {
             UnityEngine.AI.NavMesh.SamplePosition(new Vector3(SaltreachMap.DuneCrest.x, 12f, SaltreachMap.DuneCrest.z), out var a, 4f, -1);
             int pruned = 0;
-            foreach (var s in Object.FindObjectsByType<SaltStash>(FindObjectsSortMode.None))
+            System.Func<SaltStash, bool> reach = s =>
             {
                 var sp = s.transform.position;
-                bool ok = UnityEngine.AI.NavMesh.SamplePosition(sp, out var hh, 2.2f, -1) && Mathf.Abs(hh.position.y - sp.y) < 1.5f;
-                if (ok)
+                if (!UnityEngine.AI.NavMesh.SamplePosition(sp, out var hh, 2.2f, -1) || Mathf.Abs(hh.position.y - sp.y) >= 1.5f) return false;
+                var path = new UnityEngine.AI.NavMeshPath();
+                return UnityEngine.AI.NavMesh.CalculatePath(a.position, hh.position, -1, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && Vector3.Distance(hh.position, sp) < 2.4f;
+            };
+            foreach (var s in Object.FindObjectsByType<SaltStash>(FindObjectsSortMode.None))
+            {
+                if (s == null || reach(s)) continue;
+                bool unique = System.Array.Exists(Uniques, u => u.id == s.id);
+                if (unique)
                 {
-                    var path = new UnityEngine.AI.NavMeshPath();
-                    ok = UnityEngine.AI.NavMesh.CalculatePath(a.position, hh.position, -1, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete && Vector3.Distance(hh.position, sp) < 2.4f;
+                    // a special find boxed in: hand it to a reachable spot in the same house instead
+                    var house = s.GetComponentInParent<HouseLevels>();
+                    SaltStash to = null;
+                    if (house != null)
+                        foreach (var o in house.GetComponentsInChildren<SaltStash>())
+                            if (o != s && !System.Array.Exists(Uniques, u => u.id == o.id) && reach(o)) { to = o; break; }
+                    if (to == null) { Debug.LogWarning("[Coast] unreachable find " + s.id + " at " + s.transform.position); continue; }
+                    to.id = s.id; to.itemIds = s.itemIds; to.counts = s.counts; to.gold = s.gold; to.note = s.note; to.vanish = s.vanish;
                 }
-                if (ok) continue;
-                if (System.Array.Exists(Uniques, u => u.id == s.id) || s.transform.parent == null || s.name != "Search") { Debug.LogWarning("[Coast] unreachable find " + s.id + " at " + sp); continue; }
+                if (s.transform.parent == null || s.name != "Search") { Debug.LogWarning("[Coast] unreachable find " + s.id + " at " + s.transform.position); continue; }
                 Object.DestroyImmediate(s.gameObject);
                 pruned++;
             }
@@ -496,12 +529,16 @@ namespace Ashvale.EditorTools
                     n++;
                     return;
                 }
-            if (rng.NextDouble() > 0.75) return;   // some are empty-handed, not searchable
+            // Most of what's left in Saltreach is nothing: an empty drawer, a mouse-eaten sack. Now and then one apple,
+            // a fish, a few coins — never armfuls. (Searching everything should feed you for a day or two, not a chapter.)
             var pool = Pool(b.p.kind);
             var ids = new List<string>(); var counts = new List<int>();
-            foreach (var l in pool)
-                if (rng.NextDouble() < l.chance) { ids.Add(l.id); counts.Add(rng.Next(l.min, l.max + 1)); }
-            int gold = rng.NextDouble() < 0.4 ? GoldFor(b.p.kind, rng) : 0;
+            int gold = 0;
+            double r = rng.NextDouble();
+            if (r < 0.66) { }                                           // empty
+            else if (r < 0.9) { var l = PickOne(pool, rng); if (l != null) { ids.Add(l.id); counts.Add(1); } }
+            else if (r < 0.98) gold = SmallGold(b.p.kind, rng);
+            else { var l = PickOne(pool, rng); if (l != null) { ids.Add(l.id); counts.Add(1); } gold = SmallGold(b.p.kind, rng); }
             AttachStash(b, go, name, pc.container, b.p.name.Replace(" ", "_") + "_" + n, ids.ToArray(), counts.ToArray(), gold, null);
             n++;
         }

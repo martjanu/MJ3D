@@ -395,6 +395,14 @@ namespace Ashvale.EditorTools
             lv.roof = b.roof.ToArray(); lv.upper = b.upper.ToArray(); lv.ground = b.ground.ToArray(); lv.cellar = b.cellar.ToArray();
             lv.partitions = b.parts.ToArray(); lv.partitionNormals = b.partN.ToArray(); lv.partitionLevels = b.partL.ToArray();
             lv.contents = b.furn.GetComponentsInChildren<Renderer>(true);
+            var picks = new List<Collider>(); var pickL = new List<int>();
+            foreach (var st in b.furn.GetComponentsInChildren<SaltStash>(true))
+            {
+                if (!st.TryGetComponent<Collider>(out var pc)) continue;
+                float ly = t.InverseTransformPoint(st.transform.position).y;
+                picks.Add(pc); pickL.Add(ly < -1.2f ? 1 : p.upper && ly > GroundH - 0.6f ? 3 : 2);
+            }
+            lv.picks = picks.ToArray(); lv.pickLevels = pickL.ToArray();
             b.lv = lv;
             t.gameObject.isStatic = true;
             return b;

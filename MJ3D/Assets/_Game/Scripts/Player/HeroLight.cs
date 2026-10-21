@@ -43,7 +43,9 @@ namespace Ashvale.Player
             if (inv == null) return;
             inDungeon = DungeonManager.Current != null;
             var session = World.GameSession.Current;
-            bool dark = inDungeon || (session != null && session.Clock != null && session.Clock.IsNight);
+            bool onCoast = Coast.CoastManager.Current != null;
+            bool dark = inDungeon || (session != null && session.Clock != null &&
+                        (onCoast ? Coast.CoastTime.IsDark(session.Clock.Hour) : session.Clock.IsNight));   // Saltreach: from dusk (18:00)
             var it = inv.CarriedLight;
             if (it != null)
             {
@@ -57,7 +59,7 @@ namespace Ashvale.Player
                 point.range = d.lightRange * strength;
                 point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
-                bool coastNight = dark && !inDungeon && Coast.CoastManager.Current != null;   // Saltreach nights: lanterns burn oil
+                bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil
                 if ((inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);
                 if (inDungeon && d.placeable && GameInput.PlaceLightPressed) PlaceDown();

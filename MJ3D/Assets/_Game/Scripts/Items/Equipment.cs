@@ -56,8 +56,8 @@ namespace Ashvale.Items
             var target = TargetSlot(def);
             if (target == null) return 0;
             int n = worn[(int)target.Value] != null ? 1 : 0;
-            if (def.twoHanded && worn[(int)WornSlot.OffHand] != null) n++;
-            if (def.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded) n++;
+            if (def.twoHanded && worn[(int)WornSlot.OffHand] != null && !worn[(int)WornSlot.OffHand].Definition.IsLight) n++;
+            if (def.slot == EquipSlot.OffHand && !def.IsLight && Weapon != null && Weapon.Definition.twoHanded) n++;
             return n;
         }
 
@@ -69,8 +69,10 @@ namespace Ashvale.Items
             if (target == null) return false;
             int t = (int)target.Value;
             removedA = worn[t];
-            if (item.Definition.twoHanded) { removedB = worn[(int)WornSlot.OffHand]; worn[(int)WornSlot.OffHand] = null; }
-            else if (item.Definition.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded)
+            // a torch or lantern is held in the other hand even with a staff or a great weapon; a shield is not
+            var off = worn[(int)WornSlot.OffHand];
+            if (item.Definition.twoHanded && off != null && !off.Definition.IsLight) { removedB = off; worn[(int)WornSlot.OffHand] = null; }
+            else if (item.Definition.slot == EquipSlot.OffHand && !item.Definition.IsLight && Weapon != null && Weapon.Definition.twoHanded)
             { removedB = Weapon; worn[(int)WornSlot.Weapon] = null; }
             worn[t] = item;
             Changed?.Invoke();

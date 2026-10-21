@@ -30,6 +30,13 @@ namespace Ashvale.World
         [SerializeField] bool driveFog = true;
         [SerializeField] float fogStart = 45f, fogEnd = 140f;
 
+        [Tooltip("Nights with no moon, no sky glow, no ambient light: only carried lights and lamps show anything (Saltreach).")]
+        public bool pitchBlackNights;
+        [Tooltip("With pitch-black nights: the dusk gloom before the black (dark, but shapes still show).")]
+        [SerializeField] Color duskAmbient = new Color(0.15f, 0.17f, 0.24f);
+        [SerializeField, Range(0f, 1f)] float duskMoon = 0.3f;
+        static readonly Color Black = new Color(0.004f, 0.004f, 0.005f);   // not quite zero (some shaders misbehave at exactly 0)
+
         [Tooltip("Lamps light up when daylight falls below this.")]
         [SerializeField, Range(0f, 1f)] float lampsOnBelow = 0.4f;
 
@@ -57,14 +64,16 @@ namespace Ashvale.World
 
         void Update()
         {
-            if (OverrideHour >= 0f) { Apply(OverrideHour, 6f, 20f); return; }
+            if (OverrideHour >= 0f) { Apply(OverrideHour, pitchBlackNights ? Coast.CoastTime.DayStart : 6f, pitchBlackNights ? Coast.CoastTime.DuskStart : 20f); return; }
             var s = GameSession.Current;
             if (s == null || s.Clock == null)
             {
                 if (PreviewHour >= 0f) Apply(PreviewHour, 6f, 20f);
                 return;
             }
-            Apply(s.Clock.Hour, s.Clock.DayStartHour, s.Clock.NightStartHour);
+            // Saltreach keeps its own day: the sun sets at 18:00 into a long dusk, then a short pitch-black night
+            if (pitchBlackNights) Apply(s.Clock.Hour, Coast.CoastTime.DayStart, Coast.CoastTime.DuskStart);
+            else Apply(s.Clock.Hour, s.Clock.DayStartHour, s.Clock.NightStartHour);
         }
 
         /// <summary>Daylight 0..1 for an hour (0 at night, rises quickly after sunrise).</summary>
@@ -92,13 +101,17 @@ namespace Ashvale.World
             var sunColor = Color.Lerp(lowSunColor, noonColor, Mathf.Clamp01(height * 1.6f));
             sun.color = Color.Lerp(moonColor, sunColor, day);
             float cloud = Mathf.Clamp01(Overcast);
-            sun.intensity = Mathf.Lerp(moonIntensity, dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
+            float black = pitchBlackNights ? Coast.CoastTime.Blackness(hour) : 0f;   // 0 in the dusk gloom, 1 in the dead of night
+            float moon = pitchBlackNights ? duskMoon : moonIntensity;
+            sun.intensity = Mathf.Lerp(Mathf.Max(0.001f, moon * (1f - black)), dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
             if (cloud > 0f) sun.color = Color.Lerp(sun.color, new Color(0.75f, 0.8f, 0.85f) * sun.color.maxColorComponent, cloud * 0.7f);
-            var amb = Color.Lerp(ambientNight, ambientDay, day);
-            RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f, 0.85f, day), cloud * 0.6f) : amb;
+            float lit = day;
+            var amb = Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, Black, black), ambientDay, lit);
+            if (pitchBlackNights) RenderSettings.reflectionIntensity = Mathf.Lerp(Mathf.Max(0.01f, 0.35f * (1f - black)), 1f, lit);   // no sky sheen in the black hours
+            RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f * (1f - black), 0.85f, lit), cloud * 0.6f) : amb;
 
-            var sky = Color.Lerp(skyNight, Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), day);
-            if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f, 1f, day), cloud * 0.75f);
+            var sky = Color.Lerp(Color.Lerp(skyNight, Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
+            if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f * (1f - black), 1f, lit), cloud * 0.75f);
             if (driveFog)
             {
                 RenderSettings.fog = true;
