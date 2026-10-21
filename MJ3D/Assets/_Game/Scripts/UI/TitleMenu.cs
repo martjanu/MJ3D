@@ -69,7 +69,7 @@ namespace Ashvale.UI
             logo.fontStyle = FontStyle.Bold;
             MenuStyle.At(logo, X - 2f, 120f, 400f, 70f);
             MenuStyle.Ornament(panel, X, 198f, ColW, MenuStyle.GoldLine);
-            var sub = MenuStyle.Label("Subtitle", panel, World.TitleScene.SaveInChapter2() ? "Chapter II · The Sunscar" : "Chapter I · The Mossfang Hollow", MenuStyle.BodyItalic, 22, MenuStyle.TextBody);
+            var sub = MenuStyle.Label("Subtitle", panel, World.TitleScene.SaveInChapter3() ? "Chapter III · Saltreach" : World.TitleScene.SaveInChapter2() ? "Chapter II · The Sunscar" : "Chapter I · The Mossfang Hollow", MenuStyle.BodyItalic, 22, MenuStyle.TextBody);
             MenuStyle.At(sub, X, 210f, ColW, 34f);
 
             var version = MenuStyle.Label("Version", panel, "Version " + Application.version + " · graybox build", MenuStyle.Body, 15, MenuStyle.TextMuted);
@@ -220,7 +220,7 @@ namespace Ashvale.UI
             int minutes = (int)d.clockMinutes;
             int day = minutes / 1440 + 1, m = minutes % 1440;
             string where = d.scene == GameSession.DungeonScene ? "Mossfang Hollow, floor " + Mathf.Max(1, d.floor)
-                         : d.scene == GameSession.DesertScene ? "The Sunscar" : d.scene == "Temple" ? "Temple of the Sun, floor " + Mathf.Max(1, d.floor)
+                         : d.scene == GameSession.DesertScene ? "The Sunscar" : d.scene == GameSession.CoastScene ? "Saltreach" : d.scene == "Temple" ? "Temple of the Sun, floor " + Mathf.Max(1, d.floor)
                          : d.scene == "Canyon" ? "Weeping Canyon, level " + Mathf.Max(1, d.floor) : "Ashvale";
             return "Day " + day + ", " + (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + " · " + where;
         }

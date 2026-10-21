@@ -191,13 +191,16 @@ namespace Ashvale.UI
                 Row("Places found", allPlaces > 0 ? places + " of " + allPlaces : places.ToString(), soft, gold) +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
                 Row("Level", s != null && Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            bool chapter3 = Application.CanStreamedLevelBeLoaded(GameSession.CoastScene);
             Show("CHAPTER II · COMPLETE", "THE SUNSCAR", "Sunwell fell — and you reached the sea",
                 "The worms came out of the storm and Sunwell fell. Elder Oshane put her old tent in your arms and sent you north; " +
-                "three days and three nights later you saw the sea. A harbour, ships, and somewhere beyond them, the way home. " +
-                "Chapter III — coming soon. (Your last save is in Sunwell, just before the worms came.)",
+                "three days and three nights later you smelled salt on the wind. Beyond the last dune: the sea, a harbour, and somewhere past it the way home. " +
+                (chapter3 ? "Chapter III begins on the coast." : "Chapter III — coming soon. (Your last save is in Sunwell, just before the worms came.)"),
                 lines,
-                Cinematics.CutsceneGallery.Active ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
-                Cinematics.CutsceneGallery.Active ? new System.Action[] { Close } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+                Cinematics.CutsceneGallery.Active ? new[] { "Back to the gallery" } : chapter3 ? new[] { "Continue to Chapter III", "Quit to title" } : new[] { "Quit to title" },
+                Cinematics.CutsceneGallery.Active ? new System.Action[] { Close }
+                : chapter3 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter3(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
+                : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
         static string Row(string label, string value, string labelHex, string valueHex) =>

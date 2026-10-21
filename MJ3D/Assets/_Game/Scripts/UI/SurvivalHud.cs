@@ -62,7 +62,7 @@ namespace Ashvale.UI
 
             if (desert == null && Hero.Current != null) Hero.Current.TryGetComponent(out desert);
             bool show = desert != null && desert.Active;
-            water.SetVisible(show); temp.SetVisible(show);
+            water.SetVisible(show); temp.SetVisible(show && desert.TemperatureMatters);
             if (show)
             {
                 water.Set(desert.Water, Pct(desert.Water));

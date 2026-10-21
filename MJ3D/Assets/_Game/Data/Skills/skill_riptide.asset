@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_riptide
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_riptide
+  displayName: Riptide
+  description: A wave rolls out in a straight line, hitting and slowing everything
+    in its path.
+  shortLabel: RI
+  color: {r: 0.3, g: 0.65, b: 1, a: 1}
+  kind: 7
+  element: 2
+  manaCost: 28.6
+  cooldown: 4
+  castTime: 0.3
+  baseDamage: 50
+  range: 18
+  radius: 0
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 1.4
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 0.5
+  slowSeconds: 2.5
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 11

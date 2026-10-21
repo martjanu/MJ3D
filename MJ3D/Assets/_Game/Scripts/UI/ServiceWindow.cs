@@ -55,7 +55,7 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != Desert.CampTent.ServiceId) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != Desert.CampTent.ServiceId) return;
             service = e.serviceId;
             point = e.point;
             openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;
@@ -96,12 +96,17 @@ namespace Ashvale.UI
                 case ServicePoint.Hearth:
                     Title.text = "Hearth";
                     description.text = "The inn's big fireplace. Tobin lets guests cook here.";
-                    actions.Add(new Action { label = "Cook raw meat (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    break;
+                case ServicePoint.SquareFire:
+                    Title.text = "The Old Fire";
+                    description.text = "A fire pit in the middle of the square, ringed with sea-smoothed stones. Someone kept it going, once.\nCook your catch here: raw fish isn't food until it's been over a fire.";
+                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
                 case ServicePoint.Campfire:
                     Title.text = "Campfire";
                     description.text = "A small fire in a quiet corner of the cave. Sleeping here is risky: something may find you.";
-                    actions.Add(new Action { label = "Cook raw meat (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     float radius = point != null && point.TryGetComponent(out Ashvale.Dungeon.SafeZone sz) ? sz.enemyCheckRadius : 12f;
                     Vector3 fire = point != null ? point.transform.position : hero.transform.position;
                     var inv = hero.GetComponent<HeroInventory>();
@@ -113,12 +118,12 @@ namespace Ashvale.UI
                 case Desert.CampTent.ServiceId:
                 {
                     Title.text = "Camp";
-                    description.text = "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
+                    description.text = Coast.CoastManager.Current != null ? "Your tent in the old town hall. Sleeping here is safe and saves." : "Your tent and a small fire. Sleeping here is safe and saves.\nDie out in the desert and you wake here, not in Sunwell.";
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     Vector3 tent = point != null ? point.transform.position : hero.transform.position;
                     actions.Add(new Action { label = "Sleep until dawn (" + HeroRest.HoursUntil(now, 6f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 6f))) Close(); } });
                     actions.Add(new Action { label = "Sleep until dusk (" + HeroRest.HoursUntil(now, 18f).ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, HeroRest.HoursUntil(now, 18f))) Close(); } });
-                    actions.Add(new Action { label = "Cook raw meat (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     actions.Add(new Action { label = "Pack up the tent", enabled = true, run = () => { Desert.CampTent.PackUp(); Close(); } });
                     break;
                 }

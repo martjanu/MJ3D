@@ -18,6 +18,8 @@ namespace Ashvale.World
         public const string Inn = "inn";
         public const string Hearth = "hearth";
         public const string Campfire = "campfire";
+        /// <summary>Saltreach: the fire pit in the town-hall square (cooking).</summary>
+        public const string SquareFire = "square_fire";
 
         public string serviceId;
         [TextArea] public string message;

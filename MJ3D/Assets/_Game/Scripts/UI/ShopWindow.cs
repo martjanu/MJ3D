@@ -188,7 +188,7 @@ namespace Ashvale.UI
 
             rowItems.Clear();
             foreach (var it in inv.AllItems())
-                if ((it.Definition.Breakable || Pricing.CanUpgrade(it)) && rowItems.Count < RepairRows) rowItems.Add(it);
+                if (((it.Definition.Breakable && !it.Definition.refillable) || Pricing.CanUpgrade(it)) && rowItems.Count < RepairRows) rowItems.Add(it);
             for (int i = 0; i < RepairRows; i++)
             {
                 bool used = i < rowItems.Count;

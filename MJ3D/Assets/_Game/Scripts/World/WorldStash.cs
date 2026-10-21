@@ -35,7 +35,7 @@ namespace Ashvale.World
         public static double Now => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.TotalMinutes : 0d;
 
         /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
-        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene;
+        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene;
 
         public static void Clear() { Storage.Clear(); piles.Clear(); }
 

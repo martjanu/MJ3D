@@ -47,9 +47,13 @@ namespace Ashvale.World
         public static float StormFog { get; set; }
         /// <summary>Camera-to-hero distance: a storm thickens beyond the hero, never hides them.</summary>
         public static float StormViewDistance { get; set; } = 20f;
+        /// <summary>Colour the storm fog turns (sand in the desert; grey sea rain on the coast).</summary>
+        public static Color StormColor { get; set; } = new Color(0.72f, 0.56f, 0.36f);
+        /// <summary>0..1 cloud cover (the coast): a dimmer, greyer sun and sky.</summary>
+        public static float Overcast { get; set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; }
+        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); }
 
         void Update()
         {
@@ -87,16 +91,20 @@ namespace Ashvale.World
 
             var sunColor = Color.Lerp(lowSunColor, noonColor, Mathf.Clamp01(height * 1.6f));
             sun.color = Color.Lerp(moonColor, sunColor, day);
-            sun.intensity = Mathf.Lerp(moonIntensity, dayIntensity, day);
-            RenderSettings.ambientLight = Color.Lerp(ambientNight, ambientDay, day);
+            float cloud = Mathf.Clamp01(Overcast);
+            sun.intensity = Mathf.Lerp(moonIntensity, dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
+            if (cloud > 0f) sun.color = Color.Lerp(sun.color, new Color(0.75f, 0.8f, 0.85f) * sun.color.maxColorComponent, cloud * 0.7f);
+            var amb = Color.Lerp(ambientNight, ambientDay, day);
+            RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f, 0.85f, day), cloud * 0.6f) : amb;
 
             var sky = Color.Lerp(skyNight, Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), day);
+            if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f, 1f, day), cloud * 0.75f);
             if (driveFog)
             {
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.Linear;
                 float storm = Mathf.Clamp01(StormFog);
-                var sand = new Color(0.72f, 0.56f, 0.36f) * Mathf.Lerp(0.25f, 1f, day);
+                var sand = StormColor * Mathf.Lerp(0.25f, 1f, day);
                 float view = Mathf.Clamp(StormViewDistance, 8f, 60f);
                 RenderSettings.fogStartDistance = Mathf.Lerp(fogStart, view * 0.55f, storm);
                 RenderSettings.fogEndDistance = Mathf.Lerp(fogEnd, view + 14f, storm);

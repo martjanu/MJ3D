@@ -35,6 +35,12 @@ namespace Ashvale.World
         public const string TownScene = "Town";
         public const string DungeonScene = "Dungeon";
         public const string DesertScene = "Desert";
+        /// <summary>Chapter III: Saltreach, the drowned port.</summary>
+        public const string CoastScene = "Coast";
+        /// <summary>Chapter III: over the last dune, looking down at Saltreach.</summary>
+        public const string ArriveChapter3 = "chapter3";
+        /// <summary>Chapter III: woke up in the town hall after dying in Saltreach.</summary>
+        public const string ArriveCoastRespawn = "coast_respawn";
         public const string ArriveChapter2 = "chapter2";
         public const string ArriveNewGame = "start";
         public const string ArriveFromDungeon = "dungeon_path";
@@ -103,7 +109,7 @@ namespace Ashvale.World
         public void MarkLeftVillage() { if (Hero.Current != null && Hero.Current.IsAlive) { villageExit = CaptureState(); villageExitAtCamp = false; } }
         public void MarkInVillage() { villageExit = null; villageExitAtCamp = false; }
         /// <summary>Slept in the camp tent: dying out in the desert now returns here (as you were after the night).</summary>
-        public void MarkCampCheckpoint() { if (Hero.Current != null && Hero.Current.IsAlive && HasCamp) { villageExitAtCamp = true; villageExit = CaptureState(); } }
+        public void MarkCampCheckpoint() { if (SceneManager.GetActiveScene().name == CoastScene) return; if (Hero.Current != null && Hero.Current.IsAlive && HasCamp) { villageExitAtCamp = true; villageExit = CaptureState(); } }
         bool villageExitAtCamp;
 
         /// <summary>Chapter II camp tent (saved). Null = not pitched.</summary>
@@ -206,6 +212,16 @@ namespace Ashvale.World
         }
 
         /// <summary>Put the hero on the current NavMesh at <paramref name="position"/> and give control back.</summary>
+        /// <summary>Set a story flag and tell the quest log (flag objectives). Once only; safe without a session.</summary>
+        public static bool Mark(string flag)
+        {
+            var s = Current;
+            if (s == null || string.IsNullOrEmpty(flag) || s.Flags.Has(flag)) return false;
+            s.Flags.Set(flag, true);
+            s.Quests.OnKeyEvent(global::Ashvale.Quests.ObjectiveKind.Flag, flag);
+            return true;
+        }
+
         public static void PlaceHero(Vector3 position, float yaw)
         {
             var hero = Hero.Current;
@@ -260,6 +276,17 @@ namespace Ashvale.World
             // a new chapter starts with a clean quest log: everything from Ashvale is behind you
             Quests.RemoveWhere(id => !id.StartsWith("q_ch2") && !id.StartsWith("q_ch3"));
             Travel(DesertScene, ArriveChapter2);
+        }
+
+        /// <summary>The crossing is over: the hero comes over the last dune above Saltreach (Chapter III).</summary>
+        public void BeginChapter3()
+        {
+            Flags.Set("chapter3_started", true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch3"));
+            if (HasCamp) Desert.CampTent.PackUp();   // the kit back in the bag: in Saltreach it goes up in the town hall
+            if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
+            villageExit = null; villageExitAtCamp = false;
+            Travel(CoastScene, ArriveChapter3);
         }
 
         /// <summary>Back to the title screen: fade, drop the whole game rig, load the title scene.</summary>
@@ -323,7 +350,7 @@ namespace Ashvale.World
             if (hero == null) return "No hero to save.";
             if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
             if (Cinematics.CutsceneGallery.Testing) return "Saving is off in the cutscene gallery and the test scenes.";
-            if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || Flags.Has(Desert.Chapter2Story.ChapterDone)) return "Not now — Sunwell is falling!";
+            if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";

@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_whirlpool
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_whirlpool
+  displayName: Whirlpool
+  description: Water spins up around you, drags enemies in and slows them.
+  shortLabel: WH
+  color: {r: 0.3, g: 0.65, b: 1, a: 1}
+  kind: 1
+  element: 2
+  manaCost: 30.8
+  cooldown: 8
+  castTime: 0.2
+  baseDamage: 18
+  range: 12
+  radius: 7.7999997
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 0.55
+  slowSeconds: 3
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 9

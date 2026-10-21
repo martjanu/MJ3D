@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_tide_bolt
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_tide_bolt
+  displayName: Tide Bolt
+  description: A fist of sea water that bursts on impact and shoves enemies back.
+  shortLabel: TI
+  color: {r: 0.3, g: 0.65, b: 1, a: 1}
+  kind: 0
+  element: 2
+  manaCost: 19.800001
+  cooldown: 1.5
+  castTime: 0.35
+  baseDamage: 31.199999
+  range: 14
+  radius: 1.8
+  critChance: 0.05
+  knockback: 5
+  projectileSpeed: 18
+  projectileRadius: 0.3
+  projectileScale: 0.55
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 8

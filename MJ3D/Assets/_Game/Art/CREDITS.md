@@ -36,3 +36,9 @@ HUD and rope glyphs from game-icons.net (CC BY 3.0): meat, sleepy, drop by Lorc;
 
 ## Batch 19 icons
 Material glyphs from game-icons.net (CC BY 3.0), via the Iconify game-icons set: fangs, bandage-roll, insect-jaws, feather, dust-cloud (Lorc / Delapouite). Restyled like the other item icons for the Sandworm Tooth, Grave Linen, Crawler Chitin, Vulture Feather and Spirit Dust.
+
+## Chapter III (Saltreach) icons
+Item and spell glyphs from game-icons.net (CC BY 3.0), restyled like the rest: waterskin, fishing-pole, oil-can, old-lantern, double-fish, flatfish, eel, oyster-pearl, canned-fish, bread, outback-hat, pirate-coat, rubber-boot, coral, captain-hat-profile (Delapouite); angler-fish, fishbone, shiny-apple, harpoon-trident, spear-hook, crossed-sabres, kaleidoscope-pearls, anchor, droplet-splash, splashy-stream, wave-crest (Lorc); fish-cooked, fried-fish, whirlpool-shuriken (DarkZaitzev).
+
+## Saltreach models (Art/Saltreach)
+Lighthouse, wrecks, the quay ship, rowboat, pier pieces, fountain, fire pit, crates, barrels, fishing net, lobster pot and lantern post were modelled in Blender 5 by script for this project (source: Blender/Saltreach_props.blend). Original work, no third-party assets.

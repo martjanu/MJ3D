@@ -12,8 +12,8 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing }
-    public enum AmbienceKind { None, Village, Night, Cave }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast }
+    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -233,6 +233,13 @@ namespace Ashvale.Audio
                 // the long walk to the coast: wide, tired, hopeful
                 case MusicKind.Crossing: return Pad("music_crossing", new[] { "50,57,62", "48,55,60", "46,53,58", "45,52,57", "50,57,62", "55,58,62", "53,57,60", "57,61,64" }, 4.5f, 0.24f, 0.05f, 1,
                     "74:3,72:1,70:2,69:2,67:4,0:2,69:1,70:1,72:3,74:1,75:2,74:2,72:4,0:4,77:2,76:2,74:4,72:2,70:2,69:6,0:2", 0);
+                // Chapter III, Saltreach: an empty harbour. Slow A minor / dorian pads, a lonely line with long silences
+                case MusicKind.CoastDay: return Pad("music_coast_day", new[] { "45,52,57,60", "41,53,57,60", "48,52,55,60", "43,55,59,62", "45,52,57,60", "41,53,57,62", "40,52,55,59", "45,52,57,64" }, 5.2f, 0.22f, 0f, 0,
+                    "76:3,74:1,72:4,0:4,69:2,71:2,72:2,74:2,72:6,0:6,79:2,77:2,76:4,74:2,72:2,71:4,0:4,69:8,0:8", 1);
+                case MusicKind.CoastNight: return Pad("music_coast_night", new[] { "45,52,57", "46,53,58", "45,52,57", "41,48,53", "45,52,57", "40,47,52" }, 7f, 0.19f, 0f, 0,
+                    "69:4,0:6,70:2,69:2,0:10,72:3,70:1,69:4,0:8,64:6,0:10", 0);
+                case MusicKind.TitleCoast: return Pad("music_title_coast", new[] { "45,52,57,60", "41,53,57,60", "48,52,55,60", "40,52,55,59" }, 6f, 0.24f, 0f, 1,
+                    "76:4,74:2,72:2,69:8,0:8,72:2,74:2,76:4,79:4,77:2,76:2,74:8,0:8", 1);
                 default: return null;
             }
         }

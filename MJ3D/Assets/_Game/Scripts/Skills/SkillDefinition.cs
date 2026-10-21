@@ -40,7 +40,15 @@ namespace Ashvale.Skills
         /// <summary>Drain: a dark, smoky shadow thread.</summary>
         Shadow,
         /// <summary>Chain: brighter, white-hot arcs.</summary>
-        WhiteArc
+        WhiteArc,
+        /// <summary>Water (Saltreach): a bolt of sea water that bursts in a splash and shoves enemies back.</summary>
+        Tide,
+        /// <summary>Water nova: a whirlpool around the caster that drags enemies in and slows them.</summary>
+        Whirlpool,
+        /// <summary>Water meteor: the ground bubbles at the cursor, then a geyser erupts and throws enemies up (stun).</summary>
+        Geyser,
+        /// <summary>Water lance: a wave rolls out in a line, hitting and slowing everything on it.</summary>
+        Riptide
     }
 
     /// <summary>

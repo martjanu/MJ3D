@@ -77,9 +77,33 @@ namespace Ashvale.Skills
             var targets = CombatQuery.InSphere(c, s.radius, Layers.EnemyMask);
             var info = Damage(s, hero);
             for (int i = 0; i < targets.Count; i++) targets[i].ApplyDamage(info);
-            if (s.element == DamageType.Ice || s.element == DamageType.Water) VFX.SpellVfx.FrostNova(c, s.radius);
+            if (s.style == SpellStyle.Whirlpool)
+            {
+                VFX.WaterVfx.Whirlpool(c, s.radius, 1.1f);
+                hero.StartCoroutine(PullIn(targets, c, 1.6f, 0.45f));
+            }
+            else if (s.element == DamageType.Ice || s.element == DamageType.Water) VFX.SpellVfx.FrostNova(c, s.radius);
             else CombatFx.Burst(c + Vector3.up * 0.3f, s.radius, s.color, 0.35f);
             if (s.style == SpellStyle.ShardRing) hero.StartCoroutine(ShardRing(c, s.radius, s.color));
+        }
+
+        /// <summary>Whirlpool: the water drags every enemy it caught a little way toward the caster.</summary>
+        static System.Collections.IEnumerator PullIn(List<Damageable> caught, Vector3 c, float metres, float seconds)
+        {
+            var list = new List<Damageable>(caught);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                foreach (var d in list)
+                {
+                    if (d == null || !d.IsAlive) continue;
+                    Vector3 to = Flat(c - d.transform.position);
+                    if (to.magnitude < 1.4f) continue;
+                    Vector3 step = to.normalized * (metres / seconds) * Time.deltaTime;
+                    var agent = d.GetComponent<NavMeshAgent>();
+                    if (agent != null && agent.isOnNavMesh) agent.Move(step);
+                }
+                yield return null;
+            }
         }
 
         /// <summary>Glacial Burst: rings of ice shards race outward to the edge of the blast.</summary>
@@ -158,6 +182,16 @@ namespace Ashvale.Skills
             Vector3 at = origin + Vector3.ClampMagnitude(d, s.range);
             if (NavMesh.SamplePosition(at, out var hit, 3f, NavMesh.AllAreas)) at = hit.position;
             var info = Damage(s, hero);   // spell power at the moment of casting
+            if (s.style == SpellStyle.Geyser)
+            {
+                AI.BossTelegraphs.Circle(at, s.radius, s.delay, new Color(0.35f, 0.7f, 1f));
+                VFX.WaterVfx.Geyser(at, s.radius, s.delay);
+                yield return new WaitForSeconds(Mathf.Max(0.1f, s.delay));
+                var caught = CombatQuery.InSphere(at, s.radius, Layers.EnemyMask);
+                for (int i = 0; i < caught.Count; i++) caught[i].ApplyDamage(info);
+                Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.9f, 0.8f);
+                yield break;
+            }
             AI.BossTelegraphs.Circle(at, s.radius, s.delay, new Color(1f, 0.45f, 0.1f));
             // the rock falls in from high up during the delay
             var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -229,6 +263,7 @@ namespace Ashvale.Skills
                 all[i].ApplyDamage(info);
                 VFX.SpellVfx.Impact(all[i].transform.position + Vector3.up * 1f, s.element, 0.8f, s.color);
             }
+            if (s.style == SpellStyle.Riptide) { VFX.WaterVfx.Wave(origin + dir * 0.8f, end, s.projectileRadius * 2f); return; }
             CombatFx.StraightLine(origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, 0.3f);
             VFX.SpellVfx.Bolt(origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, false);
         }

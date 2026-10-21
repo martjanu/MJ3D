@@ -39,8 +39,8 @@ namespace Ashvale.Cinematics
             public System.Func<IEnumerator> play;
         }
 
-        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II" };
-        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell" };
+        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II", "CHAPTER III" };
+        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -136,8 +136,10 @@ namespace Ashvale.Cinematics
             Add("Back on your feet", "Sunwell · the plaza", "The short intro after a failed stand: up, and again", () => InSunwell(() => SiegeAgain.Play(StageElder())));
             Add("Sunwell falls", "Sunwell · the north gate", "The Elder's farewell, the run through the falling village", () => InSunwell(() => SunwellFalls.Play(StageElder())));
             Add("Three days of sand", "The Sunscar · the north", "Day and night, the storm, spiders in the dark, dawn", () => InSunwell(() => CrossingMontage.Play()));
-            Add("The harbour", "The coast", "The last dune: the sea, ships and a harbour town", () => InSunwell(() => HarborReveal.Play()));
-            Add("Chapter II ending screen", "The coast", "Statistics card at the end of the chapter", EndingScreen2);
+            Add("Chapter II ending screen", "The Sunscar", "Statistics card at the end of the chapter", EndingScreen2);
+
+            chapterOf = 3;
+            Add("The last dune", "Saltreach · the dune", "Hoping for a port — and the harbour below is dead", () => OnCoast(() => SaltreachReveal.Play()));
         }
 
         int chapterOf = 1;
@@ -272,6 +274,18 @@ namespace Ashvale.Cinematics
             }
             stagedElder = root;
             return root.transform;
+        }
+
+        /// <summary>To Saltreach (Chapter III), then the scene.</summary>
+        IEnumerator OnCoast(System.Action start)
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.CoastScene)) { Status("Saltreach isn't built yet."); yield break; }
+            if (SceneManager.GetActiveScene().name != GameSession.CoastScene || s.IsTraveling) yield return Go(GameSession.CoastScene, "gallery_coast");
+            yield return new WaitForSecondsRealtime(0.3f);
+            start();
+            yield return WaitForCutscene(3f);
         }
 
         IEnumerator EndingScreen2()

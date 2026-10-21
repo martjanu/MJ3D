@@ -100,6 +100,8 @@ namespace Ashvale.Items
         }
 
         public void Repair() => Durability = MaxDurability;
+        /// <summary>Add charges / fuel back (waterskin refill, lantern oil), capped at the maximum.</summary>
+        public void Refill(float amount) { if (amount > 0f) Durability = Mathf.Min(MaxDurability, Durability + amount); }
 
         /// <summary>One blacksmith upgrade level (cost checks are the caller's).</summary>
         public void AddUpgrade() => Upgrade++;

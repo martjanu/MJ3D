@@ -123,8 +123,7 @@ namespace Ashvale.Desert
             yield return null;
             yield return null;
             if (step == 1) Cinematics.CrossingMontage.Play();
-            else if (step == 2) Cinematics.HarborReveal.Play();
-            else
+            else   // after the crossing: the chapter ends; the port itself is Chapter III's first scene (Saltreach)
             {
                 var s = S;
                 if (s != null)

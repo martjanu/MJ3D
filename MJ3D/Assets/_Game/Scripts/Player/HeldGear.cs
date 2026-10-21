@@ -243,6 +243,49 @@ namespace Ashvale.Player
                     if (Kit(hm != null ? hm.lantern : null, grip, new Vector3(0f, -0.2f, 0f), Vector3.zero, 0.34f) == null)
                         Part(PrimitiveType.Cube, grip, new Vector3(0f, 0f, 0.12f), new Vector3(0.18f, 0.24f, 0.18f), Mat(new Color(1f, 0.8f, 0.4f), 2f));
                     break;
+                // ---- Saltreach (Chapter III)
+                case "item_harpoon":
+                    // a whaler's harpoon: long ash shaft, rope lashing, a barbed iron head
+                    pitch = 14f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.45f, 0f), new Vector3(0.05f, 0.95f, 0.05f), Mat(Wood));
+                    for (int i = 0; i < 3; i++) Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 1.05f + i * 0.05f, 0f), new Vector3(0.065f, 0.018f, 0.065f), Mat(new Color(0.72f, 0.62f, 0.42f)));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0f, 1.52f, 0f), new Vector3(0.05f, 0.34f, 0.018f), Mat(Iron), new Vector3(0f, 45f, 0f));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0.05f, 1.42f, 0f), new Vector3(0.025f, 0.14f, 0.015f), Mat(Iron), new Vector3(0f, 0f, 35f));
+                    Part(PrimitiveType.Cube, grip, new Vector3(-0.05f, 1.42f, 0f), new Vector3(0.025f, 0.14f, 0.015f), Mat(Iron), new Vector3(0f, 0f, -35f));
+                    break;
+                case "item_boathook":
+                    // a boathook: a pole with a spike and a curled hook
+                    pitch = 14f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.4f, 0f), new Vector3(0.045f, 0.85f, 0.045f), Mat(DarkWood));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0f, 1.33f, 0f), new Vector3(0.03f, 0.2f, 0.03f), Mat(Iron));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0.07f, 1.26f, 0f), new Vector3(0.14f, 0.03f, 0.03f), Mat(Iron));
+                    Part(PrimitiveType.Cube, grip, new Vector3(0.13f, 1.2f, 0f), new Vector3(0.03f, 0.12f, 0.03f), Mat(Iron));
+                    break;
+                case "item_sailors_cutlass":
+                    // a cutlass: short, broad, curved, with a brass basket guard
+                    pitch = 45f;
+                    Blade(grip, 0.62f, 0.08f, Steel, 10f);
+                    Part(PrimitiveType.Sphere, grip, new Vector3(0f, 0.0f, 0.04f), new Vector3(0.12f, 0.16f, 0.06f), Mat(new Color(0.8f, 0.62f, 0.28f)));
+                    break;
+                case "item_anchor_shield":
+                    // round iron-rimmed shield with an anchor on its face
+                    ShieldDisc(grip, 0.66f, new Color(0.22f, 0.3f, 0.38f));
+                    Part(PrimitiveType.Cube, grip, new Vector3(-0.075f, 0.12f, 0f), new Vector3(0.012f, 0.32f, 0.04f), Mat(Iron));
+                    Part(PrimitiveType.Cube, grip, new Vector3(-0.075f, 0.24f, 0f), new Vector3(0.012f, 0.03f, 0.16f), Mat(Iron));
+                    Part(PrimitiveType.Cube, grip, new Vector3(-0.075f, -0.02f, 0f), new Vector3(0.012f, 0.04f, 0.22f), Mat(Iron));
+                    break;
+                case "item_storm_lantern":
+                    // a ship's storm lantern: brass cage, a glass chimney, a ring on top
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, -0.08f, 0.1f), new Vector3(0.16f, 0.02f, 0.16f), Mat(new Color(0.7f, 0.55f, 0.25f)));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, -0.2f, 0.1f), new Vector3(0.12f, 0.1f, 0.12f), Mat(new Color(1f, 0.82f, 0.45f), 2.2f));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, -0.32f, 0.1f), new Vector3(0.17f, 0.025f, 0.17f), Mat(new Color(0.7f, 0.55f, 0.25f)));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.0f, 0.1f), new Vector3(0.06f, 0.06f, 0.06f), Mat(new Color(0.55f, 0.42f, 0.2f)));
+                    break;
+                case "item_fishing_rod":
+                    pitch = 30f;
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0f, 0.6f, 0f), new Vector3(0.03f, 1.1f, 0.03f), Mat(new Color(0.42f, 0.3f, 0.18f)));
+                    Part(PrimitiveType.Cylinder, grip, new Vector3(0.05f, 0.05f, 0f), new Vector3(0.09f, 0.02f, 0.09f), Mat(Iron), new Vector3(0f, 0f, 90f));
+                    break;
                 case "item_sunscar_map":
                 case "item_hollow_map":
                     // a rolled map: parchment scroll with two dark caps

@@ -1,0 +1,135 @@
+using System.Collections;
+using Ashvale.Core;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Coast
+{
+    /// <summary>
+    /// Runs Saltreach (Chapter III): places the hero (the dune on the first arrival, loads, waking in the square),
+    /// plays the arrival reveal once, starts the first quest and autosaves. Thirst only (no heat or cold here),
+    /// and inside the walled town-hall square it doesn't drain, health comes back faster and walking in saves.
+    /// </summary>
+    public class CoastManager : MonoBehaviour
+    {
+        public const string ArrivedFlag = "ch3_arrived";
+        public const string SurviveQuest = "q_ch3_saltreach";
+        [SerializeField, Range(1f, 10f)] float regenMultiplier = 4f;
+
+        public static CoastManager Current { get; private set; }
+        public bool HeroInSquare { get; private set; }
+        bool ready;
+        float nextCheck, lastSquareSave = -999f;
+
+        void Awake()
+        {
+            Current = this;
+            Survival.HeroDesertNeeds.ThirstOnly = true;
+        }
+
+        void OnDestroy()
+        {
+            if (Current != this) return;
+            Current = null;
+            Survival.HeroDesertNeeds.ThirstOnly = false;
+            Survival.HeroDesertNeeds.Sheltered = false;
+            if (Hero.Current != null) Hero.Current.RegenMultiplier = 1f;
+        }
+
+        public bool InTownHall(Vector3 p) => SaltreachMap.InTownHall(p);
+
+        static Vector3 Ground(Vector3 p)
+        {
+            var t = Terrain.activeTerrain;
+            float y = t != null ? t.SampleHeight(p) + t.transform.position.y : p.y;
+            if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(p.x, y + 1f, p.z), out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) return hit.position;
+            return new Vector3(p.x, y, p.z);
+        }
+
+        IEnumerator Start()
+        {
+            yield return null;
+            if (TitleScene.Active) yield break;   // scenery behind the title menu
+            var session = GameSession.Current;
+            string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter3;
+            bool firstArrival = session != null && !session.Flags.Has(ArrivedFlag) && !Cinematics.CutsceneGallery.Testing;
+            if (firstArrival) GameSession.PlaceHero(Ground(SaltreachMap.DuneCrest), 0f);
+            else if (id == GameSession.ArriveCoastRespawn)
+            {
+                GameSession.PlaceHero(Ground(SaltreachMap.WakeSpot), 0f);
+                UIMessageEvent.Warn("You wake by the fountain, aching all over...");
+            }
+            else if (id == GameSession.ArriveLoad && session != null) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            else
+            {
+                var spawn = SpawnPoint.Find(id) ?? SpawnPoint.Find(GameSession.ArriveChapter3);
+                if (spawn != null) GameSession.PlaceHero(spawn.transform.position, spawn.transform.eulerAngles.y);
+            }
+            if (session != null && session.HasCamp) Desert.CampTent.Spawn(session.Camp.Value, 180f);   // the tent in the town hall
+            if (session != null) session.Arrived("Saltreach", firstArrival ? "The harbour" : "The silent harbour");
+            HeroInSquare = Hero.Current != null && SaltreachMap.InSquare(Hero.Current.transform.position);
+            ready = true;
+            if (firstArrival) StartCoroutine(FirstArrival(session));
+        }
+
+        IEnumerator FirstArrival(GameSession session)
+        {
+            for (float t = 0f; t < 5f && session.IsTraveling; t += Time.unscaledDeltaTime) yield return null;
+            Cinematics.SaltreachReveal.Play();
+            while (Cinematics.Cutscene.Active) yield return null;
+            session.Flags.Set(ArrivedFlag, true);
+            session.Quests.RemoveWhere(q => !q.StartsWith("q_ch3"));
+            session.StartQuest(SurviveQuest);
+            yield return new WaitForSeconds(0.5f);
+            if (session.SaveGame()) UIMessageEvent.Show("Chapter III — game saved", new Color(0.7f, 0.82f, 0.9f));
+            yield return new WaitForSeconds(2.5f);
+            UIMessageEvent.Show("No one. Not a soul... Find water first — there should be a fountain in the square.", new Color(0.75f, 0.85f, 0.95f));
+        }
+
+        void Update()
+        {
+            if (!ready || Time.time < nextCheck) return;
+            nextCheck = Time.time + 0.25f;
+            var hero = Hero.Current;
+            if (hero == null) return;
+            bool now = SaltreachMap.InSquare(hero.transform.position);
+            Survival.HeroDesertNeeds.Sheltered = now;
+            hero.RegenMultiplier = now ? regenMultiplier : 1f;
+            if (now != HeroInSquare)
+            {
+                HeroInSquare = now;
+                if (now && !Cinematics.Cutscene.Active && hero.IsAlive)
+                {
+                    var s = GameSession.Current;
+                    if (Time.time - lastSquareSave > 90f && s != null && s.SaveGame())
+                    {
+                        lastSquareSave = Time.time;
+                        UIMessageEvent.Show("The square. Walls, water, the old fire — safe. Game saved.", new Color(0.75f, 0.85f, 0.95f));
+                    }
+                }
+            }
+            TrackFinds(hero);
+        }
+
+        float nextFind;
+        void TrackFinds(Hero hero)
+        {
+            if (Time.time < nextFind) return;
+            nextFind = Time.time + 1f;
+            var inv = hero.GetComponent<HeroInventory>();
+            if (inv == null) return;
+            foreach (var it in inv.AllItems())
+            {
+                if (it.Definition.refillable) GameSession.Mark("ch3_waterskin");
+                if (it.Definition.fishingRod) GameSession.Mark("ch3_rod");
+            }
+            var s = GameSession.Current;
+            if (s != null && s.Quests.StateOf(SurviveQuest) == Quests.QuestState.Complete && !Cinematics.Cutscene.Active)
+            {
+                s.CompleteQuest(SurviveQuest);
+                UIMessageEvent.Show("Water, fish, fire and a roof. You can last here — for a while. But where did everyone go?", new Color(0.75f, 0.85f, 0.95f));
+            }
+        }
+    }
+}

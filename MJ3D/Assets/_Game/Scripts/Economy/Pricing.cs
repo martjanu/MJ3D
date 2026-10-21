@@ -22,7 +22,7 @@ namespace Ashvale.Economy
         /// <summary>0 when undamaged or unbreakable.</summary>
         public static int RepairCost(EconomyConfig cfg, ItemInstance it, float charismaFactor)
         {
-            if (!it.Definition.Breakable || it.Durability01 >= 0.999f) return 0;
+            if (!it.Definition.Breakable || it.Definition.refillable || it.Durability01 >= 0.999f) return 0;
             float missing = 1f - it.Durability01;
             float full = it.Definition.value * RarityInfo.ValueScale(it.Rarity) * (1f + it.Upgrade * 0.5f);
             return Mathf.Max(1, Mathf.CeilToInt(full * missing * cfg.repairRate * charismaFactor));

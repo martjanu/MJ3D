@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_saltreach
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_saltreach
+  title: Salt and Silence
+  description: "Saltreach is empty: no people, no smoke, no boats moving. Before
+    anything else you have to stay alive here \u2014 water, food, a place to sleep.
+    The town square looks like the safest place in town."
+  main: 1
+  giver: Yourself
+  turnInHint: You can survive here. For now.
+  objectives:
+  - kind: 5
+    key: ch3_waterskin
+    count: 1
+    text: Find something to carry water in
+  - kind: 5
+    key: ch3_filled_skin
+    count: 1
+    text: Fill it at the fountain in the square
+  - kind: 5
+    key: ch3_rod
+    count: 1
+    text: Find a fishing rod (a fisherman's hut by the west pier?)
+  - kind: 5
+    key: ch3_caught
+    count: 1
+    text: Catch a fish from a pier
+  - kind: 5
+    key: ch3_cooked
+    count: 1
+    text: Cook it at the fire in the square
+  - kind: 5
+    key: ch3_tent
+    count: 1
+    text: Pitch your camp kit in the town hall
+  reward:
+    gold: 30
+    xp: 220
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

@@ -504,6 +504,19 @@ namespace Ashvale.Player
             var it = Bag[index];
             if (it == null || !it.Definition.IsConsumable || !hero.IsAlive) return false;
             var d = it.Definition;
+            if (d.refuelLight > 0f) return Refuel(index);
+            if (d.refillable)
+            {
+                var dn = GetComponent<Survival.HeroDesertNeeds>();
+                if (it.Durability < 0.999f) { UIMessageEvent.Show("Your " + d.displayName + " is empty — fill it at a fountain or well."); return false; }
+                if (dn == null || !dn.Active || dn.Water >= 0.995f) { UIMessageEvent.Show("You're not thirsty"); return false; }
+                it.Wear(1f);
+                dn.Drink(d.restoreWater);
+                Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.6f, 1.3f);
+                UIMessageEvent.Show("You drink from the " + d.displayName + " (" + Mathf.RoundToInt(it.Durability) + " left).", new Color(0.6f, 0.85f, 1f));
+                OnContentsChanged();
+                return true;
+            }
             bool useful = (d.restoreHealth > 0f && hero.Damageable.Health.Ratio < 1f) ||
                           (d.restoreMana > 0f && hero.Mana.Ratio < 1f) ||
                           (d.restoreStamina > 0f && hero.Stamina.Ratio < 1f) || d.overSeconds > 0f;
@@ -528,6 +541,49 @@ namespace Ashvale.Player
             }
             return true;
         }
+
+        /// <summary>Lantern oil: tops up the carried light (or the emptiest lantern in the bag) that burns fuel.</summary>
+        bool Refuel(int index)
+        {
+            var oil = Bag[index];
+            ItemInstance target = null;
+            var held = CarriedLight;
+            if (held != null && held.Definition.Breakable && held.Definition.burnSeconds > 0f && held.Durability01 < 0.98f && !held.Definition.id.Contains("torch")) target = held;
+            if (target == null)
+                for (int i = 0; i < Bag.Capacity; i++)
+                {
+                    var b = Bag[i];
+                    if (b == null || !b.Definition.IsLight || !b.Definition.Breakable || b.Definition.burnSeconds <= 0f || b.Durability01 >= 0.98f || b.Definition.id.Contains("torch")) continue;
+                    if (target == null || b.Durability01 < target.Durability01) target = b;
+                }
+            if (target == null) { UIMessageEvent.Show("No lantern that needs oil."); return false; }
+            if (!Bag.RemoveAt(index, 1)) return false;
+            target.Refill(target.MaxDurability * oil.Definition.refuelLight);
+            warnedLow.Remove(target);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.7f);
+            UIMessageEvent.Show("You fill the " + target.Definition.displayName + " with oil (" + Mathf.RoundToInt(target.Durability01 * 100f) + "%).", new Color(1f, 0.85f, 0.5f));
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Refill every refillable drink the hero carries (fountains, wells). Returns how many were topped up.</summary>
+        public int RefillDrinks()
+        {
+            int n = 0;
+            foreach (var it in AllItems())
+                if (it.Definition.refillable && it.Durability01 < 0.999f) { it.Repair(); n++; }
+            if (n > 0) OnContentsChanged();
+            return n;
+        }
+
+        public bool HasFishingRod()
+        {
+            foreach (var it in AllItems()) if (it.Definition.fishingRod) return true;
+            return false;
+        }
+
+        public bool HasRainHat() { for (int i = 0; i < Equipment.SlotCount; i++) { var g = Gear[(WornSlot)i]; if (g != null && g.Definition.rainHat) return true; } return false; }
+        public bool HasRainCoat() { for (int i = 0; i < Equipment.SlotCount; i++) { var g = Gear[(WornSlot)i]; if (g != null && g.Definition.rainCoat) return true; } return false; }
 
         /// <summary>First unmet requirement, or null if the hero can wear it.</summary>
         public StatRequirement? MissingRequirement(ItemDefinition def)

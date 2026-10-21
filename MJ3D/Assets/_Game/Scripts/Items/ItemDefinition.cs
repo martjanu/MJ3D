@@ -137,6 +137,20 @@ namespace Ashvale.Items
         [Tooltip("Changes body temperature when used: negative cools (cactus pulp), positive warms (hot tea).")]
         [Range(-1f, 1f)] public float bodyTemperature;
 
+        [Header("The coast (Chapter III)")]
+        [Tooltip("A drink with charges (the waterskin): each use costs one durability point instead of the item; refilled at fountains and wells.")]
+        public bool refillable;
+        [Tooltip("Lantern oil: refills this share of the carried (or a bagged) lantern's fuel.")]
+        [Range(0f, 1f)] public float refuelLight;
+        [Tooltip("Raw food that a fire turns into this (raw fish -> cooked fish).")]
+        public ItemDefinition cooksInto;
+        [Tooltip("Rain hat: in a downpour you see much farther.")]
+        public bool rainHat;
+        [Tooltip("Raincoat: a downpour doesn't slow you down.")]
+        public bool rainCoat;
+        [Tooltip("A fishing rod: lets you fish from piers and the boat (just carry it).")]
+        public bool fishingRod;
+
         public bool IsLight => lightRange > 0f;
         public bool IsBag => bagSlots > 0;
         public bool IsEquippable => slot != EquipSlot.None;

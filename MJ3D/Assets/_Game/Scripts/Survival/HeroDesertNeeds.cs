@@ -26,7 +26,13 @@ namespace Ashvale.Survival
 
         public float BodyTemp { get; private set; }
         public float Water { get; private set; } = 1f;
-        public bool Active => DesertClimate.Current != null || OverrideAmbient.HasValue;
+        public bool Active => DesertClimate.Current != null || OverrideAmbient.HasValue || ThirstOnly;
+        /// <summary>Chapter III (the coast): no heat or cold, only thirst, at about half the desert rate. Set by the coast scene.</summary>
+        public static bool ThirstOnly { get; set; }
+        /// <summary>While true (the safe square) thirst doesn't drain in thirst-only mode.</summary>
+        public static bool Sheltered { get; set; }
+        /// <summary>True while only thirst matters (no temperature gauge).</summary>
+        public bool TemperatureMatters => !ThirstOnly || DesertClimate.Current != null || OverrideAmbient.HasValue;
         /// <summary>Indoor areas set their own ambient (temple warm, canyon cold). Null = the desert decides.</summary>
         public static float? OverrideAmbient { get; set; }
 
@@ -40,7 +46,7 @@ namespace Ashvale.Survival
         float hurtTick;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => OverrideAmbient = null;
+        static void ResetStatics() { OverrideAmbient = null; ThirstOnly = false; Sheltered = false; }
 
         void Awake() { hero = GetComponent<Hero>(); UI.TemperatureVignette.Ensure(); }
 
@@ -86,6 +92,7 @@ namespace Ashvale.Survival
             float dt = Time.deltaTime;
             var survival = GetComponent<HeroSurvival>();
             if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
+            if (!TemperatureMatters) { ThirstUpdate(dt); return; }
 
             // body temperature
             float target = ambient * (1f - Protection(ambient > 0f));   // the village shades you by day, but its nights are cold too
@@ -131,6 +138,23 @@ namespace Ashvale.Survival
                 return;
             }
             Warnings();
+        }
+
+        void ThirstUpdate(float dt)
+        {
+            BodyTemp = 0f; Overheating = 0f;
+            if (slowApplied) { hero.Stats.RemoveModifiersFrom(slowSource); slowApplied = false; }
+            if (!Sheltered) Water = Mathf.Max(0f, Water - dt / Mathf.Max(30f, secondsFullToDry * 2f));
+            hurtTick -= dt;
+            if (hurtTick <= 0f)
+            {
+                hurtTick = 1f;
+                if (Water <= 0f) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.02f);
+                if (!hero.Damageable.IsAlive) { hero.Damageable.Kill(); return; }
+            }
+            int w = Water <= 0f ? 2 : Water < 0.25f ? 1 : 0;
+            if (w > warnWater) UIMessageEvent.Warn(w == 2 ? "You're dying of thirst!" : "You're thirsty. Drink something.");
+            warnWater = w;
         }
 
         void Warnings()

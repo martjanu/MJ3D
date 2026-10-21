@@ -129,6 +129,7 @@ namespace Ashvale.UI
         static string PlaceName(string scene)
         {
             if (scene == GameSession.DesertScene) return "THE SUNSCAR";
+            if (scene == GameSession.CoastScene) return "SALTREACH";
             if (scene == GameSession.DungeonScene) return "MOSSFANG HOLLOW";
             return "ASHVALE";
         }

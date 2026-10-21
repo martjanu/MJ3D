@@ -132,7 +132,15 @@ namespace Ashvale.UI
                       .Append(hero != null ? "  (you have " + Mathf.FloorToInt(hero.Stats.Get(r.stat)) + ")" : "").Append("</color>\n");
                 }
 
-            if (d.Breakable)
+            if (d.refillable)
+                sb.Append("<color=#8ec5e8>Water ").Append(Mathf.RoundToInt(it.Durability)).Append(" / ").Append(Mathf.RoundToInt(it.MaxDurability)).Append(" drinks — refill at a fountain</color>\n");
+            else if (d.refuelLight > 0f)
+                sb.Append("<color=#e8c88e>Refills a lantern's oil by ").Append(Mathf.RoundToInt(d.refuelLight * 100f)).Append("%</color>\n");
+            if (d.cooksInto != null) sb.Append("<color=#c8b48e>Raw — cook it at a fire</color>\n");
+            if (d.rainHat) sb.Append("<color=#8ec5e8>Keeps the rain out of your eyes</color>\n");
+            if (d.rainCoat) sb.Append("<color=#8ec5e8>Heavy rain doesn't slow you</color>\n");
+            if (d.fishingRod) sb.Append("<color=#8ec5e8>Fish from piers and boats (carry it)</color>\n");
+            if (d.Breakable && !d.refillable)
             {
                 float pct = it.Durability01;
                 string col = pct > 0.5f ? Gray : pct > 0.2f ? Gold : Red;

@@ -49,10 +49,33 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>The saved game has reached Chapter III (Saltreach).</summary>
+        public static bool SaveInChapter3()
+        {
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.CoastScene || (d.flags != null && d.flags.Contains("chapter3_started"));
+            }
+            catch (System.Exception) { return false; }
+        }
+
         IEnumerator Start()
         {
             Loaded = false;
             yaw = startYaw;
+            bool coast = SaveInChapter3() && Application.CanStreamedLevelBeLoaded(GameSession.CoastScene);
+            if (coast)
+            {
+                DayNightLighting.PreviewHour = 19.2f;
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = new Color(0.3f, 0.34f, 0.4f);
+                RenderSettings.fogStartDistance = 50f; RenderSettings.fogEndDistance = 300f;
+                yield return StartCoroutine(LoadCoast());
+                yield break;
+            }
             bool desert = SaveInChapter2();
             DayNightLighting.PreviewHour = desert ? 18.6f : hour;
             RenderSettings.fog = true;
@@ -74,6 +97,20 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(GameSession.TownScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter III: Saltreach behind the menu, the camera circling the harbour at dusk.</summary>
+        IEnumerator LoadCoast()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.CoastScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            center = new Vector3(10f, 2f, 40f);
+            radius = 80f; height = 26f; sideOffset = 20f;
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

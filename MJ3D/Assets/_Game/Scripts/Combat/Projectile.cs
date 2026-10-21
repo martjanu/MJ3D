@@ -126,6 +126,7 @@ namespace Ashvale.Combat
                 if (spec.blueFire) { VFX.SpellVfx.BlueWildfire(point, spec.explodeRadius * 2.2f); VFX.SpellVfx.Explosion(point, spec.explodeRadius * 0.8f); }
                 else if (spec.damage.type == DamageType.Fire) VFX.SpellVfx.Explosion(point, spec.explodeRadius);
                 else VFX.SpellVfx.Impact(point, spec.damage.type, Mathf.Clamp(spec.explodeRadius / 1.5f, 1f, 2.5f), spec.color);
+                if (spec.damage.type == DamageType.Water) VFX.WaterVfx.Splash(point, spec.explodeRadius * 0.8f);
             }
             else
             {
@@ -135,6 +136,7 @@ namespace Ashvale.Combat
                     if (d != null) { d.ApplyDamage(info); if (spec.onHit != null) spec.onHit(d); }
                 }
                 VFX.SpellVfx.Impact(point, spec.damage.type, 1f, spec.color);
+                if (spec.damage.type == DamageType.Water) VFX.WaterVfx.Splash(point, 0.7f);
             }
             if (trail != null) { trail.transform.position = point; trail.Detach(1.4f); trail = null; }
             if (twinTrail != null) { twinTrail.Detach(1f); twinTrail = null; }

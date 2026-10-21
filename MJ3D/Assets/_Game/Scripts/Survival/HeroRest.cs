@@ -34,7 +34,15 @@ namespace Ashvale.Survival
         }
 
         public int Gold => inventory.Bag.Gold;
-        public int RawMeatCount => Cfg.rawMeat != null ? inventory.Bag.CountOf(Cfg.rawMeat) : 0;
+        public int RawMeatCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < inventory.Bag.Capacity; i++) { var it = inventory.Bag[i]; if (it != null && CookedFrom(it.Definition) != null) n += it.Count; }
+                return n;
+            }
+        }
 
         public bool CanAct(out string reason)
         {
@@ -91,28 +99,49 @@ namespace Ashvale.Survival
         public int CookAll()
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return 0; }
-            if (Cfg.rawMeat == null || Cfg.cookedMeat == null) return 0;
             int n = RawMeatCount;
-            if (n == 0) { UIMessageEvent.Show("You have no raw meat to cook."); return 0; }
-            var cooked = new ItemInstance(Cfg.cookedMeat, 1);
-            // Raw meat leaves first, so its slots are free for the cooked meat (same stack size).
+            if (n == 0) { UIMessageEvent.Show("You have nothing raw to cook."); return 0; }
+            // gather every raw kind -> what the fire turns it into (meat, fish...)
+            var counts = new System.Collections.Generic.Dictionary<ItemDefinition, int>();
             for (int i = 0; i < inventory.Bag.Capacity; i++)
             {
                 var it = inventory.Bag[i];
-                if (it != null && it.Definition == Cfg.rawMeat) inventory.Bag.RemoveAt(i, it.Count);
+                if (it == null || CookedFrom(it.Definition) == null) continue;
+                counts.TryGetValue(it.Definition, out int c);
+                counts[it.Definition] = c + it.Count;
             }
-            int left = n;
-            while (left > 0)
+            // Raw food leaves first, so its slots are free for the cooked food.
+            for (int i = 0; i < inventory.Bag.Capacity; i++)
             {
-                int chunk = Mathf.Min(left, Cfg.cookedMeat.maxStack);
-                var stack = new ItemInstance(Cfg.cookedMeat, chunk);
-                int added = inventory.Bag.Add(stack);
-                left -= added;
-                if (added < chunk) break;
+                var it = inventory.Bag[i];
+                if (it != null && counts.ContainsKey(it.Definition)) inventory.Bag.RemoveAt(i, it.Count);
             }
-            if (left > 0) UIMessageEvent.Warn("Inventory full: " + left + " cooked meat burned.");
-            UIMessageEvent.Show("You cook " + n + " raw meat.");
-            return n - left;
+            int burned = 0, done = 0;
+            foreach (var kv in counts)
+            {
+                var into = CookedFrom(kv.Key);
+                int left = kv.Value;
+                while (left > 0)
+                {
+                    int chunk = Mathf.Min(left, Mathf.Max(1, into.maxStack));
+                    int added = inventory.Bag.Add(new ItemInstance(into, chunk));
+                    left -= added; done += added;
+                    if (added < chunk) break;
+                }
+                burned += left;
+            }
+            if (burned > 0) UIMessageEvent.Warn("Inventory full: " + burned + " cooked food burned.");
+            UIMessageEvent.Show(counts.Count == 1 && Cfg.rawMeat != null && counts.ContainsKey(Cfg.rawMeat) ? "You cook " + n + " raw meat." : "You cook " + n + " pieces of raw food.");
+            if (done > 0) World.GameSession.Mark("ch3_cooked");
+            return done;
+        }
+
+        /// <summary>What the fire turns this into (raw meat -> cooked meat, raw fish -> cooked fish), or null.</summary>
+        ItemDefinition CookedFrom(ItemDefinition d)
+        {
+            if (d == null) return null;
+            if (d.cooksInto != null) return d.cooksInto;
+            return d == Cfg.rawMeat ? Cfg.cookedMeat : null;
         }
 
         // ---------------- campfire ----------------
@@ -144,7 +173,7 @@ namespace Ashvale.Survival
             yield return Begin("You crawl into the tent and pull the flap shut...");
             yield return SleepCore(hours, 0f);
             if (GameSession.Current != null) GameSession.Current.MarkCampCheckpoint();
-            yield return End(true, "You wake in your tent, rested. If the desert gets you, you'll wake here.");
+            yield return End(true, Coast.CoastManager.Current != null ? "You wake in your tent in the town hall, rested. Outside, gulls and the sea." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
         }
 
         // ---------------- time skips ----------------

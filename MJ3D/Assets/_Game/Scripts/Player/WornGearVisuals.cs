@@ -137,6 +137,23 @@ namespace Ashvale.Player
                 Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadTop - 0.12f, HeadZ), new Vector3(0.97f, 0.03f, 0.87f), Mat(new Color(0.6f, 0.25f, 0.15f)));
                 return;
             }
+            if (d.id == "item_sou_wester")
+            {
+                // a sou'wester: round oilskin crown, the brim long at the back to shed the rain off the neck
+                Part(PrimitiveType.Sphere, h, new Vector3(0f, HeadMid + 0.26f, HeadZ), new Vector3(1.1f, 0.74f, 0.94f), Main(d));
+                Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadMid + 0.2f, HeadZ - 0.08f), new Vector3(1.32f, 0.02f, 1.28f), Main(d), new Vector3(-10f, 0f, 0f));
+                Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadMid + 0.22f, HeadZ), new Vector3(1.12f, 0.03f, 0.96f), Darker(d, 0.25f));
+                return;
+            }
+            if (d.id == "item_harbourmaster_cap")
+            {
+                // a navy peaked cap: flat crown, gold band, black visor
+                Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadTop - 0.06f, HeadZ), new Vector3(1.08f, 0.12f, 1.0f), Main(d));
+                Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadTop - 0.17f, HeadZ), new Vector3(1.0f, 0.05f, 0.9f), Mat(Gold, 0.6f, 0.7f));
+                Part(PrimitiveType.Cube, h, new Vector3(0f, HeadTop - 0.2f, HeadFront + 0.06f), new Vector3(0.62f, 0.03f, 0.26f), Mat(new Color(0.06f, 0.06f, 0.08f), 0.7f), new Vector3(12f, 0f, 0f));
+                Part(PrimitiveType.Sphere, h, new Vector3(0f, HeadTop - 0.08f, HeadFront + 0.06f), new Vector3(0.14f, 0.1f, 0.04f), Mat(Gold, 0.6f, 0.8f));
+                return;
+            }
             if (d.id == "item_scholars_hat")
             {
                 Part(PrimitiveType.Cylinder, h, new Vector3(0f, HeadTop - 0.12f, HeadZ), new Vector3(1.2f, 0.02f, 1.1f), Main(d));
@@ -189,6 +206,17 @@ namespace Ashvale.Player
         static void Chest(Transform t, ItemDefinition d)
         {
             var main = Main(d);
+            if (d.id == "item_oilskin_coat")
+            {
+                // a long oilskin: glossy, high collar, buttons, the skirt down to the knees
+                var oil = Mat(d.iconColor, 0.75f);
+                Part(PrimitiveType.Cube, t, new Vector3(0f, 0.2f, -0.015f), new Vector3(0.8f, 0.46f, 0.72f), oil);
+                Part(PrimitiveType.Cylinder, t, new Vector3(0f, -0.2f, 0.0f), new Vector3(0.86f, 0.22f, 0.76f), oil);
+                Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.44f, -0.015f), new Vector3(0.66f, 0.07f, 0.6f), Darker(d, 0.2f));
+                Part(PrimitiveType.Cube, t, new Vector3(0f, 0.04f, 0.37f), new Vector3(0.025f, 0.8f, 0.01f), Darker(d, 0.4f));
+                for (int i = 0; i < 4; i++) Part(PrimitiveType.Sphere, t, new Vector3(0.06f, 0.36f - i * 0.16f, 0.37f), Vector3.one * 0.05f, Mat(new Color(0.15f, 0.12f, 0.1f), 0.6f));
+                return;
+            }
             bool robe = d.id.Contains("robe");
             Part(PrimitiveType.Cube, t, new Vector3(0f, 0.2f, -0.015f), new Vector3(0.76f, 0.44f, 0.69f), main);
             if (robe)
@@ -221,6 +249,16 @@ namespace Ashvale.Player
                 Part(PrimitiveType.Sphere, t, new Vector3(0.14f, 0.36f, 0.33f), new Vector3(0.15f, 0.15f, 0.12f), Darker(d));
                 return;
             }
+            if (d.id == "item_coral_charm")
+            {
+                // a branch of red coral on a cord
+                Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.41f, -0.015f), new Vector3(0.74f, 0.012f, 0.68f), Mat(Leather));
+                var coral = Mat(new Color(0.95f, 0.38f, 0.32f), 0.5f);
+                Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.27f, 0.335f), new Vector3(0.03f, 0.07f, 0.03f), coral);
+                Part(PrimitiveType.Cylinder, t, new Vector3(0.04f, 0.31f, 0.335f), new Vector3(0.022f, 0.05f, 0.022f), coral, new Vector3(0f, 0f, -35f));
+                Part(PrimitiveType.Cylinder, t, new Vector3(-0.04f, 0.3f, 0.335f), new Vector3(0.022f, 0.045f, 0.022f), coral, new Vector3(0f, 0f, 35f));
+                return;
+            }
             // amulet: a cord and a pendant on the chest
             Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.41f, -0.015f), new Vector3(0.74f, 0.012f, 0.68f), Mat(Leather));
             Part(PrimitiveType.Sphere, t, new Vector3(0f, 0.28f, 0.33f), new Vector3(0.1f, 0.12f, 0.05f), Mat(d.iconColor, 0.7f, 0.4f));
@@ -239,6 +277,7 @@ namespace Ashvale.Player
         {
             Part(PrimitiveType.Cube, l, new Vector3(0f, -0.31f, 0.06f), new Vector3(0.3f, 0.21f, 0.58f), Main(d));
             Part(PrimitiveType.Cube, l, new Vector3(0f, -0.19f, 0.05f), new Vector3(0.31f, 0.05f, 0.56f), Darker(d));      // cuff
+            if (d.id == "item_sea_boots") Part(PrimitiveType.Cube, l, new Vector3(0f, -0.1f, 0.04f), new Vector3(0.3f, 0.22f, 0.5f), Main(d));   // tall shafts to the knee
             if (d.id.Contains("fur")) Part(PrimitiveType.Cube, l, new Vector3(0f, -0.16f, 0.05f), new Vector3(0.34f, 0.06f, 0.6f), Mat(new Color(0.85f, 0.8f, 0.7f)));
         }
     }
