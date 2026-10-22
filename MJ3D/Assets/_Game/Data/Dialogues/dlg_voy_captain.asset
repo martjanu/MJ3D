@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_captain
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_captain
+  nodes:
+  - id: chart_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_chart
+      value: 3
+    line: "My chart case \u2014 good. Here: I had Nell copy it out for you, it's
+      the least I can do. That's where we are, and that's where we're going. The
+      rest of the world is somebody else's problem."
+    choices:
+    - text: Thank you, Captain.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_ch3_voy_chart
+        value: 0
+      - kind: 5
+        key: item_voy_chartcase
+        value: 1
+      - kind: 4
+        key: item_world_chart
+        value: 1
+      - kind: 4
+        key: item_waterskin
+        value: 2
+      - kind: 4
+        key: item_bread
+        value: 2
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: A fair wind and an empty sea. That's how I like her. Five days to Port
+      Vell, if nothing comes up out of it to say otherwise.
+    choices:
+    - text: Where are we, exactly?
+      next: where
+      conditions:
+      - kind: 5
+        key: q_ch3_voy_chart
+        value: 0
+      effects: []
+    - text: How far now?
+      next: far
+      conditions: []
+      effects: []
+    - text: The crew keep talking about the full moon.
+      next: moon
+      conditions: []
+      effects: []
+    - text: Is it dangerous out here?
+      next: danger
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: where
+    entry: 0
+    entryConditions: []
+    line: "Halfway between nowhere and Port Vell. If you want to see it properly,
+      I've a chart \u2014 Kell has the case below, he's re-varnishing it. Fetch it
+      up to me and I'll show you. Better: I'll give you a copy."
+    choices:
+    - text: I'll fetch it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_voy_chart
+        value: 0
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: far
+    entry: 0
+    entryConditions: []
+    line: "Count the days on your fingers: five from Saltreach to Port Vell. Port
+      Vell's a proper town \u2014 walls, a harbour master, an inn with real beds.
+      You'll like it. Everyone does, for a week."
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: moon
+    entry: 0
+    entryConditions: []
+    line: "Sailors' talk. No ship that sailed from Saltreach on a full moon ever
+      came home \u2014 so they say. Well, we sailed on a quarter moon. By the fourth
+      night she'll be full, I'll grant you. We'll be well out by then."
+    choices:
+    - text: And if they're right?
+      next: right
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter:
+    - kind: 0
+      key: ch3_voy_fullmoon_talk
+      value: 1
+  - id: right
+    entry: 0
+    entryConditions: []
+    line: Then we'll have a story to tell in Port Vell, won't we. She's a big ship
+      and they're a good crew. Nothing out here is bigger than the Kittiwake.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: danger
+    entry: 0
+    entryConditions: []
+    line: "The Pale Sea's deep. Old charts put monsters in the empty bits \u2014
+      that's mapmakers' fun. In twenty years I've seen whales, a waterspout, and
+      a lot of fog. Fog's the worst of it."
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

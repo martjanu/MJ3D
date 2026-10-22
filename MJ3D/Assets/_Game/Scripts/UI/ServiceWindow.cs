@@ -20,6 +20,14 @@ namespace Ashvale.UI
 
         Text description, gold;
         Button[] buttons;
+        // the bed's one row: "Sleep" and how long — a few hours, or right through to the next change of light
+        RectTransform sleepRow;
+        Button[] sleepChips;
+        Text[] sleepLabels;
+        static readonly float[] NapHours = { 2f, 4f, 6f, 8f };
+        float sleepUntil;
+        bool sleepAllowed, sleepShown;
+        System.Func<float, bool, bool> sleepRun;
         Text[] labels;
         readonly List<Action> actions = new List<Action>(MaxActions);
         string service;
@@ -38,6 +46,29 @@ namespace Ashvale.UI
             const float w = 412f;
             description = UIFactory.Text("Description", content, "", 16, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             UIFactory.TopLeft(description.rectTransform, 2f, 0f, w - 4f, 70f);
+            description.horizontalOverflow = HorizontalWrapMode.Wrap;
+            sleepRow = UIFactory.Rect("Sleep Row", content, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, Vector2.zero);
+            UIFactory.TopLeft(sleepRow, 0f, 78f, w, 40f);
+            var sl = UIFactory.Text("Sleep", sleepRow, "Sleep", 17, MenuStyle.Gold, TextAnchor.MiddleLeft);
+            sl.font = MenuStyle.Display != null ? MenuStyle.Display : sl.font;
+            UIFactory.TopLeft(sl.rectTransform, 2f, 0f, 58f, 40f);
+            sleepChips = new Button[NapHours.Length + 1];
+            sleepLabels = new Text[sleepChips.Length];
+            float cx = 62f;
+            for (int i = 0; i < sleepChips.Length; i++)
+            {
+                int idx = i;
+                bool last = i == NapHours.Length;
+                float cw = last ? w - cx : 52f;
+                sleepChips[i] = UIFactory.Button("Sleep " + i, sleepRow, last ? "" : NapHours[i].ToString("0") + " h", 16, () => Sleep(idx));
+                UIFactory.TopLeft((RectTransform)sleepChips[i].transform, cx, 0f, cw, 40f);
+                sleepLabels[i] = sleepChips[i].GetComponentInChildren<Text>();
+                cx += cw + 6f;
+            }
+            var hint = UIFactory.Text("Hint", sleepRow, "A full night (8 h) gives everything back; a shorter sleep gives back its share.", 13, new Color(0.75f, 0.72f, 0.65f), TextAnchor.UpperLeft);
+            hint.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UIFactory.TopLeft(hint.rectTransform, 2f, 46f, w - 4f, 20f);
+            sleepRow.gameObject.SetActive(false);
             buttons = new Button[MaxActions];
             labels = new Text[MaxActions];
             for (int i = 0; i < MaxActions; i++)
@@ -56,7 +87,7 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -83,6 +114,7 @@ namespace Ashvale.UI
             if (hero == null || !hero.TryGetComponent(out HeroRest rest) || !hero.TryGetComponent(out HeroSurvival sv)) return;
             var cfg = sv.Config;
             actions.Clear();
+            sleepShown = false;
             switch (service)
             {
                 case ServicePoint.Inn:
@@ -115,8 +147,10 @@ namespace Ashvale.UI
                     {
                         // only ever to the next change of light: at night until dawn, by day until dusk
                         bool night = HeroRest.IsNightHour(now);
-                        float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
-                        actions.Add(new Action { label = (night ? "Sleep until dawn (" : "Sleep until dusk (") + hrs.ToString("0") + " h)", enabled = met, run = () => { if (rest.SleepInLighthouse(hrs)) Close(); } });
+                        bool tobias = Coast.Chapter3Story.WakeForHomeward(now, out float wake) && !night;
+                        float hrs = tobias ? Mathf.Max(0.1f, wake - now) : HeroRest.HoursUntil(now, night ? 6f : 18f);
+                        ShowSleep(tobias ? "Till he leaves" : night ? "Until dawn" : "Until dusk", hrs, met && !Coast.Chapter3Story.NoSleep, (h, nap) => rest.SleepInLighthouse(h, nap));
+                        if (Coast.Chapter3Story.NoSleep) description.text += "\n" + Coast.Chapter3Story.NoSleepLine;
                     }
                     break;
                 }
@@ -146,6 +180,18 @@ namespace Ashvale.UI
                     if (scrollIndex >= 0) actions.Add(new Action { label = "Read Scroll of Teleportation (back to town)", enabled = true, run = () => { if (inv.ReadTeleportScroll(scrollIndex)) Close(); } });
                     actions.Add(new Action { label = "Sleep by the fire (" + cfg.campfireSleepHours.ToString("0") + " h, risky)", enabled = true, run = () => { if (rest.SleepAtCampfire(fire, radius)) Close(); } });
                     break;
+                case Voyage.VoyageManager.BunkService:
+                {
+                    Title.text = "Your Bunk";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    description.text = "A narrow bunk in the little cabin aft, a blanket that smells of tar and salt. The ship creaks you to sleep.";
+                    bool night = HeroRest.IsNightHour(now);
+                    float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
+                    bool no = Voyage.VoyageManager.NoSleep;
+                    ShowSleep(night ? "Until dawn" : "Until dusk", hrs, !no, (h, nap) => rest.SleepAboard(h, nap));
+                    if (no) description.text += "\n" + Voyage.VoyageManager.NoSleepLine;
+                    break;
+                }
                 case Desert.CampTent.ServiceId:
                 {
                     Title.text = "Camp";
@@ -154,8 +200,10 @@ namespace Ashvale.UI
                     Vector3 tent = point != null ? point.transform.position : hero.transform.position;
                     {
                         bool night = HeroRest.IsNightHour(now);
-                        float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
-                        actions.Add(new Action { label = (night ? "Sleep until dawn (" : "Sleep until dusk (") + hrs.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepInTent(tent, hrs)) Close(); } });
+                        bool tobias = Coast.Chapter3Story.WakeForHomeward(now, out float wake) && !night;
+                        float hrs = tobias ? Mathf.Max(0.1f, wake - now) : HeroRest.HoursUntil(now, night ? 6f : 18f);
+                        ShowSleep(tobias ? "Till he leaves" : night ? "Until dawn" : "Until dusk", hrs, !Coast.Chapter3Story.NoSleep, (h, nap) => rest.SleepInTent(tent, h, nap));
+                        if (Coast.Chapter3Story.NoSleep) description.text += "\n" + Coast.Chapter3Story.NoSleepLine;
                     }
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     // in Saltreach the tent stays where it was pitched (there's nowhere else to go)
@@ -168,15 +216,43 @@ namespace Ashvale.UI
                     description.text = "";
                     break;
             }
+            sleepRow.gameObject.SetActive(sleepShown);
+            if (sleepShown)
+                for (int i = 0; i < sleepChips.Length; i++)
+                {
+                    bool last = i == NapHours.Length;
+                    // a nap must end before the light changes (that's what the last chip is for)
+                    sleepChips[i].interactable = sleepAllowed && (last || NapHours[i] < sleepUntil - 0.25f);
+                }
+            float top = 78f + (sleepShown ? 76f : 0f);
             for (int i = 0; i < MaxActions; i++)
             {
                 bool used = i < actions.Count;
+                ((RectTransform)buttons[i].transform).anchoredPosition = new Vector2(0f, -(top + i * 46f));
                 buttons[i].gameObject.SetActive(used);
                 if (!used) continue;
                 labels[i].text = actions[i].label;
                 buttons[i].interactable = actions[i].enabled;
             }
             gold.text = "Gold: " + rest.Gold;
+        }
+
+        void ShowSleep(string untilLabel, float untilHours, bool allowed, System.Func<float, bool, bool> run)
+        {
+            sleepShown = true;
+            sleepAllowed = allowed;
+            sleepUntil = untilHours;
+            sleepRun = run;
+            sleepLabels[NapHours.Length].text = untilLabel + " (" + untilHours.ToString("0.#") + " h)";
+        }
+
+        void Sleep(int i)
+        {
+            if (!sleepShown || !sleepAllowed || sleepRun == null) return;
+            bool last = i >= NapHours.Length;
+            float h = last ? sleepUntil : NapHours[i];
+            if (!last && h >= sleepUntil - 0.25f) return;
+            if (sleepRun(h, !last)) Close();
         }
 
         void Run(int i)

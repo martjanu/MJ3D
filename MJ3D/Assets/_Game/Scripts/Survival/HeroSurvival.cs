@@ -53,6 +53,11 @@ namespace Ashvale.Survival
             Needs = new SurvivalNeeds(config);
         }
 
+        /// <summary>A story stretch with no sleep allowed (escorting Tobias): tiredness stops here (0.5 = half your energy left).</summary>
+        public static float FatigueCap = 1f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCap() => FatigueCap = 1f;
+
         void OnEnable() => hero.Revived += OnRevived;
         void OnDisable() => hero.Revived -= OnRevived;
 
@@ -67,6 +72,7 @@ namespace Ashvale.Survival
             bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null) || hero.InSafeZone;
             float fatigueRate = resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
             Needs.Tick(Time.deltaTime, HungerRate, fatigueRate);
+            if (Needs.Fatigue > FatigueCap) Needs.SetFatigue(FatigueCap);
             if (resting) fatigueWarned = Mathf.Min(fatigueWarned, Level(config.fatigueWarnings, Needs.Fatigue, false));
             UpdatePenalties();
             UpdateWarnings();

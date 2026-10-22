@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_hold_ship
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_hold_ship
+  title: Hold On
+  description: "Something enormous has the Kittiwake from below. Its arms are tearing
+    her apart. Stay alive \u2014 and keep the crew alive while you can."
+  main: 1
+  giver: Yourself
+  turnInHint: Nothing holds her now.
+  objectives:
+  - kind: 5
+    key: ch3_ship_held
+    count: 1
+    text: Survive the kraken's attack (one minute)
+  reward:
+    gold: 0
+    xp: 0
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

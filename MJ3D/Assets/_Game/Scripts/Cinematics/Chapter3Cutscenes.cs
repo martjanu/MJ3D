@@ -31,6 +31,8 @@ namespace Ashvale.Cinematics
         protected Transform KeeperActor(Vector3 at) => Villager(Keeper, at, KeeperCloth, 0.95f);
 
         protected static GameObject ShipModel => RescueShip.Current != null ? RescueShip.Current.shipModel : null;
+        /// <summary>The ghost galleon (falls back to the Kittiwake, ghosted, if the model is missing).</summary>
+        protected static GameObject GhostModel => RescueShip.Current != null && RescueShip.Current.ghostModel != null ? RescueShip.Current.ghostModel : null;
 
         /// <summary>A sailor-ish actor (crew).</summary>
         protected Transform Sailor(string name, Vector3 at, Color cloth) => Villager(name, at, cloth, 1f);
@@ -181,10 +183,10 @@ namespace Ashvale.Cinematics
             yield return cs.Shot(() => camp + new Vector3(3.4f, 2.4f, 4.6f), () => camp + new Vector3(2.8f, 2.2f, 3.9f), () => Head(keeper), () => Head(keeper), 42f, 38f, 3.5f, 0.004f);
             yield return cs.Say(Keeper, "Look at that moon. ...Full. Of course it is. Come up on the wall with me — look at the sea.", KeeperPitch, 1.6f);
             // the ghost: far out in the fog, gliding west
-            var model = ShipModel;
+            var model = GhostModel ?? ShipModel;
             if (model != null)
             {
-                var rig = ShipRig.Spawn(model, actors, new Vector3(40f, 0f, 175f), -90f, false, true, "Ghost Ship");
+                var rig = ShipRig.Spawn(model, actors, new Vector3(40f, 0f, 175f), -90f, false, GhostModel == null, "Ghost Ship");
                 ghost = rig.gameObject;
                 StartCoroutine(Glide(ghost.transform, new Vector3(40f, 0f, 175f), new Vector3(-90f, -0.4f, 175f), 16f));
             }
@@ -401,7 +403,14 @@ namespace Ashvale.Cinematics
         {
             DayNightLighting.OverrideHour = -1f;
             ShowNpcs(true);
-            UI.StoryScreen.ShowChapterThreeSoFar();
+            var s = GameSession.Current;
+            // out to sea: the crossing (the Voyage scene), or — in builds without it — the old "to be continued" card
+            if (s != null && !CutsceneGallery.Active && Application.CanStreamedLevelBeLoaded(GameSession.VoyageScene))
+            {
+                foreach (var h in Object.FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);
+                s.Travel(GameSession.VoyageScene, GameSession.ArriveVoyage);
+            }
+            else UI.StoryScreen.ShowChapterThreeSoFar();
         }
     }
 }

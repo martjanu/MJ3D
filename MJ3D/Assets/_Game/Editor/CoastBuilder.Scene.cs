@@ -313,6 +313,8 @@ namespace Ashvale.EditorTools
             mGrave = Mat("Grave Stone", new Color(0.55f, 0.57f, 0.58f), 0.15f);
             mSea = Transparent("Sea", new Color(0.1f, 0.24f, 0.3f, 0.86f), 0.92f);
             mSea.SetFloat("_Metallic", 0.15f);
+            var seaShader = Shader.Find("Ashvale/Sea");   // moving water (Shaders/Sea.shader)
+            if (seaShader != null) { mSea.shader = seaShader; EditorUtility.SetDirty(mSea); }
             mGlass = Transparent("Lamp Glass", new Color(0.65f, 0.75f, 0.8f, 0.35f), 0.95f);
             mWaterClear = Transparent("Fountain Water", new Color(0.3f, 0.5f, 0.55f, 0.7f), 0.95f);
         }
@@ -394,6 +396,7 @@ namespace Ashvale.EditorTools
             sea.transform.localScale = new Vector3(120f, 1f, 30f);   // 1200 × 300 m
             sea.GetComponent<Renderer>().sharedMaterial = mSea;
             sea.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            sea.AddComponent<SeaSurface>();
             // the hero never wades in: nothing under the waterline is walkable
             // (terrain spans reach down to the terrain's bottom, so a volume must never sit under land: it starts at
             // the quay edge, and further out along the cove beach)

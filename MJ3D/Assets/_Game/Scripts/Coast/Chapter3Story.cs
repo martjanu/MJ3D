@@ -33,20 +33,25 @@ namespace Ashvale.Coast
         public static bool Frenzy { get; private set; }
         /// <summary>Who they are all after on a frenzied night (null otherwise).</summary>
         public static Transform FrenzyFocus { get; private set; }
+        /// <summary>The full-moon night by the tent: the fishmen come up changed (see <see cref="FishmanTide"/>).</summary>
+        public static bool MoonNight { get; private set; }
 
         float next, moon;
+        bool mapWarmed;
         bool rewinding;
 
         void Awake() => Current = this;
         void OnDestroy()
         {
             if (Current != this) return;
-            Current = null; Frenzy = false; FrenzyFocus = null;
+            Survival.HeroSurvival.FatigueCap = 1f;
+            CoastWeather.StoryRain = false;
+            Current = null; Frenzy = false; FrenzyFocus = null; MoonNight = false;
             DayNightLighting.FullMoon = 0f;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Current = null; Frenzy = false; FrenzyFocus = null; }
+        static void ResetStatics() { Current = null; Frenzy = false; FrenzyFocus = null; MoonNight = false; }
 
         static GameSession S => GameSession.Current;
         static bool Has(string f) => S != null && S.Flags.Has(f);
@@ -79,11 +84,17 @@ namespace Ashvale.Coast
             DayNightLighting.FullMoon = moon;
             SeaFog.Amount = moon;
             Frenzy = dark && (campNight || homeward);
+            MoonNight = dark && campNight;
+            // escorting him there, the night by the tent and the way home: no sleep, and no running out of energy either
+            Survival.HeroSurvival.FatigueCap = NoSleep ? 0.5f : 1f;
+            // his long walk to your camp is made in the rain
+            CoastWeather.StoryRain = Has(Walking) && !Has(AtCamp);
             FrenzyFocus = Frenzy && KeeperEscort.Current != null && KeeperEscort.Current.Alive ? KeeperEscort.Current.transform : null;
 
             if (Cinematics.Cutscene.Active || Time.time < next) return;
             next = Time.time + 0.25f;
             GiveSketchMap(s);
+            if (!mapWarmed && UI.SketchMap.HeroHasMap()) { mapWarmed = true; UI.SketchMap.Prewarm(); }
             DriveKeeper(s, hour, dark, campNight, homeward);
             DriveBeats(s, hour, dark, campNight);
         }
@@ -160,13 +171,14 @@ namespace Ashvale.Coast
             s.ClearCoastCheckpoint();
             TurnInIfDone(HomeQuest);
             UIMessageEvent.Show("Tobias is on his stair — and nothing follows him up. He made it.", new Color(0.75f, 0.9f, 0.8f));
+            UIMessageEvent.Show("\"Go and sleep,\" he calls down. \"I'll keep the lamp burning all night. If there's a ship out there, it'll see us by morning.\"", new Color(0.85f, 0.85f, 0.75f));
         }
 
         void DriveBeats(GameSession s, float hour, bool dark, bool campNight)
         {
             int day = s.Clock.Day;
-            // the full moon: once, in the black hours of the night by the tent
-            if (campNight && !Has(MoonSeen) && hour >= CoastTime.BlackStart && hour < 5f) { Cinematics.StoryCutscenes.Play(Cinematics.StoryCutscenes.FullMoon); return; }
+            // the full moon: the moment it is up over the night by the tent (and the fog with it)
+            if (campNight && !Has(MoonSeen) && dark && moon > 0.9f && (hour >= CoastTime.DuskStart || hour < 5f)) { Cinematics.StoryCutscenes.Play(Cinematics.StoryCutscenes.FullMoon); return; }
             // through the night: dawn ends Shore Leave
             if (campNight && day > s.Flags.Number(CampDayKey, day) && hour >= CoastTime.DayStart && hour < CoastTime.DuskStart)
             {
@@ -179,6 +191,14 @@ namespace Ashvale.Coast
             // the afternoon after: he remembers his lamp (wherever you are)
             if (Has(NightDone) && !Has(Homeward) && (hour >= HomewardHour || hour < CoastTime.DayStart))
             {
+                // slept (or idled) past it: he'd be setting off in the dark, with the whole sea after him, and every
+                // rewind would land back there. Turn the clock back to the afternoon — he wakes you in good time.
+                if (hour > HomewardHour + 0.25f || hour < CoastTime.DayStart)
+                {
+                    int d = hour < CoastTime.DayStart ? day - 1 : day;
+                    s.Clock.SetTotalMinutes((d - 1) * Survival.GameClock.MinutesPerDay + HomewardHour * 60.0);
+                    UIMessageEvent.Show("Tobias shakes you awake. \"Up! The sun's going down — I have a lamp to light.\"", new Color(0.85f, 0.85f, 0.75f));
+                }
                 s.TakeCoastCheckpoint();   // dying from here on (him or you) comes back to this moment
                 Cinematics.StoryCutscenes.Play(Cinematics.StoryCutscenes.KeeperHomeward);
                 return;
@@ -189,6 +209,18 @@ namespace Ashvale.Coast
                 Cinematics.StoryCutscenes.Play(Cinematics.StoryCutscenes.ShipArrives);
                 return;
             }
+        }
+
+        /// <summary>Tobias is on the road or by your fire for the night: no going to bed.</summary>
+        public static bool NoSleep =>
+            (Has(Walking) && !Has(AtCamp)) || (Has(AtCamp) && !Has(NightDone)) || (Has(Homeward) && !Has(Home));
+        public const string NoSleepLine = "Not now — Tobias is counting on you to keep watch.";
+
+        /// <summary>The day after the camp night, sleep by day ends just before Tobias sets off home (not at dusk).</summary>
+        public static bool WakeForHomeward(float now, out float wakeHour)
+        {
+            wakeHour = HomewardHour - 0.1f;
+            return Has(NightDone) && !Has(Homeward) && now >= CoastTime.DayStart && now < wakeHour;
         }
 
         /// <summary>Tobias has fallen: back to the checkpoint (or the start of this dusk).</summary>

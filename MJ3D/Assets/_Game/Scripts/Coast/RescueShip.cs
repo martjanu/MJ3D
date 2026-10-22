@@ -18,6 +18,8 @@ namespace Ashvale.Coast
     public class RescueShip : MonoBehaviour
     {
         public GameObject shipModel;
+        [Tooltip("The ghost galleon of the full moon (Assets/Models/GhostShip).")]
+        public GameObject ghostModel;
         public NpcDefinition[] crew = new NpcDefinition[0];
 
         /// <summary>Where she lies: broadside to the west quay, bow to the west.</summary>

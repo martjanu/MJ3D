@@ -51,6 +51,7 @@ namespace Ashvale.AI
             if (hero == null) hero = Hero.Current;
             if (hero == null || !hero.IsAlive || ai.SkillBusy || ai.Status.IsStunned || !ai.IsAggro || ai.IsWindingUp) return;
             if (Time.time < nextSkill) return;
+            if (Mathf.Abs(hero.transform.position.y - transform.position.y) >= EnemyAI.VerticalReach) return;   // another floor
             Vector3 to = hero.transform.position - transform.position; to.y = 0f;
             var move = Pick(to.magnitude);
             if (move == null) return;
@@ -105,6 +106,7 @@ namespace Ashvale.AI
         /// <summary>True when the hero stands on the strip from <paramref name="from"/> along <paramref name="dir"/>.</summary>
         protected bool HeroOnStrip(Vector3 from, Vector3 dir, float length, float halfWidth)
         {
+            if (Mathf.Abs(hero.transform.position.y - from.y) >= EnemyAI.VerticalReach) return false;
             Vector3 p = hero.transform.position - from; p.y = 0f;
             float along = Vector3.Dot(p, dir);
             if (along < -0.5f || along > length) return false;
@@ -113,6 +115,7 @@ namespace Ashvale.AI
 
         protected bool HeroWithin(Vector3 center, float radius)
         {
+            if (Mathf.Abs(hero.transform.position.y - center.y) >= EnemyAI.VerticalReach) return false;
             Vector3 p = hero.transform.position - center; p.y = 0f;
             return p.magnitude <= radius + 0.3f;
         }

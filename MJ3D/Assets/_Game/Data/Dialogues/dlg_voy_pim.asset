@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_pim
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_pim
+  nodes:
+  - id: onions_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_galley
+      value: 3
+    line: "My onions! In the hatchway? I'll have words with somebody. Here \u2014
+      stew, hot, and a flask of the good water. No fish in it. Never fish."
+    choices:
+    - text: Smells wonderful.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_ch3_voy_galley
+        value: 0
+      - kind: 5
+        key: item_voy_onions
+        value: 1
+      - kind: 4
+        key: item_salted_fish
+        value: 3
+      - kind: 4
+        key: item_waterskin
+        value: 2
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "Out of my galley unless you're bringing something. ...You're not bringing
+      something. Well \u2014 you could. Some lump's moved my sack of onions and I
+      can't make a decent stew without."
+    choices:
+    - text: I'll find your onions.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_voy_galley
+        value: 0
+      effects:
+      - kind: 7
+        key: q_ch3_voy_galley
+        value: 0
+    - text: Why no fish?
+      next: fish
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: fish
+    entry: 0
+    entryConditions: []
+    line: Because I've seen what comes up out of these waters on a full moon, that's
+      why. Forty years at sea. Salt pork never looked at me funny.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

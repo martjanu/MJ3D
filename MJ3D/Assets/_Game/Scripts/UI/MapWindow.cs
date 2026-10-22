@@ -108,6 +108,7 @@ namespace Ashvale.UI
                 else if (DungeonManager.Current != null) Open();
                 else if (Desert.DesertManager.Current != null) DesertMap.Toggle();
                 else if (Coast.CoastManager.Current != null) SketchMap.Toggle();
+                else if (Voyage.VoyageManager.Current != null) WorldMap.Toggle();
                 else UIMessageEvent.Show("The map only makes sense underground.");
             }
             else if (IsOpen) GameWindow.HandleEsc();

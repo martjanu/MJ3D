@@ -12,7 +12,7 @@ using UnityEngine.AI;
 namespace Ashvale.Coast
 {
     /// <summary>
-    /// The fishmen of Saltreach. By day there are none (they are in the sea). From dusk they crawl up out of the
+    /// The fishmen of Saltreach. By day there are none (they are in the sea) — unless it rains: then some come up even by day. From dusk they crawl up out of the
     /// water at the quay edge, a few at a time and more as the night goes on (<see cref="CoastTime.FishmanTide"/>),
     /// and hunt for whoever is out in the streets. In the black hours the ones that come out are the deep kind:
     /// much stronger, and only then do they use their tricks. Every finished Chapter III quest brings more of them
@@ -25,8 +25,14 @@ namespace Ashvale.Coast
         public EnemyDefinition fishman, deepFishman;
         [Tooltip("Live fishmen at full tide with no quests done (each finished quest adds more).")]
         public int baseCount = 6;
-        [Tooltip("Each finished Chapter III quest brings this many more (and raises the ceiling by capPerQuest).")]
-        public int perQuest = 3, maxCount = 8, capPerQuest = 4, rainExtra = 4;
+        [Tooltip("The ceiling with no quests done; rain lets this many more out.")]
+        public int maxCount = 8, rainExtra = 4;
+        /// <summary>Each finished quest: this many more at full tide, and the ceiling this much higher.</summary>
+        const float PerQuest = 1f, CapPerQuest = 1.5f;
+        /// <summary>Daytime rain: a share of the night's numbers come up out of the grey water.</summary>
+        public const float RainDayTide = 0.35f;
+        /// <summary>The full-moon frenzy: health, damage and speed multipliers.</summary>
+        public const float MoonHealth = 0.6f, MoonDamage = 1.6f, MoonSpeed = 1.3f;
         [Tooltip("The frenzied nights (the keeper out in town): this many more, all hunting him.")]
         public int frenzyExtra = 10;
         public float spawnEvery = 2.2f;
@@ -124,15 +130,15 @@ namespace Ashvale.Coast
             if (s == null || s.Clock == null || hero == null || enemyPrefab == null || fishman == null || spots.Count == 0) return;
             for (int i = live.Count - 1; i >= 0; i--) if (live[i] == null || live[i].IsDead) live.RemoveAt(i);
             float hour = s.Clock.Hour;
-            float tide = Unlocked(s) ? CoastTime.FishmanTide(hour) : 0f;
+            bool rain = CoastWeather.Current != null && CoastWeather.Current.Raining;
+            float tide = Unlocked(s) ? Mathf.Max(CoastTime.FishmanTide(hour), rain ? RainDayTide : 0f) : 0f;
             if (tide <= 0f || Cinematics.Cutscene.Active || Time.time < nextSpawn) return;
             nextSpawn = Time.time + spawnEvery;
 
             int done = QuestsDone(s);
-            bool rain = CoastWeather.Current != null && CoastWeather.Current.Raining;
             bool frenzy = Chapter3Story.Frenzy;
-            int cap = maxCount + capPerQuest * done + (rain ? rainExtra : 0) + (frenzy ? frenzyExtra : 0);
-            int target = Mathf.Min(cap, Mathf.RoundToInt(((baseCount + perQuest * done) * (rain ? 1.6f : 1f) + (frenzy ? frenzyExtra : 0)) * Mathf.Max(tide, frenzy ? 0.6f : 0f)));
+            int cap = maxCount + Mathf.RoundToInt(CapPerQuest * done) + (rain ? rainExtra : 0) + (frenzy ? frenzyExtra : 0);
+            int target = Mathf.Min(cap, Mathf.RoundToInt(((baseCount + PerQuest * done) * (rain ? 1.3f : 1f) + (frenzy ? frenzyExtra : 0)) * Mathf.Max(tide, frenzy ? 0.6f : 0f)));
             if (frenzy) nextSpawn = Time.time + spawnEvery * 0.5f;
             bool black = CoastTime.Blackness(hour) > 0.5f;
             // the keeper's job: in the black hours make sure some of the deep ones come out near the hero
@@ -145,16 +151,19 @@ namespace Ashvale.Coast
 
         int CountDeep() { int n = 0; foreach (var e in live) if (e != null && e.Definition != null && deepFishman != null && e.Definition.id == deepFishman.id) n++; return n; }
 
-        /// <summary>Stats for the current progress: every finished quest +20%, rain +25%.</summary>
+        /// <summary>Stats for the current progress: every finished quest +20%, rain +25%. Under the full moon they come
+        /// up frenzied: hitting much harder and faster, but with less in them (60% of the health).</summary>
         EnemyDefinition Scaled(EnemyDefinition def, int done, bool rain)
         {
-            int key = done * 2 + (rain ? 1 : 0);
+            bool moon = Chapter3Story.MoonNight;
+            int key = done * 4 + (rain ? 1 : 0) + (moon ? 2 : 0);
             if (scaledFor != key) { foreach (var v in scaled.Values) if (v != null) Destroy(v); scaled.Clear(); scaledFor = key; }
             if (scaled.TryGetValue(def, out var d) && d != null) return d;
             d = Instantiate(def);
             d.name = def.name;
             float k = (1f + 0.2f * done) * (rain ? 1.25f : 1f);
             d.maxHealth *= k; d.attackDamage *= k; d.xp = Mathf.RoundToInt(d.xp * (1f + 0.15f * done));
+            if (moon) { d.maxHealth *= MoonHealth; d.attackDamage *= MoonDamage; d.moveSpeed *= MoonSpeed; d.displayName = "Frenzied " + def.displayName; }
             scaled[def] = d;
             return d;
         }
@@ -176,6 +185,7 @@ namespace Ashvale.Coast
             var e = EnemyFactory.Spawn(enemyPrefab, Scaled(def, done, rain), spot.land, Yaw(spot.water, spot.land), root, staging);
             if (e == null) return;
             live.Add(e);
+            if (Chapter3Story.MoonNight) FishmanBrain.Frenzied(e);
             e.gameObject.AddComponent<FishmanBrain>().Emerge(spot.water, spot.land, close);
         }
 
@@ -190,7 +200,7 @@ namespace Ashvale.Coast
             var s = GameSession.Current;
             if (!Unlocked(s) || enemyPrefab == null || fishman == null) return;
             int done = QuestsDone(s);
-            int n = Mathf.Min(16, Mathf.RoundToInt(1f + 1.7f * done));
+            int n = Mathf.Min(12, Mathf.RoundToInt(1f + 1.3f * done));
             foreach (var e in live) if (e != null && !e.IsDead && e.TryGetComponent(out FishmanBrain b) && b.Lurker) n--;
             if (n <= 0) return;
             var houses = Object.FindObjectsByType<HouseLevels>(FindObjectsSortMode.None);
@@ -344,6 +354,55 @@ namespace Ashvale.Coast
 
         void OnDestroy() { Drop(); }
 
+        /// <summary>The full-moon look: a cold blue cast and two glowing eyes.</summary>
+        public static void Frenzied(EnemyAI e)
+        {
+            e.Damageable.SetTint(new Color(0.5f, 0.75f, 1.45f));
+            MoonEyes(e.transform);
+        }
+
+        /// <summary>Two glowing moon-blue eyes on whatever wears a fishman's body (cutscene actors too).</summary>
+        public static void MoonEyes(Transform root)
+        {
+            Transform head = null;
+            var anim = root.GetComponentInChildren<Animator>();
+            if (anim != null && anim.isHuman) head = anim.GetBoneTransform(HumanBodyBones.Head);
+            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color"));
+            var glow = new Color(0.45f, 0.9f, 1f) * 2.2f;
+            mat.color = glow; if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", glow);
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var eye = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                Object.Destroy(eye.GetComponent<Collider>());
+                eye.name = "Moon Eye";
+                var r = eye.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (head != null)
+                {
+                    eye.transform.SetParent(head, false);
+                    eye.transform.position = head.position + root.forward * 0.13f + root.right * side * 0.06f + Vector3.up * 0.04f;
+                    eye.transform.localScale = Vector3.one * (0.08f / Mathf.Max(0.01f, head.lossyScale.x));
+                }
+                else
+                {
+                    eye.transform.SetParent(root, false);
+                    eye.transform.localPosition = new Vector3(side * 0.07f, 1.62f, 0.2f);
+                    eye.transform.localScale = Vector3.one * 0.09f;
+                }
+            }
+        }
+
+        bool vanishing;
+        /// <summary>Under the full moon the dead don't lie long: they melt into the stones in a few seconds.</summary>
+        IEnumerator Vanish()
+        {
+            vanishing = true;
+            yield return new WaitForSeconds(MoonCorpseSeconds - 1.5f);
+            Vector3 from = transform.position;
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 1.5f) { transform.position = from + Vector3.down * (1.2f * t); yield return null; }
+            Destroy(gameObject);
+        }
+        const float MoonCorpseSeconds = 7f;
+
         /// <param name="huntHero">Sent out for the keeper's job: it drifts toward the hero's part of town (still has to see them).</param>
         public void Emerge(Vector3 water, Vector3 land, bool huntHero = false)
         {
@@ -373,13 +432,24 @@ namespace Ashvale.Coast
 
         void Update()
         {
-            if (busy || ai == null || ai.IsDead) { if (ai != null && ai.IsDead) Drop(); return; }
+            if (ai != null && !ai.enabled && (busy || leaving) && !ai.Damageable.IsAlive)
+            {
+                // cut down mid-climb (or on its way back into the water): stop there and fall like any other
+                StopAllCoroutines(); busy = false; leaving = false;
+                ai.enabled = true;   // its OnEnable sees the 0 HP and runs the death
+            }
+            if (busy || ai == null || ai.IsDead)
+            {
+                if (ai != null && ai.IsDead) { Drop(); if (!vanishing && Chapter3Story.MoonNight) StartCoroutine(Vanish()); }
+                return;
+            }
             var s = GameSession.Current;
             var hero = Hero.Current;
             bool day = s != null && s.Clock != null && !CoastTime.IsDark(s.Clock.Hour);
             HideOffFloor();
             if (Lurker && !day) { Lurker = false; House = null; }   // dusk: out with the rest of them
-            if ((day || !FishmanTide.Unlocked(s)) && !leaving && !Hooked && !Lurker) { Drop(); StartCoroutine(BackToSea()); return; }
+            bool rain = CoastWeather.Current != null && CoastWeather.Current.Raining;   // daytime rain keeps them out
+            if (((day && !rain) || !FishmanTide.Unlocked(s)) && !leaving && !Hooked && !Lurker) { Drop(); StartCoroutine(BackToSea()); return; }
             if (leaving || agent == null || !agent.isOnNavMesh) return;
             if (ai.IsAggro) { Drop(); Retarget(hero); return; }   // fighting: the AI does the rest
 

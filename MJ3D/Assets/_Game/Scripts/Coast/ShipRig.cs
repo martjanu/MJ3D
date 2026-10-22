@@ -21,7 +21,10 @@ namespace Ashvale.Coast
 
         readonly List<Renderer> roofAft = new List<Renderer>(), roofFore = new List<Renderer>(), rig = new List<Renderer>();
         readonly List<Collider> roofAftCols = new List<Collider>(), roofForeCols = new List<Collider>();
-        GameObject sailsSet, sailsFurled, sailsTorn, gangway, gangwayOther;
+        readonly List<GameObject> sailsSet = new List<GameObject>(), sailsFurled = new List<GameObject>(), sailsTorn = new List<GameObject>();
+        GameObject gangway, gangwayOther;
+        // a mast with its own sails and rigging under one pivot at its foot (the model splits them as *_Fore, *_Main, *_Mizzen)
+        readonly Dictionary<string, Transform> mastGroups = new Dictionary<string, Transform>();
         NavMeshSurface surface;
         NavMeshLink link;
         bool aftHidden, foreHidden, walkable;
@@ -49,7 +52,7 @@ namespace Ashvale.Coast
                 var rend = go.GetComponent<Renderer>();
                 bool hidden = n.Contains("Hidden_");
                 bool isWalk = n.StartsWith("Walk") , isWall = n.StartsWith("Wall") || n == "Hull";
-                if (n.StartsWith("Sails_Set")) sailsSet = go; else if (n.StartsWith("Sails_Furled")) sailsFurled = go; else if (n.StartsWith("Sails_Torn")) sailsTorn = go;
+                if (n.StartsWith("Sails_Set")) sailsSet.Add(go); else if (n.StartsWith("Sails_Furled")) sailsFurled.Add(go); else if (n.StartsWith("Sails_Torn")) sailsTorn.Add(go);
                 if (n.StartsWith("Walk_Gangway_R")) gangway = go; else if (n.StartsWith("Walk_Gangway_L")) gangwayOther = go;
                 if (hidden && rend != null) rend.enabled = false;
                 if (rend != null) rend.shadowCastingMode = n.StartsWith("Deco_Rigging") ? UnityEngine.Rendering.ShadowCastingMode.Off : rend.shadowCastingMode;
@@ -68,17 +71,48 @@ namespace Ashvale.Coast
                 if (n.StartsWith("Deco_Masts") || n.StartsWith("Deco_Rigging") || n.StartsWith("Sails_")) if (rend != null) rig.Add(rend);
             }
             if (gangwayOther != null) gangwayOther.SetActive(false);   // the sea side
-            if (ghost) MakeGhost();
+            GroupMasts();
+            Galleon = false;
+            foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Deco_HullRot")) { Galleon = true; break; }
+            if (ghost && !Galleon) MakeGhost();
             Sails(ghost ? SailSet.Torn : SailSet.Furled);
-            AddLamps(ghost);
+            if (Galleon) AddGalleonLamps(); else AddLamps(ghost);
         }
 
         public void Sails(SailSet s)
         {
-            if (sailsSet != null) sailsSet.SetActive(s == SailSet.Set);
-            if (sailsFurled != null) sailsFurled.SetActive(s == SailSet.Furled);
-            if (sailsTorn != null) sailsTorn.SetActive(s == SailSet.Torn);
+            var want = s == SailSet.Set ? sailsSet : s == SailSet.Furled ? sailsFurled : sailsTorn;
+            if (want.Count == 0) return;   // a model with only one set (the ghost galleon's rags) keeps it
+            foreach (var g in sailsSet) if (g != null) g.SetActive(s == SailSet.Set);
+            foreach (var g in sailsFurled) if (g != null) g.SetActive(s == SailSet.Furled);
+            foreach (var g in sailsTorn) if (g != null) g.SetActive(s == SailSet.Torn);
         }
+
+        /// <summary>Gather each mast's pieces (mast, its sails, its rigging) under one pivot at the mast's foot.</summary>
+        void GroupMasts()
+        {
+            foreach (var which in new[] { "Fore", "Main", "Mizzen" })
+            {
+                Transform mast = null;
+                var pieces = new List<Transform>();
+                foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
+                {
+                    string n = mf.gameObject.name;
+                    if (!n.EndsWith("_" + which)) continue;
+                    if (n.StartsWith("Deco_Masts")) mast = mf.transform;
+                    if (n.StartsWith("Deco_Masts") || n.StartsWith("Sails_") || n.StartsWith("Deco_Rigging")) pieces.Add(mf.transform);
+                }
+                if (mast == null) continue;
+                var g = new GameObject("Mast_" + which).transform;
+                g.SetParent(mast.parent, false);
+                g.SetPositionAndRotation(mast.position, mast.rotation);
+                foreach (var p in pieces) p.SetParent(g, true);
+                mastGroups[which] = g;
+            }
+        }
+
+        /// <summary>A whole mast (with its sails and rigging), pivoting at its foot: "Fore", "Main" or "Mizzen". Null if the model isn't split.</summary>
+        public Transform Mast(string which) => mastGroups.TryGetValue(which, out var t) ? t : null;
 
         /// <summary>The gangway down to the quay (out by day, pulled in at night).</summary>
         public void Gangway(bool down)
@@ -174,6 +208,16 @@ namespace Ashvale.Coast
             if (!ghost)
                 foreach (var p in cabin) lamps.Add(Lamp(p, warm, 6.5f));
             foreach (var p in new[] { B(-4.4f, 41.8f, 6.9f), B(0f, 41.8f, 7.5f), B(4.4f, 41.8f, 6.9f) }) lamps.Add(Lamp(p, warm, 12f));
+        }
+
+        /// <summary>The ghost galleon (its own model, already rotten and glowing): no ship's lamps, a cold green glow.</summary>
+        public bool Galleon { get; private set; }
+
+        void AddGalleonLamps()
+        {
+            var green = new Color(0.35f, 1f, 0.6f);
+            foreach (var p in new[] { B(-3f, 40.7f, 10.6f), B(0f, 40.7f, 10.6f), B(3f, 40.7f, 10.6f) }) lamps.Add(Lamp(p, green, 12f));
+            foreach (var p in new[] { B(0f, 14.2f, 4.5f), B(-3f, -3f, 6.3f), B(0f, -25.8f, 6.6f), B(0f, 33f, 6.5f) }) lamps.Add(Lamp(p, green, 8f));
         }
 
         Light Lamp(Vector3 local, Color c, float range)

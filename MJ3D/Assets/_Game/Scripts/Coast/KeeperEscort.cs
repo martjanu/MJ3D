@@ -66,6 +66,7 @@ namespace Ashvale.Coast
             dmg = GetComponent<Damageable>();
             if (dmg == null) dmg = gameObject.AddComponent<Damageable>();
             dmg.Configure(MaxHp, 1.2f, 3f, null, CreatureTag.None);
+            dmg.Friendly = true;   // a click on him is a click to talk, never a swing
             dmg.Died += OnDied;
             dmg.Damaged += OnHurt;
         }
@@ -73,7 +74,8 @@ namespace Ashvale.Coast
         void OnDestroy()
         {
             if (Current == this) Current = null;
-            if (dmg != null) { dmg.Died -= OnDied; dmg.Damaged -= OnHurt; }
+            if (dmg != null) { dmg.Died -= OnDied; dmg.Damaged -= OnHurt; dmg.Friendly = false; }
+            if (brain != null) brain.BusyMessage = null;
             if (bar != null) Destroy(bar.gameObject);
         }
 
@@ -81,6 +83,7 @@ namespace Ashvale.Coast
         {
             if (m == mode && onStairs) return;
             mode = m;
+            brain.BusyMessage = Walking(m) ? BusyLine : null;
             if (onArrive != null) arrived = onArrive;
             if (onHome != null) home = onHome;
             if (m == Mode.None) { brain.Direct(false); if (bar != null) bar.gameObject.SetActive(false); return; }
@@ -95,6 +98,9 @@ namespace Ashvale.Coast
             if (!brain.Directed) brain.Direct(true);
             if (agent.isOnNavMesh) agent.Warp(p); else { agent.enabled = false; transform.position = p; agent.enabled = true; agent.Warp(p); }
         }
+
+        const string BusyLine = "Tobias waves you off without slowing down. \"Talk later — keep your eyes on the alleys!\"";
+        static bool Walking(Mode m) => m == Mode.Outbound || m == Mode.Homeward;
 
         public static Vector3 CampSpot()
         {
@@ -132,7 +138,7 @@ namespace Ashvale.Coast
                     if (InTower) { GoDownstairs(); return; }
                     {
                         Vector3 to = CampSpot();
-                        if (Flat(to - transform.position) < 1.6f) { agent.ResetPath(); var a = arrived; arrived = null; mode = Mode.Camp; a?.Invoke(); return; }
+                        if (Flat(to - transform.position) < 1.6f) { agent.ResetPath(); var a = arrived; arrived = null; mode = Mode.Camp; brain.BusyMessage = null; a?.Invoke(); return; }
                         if (GateInTheWay(to)) return;
                         pathLeft = PathLength(to);
                         float secs = SecondsUntil(ArriveBy);
@@ -225,6 +231,7 @@ namespace Ashvale.Coast
             yield return stair.CarryUp(transform, true, 2.2f);
             onStairs = false;
             mode = Mode.None;
+            brain.BusyMessage = null;
             brain.Direct(false);
             if (dmg != null) dmg.Heal(MaxHp);
         }

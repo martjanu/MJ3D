@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// Screen-space health bars ("300 / 300") above enemies that are fighting or hurt and near the hero.
+    /// Screen-space health bars ("300 / 300") above enemies near the hero that are after the hero (and can be seen).
     /// Widgets are pooled and only re-texted when the numbers change.
     /// </summary>
     public class EnemyHealthBars : MonoBehaviour
@@ -51,7 +51,8 @@ namespace Ashvale.UI
                 var e = all[i];
                 if (e.IsDead) continue;
                 var hp = e.Damageable.Health;
-                bool relevant = e.IsAggro || hp.Current < hp.Max;
+                // only those coming for the hero: no names drifting about behind walls, or over a fight with someone else
+                bool relevant = e.IsAggro && e.AltTarget == null && e.Visible;
                 if (!relevant || (e.transform.position - heroPos).sqrMagnitude > maxSq) continue;
 
                 float height = 2.1f * e.Definition.scale + 0.3f;

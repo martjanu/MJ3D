@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_mate
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_mate
+  nodes:
+  - id: glass_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_spyglass
+      value: 3
+    line: "There it is. Up by the bell, I'll wager \u2014 Kell watching for land
+      that isn't there. Here, take these. My mother swore by them, and she sailed
+      till she was eighty."
+    choices:
+    - text: Thanks.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_ch3_voy_spyglass
+        value: 0
+      - kind: 5
+        key: item_voy_spyglass
+        value: 1
+      - kind: 4
+        key: item_minor_mana_potion
+        value: 2
+      - kind: 4
+        key: item_ship_biscuit
+        value: 2
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "Mind the lines. Don't whistle on deck. And if you're bored, the bosun's
+      lost his spyglass again \u2014 find it and I'll make it worth your while."
+    choices:
+    - text: I'll look for the spyglass.
+      next: 
+      conditions:
+      - kind: 5
+        key: q_ch3_voy_spyglass
+        value: 0
+      effects:
+      - kind: 7
+        key: q_ch3_voy_spyglass
+        value: 0
+    - text: Why no whistling?
+      next: whistle
+      conditions: []
+      effects: []
+    - text: What's in these waters?
+      next: waters
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: whistle
+    entry: 0
+    entryConditions: []
+    line: Whistle on deck and you whistle up a wind. Whistle at night and you whistle
+      up something else. I don't make the rules. The sea does.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: waters
+    entry: 0
+    entryConditions: []
+    line: "Sharks. Whales. Weed you could walk on. And further out \u2014 things
+      that never come up in daylight. My grandfather saw an arm come out of the water
+      once, longer than a mast. He was drunk. Mostly."
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -95,7 +95,11 @@ namespace Ashvale.UI
         }
 
         /// <summary>Spells change only where it's safe: Ashvale, or Sunwell in Chapter II.</summary>
-        static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage);
+        static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage)
+                              || InSaltreachSquare;
+
+        /// <summary>Saltreach (Chapter III): spells can be changed anywhere in the town.</summary>
+        static bool InSaltreachSquare => Coast.CoastManager.Current != null;
 
         public void Refresh()
         {
@@ -105,7 +109,7 @@ namespace Ashvale.UI
             note.text = hoverText != null ? hoverText
                       : learned.Count == 0 ? "You don't know any spells yet. Skill books teach them."
                       : inTown ? "Pick the four spells you take out with you. Hover a spell to read it."
-                               : "<color=#FF9A80>You can only change your spells in town.</color> Read new skill books from your bag.";
+                               : (Coast.CoastManager.Current != null ? "<color=#FF9A80>You can only change your spells in the safety of the town square.</color> Read new skill books from your bag." : "<color=#FF9A80>You can only change your spells in town.</color> Read new skill books from your bag.");
             for (int k = 0; k < 4; k++)
             {
                 slotIcons[k].Refresh();
@@ -146,7 +150,7 @@ namespace Ashvale.UI
         void Assign(int key, SkillDefinition s)
         {
             if (Caster == null || key < 0) return;
-            if (!InTown) { UIMessageEvent.Warn("You can only change your spells in town (Ashvale or Sunwell)."); return; }
+            if (!InTown) { UIMessageEvent.Warn(Coast.CoastManager.Current != null ? "You can only change your spells in the town square (behind the walls)." : "You can only change your spells in town (Ashvale or Sunwell)."); return; }
             caster.Assign(key, s);
             Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.5f, 1.1f);
             Refresh();

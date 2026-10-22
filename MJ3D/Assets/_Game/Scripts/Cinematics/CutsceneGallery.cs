@@ -151,6 +151,21 @@ namespace Ashvale.Cinematics
                 if (Coast.RescueShip.Current != null && Coast.RescueShip.Current.Ship == null) Coast.RescueShip.Current.Moor(true);
                 SailAwayCutscene.Play();
             }));
+            Add("The ghost ship", "At sea · the fourth night", "The full moon, the fog — the galleon grinds alongside and the plank comes down", () => OnVoyage(Voyage.VoyageAttack.Phase.Intro));
+            Add("The Moonbound", "At sea · the Kittiwake", "Full night: their champion leaps across from the galleon", () => OnVoyage(Voyage.VoyageAttack.Phase.BossIntro));
+            Add("The kraken", "At sea · the Kittiwake", "Beaten to his knees — and something takes him from below", () => OnVoyage(Voyage.VoyageAttack.Phase.KrakenIntro));
+            Add("She goes down", "At sea · the galleon", "Across the plank: the Kittiwake sinks, the ghost ship slips into the fog", () => OnVoyage(Voyage.VoyageAttack.Phase.Ending));
+        }
+
+        IEnumerator OnVoyage(Voyage.VoyageAttack.Phase phase)
+        {
+            yield return Go(GameSession.VoyageScene, GameSession.ArriveVoyage);
+            Voyage.VoyageAttack.SetupTestEvening();
+            for (float t = 0f; t < 5f && Voyage.VoyageAttack.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (Voyage.VoyageAttack.Current == null) { Status("The voyage didn't load."); yield break; }
+            Voyage.VoyageAttack.Current.DebugJump(phase);
+            yield return WaitForCutscene(8f);
         }
 
         int chapterOf = 1;

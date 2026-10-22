@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Coast.unity
     guid: 8faf71c7ecdff7849a02f2add24bb501
+  - enabled: 1
+    path: Assets/_Game/Scenes/Voyage.unity
+    guid: 0f4a316f31d7c3b4493a64355473e8d3
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

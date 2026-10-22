@@ -1280268,6 +1280268,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Coast.RescueShip
   shipModel: {fileID: 919132149155446097, guid: 8761f8cc213df97428576c01546fcacc, type: 3}
+  ghostModel: {fileID: 919132149155446097, guid: c8308193774d85946a1fac8512a46d0f, type: 3}
   crew:
   - {fileID: 11400000, guid: 49e3ee9b9bd1aaf40a9bfcb28b64012a, type: 2}
   - {fileID: 11400000, guid: c53ea4a15cb84f246a8d8811bc320396, type: 2}
@@ -1444197,9 +1444198,7 @@ MonoBehaviour:
   fishman: {fileID: 11400000, guid: 4ef734801dcd289478b75fd0b6b5261a, type: 2}
   deepFishman: {fileID: 11400000, guid: 60e601a2d16dc4047aa04e0d4980207a, type: 2}
   baseCount: 6
-  perQuest: 2
   maxCount: 8
-  capPerQuest: 3
   rainExtra: 4
   frenzyExtra: 10
   spawnEvery: 2.2

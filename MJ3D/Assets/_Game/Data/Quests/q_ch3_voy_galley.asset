@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_voy_galley
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_voy_galley
+  title: Galley Hands
+  description: Old Pim has lost a sack of onions somewhere between the hold and his
+    galley, and he won't cook without them. It's probably in the main hatchway.
+  main: 0
+  giver: Old Pim
+  turnInHint: Bring the onions to Old Pim in the forward cabin.
+  objectives:
+  - kind: 1
+    key: item_voy_onions
+    count: 1
+    text: Find the sack of onions (the main hatch?)
+  reward:
+    gold: 0
+    xp: 0
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

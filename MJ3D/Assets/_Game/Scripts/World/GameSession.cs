@@ -37,6 +37,10 @@ namespace Ashvale.World
         public const string DesertScene = "Desert";
         /// <summary>Chapter III: Saltreach, the drowned port.</summary>
         public const string CoastScene = "Coast";
+        /// <summary>Chapter III, the crossing: aboard the Kittiwake at sea.</summary>
+        public const string VoyageScene = "Voyage";
+        /// <summary>Arriving aboard as she stands out to sea (the end of the farewell cutscene).</summary>
+        public const string ArriveVoyage = "voyage";
         /// <summary>Chapter III: over the last dune, looking down at Saltreach.</summary>
         public const string ArriveChapter3 = "chapter3";
         /// <summary>Chapter III: woke up in the town hall after dying in Saltreach.</summary>
@@ -138,7 +142,7 @@ namespace Ashvale.World
                 LoadPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
                 LoadYaw = snap.yaw;
                 RewindReason = why;
-                Travel(CoastScene, ArriveLoad);
+                Travel(string.IsNullOrEmpty(snap.scene) ? CoastScene : snap.scene, ArriveLoad);   // Saltreach, or the ship at sea
             }
             else { RewindReason = why; Travel(CoastScene, ArriveCoastRespawn); }
             return true;
@@ -281,6 +285,7 @@ namespace Ashvale.World
         public void Arrived(string title, string subtitle)
         {
             IsTraveling = false;
+            if (refreshAfterDeath) WakeAfterDeath();
             LastArrivalId = ArrivalId;
             ArrivalId = null;
             EventBus.Publish(new SceneEnteredEvent { title = title, subtitle = subtitle });
@@ -395,6 +400,7 @@ namespace Ashvale.World
             if (Cinematics.CutsceneGallery.Testing) return "Saving is off in the cutscene gallery and the test scenes.";
             if (StartedInScene) return "Saving is off: this game was started straight from a scene in the editor, not from the title screen.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
+            if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";
@@ -502,6 +508,7 @@ namespace Ashvale.World
             handlingDeath = true;
             yield return new WaitForSeconds(deathScreenSeconds);
             handlingDeath = false;
+            refreshAfterDeath = true;   // however it comes back, you wake half-fed, half-rested, healed
             var hero = Hero.Current;
             if (hero == null || hero.IsAlive) yield break;
 
@@ -537,7 +544,8 @@ namespace Ashvale.World
                 yield break;
             }
             // Chapter III: died in the night in Saltreach — back to the start of this dusk, waking by the fountain
-            if (SceneManager.GetActiveScene().name == CoastScene && coastCheckpoint != null && RewindCoast("You fall... and wake where it began.")) yield break;
+            string here = SceneManager.GetActiveScene().name;
+            if ((here == CoastScene || here == VoyageScene) && coastCheckpoint != null && RewindCoast(here == VoyageScene ? "Again. Hold the deck." : "You fall... and wake where it began.")) yield break;
             if (SceneManager.GetActiveScene().name == CoastScene && duskSnapshot != null)
             {
                 var snap = duskSnapshot;
@@ -554,7 +562,24 @@ namespace Ashvale.World
             var dm = DungeonManager.Current;
             var spawn = SpawnPoint.Find(ArriveNewGame);
             hero.Revive(dm != null ? dm.RespawnPosition : spawn != null ? spawn.transform.position : hero.transform.position);
+            WakeAfterDeath();
         }
+
+        bool refreshAfterDeath;
+        /// <summary>Waking from a death (back at the last save or checkpoint): full health and mana, and food,
+        /// energy and water all at half, whatever they were when that save was made.</summary>
+        void WakeAfterDeath()
+        {
+            refreshAfterDeath = false;
+            var hero = Hero.Current;
+            if (hero == null) return;
+            if (hero.TryGetComponent(out Survival.HeroSurvival sv)) sv.Restore(DeathNeeds, 1f - DeathNeeds);
+            if (hero.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(dn.BodyTemp, DeathNeeds);
+            hero.Damageable.Health.Fill();
+            hero.Mana.Fill();
+            hero.Stamina.Fill();
+        }
+        public const float DeathNeeds = 0.5f;
 
         /// <summary>
         /// Spawns the persistent rig once, after the first scene loaded. Scenes that bring their own hero

@@ -13,6 +13,9 @@ namespace Ashvale.World
         BuildingInterior building;
         float nextRoomCheck;
 
+        /// <summary>Kept hidden by someone else (its owner is on a hidden floor of the lighthouse).</summary>
+        public bool ForceHidden { get; set; }
+
         void Awake() => rend = GetComponent<Renderer>();
 
         void LateUpdate()
@@ -33,6 +36,7 @@ namespace Ashvale.World
                 foreach (var b in BuildingInterior.All) if (b.Contains(transform.position)) { building = b; break; }
             }
             if (building != null && !building.HeroInside) visible = false;
+            if (ForceHidden) visible = false;
             if (rend != null) rend.enabled = visible;
         }
     }

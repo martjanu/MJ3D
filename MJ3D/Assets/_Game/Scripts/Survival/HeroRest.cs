@@ -163,36 +163,55 @@ namespace Ashvale.Survival
         public static float HoursUntil(float now, float targetHour) { float h = (targetHour - now + 24f) % 24f; return h < 1f ? h + 24f : h; }
 
         /// <summary>Sleep in the pitched tent: safe, restores everything, saves, and the tent becomes where you wake after dying out here.</summary>
-        public bool SleepInTent(Vector3 tentPosition, float hours)
+        public bool SleepInTent(Vector3 tentPosition, float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f) || EnemyAI.AwakeEnemyNear(tentPosition, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
-            StartCoroutine(TentSleep(hours));
+            StartCoroutine(TentSleep(hours, nap));
             return true;
         }
 
-        IEnumerator TentSleep(float hours)
+        IEnumerator TentSleep(float hours, bool nap)
         {
-            yield return Begin("You crawl into the tent and pull the flap shut...");
-            yield return SleepCore(hours, 0f);
+            yield return Begin(nap ? "You crawl into the tent for a short sleep..." : "You crawl into the tent and pull the flap shut...");
+            yield return nap ? Nap(hours) : SleepCore(hours, 0f);
             if (GameSession.Current != null) GameSession.Current.MarkCampCheckpoint();
-            yield return End(true, Coast.CoastManager.Current != null ? "You wake in your tent in the square, rested. Gulls, and the sea beyond the walls." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
+            yield return End(true, nap ? NapLine(hours) : Coast.CoastManager.Current != null ? "You wake in your tent in the square, rested. Gulls, and the sea beyond the walls." : "You wake in your tent, rested. If the desert gets you, you'll wake here.");
         }
 
         /// <summary>The spare cot in the lighthouse lamp room (the keeper lets you, once you've met).</summary>
-        public bool SleepInLighthouse(float hours)
+        public bool SleepInLighthouse(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
-            StartCoroutine(LighthouseSleep(hours));
+            StartCoroutine(LighthouseSleep(hours, nap));
             return true;
         }
 
-        IEnumerator LighthouseSleep(float hours)
+        IEnumerator LighthouseSleep(float hours, bool nap)
         {
             yield return Begin("You stretch out on the keeper's spare cot. The lamp ticks and hums overhead...");
-            yield return SleepCore(hours, 0f);
-            yield return End(true, "You wake in the lighthouse, rested. Tobias is muttering over his log.");
+            yield return nap ? Nap(hours) : SleepCore(hours, 0f);
+            yield return End(true, nap ? NapLine(hours) : "You wake in the lighthouse, rested. Tobias is muttering over his log.");
+        }
+
+        /// <summary>The guest bunk aboard the Kittiwake.</summary>
+        public bool SleepAboard(float hours, bool nap = false)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (Voyage.VoyageManager.NoSleep) { UIMessageEvent.Warn(Voyage.VoyageManager.NoSleepLine); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(AboardSleep(hours, nap));
+            return true;
+        }
+
+        IEnumerator AboardSleep(float hours, bool nap)
+        {
+            yield return Begin("You climb into your bunk. The ship creaks and sways...");
+            yield return nap ? Nap(hours) : SleepCore(hours, 0f);
+            yield return End(true, nap ? NapLine(hours) : "You wake to the slap of water on the hull and the cook banging pans forward.");
         }
 
         // ---------------- time skips ----------------
@@ -232,6 +251,27 @@ namespace Ashvale.Survival
             EventBus.Publish(new FadeRequestEvent { dark = true });
             yield return new WaitForSeconds(1.2f);
         }
+
+        /// <summary>A sleep of this many hours gives everything back; a shorter nap gives back its share.</summary>
+        public const float FullRestHours = 8f;
+
+        /// <summary>A short sleep: energy, health and mana come back in proportion to the hours slept.</summary>
+        IEnumerator Nap(float hours)
+        {
+            float k = Mathf.Clamp01(hours / FullRestHours);
+            if (k >= 0.999f) { yield return SleepCore(hours, 0f); yield break; }
+            SkipHours(hours, Cfg.sleepHungerRate);
+            survival.Needs.SetFatigue(Mathf.Max(0f, survival.Needs.Fatigue - k));
+            if (hero.IsAlive)
+            {
+                hero.Damageable.Health.Restore(hero.Damageable.Health.Max * k);
+                hero.Mana.Restore(hero.Mana.Max * k);
+                hero.Stamina.Fill();
+            }
+            yield return null;
+        }
+
+        static string NapLine(float hours) => "You wake after " + hours.ToString("0") + (hours < 1.5f ? " hour" : " hours") + ", a little rested.";
 
         IEnumerator SleepCore(float hours, float fatigueAfter)
         {

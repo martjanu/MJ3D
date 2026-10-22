@@ -19,6 +19,12 @@ namespace Ashvale.Interaction
 
         public static float Distance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
+        /// <summary>Reachable from here, not through a floor or ceiling (stairs, used from anywhere, are the exception).</summary>
+        public static bool SameFloor(Vector3 hero, IInteractable it)
+            => it.InteractRange > 50f || Mathf.Abs(it.InteractPoint.y - hero.y) < MaxRise;
+        /// <summary>The most an interactable may sit above or below the hero's feet: well under one storey.</summary>
+        public const float MaxRise = 2.4f;
+
         void Awake() => hero = GetComponent<Hero>();
 
         void OnEnable()
@@ -52,7 +58,7 @@ namespace Ashvale.Interaction
             if (pendingComponent == null || !hero.IsAlive || !pending.CanInteract) { Cancel(); return; }
 
             float d = Distance(transform.position, pending.InteractPoint);
-            if (d <= pending.InteractRange)
+            if (d <= pending.InteractRange && SameFloor(transform.position, pending))
             {
                 hero.Movement.Stop();
                 var target = pending;

@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch3_boarders
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch3_boarders
+  title: Repel Boarders
+  description: Under the full moon a dead galleon came out of the fog and grappled
+    alongside. Its crew are coming across the plank. Hold the deck.
+  main: 1
+  giver: Captain Maren Holt
+  turnInHint: The last of them are over the side.
+  objectives:
+  - kind: 5
+    key: ch3_wave1
+    count: 1
+    text: Throw back the first rush
+  - kind: 5
+    key: ch3_wave2
+    count: 1
+    text: Throw back the second
+  - kind: 5
+    key: ch3_wave3
+    count: 1
+    text: Throw back the frenzied ones
+  reward:
+    gold: 0
+    xp: 2400
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

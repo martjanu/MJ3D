@@ -14,6 +14,7 @@ namespace Ashvale.EditorTools
     public static partial class CoastBuilder
     {
         const string ShipModelPath = "Assets/Models/RescueShip/RescueShip.fbx";
+        internal const string GhostModelPath = "Assets/Models/GhostShip/GhostShip.fbx";
 
         static void BuildRescueShip(Transform mgr)
         {
@@ -22,6 +23,7 @@ namespace Ashvale.EditorTools
             var rs = go.AddComponent<RescueShip>();
             rs.shipModel = AssetDatabase.LoadAssetAtPath<GameObject>(ShipModelPath);
             if (rs.shipModel == null) Debug.LogWarning("[Coast] no ship model at " + ShipModelPath);
+            rs.ghostModel = AssetDatabase.LoadAssetAtPath<GameObject>(GhostModelPath);
             rs.crew = BuildCrew();
         }
 

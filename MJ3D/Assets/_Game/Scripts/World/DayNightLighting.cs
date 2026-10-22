@@ -89,6 +89,27 @@ namespace Ashvale.World
             return Mathf.Clamp01(Mathf.Sin(t * Mathf.PI) * 3f);
         }
 
+        static readonly Color SunGold = new Color(1f, 0.8f, 0.45f), SunOrange = new Color(1f, 0.55f, 0.24f), SunRed = new Color(0.98f, 0.32f, 0.2f);
+        static readonly Color SkyGold = new Color(0.95f, 0.75f, 0.5f), SkyOrange = new Color(0.95f, 0.52f, 0.3f), SkyRed = new Color(0.62f, 0.24f, 0.24f);
+        static Color Mul(Color a, Color b) => new Color(a.r * b.r, a.g * b.g, a.b * b.b, a.a);
+
+        /// <summary>
+        /// How much sunset there is (0..1) and its colours: it begins when 80% of the daylight has gone, deepens from
+        /// gold through orange to red at sundown, and lingers as an afterglow for the first part of the dusk.
+        /// </summary>
+        public static float Sunset(float hour, float sunrise, float sunset, out Color sun, out Color sky)
+        {
+            float t = (hour - sunrise) / (sunset - sunrise);
+            float after = hour - sunset;   // hours since sundown
+            float amount, k;   // k: 0 gold .. 1 orange .. 2 red
+            if (t >= 0.8f && t < 1f) { k = (t - 0.8f) / 0.2f * 2f; amount = Mathf.SmoothStep(0f, 1f, (t - 0.8f) / 0.06f); }
+            else if (after >= 0f && after < 0.9f) { k = 2f; amount = 1f - Mathf.SmoothStep(0f, 1f, after / 0.9f); }
+            else { sun = sky = Color.white; return 0f; }
+            sun = k < 1f ? Color.Lerp(SunGold, SunOrange, k) : Color.Lerp(SunOrange, SunRed, k - 1f);
+            sky = k < 1f ? Color.Lerp(SkyGold, SkyOrange, k) : Color.Lerp(SkyOrange, SkyRed, k - 1f);
+            return amount;
+        }
+
         public void Apply(float hour, float sunrise, float sunset)
         {
             if (sun == null) return;
@@ -120,6 +141,16 @@ namespace Ashvale.World
 
             var sky = Color.Lerp(Color.Lerp(Color.Lerp(skyNight, MoonSky, fm), Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
             if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f * (1f - black), 1f, lit), cloud * 0.75f);
+            // sunset: the last fifth of the day goes gold, then orange, then red (a clear sky only)
+            float glow = Sunset(hour, sunrise, sunset, out var glowSun, out var glowSky) * (1f - cloud) * (1f - Mathf.Clamp01(RainBlind)) * (1f - fm);
+            if (glow > 0f)
+            {
+                sun.color = Color.Lerp(sun.color, glowSun, glow);
+                // the low sun stays strong right down to the horizon (no brown murk before the dusk)
+                sun.intensity = Mathf.Max(sun.intensity * Mathf.Lerp(1f, 1.15f, glow), dayIntensity * 0.5f * glow * (1f - cloud));
+                RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, Mul(RenderSettings.ambientLight, new Color(1.25f, 0.82f, 0.62f)), glow);
+                sky = Color.Lerp(sky, glowSky * Mathf.Lerp(0.35f, 1f, Mathf.Max(lit, 0.4f)), glow * 0.85f);
+            }
             if (driveFog)
             {
                 RenderSettings.fog = true;

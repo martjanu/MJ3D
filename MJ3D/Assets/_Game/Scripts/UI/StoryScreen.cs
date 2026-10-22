@@ -236,6 +236,41 @@ namespace Ashvale.UI
                 gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
+        /// <summary>The end of Chapter III: the Kittiwake lost, the ghost galleon carrying you into the fog.</summary>
+        public static void ShowChapterThreeEnd()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding3Done();
+        }
+
+        public void ShowEnding3Done()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All)
+            {
+                if (q.Def == null || !q.Def.id.StartsWith("q_ch3")) continue;
+                total++; if (q.State == QuestState.TurnedIn) turnedIn++;
+            }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days in Saltreach and at sea", s.Clock.Day.ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            Show("CHAPTER III · COMPLETE", "THE GHOST SHIP", "The Kittiwake is lost",
+                "Four days out from Saltreach the full moon rose, and the dead ship came out of the fog. You held her deck against the drowned, and their champion fell — " +
+                "into the arms of something far older. The Kittiwake went down; the only thing still afloat was the galleon that brought them. Now it carries you on, into the fog. " +
+                "Chapter IV — coming soon. (Your last save is aboard the Kittiwake, on the fourth day.)",
+                lines,
+                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
         static void RestoreHero()
         {
             foreach (var h in FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);

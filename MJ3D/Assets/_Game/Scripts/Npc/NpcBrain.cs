@@ -96,8 +96,12 @@ namespace Ashvale.Npc
             if (!Directed) UpdateSchedule(true);
         }
 
+        /// <summary>Set by a story script while the NPC won't stop to talk (Tobias on the march): clicking shows this instead.</summary>
+        public string BusyMessage { get; set; }
+
         public void Interact(Hero hero)
         {
+            if (!string.IsNullOrEmpty(BusyMessage)) { UIMessageEvent.Show(BusyMessage, new Color(0.85f, 0.85f, 0.75f)); return; }
             if (Asleep)
             {
                 UIMessageEvent.Show(spot != null && !string.IsNullOrEmpty(spot.sleepMessage) ? spot.sleepMessage : DisplayName + " is fast asleep.", new Color(0.8f, 0.85f, 0.95f));

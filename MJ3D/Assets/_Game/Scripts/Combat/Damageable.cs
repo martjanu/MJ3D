@@ -43,6 +43,8 @@ namespace Ashvale.Combat
 
         /// <summary>Takes no damage at all (a boss up on the ceiling, scripted moments).</summary>
         public bool Invulnerable { get; set; }
+        /// <summary>On the hero's side (an escorted NPC): clicking it never starts an attack.</summary>
+        public bool Friendly { get; set; }
         /// <summary>Damage never takes health below this (0 = off). Scripted finishes (the Queen at 10 %).</summary>
         public float HealthFloor { get; set; }
         public event Action<DamageResult, DamageInfo> Damaged;

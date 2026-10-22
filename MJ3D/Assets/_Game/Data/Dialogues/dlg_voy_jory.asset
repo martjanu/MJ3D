@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_jory
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_jory
+  nodes:
+  - id: charm_done
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_charm
+      value: 3
+    line: "She took it? She \u2014 she said what? ...Never mind. Here, these are
+      yours. I nicked them from the medicine chest. Don't tell the mate."
+    choices:
+    - text: Your secret's safe.
+      next: 
+      conditions: []
+      effects:
+      - kind: 8
+        key: q_ch3_voy_charm
+        value: 0
+      - kind: 4
+        key: item_minor_health_potion
+        value: 2
+      - kind: 4
+        key: item_waterskin
+        value: 1
+    onEnter: []
+  - id: waiting
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_charm
+      value: 2
+    line: "Have you given it to her yet? Don't say it's from me. No \u2014 do say.
+      No. Just give it to her."
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "You're the one from the dead town. Was it \u2014 was it horrible? Don't
+      tell me. Hey... could you do me a favour?"
+    choices:
+    - text: What favour?
+      next: favour
+      conditions:
+      - kind: 5
+        key: q_ch3_voy_charm
+        value: 0
+      effects: []
+    - text: Anything strange out here?
+      next: strange
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: favour
+    entry: 0
+    entryConditions: []
+    line: "I carved this. A whale. For Nell. She's \u2014 she's the ship's girl,
+      she's always up the rigging. Give it to her? I can't. My mouth goes all wrong."
+    choices:
+    - text: I'll take it to her.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch3_voy_charm
+        value: 0
+      - kind: 4
+        key: item_voy_charm
+        value: 1
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: strange
+    entry: 0
+    entryConditions: []
+    line: Every night I count the days to the full moon. Four. The fourth night.
+      They say nothing that sails from Saltreach on a full moon comes back... but
+      we didn't sail on one. Right? Right.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

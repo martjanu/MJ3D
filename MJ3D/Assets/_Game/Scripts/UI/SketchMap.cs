@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Ashvale.Coast;
 using Ashvale.Player;
@@ -96,8 +97,30 @@ namespace Ashvale.UI
             if (!HeroHasMap()) { Core.UIMessageEvent.Show("You haven't got a map of the town. Tobias might draw you one."); return; }
             if (CoastManager.Current == null) return;
             panel.gameObject.SetActive(true);
+            if (building != null) { StopCoroutine(building); building = null; baseReady = false; }   // wanted now: finish it at once
             Draw();
         }
+
+        /// <summary>Draw the unchanging part of the sketch a few rows a frame, before it's first opened (no hitch then).</summary>
+        public static void Prewarm()
+        {
+            if (instance == null)
+            {
+                var go = new GameObject("Sketch Map");
+                DontDestroyOnLoad(go);
+                instance = go.AddComponent<SketchMap>();
+                instance.Build();
+                GameWindow.RegisterPanel(() => IsOpen, () => { if (instance != null) instance.Close(); });
+            }
+            if (instance.baseReady || instance.building != null || CoastManager.Current == null) return;
+            instance.building = instance.StartCoroutine(instance.BuildBase(true));
+        }
+
+        // the paper, the sea, the streets and houses never change: drawn once, then only the red circles on top
+        Color32[] basePx;
+        bool baseReady;
+        Coroutine building;
+        string drawnFor;
 
         void Close() { if (panel != null) panel.gameObject.SetActive(false); }
 
@@ -131,6 +154,25 @@ namespace Ashvale.UI
         void Draw()
         {
             if (tex == null) { tex = new Texture2D(W, H, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; px = new Color32[W * H]; }
+            var stashes = new List<SaltStash>();
+            var sig = new System.Text.StringBuilder();
+            foreach (var st in Object.FindObjectsByType<SaltStash>(FindObjectsSortMode.None))
+                if (st != null && st.id.StartsWith("lamp_")) { stashes.Add(st); sig.Append(st.id).Append(st.Searched ? '+' : '-'); }
+            stashes.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            if (baseReady && drawnFor == sig.ToString() && image.texture == tex) return;   // nothing new since it was last drawn
+            if (!baseReady) { var it = BuildBase(false); while (it.MoveNext()) { } }
+            System.Array.Copy(basePx, px, px.Length);
+            DrawOverlay(stashes);
+            drawnFor = sig.ToString();
+            tex.SetPixels32(px); tex.Apply();
+            image.texture = tex;
+        }
+
+        readonly Dictionary<HouseLevels, Bounds> boxes = new Dictionary<HouseLevels, Bounds>();
+
+        IEnumerator BuildBase(bool spread)
+        {
+            if (px == null) px = new Color32[W * H];
             // old paper: warm, blotchy, darker at the edges
             for (int y = 0; y < H; y++)
                 for (int x = 0; x < W; x++)
@@ -140,6 +182,7 @@ namespace Ashvale.UI
                     float edge = Mathf.Clamp01(Mathf.Min(ex, ey) * 9f);
                     var c = Color.Lerp(new Color(0.62f, 0.5f, 0.33f), new Color(0.9f, 0.83f, 0.66f), Mathf.Lerp(0.35f, 1f, edge) * (0.82f + 0.18f * n));
                     px[y * W + x] = c;
+                    if (x == W - 1 && spread && y % 24 == 23) yield return null;
                 }
             // the sea: a grey-blue wash above the quay line, with little wave strokes
             float quayY = ToPx(new Vector3(0f, 0f, SaltreachMap.QuayZ)).y;
@@ -149,6 +192,7 @@ namespace Ashvale.UI
                     Vector3 wpt = new Vector3(X0 + x / (float)W * (X1 - X0), 0f, 0f);
                     if (wpt.x < -150f) { float beach = 56f + (-150f - wpt.x) * 0.08f; if (Z0 + y / (float)H * (Z1 - Z0) < beach) continue; }
                     Blend(x, y, SeaWash, 0.28f + 0.06f * Mathf.PerlinNoise(x * 0.03f, y * 0.03f));
+                    if (x == W - 1 && spread && y % 24 == 23) yield return null;
                 }
             var rng = new System.Random(7);
             for (int i = 0; i < 70; i++)
@@ -189,7 +233,7 @@ namespace Ashvale.UI
             Stroke(ch + new Vector2(-6f, 3f), ch + new Vector2(6f, 3f), 2f, Ink, 0.9f, 32);
             // every house, pencilled, lightly hatched
             var houses = Object.FindObjectsByType<HouseLevels>(FindObjectsSortMode.None);
-            var boxes = new Dictionary<HouseLevels, Bounds>();
+            boxes.Clear();
             int seed = 40;
             foreach (var h in houses)
             {
@@ -201,12 +245,26 @@ namespace Ashvale.UI
                 RectLine(c, half, 1.3f, Pencil, 0.75f, seed++);
                 Hatch(c, half, Pencil, 0.18f);
             }
+            basePx = (Color32[])px.Clone();
+            baseReady = true;
+            building = null;
+        }
+
+        void DrawOverlay(List<SaltStash> stashes)
+        {
+            int seed = 400;
+            bool stale = boxes.Count == 0;
+            foreach (var k in boxes.Keys) if (k == null) { stale = true; break; }
+            if (stale)   // a new load of the scene: the same houses, new objects
+            {
+                boxes.Clear();
+                foreach (var h in Object.FindObjectsByType<HouseLevels>(FindObjectsSortMode.None)) { var hb = HouseBounds(h); if (hb.size.x >= 1f) boxes[h] = hb; }
+            }
             // the five finds: red circles; crossed out once searched
             foreach (var l in labels) if (l != null) Destroy(l);
             labels.Clear(); placed.Clear(); upright.Clear();
-            foreach (var st in Object.FindObjectsByType<SaltStash>(FindObjectsSortMode.None))
+            foreach (var st in stashes)
             {
-                if (st == null || !st.id.StartsWith("lamp_")) continue;
                 var h = st.GetComponentInParent<HouseLevels>();
                 Bounds b = h != null && boxes.TryGetValue(h, out var hb) ? hb : new Bounds(st.transform.position, new Vector3(10f, 4f, 10f));
                 var c = ToPx(new Vector3(b.center.x, 0f, b.center.z));
@@ -226,8 +284,6 @@ namespace Ashvale.UI
             var north = Label("N ↑", new Vector3(X1 - 12f, 0f, Z1 - 10f), 18, Ink, true);
             upright.Remove(north);   // the north arrow turns with the paper
             Label("— T.W.", new Vector3(X1 - 30f, 0f, Z0 + 8f), 15, Ink, true);
-            tex.SetPixels32(px); tex.Apply();
-            image.texture = tex;
         }
 
         static float Sx => W / (X1 - X0);

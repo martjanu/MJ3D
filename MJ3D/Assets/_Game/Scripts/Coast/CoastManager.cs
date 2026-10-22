@@ -60,6 +60,8 @@ namespace Ashvale.Coast
             if (GetComponent<WaterFishing>() == null) gameObject.AddComponent<WaterFishing>();   // click the water with the rod in hand
             if (GetComponent<Chapter3Story>() == null) gameObject.AddComponent<Chapter3Story>();   // the keeper's walks, the full moon, the ship
             if (FindAnyObjectByType<SeaFog>() == null) new GameObject("Sea Fog").AddComponent<SeaFog>();
+            var sea = GameObject.Find("Sea");   // scenes built before the sea moved
+            if (sea != null && sea.GetComponent<SeaSurface>() == null) sea.AddComponent<SeaSurface>();
             var session = GameSession.Current;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter3;
             bool firstArrival = session != null && !session.Flags.Has(ArrivedFlag) && !Cinematics.CutsceneGallery.Testing;

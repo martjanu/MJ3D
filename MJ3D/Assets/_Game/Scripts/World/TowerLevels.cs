@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Player;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace Ashvale.World
     /// <summary>
     /// A round tower you can go inside (the lighthouse). While the hero is in it, everything above the floor they are
     /// on is hidden, and so is the half of the wall between the camera and the hero, so the 45° camera looks into the
-    /// room. Floor surfaces you can stand on (and the stairs you click) only take clicks on the hero's own floor.
+    /// room. People, monsters, bodies and loose props on the floors above are hidden too. Floor surfaces you can stand on (and the stairs you click) only take clicks on the hero's own floor.
     /// </summary>
     public class TowerLevels : MonoBehaviour
     {
@@ -25,7 +26,78 @@ namespace Ashvale.World
         public int[] pickFloor = new int[0];
 
         int shownFloor = -2;
+        /// <summary>The hero is inside a tower (under its roof: no rain in there).</summary>
+        public static bool HeroInside => heroIn != null;
+        static TowerLevels heroIn;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => heroIn = null;
         Transform cam;
+
+        // anything else standing on a floor above the hero's: props the builder didn't list, people, monsters, bodies
+        readonly List<Renderer> extra = new List<Renderer>();
+        readonly List<int> extraFloor = new List<int>();
+        readonly List<Renderer> hiddenActors = new List<Renderer>();
+        readonly List<Billboard> hiddenPlates = new List<Billboard>();
+        float nextActors;
+
+        void Start()
+        {
+            var listed = new HashSet<Renderer>(parts);
+            foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (r == null || listed.Contains(r) || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r is SkinnedMeshRenderer) continue;
+                if (r.GetComponentInParent<Coast.LighthouseLamp>() != null || IsActor(r.transform)) continue;
+                var b = r.bounds;
+                Vector3 d = b.center - transform.position;
+                if (new Vector2(d.x, d.z).magnitude > radius || b.size.x > radius * 2.5f) continue;
+                int f = FloorOf(b.min.y + 0.05f);
+                if (f < 1) continue;   // the ground floor is never hidden
+                extra.Add(r); extraFloor.Add(f);
+            }
+        }
+
+        static bool IsActor(Transform t) =>
+            t.GetComponentInParent<Hero>() != null || t.GetComponentInParent<Npc.NpcBrain>() != null ||
+            t.GetComponentInParent<AI.EnemyAI>() != null || t.GetComponentInParent<Interaction.Corpse>() != null;
+
+        /// <summary>Which floor a world height is on (0 = the ground floor).</summary>
+        int FloorOf(float worldY)
+        {
+            float y = worldY - transform.position.y;
+            int f = 0;
+            for (int i = 0; i < floorY.Length; i++) if (y >= floorY[i] - 0.6f) f = i;
+            return f;
+        }
+
+        bool Inside(Vector3 p, float pad = 0f)
+        {
+            Vector3 d = p - transform.position;
+            return new Vector2(d.x, d.z).magnitude < radius + pad;
+        }
+
+        void HideActors(int heroFloor)
+        {
+            if (Time.time < nextActors) return;
+            nextActors = Time.time + 0.1f;
+            foreach (var r in hiddenActors) if (r != null) r.enabled = true;
+            hiddenActors.Clear();
+            foreach (var b in hiddenPlates) if (b != null) b.ForceHidden = false;
+            hiddenPlates.Clear();
+            if (heroFloor < 0) return;
+            foreach (var n in Npc.NpcBrain.All) if (n != null) HideIfAbove(n.transform, heroFloor);
+            foreach (var e in AI.EnemyAI.All) if (e != null) HideIfAbove(e.transform, heroFloor);
+            foreach (var c in FindObjectsByType<Interaction.Corpse>(FindObjectsSortMode.None)) if (c != null && c.GetComponent<AI.EnemyAI>() == null) HideIfAbove(c.transform, heroFloor);
+        }
+
+        void HideIfAbove(Transform t, int heroFloor)
+        {
+            if (!Inside(t.position) || FloorOf(t.position.y + 0.1f) <= heroFloor) return;
+            foreach (var b in t.GetComponentsInChildren<Billboard>()) { b.ForceHidden = true; hiddenPlates.Add(b); }
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+                if (r.enabled && r.GetComponent<Billboard>() == null) { r.enabled = false; hiddenActors.Add(r); }
+        }
+
+        void OnDisable() { if (heroIn == this) heroIn = null; foreach (var b in hiddenPlates) if (b != null) b.ForceHidden = false; hiddenPlates.Clear(); foreach (var r in hiddenActors) if (r != null) r.enabled = true; hiddenActors.Clear(); }
 
         void Update()
         {
@@ -42,11 +114,14 @@ namespace Ashvale.World
                 }
             }
             if (cam == null && Camera.main != null) cam = Camera.main.transform;
+            HideActors(floor);
+            if (floor >= 0) heroIn = this; else if (heroIn == this) heroIn = null;
             if (floor < 0)
             {
                 if (shownFloor != -1) ShowAll();
                 return;
             }
+            for (int i = 0; i < extra.Count; i++) if (extra[i] != null) extra[i].enabled = extraFloor[i] <= floor;
             Vector3 toCam = cam != null ? cam.position - transform.position : -Vector3.forward;
             toCam.y = 0f; toCam.Normalize();
             for (int i = 0; i < parts.Length; i++)
@@ -71,6 +146,7 @@ namespace Ashvale.World
         {
             shownFloor = -1;
             foreach (var r in parts) if (r != null) r.enabled = true;
+            foreach (var r in extra) if (r != null) r.enabled = true;
             // from outside only the ground floor takes clicks (the door, the foot of the stairs)
             for (int i = 0; i < picks.Length; i++)
                 if (picks[i] != null) picks[i].enabled = (i < pickFloor.Length ? pickFloor[i] : 0) == 0;

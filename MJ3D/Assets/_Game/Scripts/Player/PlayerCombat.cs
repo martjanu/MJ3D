@@ -72,7 +72,7 @@ namespace Ashvale.Player
         void HandleTargetClicked(Collider c)
         {
             var d = c.GetComponentInParent<Damageable>();
-            if (d != null && d.IsAlive && !d.IsPlayer) target = d;
+            if (d != null && d.IsAlive && !d.IsPlayer && !d.Friendly) target = d;
             else ClearTarget();   // clicked a corpse/chest/NPC: stop attacking
         }
 

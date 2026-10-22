@@ -21,6 +21,8 @@ namespace Ashvale.Coast
         public static CoastWeather Current { get; private set; }
         /// <summary>Cutscenes force a sky (null = the rolled weather).</summary>
         public static CoastSky? Forced;
+        /// <summary>The story wants rain now (Tobias's long walk to your camp): it pours, whatever was rolled.</summary>
+        public static bool StoryRain;
 
         public CoastSky Sky { get; private set; }
         /// <summary>0..1 how hard it is raining right now.</summary>
@@ -40,7 +42,7 @@ namespace Ashvale.Coast
         bool announced;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Current = null; Forced = null; RainSlow = 1f; }
+        static void ResetStatics() { Current = null; Forced = null; RainSlow = 1f; StoryRain = false; }
 
         void Awake() => Current = this;
 
@@ -123,7 +125,7 @@ namespace Ashvale.Coast
 
             // the first rain is set (the morning after the fish); before it none, after it the rolled weather
             bool first = FirstRainWindow(s, now, out bool beforeFirst);
-            bool rainy = RainUnlocked(s) && (first || (!beforeFirst && now >= rainFrom && now < rainTo));
+            bool rainy = StoryRain || (RainUnlocked(s) && (first || (!beforeFirst && now >= rainFrom && now < rainTo)));
             if (RainUnlocked(s) && beforeFirst && !first && s != null && !s.Flags.HasNumber(FirstRainKey)) ScheduleFirstRain(s);   // older saves
             CoastSky sky = Forced ?? (rainy ? CoastSky.Rain : overcastSeg ? CoastSky.Overcast : CoastSky.Clear);
             if (sky != Sky)
@@ -173,7 +175,7 @@ namespace Ashvale.Coast
         static bool HeroUnderRoof()
         {
             foreach (var b in BuildingInterior.All) if (b != null && b.HeroInside) return true;
-            return false;
+            return TowerLevels.HeroInside;   // the lighthouse
         }
 
         void EnsureParticles()

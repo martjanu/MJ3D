@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_deckhand
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_deckhand
+  nodes:
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "Easy crossing, this. Big ship, good crew, fat wind. Two more days and
+      it's Port Vell and a bath. Unless the moon has something to say about it \u2014
+      ha. Ha."
+    choices:
+    - text: You don't sound sure.
+      next: sure
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: sure
+    entry: 0
+    entryConditions: []
+    line: Sea monsters, they tell the new hands. Arms longer than the ship. It's
+      a story to keep you off the rail at night. ...Keep off the rail at night, though.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

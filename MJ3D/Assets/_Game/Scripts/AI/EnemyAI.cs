@@ -82,6 +82,8 @@ namespace Ashvale.AI
             Damageable.Died += OnDied;
             Damageable.Damaged += OnDamaged;
             status.Interrupted += OnInterrupted;
+            // killed while this AI was switched off (a fishman climbing out of the sea): die now, or it stands about at 0 HP
+            if (state != State.Dead && Damageable.Health != null && !Damageable.IsAlive) OnDied();
         }
 
         void OnDisable()
@@ -98,6 +100,8 @@ namespace Ashvale.AI
 
         /// <summary>Danger rule radius: stairs, portals and sleep are refused while an awake enemy is this close.</summary>
         public const float DangerRadius = 12f;
+        /// <summary>How far above or below an enemy can still hit (or be hit by) someone: about one storey.</summary>
+        public const float VerticalReach = 2.2f;
 
         /// <summary>
         /// Is an awake enemy near <paramref name="position"/>? Awake = chasing/attacking/fleeing, or idle but
@@ -147,6 +151,9 @@ namespace Ashvale.AI
         /// <summary>The next basic attack may come at once (after a stun skill lands).</summary>
         public void ReadyAttack() { nextAttack = Time.time; if (state == State.Recover) stateEnd = Time.time; }
         public NavMeshAgent Agent => agent;
+        /// <summary>Drawn at all (not hidden on another floor of a house or the lighthouse).</summary>
+        public bool Visible { get { if (bodyRenderer == null) bodyRenderer = (Renderer)GetComponentInChildren<SkinnedMeshRenderer>() ?? GetComponentInChildren<MeshRenderer>(); return bodyRenderer == null || (bodyRenderer.enabled && bodyRenderer.gameObject.activeInHierarchy); } }
+        Renderer bodyRenderer;
         public StatusEffects Status => status;
 
         void Update()
@@ -189,7 +196,9 @@ namespace Ashvale.AI
                 case State.Chase:
                     if (!heroAlive || (!definition.relentless && (transform.position - home).magnitude > definition.leashRange)) { GoHome(); break; }
                     float reach = definition.attackRange + Damageable.Radius + 0.4f;
-                    bool canSee = !definition.isRanged || CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask);
+                    // a floor (or a lighthouse's height) in between: no blows through it, keep coming the long way round
+                    bool level = Mathf.Abs(heroPos.y - transform.position.y) < VerticalReach;
+                    bool canSee = level && (!definition.isRanged || CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask));
                     if (dist <= reach && canSee && Time.time >= nextAttack)
                     {
                         if (alt || tokens == null || tokens.TryAcquire(this, definition.isRanged)) { StartWindUp(); break; }
@@ -295,7 +304,7 @@ namespace Ashvale.AI
                     color = definition.projectileColor, visualScale = 0.25f
                 });
             }
-            else if (dist <= definition.attackRange + Damageable.Radius + 1f)
+            else if (dist <= definition.attackRange + Damageable.Radius + 1f && Mathf.Abs(heroPos.y - transform.position.y) < VerticalReach)
             {
                 if (AltTarget != null) { AltTarget.ApplyDamage(info); return; }
                 hero.Damageable.ApplyDamage(info);

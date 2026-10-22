@@ -12,8 +12,8 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast }
-    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken }
+    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -240,6 +240,15 @@ namespace Ashvale.Audio
                     "69:4,0:6,70:2,69:2,0:10,72:3,70:1,69:4,0:8,64:6,0:10", 0);
                 case MusicKind.TitleCoast: return Pad("music_title_coast", new[] { "45,52,57,60", "41,53,57,60", "48,52,55,60", "40,52,55,59" }, 6f, 0.24f, 0f, 1,
                     "76:4,74:2,72:2,69:8,0:8,72:2,74:2,76:4,79:4,77:2,76:2,74:8,0:8", 1);
+                // Chapter III, the crossing: a lilting D-major shanty under sail; a hush at night; and the fight with the drowned and the deep
+                case MusicKind.Voyage: return Pad("music_voyage", new[] { "50,54,57", "55,59,62", "57,61,64", "50,54,57", "47,50,54", "55,59,62", "57,61,64", "50,54,57" }, 3.0f, 0.24f, 0.1f, 1,
+                    "74:1,76:1,78:2,76:1,74:1,71:2,74:1,76:1,78:1,81:1,79:2,78:2,76:1,74:1,73:1,74:1,76:2,74:2,0:2,78:1,79:1,81:2,79:1,78:1,76:2,74:1,76:1,78:1,76:1,74:2,73:2,74:4,0:4", 3);
+                case MusicKind.VoyageNight: return Pad("music_voyage_night", new[] { "50,57,62", "46,53,58", "48,55,60", "45,52,57" }, 6.5f, 0.18f, 0f, 0,
+                    "69:4,0:4,70:2,69:2,0:8,74:3,72:1,70:4,0:8", 0);
+                case MusicKind.VoyageBattle: return Pad("music_voyage_battle", new[] { "38,50,53,57", "34,46,50,53", "36,48,52,55", "33,45,49,52", "38,50,53,57", "34,46,50,53", "31,43,46,50", "33,45,49,52" }, 1.5f, 0.34f, 0.4f, 2,
+                    "74:0.5,73:0.5,74:0.5,76:0.5,77:1,76:1,74:0.5,72:0.5,70:0.5,69:0.5,70:2,74:0.5,76:0.5,77:0.5,79:0.5,81:1,79:1,77:0.5,76:0.5,74:0.5,73:0.5,74:2,81:0.5,79:0.5,77:0.5,76:0.5,77:1,76:1,74:0.5,73:0.5,70:0.5,69:0.5,73:2", 3);
+                case MusicKind.Kraken: return Pad("music_kraken", new[] { "26,38,50,53,56", "25,37,49,52,56", "26,38,50,53,57", "28,40,52,55,58" }, 1.3f, 0.38f, 0.48f, 2,
+                    "74:0.5,75:0.5,74:0.5,71:0.5,68:1,71:1,74:0.5,75:0.5,77:0.5,80:0.5,79:2,77:0.5,75:0.5,74:0.5,71:0.5,74:0.5,75:0.5,68:2", 2);
                 default: return null;
             }
         }
@@ -336,6 +345,44 @@ namespace Ashvale.Audio
                             float t = (float)rng.NextDouble() * 11f;
                             for (int j = 0; j < 8; j++) Tone(d, r, t + j * 0.07f, 0.03f, 4200f, 0.06f, 0.005f, 0.01f);
                         }
+                        return d;
+                    });
+                case AmbienceKind.Sea:
+                case AmbienceKind.SeaNight:
+                case AmbienceKind.SeaVoyage:
+                    return Make(kind == AmbienceKind.Sea ? "amb_sea" : kind == AmbienceKind.SeaNight ? "amb_sea_night" : "amb_sea_voyage", 24f, (d, r, rng) =>
+                    {
+                        // the swell: low rushing noise rising and falling every six seconds, a brighter wash on each crest
+                        float lo = 0f, hi = 0f;
+                        bool voyage = kind == AmbienceKind.SeaVoyage;
+                        for (int i = 0; i < d.Length; i++)
+                        {
+                            float t = i / (float)r;
+                            float sw = Mathf.Sin(t * Mathf.PI * 2f / 6f); sw *= sw;
+                            float n = Noise(rng);
+                            lo += (n - lo) * 0.02f; hi += (n - hi) * 0.25f;
+                            float wash = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f / 6f - 0.6f)), 6f);
+                            d[i] = lo * (0.5f + 0.9f * sw) * (voyage ? 1.3f : 1f) + hi * 0.06f * wash + (voyage ? hi * 0.03f : 0f);
+                        }
+                        if (kind != AmbienceKind.SeaNight)
+                            for (int k = 0; k < (voyage ? 7 : 4); k++)
+                            {
+                                // gulls: a falling "kee-ow", sometimes twice
+                                float t = 0.5f + (float)rng.NextDouble() * 22f, hz = 1500f + (float)rng.NextDouble() * 500f;
+                                int n = 1 + rng.Next(2);
+                                for (int j = 0; j < n; j++)
+                                {
+                                    Tone(d, r, t + j * 0.42f, 0.1f, hz * 1.15f, 0.05f, 0.01f, 0.05f, 3, -0.5f);
+                                    Tone(d, r, t + j * 0.42f + 0.1f, 0.32f, hz, 0.07f, 0.02f, 0.18f, 3, -1.4f);
+                                }
+                            }
+                        return d;
+                    });
+                case AmbienceKind.Rain:
+                    return Make("amb_rain", 12f, (d, r, rng) =>
+                    {
+                        float lo = 0f;
+                        for (int i = 0; i < d.Length; i++) { float n = Noise(rng); lo += (n - lo) * 0.35f; d[i] = lo * 0.22f + n * 0.05f; }
                         return d;
                     });
                 case AmbienceKind.Cave:

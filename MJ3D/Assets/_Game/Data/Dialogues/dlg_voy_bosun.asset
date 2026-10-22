@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_voy_bosun
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_voy_bosun
+  nodes:
+  - id: case
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch3_voy_chart
+      value: 2
+    - kind: 1
+      key: ch3_voy_chart_fetched
+      value: 0
+    line: "The captain's case? Aye, it's dry now. Here \u2014 and don't let the spray
+      get at it, it's three coats of varnish."
+    choices:
+    - text: I'll be careful.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch3_voy_chart_fetched
+        value: 1
+      - kind: 4
+        key: item_voy_chartcase
+        value: 1
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Bosun Kell. I keep her rigging, her hull and her crew in order. Two of
+      the three behave.
+    choices:
+    - text: Seen anything out there?
+      next: seen
+      conditions: []
+      effects: []
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: seen
+    entry: 0
+    entryConditions: []
+    line: Water. And last night... a light, way out on the water, green, low down.
+      Gone when I looked again. I've lost my spyglass, else I'd have had a proper
+      look.
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
