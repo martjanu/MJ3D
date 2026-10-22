@@ -364,7 +364,7 @@ namespace Ashvale.Audio
                             float wash = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 2f / 6f - 0.6f)), 6f);
                             d[i] = lo * (0.5f + 0.9f * sw) * (voyage ? 1.3f : 1f) + hi * 0.06f * wash + (voyage ? hi * 0.03f : 0f);
                         }
-                        if (kind != AmbienceKind.SeaNight)
+                        if (kind == AmbienceKind.SeaVoyage)   // gulls only out at sea, around the ship
                             for (int k = 0; k < (voyage ? 7 : 4); k++)
                             {
                                 // gulls: a falling "kee-ow", sometimes twice

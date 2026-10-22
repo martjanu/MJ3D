@@ -32,7 +32,85 @@ namespace Ashvale.EditorTools
             var crew = BuildData();
             BuildScene(crew);
             BuildTests();
+            BuildAnglerVisual();
             AssetDatabase.SaveAssets();
+        }
+
+        // ================================================================= the Moonbound's body
+
+        const string AnglerFbx = "Assets/Models/Anglerfish/Anglerfish.fbx";
+        const string AnglerPrefab = "Assets/_Game/Prefabs/Resources/Visuals/AnglerVisual.prefab";
+
+        /// <summary>The fishman rig (OrcVisual) wearing the Anglerfish parts: each part hangs off the bone it moves with
+        /// (head pieces off the head, arms and their fins off the arms, and so on). The parts were modelled in the
+        /// rig's own space, so attaching them in the rest pose puts every one in place. The stock head is hidden.</summary>
+        [MenuItem("Ashvale/Build Anglerfish Visual")]
+        public static void BuildAnglerVisual()
+        {
+            var orc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/OrcVisual.prefab");
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(AnglerFbx);
+            if (orc == null || fbx == null) { Debug.LogWarning("[Voyage] OrcVisual or Anglerfish.fbx missing"); return; }
+            var mats = AnglerMaterials();
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(orc);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            inst.name = "AnglerVisual";
+            inst.transform.position = Vector3.zero; inst.transform.rotation = Quaternion.identity; inst.transform.localScale = Vector3.one;
+            var bones = new Dictionary<string, Transform>();
+            foreach (var t in inst.GetComponentsInChildren<Transform>(true)) bones[t.name] = t;
+            var parts = (GameObject)Object.Instantiate(fbx);
+            parts.transform.SetParent(inst.transform, false);
+            var list = new List<Transform>();
+            foreach (Transform c in parts.transform) list.Add(c);
+            foreach (var p in list)
+            {
+                string n = p.name;
+                string bone = n.StartsWith("AF_Arm") || n.StartsWith("AF_Fin") ? (n.EndsWith("L") ? "arm-left" : "arm-right")
+                    : n.StartsWith("AF_Leg") ? (n.EndsWith("L") ? "leg-left" : "leg-right")
+                    : n == "AF_Torso" || n.StartsWith("AF_Dorsal") ? "torso" : "head";
+                if (!bones.TryGetValue(bone, out var b)) b = inst.transform;
+                p.SetParent(b, true);
+                var r = p.GetComponent<Renderer>();
+                if (r != null)
+                {
+                    var sm = r.sharedMaterials;
+                    for (int i = 0; i < sm.Length; i++) if (sm[i] != null && mats.TryGetValue(sm[i].name.Replace(" (Instance)", ""), out var m)) sm[i] = m;
+                    r.sharedMaterials = sm;
+                    r.shadowCastingMode = n.StartsWith("AF_Eye") || n == "AF_LureBulb" ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
+                }
+            }
+            Object.DestroyImmediate(parts);
+            if (bones.TryGetValue("head-mesh", out var hm)) { var r = hm.GetComponent<Renderer>(); if (r != null) r.enabled = false; }
+            if (bones.TryGetValue("Sword", out var sw)) sw.gameObject.SetActive(false);
+            PrefabUtility.SaveAsPrefabAsset(inst, AnglerPrefab);
+            Object.DestroyImmediate(inst);
+            Debug.Log("[Voyage] built " + AnglerPrefab);
+        }
+
+        static Dictionary<string, Material> AnglerMaterials()
+        {
+            const string dir = "Assets/Models/Anglerfish/Materials";
+            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/Models/Anglerfish", "Materials");
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            var d = new Dictionary<string, Material>();
+            void Make(string name, Color c, float smooth, Color emit)
+            {
+                string path = dir + "/" + name + ".mat";
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m == null) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+                m.shader = shader;
+                m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
+                if (emit.maxColorComponent > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emit); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
+                else m.DisableKeyword("_EMISSION");
+                EditorUtility.SetDirty(m);
+                d[name] = m;
+            }
+            Make("AF_Skin", new Color(0.12f, 0.22f, 0.3f), 0.62f, Color.black);
+            Make("AF_Belly", new Color(0.36f, 0.45f, 0.5f), 0.5f, Color.black);
+            Make("AF_Mouth", new Color(0.3f, 0.03f, 0.07f), 0.4f, new Color(0.12f, 0.0f, 0.02f));
+            Make("AF_Teeth", new Color(0.92f, 0.93f, 0.86f), 0.7f, new Color(0.08f, 0.1f, 0.1f));
+            Make("AF_Glow", new Color(0.7f, 1f, 1f), 0.8f, new Color(0.6f, 1.9f, 2.4f));
+            Make("AF_Fin", new Color(0.14f, 0.32f, 0.42f), 0.55f, Color.black);
+            return d;
         }
 
         // ================================================================= data

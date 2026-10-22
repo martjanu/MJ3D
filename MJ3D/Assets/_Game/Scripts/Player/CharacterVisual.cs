@@ -16,6 +16,7 @@ namespace Ashvale
             if (block == null) block = new MaterialPropertyBlock();
             foreach (var r in visual.GetComponentsInChildren<Renderer>(true))
             {
+                if (r.name.StartsWith("AF_")) continue;   // the anglerfish's own parts keep their colours
                 r.GetPropertyBlock(block);
                 block.SetColor(BaseColorId, tint);
                 block.SetColor(ColorId, tint);

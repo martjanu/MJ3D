@@ -9,7 +9,7 @@ using UnityEngine.AI;
 namespace Ashvale.Voyage
 {
     /// <summary>
-    /// The Moonbound: the galleon's champion, a head taller than the rest, glowing like the moon. Three phases:
+    /// The Moonbound: the galleon's champion, an anglerfish brute three times a man's height, a lure glowing over his jaws. Three phases:
     /// <list type="number">
     /// <item>Over two thirds: claws and a leaping lunge at whoever is nearest.</item>
     /// <item>Under two thirds: adds a deck-splitting slam (a ring to get out of) and roars across two more frenzied fishmen.</item>
@@ -20,6 +20,23 @@ namespace Ashvale.Voyage
     public class FishmanBoss : MonoBehaviour
     {
         public const float Health = 5200f;
+        /// <summary>His size: twice the champion he used to be (a deep fishman is 1.15).</summary>
+        public const float Scale = 3.1f;
+        static GameObject visual;
+        /// <summary>The anglerfish brute (Resources/Visuals/AnglerVisual: the fishman's rig wearing the Anglerfish model).</summary>
+        public static GameObject Visual => visual != null ? visual : (visual = Resources.Load<GameObject>("Visuals/AnglerVisual"));
+
+        /// <summary>His lure throws a cold blue light round him.</summary>
+        public static void Light(Transform root)
+        {
+            Transform bulb = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == "AF_LureBulb") { bulb = t; break; }
+            var go = new GameObject("Lure Light");
+            go.transform.SetParent(bulb != null ? bulb : root, false);
+            if (bulb == null) go.transform.localPosition = Vector3.up * 2.4f;
+            var l = go.AddComponent<UnityEngine.Light>();
+            l.type = LightType.Point; l.range = 9f; l.intensity = 3.2f; l.color = new Color(0.45f, 0.9f, 1f); l.shadows = LightShadows.None;
+        }
         const float Floor = 0.10f;
         static readonly Color Moon = new Color(0.45f, 0.85f, 1f);
 
@@ -74,7 +91,7 @@ namespace Ashvale.Voyage
             if (t == null) return;
             if (PhaseIndex >= 2 && Time.time >= nextRoar) { Roar(); return; }
             if (PhaseIndex >= 3 && Time.time >= nextCharge && dist > 4f && dist < 16f) { StartCoroutine(Run(Charge(t))); nextCharge = Time.time + Random.Range(7f, 10f); return; }
-            if (PhaseIndex >= 2 && Time.time >= nextSlam && dist < 6f) { StartCoroutine(Run(Slam())); nextSlam = Time.time + Random.Range(8f, 11f); return; }
+            if (PhaseIndex >= 2 && Time.time >= nextSlam && dist < 7.5f) { StartCoroutine(Run(Slam())); nextSlam = Time.time + Random.Range(8f, 11f); return; }
             if (Time.time >= nextLunge && dist > 3.5f && dist < 10f) { StartCoroutine(Run(Lunge(t))); nextLunge = Time.time + Random.Range(5f, 8f); }
         }
 
@@ -118,7 +135,7 @@ namespace Ashvale.Voyage
             float length = Mathf.Min(9f, dir.magnitude);
             dir.Normalize();
             Face(dir);
-            BossTelegraphs.Strip(transform.position, dir, length, 1.8f, 0.55f, Moon);
+            BossTelegraphs.Strip(transform.position, dir, length, 2.6f, 0.55f, Moon);
             yield return new WaitForSeconds(0.55f);
             Vector3 from = transform.position, to = from + dir * length;
             if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas)) to = hit.position;
@@ -130,13 +147,13 @@ namespace Ashvale.Voyage
                 yield return null;
             }
             if (agent != null && agent.enabled) agent.Warp(to);
-            Impact(to, 2.6f, 1.3f, 3f);
+            Impact(to, 3.4f, 1.3f, 3.5f);
             yield return new WaitForSeconds(0.4f);
         }
 
         IEnumerator Slam()
         {
-            const float R = 4.6f;
+            const float R = 6.2f;
             Vector3 c = transform.position;
             BossTelegraphs.Circle(c, R, 1.0f, Moon);
             Enemy.Agent.isStopped = true;
@@ -151,7 +168,7 @@ namespace Ashvale.Voyage
             Vector3 dir = t.position - transform.position; dir.y = 0f; dir.Normalize();
             float length = 14f;
             Face(dir);
-            BossTelegraphs.Strip(transform.position, dir, length, 2.2f, 0.8f, new Color(1f, 0.5f, 0.4f));
+            BossTelegraphs.Strip(transform.position, dir, length, 3.2f, 0.8f, new Color(1f, 0.5f, 0.4f));
             UIMessageEvent.Warn("He lowers his head — he's going to charge!");
             yield return new WaitForSeconds(0.8f);
             var agent = Enemy.Agent;
@@ -164,8 +181,8 @@ namespace Ashvale.Voyage
                 if (!NavMesh.SamplePosition(next, out var h, 0.8f, NavMesh.AllAreas)) break;   // the rail stops him
                 if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Move(dir * step); else transform.position = next;
                 moved += step;
-                if (VoyageAttack.Current != null && VoyageAttack.Current.Wreck != null) VoyageAttack.Current.Wreck.BreakNear(transform.position, 1.8f);
-                foreach (var d in VoyageAttack.People(transform.position, 1.6f))
+                if (VoyageAttack.Current != null && VoyageAttack.Current.Wreck != null) VoyageAttack.Current.Wreck.BreakNear(transform.position, 2.6f);
+                foreach (var d in VoyageAttack.People(transform.position, 2.4f))
                     if (hitOnce.Add(d)) { var info = DamageInfo.Simple(Enemy.Definition.attackDamage * 1.5f, DamageType.Physical, gameObject); info.knockback = 5f; d.ApplyDamage(info); }
                 yield return null;
             }

@@ -29,6 +29,9 @@ namespace Ashvale.Audio
         int nextSfx;
         MusicKind music = MusicKind.None;
         AmbienceKind amb = AmbienceKind.None;
+        float seaGain = 1f;
+        /// <summary>0..1: how close the hero is to the water (Saltreach sets it; 1 elsewhere). Scales the sea's sound.</summary>
+        public static float SeaProximity = 1f;
         bool bossFight;
         float musicTarget = 1f, musicFade = 1f;
         AudioSource musicFront, musicBack;
@@ -122,7 +125,10 @@ namespace Ashvale.Audio
             musicFront.volume = mv * musicFade;
             musicBack.volume = mv * (1f - musicFade);
             if (musicFade >= 1f && musicBack.isPlaying) musicBack.Stop();
-            ambience.volume = GameSettings.MasterVolume * GameSettings.EffectsVolume * 0.8f;
+            // the sea's wash only near the water (Saltreach sets how near); aboard ship it's all round you
+            bool sea = amb == AmbienceKind.Sea || amb == AmbienceKind.SeaNight;
+            seaGain = Mathf.MoveTowards(seaGain, sea ? Mathf.Clamp01(SeaProximity) : 1f, Time.unscaledDeltaTime * 0.6f);
+            ambience.volume = GameSettings.MasterVolume * GameSettings.EffectsVolume * 0.8f * seaGain;
         }
 
         void Decide()

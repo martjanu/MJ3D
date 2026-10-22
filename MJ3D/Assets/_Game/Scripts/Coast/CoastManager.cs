@@ -40,6 +40,7 @@ namespace Ashvale.Coast
             Current = null;
             Survival.HeroDesertNeeds.ThirstOnly = false;
             Survival.HeroDesertNeeds.Sheltered = false;
+            Audio.AudioDirector.SeaProximity = 1f;
             if (Hero.Current != null) Hero.Current.RegenMultiplier = 1f;
         }
 
@@ -129,6 +130,10 @@ namespace Ashvale.Coast
             if (!ready || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.25f;
             var hero = Hero.Current;
+            // in a cutscene the sea is as loud as it is where the camera is, not where the hero was left standing
+            var cam = Camera.main;
+            if ((Cinematics.Cutscene.Active || hero == null) && cam != null) Audio.AudioDirector.SeaProximity = SeaNearness(cam.transform.position);
+            else if (hero != null) Audio.AudioDirector.SeaProximity = SeaNearness(hero.transform.position);
             if (hero == null) return;
             bool now = SaltreachMap.InSquare(hero.transform.position);
             Survival.HeroDesertNeeds.Sheltered = now;
@@ -147,6 +152,16 @@ namespace Ashvale.Coast
                 }
             }
             TrackFinds(hero);
+        }
+
+        /// <summary>1 at the water's edge, fading to 0 about thirty metres inland (the quay, the west beach, the breakwater).</summary>
+        static float SeaNearness(Vector3 p)
+        {
+            float d;
+            if (p.x > 124f && p.z > 40f) d = 2f;                          // the breakwater and the lighthouse rock
+            else if (p.x < -150f) d = Mathf.Max(0f, 56f - p.z);            // the west beach
+            else d = Mathf.Max(0f, SaltreachMap.QuayZ - p.z);              // the quay
+            return Mathf.Clamp01(1f - (d - 6f) / 28f);
         }
 
         float nextFind;

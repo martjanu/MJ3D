@@ -282,10 +282,20 @@ namespace Ashvale.Voyage
             for (int i = live.Count - 1; i >= 0; i--)
                 if (live[i] == null || live[i].IsDead)
                 {
-                    if (live[i] != null && (Boss == null || live[i] != Boss.Enemy)) StartCoroutine(Sink(live[i].transform));
+                    if (live[i] != null && (Boss == null || live[i] != Boss.Enemy)) { Inert(live[i]); StartCoroutine(Sink(live[i].transform)); }
                     live.RemoveAt(i);
                 }
             return live.Count == 0;
+        }
+
+        /// <summary>A fallen boarder is just scenery: nothing to loot or click, and nobody trips over him (no colliders,
+        /// nothing carved out of the deck's NavMesh).</summary>
+        static void Inert(EnemyAI e)
+        {
+            var corpse = e.GetComponent<Interaction.Corpse>(); if (corpse != null) Destroy(corpse);
+            foreach (var c in e.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            foreach (var o in e.GetComponentsInChildren<NavMeshObstacle>(true)) o.enabled = false;
+            var rb = e.GetComponent<Rigidbody>(); if (rb != null) rb.isKinematic = true;
         }
 
         /// <summary>The drowned don't stay down: a few seconds, and they melt through the deck.</summary>
@@ -331,12 +341,14 @@ namespace Ashvale.Voyage
             var s = S;
             var def = Scaled(V.deepFishman ?? V.fishman, true);
             var bd = Instantiate(def); bd.name = "Moonbound";
-            bd.displayName = "The Moonbound"; bd.maxHealth = FishmanBoss.Health; bd.attackDamage = def.attackDamage * 1.4f; bd.scale = 1.55f;
-            bd.attackRange = Mathf.Max(bd.attackRange, 2.2f); bd.xp = 0;
+            bd.displayName = "The Moonbound"; bd.maxHealth = FishmanBoss.Health; bd.attackDamage = def.attackDamage * 1.4f; bd.scale = FishmanBoss.Scale;
+            if (FishmanBoss.Visual != null) bd.visualPrefab = FishmanBoss.Visual;
+            bd.attackRange = Mathf.Max(bd.attackRange, 3.4f); bd.xp = 0;
             var e = EnemyFactory.Spawn(V.enemyPrefab, bd, at, 180f, root, staging);
             if (e == null) return;
             var sk = e.GetComponent<EnemySkillSet>(); if (sk != null) Destroy(sk);
             FishmanBrain.Frenzied(e);
+            FishmanBoss.Light(e.transform);
             Boss = e.gameObject.AddComponent<FishmanBoss>();
             live.Add(e);
             e.Notice(false);

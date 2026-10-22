@@ -48,22 +48,38 @@ namespace Ashvale.Cinematics
             }
         }
 
-        /// <summary>A fishman as an actor (the frenzied look: blue, glowing eyes), optionally bigger.</summary>
-        protected Transform FishActor(Vector3 at, float scale = 1f)
+        /// <summary>A fishman as an actor (the frenzied look: blue, glowing all over), optionally bigger.</summary>
+        protected Transform FishActor(Vector3 at, float scale = 1f) => FishActor(at, scale, null);
+
+        /// <summary>The Moonbound as an actor: the anglerfish brute at his full size.</summary>
+        protected Transform BossActor(Vector3 at)
+        {
+            var def = V != null ? (V.deepFishman ?? V.fishman) : null;
+            float s = FishmanBoss.Scale / (def != null && def.scale > 0.01f ? def.scale : 1f);
+            var t = FishActor(at, s, FishmanBoss.Visual);
+            t.name = "Moonbound";
+            FishmanBoss.Light(t);
+            return t;
+        }
+
+        protected Transform FishActor(Vector3 at, float scale, GameObject visual)
         {
             var def = V != null ? (V.deepFishman ?? V.fishman) : null;
             var root = new GameObject("Fishman").transform;
             root.SetParent(actors, false);
             root.position = at;
             root.localScale = Vector3.one * (def != null ? def.scale : 1f) * scale;
-            if (def != null && def.visualPrefab != null)
+            var prefab = visual != null ? visual : def != null ? def.visualPrefab : null;
+            if (prefab != null)
             {
-                var vis = Instantiate(def.visualPrefab, root);
+                var vis = Instantiate(prefab, root);
                 vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity;
-                CharacterVisual.Tint(vis, new Color(def.visualTint.r * 0.5f, def.visualTint.g * 0.75f, def.visualTint.b * 1.45f));
+                var tint = def != null ? def.visualTint : Color.white;
+                CharacterVisual.Tint(vis, new Color(tint.r * 0.5f, tint.g * 0.75f, tint.b * 1.45f));
                 var anim = root.gameObject.AddComponent<Player.CharacterAnimator>();
                 anim.Bind(vis.GetComponentInChildren<Animator>());
             }
+            FishmanBrain.MoonGlow(root);
             FishmanBrain.MoonEyes(root);
             return root;
         }
@@ -195,16 +211,16 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Fade(Color.black, 0f, 0.8f));
             landing = Deck(new Vector3(-2.0f, 2.0f, 0f));
             Vector3 top = GhostDeck(VoyageMap.GhostPoop);
-            var boss = FishActor(top, 1.55f);
+            var boss = BossActor(top);
             Face(boss, VoyageMap.ShipPos);
             var hero = HeroActor(Deck(new Vector3(1.5f, 6.5f, 0f)));
             var mate = Sailor(Mate, Deck(new Vector3(3.2f, 5.0f, 0f)), MateCloth);
             Face(hero, top); Face(mate, top);
-            Vector3 up = top + Vector3.up * 2.2f;
-            yield return cs.Shot(() => up + new Vector3(-9f, 3.2f, -4f), () => up + new Vector3(-8f, 2.8f, -3.2f), () => up, () => up, 38f, 32f, 3f, 0.004f);
+            Vector3 up = top + Vector3.up * 4.2f;
+            yield return cs.Shot(() => up + new Vector3(-16f, 4f, -8f), () => up + new Vector3(-14.5f, 3.6f, -7f), () => up, () => up, 38f, 33f, 3f, 0.004f);
             AudioDirector.Play(SfxKind.BossRoar, 1f, 0.6f, top);
             cs.Shake(0.5f);
-            VFX.SpellVfx.Burst(up, 2.2f, new Color(0.45f, 0.85f, 1f));
+            VFX.SpellVfx.Burst(up, 3.2f, new Color(0.45f, 0.85f, 1f));
             yield return cs.Say("The Moonbound", "HRRRAAAAH—!", 0.55f, 0.9f);
             yield return cs.Say(Mate, "What in the drowned hells is that—", Pitch("npc_crew_mate"), 0.9f);
             // the leap
@@ -215,7 +231,7 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.3f, landing);
             VFX.SpellVfx.Burst(landing + Vector3.up * 0.3f, 3f, new Color(0.45f, 0.85f, 1f));
             if (A != null && A.Wreck != null) A.Wreck.Splinters(landing + Vector3.up * 0.3f, 10);
-            yield return cs.Shot(() => landing + new Vector3(4.5f, 2.6f, -5f), () => landing + new Vector3(4.0f, 2.3f, -4.4f), () => Head(boss, 2.2f), () => Head(boss, 2.2f), 40f, 36f, 1.6f, 0.004f);
+            yield return cs.Shot(() => landing + new Vector3(9f, 4.2f, -10f), () => landing + new Vector3(8f, 3.8f, -9f), () => Head(boss, 3.6f), () => Head(boss, 3.6f), 40f, 36f, 1.6f, 0.004f);
             yield return cs.Fade(Color.black, 1f, 0.5f);
         }
 
@@ -245,78 +261,179 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             AudioDirector.MusicOverride = MusicKind.None;
             StartCoroutine(cs.Fade(Color.black, 0f, 0.5f));
-            var boss = FishActor(bossAt, 1.55f);
-            var hero = HeroActor(bossAt + new Vector3(-3.5f, 0f, -2.5f));
-            var mate = Sailor(Mate, bossAt + new Vector3(-5f, 0f, 1.2f), MateCloth);
+            var boss = BossActor(bossAt);
+            var hero = HeroActor(bossAt + new Vector3(-5.5f, 0f, -3f));
+            var mate = Sailor(Mate, bossAt + new Vector3(-7f, 0f, 1.5f), MateCloth);
             Face(boss, hero.position); Face(hero, boss.position); Face(mate, boss.position);
-            Vector3 two = (Head(boss, 2f) + Head(hero)) * 0.5f;
-            yield return cs.Shot(() => two + new Vector3(-3f, 1.6f, -6f), () => two + new Vector3(-2.6f, 1.4f, -5.4f), () => two, () => two, 40f, 37f, 1.6f, 0.004f);
-            // BOOM from below — she heels over toward the galleon
+            Vector3 two = (Head(boss, 4f) + Head(hero)) * 0.5f;
+            yield return cs.Shot(() => two + new Vector3(-6f, 3f, -12f), () => two + new Vector3(-5.4f, 2.8f, -11f), () => two, () => two, 42f, 39f, 1.6f, 0.004f);
+            // BOOM from below — and she starts, slowly, to heel over toward the galleon
             cs.Shake(1f);
             AudioDirector.Play(SfxKind.BossRoar, 1f, 0.3f, VoyageMap.ShipPos);
             var ship = V != null && V.Ship != null ? V.Ship.transform : null;
-            if (ship != null) { shipRot = ship.rotation; tilted = true; StartCoroutine(Heel(ship, 13f, 0.7f)); }
-            yield return cs.Say(Mate, "What — what hit us?!", Pitch("npc_crew_mate"), 0.6f);
-            // he slides down the sloping deck, catches the rail, and goes over
-            Vector3 rail = new Vector3(VoyageMap.ShipPos.x + 8.6f, bossAt.y + 0.2f, bossAt.z);
-            Vector3 water = new Vector3(rail.x + 2.6f, VoyageMap.SeaLevel - 0.5f, rail.z);
-            StartCoroutine(SlideOver(boss, bossAt, rail, water));
-            Vector3 cam = rail + new Vector3(-9f, 5f, -9f);
-            yield return cs.Shot(() => cam, () => cam + new Vector3(1f, -0.5f, 1f), () => rail, () => water, 42f, 40f, 2.4f, 0.002f);
-            // a moment of nothing — then an arm comes up out of the black water and takes him
-            yield return Cutscene.Wait(0.8f);
-            var arm = Tentacle.Make(actors, water + new Vector3(1.5f, 0f, 1f), -90f, 10f);
-            arm.curl = 2.3f; arm.rise = 0f;
+            if (ship != null)
+            {
+                shipRot = ship.rotation; tilted = true;
+                // everyone on her deck goes over with her
+                boss.SetParent(ship, true); hero.SetParent(ship, true); mate.SetParent(ship, true);
+                StartCoroutine(Heel(ship, 17f, 6.5f));
+                StartCoroutine(SlideOver(ship, boss));
+            }
+            Vector3 wide = VoyageMap.ShipPos + new Vector3(-17f, 11f, bossAt.z - VoyageMap.ShipPos.z - 13f);
+            Vector3 railW = new Vector3(VoyageMap.ShipPos.x + 7.4f, bossAt.y, bossAt.z);
+            StartCoroutine(cs.Say(Mate, "What — what hit us?! She's going over!", Pitch("npc_crew_mate"), 0.6f));
+            yield return cs.Shot(() => wide, () => wide + new Vector3(1.5f, -1f, 1f), () => Vector3.Lerp(bossAt, railW, 0.4f) + Vector3.up * 2f, () => railW + Vector3.up, 46f, 42f, 6.2f, 0.003f);
+            // over the rail he goes, into the black water between the hulls
+            Vector3 water = new Vector3(VoyageMap.ShipPos.x + 11.5f, VoyageMap.SeaLevel, bossAt.z);
+            // looking down the black gap between the two hulls, from astern: he goes over into it
+            Vector3 gapLook = water + new Vector3(-0.5f, 2.5f, 0f);
+            Vector3 cam = water + new Vector3(-1.5f, 11f, -26f);
+            yield return cs.Shot(() => cam, () => cam + new Vector3(0f, -0.5f, 1.5f), () => gapLook, () => gapLook, 46f, 44f, 2.6f, 0.002f);
+            for (float g = 0f; !overboard && g < 4f; g += Time.deltaTime) yield return null;
+            // he flounders, waist-deep in the black water... then an arm bursts up right beside him, curls over,
+            // plucks him out of the sea, holds him up kicking — and drags him down
+            var arm = Tentacle.Make(actors, water + new Vector3(0f, 0f, 3.5f), 180f, 30f);
+            arm.curl = 0.2f; arm.rise = 0f;
             StartCoroutine(Grab(arm, boss));
-            Vector3 cam2 = water + new Vector3(-8f, 6f, -10f);
-            yield return cs.Shot(() => cam2, () => cam2 + new Vector3(0f, 1f, -2f), () => water + Vector3.up * 3f, () => water + Vector3.up * 1f, 44f, 40f, 3.4f, 0.002f);
+            Vector3 cam2 = water + new Vector3(-2.5f, 13f, -31f);
+            yield return cs.Shot(() => cam2, () => cam2 + new Vector3(0f, 1f, -2f), () => water + Vector3.up * 5f, () => water + Vector3.up * 8f, 42f, 40f, 5.2f, 0.002f);
             yield return cs.Say(Mate, "...Gods. Gods, what was that?", Pitch("npc_crew_mate"), 1.1f);
             // they come up all round her
-            if (ship != null) StartCoroutine(Heel(ship, 0f, 1.2f));
+            if (ship != null) StartCoroutine(Heel(ship, 0f, 2.5f));
             if (A != null) A.PrepareKraken();
-            Vector3 high = VoyageMap.ShipPos + new Vector3(-30f, 22f, -36f);
-            yield return cs.Shot(() => high, () => high + new Vector3(-6f, 6f, -8f), () => VoyageMap.ShipPos + Vector3.up * 4f, () => VoyageMap.ShipPos + Vector3.up * 2f, 46f, 52f, 5f, 0.002f);
+            Vector3 high = VoyageMap.ShipPos + new Vector3(-55f, 38f, -70f);
+            yield return cs.Shot(() => high, () => high + new Vector3(-8f, 8f, -10f), () => VoyageMap.ShipPos + Vector3.up * 12f, () => VoyageMap.ShipPos + Vector3.up * 8f, 50f, 56f, 5.5f, 0.002f);
             yield return cs.Say(Captain, "KRAKEN! Hold on to something — HOLD ON!", Pitch("npc_crew_captain"), 1.2f);
             yield return cs.Fade(Color.black, 1f, 0.6f);
         }
 
-        IEnumerator Heel(Transform ship, float roll, float seconds)
+        float roll;
+        /// <summary>She rolls over slowly — a creak, a lurch, then the long lean — and settles (with a little wallow).</summary>
+        IEnumerator Heel(Transform ship, float to, float seconds)
         {
-            Quaternion from = ship.rotation, to = Quaternion.Euler(0f, VoyageMap.ShipYaw, -roll);
-            for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds) { ship.rotation = Quaternion.Slerp(from, to, Mathf.SmoothStep(0f, 1f, x)); yield return null; }
-            if (ship != null) ship.rotation = to;
+            float from = roll;
+            for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds)
+            {
+                float e = to > from ? x * x * (3f - 2f * x) * (0.6f + 0.4f * x) + 0f : Mathf.SmoothStep(0f, 1f, x);
+                roll = Mathf.Lerp(from, to, Mathf.Clamp01(e)) + Mathf.Sin(x * 9f) * 0.6f * (1f - x);
+                ship.rotation = Quaternion.Euler(0f, VoyageMap.ShipYaw, -roll);
+                yield return null;
+            }
+            roll = to;
+            if (ship != null) ship.rotation = Quaternion.Euler(0f, VoyageMap.ShipYaw, -roll);
         }
 
-        IEnumerator SlideOver(Transform boss, Vector3 a, Vector3 rail, Vector3 water)
+        /// <summary>
+        /// The champion, on his knees, starts to slide as the deck tips: slowly at first, faster the steeper she leans,
+        /// until he fetches up against her rail — and as she goes on over, he topples across it and falls into the sea.
+        /// </summary>
+        IEnumerator SlideOver(Transform ship, Transform boss)
         {
-            for (float x = 0f; x < 1f && boss != null; x += Time.deltaTime / 1.1f)
+            Vector3 l = boss.localPosition;
+            float railX = 7.4f - 0.9f;                       // ship-local: her starboard rail, less his bulk
+            float vel = 0f;
+            Quaternion r0 = boss.localRotation;
+            Quaternion side = Quaternion.LookRotation(Vector3.right);
+            while (boss != null && l.x < railX)
             {
-                boss.position = Vector3.Lerp(a, rail, x * x);
-                boss.rotation = Quaternion.Euler(0f, -90f, Mathf.Lerp(0f, 25f, x));
+                float slope = Mathf.Sin(roll * Mathf.Deg2Rad);
+                float acc = 9.8f * slope - 1.1f;              // friction holds him until she's leaning ~7°
+                if (acc > 0f) vel += acc * Time.deltaTime; else vel = Mathf.Max(0f, vel - 2f * Time.deltaTime);
+                l.x = Mathf.Min(railX, l.x + vel * Time.deltaTime);
+                boss.localPosition = l;
+                // he twists round, clawing at the deck, and leans back against the slope
+                boss.localRotation = Quaternion.Slerp(r0, side * Quaternion.Euler(0f, 0f, 0f), Mathf.Clamp01(vel / 3f)) * Quaternion.Euler(-roll * 0.6f, 0f, 0f);
                 yield return null;
             }
+            if (boss == null) yield break;
+            cs.Shake(0.4f);
+            AudioDirector.Play(SfxKind.HitCrit, 0.9f, 0.4f, boss.position);
+            if (A != null && A.Wreck != null) A.Wreck.Splinters(boss.position + Vector3.up, 8);
+            // caught on the rail for a heartbeat...
+            yield return Cutscene.Wait(0.5f);
+            // ...then over: he pivots across the rail and drops
+            Vector3 pivot = ship.TransformPoint(new Vector3(7.4f, l.y + 1.1f, l.z));
+            boss.SetParent(actors, true);
+            Vector3 p0 = boss.position; Quaternion q0 = boss.rotation;
+            Vector3 axis = ship.forward;   // he tips outward, toward the galleon
             for (float x = 0f; x < 1f && boss != null; x += Time.deltaTime / 0.9f)
             {
-                boss.position = Vector3.Lerp(rail, water, x) + Vector3.up * Mathf.Sin(x * Mathf.PI) * 1.2f;
-                boss.rotation = Quaternion.Euler(Mathf.Lerp(0f, 120f, x), -90f, 25f);
+                float e = x * x;
+                var q = Quaternion.AngleAxis(-100f * e, axis);
+                boss.position = pivot + q * (p0 - pivot);
+                boss.rotation = q * q0;
                 yield return null;
             }
-            VFX.SpellVfx.Burst(new Vector3(water.x, VoyageMap.SeaLevel + 0.2f, water.z), 2f, new Color(0.8f, 0.9f, 0.95f));
+            Vector3 drop0 = boss.position;
+            Vector3 water = new Vector3(VoyageMap.ShipPos.x + 11.5f, VoyageMap.SeaLevel - 1.5f, drop0.z);
+            Quaternion qd = boss.rotation;
+            for (float x = 0f; x < 1f && boss != null; x += Time.deltaTime / 0.8f)
+            {
+                boss.position = Vector3.Lerp(drop0, water, x * x);
+                boss.rotation = Quaternion.AngleAxis(-60f * x, axis) * qd;
+                yield return null;
+            }
+            VFX.SpellVfx.Burst(new Vector3(water.x, VoyageMap.SeaLevel + 0.2f, water.z), 4f, new Color(0.8f, 0.9f, 0.95f));
+            cs.Shake(0.5f);
+            overboard = true;
         }
+        bool overboard;
 
         IEnumerator Grab(Tentacle arm, Transform boss)
         {
-            for (float x = 0f; x < 1f; x += Time.deltaTime / 0.7f) { arm.rise = Mathf.Lerp(0f, 0.9f, x); yield return null; }
-            arm.curl = 3.4f;
-            yield return Cutscene.Wait(0.4f);
+            // a beat of him floundering, waist-deep, facing us
             Vector3 start = boss != null ? boss.position : Vector3.zero;
-            for (float x = 0f; x < 1f; x += Time.deltaTime / 1.4f)
+            if (boss != null) boss.rotation = Quaternion.LookRotation(Vector3.back);
+            for (float x = 0f; x < 0.7f; x += Time.deltaTime)
             {
-                arm.rise = Mathf.Lerp(0.9f, 0f, x);
-                if (boss != null) boss.position = Vector3.Lerp(start, start + Vector3.down * 6f, x * x);
+                if (boss != null) boss.position = start + Vector3.up * Mathf.Sin(x * 9f) * 0.25f;
                 yield return null;
             }
+            // a column of flesh bursts up out of the sea right behind him
+            arm.Striking = true; arm.Hold = 0.2f;
+            Vector3 b = arm.transform.position;
+            VFX.SpellVfx.Burst(new Vector3(b.x, VoyageMap.SeaLevel + 0.2f, b.z), 6f, new Color(0.8f, 0.9f, 0.95f));
+            cs.Shake(0.6f);
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 0.6f)
+            {
+                arm.rise = Mathf.Lerp(0f, 0.6f, Mathf.SmoothStep(0f, 1f, x));
+                if (boss != null) boss.position = start + Vector3.up * Mathf.Sin(x * 12f) * 0.3f;
+                yield return null;
+            }
+            // it coils round him and snatches him up out of the water
+            var grip = arm.Joint(11);
+            Vector3 front = Vector3.back * 1.4f;
+            AudioDirector.Play(SfxKind.BossRoar, 0.9f, 0.5f, start);
+            Vector3 from = boss != null ? boss.position : start;
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 0.3f)
+            {
+                if (boss != null) boss.position = Vector3.Lerp(from, grip.position + front - Vector3.up * 2f, x * x);
+                yield return null;
+            }
+            // up into the air, kicking, the arm rearing back with him
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 1.1f)
+            {
+                float e = Mathf.SmoothStep(0f, 1f, x);
+                arm.rise = Mathf.Lerp(0.6f, 0.85f, e);
+                arm.curl = Mathf.Lerp(0.2f, -0.35f, e);
+                if (boss != null)
+                {
+                    boss.position = grip.position + front - Vector3.up * 2f;
+                    boss.rotation = Quaternion.Euler(Mathf.Sin(x * 20f) * 22f, 180f, Mathf.Cos(x * 17f) * 18f);
+                }
+                yield return null;
+            }
+            // and down, all of it, into the black water
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 1.2f)
+            {
+                arm.rise = Mathf.Lerp(0.85f, 0f, x * x);
+                if (boss != null) boss.position = grip.position + front - Vector3.up * 2f;
+                yield return null;
+            }
+            VFX.SpellVfx.Burst(new Vector3(b.x, VoyageMap.SeaLevel + 0.2f, b.z), 6f, new Color(0.8f, 0.9f, 0.95f));
+            cs.Shake(0.4f);
             if (boss != null) boss.gameObject.SetActive(false);
+            arm.gameObject.SetActive(false);
         }
 
         protected override void Finish()
@@ -348,8 +465,10 @@ namespace Ashvale.Cinematics
             Face(hero, VoyageMap.ShipPos);
             var sinking = V != null && V.Ship != null ? V.Ship.transform : null;
             if (A != null && A.Plank != null) A.Plank.gameObject.SetActive(false);
-            if (sinking != null) StartCoroutine(GoDown(sinking, 12f));
-            if (A != null && A.Kraken != null) A.Kraken.Calm(true);
+            // every arm comes down across her at once — and she goes, wrapped in them
+            if (sinking != null && A != null && A.Kraken != null) A.Kraken.Engulf(sinking, 1.2f, 11f);
+            if (sinking != null) StartCoroutine(GoDown(sinking, 11f, 1.6f));
+            cs.Shake(0.8f);
             Transform s2 = null;
             if (survivor != null && survivor.Alive)
             {
@@ -363,18 +482,52 @@ namespace Ashvale.Cinematics
             yield return cs.Shot(() => low, () => low + new Vector3(-6f, 3f, -6f), () => VoyageMap.ShipPos + Vector3.up * 6f, () => VoyageMap.ShipPos + Vector3.down * 2f, 44f, 40f, 7f, 0.002f);
             if (s2 != null) yield return cs.Say(survivor.DisplayName, "She's gone. The Kittiwake... all of them.", 1f, 1.4f);
             yield return cs.Say(heroName, "...", HeroPitch, 0.8f);
-            // and the galleon slips back into the fog — with you aboard
+            // and the galleon slips away into the fog — with you aboard, at her stern rail, watching the place she went down
             var ghost = A != null && A.Ghost != null ? A.Ghost.transform : null;
-            if (ghost != null) { hero.SetParent(ghost, true); if (s2 != null) s2.SetParent(ghost, true); StartCoroutine(Away(ghost, 16f)); }
-            Vector3 far = VoyageMap.GhostPos + new Vector3(-10f, 6f, -50f);
-            yield return cs.Shot(() => far, () => far + new Vector3(0f, 2f, -10f), () => ghost != null ? ghost.position + Vector3.up * 6f : VoyageMap.GhostPos, () => ghost != null ? ghost.position + Vector3.up * 6f : VoyageMap.GhostPos, 40f, 34f, 8f, 0.002f);
-            if (s2 != null) yield return cs.Say(survivor.DisplayName, "Where is this thing taking us?", 1f, 1.4f);
-            yield return Cutscene.Wait(1.5f);
+            if (ghost != null)
+            {
+                hero.position = GhostDeck(new Vector3(0.6f, 31.2f, 8.0f));
+                hero.SetParent(ghost, true);
+                Face(hero, VoyageMap.ShipPos);
+                if (s2 != null) { s2.position = GhostDeck(new Vector3(2.8f, 30.4f, 8.0f)); s2.SetParent(ghost, true); Face(s2, VoyageMap.ShipPos); }
+                var lg = new GameObject("Stern Lantern").AddComponent<Light>();
+                lg.transform.SetParent(hero, false); lg.transform.localPosition = new Vector3(0.6f, 2.6f, 0.8f);
+                lg.type = LightType.Point; lg.range = 9f; lg.intensity = 3f; lg.color = new Color(0.55f, 1f, 0.75f); lg.shadows = LightShadows.None;
+                StartCoroutine(Away(ghost, 26f));
+            }
+            fogged = true;
+            oldFog = DayNightLighting.StormFog; oldView = DayNightLighting.StormViewDistance; oldColor = DayNightLighting.StormColor;
+            DayNightLighting.StormColor = new Color(0.62f, 0.7f, 0.8f);
+            DayNightLighting.StormViewDistance = 40f;
+            StartCoroutine(FogRolls(0.55f, 6f));
+            // close behind her stern: the hero looking back as she gathers way
+            System.Func<Vector3> heroHead = () => Head(hero);
+            System.Func<Vector3> behind = () => ghost != null ? ghost.TransformPoint(new Vector3(-6f, 19f, -47f)) : VoyageMap.GhostPos + new Vector3(-6f, 19f, -47f);
+            System.Func<Vector3> behind2 = () => ghost != null ? ghost.TransformPoint(new Vector3(-3.5f, 16f, -44f)) : VoyageMap.GhostPos + new Vector3(-3.5f, 16f, -44f);
+            if (s2 != null) StartCoroutine(cs.Say(survivor.DisplayName, "Where is this thing taking us?", 1f, 1.4f));
+            yield return cs.Shot(behind, behind2, heroHead, heroHead, 32f, 28f, 6f, 0.002f);
+            // then the camera stays where the Kittiwake went down, and the galleon goes on into the fog until she's gone
+            Vector3 stay = ghost != null ? ghost.TransformPoint(new Vector3(-10f, 13f, -74f)) : VoyageMap.GhostPos + new Vector3(-10f, 13f, -74f);
+            DayNightLighting.StormViewDistance = 60f;   // (the clamp's top: she fades out over the next hundred metres)
+            StartCoroutine(FogRolls(1f, 5f));
+            System.Func<Vector3> at = () => ghost != null ? ghost.position + Vector3.up * 7f : VoyageMap.GhostPos;
+            yield return cs.Shot(() => stay, () => stay + new Vector3(0f, 1.5f, 2f), at, at, 40f, 30f, 11f, 0.001f);
+            yield return Cutscene.Wait(1f);
             yield return cs.Fade(Color.black, 1f, 2.4f);
         }
 
-        IEnumerator GoDown(Transform ship, float seconds)
+        bool fogged; float oldFog, oldView; Color oldColor;
+        IEnumerator FogRolls(float to, float seconds)
         {
+            float from = DayNightLighting.StormFog;
+            for (float x = 0f; x < 1f; x += Time.deltaTime / seconds) { DayNightLighting.StormFog = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, x)); yield return null; }
+            DayNightLighting.StormFog = to;
+        }
+
+        IEnumerator GoDown(Transform ship, float seconds, float delay)
+        {
+            yield return Cutscene.Wait(delay);
+            if (ship == null) yield break;
             Vector3 p0 = ship.position;
             for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds)
             {
@@ -388,7 +541,7 @@ namespace Ashvale.Cinematics
 
         IEnumerator Away(Transform t, float seconds)
         {
-            Vector3 from = t.position, to = from + new Vector3(30f, -0.4f, 120f);
+            Vector3 from = t.position, to = from + new Vector3(24f, -0.4f, 130f);
             for (float x = 0f; x < 1f && t != null; x += Time.deltaTime / seconds)
             {
                 t.position = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, x));
@@ -401,6 +554,7 @@ namespace Ashvale.Cinematics
         {
             AudioDirector.MusicOverride = null;
             AudioDirector.AmbienceOverride = null;
+            if (fogged) { DayNightLighting.StormFog = oldFog; DayNightLighting.StormViewDistance = oldView; DayNightLighting.StormColor = oldColor; }
             if (A != null) A.Finished();
             UI.StoryScreen.ShowChapterThreeEnd();
         }

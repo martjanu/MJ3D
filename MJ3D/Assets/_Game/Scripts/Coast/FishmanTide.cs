@@ -358,12 +358,47 @@ namespace Ashvale.Coast
         public static void Frenzied(EnemyAI e)
         {
             e.Damageable.SetTint(new Color(0.5f, 0.75f, 1.45f));
+            MoonGlow(e.transform);
             MoonEyes(e.transform);
         }
+
+        /// <summary>The neon of the full moon: the whole body glows cyan from within (not just the eyes). One shared
+        /// glowing copy per source material, so a deck full of them still batches.</summary>
+        public static void MoonGlow(Transform root, float strength = 0.3f)
+        {
+            int level = Mathf.RoundToInt(strength * 10f);
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer || r.name == "Moon Eye") continue;
+                var src = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < src.Length; i++)
+                {
+                    var m = src[i];
+                    if (m == null || glowing.Contains(m) || !m.HasProperty("_EmissionColor") || m.IsKeywordEnabled("_EMISSION")) continue;
+                    var key = (m, level);
+                    if (!glowMats.TryGetValue(key, out var g) || g == null)
+                    {
+                        g = new Material(m) { name = m.name + " (moon glow)" };
+                        g.EnableKeyword("_EMISSION");
+                        g.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                        if (g.HasProperty("_EmissionMap")) g.SetTexture("_EmissionMap", null);
+                        g.SetColor("_EmissionColor", NeonGlow * strength);
+                        glowMats[key] = g; glowing.Add(g);
+                    }
+                    src[i] = g; changed = true;
+                }
+                if (changed) r.sharedMaterials = src;
+            }
+        }
+        public static readonly Color NeonGlow = new Color(0.22f, 0.95f, 1.5f);
+        static readonly Dictionary<(Material, int), Material> glowMats = new Dictionary<(Material, int), Material>();
+        static readonly HashSet<Material> glowing = new HashSet<Material>();
 
         /// <summary>Two glowing moon-blue eyes on whatever wears a fishman's body (cutscene actors too).</summary>
         public static void MoonEyes(Transform root)
         {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == "AF_EyeL") return;   // the anglerfish has its own
             Transform head = null;
             var anim = root.GetComponentInChildren<Animator>();
             if (anim != null && anim.isHuman) head = anim.GetBoneTransform(HumanBodyBones.Head);
