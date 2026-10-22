@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_voy_bosun
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_voy_bosun
+  shopName: Bosun Kell's Locker
+  keeper: Bosun Kell
+  greeting: Steel, salves and lamp-glass. I'll mend your kit too, if the edge is
+    worth saving.
+  buys: 00000000010000000300000007000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
+    min: 1
+    max: 3
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 953e3a14e4f856e47892340a077b0e6e, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 2005e64ad6a483e42bb5565d382e1423, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 71858fd1377b3c745b4dd9f6df5879d2, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: d923c418d096757479bd51b9ab288788, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+    always: 1
+  refreshDays: 1
+  repairs: 1

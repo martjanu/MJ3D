@@ -15,6 +15,8 @@ namespace Ashvale.World
 
         /// <summary>Kept hidden by someone else (its owner is on a hidden floor of the lighthouse).</summary>
         public bool ForceHidden { get; set; }
+        /// <summary>Kept hidden by a ship: its owner is in a cabin under a deck the hero isn't in.</summary>
+        public bool HiddenByShip { get; set; }
 
         void Awake() => rend = GetComponent<Renderer>();
 
@@ -36,7 +38,7 @@ namespace Ashvale.World
                 foreach (var b in BuildingInterior.All) if (b.Contains(transform.position)) { building = b; break; }
             }
             if (building != null && !building.HeroInside) visible = false;
-            if (ForceHidden) visible = false;
+            if (ForceHidden || HiddenByShip) visible = false;
             if (rend != null) rend.enabled = visible;
         }
     }

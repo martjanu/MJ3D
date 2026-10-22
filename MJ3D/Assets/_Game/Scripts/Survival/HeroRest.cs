@@ -202,6 +202,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (Voyage.VoyageManager.NoSleep) { UIMessageEvent.Warn(Voyage.VoyageManager.NoSleepLine); return false; }
+            hours = Mathf.Min(hours, Voyage.VoyageManager.HoursUntilNoSleep);   // you wake before the fourth afternoon
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(AboardSleep(hours, nap));
             return true;

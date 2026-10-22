@@ -70,13 +70,45 @@ namespace Ashvale.Player
                 if (pressed) OnTargetClicked?.Invoke(target);
                 return;
             }
-            if (!Physics.Raycast(ray, out var hit, pickDistance, Layers.GroundMask, QueryTriggerInteraction.Ignore))
+            if (!PickGround(ray, pickDistance, out var hit, transform.position.y))
                 return;
 
 
             if (pressed) OnGroundClicked?.Invoke(hit.point);
             if (MoveTo(hit.point) && pressed && clickMarker != null)
                 clickMarker.Show(hit.point);
+        }
+
+        static readonly RaycastHit[] groundHits = new RaycastHit[16];
+
+        /// <summary>
+        /// The ground under the cursor that the player can actually see. Invisible helper surfaces — the ramps hidden
+        /// under a ship's stairs, a floor hidden while you're in the room below it — are looked through, so a click on
+        /// the deck or floor you're standing on doesn't send you up the stairs. (If nothing visible is hit, the first
+        /// surface counts. A hidden surface at the height you're standing on is fine: it's your own floor.)
+        /// </summary>
+        public static bool PickGround(Ray ray, float distance, out RaycastHit best, float standingY = float.NaN)
+        {
+            int n = Physics.RaycastNonAlloc(ray, groundHits, distance, Layers.GroundMask, QueryTriggerInteraction.Ignore);
+            best = default;
+            if (n <= 0) return false;
+            System.Array.Sort(groundHits, 0, n, HitOrder);
+            for (int i = 0; i < n; i++)
+                if (Seen(groundHits[i].collider) || (!float.IsNaN(standingY) && Mathf.Abs(groundHits[i].point.y - standingY) < 1.0f)) { best = groundHits[i]; return true; }
+            best = groundHits[0];
+            return true;
+        }
+
+        static readonly System.Collections.Generic.IComparer<RaycastHit> HitOrder =
+            System.Collections.Generic.Comparer<RaycastHit>.Create((a, b) => a.distance.CompareTo(b.distance));
+
+        /// <summary>Is this surface something you can see (no renderer at all — terrain and the like — counts as seen)?</summary>
+        static bool Seen(Collider c)
+        {
+            if (c == null) return false;
+            if (c.name.Contains("Hidden")) return false;
+            var r = c.GetComponent<Renderer>();
+            return r == null || (r.enabled && r.gameObject.activeInHierarchy);
         }
 
         /// <summary>Walk to a world point (snapped to the NavMesh). Returns false if not possible.</summary>

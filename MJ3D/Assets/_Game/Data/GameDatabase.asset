@@ -183,6 +183,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 06313f1cb73b5a5498f8014ad5d4fa62, type: 2}
   - {fileID: 11400000, guid: dabc9861940b5dc4fb1b54fee2cc042e, type: 2}
   - {fileID: 11400000, guid: b818acaa6d137e54b981983774a4b86e, type: 2}
+  - {fileID: 11400000, guid: c9343ddf167dd53408e2171b240f6003, type: 2}
+  - {fileID: 11400000, guid: 1d1da1f5eefec3e4cb3879ac7fa19677, type: 2}
   residents:
   - {fileID: 11400000, guid: ce8929ef0d0525c4cb0752ddbfbbb684, type: 2}
   - {fileID: 11400000, guid: 110ae5a2100366c4cbccc6901f526be1, type: 2}

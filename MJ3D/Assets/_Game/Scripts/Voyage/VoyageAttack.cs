@@ -25,9 +25,18 @@ namespace Ashvale.Voyage
     /// </summary>
     public class VoyageAttack : MonoBehaviour
     {
-        public enum Phase { Calm, Intro, Waves, Nightfall, BossIntro, Boss, KrakenIntro, Hold, Escape, Ending, Done }
+        public enum Phase { Calm, Intro, Waves, Nightfall, BossIntro, Boss, KrakenIntro, Hold, Escape, Ending, Done, Abandon, Capsize }
 
         public const string Begun = "ch3_attack_begun", Done = "ch3_chapter_done";
+        /// <summary>The champion went over the side: a fall from here starts again at the kraken.</summary>
+        public const string KrakenBegun = "ch3_kraken_begun", CrewDeadKey = "ch3_crew_dead";
+        /// <summary>Who came across the plank with you (Chapter IV): crew index, plus "ch3_buddy_id:&lt;npc id&gt;" and
+        /// "ch3_buddy_role:mage" / "ch3_buddy_role:fighter:&lt;weapon item id&gt;" flags.</summary>
+        public const string BuddyKey = "ch3_buddy";
+        /// <summary>The NavMesh area of the boarding plank (built-in "Jump"): fishmen cross it, the Kittiwake's crew never do.</summary>
+        public const int PlankArea = 2;
+        /// <summary>Arms to cut down while you hold her, or she rolls over.</summary>
+        public const int ArmsToKill = 3;
         public const float DuskHold = 19.2f, NightHour = 22.2f, HoldSeconds = 60f;
         static readonly int[] WaveSize = { 6, 10, 8 };
 
@@ -69,7 +78,9 @@ namespace Ashvale.Voyage
             Current = null;
             DayNightLighting.FullMoon = 0f;
             UI.BossBar.Expedition = null;
+            UI.BossBar.ScriptedOn = false;
             Litter.Clear();
+            if (Hero.Current != null && Hero.Current.Movement != null && Hero.Current.Movement.Agent != null) Hero.Current.Movement.Agent.areaMask = NavMesh.AllAreas;
         }
 
         IEnumerator Start()
@@ -80,8 +91,20 @@ namespace Ashvale.Voyage
             var s = S;
             if (s != null && s.Flags.Has(Begun) && !s.Flags.Has(Done))
             {
-                // back from a fall: the galleon's alongside, the plank is down — again from the first wave
+                // back from a fall: the galleon's alongside, the plank is down
                 SetTheStage(true);
+                if (s.Flags.Has(KrakenBegun))
+                {
+                    // ...the boss is beaten, the ones who fell in the waves are gone — again from the moment he goes over
+                    int dead = s.Flags.Number(CrewDeadKey, 0);
+                    foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && (dead & (1 << cm.index)) != 0) cm.gameObject.SetActive(false); }
+                    HoldClock(NightHour);
+                    yield return new WaitForSeconds(0.8f);
+                    BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f)));
+                    BossBeaten();
+                    yield break;
+                }
+                // ...again from the first wave
                 yield return new WaitForSeconds(1.2f);
                 StartWaves();
             }
@@ -89,6 +112,7 @@ namespace Ashvale.Voyage
 
         void Update()
         {
+            if (phase != Phase.Hold && UI.BossBar.ScriptedOn) UI.BossBar.ScriptedOn = false;
             var s = S;
             if (s == null || s.Clock == null || V == null || V.Ship == null) return;
             float hour = s.Clock.Hour;
@@ -114,7 +138,11 @@ namespace Ashvale.Voyage
                     HoldClock(NightHour + 0.3f);
                     Target();
                     AllDown();
-                    if (phase == Phase.Hold && Time.time >= holdEnd) StartCoroutine(AbandonShip());
+                    if (phase == Phase.Hold) HoldUpdate();
+                    break;
+                case Phase.Abandon:
+                case Phase.Capsize:
+                    HoldClock(NightHour + 0.3f);
                     break;
             }
             DayNightLighting.FullMoon = phase == Phase.Calm || phase == Phase.Done ? Mathf.MoveTowards(DayNightLighting.FullMoon, 0f, Time.deltaTime * 0.3f) : 1f;
@@ -153,6 +181,9 @@ namespace Ashvale.Voyage
         public void SetTheStage(bool restart)
         {
             V.SetSailing(false);
+            // the hero can't walk across to the galleon: only the plank's own crossing, once the captain says go
+            var h = Hero.Current;
+            if (h != null) h.Movement.Agent.areaMask = NavMesh.AllAreas & ~(1 << PlankArea);
             fog.Amount = 1f;
             EnsureMoon();
             SpawnGhost(VoyageMap.GhostPos);
@@ -168,7 +199,7 @@ namespace Ashvale.Voyage
                 var cm = V.Crew[i] != null ? V.Crew[i].GetComponent<CrewMember>() : null;
                 if (cm == null) continue;
                 if (restart) cm.Restore(V.OnDeck(VoyageMap.DayPost[cm.index % VoyageMap.DayPost.Length]));
-                cm.Fight(true, cm.Captain ? 1100f : 640f + 40f * (cm.index % 3));
+                cm.Fight(true, cm.Captain ? 2400f : 1400f + 100f * (cm.index % 3));
                 cm.Spared = cm.Captain;
             }
             if (restart)
@@ -214,6 +245,7 @@ namespace Ashvale.Voyage
             link.startPoint = go.transform.InverseTransformPoint(a);
             link.endPoint = go.transform.InverseTransformPoint(b);
             link.width = 1.8f; link.bidirectional = true; link.costModifier = 1f;
+            link.area = PlankArea;   // the crew's agents leave this area out: they hold their own deck
             link.UpdateLink();
             var cross = go.AddComponent<PlankCrossing>();
             cross.onKittiwake = a; cross.onGhost = b;
@@ -367,6 +399,12 @@ namespace Ashvale.Voyage
             if (s.Quests.StateOf(VoyageQuests.Moonbound) == Quests.QuestState.Complete) s.CompleteQuest(VoyageQuests.Moonbound);
             foreach (var e in live) if (e != null && e != Boss.Enemy && !e.IsDead) e.Damageable.Kill();
             UI.BossBar.Expedition = null;
+            // from here a fall starts again with the champion going over the side (the dead stay dead)
+            int dead = 0;
+            foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && (!cm.Alive || !cm.gameObject.activeInHierarchy)) dead |= 1 << cm.index; }
+            s.Flags.Set(KrakenBegun, true);
+            s.Flags.SetNumber(CrewDeadKey, dead);
+            s.TakeCoastCheckpoint();
             Cinematics.VoyageCutscenes.PlayKraken();
         }
 
@@ -425,15 +463,17 @@ namespace Ashvale.Voyage
             if (Boss != null) { live.Remove(Boss.Enemy); Destroy(Boss.gameObject); Boss = null; }
             PrepareKraken();
             Kraken.BeginAssault();
-            // one of them will live through it: the first mate if she's still standing, else whoever is
+            // one of them will live through it and come with you (any sailor still standing, by chance); the captain
+            // won't fall either — he means to go down with her
             Survivor = null;
+            var standing = new List<CrewMember>();
             foreach (var n in V.Crew)
             {
                 var cm = n != null ? n.GetComponent<CrewMember>() : null;
-                if (cm == null || !cm.Alive || cm.Captain) continue;
-                if (Survivor == null || cm.index == 1) Survivor = cm;
+                if (cm != null && cm.Alive && !cm.Captain) standing.Add(cm);
             }
-            foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null) cm.Spared = cm == Survivor; }
+            if (standing.Count > 0) Survivor = standing[Random.Range(0, standing.Count)];
+            foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null) cm.Spared = cm == Survivor || cm.Captain; }
             if (Survivor == null)
             {
                 // nobody left but the captain: then he's the one
@@ -447,6 +487,103 @@ namespace Ashvale.Voyage
         }
 
         public float HoldLeft => phase == Phase.Hold ? Mathf.Max(0f, holdEnd - Time.time) : 0f;
+
+        /// <summary>
+        /// The Kittiwake's strength while you hold her (0..1). It runs out at a time set by how many of the arms you
+        /// still have to cut down: 3 left → at 40 s, 2 → 48 s, 1 → 54 s; with all three down she lasts the minute.
+        /// </summary>
+        public float ShipHealth
+        {
+            get
+            {
+                if (phase != Phase.Hold || Kraken == null) return 1f;
+                int left = Mathf.Max(0, ArmsToKill - Kraken.Killed);
+                float lasts = left >= 3 ? 40f : left == 2 ? 48f : left == 1 ? 54f : 80f;
+                float t = HoldSeconds - HoldLeft;
+                return Mathf.Clamp01(1f - t / lasts);
+            }
+        }
+
+        void HoldUpdate()
+        {
+            int killed = Kraken != null ? Kraken.Killed : 0;
+            float hp = ShipHealth;
+            int secs = Mathf.CeilToInt(HoldLeft);
+            UI.BossBar.ScriptedOn = true;
+            UI.BossBar.ScriptedValue = hp;
+            UI.BossBar.ScriptedLabel = "The Kittiwake  ·  tentacles cut down " + Mathf.Min(killed, ArmsToKill) + "/" + ArmsToKill + "  ·  0:" + secs.ToString("00");
+            if (hp <= 0f) { UI.BossBar.ScriptedOn = false; StartCoroutine(Capsize()); return; }
+            if (Time.time >= holdEnd)
+            {
+                UI.BossBar.ScriptedOn = false;
+                if (killed >= ArmsToKill) { phase = Phase.Abandon; Cinematics.VoyageCutscenes.PlayAbandon(); }
+                else StartCoroutine(Capsize());
+            }
+        }
+
+        /// <summary>Too much of her stove in: the Kittiwake rolls over on her side, and everyone on her deck goes into the sea.</summary>
+        IEnumerator Capsize()
+        {
+            phase = Phase.Capsize;
+            UIMessageEvent.Warn("She's taken too much — the Kittiwake is rolling over!");
+            if (Kraken != null) Kraken.Calm(true);
+            var ship = V.Ship.transform;
+            var hero = Hero.Current;
+            var people = new List<Transform>();
+            if (hero != null)
+            {
+                hero.Movement.Stop(); hero.Movement.AcceptInput = false; hero.Movement.Agent.enabled = false;
+                hero.Damageable.Invulnerable = true;
+                people.Add(hero.transform);
+            }
+            foreach (var n in V.Crew)
+            {
+                var cm = n != null ? n.GetComponent<CrewMember>() : null;
+                if (cm == null || !cm.Alive || !cm.gameObject.activeInHierarchy) continue;
+                var ag = cm.GetComponent<NavMeshAgent>(); if (ag != null) ag.enabled = false;
+                people.Add(cm.transform);
+            }
+            foreach (var e in live) if (e != null && !e.IsDead) { if (e.Agent != null) e.Agent.enabled = false; people.Add(e.transform); }
+            var local = new List<Vector3>(); var slide = new List<float>(); var falling = new List<bool>(); var fallFrom = new List<Vector3>();
+            foreach (var p in people) { local.Add(ship.InverseTransformPoint(p.position)); slide.Add(0f); falling.Add(false); fallFrom.Add(Vector3.zero); }
+            Quaternion r0 = ship.rotation;
+            if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.8f);
+            Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 1f, 0.3f, ship.position);
+            float[] fallT = new float[people.Count];
+            for (float t = 0f; t < 4.2f; t += Time.deltaTime)
+            {
+                float k = Mathf.Clamp01(t / 3.2f);
+                float roll = 115f * k * k;
+                ship.rotation = r0 * Quaternion.Euler(0f, 0f, -roll);
+                ship.position = new Vector3(ship.position.x, VoyageMap.ShipPos.y - 2.5f * k, ship.position.z);
+                for (int i = 0; i < people.Count; i++)
+                {
+                    var p = people[i]; if (p == null) continue;
+                    if (!falling[i])
+                    {
+                        if (roll > 14f) slide[i] += Time.deltaTime * (2f + roll * 0.12f);
+                        var lp = local[i] + Vector3.right * slide[i];
+                        if (lp.x > 8.2f) { falling[i] = true; fallFrom[i] = ship.TransformPoint(lp); fallT[i] = 0f; }
+                        else p.position = ship.TransformPoint(lp);
+                    }
+                    else
+                    {
+                        fallT[i] += Time.deltaTime;
+                        Vector3 f = fallFrom[i] + Vector3.right * fallT[i] * 3f;
+                        f.y = Mathf.Max(VoyageMap.SeaLevel - 2.2f, fallFrom[i].y - 4.9f * fallT[i] * fallT[i]);
+                        if (p.position.y > VoyageMap.SeaLevel && f.y <= VoyageMap.SeaLevel) VFX.SpellVfx.Burst(new Vector3(f.x, VoyageMap.SeaLevel + 0.2f, f.z), 2f, new Color(0.8f, 0.9f, 0.95f));
+                        p.position = f;
+                    }
+                }
+                yield return null;
+            }
+            UIMessageEvent.Warn("The sea closes over the Kittiwake — and over you.");
+            yield return new WaitForSeconds(0.6f);
+            if (hero != null) { hero.Damageable.Invulnerable = false; hero.Damageable.Kill(); }
+        }
+
+        /// <summary>The abandon-ship cutscene is over: the survivor sticks with you, the captain holds the wheel, the plank is open.</summary>
+        public void EscapeBegins() => StartCoroutine(AbandonShip());
 
         IEnumerator AbandonShip()
         {
@@ -466,9 +603,7 @@ namespace Ashvale.Voyage
                     yield return new WaitForSeconds(0.25f);
                 }
                 string who = Survivor.DisplayName;
-                UIMessageEvent.Show(who + ": \"She's finished — she's going down under us! Nothing holds her now!\"", new Color(0.95f, 0.85f, 0.7f));
-                yield return new WaitForSeconds(2.6f);
-                UIMessageEvent.Show(who + ": \"The plank! Their ship — it's the only thing still floating. Go! GO!\"", new Color(0.95f, 0.85f, 0.7f));
+                UIMessageEvent.Show(who + ": \"The plank! Go — I'm right behind you!\"", new Color(0.95f, 0.85f, 0.7f));
             }
             else UIMessageEvent.Show("She's breaking up under you. The only thing still afloat is the ghost ship — across the plank!", new Color(0.95f, 0.85f, 0.7f));
             if (s.Quests.StateOf(VoyageQuests.Abandon) == Quests.QuestState.Unavailable) s.StartQuest(VoyageQuests.Abandon);
@@ -491,7 +626,20 @@ namespace Ashvale.Voyage
             phase = Phase.Done;
             var s = S;
             s.Flags.Set(Done, true);
+            RememberBuddy(s);
             s.ClearCoastCheckpoint();
+        }
+
+        /// <summary>Whoever came across with you is your companion from now on: their name and what they fight with.</summary>
+        void RememberBuddy(GameSession s)
+        {
+            var b = Survivor;
+            if (b == null) return;
+            s.Flags.SetNumber(BuddyKey, b.index);
+            var npc = b.GetComponent<Npc.NpcBrain>();
+            string id = npc != null && npc.Definition != null ? npc.Definition.id : b.name;
+            s.Flags.Set(BuddyKey + "_id:" + id, true);
+            s.Flags.Set(BuddyKey + "_role:" + (b.Caster ? "mage" : "fighter:" + CrewMember.Weapons[b.index % CrewMember.Weapons.Length]), true);
         }
 
         /// <summary>The boss calls more of them across (two frenzied fishmen from the galleon's deck).</summary>
@@ -570,6 +718,7 @@ namespace Ashvale.Voyage
         {
             StopAllCoroutines();
             var s = S;
+            if (to >= Phase.Waves && to != Phase.Done) s.Flags.Set(Begun, true);   // (a fall in a test restarts like the real thing)
             switch (to)
             {
                 case Phase.Intro: phase = Phase.Calm; BeginIntro(); break;
@@ -581,7 +730,9 @@ namespace Ashvale.Voyage
                 case Phase.KrakenIntro:
                     SetTheStage(false); HoldClock(NightHour); BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f))); BossBeaten(); break;
                 case Phase.Hold:
-                    SetTheStage(false); HoldClock(NightHour); BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f))); phase = Phase.KrakenIntro; KrakenRisen(); break;
+                    SetTheStage(false); HoldClock(NightHour); BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f))); phase = Phase.KrakenIntro;
+                    s.Flags.Set(KrakenBegun, true); s.Flags.SetNumber(CrewDeadKey, 0); s.TakeCoastCheckpoint();
+                    KrakenRisen(); break;
                 case Phase.Ending:
                     SetTheStage(false); HoldClock(NightHour); PrepareKraken(); Wreck.StartSinking(60f);
                     Survivor = null;

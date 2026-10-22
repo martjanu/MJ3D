@@ -39,12 +39,23 @@ namespace Ashvale.UI
         public static AI.EnemyAI Expedition;
         /// <summary>The Chapter II sandworm (a custom boss, not an EnemyAI).</summary>
         public static Desert.Sandworm Custom;
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; }
+        /// <summary>A scripted bar (the Kittiwake holding together under the kraken): label and 0..1 set by the fight.</summary>
+        public static bool ScriptedOn;
+        public static float ScriptedValue;
+        public static string ScriptedLabel = "";
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; ScriptedOn = false; }
 
         void Update()
         {
             if (bar == null) return;
             var hero = Player.Hero.Current;
+            if (ScriptedOn && !Cinematics.Cutscene.Active)
+            {
+                bar.SetVisible(true); name_.enabled = true;
+                bar.Set(ScriptedValue * 100f, 100f);
+                if (name_.text != ScriptedLabel) name_.text = ScriptedLabel;
+                return;
+            }
             if (boss == null && Custom != null)
             {
                 bool alive = Custom.Damageable.IsAlive;

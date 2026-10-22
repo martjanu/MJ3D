@@ -59,7 +59,7 @@ namespace Ashvale.Coast
                 Collider col = null;
                 if (walk && (isWalk || isWall))
                 {
-                    var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; col = mc;
+                    var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = isWalk ? UpFacing(mf.sharedMesh, Quaternion.Inverse(transform.rotation) * go.transform.rotation) : mf.sharedMesh; col = mc;
                     go.layer = isWalk ? Layers.Ground : Layers.Wall;
                 }
                 else if (!walk && n == "Hull")
@@ -122,6 +122,31 @@ namespace Ashvale.Coast
         }
 
         /// <summary>Build the ship's own NavMesh where it lies now, and link the foot of the gangway to the quay below it.</summary>
+        static readonly Dictionary<Mesh, Mesh> upFacing = new Dictionary<Mesh, Mesh>();
+
+        /// <summary>
+        /// A walking surface whose every face points up. The NavMesh only builds on faces that look at the sky, and some
+        /// of the model's walk meshes have faces wound the wrong way (the Kittiwake's forecastle stairs face down, so the
+        /// NavMesh stopped half way up them: a click on the forecastle sent you into the cabin underneath). Faces that point
+        /// down are turned over in a copy; a mesh that's already right is used as it is.
+        /// </summary>
+        static Mesh UpFacing(Mesh m, Quaternion toShip)
+        {
+            if (m == null || !m.isReadable) return m;
+            if (upFacing.TryGetValue(m, out var done) && done != null) return done;
+            var v = m.vertices; var t = m.triangles;
+            bool changed = false;
+            for (int i = 0; i < t.Length; i += 3)
+            {
+                Vector3 n = toShip * Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
+                if (n.y < -1e-4f * n.magnitude - 1e-6f && Mathf.Abs(n.y) > 0.3f * n.magnitude) { int k = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = k; changed = true; }
+            }
+            Mesh r = m;
+            if (changed) { r = new Mesh { name = m.name + " (up)", indexFormat = m.indexFormat }; r.vertices = v; r.triangles = t; r.RecalculateBounds(); }
+            upFacing[m] = r;
+            return r;
+        }
+
         public void BuildNavMesh()
         {
             if (!walkable) return;
@@ -164,6 +189,7 @@ namespace Ashvale.Coast
                 fore = below && p.z > 24.1f && p.z < 40.8f;
             }
             if (aft != aftHidden) { aftHidden = aft; Show(roofAft, roofAftCols, !aft); }
+            CabinPlates(aft, fore);
             HideUpstairs(aft, fore);
             if (fore != foreHidden) { foreHidden = fore; Show(roofFore, roofForeCols, !fore); }
             bool rigOn = !(aft || fore);
@@ -171,6 +197,30 @@ namespace Ashvale.Coast
             // the cabin lamps glow brighter after dark
             float k = CoastTime.IsDark(World.GameSession.Current != null && World.GameSession.Current.Clock != null ? World.GameSession.Current.Clock.Hour : 12f) ? 1f : 0.45f;
             foreach (var l in lamps) if (l != null) l.intensity = l.range > 9f ? 2.4f * k : 1.6f * k;
+        }
+
+        float nextPlates;
+        readonly List<World.Billboard> plateBuffer = new List<World.Billboard>();
+
+        /// <summary>
+        /// Name plates of people in a cabin show only while the hero is in that cabin too: from a deck above (or out on
+        /// the main deck) you don't see the names of whoever is below through the planks.
+        /// </summary>
+        void CabinPlates(bool heroAft, bool heroFore)
+        {
+            if (Time.time < nextPlates) return;
+            nextPlates = Time.time + 0.25f;
+            foreach (var n in Npc.NpcBrain.All)
+            {
+                if (n == null) continue;
+                var p = transform.InverseTransformPoint(n.transform.position);
+                if (Mathf.Abs(p.x) > 9f || p.z < -43f || p.z > 42f) continue;
+                bool below = p.y < 2.4f && p.y > -0.8f;
+                bool inAft = below && p.z < -18.1f && p.z > -41.6f, inFore = below && p.z > 24.1f && p.z < 40.8f;
+                bool hide = (inAft && !heroAft) || (inFore && !heroFore);
+                n.GetComponentsInChildren(true, plateBuffer);
+                foreach (var b in plateBuffer) b.HiddenByShip = hide;
+            }
         }
 
         readonly List<GameObject> hiddenPeople = new List<GameObject>();

@@ -98,10 +98,22 @@ namespace Ashvale.Npc
 
         /// <summary>Set by a story script while the NPC won't stop to talk (Tobias on the march): clicking shows this instead.</summary>
         public string BusyMessage { get; set; }
+        /// <summary>A shopkeeper who'll still trade while busy (the Kittiwake's cook and bosun in the fight): clicking opens the shop.</summary>
+        public bool TradesWhenBusy { get; set; }
 
         public void Interact(Hero hero)
         {
-            if (!string.IsNullOrEmpty(BusyMessage)) { UIMessageEvent.Show(BusyMessage, new Color(0.85f, 0.85f, 0.75f)); return; }
+            if (!string.IsNullOrEmpty(BusyMessage))
+            {
+                if (TradesWhenBusy && definition != null && !string.IsNullOrEmpty(definition.runsService))
+                {
+                    // no time to talk — but they'll still sell you what you need
+                    UIMessageEvent.Show(DisplayName + ": \"Quick — take what you need!\"", new Color(0.85f, 0.85f, 0.75f));
+                    EventBus.Publish(new World.ServiceRequestedEvent { serviceId = definition.runsService, point = null });
+                    return;
+                }
+                UIMessageEvent.Show(BusyMessage, new Color(0.85f, 0.85f, 0.75f)); return;
+            }
             if (Asleep)
             {
                 UIMessageEvent.Show(spot != null && !string.IsNullOrEmpty(spot.sleepMessage) ? spot.sleepMessage : DisplayName + " is fast asleep.", new Color(0.8f, 0.85f, 0.95f));

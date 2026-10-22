@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Ashvale.AI;
 using Ashvale.Coast;
 using Ashvale.Dialogue;
+using Ashvale.Economy;
 using Ashvale.Items;
 using Ashvale.Npc;
 using Ashvale.Quests;
@@ -24,6 +25,7 @@ namespace Ashvale.EditorTools
         const string TestDir = "Assets/_Game/Scenes/Tests";
         const string ItemDir = "Assets/_Game/Data/Items", QuestDir = "Assets/_Game/Data/Quests", NpcDir = "Assets/_Game/Data/Npcs", DlgDir = "Assets/_Game/Data/Dialogues";
         const string IconDir = "Assets/_Game/Art/Resources/Icons";
+        public const string GalleyShop = "shop_voy_galley", BosunShop = "shop_voy_bosun";
 
         [MenuItem("Ashvale/Build Voyage (data + scene + tests)")]
         public static void BuildAll()
@@ -194,11 +196,41 @@ namespace Ashvale.EditorTools
 
             var crew = BuildCrew();
 
+            // ---- two of the crew trade, any time (in the fight too: talking to them opens the trade at once)
+            var shops = new List<Object>();
+            if (db != null)
+            {
+                ShopDefinition Shop(string id, string name, string keeper, string greet, ItemCategory[] buys, bool repairs, params (string item, int min, int max)[] stock)
+                {
+                    string p = "Assets/_Game/Data/Shops/" + id + ".asset";
+                    var sh = AssetDatabase.LoadAssetAtPath<ShopDefinition>(p);
+                    if (sh == null) { sh = ScriptableObject.CreateInstance<ShopDefinition>(); AssetDatabase.CreateAsset(sh, p); }
+                    var st = new List<StockEntry>();
+                    foreach (var e in stock) { var it = db.FindItem(e.item); if (it != null) st.Add(new StockEntry { item = it, min = e.min, max = e.max, chance = 1f, always = true }); }
+                    sh.id = id; sh.shopName = name; sh.keeper = keeper; sh.greeting = greet; sh.buys = buys; sh.stock = st.ToArray(); sh.refreshDays = 1; sh.repairs = repairs;
+                    EditorUtility.SetDirty(sh); shops.Add(sh); return sh;
+                }
+                Shop(GalleyShop, "Old Pim's Galley Stores", "Old Pim", "Biscuit, fish, a skin of water — and don't tell the captain I'm selling her stores.",
+                     new[] { ItemCategory.Consumable }, false,
+                     ("item_waterskin", 4, 8), ("item_ship_biscuit", 4, 8), ("item_salted_fish", 3, 6), ("item_bread", 3, 6), ("item_stamina_tonic", 2, 4));
+                Shop(BosunShop, "Bosun Kell's Locker", "Bosun Kell", "Steel, salves and lamp-glass. I'll mend your kit too, if the edge is worth saving.",
+                     new[] { ItemCategory.Weapon, ItemCategory.Armor, ItemCategory.Consumable, ItemCategory.Misc }, true,
+                     ("item_minor_health_potion", 3, 6), ("item_minor_mana_potion", 3, 6), ("item_regen_draught", 1, 3), ("item_sailors_cutlass", 1, 1),
+                     ("item_boathook", 1, 1), ("item_harpoon", 1, 1), ("item_storm_lantern", 1, 1), ("item_torch", 2, 4));
+                foreach (var n in crew)
+                {
+                    if (n.id == "npc_voy_pim") n.runsService = GalleyShop;
+                    if (n.id == "npc_voy_bosun") n.runsService = BosunShop;
+                    EditorUtility.SetDirty(n);
+                }
+            }
+
             if (db != null)
             {
                 var so = new SerializedObject(db);
                 Append(so.FindProperty("items"), items);
                 Append(so.FindProperty("quests"), quests);
+                Append(so.FindProperty("shops"), shops);
                 so.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(db);
             }
@@ -282,7 +314,7 @@ namespace Ashvale.EditorTools
             {
                 new DialogueNode { id = "glass_done", entry = true, entryConditions = State(VoyageQuests.Spyglass, QuestState.Complete),
                     line = "There it is. Up by the bell, I'll wager — Kell watching for land that isn't there. Here, take these. My mother swore by them, and she sailed till she was eighty.",
-                    choices = new[] { C("Thanks.", "", null, DoneQ(VoyageQuests.Spyglass), Take(VoyageQuests.SpyglassItem), Give("item_minor_mana_potion", 2), Give("item_ship_biscuit", 2)) } },
+                    choices = new[] { C("Thanks.", "", null, DoneQ(VoyageQuests.Spyglass), Take(VoyageQuests.SpyglassItem), Give("item_minor_mana_potion", 2), Give("item_ship_biscuit", 2), Give("item_waterskin", 2)) } },
                 new DialogueNode { id = "hello", entry = true,
                     line = "Mind the lines. Don't whistle on deck. And if you're bored, the bosun's lost his spyglass again — find it and I'll make it worth your while.",
                     choices = new[]
@@ -317,7 +349,7 @@ namespace Ashvale.EditorTools
             {
                 new DialogueNode { id = "charm_done", entry = true, entryConditions = State(VoyageQuests.Charm, QuestState.Complete),
                     line = "She took it? She — she said what? ...Never mind. Here, these are yours. I nicked them from the medicine chest. Don't tell the mate.",
-                    choices = new[] { C("Your secret's safe.", "", null, DoneQ(VoyageQuests.Charm), Give("item_minor_health_potion", 2), Give("item_waterskin", 1)) } },
+                    choices = new[] { C("Your secret's safe.", "", null, DoneQ(VoyageQuests.Charm), Give("item_minor_health_potion", 2), Give("item_salted_fish", 2), Give("item_waterskin", 2)) } },
                 new DialogueNode { id = "waiting", entry = true, entryConditions = State(VoyageQuests.Charm, QuestState.Active),
                     line = "Have you given it to her yet? Don't say it's from me. No — do say. No. Just give it to her.",
                     choices = new[] { Bye } },

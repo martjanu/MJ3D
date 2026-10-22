@@ -34,8 +34,11 @@ MonoBehaviour:
         key: item_minor_health_potion
         value: 2
       - kind: 4
+        key: item_salted_fish
+        value: 2
+      - kind: 4
         key: item_waterskin
-        value: 1
+        value: 2
     onEnter: []
   - id: waiting
     entry: 1

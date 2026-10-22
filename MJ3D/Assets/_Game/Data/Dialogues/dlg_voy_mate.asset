@@ -40,6 +40,9 @@ MonoBehaviour:
       - kind: 4
         key: item_ship_biscuit
         value: 2
+      - kind: 4
+        key: item_waterskin
+        value: 2
     onEnter: []
   - id: hello
     entry: 1

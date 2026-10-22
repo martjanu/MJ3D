@@ -23,6 +23,6 @@ MonoBehaviour:
   - startHour: 0
     spot: 
     activity: at sea
-  runsService: 
+  runsService: shop_voy_galley
   appearsWithFlag: 
   goneWithFlag: 

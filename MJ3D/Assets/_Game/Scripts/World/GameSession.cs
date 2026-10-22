@@ -494,7 +494,22 @@ namespace Ashvale.World
         void OnPlayerDied(PlayerDiedEvent e)
         {
             Statistics.Deaths++;
+            RecordDeathInSave();
             if (!handlingDeath) StartCoroutine(AfterDeath());
+        }
+
+        /// <summary>
+        /// Every death counts, wherever it happens (a boss fight, a test of nerve at sea, a rewind to a checkpoint):
+        /// the count is written straight into the save file, so neither a reload nor a fight that can't be saved
+        /// mid-way loses it. Only the death count changes in the file — nothing else of the save is touched.
+        /// </summary>
+        void RecordDeathInSave()
+        {
+            if (Cinematics.CutsceneGallery.Testing || StartedInScene || !SaveSystem.Exists()) return;
+            var data = SaveSystem.Read();
+            if (data == null || data.statistics == null || data.statistics.deaths >= Statistics.Deaths) return;
+            data.statistics.deaths = Statistics.Deaths;
+            SaveSystem.Write(data);
         }
 
         /// <summary>

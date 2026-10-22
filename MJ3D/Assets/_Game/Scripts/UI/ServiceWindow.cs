@@ -188,6 +188,8 @@ namespace Ashvale.UI
                     bool night = HeroRest.IsNightHour(now);
                     float hrs = HeroRest.HoursUntil(now, night ? 6f : 18f);
                     bool no = Voyage.VoyageManager.NoSleep;
+                    float cap = Voyage.VoyageManager.HoursUntilNoSleep;
+                    if (cap < hrs) { hrs = cap; description.text += "\nYou won't sleep past this afternoon — the crew are too restless."; }
                     ShowSleep(night ? "Until dawn" : "Until dusk", hrs, !no, (h, nap) => rest.SleepAboard(h, nap));
                     if (no) description.text += "\n" + Voyage.VoyageManager.NoSleepLine;
                     break;

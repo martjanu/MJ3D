@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_voy_galley
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_voy_galley
+  shopName: Old Pim's Galley Stores
+  keeper: Old Pim
+  greeting: "Biscuit, fish, a skin of water \u2014 and don't tell the captain I'm
+    selling her stores."
+  buys: 03000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}
+    min: 4
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: bb65a4104a7b71441b455c968b8a0efd, type: 2}
+    min: 4
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 366b331bcfbfd9149b59f9b391d8b439, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+    always: 1
+  refreshDays: 1
+  repairs: 0

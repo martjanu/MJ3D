@@ -63,6 +63,12 @@ namespace Ashvale.Coast
             var s = S; if (s == null) return;
             s.Flags.Set(flag, true);
             s.Quests.OnKeyEvent(ObjectiveKind.Flag, flag);
+            if (flag == Boarded)
+            {
+                // aboard: "Passage Out" is done (whether or not you'd spoken to the captain first)
+                if (!s.Flags.Has(MetCaptain)) { s.Flags.Set(MetCaptain, true); s.Quests.OnKeyEvent(ObjectiveKind.Flag, MetCaptain); }
+                TurnInIfDone(ShipQuest);
+            }
         }
 
         static void TurnInIfDone(string quest)

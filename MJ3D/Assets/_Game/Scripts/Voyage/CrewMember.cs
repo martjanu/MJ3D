@@ -40,7 +40,7 @@ namespace Ashvale.Voyage
         public bool Caster => index == 1 || index == 9;
         public string DisplayName => npc != null ? npc.DisplayName : name;
         public Damageable Body { get; private set; }
-        public bool Alive => Body == null || Body.IsAlive;
+        public bool Alive => gameObject.activeInHierarchy && (Body == null || Body.IsAlive);
         public bool Fighting { get; private set; }
         /// <summary>Can't be killed (the captain through the boarding fight; the last one standing in the kraken's attack).</summary>
         public bool Spared { get => Body != null && Body.HealthFloor > 0f; set { if (Body != null) Body.HealthFloor = value ? 1f : 0f; } }
@@ -50,6 +50,7 @@ namespace Ashvale.Voyage
         {
             npc = GetComponent<NpcBrain>();
             agent = GetComponent<NavMeshAgent>();
+            if (agent != null) agent.areaMask = NavMesh.AllAreas & ~(1 << VoyageAttack.PlankArea);   // never across to the galleon
         }
 
         void Start()
@@ -168,10 +169,11 @@ namespace Ashvale.Voyage
             if (!on) { if (Body != null) Body.Friendly = true; return; }
             DropLantern();
             npc.BusyMessage = "No time — fight!";
+            npc.TradesWhenBusy = false;   // no talking, no trading while the fishmen are aboard
             if (Body == null)
             {
                 Body = GetComponent<Damageable>() ?? gameObject.AddComponent<Damageable>();
-                Body.Configure(maxHp, 2f, 8f, null, CreatureTag.None);
+                Body.Configure(maxHp, 4f, 12f, null, CreatureTag.None);
                 Body.Friendly = true;
                 Body.Died += OnDied;
             }
@@ -195,10 +197,12 @@ namespace Ashvale.Voyage
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
             if (agent != null) agent.enabled = false;
             npc.BusyMessage = DisplayName + " is dead.";
+            npc.TradesWhenBusy = false;
             VoyageAttack.OnCrewDown(this);
         }
 
         EnemyAI target;
+        Tentacle arm;
         float nextLook;
 
         void FightUpdate()
@@ -210,24 +214,30 @@ namespace Ashvale.Voyage
                 Go(VoyageMap.Helm, 2.2f);
                 return;
             }
-            if (Time.time >= nextLook || target == null || target.IsDead)
+            if (Time.time >= nextLook || (target == null && arm == null) || (target != null && target.IsDead) || (arm != null && (arm.Dead || !arm.Stuck)))
             {
                 nextLook = Time.time + 0.6f;
                 target = Nearest(Caster ? 16f : 22f);
+                // no fishman near: an arm of the kraken lying across the deck
+                arm = target == null ? Kraken.NearestStuck(transform.position, Caster ? 18f : 24f) : null;
             }
-            if (target == null)
+            Damageable foe = target != null ? target.Damageable : arm != null ? arm.Body : null;
+            if (foe == null)
             {
                 // nothing near: back toward the middle of the deck, ready
                 if (!agent.hasPath || agent.remainingDistance < 0.5f) Go(VoyageMap.DayPost[index % VoyageMap.DayPost.Length], 2.4f);
                 return;
             }
-            Vector3 to = target.transform.position - transform.position; to.y = 0f;
+            Vector3 foePos = foe.transform.position;
+            Vector3 to = foePos - transform.position; to.y = 0f;
             float d = to.magnitude;
-            float reach = Caster ? 10f : 1.9f + target.Damageable.Radius;
+            float reach = Caster ? 10f : 1.9f + (arm != null ? 1.6f : foe.Radius);
             if (d > reach)
             {
                 agent.speed = 3.6f;
-                if ((agent.destination - target.transform.position).sqrMagnitude > 1f) agent.SetDestination(target.transform.position);
+                Vector3 dest = foePos;
+                if (arm != null && NavMesh.SamplePosition(foePos, out var nh, 3f, NavMesh.AllAreas)) dest = nh.position;
+                if ((agent.destination - dest).sqrMagnitude > 1f) agent.SetDestination(dest);
                 return;
             }
             agent.ResetPath();
@@ -240,6 +250,7 @@ namespace Ashvale.Voyage
             {
                 var info = DamageInfo.Simple(Captain ? 30f : 34f, DamageType.Fire, gameObject);
                 Vector3 dir = to.normalized;
+                if (arm != null) dir = (foePos - (transform.position + Vector3.up * 1.3f)).normalized;
                 CombatFx.LaunchProjectile(new ProjectileSpec
                 {
                     origin = transform.position + Vector3.up * 1.3f + dir * 0.6f, direction = dir, speed = 16f, maxDistance = 16f, radius = 0.35f,
@@ -249,7 +260,7 @@ namespace Ashvale.Voyage
             else
             {
                 var info = DamageInfo.Simple(Captain ? 34f : 24f, DamageType.Physical, gameObject);
-                target.Damageable.ApplyDamage(info);
+                foe.ApplyDamage(info);
             }
         }
 
@@ -259,6 +270,7 @@ namespace Ashvale.Voyage
             foreach (var e in EnemyAI.All)
             {
                 if (e == null || e.IsDead || !e.Visible) continue;
+                if (V != null && V.Ship != null && !V.Ship.Aboard(e.transform.position)) continue;   // only what's come aboard her
                 if (Mathf.Abs(e.transform.position.y - transform.position.y) > 2.2f) continue;
                 float d = (e.transform.position - transform.position).sqrMagnitude;
                 if (d < bd) { bd = d; best = e; }

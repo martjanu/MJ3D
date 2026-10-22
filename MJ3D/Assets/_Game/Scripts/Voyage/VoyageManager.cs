@@ -63,10 +63,26 @@ namespace Ashvale.Voyage
                 if (VoyageAttack.Running) return true;
                 var s = S;
                 if (s == null || s.Clock == null || Current == null) return false;
-                return VoyageDay >= 4 && s.Clock.Hour >= 15f || VoyageDay >= 5;
+                return HoursUntilNoSleep < 0.25f;
             }
         }
         public const string NoSleepLine = "You can't sleep. The whole ship is wide awake — something about the sea tonight.";
+
+        /// <summary>The hour of the fourth day from which nobody aboard can sleep (the ghost ship is coming).</summary>
+        public const float NoSleepHour = 15f;
+
+        /// <summary>How long you can still sleep before that afternoon (no sleeping through it into the night).</summary>
+        public static float HoursUntilNoSleep
+        {
+            get
+            {
+                var s = S;
+                if (s == null || s.Clock == null || Current == null) return float.PositiveInfinity;
+                int day0 = s.Flags.Number(Day0Key, s.Clock.Day - 1);
+                double at = (day0 + 4 - 1) * Survival.GameClock.MinutesPerDay + NoSleepHour * 60.0;
+                return Mathf.Max(0f, (float)((at - s.Clock.TotalMinutes) / 60.0));
+            }
+        }
 
         /// <summary>The sea's own (Blender) point on the Kittiwake → world.</summary>
         public Vector3 P(Vector3 blender) => Ship != null ? Ship.transform.TransformPoint(ShipRig.B(blender.x, blender.y, blender.z)) : VoyageMap.ShipPos;
@@ -105,6 +121,10 @@ namespace Ashvale.Voyage
             BuildSailing();
             SpawnCrew();
             if (GetComponent<VoyageAttack>() == null) gameObject.AddComponent<VoyageAttack>();
+            // at sea: the passage is behind you (older saves may still have "Passage Out" open)
+            if (S != null && S.Quests.StateOf(Coast.Chapter3Story.ShipQuest) != Quests.QuestState.TurnedIn
+                && S.Quests.StateOf(Coast.Chapter3Story.ShipQuest) != Quests.QuestState.Unavailable)
+                Coast.Chapter3Story.Mark(Coast.Chapter3Story.Boarded);
 
             var session = S;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveVoyage;
