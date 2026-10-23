@@ -22,7 +22,7 @@ namespace Ashvale.Quests
         };
 
         /// <summary>No one to report to: done means handed in.</summary>
-        public static readonly HashSet<string> SelfHandIn = new HashSet<string> { "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village" };
+        public static readonly HashSet<string> SelfHandIn = new HashSet<string> { "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village", Ghost.HolyBomb.QuestId };
 
         public static bool CanStart(QuestDefinition d)
         {

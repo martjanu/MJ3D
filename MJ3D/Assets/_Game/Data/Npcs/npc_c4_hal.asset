@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Cheerful until the sun starts to go down.
   bodyColor: {r: 0.62, g: 0.5, b: 0.2, a: 1}
   height: 1.02
+  visualPrefab: {fileID: 0}
   dialogue: {fileID: 11400000, guid: 9b55d298475718e4982fd84380b50ac5, type: 2}
   schedule:
   - startHour: 0

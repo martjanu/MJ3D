@@ -197,61 +197,97 @@ MonoBehaviour:
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 6
     packsMax: 7
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 7
     packsMax: 8
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 0
     chestsMax: 0
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 1
     chestsMax: 2
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 1
     chestsMax: 2
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 1
     chestsMax: 2
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 0
     chestsMax: 0
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 7
     packsMax: 9
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 7
     packsMax: 9
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 0
     chestsMax: 0
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   - packsMin: 0
     packsMax: 0
     chestsMin: 0
     chestsMax: 0
     chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+    lockedChance: 0.4
+    lockedChestLoot: {fileID: 11400000, guid: 2a7cfe79ba2b50e4cb5918f8fb6ae9d3, type: 2}
+    chestKey: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
   safeZoneCount: 3
   trapsMin: 4
   trapsMax: 6

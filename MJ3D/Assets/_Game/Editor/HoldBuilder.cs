@@ -150,20 +150,21 @@ namespace Ashvale.EditorTools
                     choices = new[]
                     {
                         Ch("Who are you?", "who"),
-                        Ch("Who did this to you?", "qm"),
                         Ch("What breaks the seals?", "relics"),
-                        Ch("Where do the stairs go?", "stairs"),
-                        bye,
+                        Ch("How do I stand against what's down here?", "salt", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.HintFlag, value = 1 }, new DialogueEffect { kind = EffectKind.StartQuest, key = HolyBomb.QuestId, value = 0 }),
                     } },
                 new DialogueNode { id = "who",
                     line = "Ezra Holloway. I signed on this ship when she still flew colours and had a name of her own. I was... I kept her books. Counted her stores. A careful man. Much good it did me.",
+                    choices = new[] { Ch("Who did this to you?", "qm"), back, bye } },
+                new DialogueNode { id = "salt",
+                    line = "Steel won't trouble what walks down here for long. Salt will — the old sailors knew it. Salt, lamp oil, a twist of sailcloth, corked up in brine: a holy bomb. That friend of yours up on deck is a sailor. Ask him if he can make them. Believe me... before you're done down here, you'll need them.",
                     choices = new[] { back, bye } },
                 new DialogueNode { id = "qm",
                     line = "Her quartermaster. He wanted what I knew, and when I wouldn't give it, he gave me to the pillars instead. He sealed them with the crew's own things, so no stranger could undo it. Only someone who found what the crew left behind.",
                     choices = new[] { back, bye } },
                 new DialogueNode { id = "relics",
                     line = "Four seals, four relics: the Bosun's whistle, the Captain's compass, the Chaplain's rosary, the Gunner's flint. Press each to its own pillar. The bosun's whistle... ask on deck. Someone up there picked up more than he knows.",
-                    choices = new[] { back, bye } },
+                    choices = new[] { Ch("Where do the stairs go?", "stairs"), back, bye } },
                 new DialogueNode { id = "stairs",
                     line = "Three ways down. The left one, where the dead men walk — the Captain went that way and never came up. The middle one, where nothing makes a sound. And the right, the old chapel. Go carefully. This ship remembers everything.",
                     choices = new[] { back, bye } },
@@ -196,6 +197,28 @@ namespace Ashvale.EditorTools
             QuestObjective O(int i, string where) => new QuestObjective { kind = ObjectiveKind.Flag, key = Seals.All[i].Flag, count = 1, text = "Break the " + Seals.All[i].pillarName + " (" + Seals.All[i].relicName + " — " + where + ")" };
             q.objectives = new[] { O(0, "ask on deck"), O(1, "the Dead Men's Stair"), O(2, "the Silent Stair"), O(3, "the Chapel Stair") };
             EditorUtility.SetDirty(q);
+            RegisterQuest(q);
+
+            // side quest: Ezra says you'll need holy bombs; the survivor on deck knows how to make them
+            string bp = QuestDir + "/" + HolyBomb.QuestId + ".asset";
+            var b = AssetDatabase.LoadAssetAtPath<QuestDefinition>(bp);
+            if (b == null) { b = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(b, bp); }
+            b.id = HolyBomb.QuestId; b.title = "Salt and Sailcloth"; b.main = false; b.giver = "Ezra Holloway";
+            b.description = "\"Steel won't trouble what walks down here for long. Salt will.\" Ezra says the old sailors made holy bombs of salt, lamp oil and sailcloth, and that you'll need them before you're done below. Your crewmate on deck is a sailor — ask him if he knows the trick.";
+            b.turnInHint = "Done.";
+            b.requires = null; b.requiresFlag = null; b.endsChapter = false;
+            b.reward = new QuestReward { gold = 0, xp = 400, rankPoints = 0, item = null, itemCount = 1 };
+            b.objectives = new[]
+            {
+                new QuestObjective { kind = ObjectiveKind.Flag, key = HolyBomb.AskedFlag, count = 1, text = "Ask your crewmate on deck if he can make holy bombs" },
+                new QuestObjective { kind = ObjectiveKind.Flag, key = HolyBomb.MadeFlag, count = 1, text = "Bring him sea salt, lamp oil and a sailcloth strip, and have him make one" },
+            };
+            EditorUtility.SetDirty(b);
+            RegisterQuest(b);
+        }
+
+        static void RegisterQuest(QuestDefinition q)
+        {
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
             if (db != null)
             {
@@ -257,6 +280,22 @@ namespace Ashvale.EditorTools
             return d;
         }
 
+        /// <summary>A rusted ship's key: opens one locked chest in the hold, and snaps off in the lock.</summary>
+        static ItemDefinition ShipsKey()
+        {
+            var proto = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemDir + "/item_dungeon_key.asset");
+            string p = ItemDir + "/item_ships_key.asset";
+            var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(p);
+            if (d == null) { d = Object.Instantiate(proto); AssetDatabase.CreateAsset(d, p); }
+            else EditorUtility.CopySerialized(proto, d);
+            d.name = "item_ships_key"; d.id = "item_ships_key"; d.displayName = "Rusted Ship's Key";
+            d.description = "A heavy iron key, green with sea-rust. It opens one of the locked sea-chests in the hold — and snaps off in the lock.";
+            d.category = ItemCategory.Misc; d.maxStack = 10; d.value = 0; d.weight = 0.1f; d.iconColor = new Color(0.45f, 0.6f, 0.55f); d.shortLabel = "KY";
+            EditorUtility.SetDirty(d);
+            AddToDb(d);
+            return d;
+        }
+
         static ItemDefinition[] ChapterGear()
         {
             // the jewellery and staffs that never wore out now do (old saves load them full)
@@ -300,11 +339,24 @@ namespace Ashvale.EditorTools
             var potion = Item("item_minor_health_potion", false);
             var mana = Item("item_minor_mana_potion", false);
             var clothItem = Item(HolyBomb.ClothId, false);
-            var lCommon = Loot("Loot_HoldDead", 10, 30, 0.06f, g, E(tea, 0.07f), E(salted, 0.1f), E(potion, 0.06f), E(clothItem, 0.35f, 1, 2));
-            var lShade = Loot("Loot_HoldShade", 6, 22, 0.05f, g, E(tea, 0.1f), E(mana, 0.1f));
-            var lRag = Loot("Loot_RagMan", 30, 70, 0.2f, g, E(tea, 0.35f), E(potion, 0.2f));
-            var lElite = Loot("Loot_HoldElite", 120, 240, 0.65f, g, E(tea, 1f, 1, 2), E(potion, 0.6f, 1, 2), E(mana, 0.4f));
-            Loot("Loot_HoldChest", 40, 95, 0.35f, g, E(tea, 0.55f, 1, 2), E(potion, 0.45f), E(mana, 0.3f), E(salted, 0.3f, 1, 2), E(clothItem, 0.7f, 2, 4), E(Item("item_lantern_oil", false), 0.5f, 1, 2));
+            // Chapter IV: no gold and no junk (nowhere to sell it out here) — what keeps you alive in the hold:
+            // food, potions, oil, torches, tea; now and then a ship's key for a locked chest; rarely a tome or a piece of gear
+            var oil = Item("item_lantern_oil", false); var torch = Item("item_torch", false);
+            var biscuit = Item("item_ship_biscuit", false); var regen = Item("item_regen_draught", false);
+            var key = ShipsKey();
+            string[] tomeIds = { "item_book_skill_inferno", "item_book_skill_storm_chain", "item_book_skill_glacial_burst", "item_book_skill_radiance",
+                                 "item_book_skill_life_drain", "item_book_skill_frost_lance", "item_book_skill_meteor" };
+            LootEntry[] Tomes(float each) { var l = new List<LootEntry>(); foreach (var id in tomeIds) { var b = Item(id, false); if (b != null) l.Add(E(b, each)); } return l.ToArray(); }
+            LootEntry[] With(LootEntry[] a, LootEntry[] b) { var l = new List<LootEntry>(a); l.AddRange(b); return l.ToArray(); }
+            var lCommon = Loot("Loot_HoldDead", 0, 0, 0.02f, g, With(new[] { E(salted, 0.14f), E(biscuit, 0.12f, 1, 2), E(potion, 0.1f), E(mana, 0.06f), E(oil, 0.1f), E(torch, 0.08f),
+                                                                            E(tea, 0.05f), E(clothItem, 0.2f), E(key, 0.06f) }, Tomes(0.0025f)));
+            var lShade = Loot("Loot_HoldShade", 0, 0, 0.02f, g, With(new[] { E(tea, 0.1f), E(mana, 0.14f), E(oil, 0.08f), E(key, 0.05f) }, Tomes(0.003f)));
+            var lRag = Loot("Loot_RagMan", 0, 0, 0.1f, g, With(new[] { E(tea, 0.35f), E(potion, 0.3f), E(oil, 0.3f, 1, 2), E(torch, 0.3f, 1, 2), E(key, 0.25f) }, Tomes(0.01f)));
+            var lElite = Loot("Loot_HoldElite", 0, 0, 0.3f, g, With(new[] { E(tea, 1f, 1, 2), E(potion, 0.7f, 1, 2), E(mana, 0.5f), E(regen, 0.3f), E(oil, 0.5f, 1, 2), E(key, 0.6f) }, Tomes(0.03f)));
+            Loot("Loot_HoldChest", 0, 0, 0.15f, g, With(new[] { E(tea, 0.5f, 1, 2), E(potion, 0.45f), E(mana, 0.3f), E(salted, 0.35f, 1, 2), E(biscuit, 0.3f, 1, 2), E(clothItem, 0.6f, 2, 3),
+                                                                    E(oil, 0.5f, 1, 2), E(torch, 0.35f, 1, 2), E(key, 0.1f) }, Tomes(0.012f)));
+            Loot("Loot_HoldLockedChest", 0, 0, 0.45f, g, With(new[] { E(tea, 0.7f, 1, 3), E(potion, 0.7f, 1, 2), E(mana, 0.5f, 1, 2), E(regen, 0.35f), E(oil, 0.6f, 1, 3),
+                                                                    E(Item(HolyBomb.ItemId, false), 0.25f, 1, 2), E(clothItem, 0.5f, 2, 3) }, Tomes(0.035f)));
 
             var list = new List<EnemyDefinition>();
             // the drowned crew: grey, waterlogged, slow and heavy-handed
@@ -457,7 +509,10 @@ namespace Ashvale.EditorTools
                 P("The bosun's dead", HoldFloors.DeadLast, HoldFloors.DeadLast, 0.6f, M("enemy_drowned_bosun", 1, 1), M("enemy_plague_sailor", 1, 1), M("enemy_bone_hound", 2, 2)),
             };
             var chest = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_HoldChest.asset");
-            FloorSettings F(int pmin, int pmax, int cmin = 2, int cmax = 3) => new FloorSettings { packsMin = pmin, packsMax = pmax, chestsMin = cmin, chestsMax = cmax, chestLoot = chest };
+            var lockedChest = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_HoldLockedChest.asset");
+            var key = Item("item_ships_key", false);
+            FloorSettings F(int pmin, int pmax, int cmin = 2, int cmax = 3) => new FloorSettings { packsMin = pmin, packsMax = pmax, chestsMin = cmin, chestsMax = cmax, chestLoot = chest,
+                lockedChance = 0.4f, lockedChestLoot = lockedChest, chestKey = key };
             // one entry per hold floor: the three decks, the hall, the Silent decks (ghosts only, no packs), the Still Hall,
             // the Dead Men's decks, the Captain's Hall and the chapel (the handmade floors ignore theirs)
             c.floors = new FloorSettings[HoldFloors.Count];

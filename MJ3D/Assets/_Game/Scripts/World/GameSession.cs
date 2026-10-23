@@ -195,6 +195,7 @@ namespace Ashvale.World
         {
             PublishNewDays(Clock.Tick(Time.deltaTime));
             if (Hero.Current != null && Time.timeScale > 0f) Statistics.PlaySeconds += Time.deltaTime;
+            ChapterItems.Tick(this);   // a new chapter leaves the old one's quest items and maps behind
         }
 
         /// <summary>Jump the clock forward (collapsing, sleeping, working at the inn).</summary>

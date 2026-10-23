@@ -58,22 +58,41 @@ namespace Ashvale.EditorTools
                     line = "He's lying on the deck by the rail, grey-faced, barely breathing. The rod has slipped from his hand. He hasn't eaten — he needs food, now.",
                     choices = new[] { C("Feed him...", "", new DialogueEffect { kind = EffectKind.OpenService, key = BuddyLife.FeedService, value = 0 }), C("Not now.", "") } },
                 new DialogueNode { id = "hello", entry = true,
-                    line = "Fog, fog and more fog. The fish don't seem to mind it. I eat my fill first, mind — a man can't fish on an empty belly. The rest is yours.",
+                    line = "Fog, fog and more fog. The fish don't seem to mind it. I cook my own on that roaster of yours and keep a couple by — a man can't fish on an empty belly. Whatever I've got, help yourself.",
+                    choices = new[]
+                    {
+                        C("What have you got on you?", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyTradeWindow.ServiceId, value = 0 }),
+                        CIf(new[] { Not(HolyBomb.HintFlag) }, "Can you make anything?", "craft"),
+                        CIf(new[] { Is(HolyBomb.HintFlag) }, "Can you make anything? Holy bombs, say?", "bombs", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.AskedFlag, value = 1 }),
+                        C("There's something else...", "more"),
+                    } },
+                new DialogueNode { id = "more",
+                    line = "Go on, then.",
                     choices = new[]
                     {
                         CIf(new[] { Is(Seals.HallSeenFlag), Not(Seals.WhistleTakenFlag) }, "Do you have anything that belonged to this ship's crew?", "", Custom("c4_whistle")),
-                        C("Any fish to spare?", "", Custom("c4_fish")),
+                        C("A few questions.", "ask"),
+                        C("Never mind.", ""),
+                    } },
+                new DialogueNode { id = "craft",
+                    line = "Make? I can splice a rope, mend a net, and gut a fish faster than you can say it. Not much call for anything else out here. If you need something particular, ask — a sailor picks up odd tricks.",
+                    choices = new[] { bye } },
+                new DialogueNode { id = "bombs",
+                    line = "Holy bombs... who told you about those? Aye, I know the trick — every old hand does. A pinch of salt, a flask of lamp oil, a strip of sailcloth, corked in a bottle of brine. Bring me one of each for every bomb and I'll make as many as you've got the makings for.",
+                    choices = new[] { C("Make me some now.", "", Custom("c4_bomb")), C("I'll gather the makings.", "") } },
+                new DialogueNode { id = "ask",
+                    line = "Ask away. Not like either of us is going anywhere.",
+                    choices = new[]
+                    {
                         C("Can I borrow a rod?", "", Custom("c4_rod")),
-                        CIf(new[] { Is(Seals.HallSeenFlag) }, "Can you make me a holy bomb? (salt + oil + sailcloth)", "", Custom("c4_bomb")),
                         C("Where is she taking us?", "where"),
                         C("What's down those black stairs?", "below"),
-                        bye,
                     } },
                 new DialogueNode { id = "where",
                     line = "Nowhere on Captain Holt's chart, that's for sure. No sun to steer by, no stars at night, no wind in those rags — and she sails on anyway. She knows where she's going. I'd rather not.",
                     choices = new[] { bye } },
                 new DialogueNode { id = "below",
-                    line = "In the deckhouse? I looked down once. Once. The cold comes up out of it like breath, and the fog with it. Leave it be. For now.",
+                    line = "Up on the poop, at her stern? I looked down once. Once. The cold comes up out of it like breath, and the fog with it. Leave it be. For now.",
                     choices = new[] { bye } },
             };
             EditorUtility.SetDirty(g);

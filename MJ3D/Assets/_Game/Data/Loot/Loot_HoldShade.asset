@@ -12,18 +12,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
   m_Name: Loot_HoldShade
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
-  goldMin: 6
-  goldMax: 22
+  goldMin: 0
+  goldMax: 0
   entries:
   - item: {fileID: 11400000, guid: 9a91db82274a07647ace5242cdf06fec, type: 2}
     chance: 0.1
     min: 1
     max: 1
   - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
-    chance: 0.1
+    chance: 0.14
     min: 1
     max: 1
-  gearChance: 0.05
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    chance: 0.08
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 4b07fccc612511d489ee13d69a4b1d0b, type: 2}
+    chance: 0.05
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 5618ce89df18b194989b1117395e4c37, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 8754c86cd4affa641b370a0e2db8faf7, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 2758dc5c4b5cd65418fd5bbab39a9e9a, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 28c9a8bb34e3211418d01e630b9a1111, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: f750411763d861c4594369791a94c93b, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 40224005faebc534ba7e1ad401a7fc9a, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: c4c4dc3619bae3346a619b6829f4ea63, type: 2}
+    chance: 0.003
+    min: 1
+    max: 1
+  gearChance: 0.02
   gearPool:
   - {fileID: 11400000, guid: 78f8e35fc86c3af469fcd39ee7c7c91e, type: 2}
   - {fileID: 11400000, guid: fe37e6736d6342544a30470f7b0058e7, type: 2}

@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Won't cook local fish.
   bodyColor: {r: 0.8, g: 0.78, b: 0.7, a: 1}
   height: 0.94
+  visualPrefab: {fileID: 0}
   dialogue: {fileID: 11400000, guid: 9b55d298475718e4982fd84380b50ac5, type: 2}
   schedule:
   - startHour: 0

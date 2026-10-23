@@ -9,10 +9,12 @@ namespace Ashvale.Ghost
     /// <summary>
     /// The survivor's own life on the galleon, run on the game clock (it catches up over sleeps and loads):
     /// his food and his energy; what he catches (every waking hour, 0–3 fish as his luck runs — less when he's worn
-    /// out) goes into his basket, and he eats from it first until he's full. What's left he hands over when you talk to
-    /// him. Out of fish and out of food he collapses at the rail: talk to him and pick something to feed him, and an
-    /// hour later he's back on his feet. Four hours on the deck unfed and he dies.
-    /// Everything is kept in the save's story flags (numbers).
+    /// out) goes into his things (<see cref="WorldStash.Buddy"/>: his waterskin, his fish, whatever you hand him —
+    /// look in with "What have you got on you?" and take what you like). Hungry, he eats cooked food from them — yours
+    /// first, if you gave him some — and when he's down to fewer than three cooked he takes his raw fish to the roaster
+    /// and cooks them himself. Out of food altogether he collapses at the rail: feed him,
+    /// and an hour later he's back on his feet. Four hours on the deck unfed and he dies.
+    /// Numbers live in the save's story flags; his things in the save's buddy list.
     /// </summary>
     public class BuddyLife : MonoBehaviour
     {
@@ -21,6 +23,12 @@ namespace Ashvale.Ghost
         public const string DownFlag = "c4_buddy_down", FedFlag = "c4_buddy_fed", DeadFlag = "c4_buddy_dead";
         public const string FeedService = "c4_feed";
         public const int BasketMax = 40;
+        public const string StashSeededFlag = "c4_bstash_seeded";
+        /// <summary>He keeps this many cooked fish in hand before he cooks again.</summary>
+        const int CookedWanted = 3;
+        static readonly string[] FishKinds = { "item_fish_herring_raw", "item_fish_mackerel_raw", "item_fish_cod_raw", "item_fish_herring_raw", "item_fish_eel_raw" };
+        /// <summary>Set when he cooked during live play (not catch-up): the manager walks him to the roaster.</summary>
+        public static bool CookedJustNow;
         const float FoodPerHour = 0.045f, EnergyPerHour = 0.06f, EnergyBackPerHour = 0.125f, FishFills = 0.22f;
         const float EatBelow = 0.65f, EatUntil = 0.9f, CollapseAt = 0.01f, DeathHours = 4f, RecoverHours = 1f;
 
@@ -31,7 +39,8 @@ namespace Ashvale.Ghost
 
         public float Food => Num(FoodKey, 800) / 1000f;
         public float Energy => Num(EnergyKey, 800) / 1000f;
-        public int Basket => Num(BasketKey, 0);
+        /// <summary>Raw fish he's carrying (his catch, in his things).</summary>
+        public int Basket => RawCount();
         public bool Down => S != null && S.Flags.Has(DownFlag);
         public bool Fed => S != null && S.Flags.Has(FedFlag);
         public bool Dead => S != null && S.Flags.Has(DeadFlag);
@@ -50,6 +59,16 @@ namespace Ashvale.Ghost
                 SetNum(FoodKey, 850); SetNum(EnergyKey, 850); SetNum(BasketKey, 0);
                 SetNum(TimeKey, (int)Now); SetNum(DownKey, -1); SetNum(RecoverKey, -1);
             }
+            // he kept a waterskin for himself (the other one is yours)
+            if (!s.Flags.Has(StashSeededFlag) && Services.TryGet(out GameDatabase db))
+            {
+                var skin = db.FindItem("item_refill_waterskin");
+                if (skin != null) WorldStash.Buddy.Add(new ItemInstance(skin, 1));
+                s.Flags.Set(StashSeededFlag, true);
+            }
+            // old saves: the catch was a number — turn it into fish in his things
+            int oldBasket = Num(BasketKey, 0);
+            if (oldBasket > 0) { AddFish(oldBasket, (int)Now); SetNum(BasketKey, 0); }
             started = true;
         }
 
@@ -93,25 +112,119 @@ namespace Ashvale.Ghost
             bool asleep = GhostShipManager.AsleepAt(at / 60.0);
             food = Mathf.Max(0f, food - FoodPerHour * hours);
             energy = Mathf.Clamp01(energy + (asleep ? EnergyBackPerHour : -EnergyPerHour) * hours);
-            int basket = Basket;
             if (!asleep)
             {
-                // a cast every few minutes; on the hour, what bit: 0–3 (fewer when he's worn out)
+                // a cast every few minutes; on the hour, what bit: 0–3 (fewer when he's worn out) — into his things
                 if (at % 60 < 10)
                 {
                     var rng = new System.Random(at * 31 + 7);
                     double r = rng.NextDouble();
                     int n = r < 0.42 ? 0 : r < 0.77 ? 1 : r < 0.94 ? 2 : 3;
                     if (energy < 0.15f) n /= 2;
-                    basket = Mathf.Min(BasketMax, basket + n);
+                    AddFish(n, at);
                 }
-                // he feeds himself first: from the basket until he's full
-                if (food < EatBelow) while (basket > 0 && food < EatUntil) { basket--; food = Mathf.Min(1f, food + FishFills); }
+                // fewer than three cooked and raw fish to hand: every couple of hours he cooks a few at the roaster
+                if (CookedCount() < CookedWanted && RawCount() > 0 && at % 120 < 10)
+                {
+                    int cooked = Cook(CookedWanted + 1);
+                    if (cooked > 0 && Now - at < 20) CookedJustNow = true;
+                }
+                // hungry: cooked food from his own things (yours first), then — if he's starving — a raw fish
+                if (food < EatBelow)
+                {
+                    while (food < EatUntil && EatCooked(ref food)) { }
+                    if (food < 0.15f) while (food < 0.4f && TakeRaw() != null) food = Mathf.Min(1f, food + FishFills * 0.6f);
+                }
             }
             SetNum(FoodKey, Mathf.RoundToInt(food * 1000f));
             SetNum(EnergyKey, Mathf.RoundToInt(energy * 1000f));
-            SetNum(BasketKey, basket);
             if (food <= CollapseAt) Collapse(at);
+        }
+
+        // ---------------- his own things ----------------
+
+        static bool IsCooked(ItemDefinition d) => d != null && d.restoreHunger > 0f && d.cooksInto == null;
+
+        static int CookedCount()
+        {
+            int n = 0;
+            foreach (var it in WorldStash.Buddy) if (it != null && IsCooked(it.Definition)) n += it.Count;
+            return n;
+        }
+
+        /// <summary>Eat one cooked thing from his things (the one you gave him first — the first in the list). False if he has none.</summary>
+        static bool EatCooked(ref float food)
+        {
+            var list = WorldStash.Buddy;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var it = list[i];
+                if (it == null || !IsCooked(it.Definition)) continue;
+                food = Mathf.Min(1f, food + Mathf.Max(0.15f, Nourishes(it.Definition)));
+                if (it.Count > 1) it.Count--; else list.RemoveAt(i);
+                return true;
+            }
+            return false;
+        }
+
+        static bool IsRawFish(ItemDefinition d) => d != null && d.cooksInto != null && d.cooksInto.restoreHunger > 0f;
+
+        static int RawCount()
+        {
+            int n = 0;
+            foreach (var it in WorldStash.Buddy) if (it != null && IsRawFish(it.Definition)) n += it.Count;
+            return n;
+        }
+
+        /// <summary>Take one raw fish out of his things (null if he has none).</summary>
+        static ItemDefinition TakeRaw()
+        {
+            var list = WorldStash.Buddy;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var it = list[i];
+                if (it == null || !IsRawFish(it.Definition)) continue;
+                var d = it.Definition;
+                if (it.Count > 1) it.Count--; else list.RemoveAt(i);
+                return d;
+            }
+            return null;
+        }
+
+        /// <summary>What bit goes into his things (if there's room — what doesn't fit he throws back).</summary>
+        static void AddFish(int n, int at)
+        {
+            if (n <= 0 || !Services.TryGet(out GameDatabase db)) return;
+            var rng = new System.Random(at * 13 + 5);
+            for (int i = 0; i < n; i++)
+            {
+                var d = db.FindItem(FishKinds[rng.Next(FishKinds.Length)]);
+                if (d == null || !AddTo(WorldStash.Buddy, new ItemInstance(d, 1))) break;
+            }
+        }
+
+        /// <summary>Cook up to n of his raw fish into cooked ones. Returns how many he cooked.</summary>
+        static int Cook(int n)
+        {
+            int done = 0;
+            for (int i = 0; i < n; i++)
+            {
+                var raw = TakeRaw();
+                if (raw == null) break;
+                if (!AddTo(WorldStash.Buddy, new ItemInstance(raw.cooksInto, 1))) { AddTo(WorldStash.Buddy, new ItemInstance(raw, 1)); break; }
+                done++;
+            }
+            return done;
+        }
+
+        /// <summary>Put an item in his things (stacking where it can). False when he has no room.</summary>
+        public static bool AddTo(System.Collections.Generic.List<ItemInstance> list, ItemInstance it)
+        {
+            foreach (var s in list)
+                if (s.CanStackWith(it) && s.Count + it.Count <= s.Definition.maxStack) { s.Count += it.Count; return true; }
+            if (list.Count >= WorldStash.BuddySlots) return false;
+            list.Add(it);
+            return true;
         }
 
         void Collapse(int at)
@@ -134,40 +247,6 @@ namespace Ashvale.Ghost
             var s = S;
             s.Flags.Set(DeadFlag, true); s.Flags.Set(DownFlag, false); s.Flags.Set(FedFlag, false);
             SetNum(RecoverKey, -1);
-        }
-
-        /// <summary>Talk: he eats his fill from the basket, and you get the rest.</summary>
-        public void GiveCatch()
-        {
-            var hero = Hero.Current;
-            if (hero == null || S == null) return;
-            Simulate();
-            string who = M != null ? M.BuddyName : "He";
-            var col = new Color(0.95f, 0.85f, 0.7f);
-            float food = Food; int basket = Basket;
-            while (basket > 0 && food < 0.97f) { basket--; food = Mathf.Min(1f, food + FishFills); }
-            SetNum(FoodKey, Mathf.RoundToInt(food * 1000f));
-            if (basket <= 0)
-            {
-                SetNum(BasketKey, 0);
-                UIMessageEvent.Show(who + ": \"" + (food < 0.4f ? "Nothing to spare. I've eaten what bit, and I'm still hungry." : "Nothing left over. What bit, I ate — come back later.") + "\"", col);
-                return;
-            }
-            string[] kinds = { "item_fish_herring_raw", "item_fish_mackerel_raw", "item_fish_cod_raw", "item_fish_herring_raw", "item_fish_eel_raw" };
-            var inv = hero.GetComponent<HeroInventory>();
-            if (!Services.TryGet(out GameDatabase db) || inv == null) return;
-            int given = 0;
-            var rng = new System.Random((int)Now * 13 + basket);
-            for (int i = 0; i < basket; i++)
-            {
-                var d = db.FindItem(kinds[rng.Next(kinds.Length)]);
-                if (d != null && inv.Bag.Add(new ItemInstance(d, 1)) > 0) given++;
-                else break;
-            }
-            SetNum(BasketKey, basket - given);
-            string line = given >= 8 ? given + " of them — the fog brings them up! I've had my fill." : given == 1 ? "Just the one to spare. Better than none." : given + " to spare. Not bad, for a dead sea.";
-            UIMessageEvent.Show(who + ": \"" + line + "\"" + (given < basket ? "  (Your bag is full — he keeps the other " + (basket - given) + ".)" : ""), col);
-            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1f, hero.transform.position);
         }
 
         /// <summary>How much this would fill him (a share of his food bar), or 0 if it isn't food. Raw fish counts too — he's past caring.</summary>

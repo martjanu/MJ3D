@@ -123,7 +123,7 @@ namespace Ashvale.Ghost
             var root = new GameObject("Deckhouse").transform;
             root.SetParent(ship, true);
             root.SetPositionAndRotation(new Vector3(floor.x, floor.y, floor.z), ship.rotation);
-            float w = GhostShipManager.CabinSize.x, d = GhostShipManager.CabinSize.y, h = 2.5f, th = 0.16f, door = 1.4f, doorH = 2.0f;
+            float w = GhostShipManager.CabinSize.x, d = GhostShipManager.CabinSize.y, h = 2.8f, th = 0.16f, door = 1.6f, doorH = 2.35f;   // the doorway clears the walkable height (2 m) so you can get in
             var plank = Lit(new Color(0.11f, 0.15f, 0.14f), 0.25f); var trim = Lit(new Color(0.06f, 0.08f, 0.08f));
             var walls = new System.Collections.Generic.List<Renderer>(); var normals = new System.Collections.Generic.List<Vector3>();
             void Wall(string name, Vector3 pos, Vector3 size, Vector3 normal)
@@ -142,6 +142,7 @@ namespace Ashvale.Ghost
             Wall("Wall Inboard A", new Vector3(-w / 2f, h / 2f, -(door / 2f + side / 2f)), new Vector3(th, h, side), Vector3.left);
             Wall("Wall Inboard B", new Vector3(-w / 2f, h / 2f, door / 2f + side / 2f), new Vector3(th, h, side), Vector3.left);
             Wall("Lintel", new Vector3(-w / 2f, (doorH + h) / 2f, 0f), new Vector3(th, h - doorH, door), Vector3.left);
+            Object.DestroyImmediate(root.Find("Lintel").GetComponent<Collider>());   // nothing to bump into overhead: it must not seal the doorway in the NavMesh
             // the roof, and the trim round its edge
             var roof = Part(PrimitiveType.Cube, root, new Vector3(0f, h + 0.08f, 0f), new Vector3(w + 0.5f, 0.16f, d + 0.5f), trim).GetComponent<Renderer>();
             var bi = root.gameObject.AddComponent<BuildingInterior>();
@@ -150,8 +151,24 @@ namespace Ashvale.Ghost
             bi.walls = walls.ToArray(); bi.wallNormals = normals.ToArray();
             bi.hideWhenInside = new GameObject[0];
             bi.below = 0.6f;
-            BuildStairs(root, new Vector3(0.5f, 0f, d / 2f - 1.35f));
         }
+
+        /// <summary>The way down into the hold: up on the poop, two flights above the main deck, at her stern.
+        /// The hole is laid along her centreline with its steps running aft; you step to it from the fore side.</summary>
+        public static void BuildPoopStairs(GhostShipManager m)
+        {
+            var ship = m.Ship.transform;
+            Vector3 at = m.OnDeck(PoopStairsSpot);
+            Vector3 fore = m.OnDeck(PoopStairsSpot + new Vector2(0f, 1.2f)), aft = m.OnDeck(PoopStairsSpot - new Vector2(0f, 1.2f));
+            float pitch = -Mathf.Atan2(aft.y - fore.y, 2.4f) * Mathf.Rad2Deg;   // the poop rises a little toward the stern
+            var root = new GameObject("Poop Hatch").transform;
+            root.SetParent(ship, true);
+            root.SetPositionAndRotation(at, ship.rotation * Quaternion.Euler(pitch, 180f, 0f));
+            BuildStairs(root, Vector3.zero);
+        }
+
+        /// <summary>Where the black stairs open in the poop deck (ship's own x, z).</summary>
+        public static readonly Vector2 PoopStairsSpot = new Vector2(0f, -35.6f);
 
         static void BuildStairs(Transform cabin, Vector3 at)
         {

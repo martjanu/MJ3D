@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Ashvale.Ghost
 {
     /// <summary>
-    /// The black stairs in the galleon's deckhouse: they go down into the hull, and fog pours up out of them. Step
+    /// The black stairs in the galleon's poop deck: they go down into the hull, and fog pours up out of them. Step
     /// onto them and the fog swallows everything — a pull, a long creak — and you wake in the ship's belly
     /// (<see cref="GameSession.HoldScene"/>, the generated hold).
     /// </summary>

@@ -77,9 +77,35 @@ namespace Ashvale.Ghost
             return t;
         }
 
+        bool away;
+
+        /// <summary>Off to the roaster with a few fish: walk over, cook (a couple of goes at the lid), walk back, fish again.</summary>
+        public System.Collections.IEnumerator CookTrip(Vector3 roaster)
+        {
+            if (away || lying || npc == null || npc.Agent == null || !npc.Agent.isOnNavMesh) yield break;
+            away = true;
+            if (bobber != null) bobber.gameObject.SetActive(false);
+            if (line != null) line.enabled = false;
+            var a = npc.Agent;
+            a.isStopped = false; a.SetDestination(roaster);
+            float t = 0f;
+            while (t < 20f && (a.pathPending || a.remainingDistance > 1.4f)) { if (npc.Talking) a.isStopped = true; else a.isStopped = false; t += Time.deltaTime; yield return null; }
+            a.ResetPath();
+            Vector3 face = roaster - transform.position; face.y = 0f;
+            if (face.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(face);
+            if (anim == null) anim = GetComponent<CharacterAnimator>();
+            for (int i = 0; i < 3; i++) { if (anim != null) anim.Interact(); yield return new WaitForSeconds(1.6f); }
+            a.SetDestination(spot);
+            t = 0f;
+            while (t < 20f && (a.pathPending || a.remainingDistance > 0.6f)) { t += Time.deltaTime; yield return null; }
+            a.ResetPath();
+            away = false;
+            Fishing(spot, outboard);
+        }
+
         void Update()
         {
-            if (!fishing || npc == null || lying) return;
+            if (!fishing || npc == null || lying || away) return;
             bool talking = npc.Talking;
             if (!talking)
             {

@@ -69,7 +69,8 @@ namespace Ashvale.Survival
             if (!hero.IsAlive || IsUnconscious || Paused) return;
             // fatigue only comes down in town or by a campfire; underground it keeps building
             // Saltreach: you tire wherever you are — only a night's sleep (the tent, the lighthouse) gives it back
-            bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null) || hero.InSafeZone;
+            // the galleon (Chapter IV) is the same: you tire on her deck, only the tent gives it back
+            bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null) || hero.InSafeZone;
             float fatigueRate = resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
             Needs.Tick(Time.deltaTime, HungerRate, fatigueRate);
             if (Needs.Fatigue > FatigueCap) Needs.SetFatigue(FatigueCap);

@@ -65,7 +65,6 @@ namespace Ashvale.Ghost
             Survival.HeroSanity.EnterZone();
             WaterFishing.AtSea = true;
             Life = gameObject.AddComponent<BuddyLife>();
-            Dialogue.DialogueActions.Register("c4_fish", () => { if (Life != null) Life.GiveCatch(); });
             Dialogue.DialogueActions.Register("c4_rod", LendRod);
             Dialogue.DialogueActions.Register("c4_whistle", GiveWhistle);
             Dialogue.DialogueActions.Register("c4_bomb", HolyBomb.Craft);
@@ -84,7 +83,6 @@ namespace Ashvale.Ghost
             if (Hero.Current != null) Hero.Current.RegenMultiplier = 1f;
             foreach (var kv in heroLights) if (kv.Key != null) { kv.Key.range = kv.Value.x; kv.Key.intensity = kv.Value.y; }
             if (zzz != null) Destroy(zzz);
-            Dialogue.DialogueActions.Unregister("c4_fish");
             Dialogue.DialogueActions.Unregister("c4_rod");
         }
 
@@ -119,6 +117,7 @@ namespace Ashvale.Ghost
             Physics.SyncTransforms();
             AddStairRamps();
             GhostProps.BuildCabin(this);
+            GhostProps.BuildPoopStairs(this);
             BuildCamp();
             Ship.BuildNavMesh();
             ShowCamp(CampUp);
@@ -126,6 +125,11 @@ namespace Ashvale.Ghost
             new GameObject("Deck Fog").AddComponent<DeckFog>().transform.SetParent(transform, false);
             if (GetComponent<WaterFishing>() == null) gameObject.AddComponent<WaterFishing>();
             SpawnBuddy();
+            if (FindFirstObjectByType<UI.BuddyTradeWindow>() == null)
+            {
+                var host = FindFirstObjectByType<UI.ShopWindow>(FindObjectsInactive.Include);
+                (host != null ? host.gameObject : gameObject).AddComponent<UI.BuddyTradeWindow>();
+            }
 
             var session = S;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter4;
@@ -292,6 +296,36 @@ namespace Ashvale.Ghost
             PutBuddyAtRail();
         }
 
+        GameObject railRod;
+
+        void ShowRailRod(bool on)
+        {
+            if (on && railRod == null && Ship != null)
+            {
+                Vector3 p = OnDeck(FishSpot), out_ = Outboard(FishSpot);
+                railRod = new GameObject("His Rod (propped)");
+                railRod.transform.SetParent(Ship.transform, true);
+                railRod.transform.position = p + Vector3.up * 0.02f;
+                railRod.transform.rotation = Quaternion.LookRotation(out_);
+                railRod.layer = Layers.Interactable;
+                // the rod leaning on the rail, its line still out
+                var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(pole.GetComponent<Collider>());
+                pole.name = "Rod"; pole.transform.SetParent(railRod.transform, false);
+                pole.transform.localPosition = new Vector3(0f, 1.0f, 0.55f); pole.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
+                pole.transform.localScale = new Vector3(0.035f, 1.1f, 0.035f);
+                var wood = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.35f, 0.25f, 0.15f) };
+                pole.GetComponent<Renderer>().sharedMaterial = wood;
+                var reel = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(reel.GetComponent<Collider>());
+                reel.transform.SetParent(railRod.transform, false); reel.transform.localPosition = new Vector3(0.05f, 0.45f, 0.2f);
+                reel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f); reel.transform.localScale = new Vector3(0.12f, 0.03f, 0.12f);
+                reel.GetComponent<Renderer>().sharedMaterial = wood;
+                var col = railRod.AddComponent<BoxCollider>(); col.center = new Vector3(0f, 0.9f, 0.3f); col.size = new Vector3(0.8f, 1.8f, 1.2f);
+                var fs = railRod.AddComponent<Coast.FishingSpot>();
+                fs.rodHere = true; fs.label = "his line"; fs.water = Coast.FishingSpot.Water.Deep; fs.castDistance = 6.5f; fs.range = 2.6f;
+            }
+            if (railRod != null && railRod.activeSelf != on) railRod.SetActive(on);
+        }
+
         public void PutBuddyAtRail()
         {
             if (Buddy == null) return;
@@ -308,7 +342,7 @@ namespace Ashvale.Ghost
         {
             s.Flags.Set(SkinGivenFlag, true);
             if (!Core.Services.TryGet(out Items.GameDatabase db)) return;
-            var skin = db.FindItem("item_waterskin");
+            var skin = db.FindItem("item_refill_waterskin");
             var inv = hero.GetComponent<HeroInventory>();
             if (skin == null || inv == null) return;
             if (inv.Bag.Add(new Items.ItemInstance(skin, 1)) <= 0) { UIMessageEvent.Warn("Your bag is full — there was a waterskin for you."); return; }
@@ -408,6 +442,13 @@ namespace Ashvale.Ghost
             Survival.HeroDesertNeeds.Sheltered = true;
             if (hero != null) hero.RegenMultiplier = 2.5f;
             UpdateBuddySleep();
+            if (BuddyLife.CookedJustNow)
+            {
+                // he's just cooked his catch: walk him over to the roaster and back (only when you could see it)
+                BuddyLife.CookedJustNow = false;
+                var bf = Buddy != null && Buddy.gameObject.activeInHierarchy && !BuddyAsleep && Life != null && !Life.Down && !Life.Dead ? Buddy.GetComponent<BuddyFisher>() : null;
+                if (bf != null) bf.StartCoroutine(bf.CookTrip(OnDeck(RoasterSpot)));
+            }
             if (s != null && CampUp && !s.Flags.Has(SkinGivenFlag) && !Cinematics.Cutscene.Active && hero != null) GiveSkin(hero, s);
             if (s != null && s.Clock != null && s.Clock.Day != announcedDay && hour >= CoastTime.DayStart && hour < CoastTime.DuskStart && !Cinematics.Cutscene.Active)
             {
@@ -508,6 +549,8 @@ namespace Ashvale.Ghost
                 if (near && ready && Time.timeSinceLevelLoad > 3f)
                     UIMessageEvent.Show(asleep ? BuddyName + " reels in, yawns, and crawls into the tent." : BuddyName + " crawls out of the tent, stretches, and goes back to his rod.", new Color(0.75f, 0.85f, 0.95f));
             }
+            // while he sleeps his rod stays propped at the rail: you can take it up and fish there yourself
+            ShowRailRod(asleep);
             if (asleep && Tent != null)
             {
                 if (zzz == null)
@@ -530,6 +573,9 @@ namespace Ashvale.Ghost
         // ---------------- your own light: the fog swallows most of it ----------------
 
         readonly Dictionary<Light, Vector2> heroLights = new Dictionary<Light, Vector2>();
+
+        /// <summary>0 by day, 1 in the black of night out here (no moon, no sky): what's lit is only what you carry.</summary>
+        public float Darkness { get; private set; }
 
         void DimHeroLights()
         {
@@ -576,6 +622,7 @@ namespace Ashvale.Ghost
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float lit = Mathf.Clamp01(DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart) * 1.6f);
             float dark = 1f - lit;
+            Darkness = dark;
             if (dark <= 0.001f && glowLevel >= 0.999f) return;
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, Color.black, dark);
             RenderSettings.reflectionIntensity = Mathf.Lerp(RenderSettings.reflectionIntensity, 0f, dark);

@@ -160,6 +160,15 @@ namespace Ashvale.Cinematics
 
             chapterOf = 4;
             Add("Adrift", "The ghost galleon", "The morning after: fog all round, and the survivor makes camp on her deck", OnGhostShip);
+            Add("The Chained Hall", "The hold · the Chained Hall", "Down out of the hold: the four seals, the chains, and Ezra Holloway hanging in them", ChainedHallScene);
+        }
+
+        IEnumerator ChainedHallScene()
+        {
+            var s = GameSession.Current;
+            if (s != null) s.Flags.Set(Ghost.Seals.HallSeenFlag, false);   // the hall plays it on the first visit
+            yield return Go(GameSession.HoldScene, GameSession.ArriveHoldHall);
+            yield return WaitForCutscene(12f);
         }
 
         IEnumerator OnGhostShip()

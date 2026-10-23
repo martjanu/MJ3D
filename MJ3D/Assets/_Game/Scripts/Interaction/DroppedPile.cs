@@ -8,7 +8,7 @@ namespace Ashvale.Interaction
     /// Items the hero dropped from the bag, lying on the ground. A <see cref="Corpse"/>-style container, so a
     /// right click opens the loot window to take things back. What lies there is shown clearly: a leather
     /// sack, the item icons floating above it (up to three, facing the camera, gently bobbing, "+N" for more),
-    /// a glowing ring in the best item's rarity colour and a small light so drops are visible underground.
+    /// a glowing ring in the best item's rarity colour and floating icons (no real light) so drops are easy to spot.
     /// Drops close to an existing pile join it; the pile disappears once emptied. Not saved.
     /// </summary>
     [RequireComponent(typeof(Corpse))]
@@ -179,11 +179,7 @@ namespace Ashvale.Interaction
             ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ring.receiveShadows = false;
 
-            var lg = new GameObject("Glow");
-            lg.transform.SetParent(transform, false);
-            lg.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            glow = lg.AddComponent<Light>();
-            glow.type = LightType.Point; glow.range = 4f; glow.intensity = 1.3f; glow.shadows = LightShadows.None;
+            // no real light: a drop mustn't light up the dark (or count as light for sanity) — the glowing ring and icons show it
 
             iconRoot = new GameObject("Icons").transform;
             iconRoot.SetParent(transform, false);

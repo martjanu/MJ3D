@@ -1,0 +1,58 @@
+using System.Collections.Generic;
+using Ashvale.Items;
+using Ashvale.Player;
+using UnityEngine;
+
+namespace Ashvale.World
+{
+    /// <summary>
+    /// Each chapter's own quest items and maps belong to that chapter: once the next one starts they are gone from the
+    /// bag, the worn slots and the guild storage. Runs once per chapter (flag "items_purged_ch&lt;n&gt;"), so a save made
+    /// before this rule is cleaned the first time it loads.
+    /// </summary>
+    public static class ChapterItems
+    {
+        static readonly Dictionary<string, int> Owner = new Dictionary<string, int>
+        {
+            // Chapter I — Ashvale and the Mossfang Hollow
+            { "item_dungeon_key", 1 }, { "item_hollow_map", 1 }, { "item_blue_flame_rune", 1 }, { "item_flour_sack", 1 },
+            { "item_letter_reference", 1 }, { "item_garrick_token", 1 },
+            // Chapter II — the Sunscar
+            { "item_sunscar_map", 2 }, { "item_star_chart", 2 }, { "item_sunpriest_rope", 2 },
+            // Chapter III — Saltreach and the Kittiwake
+            { "item_lamp_prism", 3 }, { "item_lamp_burner", 3 }, { "item_lamp_chimney", 3 }, { "item_lamp_reflector", 3 }, { "item_lamp_clockwork", 3 },
+            { "item_saltreach_sketch", 3 }, { "item_voy_onions", 3 }, { "item_voy_charm", 3 }, { "item_voy_spyglass", 3 }, { "item_voy_chartcase", 3 },
+            { "item_world_chart", 3 },
+            // Chapter IV — the galleon
+            { "item_ships_key", 4 }, { "item_glass_red", 4 }, { "item_glass_blue", 4 }, { "item_glass_gold", 4 },
+            { "item_bosun_whistle", 4 }, { "item_captain_compass", 4 }, { "item_chaplain_rosary", 4 }, { "item_gunner_flint", 4 },
+        };
+
+        /// <summary>The chapter the save is in (by the chapter-start flags).</summary>
+        public static int Current(Dialogue.StoryFlags f) =>
+            f.Has("chapter4_started") ? 4 : f.Has("chapter3_started") ? 3 : f.Has("chapter2_started") ? 2 : 1;
+
+        /// <summary>Does this item belong to a chapter that's over?</summary>
+        public static bool Stale(ItemDefinition d, int chapter)
+        {
+            if (d == null || string.IsNullOrEmpty(d.id)) return false;
+            return Owner.TryGetValue(d.id, out int ch) && ch < chapter;
+        }
+
+        /// <summary>Called by the session every frame: does the work once per chapter when the hero is there.</summary>
+        public static void Tick(GameSession s)
+        {
+            if (s == null || TitleScene.Active) return;
+            var hero = Hero.Current;
+            if (hero == null || !hero.TryGetComponent(out HeroInventory inv)) return;
+            int ch = Current(s.Flags);
+            string flag = "items_purged_ch" + ch;
+            if (ch <= 1 || s.Flags.Has(flag)) return;
+            int n = inv.RemoveWhere(d => Stale(d, ch));
+            for (int i = WorldStash.Storage.Count - 1; i >= 0; i--)
+                if (Stale(WorldStash.Storage[i].Definition, ch)) { WorldStash.Storage.RemoveAt(i); n++; }
+            s.Flags.Set(flag, true);
+            if (n > 0) Debug.Log("[Chapter items] chapter " + ch + ": " + n + " item(s) from earlier chapters removed");
+        }
+    }
+}

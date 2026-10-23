@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_c4_holy_bombs
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_c4_holy_bombs
+  title: Salt and Sailcloth
+  description: "\"Steel won't trouble what walks down here for long. Salt will.\"
+    Ezra says the old sailors made holy bombs of salt, lamp oil and sailcloth, and
+    that you'll need them before you're done below. Your crewmate on deck is a sailor
+    \u2014 ask him if he knows the trick."
+  main: 0
+  giver: Ezra Holloway
+  turnInHint: Done.
+  objectives:
+  - kind: 5
+    key: c4_bomb_asked
+    count: 1
+    text: Ask your crewmate on deck if he can make holy bombs
+  - kind: 5
+    key: c4_bomb_made
+    count: 1
+    text: Bring him sea salt, lamp oil and a sailcloth strip, and have him make one
+  reward:
+    gold: 0
+    xp: 400
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

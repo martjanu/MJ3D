@@ -52,7 +52,7 @@ namespace Ashvale.Ghost
             energy.Set(life.Energy, Mathf.RoundToInt(life.Energy * 100f) + "%");
             food.FillImage.color = life.Food < 0.2f ? Color.Lerp(FoodColor, Danger, pulse) : FoodColor;
             energy.FillImage.color = life.Energy < 0.15f ? Color.Lerp(EnergyColor, Danger, pulse) : EnergyColor;
-            note.text = life.Down ? (life.Fed ? "eating — up within the hour" : "collapsed — feed him!") : life.Basket > 0 ? life.Basket + " fish in his basket" : "nothing caught yet";
+            note.text = life.Down ? (life.Fed ? "eating — up within the hour" : "collapsed — feed him!") : life.Basket > 0 ? life.Basket + " fish caught" : "nothing caught yet";
         }
 
         void OnDestroy() { if (root != null) Destroy(root.gameObject); }

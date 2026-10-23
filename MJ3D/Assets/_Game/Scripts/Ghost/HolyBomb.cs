@@ -22,6 +22,9 @@ namespace Ashvale.Ghost
     public class HolyBomb : MonoBehaviour, IInteractable
     {
         public const string ItemId = "item_holy_bomb", SaltId = "item_sea_salt", ClothId = "item_sailcloth";
+        /// <summary>Side quest "Salt and Sailcloth": Ezra tells you you'll need them (HintFlag), you ask the survivor
+        /// (AskedFlag), he makes your first (MadeFlag) — and it hands itself in.</summary>
+        public const string QuestId = "q_c4_holy_bombs", HintFlag = "c4_bomb_hint", AskedFlag = "c4_bomb_asked", MadeFlag = "c4_bomb_made";
         public const float Radius = 2.6f, Trigger = 1.1f;
         public static readonly List<HolyBomb> All = new List<HolyBomb>();
 
@@ -164,6 +167,11 @@ namespace Ashvale.Ghost
             }
             if (made == 0) { UIMessageEvent.Warn("Your bag is full."); return; }
             AudioDirector.Play(SfxKind.Gather, 0.7f, 1f, hero.transform.position);
+            World.GameSession.Mark(AskedFlag);
+            World.GameSession.Mark(MadeFlag);
+            var gs = World.GameSession.Current;
+            var hq = hero.GetComponent<Quests.HeroQuests>();
+            if (gs != null && hq != null && gs.Quests.StateOf(QuestId) == Quests.QuestState.Complete) hq.TurnIn(QuestId);
             UIMessageEvent.Show(who + " packs the salt into the cloth, soaks it in oil and corks it into a bottle of brine. \"Don't shake it. Set it down where they walk, and get clear.\" (" + made + " holy bomb" + (made == 1 ? "" : "s") + ")", col);
         }
     }

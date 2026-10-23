@@ -26,6 +26,8 @@ namespace Ashvale.Save
         public List<ShopData> shops = new List<ShopData>();
         /// <summary>Items kept in the Adventurers' Guild storage chest.</summary>
         public List<ItemData> storage = new List<ItemData>();
+        /// <summary>What the Chapter IV crewmate carries (his waterskin, cooked fish, what you hand him). Empty in old saves.</summary>
+        public List<ItemData> buddyItems = new List<ItemData>();
         /// <summary>Sacks lying around in town / the desert (gone after a day: someone takes them).</summary>
         public List<PileData> piles = new List<PileData>();
         public List<string> flags = new List<string>();

@@ -38,22 +38,20 @@ MonoBehaviour:
       next: who
       conditions: []
       effects: []
-    - text: Who did this to you?
-      next: qm
-      conditions: []
-      effects: []
     - text: What breaks the seals?
       next: relics
       conditions: []
       effects: []
-    - text: Where do the stairs go?
-      next: stairs
+    - text: How do I stand against what's down here?
+      next: salt
       conditions: []
-      effects: []
-    - text: I'll be back.
-      next: 
-      conditions: []
-      effects: []
+      effects:
+      - kind: 0
+        key: c4_bomb_hint
+        value: 1
+      - kind: 7
+        key: q_c4_holy_bombs
+        value: 0
     onEnter: []
   - id: who
     entry: 0
@@ -61,6 +59,27 @@ MonoBehaviour:
     line: Ezra Holloway. I signed on this ship when she still flew colours and had
       a name of her own. I was... I kept her books. Counted her stores. A careful
       man. Much good it did me.
+    choices:
+    - text: Who did this to you?
+      next: qm
+      conditions: []
+      effects: []
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: salt
+    entry: 0
+    entryConditions: []
+    line: "Steel won't trouble what walks down here for long. Salt will \u2014 the
+      old sailors knew it. Salt, lamp oil, a twist of sailcloth, corked up in brine:
+      a holy bomb. That friend of yours up on deck is a sailor. Ask him if he can
+      make them. Believe me... before you're done down here, you'll need them."
     choices:
     - text: Tell me again...
       next: hello
@@ -95,6 +114,10 @@ MonoBehaviour:
       The bosun''s whistle... ask on deck. Someone up there picked up more than he
       knows.'
     choices:
+    - text: Where do the stairs go?
+      next: stairs
+      conditions: []
+      effects: []
     - text: Tell me again...
       next: hello
       conditions: []

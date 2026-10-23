@@ -67,7 +67,30 @@ namespace Ashvale.Interaction
             Changed?.Invoke();
         }
 
-        public void Interact(Hero hero) => EventBus.Publish(new OpenLootEvent { corpse = this });
+        /// <summary>A locked chest (the galleon's hold): opening it takes one key of this item id from the bag.</summary>
+        public string lockedWithKey;
+        /// <summary>Story flag that remembers it was unlocked (so a key isn't spent twice).</summary>
+        public string unlockFlag;
+        public GameObject padlock;
+        public bool Locked => !string.IsNullOrEmpty(lockedWithKey) && !(World.GameSession.Current != null && !string.IsNullOrEmpty(unlockFlag) && World.GameSession.Current.Flags.Has(unlockFlag));
+
+        public void Interact(Hero hero)
+        {
+            if (Locked)
+            {
+                var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+                ItemDefinition key = null;
+                if (inv != null && Services.TryGet(out GameDatabase db)) key = db.FindItem(lockedWithKey);
+                if (key == null || inv.CountOf(key) <= 0) { UIMessageEvent.Show("Locked. A heavy iron lock — a ship's key would open it.", new Color(0.85f, 0.85f, 0.8f)); return; }
+                inv.RemoveItems(key, 1);
+                if (World.GameSession.Current != null && !string.IsNullOrEmpty(unlockFlag)) World.GameSession.Current.Flags.Set(unlockFlag, true);
+                lockedWithKey = null;
+                if (padlock != null) Destroy(padlock);
+                Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.8f, 1.2f, transform.position);
+                UIMessageEvent.Show("The key grinds round in the rusted lock, and snaps off in it. The lid comes up.", new Color(0.95f, 0.88f, 0.7f));
+            }
+            EventBus.Publish(new OpenLootEvent { corpse = this });
+        }
 
         /// <summary>Move one entry into the hero's bag (as much of the stack as fits).</summary>
         public bool TakeItem(int index, HeroInventory inv)

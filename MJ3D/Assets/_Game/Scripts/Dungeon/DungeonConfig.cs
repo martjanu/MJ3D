@@ -35,6 +35,10 @@ namespace Ashvale.Dungeon
         [Min(0)] public int chestsMin;
         [Min(0)] public int chestsMax;
         public LootTable chestLoot;
+        [Tooltip("Share of chests that are locked (need a key item, spent on opening) and roll from the locked table instead.")]
+        [Range(0f, 1f)] public float lockedChance;
+        public LootTable lockedChestLoot;
+        public ItemDefinition chestKey;
     }
 
     /// <summary>All numbers for generating Mossfang Hollow floors 1-4. Tune here, not in code.</summary>

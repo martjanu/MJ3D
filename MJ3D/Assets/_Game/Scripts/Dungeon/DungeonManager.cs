@@ -317,7 +317,21 @@ namespace Ashvale.Dungeon
                     PropFactory.Primitive(PrimitiveType.Cube, "Lid", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.75f, 0.6f, 0.2f));
                 }
                 var loot = root.AddComponent<Corpse>();
-                loot.Fill(fs.chestLoot, "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                // some chests are locked: a key opens one (and is spent), and they hold better things
+                bool locked = fs.lockedChance > 0f && fs.chestKey != null && fs.lockedChestLoot != null
+                              && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestlock:" + c.id).Float01() < fs.lockedChance;
+                loot.Fill(locked ? fs.lockedChestLoot : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (locked)
+                {
+                    loot.unlockFlag = dungeonId + "_unlocked_f" + CurrentFloor + "_c" + c.id;
+                    loot.lockedWithKey = fs.chestKey.id;
+                    if (loot.Locked)
+                    {
+                        var lockGo = PropFactory.Primitive(PrimitiveType.Cube, "Padlock", root.transform, new Vector3(0f, 0.5f, 0.42f), new Vector3(0.18f, 0.22f, 0.08f), new Color(0.35f, 0.3f, 0.25f));
+                        PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", lockGo.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.7f, 0.12f, 0.4f), new Color(0.3f, 0.27f, 0.24f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        loot.padlock = lockGo;
+                    }
+                }
                 int id = c.id, floor = CurrentFloor;
                 loot.Changed += () => { if (loot.IsEmpty) State.Floor(floor).lootedChests.Add(id); };
             }

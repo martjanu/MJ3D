@@ -24,6 +24,8 @@ namespace Ashvale.Survival
         /// <summary>Drain per second standing in total darkness with no light of your own.</summary>
         public const float DarkDrain = 0.5f;
         public const float SleepCalm = 40f, CookedCalm = 3f;
+        /// <summary>On the galleon's deck, in daylight or by your own light, the mind slowly settles (per second).</summary>
+        public const float DeckCalm = 0.12f;
 
         /// <summary>Set by the Chapter IV scenes while they're loaded (a counter: the galleon, the hold, the test).</summary>
         public static int Zones { get; private set; }
@@ -143,6 +145,8 @@ namespace Ashvale.Survival
                 InLight = IsLit(transform.position + Vector3.up);
             }
             if (!InLight) Change(-DarkDrain * Time.deltaTime);
+            // on deck nothing else wears at you: daylight or a light of your own and it slowly comes back
+            else if (Ghost.GhostShipManager.Current != null && Value < Max) Change(DeckCalm * Time.deltaTime);
         }
 
         // ---------------- light ----------------
@@ -162,7 +166,15 @@ namespace Ashvale.Survival
             {
                 var l = lights[i];
                 if (l == null || !l.enabled || !l.gameObject.activeInHierarchy || l.intensity < 0.15f) continue;
-                if (l.type == LightType.Directional) { if (l.intensity >= 0.25f) return true; continue; }
+                if (l.transform.IsChildOf(transform)) continue;   // your own: only a carried lamp or torch counts (HeroLight, above) — not a staff's glow
+                if (l.type == LightType.Directional)
+                {
+                    // the galleon's nights are pitch black (her manager puts the sky out after the lighting has run)
+                    var g = Ghost.GhostShipManager.Current;
+                    if (g != null && g.Darkness > 0.5f) continue;
+                    if (l.intensity >= 0.25f) return true;
+                    continue;
+                }
                 if ((l.transform.position - p).sqrMagnitude < l.range * l.range * 0.45f) return true;
             }
             return false;

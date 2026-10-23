@@ -79,8 +79,43 @@ MonoBehaviour:
   - id: hello
     entry: 1
     entryConditions: []
-    line: "Fog, fog and more fog. The fish don't seem to mind it. I eat my fill first,
-      mind \u2014 a man can't fish on an empty belly. The rest is yours."
+    line: "Fog, fog and more fog. The fish don't seem to mind it. I cook my own on
+      that roaster of yours and keep a couple by \u2014 a man can't fish on an empty
+      belly. Whatever I've got, help yourself."
+    choices:
+    - text: What have you got on you?
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c4_trade
+        value: 0
+    - text: Can you make anything?
+      next: craft
+      conditions:
+      - kind: 1
+        key: c4_bomb_hint
+        value: 0
+      effects: []
+    - text: Can you make anything? Holy bombs, say?
+      next: bombs
+      conditions:
+      - kind: 0
+        key: c4_bomb_hint
+        value: 0
+      effects:
+      - kind: 0
+        key: c4_bomb_asked
+        value: 1
+    - text: There's something else...
+      next: more
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: more
+    entry: 0
+    entryConditions: []
+    line: Go on, then.
     choices:
     - text: Do you have anything that belonged to this ship's crew?
       next: 
@@ -95,13 +130,52 @@ MonoBehaviour:
       - kind: 11
         key: c4_whistle
         value: 0
-    - text: Any fish to spare?
+    - text: A few questions.
+      next: ask
+      conditions: []
+      effects: []
+    - text: Never mind.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: craft
+    entry: 0
+    entryConditions: []
+    line: "Make? I can splice a rope, mend a net, and gut a fish faster than you
+      can say it. Not much call for anything else out here. If you need something
+      particular, ask \u2014 a sailor picks up odd tricks."
+    choices:
+    - text: Back to it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: bombs
+    entry: 0
+    entryConditions: []
+    line: "Holy bombs... who told you about those? Aye, I know the trick \u2014 every
+      old hand does. A pinch of salt, a flask of lamp oil, a strip of sailcloth,
+      corked in a bottle of brine. Bring me one of each for every bomb and I'll make
+      as many as you've got the makings for."
+    choices:
+    - text: Make me some now.
       next: 
       conditions: []
       effects:
       - kind: 11
-        key: c4_fish
+        key: c4_bomb
         value: 0
+    - text: I'll gather the makings.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ask
+    entry: 0
+    entryConditions: []
+    line: Ask away. Not like either of us is going anywhere.
+    choices:
     - text: Can I borrow a rod?
       next: 
       conditions: []
@@ -109,26 +183,12 @@ MonoBehaviour:
       - kind: 11
         key: c4_rod
         value: 0
-    - text: Can you make me a holy bomb? (salt + oil + sailcloth)
-      next: 
-      conditions:
-      - kind: 0
-        key: c4_hall_seen
-        value: 0
-      effects:
-      - kind: 11
-        key: c4_bomb
-        value: 0
     - text: Where is she taking us?
       next: where
       conditions: []
       effects: []
     - text: What's down those black stairs?
       next: below
-      conditions: []
-      effects: []
-    - text: Back to it.
-      next: 
       conditions: []
       effects: []
     onEnter: []
@@ -147,8 +207,8 @@ MonoBehaviour:
   - id: below
     entry: 0
     entryConditions: []
-    line: In the deckhouse? I looked down once. Once. The cold comes up out of it
-      like breath, and the fog with it. Leave it be. For now.
+    line: Up on the poop, at her stern? I looked down once. Once. The cold comes
+      up out of it like breath, and the fog with it. Leave it be. For now.
     choices:
     - text: Back to it.
       next: 

@@ -233,6 +233,28 @@ namespace Ashvale.Player
         /// <summary>Gear and bag contents changed outside the usual calls (repairs).</summary>
         public void NotifyChanged() => OnContentsChanged();
 
+        /// <summary>Remove every item matching from the bag (and its bag sections) and the worn slots. Returns how many stacks went.</summary>
+        public int RemoveWhere(System.Func<ItemDefinition, bool> match)
+        {
+            int n = 0;
+            for (int i = 0; i < Bag.Capacity; i++)
+            {
+                var it = Bag[i];
+                if (it != null && match(it.Definition)) { Bag.TakeAt(i); n++; }
+            }
+            if (Gear != null)
+                for (int i = 0; i < Equipment.SlotCount; i++)
+                {
+                    var it = Gear[(WornSlot)i];
+                    if (it == null || !match(it.Definition)) continue;
+                    Gear.Remove(it);
+                    hero.Stats.RemoveModifiersFrom(it);
+                    n++;
+                }
+            if (n > 0) OnContentsChanged();
+            return n;
+        }
+
         /// <summary>
         /// Drag and drop in the bag: same stackable item → merge as much as fits; otherwise the two slots swap
         /// (an empty target is just a move). Refused if a magic bag section can't hold gear.
