@@ -38,11 +38,11 @@ namespace Ashvale.Stats
         public float maxStaminaRegen = 15f;
 
         [Header("Stamina (Endurance)")]
-        public float staminaBase = 75f;
-        public float staminaPerEndurance = 5f;
+        public float staminaBase = 50f;
+        public float staminaPerEndurance = 10f;
         public float staminaPerLevel = 2f;
-        public float staminaRegenBase = 9f;
-        public float staminaRegenPerEndurance = 1f;
+        public float staminaRegenBase = 2f;
+        public float staminaRegenPerEndurance = 0f;
 
         [Header("Physical (Strength / Dexterity)")]
         [Tooltip("Weapon damage x (1 + this x (Str - 5)).")]

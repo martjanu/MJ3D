@@ -118,7 +118,7 @@ namespace Ashvale.EditorTools
         {
             var list = new List<ItemDefinition>();
             var chart = Thing(HoldChart.ItemId, "Hold Chart", ItemCategory.Quest,
-                "An old ship's logbook, swollen with damp. Someone drew the hold in it, deck by deck — where the stairs are, where it's safe to rest — and the rooms you've walked fill in as you go. Your crewmate can copy a torn leaf of another deck into it. Click it, or press Tab below decks, to read it.",
+                "A sailcloth-bound book your crewmate stitched together, the hold drawn in it deck by deck — where the stairs are, where it's safe to rest — and the rooms you've walked fill in as you go. Your crewmate can copy a torn leaf of another deck into it. Click it, or press Tab below decks, to read it.",
                 new Color(0.86f, 0.74f, 0.5f), 0.6f);
             list.Add(chart);
             var leafIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/item_chart_leaf.png");

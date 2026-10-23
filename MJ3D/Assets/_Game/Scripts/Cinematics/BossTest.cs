@@ -228,7 +228,7 @@ namespace Ashvale.Cinematics
             attrs[(int)Stat.Intelligence] = 5f + l * 0.9f;
             attrs[(int)Stat.Vitality] = 5f + l * 0.7f;
             attrs[(int)Stat.Endurance] = 5f + l * 0.3f;
-            attrs[(int)Stat.Charisma] = 5f;
+            attrs[(int)Stat.Luck] = 5f;
             hero.Stats.SetState(level, 0, 0, attrs);
             hero.RestoreAll();
         }

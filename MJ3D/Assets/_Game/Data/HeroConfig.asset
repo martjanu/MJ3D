@@ -32,11 +32,11 @@ MonoBehaviour:
     spellPowerPerIntelligence: 0.05
     staffSpellPowerPerIntelligence: 0.03
     bladeCritPerDexterity: 0.004
-    staminaBase: 75
-    staminaPerEndurance: 5
+    staminaBase: 50
+    staminaPerEndurance: 10
     staminaPerLevel: 2
-    staminaRegenBase: 9
-    staminaRegenPerEndurance: 1
+    staminaRegenBase: 2
+    staminaRegenPerEndurance: 0
     damagePerStrength: 0.04
     carryBase: 20
     carryPerStrength: 2

@@ -47,12 +47,12 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void Charisma_LowersBuyPrices_RaisesSellPrices_WithinLimits()
+        public void Luck_LowersBuyPrices_RaisesSellPrices_WithinLimits()
         {
-            Assert.AreEqual(1f, Pricing.CharismaFactor(cfg, 5f, 5f), 1e-5f);
-            float better = Pricing.CharismaFactor(cfg, 10f, 5f);
+            Assert.AreEqual(1f, Pricing.LuckFactor(cfg, 5f, 5f), 1e-5f);
+            float better = Pricing.LuckFactor(cfg, 10f, 5f);
             Assert.AreEqual(0.9f, better, 1e-5f);
-            Assert.AreEqual(cfg.bestPriceFactor, Pricing.CharismaFactor(cfg, 100f, 5f), 1e-5f);
+            Assert.AreEqual(cfg.bestPriceFactor, Pricing.LuckFactor(cfg, 100f, 5f), 1e-5f);
             var it = new ItemInstance(sword);
             Assert.AreEqual(50, Pricing.BuyPrice(cfg, it, 1f));
             Assert.AreEqual(45, Pricing.BuyPrice(cfg, it, better));

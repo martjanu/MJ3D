@@ -21,7 +21,7 @@ namespace Ashvale.Dialogue
         void CompleteQuest(string questId);
         void OpenService(string serviceId);
         void GiveXp(int amount);
-        float Charisma { get; }
+        float Luck { get; }
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ namespace Ashvale.Dialogue
                 case ConditionKind.GoldBelow: return world.Gold < c.value;
                 case ConditionKind.HasItem: return world.ItemCount(c.key) >= System.Math.Max(1, c.value);
                 case ConditionKind.QuestState: return world.QuestState(c.key) == c.value;
-                case ConditionKind.CharismaAtLeast: return world.Charisma >= c.value;
+                case ConditionKind.LuckAtLeast: return world.Luck >= c.value;
                 default: return true;
             }
         }

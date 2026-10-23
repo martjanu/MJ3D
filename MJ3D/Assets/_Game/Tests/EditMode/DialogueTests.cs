@@ -12,7 +12,7 @@ namespace Ashvale.Tests
         public int gold = 60;
         public readonly Dictionary<string, int> items = new Dictionary<string, int>();
         public readonly List<string> log = new List<string>();
-        public float charisma = 5f;
+        public float luck = 5f;
 
         public bool HasFlag(string f) => flags.Has(f);
         public void SetFlag(string f, bool on) { flags.Set(f, on); log.Add((on ? "+" : "-") + f); }
@@ -27,7 +27,7 @@ namespace Ashvale.Tests
         public void CompleteQuest(string id) { }
         public void OpenService(string id) { log.Add("service " + id); }
         public void GiveXp(int a) { log.Add("xp " + a); }
-        public float Charisma => charisma;
+        public float Luck => luck;
     }
 
     public class DialogueRunnerTests
@@ -48,7 +48,7 @@ namespace Ashvale.Tests
                 {
                     new DialogueChoice { text = "Pay", next = "done", conditions = new[] { C(ConditionKind.GoldAtLeast, "", 20) }, effects = new[] { E(EffectKind.SpendGold, "", 20), E(EffectKind.SetFlag, "reg") } },
                     new DialogueChoice { text = "Shop", next = "", effects = new[] { E(EffectKind.OpenService, "shop_x") } },
-                    new DialogueChoice { text = "Charming", next = "done", conditions = new[] { C(ConditionKind.CharismaAtLeast, "", 8) } },
+                    new DialogueChoice { text = "Charming", next = "done", conditions = new[] { C(ConditionKind.LuckAtLeast, "", 8) } },
                     new DialogueChoice { text = "No", next = "" }
                 } },
                 new DialogueNode { id = "done", line = "Done.", onEnter = new[] { E(EffectKind.GiveXp, "", 10) } }
@@ -72,12 +72,12 @@ namespace Ashvale.Tests
         [Test]
         public void Choices_FilteredByConditions_MaxThree()
         {
-            var w = new FakeWorld { gold = 5, charisma = 5f };
+            var w = new FakeWorld { gold = 5, luck = 5f };
             var r = new DialogueRunner(w);
             r.Start(graph);
-            Assert.AreEqual(2, r.Choices.Count);   // Pay (no gold) and Charming (no charisma) hidden
+            Assert.AreEqual(2, r.Choices.Count);   // Pay (no gold) and Charming (no luck) hidden
             Assert.AreEqual("Shop", r.Choices[0].text);
-            w.gold = 100; w.charisma = 10f;
+            w.gold = 100; w.luck = 10f;
             r.Start(graph);
             Assert.AreEqual(3, r.Choices.Count);   // Pay, Shop, Charming; "No" is the 4th and cut
         }

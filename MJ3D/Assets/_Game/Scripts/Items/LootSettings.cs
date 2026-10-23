@@ -32,13 +32,16 @@ namespace Ashvale.Items
         public float[] rarityWeights = { 60f, 28f, 10f, 2f, 0.3f };
         public AffixDefinition[] affixes;
 
-        /// <summary>Pick a rarity. <paramref name="luck"/> shifts weight from Common toward the rarer tiers.</summary>
+        /// <summary>Pick a rarity. <paramref name="luck"/> shifts weight from Common toward the rarer tiers; the hero's own
+        /// Luck adds to that and caps the result (<see cref="Luck"/>): with Luck 5, Rare at best.</summary>
         public Rarity RollRarity(System.Random rng, float luck = 0f)
         {
+            luck += Luck.Tilt;
+            int top = Mathf.Min(rarityWeights.Length - 1, (int)Luck.Cap);
             float total = 0f;
-            for (int i = 0; i < rarityWeights.Length; i++) total += Weight(i, luck);
+            for (int i = 0; i <= top; i++) total += Weight(i, luck);
             double roll = rng.NextDouble() * total;
-            for (int i = 0; i < rarityWeights.Length; i++)
+            for (int i = 0; i <= top; i++)
             {
                 roll -= Weight(i, luck);
                 if (roll <= 0) return (Rarity)i;

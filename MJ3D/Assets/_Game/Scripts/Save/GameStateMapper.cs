@@ -121,6 +121,7 @@ namespace Ashvale.Save
                 fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
                 foreach (var l in f.lanterns) { fd.lanternItems.Add(l.Key); fd.lanternPos.Add(l.Value.x); fd.lanternPos.Add(l.Value.y); fd.lanternPos.Add(l.Value.z); }
                 fd.explored.AddRange(f.explored); fd.explored.Sort();
+                foreach (var cl in f.chestLeft) { fd.chestLeftIds.Add(cl.Key); fd.chestLeftItems.Add(cl.Value); }
                 d.floors.Add(fd);
             }
             d.floors.Sort((a, b) => a.floor.CompareTo(b.floor));
@@ -154,6 +155,8 @@ namespace Ashvale.Save
                     for (int i = 0; i < fd.lanternItems.Count && i * 3 + 2 < fd.lanternPos.Count; i++)
                         f.lanterns.Add(new KeyValuePair<string, Vector3>(fd.lanternItems[i], new Vector3(fd.lanternPos[i * 3], fd.lanternPos[i * 3 + 1], fd.lanternPos[i * 3 + 2])));
                 if (fd.explored != null) foreach (var c in fd.explored) f.explored.Add(c);
+                if (fd.chestLeftIds != null && fd.chestLeftItems != null)
+                    for (int i = 0; i < fd.chestLeftIds.Count && i < fd.chestLeftItems.Count; i++) f.chestLeft[fd.chestLeftIds[i]] = fd.chestLeftItems[i];
             }
             return s;
         }

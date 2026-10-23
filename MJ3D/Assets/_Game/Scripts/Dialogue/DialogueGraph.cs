@@ -18,8 +18,8 @@ namespace Ashvale.Dialogue
         HasItem,
         /// <summary>Quest state check (quests step): value = state index.</summary>
         QuestState,
-        /// <summary>Hero's Charisma is at least the value (extra dialogue options).</summary>
-        CharismaAtLeast
+        /// <summary>Hero's Luck is at least the value (extra dialogue options). (Was Charisma: same slot.)</summary>
+        LuckAtLeast
     }
 
     /// <summary>What happens when a choice is taken (applied once, in order).</summary>

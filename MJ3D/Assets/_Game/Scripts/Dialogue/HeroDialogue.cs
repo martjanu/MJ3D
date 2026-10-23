@@ -37,9 +37,9 @@ namespace Ashvale.Dialogue
             if (on && GameSession.Current != null) GameSession.Current.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, flag);
         }
         public int Gold => inventory != null ? inventory.Bag.Gold : 0;
-        public bool SpendGold(int amount) => inventory != null && inventory.Bag.SpendGold(amount);
+        public bool SpendGold(int amount) => inventory != null && inventory.Bag.SpendGold(Economy.HeroTrading.FeeFor(amount));   // Luck talks the price down a little
         public void GiveGold(int amount) { if (inventory != null) inventory.Bag.AddGold(amount); }
-        public float Charisma => hero.Stats.Get(Stat.Charisma);
+        public float Luck => hero.Stats.Get(Stat.Luck);
 
         ItemDefinition Item(string id) => Services.TryGet(out GameDatabase db) ? db.FindItem(id) : null;
 

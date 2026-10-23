@@ -166,12 +166,21 @@ namespace Ashvale.UI
             var it = inv.Bag[bi];
             if (it == null) return;
             if (it.Definition.IsBoundQuestItem) { Say("That's yours to carry.", true); return; }
+            var life = Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.Life : null;
+            bool food = Ghost.BuddyLife.IsFood(it.Definition);
+            if (!food && life != null && life.Hungry) { Say(Who + " pushes it back. \"Food first, friend. Something to eat — raw fish will do, I'll cook it.\"", true); return; }
             var taken = inv.Bag.TakeAt(bi);
             if (!Ghost.BuddyLife.AddTo(WorldStash.Buddy, taken)) { inv.Add(taken); Say(Who + " has no room for more.", true); return; }
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.9f);
-            bool food = taken.Definition.restoreHunger > 0f && taken.Definition.cooksInto == null;
-            Say(food ? Who + " stows the " + taken.Name.ToLowerInvariant() + ": \"I'll have that when I'm hungry. Thanks.\"" : "You hand " + Who + " the " + taken.Name + ".", false);
+            if (food && life != null && life.Hungry)
+            {
+                // he's starving: he eats it there and then (raw fish he cooks first)
+                int ate = life.EatNow();
+                string how = Ghost.BuddyLife.LastCooked ? " cooks it at the roaster and" : "";
+                Say(ate > 0 ? (life.Hungry ? Who + how + " wolfs it down. \"More, if you've got it — I'm not full yet.\" (" + Pct(life.Food) + ")" : Who + how + " eats until he can't. \"That's better. Now — what did you need?\" (" + Pct(life.Food) + ")") : "You hand " + Who + " the " + taken.Name + ".", false);
+            }
+            else Say(food ? Who + " stows the " + taken.Name.ToLowerInvariant() + ": \"I'll have that when I'm hungry. Thanks.\"" : "You hand " + Who + " the " + taken.Name + ".", false);
             Refresh();
         }
 

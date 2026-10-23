@@ -452,6 +452,7 @@ namespace Ashvale.Ghost
             Survival.HeroDesertNeeds.Sheltered = true;
             if (hero != null) hero.RegenMultiplier = 2.5f;
             UpdateBuddySleep();
+            UpdateBuddyRoutine();
             if (BuddyLife.CookedJustNow)
             {
                 // he's just cooked his catch: walk him over to the roaster and back (only when you could see it)
@@ -544,6 +545,60 @@ namespace Ashvale.Ghost
         public bool BuddyAsleep => BuddyAsleepFor > 0f;
         public string BuddyName => BuddyDef != null ? BuddyDef.displayName : "He";
 
+        /// <summary>Where he goes in and out of the tent: just in front of it, toward the middle of the deck.</summary>
+        Vector3 TentDoor()
+        {
+            Vector3 t = Tent != null ? Tent.transform.position : OnDeck(TentSpot);
+            Vector3 mid = Ship != null ? Ship.transform.position : transform.position; mid.y = t.y;
+            Vector3 p = t + (mid - t).normalized * 1.6f;
+            return NavMesh.SamplePosition(p, out var h, 2f, NavMesh.AllAreas) ? h.position : t;
+        }
+
+        float nextStroll, nextAsk;
+
+        /// <summary>His day at the rail, besides fishing: when he's worn out he takes a walk round the deck now and then;
+        /// hungry with nothing left to eat, he comes over to you himself and asks for food.</summary>
+        void UpdateBuddyRoutine()
+        {
+            var hero = Hero.Current;
+            if (Buddy == null || Life == null || hero == null || !Buddy.gameObject.activeInHierarchy || BuddyAsleep || Life.Down || Life.Dead) return;
+            if (Cinematics.Cutscene.Active || UI.DialogueWindow.IsOpen || Buddy.Talking) return;
+            var fisher = Buddy.GetComponent<BuddyFisher>();
+            if (fisher == null || fisher.Away || fisher.Lying) return;
+            if (nextAsk <= 0f) { nextAsk = Time.time + 20f; nextStroll = Time.time + Random.Range(60f, 150f); }
+            var s = S;
+            // hungry, nothing to eat: he comes to you
+            if (Life.Food <= BuddyLife.HungryAt && !BuddyLife.HasFood && Time.time >= nextAsk && s != null)
+            {
+                nextAsk = Time.time + 240f;
+                fisher.StartCoroutine(fisher.AskForFood(hero.transform, () =>
+                {
+                    var h = Hero.Current;
+                    if (h == null || Buddy == null || UI.DialogueWindow.IsOpen || Cinematics.Cutscene.Active) return;
+                    s.Flags.Set(BuddyLife.AsksFlag, true);
+                    Buddy.Interact(h);
+                    StartCoroutine(ClearAskFlag());
+                }));
+                return;
+            }
+            // worn out at the rod: a slow walk round the deck
+            if (Life.Energy < 0.5f && Time.time >= nextStroll)
+            {
+                nextStroll = Time.time + Random.Range(150f, 300f);
+                int n = Random.Range(2, 4);
+                var pts = new Vector3[n];
+                for (int i = 0; i < n; i++) pts[i] = OnDeck(new Vector2(Random.Range(-4.5f, 4.5f), Random.Range(-8f, 18f)));
+                fisher.StartCoroutine(fisher.Stroll(pts));
+            }
+        }
+
+        IEnumerator ClearAskFlag()
+        {
+            yield return null; yield return null;
+            var s = S;
+            if (s != null) s.Flags.Set(BuddyLife.AsksFlag, false);
+        }
+
         void UpdateBuddySleep()
         {
             if (Buddy == null || Cinematics.Cutscene.Active) return;
@@ -552,8 +607,20 @@ namespace Ashvale.Ghost
             if (asleep != buddySleepShown)
             {
                 buddySleepShown = asleep;
-                Buddy.gameObject.SetActive(!asleep);
-                if (!asleep) PutBuddyAtRail();
+                var fisher = Buddy.GetComponent<BuddyFisher>();
+                bool live = ready && Time.timeSinceLevelLoad > 3f && fisher != null && Life != null && !Life.Down && !Life.Dead;
+                if (asleep)
+                {
+                    // bedtime: he walks over to the tent (not a blink) and crawls in
+                    if (live && Buddy.gameObject.activeInHierarchy) fisher.StartCoroutine(fisher.GoToBed(TentDoor(), () => { if (Buddy != null && BuddyAsleep) Buddy.gameObject.SetActive(false); }));
+                    else Buddy.gameObject.SetActive(false);
+                }
+                else
+                {
+                    Buddy.gameObject.SetActive(true);
+                    if (live) fisher.StartCoroutine(fisher.WakeUp(TentDoor(), OnDeck(FishSpot), Outboard(FishSpot)));
+                    else PutBuddyAtRail();
+                }
                 var hero = Hero.Current;
                 bool near = hero != null && (hero.transform.position - (Tent != null ? Tent.transform.position : transform.position)).sqrMagnitude < 30f * 30f;
                 if (near && ready && Time.timeSinceLevelLoad > 3f)

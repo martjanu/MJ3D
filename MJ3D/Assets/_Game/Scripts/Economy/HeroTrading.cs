@@ -27,14 +27,32 @@ namespace Ashvale.Economy
             inventory = GetComponent<HeroInventory>();
         }
 
-        /// <summary>Charisma price multiplier for buying (selling divides by it).</summary>
-        public float PriceFactor => Pricing.CharismaFactor(config, hero.Stats.Get(Stat.Charisma), hero.Config.startingAttribute);
+        /// <summary>Luck price multiplier for buying, repairs, upgrades and fees (selling divides by it).</summary>
+        public float PriceFactor => Pricing.LuckFactor(config, hero.Stats.Get(Stat.Luck), hero.Config.startingAttribute);
 
         public int BuyPrice(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor);
         public int SellPrice(ItemInstance it) => Pricing.SellPrice(config, it, PriceFactor);
         public int RepairCost(ItemInstance it) => Pricing.RepairCost(config, it, PriceFactor);
 
         // ---------------- buy / sell ----------------
+
+        /// <summary>The rarer things on a trader's shelf are always gone before you get there (beyond your Luck): drop them.</summary>
+        public static void SnappedUp(ShopState shop)
+        {
+            if (shop == null) return;
+            shop.Items.RemoveAll(Luck.BeyondReach);
+        }
+
+        /// <summary>A fee or price that isn't an item's (an inn room, a meal, the guild's deposit, a bribe...), after Luck.</summary>
+        public int Fee(int amount) => amount <= 0 ? amount : Mathf.Max(1, Mathf.RoundToInt(amount * PriceFactor));
+
+        /// <summary><see cref="Fee"/> for the current hero (the plain amount when there's no hero or trading on it).</summary>
+        public static int FeeFor(int amount)
+        {
+            var h = Hero.Current;
+            var t = h != null ? h.GetComponent<HeroTrading>() : null;
+            return t != null && t.config != null ? t.Fee(amount) : amount;
+        }
 
         /// <summary>Buy one unit of the stock entry at <paramref name="index"/>.</summary>
         public bool Buy(ShopState shop, int index)
@@ -68,7 +86,8 @@ namespace Ashvale.Economy
             else unit = inventory.Bag.TakeAt(bagIndex);
             inventory.Bag.AddGold(price);
             Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.9f, 1.1f);
-            shop.Receive(unit, config.maxShopStock);
+            // too rare for your luck: someone snaps it up off the shelf before you could buy it back
+            if (!Luck.BeyondReach(unit)) shop.Receive(unit, config.maxShopStock);
             return true;
         }
 

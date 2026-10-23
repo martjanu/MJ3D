@@ -127,6 +127,8 @@ namespace Ashvale.Dungeon
                     // the galleon's hold keeps what you did down there: a cleared deck stays cleared, chests stay looted
                     if (session.Hold == null || session.Hold.MasterSeed != es) session.Hold = new DungeonState(es, config.safeZoneCount);
                     State = session.Hold;
+                    // a new trip down: the dead walk again (chests, doors and what you've seen stay as you left them)
+                    if (!loading) foreach (var kv in State.Floors) { kv.Value.killed.Clear(); kv.Value.cleared = false; kv.Value.clearedDay = -1; }
                 }
                 else State = new DungeonState(es, config.safeZoneCount);
                 fromTown = !loading;
@@ -249,22 +251,14 @@ namespace Ashvale.Dungeon
             if (leaf != null) corpse.AddItem(new ItemInstance(leaf, 1));
         }
 
-        /// <summary>The Gun Deck: the chart itself in a plain sea-chest (until found). Every other deck: its chart leaf,
-        /// lying somewhere in the middle of the deck, while the book has no page of it and you carry no leaf of it.</summary>
+        /// <summary>Every deck below the Gun Deck: its chart leaf, lying somewhere in the middle of the deck, while the
+        /// book has no page of it and you carry no leaf of it. (The book itself is bound by the crewmate.)</summary>
         void PlaceChartFinds(List<Corpse> plainChests)
         {
             var s = GameSession.Current;
             if (s == null || !Services.TryGet(out GameDatabase db)) return;
             var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
-            if (CurrentFloor == 1 && !s.Flags.Has(Ghost.HoldChart.FoundFlag) && !Ghost.HoldChart.Owns(inv))
-            {
-                var chart = db.FindItem(Ghost.HoldChart.ItemId);
-                if (chart != null)
-                {
-                    if (plainChests.Count > 0) plainChests[0].AddItem(new ItemInstance(chart, 1));
-                    else ChartFind(chart, "An Old Logbook");
-                }
-            }
+            // the book itself isn't found down here: your crewmate binds it (his crafting window)
             if (Ghost.HoldChart.LeafWanted(CurrentFloor, inv))
             {
                 var leaf = db.FindItem(Ghost.HoldChart.LeafId(CurrentFloor));
@@ -477,7 +471,23 @@ namespace Ashvale.Dungeon
                     }
                 }
                 int id = c.id, floor = CurrentFloor;
-                loot.Changed += () => { if (loot.IsEmpty) State.Floor(floor).lootedChests.Add(id); };
+                // opened before and not emptied: exactly what you left in it, not a fresh roll
+                if (!trap && diff.chestLeft.TryGetValue(id, out var left))
+                {
+                    var saved = JsonUtility.FromJson<Save.ItemList>(left);
+                    Services.TryGet(out GameDatabase cdb);
+                    var items = new List<ItemInstance>();
+                    if (saved != null && saved.items != null) foreach (var d in saved.items) { if (d.id == Ghost.HoldChart.ItemId) continue; var it = Save.GameStateMapper.FromData(d, cdb); if (it != null) items.Add(it); }   // (the book no longer lies in chests)
+                    loot.Restore(items, saved != null ? saved.gold : 0);
+                }
+                loot.Changed += () =>
+                {
+                    var fd = State.Floor(floor);
+                    if (loot.IsEmpty) { fd.lootedChests.Add(id); fd.chestLeft.Remove(id); return; }
+                    var keep = new Save.ItemList { gold = loot.Gold };
+                    foreach (var it in loot.Items) keep.items.Add(Save.GameStateMapper.ToData(it));
+                    fd.chestLeft[id] = JsonUtility.ToJson(keep);
+                };
             }
 
             if (IsHold) PlaceChartFinds(plainChests);
@@ -990,6 +1000,7 @@ namespace Ashvale.Dungeon
                     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
                     if (diff.explored.Add(y * Layout.width + x) && IsHold) Ghost.HoldChart.MarkSeen(CurrentFloor, Layout, x, y);   // the hold forgets between visits; the chart remembers
                 }
+            if (IsHold) Ghost.HoldChart.NoticeNear(CurrentFloor, Layout, hero.transform.position);   // stairs and chests go in once you've been close
         }
 
         public static bool HeroHasMap(Hero hero)
@@ -1068,15 +1079,68 @@ namespace Ashvale.Dungeon
             }
         }
 
+        /// <summary>The hold: each trip down the packs stand somewhere new (the same for the whole trip).</summary>
+        readonly int visitSeed = System.Environment.TickCount ^ 0x5bd1e995;
+
+        /// <summary>Where each pack stands this trip (the hold): its own spot on the deck, away from the stairs you
+        /// came down and the safe corner, and apart from the other packs. Elsewhere: where the floor put them.</summary>
+        Dictionary<int, Vector2Int> PackOffsets()
+        {
+            var offsets = new Dictionary<int, Vector2Int>();
+            if (!IsHold) return offsets;
+            var rng = new System.Random(visitSeed ^ (CurrentFloor * 7919));
+            var centres = new Dictionary<int, Vector2Int>();
+            foreach (var s in Layout.enemies) if (!centres.ContainsKey(s.pack)) centres[s.pack] = s.cell;
+            var spots = new List<Vector2Int>();
+            for (int y = 1; y < Layout.height - 1; y++)
+                for (int x = 1; x < Layout.width - 1; x++)
+                {
+                    var c = new Vector2Int(x, y);
+                    if (!Layout.IsOpen(c) || Layout.Distance(c) < 0) continue;
+                    if ((c - Layout.stairsUp).sqrMagnitude < 12 * 12) continue;   // never right where you come down
+                    if (Layout.HasSafeZone && (c - Layout.safeZoneCell).sqrMagnitude < 7 * 7) continue;
+                    spots.Add(c);
+                }
+            var placed = new List<Vector2Int>();
+            foreach (var kv in centres)
+            {
+                Vector2Int pick = kv.Value;
+                for (int tries = 0; tries < 40 && spots.Count > 0; tries++)
+                {
+                    var c = spots[rng.Next(spots.Count)];
+                    bool apart = true;
+                    foreach (var p in placed) if ((p - c).sqrMagnitude < 8 * 8) { apart = false; break; }
+                    if (apart || tries == 39) { pick = c; break; }
+                }
+                placed.Add(pick);
+                offsets[kv.Key] = pick - kv.Value;
+            }
+            return offsets;
+        }
+
+        /// <summary>The open cell nearest to <paramref name="c"/> (a pack member shifted into a wall steps out of it).</summary>
+        Vector2Int NearestOpen(Vector2Int c, Vector2Int fallback)
+        {
+            if (Layout.IsOpen(c)) return c;
+            for (int r = 1; r <= 4; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                        if (Layout.IsOpen(c.x + dx, c.y + dy)) return new Vector2Int(c.x + dx, c.y + dy);
+            return fallback;
+        }
+
         void SpawnEnemies(FloorDiff diff)
         {
             var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/facing");
             int floor = CurrentFloor;
+            var moved = PackOffsets();
             foreach (var s in Layout.enemies)
             {
                 float yaw = rng.Range(0f, 360f);
                 if (diff.killed.Contains(s.id) || s.enemy == null) continue;
-                var e = EnemyFactory.Spawn(enemyPrefab, s.enemy, Layout.CellToWorld(s.cell), yaw, enemiesRoot, staging);
+                var cell = s.cell;
+                if (moved.TryGetValue(s.pack, out var off)) cell = NearestOpen(s.cell + off, s.cell);
+                var e = EnemyFactory.Spawn(enemyPrefab, s.enemy, Layout.CellToWorld(cell), yaw, enemiesRoot, staging);
                 int id = s.id;
                 e.Damageable.Died += () => State.MarkKilled(floor, id, Today);
             }

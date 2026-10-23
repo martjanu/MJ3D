@@ -59,6 +59,13 @@ namespace Ashvale.Interaction
             MarkEmptyIfDone();
         }
 
+        /// <summary>Put back exactly what was left in it last time (a chest remembered between visits).</summary>
+        public void Restore(IEnumerable<ItemInstance> left, int gold)
+        {
+            items.Clear(); items.AddRange(left); Gold = Mathf.Max(0, gold); emptied = false;
+            MarkEmptyIfDone();
+        }
+
         /// <summary>Drop one more item into the corpse (stolen goods, quest items).</summary>
         public void AddItem(ItemInstance it)
         {

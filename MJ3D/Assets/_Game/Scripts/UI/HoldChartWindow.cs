@@ -11,7 +11,7 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// Chapter IV: the Hold Chart, read like a book — one deck to a page. A page shows where you came down, the way on
-    /// and the safe corner, and only the rooms you've walked yourself (nothing about what lives there). Previous / Next
+    /// and the safe corner, and only the rooms you've walked yourself, and the chests you passed but haven't opened (nothing about what lives there). Previous / Next
     /// turn the page (the leaf flips) through the decks the book has pages for. Opens on the deck you're on.
     /// Tab below decks, or a click on the book in your bag.
     /// </summary>
@@ -109,10 +109,10 @@ namespace Ashvale.UI
             UIFactory.TopLeft(note.rectTransform, 40f, 70f + MapH / 2f - 30f, PageW - 80f, 60f);
 
             // the key, drawn at the foot of the page
-            string[] keyIcons = { "map_stairs_up", "map_stairs_down", "map_safe_zone", "map_hero" };
-            string[] keyText = { "where you came down", "the way on", "a safe corner", "you" };
-            Color[] keyCol = { new Color(0.25f, 0.35f, 0.6f), new Color(0.2f, 0.45f, 0.25f), new Color(0.7f, 0.35f, 0.15f), new Color(0.75f, 0.12f, 0.08f) };
-            float kx = 70f, ky = 70f + MapH + 14f;
+            string[] keyIcons = { "map_stairs_up", "map_stairs_down", "map_safe_zone", "map_chest", "map_hero" };
+            string[] keyText = { "where you came down", "the way on", "a safe corner", "an unopened chest", "you" };
+            Color[] keyCol = { new Color(0.25f, 0.35f, 0.6f), new Color(0.2f, 0.45f, 0.25f), new Color(0.7f, 0.35f, 0.15f), new Color(0.62f, 0.42f, 0.1f), new Color(0.75f, 0.12f, 0.08f) };
+            float kx = 24f, ky = 70f + MapH + 14f;
             for (int k = 0; k < keyIcons.Length; k++)
             {
                 var ki = UIFactory.Image("Key Icon " + k, page, keyCol[k], false);
@@ -121,7 +121,7 @@ namespace Ashvale.UI
                 var kt = Ink_(page, "Key " + k, 15, TextAnchor.MiddleLeft, MenuStyle.Body);
                 kt.text = keyText[k];
                 UIFactory.TopLeft(kt.rectTransform, kx + 26f, ky - 1f, 150f, 22f);
-                kx += k == 0 ? 200f : k == 1 ? 140f : 160f;
+                kx += k == 0 ? 182f : k == 1 ? 118f : k == 2 ? 134f : 178f;
             }
 
             pageNo = Ink_(page, "PageNo", 15, TextAnchor.MiddleCenter, MenuStyle.BodyItalic);
@@ -148,9 +148,21 @@ namespace Ashvale.UI
             pages = HoldChart.Covered();
             var dm = DungeonManager.Current;
             int here = dm != null && dm.IsHold ? dm.CurrentFloor : -1;
-            shown = pages.Contains(here) ? pages.IndexOf(here) : (shown >= 0 && shown < pages.Count ? shown : 0);
+            shown = Nearest(pages, here);
             base.Open();
             if (Root != null) Root.SetAsLastSibling();
+        }
+
+        /// <summary>The page of the deck you're on; without one, the nearest deck the book has (the shallower on a tie).
+        /// Up on the galleon's deck: the first page.</summary>
+        static int Nearest(List<int> pages, int here)
+        {
+            if (pages.Count == 0) return 0;
+            if (here < 1) return 0;
+            int best = 0;
+            for (int i = 1; i < pages.Count; i++)
+                if (Mathf.Abs(pages[i] - here) < Mathf.Abs(pages[best] - here)) best = i;
+            return best;
         }
 
         protected override void Update()
@@ -158,6 +170,25 @@ namespace Ashvale.UI
             base.Update();
             if (!IsOpen) return;
             if (Time.unscaledTime >= nextRefresh && !turning) Refresh();
+            ApplyRotation();
+        }
+
+        /// <summary>The chart turns with the camera so up on the page is straight ahead on screen (world +Z is up at
+        /// yaw 0); it shrinks to stay on the page, and its little drawings stay upright and full size.</summary>
+        void ApplyRotation()
+        {
+            if (map == null) return;
+            var rig = CameraSystem.IsoCameraRig.Main;
+            float yaw = rig != null ? rig.Yaw : 0f;
+            float rad = yaw * Mathf.Deg2Rad, c = Mathf.Abs(Mathf.Cos(rad)), sn = Mathf.Abs(Mathf.Sin(rad));
+            var size = map.rectTransform.sizeDelta;
+            float bw = size.x * c + size.y * sn, bh = size.x * sn + size.y * c;
+            float k = Mathf.Min(1f, MapW / Mathf.Max(1f, bw), MapH / Mathf.Max(1f, bh));
+            map.rectTransform.localRotation = Quaternion.Euler(0f, 0f, yaw);
+            map.rectTransform.localScale = new Vector3(k, k, 1f);
+            var upright = Quaternion.Euler(0f, 0f, -yaw);
+            var inv = new Vector3(1f / k, 1f / k, 1f);
+            foreach (var img in icons) { img.rectTransform.localRotation = upright; img.rectTransform.localScale = inv; }
         }
 
         void Turn(int dir)
@@ -230,8 +261,7 @@ namespace Ashvale.UI
                 map.texture = tex;
             }
             float aspect = (float)L.width / L.height;
-            var size = aspect >= MapW / MapH ? new Vector2(MapW, MapW / aspect) : new Vector2(MapH * aspect, MapH);
-            map.rectTransform.sizeDelta = size;
+            map.rectTransform.sizeDelta = aspect >= MapW / MapH ? new Vector2(MapW, MapW / aspect) : new Vector2(MapH * aspect, MapH);
 
             var words = HoldChart.SeenWords(floor, L);
             HashSet<int> session = live != null && live.State != null ? live.State.Floor(floor).explored : null;
@@ -248,14 +278,26 @@ namespace Ashvale.UI
                 }
             tex.SetPixels32(px);
             tex.Apply(false);
-            note.text = seen == 0 ? "Nothing drawn yet but the stairs. Walk the deck and the rooms you pass fill in." : "";
+            note.text = seen == 0 ? "Nothing drawn yet. Walk the deck: the rooms you pass fill in, and the stairs and chests you come close to." : "";
 
-            // what the chart always shows: where you came down, the way on, the safe corner
-            Icon("map_stairs_up", L, L.stairsUp, new Color(0.25f, 0.35f, 0.6f));
-            var extra = HoldChart.ExtraStairs(floor);
-            if (extra.Length > 0) foreach (var c in extra) Icon("map_stairs_down", L, c, new Color(0.2f, 0.45f, 0.25f));
-            else if (HoldFloors.Down(floor) > 0 && L.stairsDown != L.stairsUp) Icon("map_stairs_down", L, L.stairsDown, new Color(0.2f, 0.45f, 0.25f));
-            if (L.HasSafeZone) Icon("map_safe_zone", L, L.safeZoneCell, new Color(0.7f, 0.35f, 0.15f));
+            // stairs, the safe corner and chests go in only once you've been close to them (chests: until opened)
+            var st = live != null ? live.State : (World.GameSession.Current != null ? World.GameSession.Current.Hold : null);
+            FloorDiff diff = null;
+            if (st != null) st.Floors.TryGetValue(floor, out diff);
+            foreach (var m in HoldChart.Landmarks(floor, L))
+            {
+                if (!HoldChart.Noticed(floor, m.slot)) continue;
+                switch (m.kind)
+                {
+                    case HoldChart.Mark.StairsUp: Icon("map_stairs_up", L, m.cell, new Color(0.25f, 0.35f, 0.6f)); break;
+                    case HoldChart.Mark.StairsDown: Icon("map_stairs_down", L, m.cell, new Color(0.2f, 0.45f, 0.25f)); break;
+                    case HoldChart.Mark.Safe: Icon("map_safe_zone", L, m.cell, new Color(0.7f, 0.35f, 0.15f)); break;
+                    case HoldChart.Mark.Chest:
+                        if (diff != null && (diff.lootedChests.Contains(m.chestId) || diff.chestLeft.ContainsKey(m.chestId))) break;
+                        Icon("map_chest", L, m.cell, new Color(0.62f, 0.42f, 0.1f), 18f);
+                        break;
+                }
+            }
             if (live != null && Hero.Current != null)
             {
                 var hp = Hero.Current.transform.position;

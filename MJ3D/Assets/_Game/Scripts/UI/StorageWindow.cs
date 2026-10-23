@@ -61,7 +61,7 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + WorldStash.DepositFee + " gold per stack; taking back is free.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold per stack; taking back is free.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
             leftTitle = UIFactory.Text("Left", page, "Stored: click to take back", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
@@ -140,14 +140,14 @@ namespace Ashvale.UI
             int bi = carriedIndex[shown];
             var it = inv.Bag[bi];
             if (it == null) return;
-            if (inv.Bag.Gold < WorldStash.DepositFee) { Say("Storing costs " + WorldStash.DepositFee + " gold.", true); return; }
+            if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold.", true); return; }
             if (WorldStash.Storage.Count >= WorldStash.StorageSlots && !CanMerge(it)) { Say("The chest is full.", true); return; }
             var taken = inv.Bag.TakeAt(bi);
             if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }
-            inv.Bag.SpendGold(WorldStash.DepositFee);
+            inv.Bag.SpendGold(Economy.HeroTrading.FeeFor(WorldStash.DepositFee));
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.7f, 0.9f);
-            Say("Stored " + taken.Name + " (" + WorldStash.DepositFee + " gold).", false);
+            Say("Stored " + taken.Name + " (" + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold).", false);
             Refresh();
         }
 

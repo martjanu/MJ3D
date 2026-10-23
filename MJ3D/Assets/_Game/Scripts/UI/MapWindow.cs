@@ -221,7 +221,7 @@ namespace Ashvale.UI
         const float IconSize = 18f;
         readonly List<Image> iconPool = new List<Image>();
         int iconsUsed;
-        static Sprite sStairsUp, sStairsDown, sDoor, sSafe, sPortal, sKey, sHero;
+        static Sprite sStairsUp, sStairsDown, sDoor, sSafe, sPortal, sKey, sHero, sChest;
         int heroIndex = -1; Vector2Int heroCell;
         Image heroIcon;
 
@@ -245,6 +245,10 @@ namespace Ashvale.UI
             foreach (var k in L.keys)
                 if (!diff.takenKeys.Contains(k.id) && Known(k.cell))
                     AddIcon(index, L, k.cell, Icon(ref sKey, "item_dungeon_key"), new Color(1f, 0.9f, 0.35f));
+            // chests the hero has been near and hasn't opened yet
+            foreach (var c in L.chests)
+                if (Known(c.cell) && !diff.lootedChests.Contains(c.id) && !diff.chestLeft.ContainsKey(c.id))
+                    AddIcon(index, L, c.cell, Icon(ref sChest, "map_chest"), new Color(0.95f, 0.7f, 0.3f));
             if (L.HasSafeZone && Known(L.safeZoneCell))
                 AddIcon(index, L, L.safeZoneCell, Icon(ref sSafe, "map_safe_zone"), new Color(1f, 0.6f, 0.3f));
         }

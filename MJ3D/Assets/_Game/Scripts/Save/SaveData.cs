@@ -126,6 +126,10 @@ namespace Ashvale.Save
         public float sanity = 100f;
     }
 
+    /// <summary>A list of items as one JSON string (a chest's leftovers).</summary>
+    [Serializable]
+    public class ItemList { public List<ItemData> items = new List<ItemData>(); public int gold; }
+
     [Serializable]
     public class FloorData
     {
@@ -133,6 +137,9 @@ namespace Ashvale.Save
         public bool cleared;
         public List<int> killed = new List<int>();
         public List<int> lootedChests = new List<int>();
+        /// <summary>Chests opened but not emptied: their ids and what's left in each (JSON of <see cref="ItemList"/>).</summary>
+        public List<int> chestLeftIds = new List<int>();
+        public List<string> chestLeftItems = new List<string>();
         public List<int> openedDoors = new List<int>();
         public List<int> takenKeys = new List<int>();
         public List<int> gatheredNodes = new List<int>();

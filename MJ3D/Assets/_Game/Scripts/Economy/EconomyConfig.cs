@@ -21,7 +21,7 @@ namespace Ashvale.Economy
         public MaterialCost[] materials;
     }
 
-    /// <summary>Prices, Charisma effect, repairs and upgrades (design doc: Items, inventory, loot &amp; economy).</summary>
+    /// <summary>Prices, Luck effect, repairs and upgrades (design doc: Items, inventory, loot &amp; economy).</summary>
     [CreateAssetMenu(fileName = "EconomyConfig", menuName = "Ashvale/Economy Config")]
     public class EconomyConfig : ScriptableObject
     {
@@ -30,8 +30,8 @@ namespace Ashvale.Economy
         [Min(0.1f)] public float buyMarkup = 1f;
         [Tooltip("What a shop pays = item value x this.")]
         [Range(0f, 1f)] public float sellRate = 0.4f;
-        [Tooltip("Each Charisma point above the start makes buying this much cheaper (and selling better).")]
-        [Range(0f, 0.1f)] public float charismaPerPoint = 0.02f;
+        [Tooltip("Each Luck point above the start makes buying and fees this much cheaper (and selling better).")]
+        [Range(0f, 0.1f)] public float charismaPerPoint = 0.02f;   // (Luck now; the field keeps its old name for the saved asset)
         [Range(0.5f, 1f)] public float bestPriceFactor = 0.75f;
         [Range(1f, 1.5f)] public float worstPriceFactor = 1.25f;
         [Tooltip("Items a shop holds at most (stock + things sold to it).")]

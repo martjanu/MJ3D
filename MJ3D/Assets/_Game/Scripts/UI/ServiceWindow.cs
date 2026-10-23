@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Ashvale.Core;
+using Ashvale.Economy;
 using Ashvale.Player;
 using Ashvale.Survival;
 using Ashvale.World;
@@ -125,10 +126,10 @@ namespace Ashvale.UI
                     Title.text = "Inn";
                     description.text = "Marta's inn. A warm bed, hot stew and a roof over your head.\n" +
                                        "Sleeping here restores everything and saves the game.";
-                    actions.Add(new Action { label = "Rent a room and sleep (" + cfg.innRoomPrice + " g)", enabled = rest.Gold >= cfg.innRoomPrice, run = () => { if (rest.RentRoom()) Close(); } });
-                    actions.Add(new Action { label = "Hot meal (" + cfg.mealPrice + " g, +" + Pct(cfg.mealHunger) + " food)", enabled = rest.Gold >= cfg.mealPrice, run = () => rest.BuyMeal() });
-                    actions.Add(new Action { label = "Buy bread (" + cfg.breadPrice + " g)", enabled = rest.Gold >= cfg.breadPrice, run = () => rest.BuyBread() });
-                    if (rest.Gold < cfg.innRoomPrice)
+                    actions.Add(new Action { label = "Rent a room and sleep (" + HeroTrading.FeeFor(cfg.innRoomPrice) + " g)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.innRoomPrice), run = () => { if (rest.RentRoom()) Close(); } });
+                    actions.Add(new Action { label = "Hot meal (" + HeroTrading.FeeFor(cfg.mealPrice) + " g, +" + Pct(cfg.mealHunger) + " food)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.mealPrice), run = () => rest.BuyMeal() });
+                    actions.Add(new Action { label = "Buy bread (" + HeroTrading.FeeFor(cfg.breadPrice) + " g)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.breadPrice), run = () => rest.BuyBread() });
+                    if (rest.Gold < HeroTrading.FeeFor(cfg.innRoomPrice))
                         actions.Add(new Action { label = "Work in the kitchen for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom()) Close(); } });
                     break;
                 case ServicePoint.Hearth:

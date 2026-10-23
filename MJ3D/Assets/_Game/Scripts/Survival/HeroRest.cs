@@ -58,7 +58,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
-            if (!inventory.Bag.SpendGold(Cfg.innRoomPrice)) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
+            if (!inventory.Bag.SpendGold(Economy.HeroTrading.FeeFor(Cfg.innRoomPrice))) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
             StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested."));
             return true;
         }
@@ -68,7 +68,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
-            if (Gold >= Cfg.innRoomPrice) { UIMessageEvent.Show("You can afford a room."); return false; }
+            if (Gold >= Economy.HeroTrading.FeeFor(Cfg.innRoomPrice)) { UIMessageEvent.Show("You can afford a room."); return false; }
             StartCoroutine(WorkThenSleep());
             return true;
         }
@@ -77,7 +77,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (survival.Needs.Satiety >= 0.995f) { UIMessageEvent.Show("You're not hungry."); return false; }
-            if (!inventory.Bag.SpendGold(Cfg.mealPrice)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            if (!inventory.Bag.SpendGold(Economy.HeroTrading.FeeFor(Cfg.mealPrice))) { UIMessageEvent.Warn("Not enough gold."); return false; }
             survival.Eat(Cfg.mealHunger);
             UIMessageEvent.Show("A bowl of hot stew. Delicious.");
             return true;
@@ -89,7 +89,7 @@ namespace Ashvale.Survival
             if (Cfg.bread == null) return false;
             var loaf = new ItemInstance(Cfg.bread, 1);
             if (!inventory.Bag.CanAddAll(loaf)) { UIMessageEvent.Warn("Inventory full"); return false; }
-            if (!inventory.Bag.SpendGold(Cfg.breadPrice)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            if (!inventory.Bag.SpendGold(Economy.HeroTrading.FeeFor(Cfg.breadPrice))) { UIMessageEvent.Warn("Not enough gold."); return false; }
             inventory.Add(loaf);
             UIMessageEvent.Show("Bought a loaf of bread.");
             return true;

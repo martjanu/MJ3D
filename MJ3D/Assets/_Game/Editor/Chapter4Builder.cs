@@ -57,6 +57,17 @@ namespace Ashvale.EditorTools
                 new DialogueNode { id = "down", entry = true, entryConditions = Flag(BuddyLife.DownFlag),
                     line = "He's lying on the deck by the rail, grey-faced, barely breathing. The rod has slipped from his hand. He hasn't eaten — he needs food, now.",
                     choices = new[] { C("Feed him...", "", new DialogueEffect { kind = EffectKind.OpenService, key = BuddyLife.FeedService, value = 0 }), C("Not now.", "") } },
+                // he came over to you himself: hungry, and nothing left to eat
+                new DialogueNode { id = "asks", entry = true, entryConditions = Flag(BuddyLife.AsksFlag),
+                    line = "There you are. Listen... I've had nothing since yesterday, and they're not biting — not a nibble. My belly's chewing on my backbone. Could you spare me something to eat? Enough to fill me up, if you can. I'm no use to anyone like this.",
+                    choices = new[]
+                    {
+                        C("Here — take what you need.", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyTradeWindow.ServiceId, value = 0 }),
+                        C("I've nothing to spare right now.", "asksno"),
+                    } },
+                new DialogueNode { id = "asksno",
+                    line = "...Right. Right. I'll keep trying. If you find anything, you know where I'll be.",
+                    choices = new[] { C("I'll bring something.", "") } },
                 new DialogueNode { id = "hello", entry = true,
                     line = "Fog, fog and more fog. The fish don't seem to mind it. I cook my own on that roaster of yours and keep a couple by — a man can't fish on an empty belly. Whatever I've got, help yourself.",
                     choices = new[]

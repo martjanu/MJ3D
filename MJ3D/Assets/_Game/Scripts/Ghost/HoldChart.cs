@@ -84,7 +84,7 @@ namespace Ashvale.Ghost
             {
                 f.Set(FoundFlag, true);
                 Cover(1);
-                UIMessageEvent.Show("An old logbook, swollen with damp — the Gun Deck is drawn in it, room by room. Press Tab to read it. Somebody on deck might copy more of the hold into it, given the pages.", new Color(0.95f, 0.88f, 0.7f));
+                UIMessageEvent.Show("The Hold Chart: the Gun Deck is drawn in it. Press Tab to read it; bring your crewmate the torn leaves of the other decks.", new Color(0.95f, 0.88f, 0.7f));
             }
             else if (LeafFloor(id) > 0)
                 UIMessageEvent.Show("A torn leaf of a logbook: " + HoldFloors.Label(LeafFloor(id)) + ", drawn in faded ink. Your crewmate could copy it into the chart.", new Color(0.95f, 0.88f, 0.7f));
@@ -121,6 +121,65 @@ namespace Ashvale.Ghost
             int bit = (y / Block) * BlocksWide(L) + x / Block;
             int i = bit >> 5;
             return i < words.Length && (words[i] & (1 << (bit & 31))) != 0;
+        }
+
+        // ---------------- landmarks: drawn in once you've been close ----------------
+
+        const string MarkKey = "c4_mark_f";
+        /// <summary>How close you must come to a stair or a chest for it to go into the chart.</summary>
+        public const float NoticeRange = 6f;
+        public const int SlotUp = 0, SlotDown = 1, SlotSafe = 4, SlotChest = 8;
+        public enum Mark { StairsUp, StairsDown, Safe, Chest }
+
+        public struct Landmark { public int slot; public Mark kind; public Vector2Int cell; public int chestId; }
+
+        /// <summary>Every landmark of a deck: the stairs up, the way(s) down, the safe corner, the chests.</summary>
+        public static List<Landmark> Landmarks(int floor, FloorLayout L)
+        {
+            var l = new List<Landmark>();
+            if (L == null) return l;
+            l.Add(new Landmark { slot = SlotUp, kind = Mark.StairsUp, cell = L.stairsUp });
+            var extra = ExtraStairs(floor);
+            if (extra.Length > 0) for (int i = 0; i < extra.Length && i < 3; i++) l.Add(new Landmark { slot = SlotDown + i, kind = Mark.StairsDown, cell = extra[i] });
+            else if (HoldFloors.Down(floor) > 0 && L.stairsDown != L.stairsUp) l.Add(new Landmark { slot = SlotDown, kind = Mark.StairsDown, cell = L.stairsDown });
+            if (L.HasSafeZone) l.Add(new Landmark { slot = SlotSafe, kind = Mark.Safe, cell = L.safeZoneCell });
+            foreach (var c in L.chests) l.Add(new Landmark { slot = SlotChest + c.id, kind = Mark.Chest, cell = c.cell, chestId = c.id });
+            return l;
+        }
+
+        static string MarkWord(int floor, int slot) => MarkKey + floor + "_" + (slot >> 5);
+
+        public static bool Noticed(int floor, int slot)
+        {
+            var f = F;
+            return f != null && slot >= 0 && (f.Number(MarkWord(floor, slot), 0) & (1 << (slot & 31))) != 0;
+        }
+
+        static void Notice(int floor, int slot)
+        {
+            var f = F;
+            if (f == null || slot < 0) return;
+            string k = MarkWord(floor, slot);
+            int v = f.Number(k, 0), b = 1 << (slot & 31);
+            if ((v & b) == 0) f.SetNumber(k, v | b);
+        }
+
+        static readonly Dictionary<int, List<Landmark>> liveMarks = new Dictionary<int, List<Landmark>>();
+        static FloorLayout liveLayout;
+
+        /// <summary>Called a few times a second below decks: whatever landmark you're close to goes into the chart.</summary>
+        public static void NoticeNear(int floor, FloorLayout L, Vector3 heroPos)
+        {
+            if (L == null) return;
+            if (L != liveLayout) { liveMarks.Clear(); liveLayout = L; }
+            if (!liveMarks.TryGetValue(floor, out var marks)) liveMarks[floor] = marks = Landmarks(floor, L);
+            float r2 = NoticeRange * NoticeRange;
+            foreach (var m in marks)
+            {
+                var w = L.CellToWorld(m.cell);
+                float dx = w.x - heroPos.x, dz = w.z - heroPos.z;
+                if (dx * dx + dz * dz <= r2) Notice(floor, m.slot);
+            }
         }
 
         // ---------------- the decks' plans ----------------

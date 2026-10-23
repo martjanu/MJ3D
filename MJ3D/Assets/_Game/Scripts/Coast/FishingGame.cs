@@ -128,6 +128,11 @@ namespace Ashvale.Coast
                     yield return null;
                 }
                 first = false;
+                if (OnGalleon && GalleonCaughtToday() >= GalleonQuota())
+                {
+                    UIMessageEvent.Show("Nothing's biting any more today. The fog sits flat on the water. Try again tomorrow.", new Color(0.7f, 0.85f, 0.95f));
+                    break;
+                }
                 yield return Cast();
                 if (Interrupted()) break;
                 var c = Roll();
@@ -191,6 +196,32 @@ namespace Ashvale.Coast
             if (FishmanTide.Current != null) FishmanTide.Current.SpawnHooked(water, land);
         }
 
+        // ---- Chapter IV, the galleon: what you can pull up in a day (10–20, more than your crewmate's 0–5 at the rail)
+        static bool OnGalleon => Ghost.GhostShipManager.Current != null;
+        const string GalleonDayKey = "c4_hero_fish_day", GalleonCountKey = "c4_hero_fish_n";
+        public const int GalleonMinPerDay = 10, GalleonMaxPerDay = 20;
+
+        static int Today => World.GameSession.Current != null && World.GameSession.Current.Clock != null ? World.GameSession.Current.Clock.Day : 0;
+
+        /// <summary>The day's limit (fixed per game day): somewhere between 10 and 20 fish.</summary>
+        static int GalleonQuota() => GalleonMinPerDay + new System.Random(Today * 104729 + 17).Next(GalleonMaxPerDay - GalleonMinPerDay + 1);
+
+        static int GalleonCaughtToday()
+        {
+            var s = World.GameSession.Current;
+            if (s == null) return 0;
+            return s.Flags.Number(GalleonDayKey, -1) == Today ? s.Flags.Number(GalleonCountKey, 0) : 0;
+        }
+
+        static void CountGalleonFish()
+        {
+            var s = World.GameSession.Current;
+            if (s == null) return;
+            int n = GalleonCaughtToday() + 1;
+            s.Flags.SetNumber(GalleonDayKey, Today);
+            s.Flags.SetNumber(GalleonCountKey, n);
+        }
+
         Catch Roll()
         {
             if (FishmanTide.Unlocked(World.GameSession.Current) && FishmanTide.Current != null && Random.value < FishmanChance) return FishmanCatch;
@@ -199,11 +230,13 @@ namespace Ashvale.Coast
             bool night = s != null && s.Clock != null && s.Clock.IsNight;
             bool rain = CoastWeather.Current != null && CoastWeather.Current.Raining;
             float total = 0f;
-            foreach (var c in table) if (!c.nightOnly || night || rain) total += c.weight;
+            bool galleon = OnGalleon;   // out here nothing comes up but fish
+            foreach (var c in table) if ((!c.nightOnly || night || rain) && !(galleon && (c.junk || c.id == "item_pearl"))) total += c.weight;
             float r = Random.value * total;
             foreach (var c in table)
             {
                 if (c.nightOnly && !night && !rain) continue;
+                if (galleon && (c.junk || c.id == "item_pearl")) continue;
                 r -= c.weight;
                 if (r <= 0f) return c;
             }
@@ -388,6 +421,7 @@ namespace Ashvale.Coast
             else UIMessageEvent.Show(c.id == "item_pearl" ? "Not a fish — an oyster, and a pearl inside!" : c.junk ? "You reel in... " + def.displayName.ToLower() + ". Lovely." : "You land a " + def.displayName.Replace("Raw ", "").ToLower() + "!", new Color(0.7f, 0.9f, 1f));
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1.1f);
             if (!c.junk) World.GameSession.Mark("ch3_caught");
+            if (!c.junk && OnGalleon) CountGalleonFish();
         }
 
         IEnumerator Wait(float seconds)

@@ -179,6 +179,7 @@ namespace Ashvale.UI
 
             if (!repairMode)
             {
+                Economy.HeroTrading.SnappedUp(state);   // what's too rare for your luck is never still on the shelf
                 stockTitle.text = def.keeper + "'s wares: click to buy one";
                 for (int i = 0; i < stockSlots.Length; i++) stockSlots[i].Set(i < state.Items.Count ? state.Items[i] : null);
                 EnsureBagSlots();

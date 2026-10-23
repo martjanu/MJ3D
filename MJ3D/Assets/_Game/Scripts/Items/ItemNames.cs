@@ -19,7 +19,7 @@ namespace Ashvale.Items
                 case Stat.Intelligence: return "Wise";
                 case Stat.Vitality: return "Hale";
                 case Stat.Endurance: return "Tireless";
-                case Stat.Charisma: return "Gilded";
+                case Stat.Luck: return "Lucky";
                 case Stat.MaxHealth: return "Stalwart";
                 case Stat.MaxMana: return "Arcane";
                 case Stat.ManaRegen: return "Humming";
@@ -41,7 +41,7 @@ namespace Ashvale.Items
                 case Stat.Intelligence: return "of the Owl";
                 case Stat.Vitality: return "of the Oak";
                 case Stat.Endurance: return "of the Wolf";
-                case Stat.Charisma: return "of the Swan";
+                case Stat.Luck: return "of Fortune";
                 case Stat.MaxHealth: return "of Life";
                 case Stat.MaxMana: return "of the Moon";
                 case Stat.ManaRegen: return "of the Spring";

@@ -78,6 +78,102 @@ namespace Ashvale.Ghost
         }
 
         bool away;
+        /// <summary>Off somewhere (cooking, a stroll, to bed, coming to you): not at his rod.</summary>
+        public bool Away => away;
+
+        void PackUpLine()
+        {
+            if (bobber != null) bobber.gameObject.SetActive(false);
+            if (line != null) line.enabled = false;
+        }
+
+        /// <summary>Walk to a spot on the deck — never while you're talking to him (he stands and waits until you're done).</summary>
+        System.Collections.IEnumerator WalkTo(Vector3 dest, float near, float timeout = 30f)
+        {
+            var a = npc != null ? npc.Agent : null;
+            if (a == null || !a.isOnNavMesh) yield break;
+            a.isStopped = false; a.SetDestination(dest);
+            float t = 0f;
+            while (t < timeout && (a.pathPending || a.remainingDistance > near))
+            {
+                if (npc.Talking) { a.isStopped = true; yield return null; continue; }   // talking: he goes nowhere
+                if (a.isStopped) { a.isStopped = false; a.SetDestination(dest); }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            if (a.isOnNavMesh) a.ResetPath();
+        }
+
+        System.Collections.IEnumerator WhileTalking() { while (npc != null && npc.Talking) yield return null; }
+
+        /// <summary>Bedtime: he reels in, walks over to the tent and crawls in (then <paramref name="inside"/> hides him).</summary>
+        public System.Collections.IEnumerator GoToBed(Vector3 tentDoor, System.Action inside)
+        {
+            while (away) yield return null;
+            away = true;
+            yield return WhileTalking();
+            PackUpLine();
+            yield return WalkTo(tentDoor, 0.9f);
+            yield return WhileTalking();
+            if (anim == null) anim = GetComponent<CharacterAnimator>();
+            if (anim != null) anim.Interact();
+            yield return new WaitForSeconds(0.8f);
+            away = false;
+            inside?.Invoke();
+        }
+
+        /// <summary>Morning: out of the tent and back to his rod on foot.</summary>
+        public System.Collections.IEnumerator WakeUp(Vector3 tentDoor, Vector3 rail, Vector3 seaward)
+        {
+            away = true;
+            var a = npc != null ? npc.Agent : null;
+            if (a != null && a.enabled) a.Warp(tentDoor); else transform.position = tentDoor;
+            PackUpLine();
+            yield return new WaitForSeconds(0.6f);
+            yield return WalkTo(rail, 0.6f);
+            away = false;
+            Fishing(rail, seaward);
+        }
+
+        /// <summary>Tired of fishing: a slow walk round the deck, then back to the rod.</summary>
+        public System.Collections.IEnumerator Stroll(Vector3[] points)
+        {
+            if (away || lying) yield break;
+            away = true;
+            PackUpLine();
+            foreach (var p in points)
+            {
+                yield return WalkTo(p, 1.0f, 25f);
+                yield return new WaitForSeconds(Random.Range(1.5f, 4f));   // a look over the rail, a stretch
+            }
+            yield return WalkTo(spot, 0.6f);
+            away = false;
+            Fishing(spot, outboard);
+        }
+
+        /// <summary>Hungry and nothing in his things: he comes over to you himself and asks for something to eat.</summary>
+        public System.Collections.IEnumerator AskForFood(Transform hero, System.Action speak)
+        {
+            if (away || lying) yield break;
+            away = true;
+            PackUpLine();
+            var a = npc.Agent;
+            float t = 0f;
+            while (t < 45f && hero != null)
+            {
+                if ((hero.position - transform.position).sqrMagnitude < 2.4f * 2.4f) break;
+                if (a != null && a.isOnNavMesh && !npc.Talking) { a.isStopped = false; a.SetDestination(hero.position); }
+                t += 0.4f;
+                yield return new WaitForSeconds(0.4f);
+            }
+            if (a != null && a.isOnNavMesh) a.ResetPath();
+            if (hero != null && (hero.position - transform.position).sqrMagnitude < 3f * 3f) speak?.Invoke();
+            yield return new WaitForSeconds(0.5f);
+            yield return WhileTalking();
+            yield return WalkTo(spot, 0.6f);
+            away = false;
+            Fishing(spot, outboard);
+        }
 
         /// <summary>Off to the roaster with a few fish: walk over, cook (a couple of goes at the lid), walk back, fish again.</summary>
         public System.Collections.IEnumerator CookTrip(Vector3 roaster)
@@ -89,16 +185,13 @@ namespace Ashvale.Ghost
             var a = npc.Agent;
             a.isStopped = false; a.SetDestination(roaster);
             float t = 0f;
-            while (t < 20f && (a.pathPending || a.remainingDistance > 1.4f)) { if (npc.Talking) a.isStopped = true; else a.isStopped = false; t += Time.deltaTime; yield return null; }
+            while (t < 20f && (a.pathPending || a.remainingDistance > 1.4f)) { if (npc.Talking) { a.isStopped = true; yield return null; continue; } a.isStopped = false; t += Time.deltaTime; yield return null; }
             a.ResetPath();
             Vector3 face = roaster - transform.position; face.y = 0f;
             if (face.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(face);
             if (anim == null) anim = GetComponent<CharacterAnimator>();
             for (int i = 0; i < 3; i++) { if (anim != null) anim.Interact(); yield return new WaitForSeconds(1.6f); }
-            a.SetDestination(spot);
-            t = 0f;
-            while (t < 20f && (a.pathPending || a.remainingDistance > 0.6f)) { t += Time.deltaTime; yield return null; }
-            a.ResetPath();
+            yield return WalkTo(spot, 0.6f, 20f);
             away = false;
             Fishing(spot, outboard);
         }

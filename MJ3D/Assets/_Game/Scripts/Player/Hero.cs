@@ -97,6 +97,7 @@ namespace Ashvale.Player
             Stamina.SetMax(Stats.Get(Stat.MaxStamina), false);
             Stamina.RegenPerSecond = Stats.Get(Stat.StaminaRegen);
             Damageable.Armor = Stats.Get(Stat.Armor);
+            Ashvale.Items.Luck.Points = Stats.Get(Stat.Luck);   // prices, fees and how rare loot can come
         }
 
         /// <summary>Refill HP, mana and stamina (level up, sleeping).</summary>
@@ -126,7 +127,7 @@ namespace Ashvale.Player
             if (want)
             {
                 Stamina.Drain(RunStaminaPerSecond * dt);
-                if (Stamina.Current <= 0.01f) { winded = true; want = false; UIMessageEvent.Show("You're out of breath.", new Color(0.85f, 0.85f, 0.7f)); }
+                if (Stamina.Current <= 0.01f) { winded = true; want = false; }   // (the stop to catch your breath: UpdateBreath)
             }
             IsRunning = want;
         }
@@ -140,13 +141,32 @@ namespace Ashvale.Player
             Damageable.RegenMultiplier = underground ? 0f : RegenMultiplier;
             Mana.Tick(dt, RegenMultiplier);
             UpdateRunning(dt);
-            if (!IsRunning) Stamina.Tick(dt, RegenMultiplier);   // no breath comes back while you run
+            UpdateBreath();
+            if (!IsRunning && !OutOfBreath) Stamina.Tick(dt, 1f);   // a steady 2 a second, wherever you are; no breath comes back while you run
             float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
             Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
                                   * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow;
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;
             Movement.Agent.acceleration = baseAcceleration * cheat;
-            Movement.Rooted = Status.IsRooted;
+            Movement.Rooted = Status.IsRooted || (OutOfBreath && !Cinematics.Cutscene.Active);
+        }
+
+        /// <summary>Stamina run all the way down (running, fighting): you stand bent over for this long, catching your
+        /// breath — no walking, and only then does it start coming back.</summary>
+        public const float BreathSeconds = 5f;
+        float breathlessUntil;
+        bool emptied;
+        public bool OutOfBreath => Time.time < breathlessUntil;
+
+        void UpdateBreath()
+        {
+            if (Stamina.Current > 0.5f) { emptied = false; return; }
+            if (emptied || Stamina.Current > 0.01f) return;
+            emptied = true;
+            breathlessUntil = Time.time + BreathSeconds;
+            IsRunning = false;
+            if (Movement != null && Movement.Agent != null && Movement.Agent.enabled && Movement.Agent.isOnNavMesh) Movement.Agent.ResetPath();
+            UIMessageEvent.Show("You're out of breath. You stop to catch it...", new Color(0.85f, 0.85f, 0.7f));
         }
 
         void HandleDamaged(DamageResult result, DamageInfo info)

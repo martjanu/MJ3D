@@ -32,9 +32,45 @@ namespace Ashvale.Ghost
         /// <summary>Set when he cooked during live play (not catch-up): the manager walks him to the roaster.</summary>
         public static bool CookedJustNow;
         const float FoodPerHour = 0.045f, EnergyPerHour = 0.06f, EnergyBackPerHour = 0.125f, FishFills = 0.22f;
-        const float EatBelow = 0.65f, EatUntil = 0.9f, CollapseAt = 0.01f, DeathHours = 2f, RecoverHours = 1f;
+        const float EatBelow = 0.65f, EatUntil = 1f, CollapseAt = 0.01f, DeathHours = 2f, RecoverHours = 1f;
 
         public const string FaintSeenKey = "c4_bfaint_seen";
+        /// <summary>He got hungry (60 % or less): no making things for you until he's been fed full again (100 %).</summary>
+        public const string HungryFlag = "c4_buddy_hungry", AsksFlag = "c4_buddy_asks";
+        public const float HungryAt = 0.6f, FullAt = 0.98f;
+        public bool Hungry => S != null && S.Flags.Has(HungryFlag);
+
+        /// <summary>Food of any kind in his things (cooked or raw)?</summary>
+        public static bool HasFood => CookedCount() + RawCount() > 0;
+
+        /// <summary>The last <see cref="EatNow"/> cooked raw fish first.</summary>
+        public static bool LastCooked;
+
+        /// <summary>Can he eat this (cooked food, or raw fish he cooks himself)?</summary>
+        public static bool IsFood(ItemDefinition d) => IsCooked(d) || IsRawFish(d);
+
+        /// <summary>He's hungry and you've just handed him something: he eats now, until he's full or it's gone.</summary>
+        public int EatNow()
+        {
+            if (Dead || Down) return 0;
+            float food = Food; int ate = 0;
+            // raw fish he cooks himself first, at the roaster (the manager walks him there)
+            int raw = RawCount();
+            if (raw > 0 && Cook(raw) > 0) { CookedJustNow = true; LastCooked = true; } else LastCooked = false;
+            while (food < 1f && EatCooked(ref food)) ate++;
+            SetNum(FoodKey, Mathf.RoundToInt(food * 1000f));
+            UpdateHunger();
+            return ate;
+        }
+
+        void UpdateHunger()
+        {
+            var s = S;
+            if (s == null) return;
+            float f = Food;
+            if (f <= HungryAt && !s.Flags.Has(HungryFlag)) s.Flags.Set(HungryFlag, true);
+            else if (f >= FullAt && s.Flags.Has(HungryFlag)) s.Flags.Set(HungryFlag, false);
+        }
         /// <summary>He died during this session (not in a save loaded that way): the death scene and your own death are due.</summary>
         public static bool DeathPending;
         /// <summary>Set by the death scene: the reload that follows gives at least half an hour to feed him.</summary>
@@ -104,6 +140,7 @@ namespace Ashvale.Ghost
             if (!started) Begin();
             if (Cinematics.Cutscene.Active) return;
             Simulate();
+            UpdateHunger();
             Show();
             Scenes();
         }

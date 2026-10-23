@@ -151,9 +151,9 @@ namespace Ashvale.UI
             var chart = Def(HoldChart.ItemId);
             if (!HoldChart.Owns(inv) && chart != null)
             {
-                // no book yet (lost, or never found on the Gun Deck): he binds one, with the Gun Deck drawn in from what you tell him
+                // no book yet: he binds one, with the Gun Deck drawn in from what you tell him (it's never found below)
                 var r = new Recipe { key = "chartbind", title = "Bind a Hold Chart", result = chart,
-                    line = "\"No book to copy into? Give me some sailcloth and I'll stitch you one — the Gun Deck I can draw from what you tell me. Then bring me the leaves of the other decks.\"" };
+                    line = "\"Want a chart of the hold? Give me some sailcloth and I'll stitch you a book — the Gun Deck I can draw from what you tell me. Then bring me the torn leaves of the other decks and I'll copy them in.\"" };
                 r.needs.Add(new Need { item = cloth, count = 2 });
                 r.after = n =>
                 {
@@ -258,6 +258,12 @@ namespace Ashvale.UI
                 needTexts[i].color = n.item == null ? MenuStyle.TextMuted : ok ? new Color(0.75f, 0.95f, 0.7f) : new Color(1f, 0.5f, 0.45f);
             }
             int canNow = CanMake(rc);
+            var lifeNow = GhostShipManager.Current != null ? GhostShipManager.Current.Life : null;
+            if (lifeNow != null && lifeNow.Hungry)
+            {
+                canNow = 0;   // too hungry to work: feed him full first
+                Say(Who + " shakes his head. \"Not on an empty belly. Feed me first — properly, till I'm full (" + Mathf.RoundToInt(lifeNow.Food * 100f) + "% now).\"", true);
+            }
             make.interactable = canNow > 0;
             make.gameObject.SetActive(!rc.infoOnly);
             makeAll.gameObject.SetActive(!rc.infoOnly && rc.canMany);
@@ -268,6 +274,8 @@ namespace Ashvale.UI
         void Make(bool all)
         {
             if (recipes.Count == 0 || inv == null) return;
+            var hungry = GhostShipManager.Current != null ? GhostShipManager.Current.Life : null;
+            if (hungry != null && hungry.Hungry) { Say(Who + ": \"Not on an empty belly. Feed me till I'm full first.\"", true); return; }
             var r = recipes[Mathf.Clamp(selected, 0, recipes.Count - 1)];
             int can = CanMake(r);
             if (can <= 0) { Say("You haven't got what it takes.", true); return; }

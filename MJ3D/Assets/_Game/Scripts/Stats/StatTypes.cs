@@ -10,7 +10,7 @@ namespace Ashvale.Stats
     /// </summary>
     public enum Stat
     {
-        Strength, Dexterity, Intelligence, Vitality, Endurance, Charisma,
+        Strength, Dexterity, Intelligence, Vitality, Endurance, Luck,
         MaxHealth, HealthRegen, MaxMana, ManaRegen, MaxStamina, StaminaRegen,
         Armor, AttackDamage, AttackSpeed, CritChance, SpellPower, MoveSpeed, CarryWeight
     }

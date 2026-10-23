@@ -30,7 +30,7 @@ namespace Ashvale.UI
             "Spell power, mana, mana regen",
             "Max HP, HP regen",
             "Max stamina, stamina regen",
-            "Shop prices, dialogue (later)",
+            "Prices and fees, rarer finds",
         };
 
         Hero hero;

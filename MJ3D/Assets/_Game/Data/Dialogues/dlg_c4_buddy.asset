@@ -76,6 +76,40 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: asks
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_buddy_asks
+      value: 0
+    line: "There you are. Listen... I've had nothing since yesterday, and they're
+      not biting \u2014 not a nibble. My belly's chewing on my backbone. Could you
+      spare me something to eat? Enough to fill me up, if you can. I'm no use to
+      anyone like this."
+    choices:
+    - text: "Here \u2014 take what you need."
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c4_trade
+        value: 0
+    - text: I've nothing to spare right now.
+      next: asksno
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: asksno
+    entry: 0
+    entryConditions: []
+    line: ...Right. Right. I'll keep trying. If you find anything, you know where
+      I'll be.
+    choices:
+    - text: I'll bring something.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: hello
     entry: 1
     entryConditions: []

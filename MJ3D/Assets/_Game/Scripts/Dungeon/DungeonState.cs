@@ -26,6 +26,9 @@ namespace Ashvale.Dungeon
         public int refillDay = -1;
         /// <summary>Game day each node was gathered (missing = unknown / old save → regrows on the next visit).</summary>
         public readonly Dictionary<int, int> gatheredDay = new Dictionary<int, int>();
+        /// <summary>What's left in chests you've opened but not emptied (chest id → its items as JSON), so a chest
+        /// keeps exactly what you left in it from visit to visit.</summary>
+        public readonly Dictionary<int, string> chestLeft = new Dictionary<int, string>();
     }
 
     /// <summary>
