@@ -15,7 +15,8 @@ MonoBehaviour:
   id: item_ships_key
   displayName: Rusted Ship's Key
   description: "A heavy iron key, green with sea-rust. It opens one of the locked
-    sea-chests in the hold \u2014 and snaps off in the lock."
+    sea-chests in the hold \u2014 and snaps off in the lock. Click it beside a locked
+    chest (or just open the chest); right-click drops it."
   shortLabel: KY
   icon: {fileID: 21300000, guid: 79700ab7e14d3d34991ef5df6d2fb21d, type: 3}
   iconColor: {r: 0.45, g: 0.6, b: 0.55, a: 1}

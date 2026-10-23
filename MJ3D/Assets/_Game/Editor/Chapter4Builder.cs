@@ -62,8 +62,8 @@ namespace Ashvale.EditorTools
                     choices = new[]
                     {
                         C("What have you got on you?", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyTradeWindow.ServiceId, value = 0 }),
-                        CIf(new[] { Not(HolyBomb.HintFlag) }, "Can you make anything?", "craft"),
-                        CIf(new[] { Is(HolyBomb.HintFlag) }, "Can you make anything? Holy bombs, say?", "bombs", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.AskedFlag, value = 1 }),
+                        CIf(new[] { Not(HolyBomb.HintFlag) }, "Can you make anything?", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyCraftWindow.ServiceId, value = 0 }),
+                        CIf(new[] { Is(HolyBomb.HintFlag) }, "Can you make anything? Holy bombs, say?", "", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.AskedFlag, value = 1 }, new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyCraftWindow.ServiceId, value = 0 }),
                         C("There's something else...", "more"),
                     } },
                 new DialogueNode { id = "more",
@@ -74,12 +74,6 @@ namespace Ashvale.EditorTools
                         C("A few questions.", "ask"),
                         C("Never mind.", ""),
                     } },
-                new DialogueNode { id = "craft",
-                    line = "Make? I can splice a rope, mend a net, and gut a fish faster than you can say it. Not much call for anything else out here. If you need something particular, ask — a sailor picks up odd tricks.",
-                    choices = new[] { bye } },
-                new DialogueNode { id = "bombs",
-                    line = "Holy bombs... who told you about those? Aye, I know the trick — every old hand does. A pinch of salt, a flask of lamp oil, a strip of sailcloth, corked in a bottle of brine. Bring me one of each for every bomb and I'll make as many as you've got the makings for.",
-                    choices = new[] { C("Make me some now.", "", Custom("c4_bomb")), C("I'll gather the makings.", "") } },
                 new DialogueNode { id = "ask",
                     line = "Ask away. Not like either of us is going anywhere.",
                     choices = new[]

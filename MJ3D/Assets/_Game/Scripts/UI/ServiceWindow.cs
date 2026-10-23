@@ -228,7 +228,9 @@ namespace Ashvale.UI
                     var gm = Ghost.GhostShipManager.Current;
                     float taken = gm != null ? gm.BuddyAsleepFor : 0f;
                     if (taken > 0f) description.text += "\n" + gm.BuddyName + " is asleep in it — there's no room for two. He'll be up in about " + Mathf.Max(1, Mathf.CeilToInt(taken)) + " h.";
-                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), taken <= 0f, (h, nap) => rest.SleepOnGalleon(h, nap));
+                    bool dying = gm != null && gm.Life != null && gm.Life.Down && !gm.Life.Fed && !gm.Life.Dead;
+                    if (dying) description.text += "\nNot with " + gm.BuddyName + " lying at the rail. Get food into him first.";
+                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), taken <= 0f && !dying, (h, nap) => rest.SleepOnGalleon(h, nap));
                     if (taken > 0f)
                     {
                         float wait = taken + 0.1f;

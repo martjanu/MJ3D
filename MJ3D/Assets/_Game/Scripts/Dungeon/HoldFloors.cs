@@ -74,6 +74,19 @@ namespace Ashvale.Dungeon
         }
 
         public static bool Flooded(int floor) => floor == 3;
+
+        /// <summary>A deck's plan: the handmade halls as they are, the rest generated from the hold's seed.</summary>
+        public static FloorLayout BuildLayout(DungeonConfig config, int masterSeed, int floor)
+        {
+            switch (Of(floor))
+            {
+                case Kind.Hall: return ChainedHall.Build(config);
+                case Kind.GreatGhost: return StillHall.Build(config);
+                case Kind.Lich: return CaptainsHall.Build(config);
+                case Kind.Chapel: return global::Ashvale.Dungeon.Chapel.Build(config);
+                default: return CaveGenerator.Generate(config, masterSeed, floor, HasSafeCorner(floor));
+            }
+        }
         public static bool HasSafeCorner(int floor) => Of(floor) == Kind.Deck || Of(floor) == Kind.Hall || Of(floor) == Kind.Dead;
     }
 }

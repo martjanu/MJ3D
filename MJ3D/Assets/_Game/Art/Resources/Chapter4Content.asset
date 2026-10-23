@@ -31,3 +31,4 @@ MonoBehaviour:
   shadow: {fileID: 11400000, guid: 912b9df93912a124bae4ae3a26b4c03f, type: 2}
   risen: {fileID: 11400000, guid: b0420839c8a189746bf5d111ac4abba3, type: 2}
   captain: {fileID: 11400000, guid: 5d22dd45e00795a4bb1ca57b6354b714, type: 2}
+  holdConfig: {fileID: 11400000, guid: 82e7f757afc2e314dab5b8021bf638b9, type: 2}

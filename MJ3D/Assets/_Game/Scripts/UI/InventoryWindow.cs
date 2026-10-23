@@ -99,14 +99,14 @@ namespace Ashvale.UI
                 ((RectTransform)s.transform).anchoredPosition = new Vector2(qx + q * (SlotSize + Gap), -(y + 18f));
                 int qi = q;
                 s.DropTarget = true;
-                s.DroppedOn += (src, dst) => { if (src.Item != null) inv.SetQuick(qi, src.Item.Definition); };
+                s.DroppedOn += (src, dst) => { if (src.Item != null && src.Index >= 0) inv.SetQuickFromBag(qi, src.Index); };
                 s.Clicked += _ => inv.UseQuick(qi);
-                s.RightClicked += _ => inv.SetQuick(qi, null);
+                s.RightClicked += _ => inv.ClearQuick(qi);
                 s.SetKey(KeyBindings.Label(qi == 0 ? GameAction.QuickSlot1 : GameAction.QuickSlot2));
                 quickSlots[q] = s;
             }
             float hx = 2f * (SlotSize + Gap) + 2f, hw = qx - hx - 6f;
-            var hint = Label("Hint", c, "Click a bag to wear it.\nDrag potions or food to QUICK: keys 1 / 2.", hx, y + 12f, hw, SlotSize, new Color(0.85f, 0.8f, 0.7f, 0.8f), 12, TextAnchor.MiddleLeft);
+            var hint = Label("Hint", c, "Click a bag to wear it.\nDrag potions or food to QUICK (they're kept there): keys 1 / 2. Right-click empties it.", hx, y + 12f, hw, SlotSize, new Color(0.85f, 0.8f, 0.7f, 0.8f), 12, TextAnchor.MiddleLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             hint.resizeTextForBestFit = true; hint.resizeTextMinSize = 10; hint.resizeTextMaxSize = 12;
             y += BagRowH;
@@ -187,7 +187,7 @@ namespace Ashvale.UI
             for (int i = 0; i < slots.Length; i++) if (slots[i] != null) slots[i].Set(inv.Bag[i]);
             for (int b = 0; b < bagSlots.Length; b++) if (bagSlots[b] != null) bagSlots[b].Set(inv.WornBag(b));
             for (int q = 0; q < quickSlots.Length; q++)
-                if (quickSlots[q] != null) { var d = inv.QuickItem(q); quickSlots[q].ShowStock(d, inv.CountOf(d)); }
+                if (quickSlots[q] != null) { var d = inv.QuickItem(q); quickSlots[q].ShowStock(d, inv.QuickCount(q)); }
             gold.text = inv.Bag.Gold + " gold";
             float w = inv.CarriedWeight, lim = inv.WeightLimit;
             weight.text = $"{w:0.#} / {lim:0} kg";

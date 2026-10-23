@@ -34,10 +34,11 @@ namespace Ashvale.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogWarning("[Hold] stop play mode first"); return; }
             var tea = SaltTea();
             Relics();
+            ChartItems();
             var defs = Hauntings(tea);
             var look = Look();
             var cfg = Config(defs, tea);
-            Content(defs, tea);
+            Content(defs, tea, cfg);
             Ezra();
             Chapter4VisualsBuilder.AssignDefinitions();   // the Blender models, when built
             Quest();
@@ -109,6 +110,27 @@ namespace Ashvale.EditorTools
             d.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/" + id + ".png");
             EditorUtility.SetDirty(d);
             return d;
+        }
+
+        /// <summary>The Hold Chart (a logbook found on the Gun Deck) and a leaf for each deck below it.</summary>
+        static void ChartItems()
+        {
+            var list = new List<ItemDefinition>();
+            var chart = Thing(HoldChart.ItemId, "Hold Chart", ItemCategory.Quest,
+                "An old ship's logbook, swollen with damp. Someone drew the hold in it, deck by deck — where the stairs are, where it's safe to rest — and the rooms you've walked fill in as you go. Your crewmate can copy a torn leaf of another deck into it. Click it, or press Tab below decks, to read it.",
+                new Color(0.86f, 0.74f, 0.5f), 0.6f);
+            list.Add(chart);
+            var leafIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/item_chart_leaf.png");
+            for (int f = 2; f <= HoldFloors.Count; f++)
+            {
+                var leaf = Thing(HoldChart.LeafId(f), "Chart Leaf: " + HoldFloors.Label(f), ItemCategory.Quest,
+                    "A leaf torn out of an old logbook, " + HoldFloors.Label(f) + " drawn on it in faded ink. Your crewmate on deck can copy it into the Hold Chart.",
+                    new Color(0.85f, 0.78f, 0.6f), 0.05f);
+                leaf.icon = leafIcon; leaf.shortLabel = "LF";
+                EditorUtility.SetDirty(leaf);
+                list.Add(leaf);
+            }
+            AddToDb(list.ToArray());
         }
 
         static void Relics()
@@ -289,7 +311,7 @@ namespace Ashvale.EditorTools
             if (d == null) { d = Object.Instantiate(proto); AssetDatabase.CreateAsset(d, p); }
             else EditorUtility.CopySerialized(proto, d);
             d.name = "item_ships_key"; d.id = "item_ships_key"; d.displayName = "Rusted Ship's Key";
-            d.description = "A heavy iron key, green with sea-rust. It opens one of the locked sea-chests in the hold — and snaps off in the lock.";
+            d.description = "A heavy iron key, green with sea-rust. It opens one of the locked sea-chests in the hold — and snaps off in the lock. Click it beside a locked chest (or just open the chest); right-click drops it.";
             d.category = ItemCategory.Misc; d.maxStack = 10; d.value = 0; d.weight = 0.1f; d.iconColor = new Color(0.45f, 0.6f, 0.55f); d.shortLabel = "KY";
             EditorUtility.SetDirty(d);
             AddToDb(d);
@@ -343,19 +365,19 @@ namespace Ashvale.EditorTools
             // food, potions, oil, torches, tea; now and then a ship's key for a locked chest; rarely a tome or a piece of gear
             var oil = Item("item_lantern_oil", false); var torch = Item("item_torch", false);
             var biscuit = Item("item_ship_biscuit", false); var regen = Item("item_regen_draught", false);
-            var key = ShipsKey();
+            var key = ShipsKey(); var scroll = Item("item_scroll_teleport", false);   // now and then a way back up to the tent
             string[] tomeIds = { "item_book_skill_inferno", "item_book_skill_storm_chain", "item_book_skill_glacial_burst", "item_book_skill_radiance",
                                  "item_book_skill_life_drain", "item_book_skill_frost_lance", "item_book_skill_meteor" };
             LootEntry[] Tomes(float each) { var l = new List<LootEntry>(); foreach (var id in tomeIds) { var b = Item(id, false); if (b != null) l.Add(E(b, each)); } return l.ToArray(); }
             LootEntry[] With(LootEntry[] a, LootEntry[] b) { var l = new List<LootEntry>(a); l.AddRange(b); return l.ToArray(); }
             var lCommon = Loot("Loot_HoldDead", 0, 0, 0.02f, g, With(new[] { E(salted, 0.14f), E(biscuit, 0.12f, 1, 2), E(potion, 0.1f), E(mana, 0.06f), E(oil, 0.1f), E(torch, 0.08f),
-                                                                            E(tea, 0.05f), E(clothItem, 0.2f), E(key, 0.06f) }, Tomes(0.0025f)));
-            var lShade = Loot("Loot_HoldShade", 0, 0, 0.02f, g, With(new[] { E(tea, 0.1f), E(mana, 0.14f), E(oil, 0.08f), E(key, 0.05f) }, Tomes(0.003f)));
-            var lRag = Loot("Loot_RagMan", 0, 0, 0.1f, g, With(new[] { E(tea, 0.35f), E(potion, 0.3f), E(oil, 0.3f, 1, 2), E(torch, 0.3f, 1, 2), E(key, 0.25f) }, Tomes(0.01f)));
-            var lElite = Loot("Loot_HoldElite", 0, 0, 0.3f, g, With(new[] { E(tea, 1f, 1, 2), E(potion, 0.7f, 1, 2), E(mana, 0.5f), E(regen, 0.3f), E(oil, 0.5f, 1, 2), E(key, 0.6f) }, Tomes(0.03f)));
+                                                                            E(tea, 0.05f), E(clothItem, 0.2f), E(key, 0.06f), E(scroll, 0.025f) }, Tomes(0.0025f)));
+            var lShade = Loot("Loot_HoldShade", 0, 0, 0.02f, g, With(new[] { E(tea, 0.1f), E(mana, 0.14f), E(oil, 0.08f), E(key, 0.05f), E(scroll, 0.03f) }, Tomes(0.003f)));
+            var lRag = Loot("Loot_RagMan", 0, 0, 0.1f, g, With(new[] { E(tea, 0.35f), E(potion, 0.3f), E(oil, 0.3f, 1, 2), E(torch, 0.3f, 1, 2), E(key, 0.25f), E(scroll, 0.06f) }, Tomes(0.01f)));
+            var lElite = Loot("Loot_HoldElite", 0, 0, 0.3f, g, With(new[] { E(tea, 1f, 1, 2), E(potion, 0.7f, 1, 2), E(mana, 0.5f), E(regen, 0.3f), E(oil, 0.5f, 1, 2), E(key, 0.6f), E(scroll, 0.15f) }, Tomes(0.03f)));
             Loot("Loot_HoldChest", 0, 0, 0.15f, g, With(new[] { E(tea, 0.5f, 1, 2), E(potion, 0.45f), E(mana, 0.3f), E(salted, 0.35f, 1, 2), E(biscuit, 0.3f, 1, 2), E(clothItem, 0.6f, 2, 3),
-                                                                    E(oil, 0.5f, 1, 2), E(torch, 0.35f, 1, 2), E(key, 0.1f) }, Tomes(0.012f)));
-            Loot("Loot_HoldLockedChest", 0, 0, 0.45f, g, With(new[] { E(tea, 0.7f, 1, 3), E(potion, 0.7f, 1, 2), E(mana, 0.5f, 1, 2), E(regen, 0.35f), E(oil, 0.6f, 1, 3),
+                                                                    E(oil, 0.5f, 1, 2), E(torch, 0.35f, 1, 2), E(key, 0.1f), E(scroll, 0.08f) }, Tomes(0.012f)));
+            Loot("Loot_HoldLockedChest", 0, 0, 0.45f, g, With(new[] { E(scroll, 0.3f), E(tea, 0.7f, 1, 3), E(potion, 0.7f, 1, 2), E(mana, 0.5f, 1, 2), E(regen, 0.35f), E(oil, 0.6f, 1, 3),
                                                                     E(Item(HolyBomb.ItemId, false), 0.25f, 1, 2), E(clothItem, 0.5f, 2, 3) }, Tomes(0.035f)));
 
             var list = new List<EnemyDefinition>();
@@ -512,7 +534,8 @@ namespace Ashvale.EditorTools
             var lockedChest = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_HoldLockedChest.asset");
             var key = Item("item_ships_key", false);
             FloorSettings F(int pmin, int pmax, int cmin = 2, int cmax = 3) => new FloorSettings { packsMin = pmin, packsMax = pmax, chestsMin = cmin, chestsMax = cmax, chestLoot = chest,
-                lockedChance = 0.4f, lockedChestLoot = lockedChest, chestKey = key };
+                lockedChance = 0.4f, lockedChestLoot = lockedChest, chestKey = key,
+                trapChance = 0.18f, trapEnemy = Def(l, "enemy_wailing_shade"), trapCount = 3 };
             // one entry per hold floor: the three decks, the hall, the Silent decks (ghosts only, no packs), the Still Hall,
             // the Dead Men's decks, the Captain's Hall and the chapel (the handmade floors ignore theirs)
             c.floors = new FloorSettings[HoldFloors.Count];
@@ -525,7 +548,7 @@ namespace Ashvale.EditorTools
             return c;
         }
 
-        static void Content(List<EnemyDefinition> l, ItemDefinition tea)
+        static void Content(List<EnemyDefinition> l, ItemDefinition tea, DungeonConfig cfg)
         {
             string p = "Assets/_Game/Art/Resources/Chapter4Content.asset";
             var c = AssetDatabase.LoadAssetAtPath<Chapter4Content>(p);
@@ -539,6 +562,7 @@ namespace Ashvale.EditorTools
             foreach (var d in l) if (d.spook != SpookKind.Phantom && d.spook != SpookKind.Shadow && d.id != "enemy_captain_lich") hold.Add(d);
             c.hold = hold.ToArray();
             c.saltTea = tea;
+            c.holdConfig = cfg;
             EditorUtility.SetDirty(c);
         }
 

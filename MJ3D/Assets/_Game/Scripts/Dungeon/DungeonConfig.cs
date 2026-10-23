@@ -39,6 +39,10 @@ namespace Ashvale.Dungeon
         [Range(0f, 1f)] public float lockedChance;
         public LootTable lockedChestLoot;
         public ItemDefinition chestKey;
+        [Tooltip("Share of the unlocked chests that are traps: empty, and ghosts pour out when the lid comes up.")]
+        [Range(0f, 1f)] public float trapChance;
+        public EnemyDefinition trapEnemy;
+        [Min(0)] public int trapCount;
     }
 
     /// <summary>All numbers for generating Mossfang Hollow floors 1-4. Tune here, not in code.</summary>

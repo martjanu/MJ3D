@@ -86,7 +86,7 @@ namespace Ashvale.Player
         {
             if (!hero.IsAlive || target == null) return;
             if (!target.IsAlive) { target = null; winding = false; return; }
-            if (hero.Status.IsStunned) { winding = false; return; }
+            if (hero.Status.CantAct) { winding = false; return; }
 
             var cfg = hero.Config;
             Vector3 to = target.transform.position - transform.position; to.y = 0f;

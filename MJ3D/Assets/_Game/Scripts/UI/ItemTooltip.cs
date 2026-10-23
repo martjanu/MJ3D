@@ -153,6 +153,12 @@ namespace Ashvale.UI
             }
             else if (d.IsEquippable) sb.Append("<color=").Append(Gray).Append(">Never breaks</color>\n");
 
+            if (d.id == Ghost.HoldChart.ItemId)
+            {
+                var decks = Ghost.HoldChart.Covered();
+                sb.Append("<color=").Append(Gold).Append(">Level ").Append(decks.Count).Append(" chart — ").Append(decks.Count).Append(decks.Count == 1 ? " deck" : " decks").Append(" of the hold's ").Append(Dungeon.HoldFloors.Count).Append("</color>\n");
+                foreach (var f in decks) sb.Append("<color=").Append(Gray).Append(">  · ").Append(Dungeon.HoldFloors.Label(f)).Append("</color>\n");
+            }
             if (!string.IsNullOrEmpty(d.description)) sb.Append("<i><color=").Append(Gray).Append('>').Append(d.description).Append("</color></i>\n");
 
             sb.Append("<color=").Append(Gray).Append(">Weight ").Append(it.TotalWeight.ToString("0.##")).Append(" kg  ·  </color><color=").Append(Gold).Append('>')

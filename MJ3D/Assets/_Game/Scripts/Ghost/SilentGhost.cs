@@ -31,7 +31,7 @@ namespace Ashvale.Ghost
         public static float LitRange(Hero hero)
         {
             var hl = hero != null ? hero.GetComponent<HeroLight>() : null;
-            return hl != null ? hl.LitRange : 0f;
+            return hl != null ? hl.LitRange / HeroLight.HoldRange : 0f;   // judged as on deck: the hold's longer reach doesn't give you away sooner
         }
 
         public static float Visibility(Hero hero)

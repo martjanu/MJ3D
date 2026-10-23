@@ -12,7 +12,7 @@ namespace Ashvale.Combat
         [Tooltip("Seconds of stun immunity after a stun ends.")]
         [SerializeField, Range(0f, 3f)] float stunImmunity = 1f;
 
-        float stunUntil, rootUntil, slowUntil, stunImmuneUntil, poisonUntil;
+        float stunUntil, rootUntil, slowUntil, stunImmuneUntil, poisonUntil, fearUntil;
         float slowFactor = 1f;
         float poisonPerSecond;
         GameObject poisonSource;
@@ -21,6 +21,10 @@ namespace Ashvale.Combat
 
         public bool IsStunned => Time.time < stunUntil;
         public bool IsRooted => IsStunned || Time.time < rootUntil;
+        /// <summary>Feared (a ghost chest): running away, beyond control — no attacks, no spells.</summary>
+        public bool IsFeared => Time.time < fearUntil;
+        /// <summary>Can't attack or cast: stunned or feared.</summary>
+        public bool CantAct => IsStunned || IsFeared;
         public float SpeedMultiplier => Time.time < slowUntil ? slowFactor : 1f;
         public bool IsPoisoned => Time.time < poisonUntil && poisonPerSecond > 0f;
         public float PoisonSecondsLeft => Mathf.Max(0f, poisonUntil - Time.time);
@@ -60,6 +64,13 @@ namespace Ashvale.Combat
             Interrupted?.Invoke();
         }
 
+        public void ApplyFear(float seconds)
+        {
+            if (seconds <= 0f) return;
+            fearUntil = Mathf.Max(fearUntil, Time.time + seconds);
+            Interrupted?.Invoke();
+        }
+
         public void ApplyRoot(float seconds)
         {
             if (seconds > 0f) rootUntil = Mathf.Max(rootUntil, Time.time + seconds);
@@ -72,7 +83,7 @@ namespace Ashvale.Combat
             slowUntil = Mathf.Max(slowUntil, Time.time + seconds);
         }
 
-        public void ClearAll() { stunUntil = rootUntil = slowUntil = stunImmuneUntil = poisonUntil = 0f; slowFactor = 1f; poisonPerSecond = 0f; poisonAccumulated = 0f; }
+        public void ClearAll() { fearUntil = stunUntil = rootUntil = slowUntil = stunImmuneUntil = poisonUntil = 0f; slowFactor = 1f; poisonPerSecond = 0f; poisonAccumulated = 0f; }
 
         void OnDisable() => ClearAll();
     }

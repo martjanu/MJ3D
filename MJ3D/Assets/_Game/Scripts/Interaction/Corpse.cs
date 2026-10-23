@@ -72,6 +72,8 @@ namespace Ashvale.Interaction
         /// <summary>Story flag that remembers it was unlocked (so a key isn't spent twice).</summary>
         public string unlockFlag;
         public GameObject padlock;
+        /// <summary>A ghost chest (trap): opening it runs this once (fear, monsters come out) instead of showing loot.</summary>
+        public System.Action<Corpse, Hero> sprung;
         public bool Locked => !string.IsNullOrEmpty(lockedWithKey) && !(World.GameSession.Current != null && !string.IsNullOrEmpty(unlockFlag) && World.GameSession.Current.Flags.Has(unlockFlag));
 
         public void Interact(Hero hero)
@@ -89,7 +91,24 @@ namespace Ashvale.Interaction
                 Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.8f, 1.2f, transform.position);
                 UIMessageEvent.Show("The key grinds round in the rusted lock, and snaps off in it. The lid comes up.", new Color(0.95f, 0.88f, 0.7f));
             }
+            if (sprung != null) { var s = sprung; sprung = null; s(this, hero); Notify(); return; }
             EventBus.Publish(new OpenLootEvent { corpse = this });
+        }
+
+        /// <summary>Using a key item from the bag: the nearest locked chest within reach takes it.</summary>
+        public static bool UseKeyNearby(Hero hero, ItemDefinition key)
+        {
+            if (hero == null || key == null) return false;
+            Corpse best = null; float bestD = 3.2f * 3.2f;
+            foreach (var c in FindObjectsByType<Corpse>(FindObjectsSortMode.None))
+            {
+                if (c == null || !c.Locked || c.lockedWithKey != key.id) continue;
+                float d = (c.transform.position - hero.transform.position).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = c; }
+            }
+            if (best == null) { UIMessageEvent.Show("There's no locked chest close enough. Walk up to one and use the key — or just open the chest.", new Color(0.85f, 0.85f, 0.8f)); return false; }
+            best.Interact(hero);
+            return true;
         }
 
         /// <summary>Move one entry into the hero's bag (as much of the stack as fits).</summary>

@@ -24,6 +24,8 @@ namespace Ashvale.AI
 
         /// <summary>All living or dead enemies in the scene (for pack alerts and health bars).</summary>
         public static readonly List<EnemyAI> All = new List<EnemyAI>();
+        /// <summary>Called when a body's loot has been rolled (a dungeon can add something of its own: the hold's chart leaves).</summary>
+        public static System.Action<EnemyAI, Interaction.Corpse> LootRolled;
 
         public EnemyDefinition Definition => definition;
         public Damageable Damageable { get; private set; }
@@ -96,7 +98,7 @@ namespace Ashvale.AI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); GlobalDamageMultiplier = 1f; }
+        static void ResetStatics() { All.Clear(); GlobalDamageMultiplier = 1f; LootRolled = null; }
 
         /// <summary>Danger rule radius: stairs, portals and sleep are refused while an awake enemy is this close.</summary>
         public const float DangerRadius = 12f;
@@ -463,6 +465,7 @@ namespace Ashvale.AI
             corpse.Fill(NoLoot ? null : definition.lootTable, definition.displayName);
             if (!NoLoot)   // a quest still needs what this creature carries: it always drops
                 foreach (var it in Quests.QuestNeeds.GuaranteedDrops(Quests.QuestNeeds.CurrentLog, definition.lootTable, corpse.Items)) corpse.AddItem(it);
+            if (!NoLoot && LootRolled != null) LootRolled(this, corpse);
             if (Stolen != null) { corpse.AddItem(Stolen); Stolen = null; }
         }
     }

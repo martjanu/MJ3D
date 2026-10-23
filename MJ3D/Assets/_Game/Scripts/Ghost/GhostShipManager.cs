@@ -130,6 +130,11 @@ namespace Ashvale.Ghost
                 var host = FindFirstObjectByType<UI.ShopWindow>(FindObjectsInactive.Include);
                 (host != null ? host.gameObject : gameObject).AddComponent<UI.BuddyTradeWindow>();
             }
+            if (FindFirstObjectByType<UI.BuddyCraftWindow>() == null)
+            {
+                var host = FindFirstObjectByType<UI.ShopWindow>(FindObjectsInactive.Include);
+                (host != null ? host.gameObject : gameObject).AddComponent<UI.BuddyCraftWindow>();
+            }
 
             var session = S;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter4;

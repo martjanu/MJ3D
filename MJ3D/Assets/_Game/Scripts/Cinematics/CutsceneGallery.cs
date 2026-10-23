@@ -160,7 +160,28 @@ namespace Ashvale.Cinematics
 
             chapterOf = 4;
             Add("Adrift", "The ghost galleon", "The morning after: fog all round, and the survivor makes camp on her deck", OnGhostShip);
+            Add("He collapses", "The ghost galleon · the rail", "Nothing to eat: the survivor goes down at the rail — two hours to feed him", () => OnDeck(() => BuddyFaintCutscene.Play(true, 120)));
+            Add("Alone", "The ghost galleon · the rail", "Nobody fed him: he's dead, and without him there's no way off the ship", () => OnDeck(() => BuddyDeathCutscene.Play()));
             Add("The Chained Hall", "The hold · the Chained Hall", "Down out of the hold: the four seals, the chains, and Ezra Holloway hanging in them", ChainedHallScene);
+        }
+
+        /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
+        IEnumerator OnDeck(System.Action start)
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            bool any = false;
+            foreach (var f in s.Flags.ToList()) if (f.StartsWith(Ghost.GhostShipManager.BuddyPrefix)) any = true;
+            if (!any) s.Flags.Set(Ghost.GhostShipManager.BuddyPrefix + "npc_voy_jory", true);
+            s.Flags.Set(Ghost.GhostShipManager.CampFlag, true);
+            s.Flags.Set(Ghost.BuddyLife.DeadFlag, false); s.Flags.Set(Ghost.BuddyLife.DownFlag, false);
+            if (SceneManager.GetActiveScene().name != GameSession.GhostShipScene || s.IsTraveling) yield return Go(GameSession.GhostShipScene, GameSession.ArriveChapter4);
+            for (float t = 0f; t < 5f && (Ghost.GhostShipManager.Current == null || Ghost.GhostShipManager.Current.Buddy == null); t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.5f);
+            start();
+            yield return WaitForCutscene(3f);
+            var m = Ghost.GhostShipManager.Current;
+            if (m != null && m.Buddy != null) { var bf = m.Buddy.GetComponent<Ghost.BuddyFisher>(); if (bf != null) bf.Lying = false; }
         }
 
         IEnumerator ChainedHallScene()

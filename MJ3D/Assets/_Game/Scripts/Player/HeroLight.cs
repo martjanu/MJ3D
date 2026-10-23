@@ -16,6 +16,9 @@ namespace Ashvale.Player
         [SerializeField] float glowIntensity = 0.35f;
         [SerializeField] Color glowColor = new Color(0.6f, 0.65f, 0.8f);
 
+        /// <summary>The galleon's hold: a carried lamp or torch reaches this much further (and brighter) than on deck.</summary>
+        public const float HoldRange = 1.45f, HoldIntensity = 1.3f;
+
         Light point;
         HeroInventory inv;
         float flicker;
@@ -64,6 +67,7 @@ namespace Ashvale.Player
                 point.range = d.lightRange * strength;
                 point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
+                if (inDungeon && DungeonManager.Current.IsHold) { point.range *= HoldRange; point.intensity *= HoldIntensity; }   // below decks the lamp is all you have: it carries further than in the fog up top
                 bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil
                 if ((lamp || inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f && it.Durability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);

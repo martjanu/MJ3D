@@ -142,6 +142,17 @@ namespace Ashvale.Ghost
 
         // ---------------- making them ----------------
 
+        /// <summary>He's made some (dialogue or his crafting window): the side quest's steps are done, and it hands itself in.</summary>
+        public static void OnMade()
+        {
+            World.GameSession.Mark(AskedFlag);
+            World.GameSession.Mark(MadeFlag);
+            var gs = World.GameSession.Current;
+            var hero = Hero.Current;
+            var hq = hero != null ? hero.GetComponent<Quests.HeroQuests>() : null;
+            if (gs != null && hq != null && gs.Quests.StateOf(QuestId) == Quests.QuestState.Complete) hq.TurnIn(QuestId);
+        }
+
         /// <summary>The survivor makes one from a pinch of salt, a flask of oil and a strip of sailcloth.</summary>
         public static void Craft()
         {
@@ -167,11 +178,7 @@ namespace Ashvale.Ghost
             }
             if (made == 0) { UIMessageEvent.Warn("Your bag is full."); return; }
             AudioDirector.Play(SfxKind.Gather, 0.7f, 1f, hero.transform.position);
-            World.GameSession.Mark(AskedFlag);
-            World.GameSession.Mark(MadeFlag);
-            var gs = World.GameSession.Current;
-            var hq = hero.GetComponent<Quests.HeroQuests>();
-            if (gs != null && hq != null && gs.Quests.StateOf(QuestId) == Quests.QuestState.Complete) hq.TurnIn(QuestId);
+            OnMade();
             UIMessageEvent.Show(who + " packs the salt into the cloth, soaks it in oil and corks it into a bottle of brine. \"Don't shake it. Set it down where they walk, and get clear.\" (" + made + " holy bomb" + (made == 1 ? "" : "s") + ")", col);
         }
     }

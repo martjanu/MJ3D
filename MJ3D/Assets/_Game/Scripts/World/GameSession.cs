@@ -425,6 +425,7 @@ namespace Ashvale.World
             if (StartedInScene) return "Saving is off: this game was started straight from a scene in the editor, not from the title screen.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";
+            if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";

@@ -104,6 +104,7 @@ namespace Ashvale.UI
             if (GameInput.MapPressed)
             {
                 if (IsOpen) Close();
+                else if ((DungeonManager.Current != null && DungeonManager.Current.IsHold) || Ghost.GhostShipManager.Current != null) HoldChartWindow.ToggleBook();   // Chapter IV: the Hold Chart
                 else if (DungeonManager.Current != null && !DungeonManager.Current.IsHollow) UIMessageEvent.Show("No map was ever drawn of " + DungeonManager.Current.regionName + ". Keep your wits about you.");
                 else if (DungeonManager.Current != null) Open();
                 else if (Desert.DesertManager.Current != null) DesertMap.Toggle();

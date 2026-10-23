@@ -126,7 +126,7 @@ namespace Ashvale.UI
             if (quickDirty && inv != null)
             {
                 quickDirty = false;
-                for (int q = 0; q < quick.Length; q++) { var d = inv.QuickItem(q); quick[q].ShowStock(d, inv.CountOf(d)); }
+                for (int q = 0; q < quick.Length; q++) { var d = inv.QuickItem(q); quick[q].ShowStock(d, inv.QuickCount(q)); }
             }
 
             var st = hero.Stats;

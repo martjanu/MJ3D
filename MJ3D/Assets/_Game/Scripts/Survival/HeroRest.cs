@@ -288,7 +288,12 @@ namespace Ashvale.Survival
         {
             yield return Begin(null);
             bool ambushed = Random.value < ambushChance;
+            float before = SleepLeft;
             yield return SleepCore(hours, 0f);   // sleep always fills Energy to max (an ambush only hurts)
+            // the galleon's hold: a night by a fire inside the salt circle mends the mind as the tent on deck does
+            float slept = Mathf.Max(0f, before - SleepLeft);
+            var sanity = GetComponent<HeroSanity>();
+            if (sanity != null && HeroSanity.Active) sanity.Calm(HeroSanity.SleepCalm * Mathf.Clamp01(slept / FullRestHours));
             if (ambushed)
             {
                 hero.Damageable.Health.Drain(hero.Damageable.Health.Max * Cfg.ambushDamage);   // from full HP, never lethal

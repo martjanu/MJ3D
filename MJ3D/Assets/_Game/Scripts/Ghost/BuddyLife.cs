@@ -13,7 +13,9 @@ namespace Ashvale.Ghost
     /// look in with "What have you got on you?" and take what you like). Hungry, he eats cooked food from them — yours
     /// first, if you gave him some — and when he's down to fewer than three cooked he takes his raw fish to the roaster
     /// and cooks them himself. Out of food altogether he collapses at the rail: feed him,
-    /// and an hour later he's back on his feet. Four hours on the deck unfed and he dies.
+    /// and an hour later he's back on his feet. Two hours on the deck unfed and he dies — and with him your way off
+    /// this ship: a short scene, and it counts as your own death (back to the last save, with at least half an hour
+    /// left to feed him). His collapse plays a scene too (<see cref="Cinematics.BuddyFaintCutscene"/>).
     /// Numbers live in the save's story flags; his things in the save's buddy list.
     /// </summary>
     public class BuddyLife : MonoBehaviour
@@ -30,7 +32,20 @@ namespace Ashvale.Ghost
         /// <summary>Set when he cooked during live play (not catch-up): the manager walks him to the roaster.</summary>
         public static bool CookedJustNow;
         const float FoodPerHour = 0.045f, EnergyPerHour = 0.06f, EnergyBackPerHour = 0.125f, FishFills = 0.22f;
-        const float EatBelow = 0.65f, EatUntil = 0.9f, CollapseAt = 0.01f, DeathHours = 4f, RecoverHours = 1f;
+        const float EatBelow = 0.65f, EatUntil = 0.9f, CollapseAt = 0.01f, DeathHours = 2f, RecoverHours = 1f;
+
+        public const string FaintSeenKey = "c4_bfaint_seen";
+        /// <summary>He died during this session (not in a save loaded that way): the death scene and your own death are due.</summary>
+        public static bool DeathPending;
+        /// <summary>Set by the death scene: the reload that follows gives at least half an hour to feed him.</summary>
+        public static bool MercyAfterReload;
+        const float MercyMinutes = 30f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { DeathPending = false; MercyAfterReload = false; CookedJustNow = false; }
+
+        /// <summary>Game minutes he has left lying there unfed (0 if he isn't down, or someone fed him).</summary>
+        public int MinutesLeft => Down && !Fed ? Mathf.Max(0, Mathf.RoundToInt(DeathHours * 60f - ((float)Now - Num(DownKey, (int)Now)))) : 0;
 
         static GameSession S => GameSession.Current;
         GhostShipManager M => GhostShipManager.Current;
@@ -69,6 +84,16 @@ namespace Ashvale.Ghost
             // old saves: the catch was a number — turn it into fish in his things
             int oldBasket = Num(BasketKey, 0);
             if (oldBasket > 0) { AddFish(oldBasket, (int)Now); SetNum(BasketKey, 0); }
+            // back from his death scene: the save loaded leaves him at least half an hour
+            if (MercyAfterReload)
+            {
+                MercyAfterReload = false;
+                if (Down && !Fed && !Dead)
+                {
+                    int latest = (int)Now - Mathf.RoundToInt(DeathHours * 60f - MercyMinutes);
+                    if (Num(DownKey, latest) < latest) SetNum(DownKey, latest);
+                }
+            }
             started = true;
         }
 
@@ -80,6 +105,25 @@ namespace Ashvale.Ghost
             if (Cinematics.Cutscene.Active) return;
             Simulate();
             Show();
+            Scenes();
+        }
+
+        /// <summary>His collapse (once each time he goes down) and his death play as short scenes when they can.</summary>
+        void Scenes()
+        {
+            var s = S; var hero = Hero.Current;
+            if (s == null || s.IsTraveling || hero == null || !hero.IsAlive || Time.timeSinceLevelLoad < 2.5f) return;
+            if (hero.TryGetComponent(out Survival.HeroRest rest) && rest.IsBusy) return;
+            if (DeathPending && Dead) { DeathPending = false; Cinematics.BuddyDeathCutscene.Play(); return; }
+            if (Down && !Fed && !Dead)
+            {
+                int stamp = Num(DownKey, -1);
+                if (stamp >= 0 && Num(FaintSeenKey, -1) != stamp)
+                {
+                    SetNum(FaintSeenKey, stamp);
+                    Cinematics.BuddyFaintCutscene.Play(Now - stamp < 15.0, MinutesLeft);
+                }
+            }
         }
 
         /// <summary>Runs his life from where it was last left to now, ten game minutes at a time (three days at most).</summary>
@@ -247,6 +291,7 @@ namespace Ashvale.Ghost
             var s = S;
             s.Flags.Set(DeadFlag, true); s.Flags.Set(DownFlag, false); s.Flags.Set(FedFlag, false);
             SetNum(RecoverKey, -1);
+            DeathPending = true;
         }
 
         /// <summary>How much this would fill him (a share of his food bar), or 0 if it isn't food. Raw fish counts too — he's past caring.</summary>
@@ -292,7 +337,6 @@ namespace Ashvale.Ghost
                 shownDead = dead;
                 if (dead)
                 {
-                    UIMessageEvent.Warn(m.BuddyName + " is dead. Nobody fed him.");
                     // (his body can still be looked at: the bosun's whistle on its cord)
                     foreach (var b in m.Buddy.GetComponentsInChildren<Billboard>(true)) b.ForceHidden = true;
                 }
@@ -300,7 +344,6 @@ namespace Ashvale.Ghost
             if (down != shownDown)
             {
                 shownDown = down;
-                if (down && Time.timeSinceLevelLoad > 2f) UIMessageEvent.Warn(m.BuddyName + " has collapsed by the rail! He hasn't eaten — he needs food.");
                 if (!down && !dead) { if (Time.timeSinceLevelLoad > 2f) UIMessageEvent.Show(m.BuddyName + " gets to his feet, shaky, and picks up his rod again.", new Color(0.75f, 0.9f, 0.8f)); m.PutBuddyAtRail(); }
             }
             var fisher = m.Buddy.GetComponent<BuddyFisher>();

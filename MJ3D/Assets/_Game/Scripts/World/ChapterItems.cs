@@ -26,6 +26,9 @@ namespace Ashvale.World
             // Chapter IV — the galleon
             { "item_ships_key", 4 }, { "item_glass_red", 4 }, { "item_glass_blue", 4 }, { "item_glass_gold", 4 },
             { "item_bosun_whistle", 4 }, { "item_captain_compass", 4 }, { "item_chaplain_rosary", 4 }, { "item_gunner_flint", 4 },
+            { "item_hold_chart", 4 }, { "item_chart_leaf_f2", 4 }, { "item_chart_leaf_f3", 4 }, { "item_chart_leaf_f4", 4 }, { "item_chart_leaf_f5", 4 },
+            { "item_chart_leaf_f6", 4 }, { "item_chart_leaf_f7", 4 }, { "item_chart_leaf_f8", 4 }, { "item_chart_leaf_f9", 4 }, { "item_chart_leaf_f10", 4 },
+            { "item_chart_leaf_f11", 4 }, { "item_chart_leaf_f12", 4 },
         };
 
         /// <summary>The chapter the save is in (by the chapter-start flags).</summary>

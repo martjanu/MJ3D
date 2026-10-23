@@ -91,14 +91,17 @@ MonoBehaviour:
         key: c4_trade
         value: 0
     - text: Can you make anything?
-      next: craft
+      next: 
       conditions:
       - kind: 1
         key: c4_bomb_hint
         value: 0
-      effects: []
+      effects:
+      - kind: 6
+        key: c4_craft
+        value: 0
     - text: Can you make anything? Holy bombs, say?
-      next: bombs
+      next: 
       conditions:
       - kind: 0
         key: c4_bomb_hint
@@ -107,6 +110,9 @@ MonoBehaviour:
       - kind: 0
         key: c4_bomb_asked
         value: 1
+      - kind: 6
+        key: c4_craft
+        value: 0
     - text: There's something else...
       next: more
       conditions: []
@@ -135,38 +141,6 @@ MonoBehaviour:
       conditions: []
       effects: []
     - text: Never mind.
-      next: 
-      conditions: []
-      effects: []
-    onEnter: []
-  - id: craft
-    entry: 0
-    entryConditions: []
-    line: "Make? I can splice a rope, mend a net, and gut a fish faster than you
-      can say it. Not much call for anything else out here. If you need something
-      particular, ask \u2014 a sailor picks up odd tricks."
-    choices:
-    - text: Back to it.
-      next: 
-      conditions: []
-      effects: []
-    onEnter: []
-  - id: bombs
-    entry: 0
-    entryConditions: []
-    line: "Holy bombs... who told you about those? Aye, I know the trick \u2014 every
-      old hand does. A pinch of salt, a flask of lamp oil, a strip of sailcloth,
-      corked in a bottle of brine. Bring me one of each for every bomb and I'll make
-      as many as you've got the makings for."
-    choices:
-    - text: Make me some now.
-      next: 
-      conditions: []
-      effects:
-      - kind: 11
-        key: c4_bomb
-        value: 0
-    - text: I'll gather the makings.
       next: 
       conditions: []
       effects: []

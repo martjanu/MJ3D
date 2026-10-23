@@ -99,7 +99,12 @@ namespace Ashvale.Dungeon
             if (regionPromptShown) UI.ScreenPrompt.Hide();
             EnemyAI.GlobalDamageMultiplier = 1f;
             if (!IsHollow && !IsHold) Survival.HeroDesertNeeds.OverrideAmbient = null;
-            if (IsHold) { Survival.HeroSanity.LeaveZone(); Survival.HeroDesertNeeds.ThirstOnly = false; }
+            if (IsHold)
+            {
+                Survival.HeroSanity.LeaveZone(); Survival.HeroDesertNeeds.ThirstOnly = false;
+                EventBus.Unsubscribe<ItemPickedUpEvent>(OnHoldPickup);
+                if (EnemyAI.LootRolled == (System.Action<EnemyAI, Corpse>)OnHoldLoot) EnemyAI.LootRolled = null;
+            }
             if (Current == this) Current = null;
         }
 
@@ -118,7 +123,12 @@ namespace Ashvale.Dungeon
                 int ws = session != null && session.WorldSeed != 0 ? session.WorldSeed : seed;
                 State = new DungeonState(ws ^ StableHash.Fnv1a("expedition:" + dungeonId), config.safeZoneCount);
                 fromTown = !loading;
-                if (IsHold) { Survival.HeroDesertNeeds.ThirstOnly = true; Survival.HeroSanity.EnterZone(); }   // the galleon's rules: water, no heat, and the mind
+                if (IsHold)
+                {
+                    Survival.HeroDesertNeeds.ThirstOnly = true; Survival.HeroSanity.EnterZone();   // the galleon's rules: water, no heat, and the mind
+                    EventBus.Subscribe<ItemPickedUpEvent>(OnHoldPickup);
+                    EnemyAI.LootRolled = OnHoldLoot;
+                }
                 else Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
                 if (!loading) StartCoroutine(BeginExpedition());
             }
@@ -156,18 +166,129 @@ namespace Ashvale.Dungeon
         /// <summary>What the HUD calls this floor.</summary>
         public string FloorLabel => IsHold ? HoldFloors.Label(CurrentFloor) : "Floor " + CurrentFloor;
 
-        FloorLayout HoldLayout(int floor)
+        FloorLayout HoldLayout(int floor) => HoldFloors.BuildLayout(config, State.MasterSeed, floor);
+        bool Handmade(int floor) { var k = HoldFloors.Of(floor); return IsHold && (k == HoldFloors.Kind.Hall || k == HoldFloors.Kind.GreatGhost || k == HoldFloors.Kind.Lich || k == HoldFloors.Kind.Chapel); }
+
+        /// <summary>
+        /// A ghost chest opens: empty — cold pours out of it, fear takes the hero (they turn and stagger away from it
+        /// for a second, no control, slowed, and it costs some sanity), and one to three of the monsters that walk
+        /// this floor come up out of it (so the deeper the floor, the worse they are).
+        /// </summary>
+        void SpringTrap(Corpse box, EnemyDefinition fallback, int maxCount, int floor, int id)
         {
-            switch (HoldFloors.Of(floor))
+            State.Floor(floor).lootedChests.Add(id);   // sprung once: an empty box from now on
+            Vector3 at = box.transform.position;
+            Audio.AudioDirector.Play(Audio.SfxKind.Whisper, 1f, 0.6f, at);
+            Audio.AudioDirector.Play(Audio.SfxKind.Wail, 0.8f, 0.8f, at);
+            UIMessageEvent.Warn("The lid flies up — the chest is empty. Cold pours out of it, and something comes with it!");
+            var hero = Player.Hero.Current;
+            if (hero != null && hero.IsAlive) StartCoroutine(Fear(hero, at));
+            // the floor's own monsters: whatever walks here (not its bosses, nor the phantoms of a broken mind)
+            var kinds = new List<EnemyDefinition>();
+            foreach (var e in EnemyAI.All)
             {
-                case HoldFloors.Kind.Hall: return ChainedHall.Build(config);
-                case HoldFloors.Kind.GreatGhost: return StillHall.Build(config);
-                case HoldFloors.Kind.Lich: return CaptainsHall.Build(config);
-                case HoldFloors.Kind.Chapel: return Chapel.Build(config);
-                default: return CaveGenerator.Generate(config, State.MasterSeed, floor, HoldFloors.HasSafeCorner(floor));
+                var d = e != null ? e.Definition : null;
+                if (d == null || kinds.Contains(d) || d.xp <= 0 || d.xp >= 700) continue;
+                if (d.spook == SpookKind.Phantom || d.spook == SpookKind.Shadow) continue;
+                kinds.Add(d);
+            }
+            if (kinds.Count == 0 && fallback != null) kinds.Add(fallback);
+            if (kinds.Count == 0) return;
+            int count = Random.Range(1, Mathf.Max(1, maxCount) + 1);
+            Vector3 centre = hero != null ? hero.transform.position : at;
+            for (int i = 0; i < count; i++)
+            {
+                var def = kinds[Random.Range(0, kinds.Count)];
+                float ang = i * 360f / count + Random.Range(0f, 60f);
+                Vector3 p = at + Quaternion.Euler(0f, ang, 0f) * Vector3.forward * 1.8f;
+                var e = EnemyFactory.Spawn(enemyPrefab, def, p, Mathf.Atan2(centre.x - p.x, centre.z - p.z) * Mathf.Rad2Deg, enemiesRoot, staging);
+                if (e != null) VFX.SpellVfx.Burst(p + Vector3.up, 0.9f, new Color(0.7f, 0.9f, 0.95f));
             }
         }
-        bool Handmade(int floor) { var k = HoldFloors.Of(floor); return IsHold && (k == HoldFloors.Kind.Hall || k == HoldFloors.Kind.GreatGhost || k == HoldFloors.Kind.Lich || k == HoldFloors.Kind.Chapel); }
+
+        /// <summary>Fear: the hero wheels round away from the chest and staggers off for a second, slowly, beyond control.</summary>
+        IEnumerator Fear(Player.Hero hero, Vector3 from)
+        {
+            var mind = hero.GetComponent<Survival.HeroSanity>();
+            if (mind != null && Survival.HeroSanity.Active) mind.Fright(8f, null, false);
+            Vector3 away = hero.transform.position - from; away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : -hero.transform.forward;
+            hero.transform.rotation = Quaternion.LookRotation(away, Vector3.up);
+            hero.Movement.AcceptInput = false;
+            var pc = hero.GetComponent<Player.PlayerCombat>(); if (pc != null) pc.ClearTarget();
+            hero.Status.ApplySlow(0.4f, 1.2f);
+            hero.Status.ApplyFear(1f);   // no attacks, no spells while it lasts
+            hero.Movement.MoveTo(hero.transform.position + away * 2.5f);
+            UIMessageEvent.Show("FEAR — your legs carry you away from it.", new Color(0.8f, 0.85f, 1f));
+            yield return new WaitForSeconds(1f);
+            if (hero != null && hero.IsAlive) { hero.Movement.Stop(); hero.Movement.AcceptInput = true; }
+        }
+
+        // ---------------- the Hold Chart (Chapter IV) ----------------
+
+        void OnHoldPickup(ItemPickedUpEvent e) => Ghost.HoldChart.OnPickedUp(e.itemId);
+
+        /// <summary>Now and then one of a deck's monsters carries that deck's chart leaf (while you still want it).</summary>
+        void OnHoldLoot(EnemyAI enemy, Corpse corpse)
+        {
+            if (IsLoading || corpse == null || Random.value >= Ghost.HoldChart.LeafDropChance) return;
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (!Ghost.HoldChart.LeafWanted(CurrentFloor, inv) || !Services.TryGet(out GameDatabase db)) return;
+            var leaf = db.FindItem(Ghost.HoldChart.LeafId(CurrentFloor));
+            foreach (var it in corpse.Items) if (it.Definition == leaf) return;
+            if (leaf != null) corpse.AddItem(new ItemInstance(leaf, 1));
+        }
+
+        /// <summary>The Gun Deck: the chart itself in a plain sea-chest (until found). Every other deck: its chart leaf,
+        /// lying somewhere in the middle of the deck, while the book has no page of it and you carry no leaf of it.</summary>
+        void PlaceChartFinds(List<Corpse> plainChests)
+        {
+            var s = GameSession.Current;
+            if (s == null || !Services.TryGet(out GameDatabase db)) return;
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (CurrentFloor == 1 && !s.Flags.Has(Ghost.HoldChart.FoundFlag) && !Ghost.HoldChart.Owns(inv))
+            {
+                var chart = db.FindItem(Ghost.HoldChart.ItemId);
+                if (chart != null)
+                {
+                    if (plainChests.Count > 0) plainChests[0].AddItem(new ItemInstance(chart, 1));
+                    else ChartFind(chart, "An Old Logbook");
+                }
+            }
+            if (Ghost.HoldChart.LeafWanted(CurrentFloor, inv))
+            {
+                var leaf = db.FindItem(Ghost.HoldChart.LeafId(CurrentFloor));
+                if (leaf != null) ChartFind(leaf, "A Torn Chart Leaf");
+            }
+        }
+
+        /// <summary>A single find lying on the deck (not saved: the hold is rebuilt every visit): a little glowing marker.</summary>
+        void ChartFind(ItemDefinition def, string title)
+        {
+            // somewhere in the middle of the deck: between 35 % and 75 % of the way from the stairs you came down
+            var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chartleaf");
+            int max = 0;
+            for (int i = 0; i < Layout.distance.Length; i++) max = Mathf.Max(max, Layout.distance[i]);
+            var cells = new List<Vector2Int>();
+            for (int y = 1; y < Layout.height - 1; y++)
+                for (int x = 1; x < Layout.width - 1; x++)
+                {
+                    int d = Layout.Distance(new Vector2Int(x, y));
+                    if (d < max * 0.35f || d > max * 0.75f) continue;
+                    if (!Layout.IsOpen(x + 1, y) || !Layout.IsOpen(x - 1, y) || !Layout.IsOpen(x, y + 1) || !Layout.IsOpen(x, y - 1)) continue;
+                    cells.Add(new Vector2Int(x, y));
+                }
+            if (cells.Count == 0) cells.Add(Layout.HasSafeZone ? Layout.safeZoneCell : Layout.stairsUp);
+            var cell = cells[rng.Range(0, cells.Count)];
+            var root = PropFactory.InteractableRoot(title, propsRoot, Layout.CellToWorld(cell), new Vector3(0.9f, 0.6f, 0.9f));
+            var page = PropFactory.Primitive(PrimitiveType.Cube, "Page", root.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.42f, 0.02f, 0.55f), new Color(0.82f, 0.74f, 0.56f));
+            page.transform.localRotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+            root.AddComponent<Ghost.ChartFindMarker>().Show(def.Icon);
+            var box = root.AddComponent<Corpse>();
+            box.SetTitle(title);
+            box.AddItem(new ItemInstance(def, 1));
+            box.Changed += () => { if (box != null && box.IsEmpty) Destroy(box.gameObject); };
+        }
 
         /// <summary>Straight to a floor (the hall's branch stairs, test panels).</summary>
         public void GoToFloor(int floor)
@@ -307,6 +428,7 @@ namespace Ashvale.Dungeon
             // Chests (loot rolled from the seed, so a chest holds the same thing every time until looted)
             var fs = config.Floor(CurrentFloor);
             var diff = State.Floor(CurrentFloor);
+            var plainChests = new List<Corpse>();
             foreach (var c in Layout.chests)
             {
                 if (diff.lootedChests.Contains(c.id)) continue;
@@ -320,7 +442,17 @@ namespace Ashvale.Dungeon
                 // some chests are locked: a key opens one (and is spent), and they hold better things
                 bool locked = fs.lockedChance > 0f && fs.chestKey != null && fs.lockedChestLoot != null
                               && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestlock:" + c.id).Float01() < fs.lockedChance;
-                loot.Fill(locked ? fs.lockedChestLoot : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                // and some of the others are traps: nothing inside, and ghosts come up out of it
+                bool trap = !locked && fs.trapChance > 0f && fs.trapEnemy != null && fs.trapCount > 0
+                            && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chesttrap:" + c.id).Float01() < fs.trapChance;
+                loot.Fill(locked ? fs.lockedChestLoot : trap ? null : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (!locked && !trap) plainChests.Add(loot);
+                if (trap)
+                {
+                    int tid = c.id, tfloor = CurrentFloor;
+                    var tdef = fs.trapEnemy; int tcount = Mathf.Max(1, fs.trapCount);
+                    loot.sprung = (box, hero) => SpringTrap(box, tdef, tcount, tfloor, tid);
+                }
                 if (locked)
                 {
                     loot.unlockFlag = dungeonId + "_unlocked_f" + CurrentFloor + "_c" + c.id;
@@ -336,6 +468,7 @@ namespace Ashvale.Dungeon
                 loot.Changed += () => { if (loot.IsEmpty) State.Floor(floor).lootedChests.Add(id); };
             }
 
+            if (IsHold) PlaceChartFinds(plainChests);
             SpawnFeatures(diff);
             if (Handmade(CurrentFloor)) { } else if (IsHold) DressHold(); else SpawnDecorations();
             if (dungeonId == "temple")
@@ -843,7 +976,7 @@ namespace Ashvale.Dungeon
                 {
                     if (x < 0 || y < 0 || x >= Layout.width || y >= Layout.height) continue;
                     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
-                    diff.explored.Add(y * Layout.width + x);
+                    if (diff.explored.Add(y * Layout.width + x) && IsHold) Ghost.HoldChart.MarkSeen(CurrentFloor, Layout, x, y);   // the hold forgets between visits; the chart remembers
                 }
         }
 

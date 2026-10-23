@@ -34,6 +34,7 @@ namespace Ashvale.Player
                 float w = Bag.TotalWeight;
                 for (int b = 0; b < BagSlotCount; b++) if (bags[b] != null) w += bags[b].TotalWeight;
                 for (int i = 0; i < Equipment.SlotCount; i++) { var it = Gear[(WornSlot)i]; if (it != null) w += it.TotalWeight; }
+                for (int q = 0; q < QuickSlotCount; q++) if (quickStacks[q] != null) w += quickStacks[q].TotalWeight;
                 return w;
             }
         }
@@ -121,9 +122,11 @@ namespace Ashvale.Player
         /// <summary>What a new hero (or an old save) has in the quick slots: a health and a mana potion.</summary>
         public static readonly string[] QuickDefaults = { "item_minor_health_potion", "item_minor_mana_potion" };
         readonly string[] quick = (string[])QuickDefaults.Clone();
+        /// <summary>The quick slots hold their potions themselves (one stack each, out of the bag). Empty, a slot keeps
+        /// its kind, and what you pick up of that kind goes into it first.</summary>
+        readonly ItemInstance[] quickStacks = new ItemInstance[QuickSlotCount];
 
-        /// <summary>The item kind linked to a quick slot ("" = empty). The slot doesn't hold items itself: it uses
-        /// them from the bags, and shows how many are left.</summary>
+        /// <summary>The item kind linked to a quick slot ("" = empty).</summary>
         public string QuickId(int q) => q >= 0 && q < QuickSlotCount ? quick[q] ?? "" : "";
 
         public ItemDefinition QuickItem(int q)
@@ -132,33 +135,94 @@ namespace Ashvale.Player
             return id.Length > 0 && Services.TryGet(out GameDatabase db) ? db.FindItem(id) : null;
         }
 
-        /// <summary>How many of this item kind the bags hold.</summary>
+        /// <summary>The stack the slot holds (null when it's run out).</summary>
+        public ItemInstance QuickStack(int q) => q >= 0 && q < QuickSlotCount ? quickStacks[q] : null;
+        public int QuickCount(int q) { var s = QuickStack(q); return s != null ? s.Count : 0; }
+
+        /// <summary>How many of this item kind the hero carries (bags and quick slots).</summary>
         public int CountOf(ItemDefinition d)
         {
             if (d == null) return 0;
             int n = 0;
             for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) n += Bag[i].Count;
+            for (int q = 0; q < QuickSlotCount; q++) if (quickStacks[q] != null && quickStacks[q].Definition == d) n += quickStacks[q].Count;
             return n;
         }
 
-        /// <summary>Link an item kind to a quick slot (null clears it). Only things you drink or eat go there.</summary>
-        public bool SetQuick(int q, ItemDefinition d)
+        static bool QuickAllowed(ItemDefinition d) => d != null && d.IsConsumable && d.refuelLight <= 0f && !d.refillable && !d.Breakable;
+
+        /// <summary>Drag a bag stack onto a quick slot: it moves into the slot (the slot's old stack goes back to the bag).</summary>
+        public bool SetQuickFromBag(int q, int bagIndex)
         {
             if (q < 0 || q >= QuickSlotCount) return false;
-            if (d != null && !d.IsConsumable) { UIMessageEvent.Show("Only potions and food go in a quick slot."); return false; }
-            string id = d != null ? d.id : "";
-            for (int o = 0; o < QuickSlotCount; o++) if (o != q && id.Length > 0 && quick[o] == id) quick[o] = quick[q];   // swap if it's in the other one
-            quick[q] = id;
-            Changed?.Invoke();
+            var it = bagIndex >= 0 && bagIndex < Bag.Capacity ? Bag[bagIndex] : null;
+            if (it == null) return false;
+            var d = it.Definition;
+            if (!QuickAllowed(d)) { UIMessageEvent.Show("Only potions and food go in a quick slot."); return false; }
+            var cur = quickStacks[q];
+            if (cur != null && cur.Definition == d)
+            {
+                int move = Mathf.Min(d.maxStack - cur.Count, it.Count);
+                if (move <= 0) { UIMessageEvent.Show("That quick slot is full."); return false; }
+                cur.Count += move;
+                Bag.RemoveAt(bagIndex, move);
+                OnContentsChanged();
+                return true;
+            }
+            // the other slot holds this kind already: the two swap kinds
+            for (int o = 0; o < QuickSlotCount; o++)
+                if (o != q && quick[o] == d.id) { var t = quickStacks[o]; quickStacks[o] = quickStacks[q]; quickStacks[q] = t; quick[o] = quick[q]; quick[q] = d.id; return SetQuickFromBag(q, bagIndex); }
+            var taken = Bag.TakeAt(bagIndex);
+            if (cur != null && cur.Count > 0)
+            {
+                if (Bag.SpaceFor(cur) < cur.Count) { Bag.Add(taken); UIMessageEvent.Warn("No room in your bags for what's in the slot."); OnContentsChanged(); return false; }
+                Bag.Add(cur);
+            }
+            quick[q] = d.id;
+            quickStacks[q] = taken;
+            OnContentsChanged();
             return true;
         }
 
-        /// <summary>Use one of the quick slot's item from the bags (key 1 / 2).</summary>
+        /// <summary>Right-click a quick slot: its potions go back into the bag and the slot is cleared.</summary>
+        public bool ClearQuick(int q)
+        {
+            if (q < 0 || q >= QuickSlotCount) return false;
+            var cur = quickStacks[q];
+            if (cur != null && cur.Count > 0)
+            {
+                if (Bag.SpaceFor(cur) < cur.Count) { UIMessageEvent.Warn("No room in your bags."); return false; }
+                Bag.Add(cur);
+            }
+            quickStacks[q] = null;
+            quick[q] = "";
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Kept for old callers: link a kind (null clears and returns the stack to the bag).</summary>
+        public bool SetQuick(int q, ItemDefinition d)
+        {
+            if (d == null) return ClearQuick(q);
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) return SetQuickFromBag(q, i);
+            return false;
+        }
+
+        /// <summary>Use one from the quick slot (key 1 / 2); run out, it reaches into the bags for the same kind.</summary>
         public bool UseQuick(int q)
         {
             if (!hero.IsAlive) return false;
             var d = QuickItem(q);
             if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion onto it in the inventory."); return false; }
+            var st = quickStacks[q];
+            if (st != null && st.Count > 0)
+                return ConsumeCore(st, () =>
+                {
+                    st.Count--;
+                    if (st.Count <= 0) quickStacks[q] = null;
+                    OnContentsChanged();
+                    return true;
+                });
             for (int i = 0; i < Bag.Capacity; i++)
                 if (Bag[i] != null && Bag[i].Definition == d) return Consume(i);
             UIMessageEvent.Warn("No " + d.displayName + " left.");
@@ -166,13 +230,58 @@ namespace Ashvale.Player
         }
 
         public string[] QuickIds() => (string[])quick.Clone();
+        public int[] QuickCounts() { var c = new int[QuickSlotCount]; for (int q = 0; q < QuickSlotCount; q++) c[q] = QuickCount(q); return c; }
 
-        /// <summary>From a save (null or a wrong length = an old save: the defaults).</summary>
-        public void RestoreQuick(string[] ids)
+        /// <summary>From a save. Old saves (no counts): the slots only named a kind — that kind's potions move out of
+        /// the bag into the slot (one stack's worth), so nothing is lost and the bag gets the room back.</summary>
+        public void RestoreQuick(string[] ids, int[] counts = null)
         {
             for (int q = 0; q < QuickSlotCount; q++)
+            {
                 quick[q] = ids != null && ids.Length == QuickSlotCount ? ids[q] ?? "" : QuickDefaults[q];
-            Changed?.Invoke();
+                quickStacks[q] = null;
+            }
+            for (int q = 0; q < QuickSlotCount; q++)
+            {
+                var d = QuickItem(q);
+                if (d == null) continue;
+                if (counts != null && counts.Length == QuickSlotCount)
+                {
+                    if (counts[q] > 0) quickStacks[q] = new ItemInstance(d, counts[q]);
+                    continue;
+                }
+                if (!QuickAllowed(d)) continue;
+                int want = d.maxStack, got = 0;
+                for (int i = 0; i < Bag.Capacity && got < want; i++)
+                {
+                    var it = Bag[i];
+                    if (it == null || it.Definition != d) continue;
+                    int n = Mathf.Min(want - got, it.Count);
+                    Bag.RemoveAt(i, n);
+                    got += n;
+                }
+                if (got > 0) quickStacks[q] = new ItemInstance(d, got);
+            }
+            OnContentsChanged();
+        }
+
+        /// <summary>Picked-up potions of a quick slot's kind go into the slot first.</summary>
+        int TopUpQuick(ItemInstance item)
+        {
+            var d = item.Definition;
+            if (!QuickAllowed(d)) return 0;
+            int moved = 0;
+            for (int q = 0; q < QuickSlotCount && item.Count > 0; q++)
+            {
+                if (quick[q] != d.id) continue;
+                var st = quickStacks[q];
+                int room = d.maxStack - (st != null ? st.Count : 0);
+                int n = Mathf.Min(room, item.Count);
+                if (n <= 0) continue;
+                if (st == null) quickStacks[q] = new ItemInstance(d, n); else st.Count += n;
+                item.Count -= n; moved += n;
+            }
+            return moved;
         }
 
         void Update()
@@ -282,12 +391,13 @@ namespace Ashvale.Player
             for (int i = 0; i < Equipment.SlotCount; i++) { var it = Gear[(WornSlot)i]; if (it != null) yield return it; }
             for (int b = 0; b < BagSlotCount; b++) if (bags[b] != null) yield return bags[b];
             for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null) yield return Bag[i];
+            for (int q = 0; q < QuickSlotCount; q++) if (quickStacks[q] != null) yield return quickStacks[q];
         }
 
         /// <summary>Remove <paramref name="count"/> of a definition across stacks. False (nothing removed) if there aren't enough.</summary>
         public bool RemoveItems(ItemDefinition def, int count)
         {
-            if (Bag.CountOf(def) < count) return false;
+            if (CountOf(def) < count) return false;
             for (int i = 0; i < Bag.Capacity && count > 0; i++)
             {
                 var it = Bag[i];
@@ -296,6 +406,15 @@ namespace Ashvale.Player
                 Bag.RemoveAt(i, n);
                 count -= n;
             }
+            for (int q = 0; q < QuickSlotCount && count > 0; q++)
+            {
+                var st = quickStacks[q];
+                if (st == null || st.Definition != def) continue;
+                int n = Mathf.Min(count, st.Count);
+                st.Count -= n; count -= n;
+                if (st.Count <= 0) quickStacks[q] = null;
+            }
+            OnContentsChanged();
             return true;
         }
 
@@ -381,7 +500,11 @@ namespace Ashvale.Player
         public int Add(ItemInstance item)
         {
             var def = item.Definition;
-            int added = Bag.Add(item);
+            int start = item.Count;
+            int toQuick = TopUpQuick(item);
+            int added = toQuick + (item.Count > 0 ? Bag.Add(item) : 0);
+            if (toQuick > 0) OnContentsChanged();
+            if (added > start) added = start;
             if (added > 0) EventBus.Publish(new ItemPickedUpEvent { itemId = def.id, count = added });
             if (added == 0) UIMessageEvent.Warn("Inventory full");
             return added;
@@ -403,7 +526,13 @@ namespace Ashvale.Player
             else if (it.Definition.id == UI.SketchMap.ItemId) UI.SketchMap.Toggle();
             else if (it.Definition.id == UI.WorldMap.ItemId) UI.WorldMap.Toggle();
             else if (it.Definition.id == Desert.CampTent.KitItemId) { if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); } }
+            else if (it.Definition.id == ShipsKeyId) Interaction.Corpse.UseKeyNearby(hero, it.Definition);
+            else if (it.Definition.id == Ghost.HoldChart.ItemId) UI.HoldChartWindow.ToggleBook();
+            else if (Ghost.HoldChart.LeafFloor(it.Definition.id) > 0) UIMessageEvent.Show("Your crewmate on deck can copy this leaf into the Hold Chart (ask what he can make).");
         }
+
+        /// <summary>The hold's chest key (Chapter IV): click it in the bag beside a locked chest; right-click drops it.</summary>
+        public const string ShipsKeyId = "item_ships_key";
 
         /// <summary>Wear a bag from the inventory in the first free bag slot.</summary>
         public bool EquipBag(int index)
@@ -579,6 +708,13 @@ namespace Ashvale.Player
                 OnContentsChanged();
                 return true;
             }
+            return ConsumeCore(it, () => Bag.RemoveAt(index, 1));
+        }
+
+        /// <summary>Eat or drink one of this stack (taken by <paramref name="takeOne"/>) if it would do anything.</summary>
+        bool ConsumeCore(ItemInstance it, System.Func<bool> takeOne)
+        {
+            var d = it.Definition;
             bool useful = (d.restoreHealth > 0f && hero.Damageable.Health.Ratio < 1f) ||
                           (d.restoreMana > 0f && hero.Mana.Ratio < 1f) ||
                           (d.restoreStamina > 0f && hero.Stamina.Ratio < 1f) || d.overSeconds > 0f;
@@ -592,7 +728,7 @@ namespace Ashvale.Player
             float calm = sanity != null && Survival.HeroSanity.Active ? Survival.HeroSanity.Calming(d) : 0f;
             if (calm > 0f && d.restoreSanity > 0f && sanity.Value < Survival.HeroSanity.Max - 0.5f) useful = true;
             if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : d.restoreSanity > 0f ? "Your mind is clear enough" : "Already full"); return false; }
-            if (!Bag.RemoveAt(index, 1)) return false;
+            if (!takeOne()) return false;
             if (calm > 0f) sanity.Calm(calm, d.restoreSanity > 0f);
             if (food) survival.Eat(d.restoreHunger);
             if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }

@@ -109,6 +109,8 @@ namespace Ashvale.Save
         public List<SlotItemData> bags = new List<SlotItemData>();
         /// <summary>Item ids linked to the quick slots (keys 1 / 2); "" = empty. Missing in old saves (defaults).</summary>
         public string[] quick;
+        /// <summary>How many each quick slot holds (the slots keep their own stacks). Missing in old saves.</summary>
+        public int[] quickCounts;
     }
 
     [Serializable]

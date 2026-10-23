@@ -1,5 +1,6 @@
 using System.Collections;
 using Ashvale.Audio;
+using Ashvale.Core;
 using Ashvale.Ghost;
 using UnityEngine;
 
@@ -145,6 +146,124 @@ namespace Ashvale.Cinematics
             var hero = Player.Hero.Current;
             if (hero != null) { World.GameSession.PlaceHero(m.OnDeck(GhostShipManager.ArrivalSpot), 0f); }
             m.CampMade();
+        }
+    }
+
+    /// <summary>
+    /// Chapter IV: the survivor has had nothing to eat — he sways at the rail, the rod slips out of his hands and he
+    /// goes down (or, if it happened while you were below, you find him lying there). Two hours: feed him, or he dies.
+    /// </summary>
+    public class BuddyFaintCutscene : StoryScene
+    {
+        bool live; int minutes;
+
+        public static void Play(bool live, int minutesLeft)
+        {
+            var c = Launch<BuddyFaintCutscene>("He Collapses");
+            c.live = live; c.minutes = minutesLeft;
+        }
+
+        static GhostShipManager M => GhostShipManager.Current;
+        Player.Hero hidden;
+        BuddyFisher fisher;
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            var m = M;
+            if (m == null || m.Buddy == null) yield break;
+            var b = m.Buddy.transform;
+            fisher = b.GetComponent<BuddyFisher>();
+            hidden = Player.Hero.Current;
+            if (hidden != null) hidden.gameObject.SetActive(false);
+            cs.Letterbox(true);
+            AudioDirector.MusicOverride = MusicKind.GhostShip;
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
+            string name = m.BuddyName;
+            float pitch = Pitch(m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory");
+            Vector3 head = Head(b);
+            Vector3 side = b.right * 3.6f + b.forward * 1.4f + Vector3.up * 0.9f;   // off his shoulder, out over the rail
+            if (live)
+            {
+                if (fisher != null) fisher.Lying = false;
+                yield return cs.Shot(() => head + side, () => head + side * 0.85f, () => head, () => head, 38f, 34f, 1.4f, 0.003f);
+                yield return cs.Say(name, "Ugh... the deck's tilting. Is the deck tilting? I'm all right. I just need to sit a—", pitch, 1.0f);
+                if (fisher != null) fisher.Lying = true;
+                AudioDirector.Play(SfxKind.Thud, 0.8f, 0.8f, b.position);
+                Vector3 low = b.position + Vector3.up * 0.3f;
+                yield return cs.Shot(() => low + side * 0.9f + Vector3.up * 1.6f, () => low + side * 0.7f + Vector3.up * 1.2f, () => low, () => low, 40f, 36f, 2.2f, 0.004f);
+            }
+            else
+            {
+                if (fisher != null) fisher.Lying = true;
+                Vector3 low = b.position + Vector3.up * 0.3f;
+                yield return cs.Shot(() => low + side + Vector3.up * 2.4f, () => low + side * 0.8f + Vector3.up * 1.6f, () => low, () => low, 42f, 36f, 2.6f, 0.003f);
+            }
+            int h = Mathf.Max(1, Mathf.CeilToInt(minutes / 60f));
+            yield return cs.Say(heroName, live ? name + "! ...He's out cold. Grey as the fog." : name + "? He's lying by the rail, grey-faced, barely breathing.", HeroPitch, 1.0f);
+            yield return cs.Say(heroName, "He hasn't eaten. If I don't get food into him in the next " + (h == 1 ? "hour" : h + " hours") + ", he won't wake up at all.", HeroPitch, 1.4f);
+            yield return cs.Fade(Color.black, 1f, 0.8f);
+        }
+
+        protected override void Finish()
+        {
+            AudioDirector.MusicOverride = null;
+            if (fisher != null) fisher.Lying = true;
+            if (hidden != null) hidden.gameObject.SetActive(true);
+            UIMessageEvent.Warn((M != null ? M.BuddyName : "He") + " has collapsed by the rail. Feed him — talk to him with food in your bag.");
+        }
+    }
+
+    /// <summary>
+    /// Chapter IV: nobody fed him. A short, quiet scene by his body — and without him there is no getting off this ship:
+    /// it counts as your own death (back to the last save, with at least half an hour left to get food into him).
+    /// </summary>
+    public class BuddyDeathCutscene : StoryScene
+    {
+        public static void Play() => Launch<BuddyDeathCutscene>("Alone");
+
+        static GhostShipManager M => GhostShipManager.Current;
+        Player.Hero hidden;
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            var m = M;
+            if (m == null || m.Buddy == null) yield break;
+            var b = m.Buddy.transform;
+            var fisher = b.GetComponent<BuddyFisher>();
+            if (fisher != null) fisher.Lying = true;
+            hidden = Player.Hero.Current;
+            Vector3 from = hidden != null ? hidden.transform.position : b.position + b.right * 3f;
+            if (hidden != null) hidden.gameObject.SetActive(false);
+            cs.Letterbox(true);
+            AudioDirector.MusicOverride = MusicKind.GhostShip;
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.6f));
+            string name = m.BuddyName;
+            Vector3 body = b.position;
+            Vector3 kneel = body + (from - body).normalized * 1.1f; kneel.y = body.y;
+            var hero = HeroActor(kneel);
+            Carry(hero, m.Ship != null ? m.Ship.transform : null);
+            Face(hero, body);
+            Vector3 low = body + Vector3.up * 0.4f;
+            Vector3 eye = low + Vector3.Cross(Vector3.up, (body - kneel).normalized) * 3.2f + Vector3.up * 1.8f;
+            yield return cs.Shot(() => eye, () => eye + Vector3.up * 0.4f, () => low, () => low, 40f, 36f, 2.4f, 0.002f);
+            yield return cs.Say(heroName, name + "? ..." + name + "!", HeroPitch, 1.0f);
+            yield return cs.Say(heroName, "Cold. He's been gone a while.", HeroPitch, 1.2f);
+            Vector3 high = body + Vector3.up * 14f + (from - body).normalized * 6f;
+            yield return cs.Shot(() => high, () => high + Vector3.up * 4f, () => low, () => low, 46f, 50f, 3.4f, 0.001f);
+            yield return cs.Say(heroName, "Nobody to fish. Nobody who'd been aboard her... I'll never get off this ship alone.", HeroPitch, 1.6f);
+            yield return cs.Fade(Color.black, 1f, 1.4f);
+        }
+
+        protected override void Finish()
+        {
+            AudioDirector.MusicOverride = null;
+            if (hidden != null) hidden.gameObject.SetActive(true);
+            var hero = Player.Hero.Current;
+            if (!CutsceneGallery.Testing) BuddyLife.MercyAfterReload = true;
+            UIMessageEvent.Warn("Without him there's no way off this ship. It ends here.");
+            if (hero != null && hero.IsAlive && !CutsceneGallery.Testing) hero.Damageable.Kill();
         }
     }
 }

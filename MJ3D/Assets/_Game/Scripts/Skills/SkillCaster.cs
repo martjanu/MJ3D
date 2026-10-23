@@ -87,7 +87,7 @@ namespace Ashvale.Skills
 
             if (castingSlot >= 0)
             {
-                if (hero.Status.IsStunned) { castingSlot = -1; return; }
+                if (hero.Status.CantAct) { castingSlot = -1; return; }
                 Face(castPoint - transform.position);
                 if (Time.time >= castEnd)
                 {
@@ -108,7 +108,7 @@ namespace Ashvale.Skills
         public bool TryCast(int i, Vector3 aim)
         {
             var s = slots[i];
-            if (s == null || castingSlot >= 0 || hero.Status.IsStunned) return false;
+            if (s == null || castingSlot >= 0 || hero.Status.CantAct) return false;
             if (Time.time < cooldownUntil[i]) { CastFailed?.Invoke(i, "cooldown"); return false; }
             if (!hero.Mana.Spend(s.manaCost)) { CastFailed?.Invoke(i, "mana"); return false; }
             var inv = hero.GetComponent<HeroInventory>();

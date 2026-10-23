@@ -22,6 +22,8 @@ namespace Ashvale.AI
         [Tooltip("What the Captain raises from the graves of his hall.")]
         public EnemyDefinition risen;
         public EnemyDefinition captain;
+        [Tooltip("The hold's dungeon config: the Hold Chart draws its decks on deck too.")]
+        public Dungeon.DungeonConfig holdConfig;
 
         static Chapter4Content cached;
         public static Chapter4Content Get() { if (cached == null) cached = Resources.Load<Chapter4Content>("Chapter4Content"); return cached; }
