@@ -77,6 +77,8 @@ namespace Ashvale.UI
                 buttons[i] = UIFactory.Button("Action " + i, content, "", 17, () => Run(idx));
                 UIFactory.TopLeft((RectTransform)buttons[i].transform, 0f, 78f + i * 46f, w, 40f);
                 labels[i] = buttons[i].GetComponentInChildren<Text>();
+                labels[i].horizontalOverflow = HorizontalWrapMode.Wrap; labels[i].verticalOverflow = VerticalWrapMode.Truncate;
+                labels[i].resizeTextForBestFit = true; labels[i].resizeTextMinSize = 11; labels[i].resizeTextMaxSize = 17;
             }
             gold = UIFactory.Text("Gold", content, "", 15, new Color(1f, 0.85f, 0.35f), TextAnchor.LowerRight);
             UIFactory.TopLeft(gold.rectTransform, 0f, 312f, w, 20f);
@@ -227,6 +229,12 @@ namespace Ashvale.UI
                     float taken = gm != null ? gm.BuddyAsleepFor : 0f;
                     if (taken > 0f) description.text += "\n" + gm.BuddyName + " is asleep in it — there's no room for two. He'll be up in about " + Mathf.Max(1, Mathf.CeilToInt(taken)) + " h.";
                     ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), taken <= 0f, (h, nap) => rest.SleepOnGalleon(h, nap));
+                    if (taken > 0f)
+                    {
+                        float wait = taken + 0.1f;
+                        actions.Add(new Action { label = "Wait until he wakes (" + wait.ToString("0.#") + " h)", enabled = true,
+                            run = () => { if (rest.WaitFor(wait, "You sit down against the mast and wait. " + gm.BuddyName + " snores in the tent.", gm.BuddyName + " crawls out of the tent, yawning. The tent is yours.")) Close(); } });
+                    }
                     break;
                 }
                 case ServicePoint.ManaRoaster:
@@ -279,38 +287,48 @@ namespace Ashvale.UI
                     var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
                     var bag = hero.GetComponent<HeroInventory>();
                     var sess = GameSession.Current;
-                    int stored = sess != null ? sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) : 0;
+                    const string WKey = Ghost.GhostShipManager.FilterWaterKey, SKey = Ghost.GhostShipManager.FilterSaltKey;
+                    int stored = sess != null ? sess.Flags.Number(WKey, 0) : 0;
+                    int saltReady = sess != null ? sess.Flags.Number(SKey, 0) : 0;
+                    bool clogged = saltReady >= Ghost.GhostShipManager.FilterSaltMax;
                     int skins = 0, empty = 0;
                     if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
                     Services.TryGet(out Items.GameDatabase wdb);
                     var sea = wdb != null ? wdb.FindItem("item_bucket_seawater") : null;
                     var pail = wdb != null ? wdb.FindItem("item_bucket_empty") : null;
+                    var saltDef = wdb != null ? wdb.FindItem(Ghost.HolyBomb.SaltId) : null;
                     int buckets = sea != null && bag != null ? bag.CountOf(sea) : 0;
-                    description.text = "A barrel, layers of sand, charcoal and cloth. Seawater goes in at the top; what drips out of the bottom is cold, flat and drinkable.\n" +
-                                       "Filtered water in it: " + (stored == 0 ? "none — pour in a bucket of seawater." : stored + (stored == 1 ? " drink." : " drinks.")) +
-                                       (skins == 0 ? "\nYou have nothing to carry water in." : empty > 0 ? "\nYour waterskin could use filling (" + Ghost.GhostShipManager.SkinDrinks + " drinks' worth)." : "");
-                    actions.Add(new Action { label = buckets > 0 ? "Pour in a bucket of seawater (+" + Ghost.GhostShipManager.BucketDrinks + ")" : "Pour in a bucket of seawater (you have none — the rope's at the rail)",
-                        enabled = buckets > 0 && stored < Ghost.GhostShipManager.FilterMax, run = () =>
+                    description.text = "A barrel of sand, charcoal and cloth. Seawater in at the top, drinkable water out of the bottom.\n" +
+                                       "Clean water: " + (stored == 0 ? "none" : stored + " / " + Ghost.GhostShipManager.FilterMax + " drinks") +
+                                       "     Salt on the cloth: " + saltReady + " / " + Ghost.GhostShipManager.FilterSaltMax +
+                                       (clogged ? "\nThe cloth is caked solid with salt — nothing gets through. Scrape it off." : "") +
+                                       (skins == 0 ? "\nYou have nothing to carry water in." : "");
+                    actions.Add(new Action { label = clogged ? "Pour in seawater (clogged with salt)" : buckets > 0 ? "Pour in seawater (+" + Ghost.GhostShipManager.BucketDrinks + ")" : "Pour in seawater (no full bucket)",
+                        enabled = buckets > 0 && !clogged && stored < Ghost.GhostShipManager.FilterMax, run = () =>
                         {
                             if (!bag.RemoveItems(sea, 1)) return;
                             if (pail != null) bag.Bag.Add(new Items.ItemInstance(pail, 1));
-                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Min(Ghost.GhostShipManager.FilterMax, stored + Ghost.GhostShipManager.BucketDrinks));
-                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterSaltKey, sess.Flags.Number(Ghost.GhostShipManager.FilterSaltKey, 0) + 1);   // every bucket leaves its salt on the cloth
+                            sess.Flags.SetNumber(WKey, Mathf.Min(Ghost.GhostShipManager.FilterMax, sess.Flags.Number(WKey, 0) + Ghost.GhostShipManager.BucketDrinks));
+                            int salt = sess.Flags.Number(SKey, 0) + 1;   // every bucket leaves its salt on the cloth
+                            sess.Flags.SetNumber(SKey, salt);
                             Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.4f, 1.3f);
-                            UIMessageEvent.Show("You tip the bucket into the filter. Grey water soaks down through the sand; clean drops start to fall into the barrel. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
+                            UIMessageEvent.Show(salt >= Ghost.GhostShipManager.FilterSaltMax
+                                ? "You tip the bucket in. The water barely seeps through — the cloth is crusted grey with salt. Scrape it before the next bucket."
+                                : "You tip the bucket into the filter. Clean drops start to fall into the barrel. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
                         } });
-                    int saltReady = sess != null ? sess.Flags.Number(Ghost.GhostShipManager.FilterSaltKey, 0) : 0;
-                    var saltDef = wdb != null ? wdb.FindItem(Ghost.HolyBomb.SaltId) : null;
-                    actions.Add(new Action { label = saltReady > 0 ? "Scrape the salt off the cloth (" + saltReady + ")" : "Scrape the salt off the cloth (none yet — filter more water)", enabled = saltReady > 0 && saltDef != null, run = () =>
+                    actions.Add(new Action { label = saltReady > 0 ? "Scrape off the salt (" + saltReady + ")" : "Scrape off the salt (none yet)", enabled = saltReady > 0 && saltDef != null, run = () =>
                         {
-                            int got = 0; for (int i = 0; i < saltReady; i++) { if (bag.Bag.Add(new Items.ItemInstance(saltDef, 1)) <= 0) break; got++; }
-                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterSaltKey, saltReady - got);
-                            if (got > 0) UIMessageEvent.Show("You scrape the grey crust off the filter cloth: " + got + " pinch" + (got == 1 ? "" : "es") + " of sea salt.", new Color(0.9f, 0.9f, 0.85f)); else UIMessageEvent.Warn("Your bag is full.");
+                            int have = sess.Flags.Number(SKey, 0);
+                            int got = 0; for (int i = 0; i < have; i++) { if (bag.Bag.Add(new Items.ItemInstance(saltDef, 1)) <= 0) break; got++; }
+                            sess.Flags.SetNumber(SKey, have - got);
+                            if (got > 0) UIMessageEvent.Show("You scrape the grey crust off the filter cloth: " + got + " pinch" + (got == 1 ? "" : "es") + " of sea salt." + (have - got > 0 ? " Your bag can't take the rest." : ""), new Color(0.9f, 0.9f, 0.85f));
+                            else UIMessageEvent.Warn("Your bag is full.");
                         } });
                     actions.Add(new Action { label = "Drink (1)", enabled = stored >= 1 && dn != null && dn.Water < 0.995f, run = () =>
-                        { if (Desert.WaterSource.DrinkHere(hero, "the filter")) sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Max(0, sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) - 1)); } });
-                    actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin (" + Ghost.GhostShipManager.SkinDrinks + ")", enabled = empty > 0 && stored >= Ghost.GhostShipManager.SkinDrinks, run = () =>
-                        { if (Desert.WaterSource.FillHere(hero, "the filter")) sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Max(0, sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) - Ghost.GhostShipManager.SkinDrinks)); } });
+                        { if (Desert.WaterSource.DrinkHere(hero, "the filter")) sess.Flags.SetNumber(WKey, Mathf.Max(0, sess.Flags.Number(WKey, 0) - 1)); } });
+                    actions.Add(new Action { label = skins == 0 ? "Fill waterskin (you have none)" : empty == 0 ? "Fill waterskin (it's full)" : "Fill waterskin (" + Ghost.GhostShipManager.SkinDrinks + ")",
+                        enabled = empty > 0 && stored >= Ghost.GhostShipManager.SkinDrinks, run = () =>
+                        { if (Desert.WaterSource.FillHere(hero, "the filter")) sess.Flags.SetNumber(WKey, Mathf.Max(0, sess.Flags.Number(WKey, 0) - Ghost.GhostShipManager.SkinDrinks)); } });
                     break;
                 }
                 case ServicePoint.RopeBucket:
@@ -346,17 +364,26 @@ namespace Ashvale.UI
                     // a nap must end before the light changes (that's what the last chip is for)
                     sleepChips[i].interactable = sleepAllowed && (last || NapHours[i] < sleepUntil - 0.25f);
                 }
-            float top = 78f + (sleepShown ? 76f : 0f);
+            // the window grows to fit: the text never runs under the buttons, and a long label shrinks to fit its button
+            float descH = Mathf.Max(40f, Mathf.Ceil(description.preferredHeight) + 4f);
+            var dr = description.rectTransform; dr.sizeDelta = new Vector2(dr.sizeDelta.x, descH);
+            ((RectTransform)sleepRow.transform).anchoredPosition = new Vector2(0f, -(descH + 8f));
+            float top = descH + 8f + (sleepShown ? 76f : 0f);
+            int shown = 0;
             for (int i = 0; i < MaxActions; i++)
             {
                 bool used = i < actions.Count;
                 ((RectTransform)buttons[i].transform).anchoredPosition = new Vector2(0f, -(top + i * 46f));
                 buttons[i].gameObject.SetActive(used);
                 if (!used) continue;
+                shown++;
                 labels[i].text = actions[i].label;
                 buttons[i].interactable = actions[i].enabled;
             }
             gold.text = "Gold: " + rest.Gold;
+            float goldY = top + shown * 46f + 2f;
+            ((RectTransform)gold.transform).anchoredPosition = new Vector2(0f, -goldY);
+            if (Root != null) Root.sizeDelta = new Vector2(Root.sizeDelta.x, Mathf.Max(220f, goldY + 22f + 70f));
         }
 
         void ShowSleep(string untilLabel, float untilHours, bool allowed, System.Func<float, bool, bool> run)

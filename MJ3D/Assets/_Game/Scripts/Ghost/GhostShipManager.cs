@@ -108,7 +108,7 @@ namespace Ashvale.Ghost
         IEnumerator Start()
         {
             yield return null;
-            if (TitleScene.Active) yield break;
+            if (TitleScene.Active) { TitleBackdrop(); yield break; }
             var seaGo = GameObject.Find("Sea");
             if (seaGo != null) { var sea = seaGo.GetComponent<SeaSurface>() ?? seaGo.AddComponent<SeaSurface>(); sea.Flow = new Vector2(0f, -Speed); }
             Ship = ShipRig.Spawn(ghostModel, transform, new Vector3(0f, SaltreachMap.SeaLevel, 0f), 0f, true, true, "The Galleon");
@@ -228,12 +228,30 @@ namespace Ashvale.Ghost
             Bucket = GhostProps.RopeBucket(root, OnDeck(BucketSpot), Ship.transform.TransformDirection(Vector3.left));
         }
 
+        /// <summary>Behind the title menu (a save in Chapter IV): the galleon in her fog with the camp up and her green
+        /// lamps lit, nothing else — no hero, no survivor, no saving. The scene fog comes from <see cref="Update"/> as in play.</summary>
+        void TitleBackdrop()
+        {
+            var seaGo = GameObject.Find("Sea");
+            if (seaGo != null) { var sea = seaGo.GetComponent<SeaSurface>() ?? seaGo.AddComponent<SeaSurface>(); sea.Flow = new Vector2(0f, -Speed); }
+            Ship = ShipRig.Spawn(ghostModel, transform, new Vector3(0f, SaltreachMap.SeaLevel, 0f), 0f, true, true, "The Galleon");
+            if (Ship == null) return;
+            SheerRags();
+            try { BuildCamp(); ShowCamp(true); } catch (System.Exception e) { Debug.LogWarning("[Ghost] title camp: " + e.Message); }
+            BuildWake();
+            new GameObject("Deck Fog").AddComponent<DeckFog>().transform.SetParent(transform, false);
+            titleBackdrop = true;
+        }
+        bool titleBackdrop;
+
         /// <summary>The rope-and-bucket at the port rail, by the filter.</summary>
         public static readonly Vector2 BucketSpot = new Vector2(-6.0f, -6.9f);
         public GameObject Bucket { get; private set; }
         public const string FilterWaterKey = "c4_filter_water", FilterSaltKey = "c4_filter_salt", SkinGivenFlag = "c4_skin_given";
         /// <summary>Filtered water in the filter, in drinks (a bucket of seawater makes 4; filling a waterskin takes 2).</summary>
         public const int BucketDrinks = 4, SkinDrinks = 2, FilterMax = 8;
+        /// <summary>This much salt caked on the cloth and the filter clogs: no water gets through until it's scraped off.</summary>
+        public const int FilterSaltMax = 20;
 
         /// <summary>Show or hide the camp's things (the intro builds them before your eyes).</summary>
         public void ShowCamp(bool on)
@@ -380,8 +398,9 @@ namespace Ashvale.Ghost
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float day = DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart);
             // fog everywhere, the deck too: a grey wall a few metres past her rails by day, black by night
-            DayNightLighting.StormFog = 1f;
-            DayNightLighting.StormViewDistance = 22f;
+            // the title menu: she herself stays clear, the fog is a solid grey wall just past her (start ~60 m, end ~125 m)
+            DayNightLighting.StormFog = titleBackdrop ? 1f : 0.8f;
+            DayNightLighting.StormViewDistance = titleBackdrop ? 110f : 32f;
             DayNightLighting.StormColor = Color.Lerp(new Color(0.01f, 0.01f, 0.012f), new Color(0.46f, 0.42f, 0.41f), Mathf.Clamp01(day * 1.6f));
             if (!ready) return;
             // her deck is safe: you heal and rest easy aboard
@@ -519,8 +538,8 @@ namespace Ashvale.Ghost
             foreach (var l in hero.GetComponentsInChildren<Light>(true))
             {
                 if (!heroLights.TryGetValue(l, out var orig)) { orig = new Vector2(l.range, l.intensity); heroLights[l] = orig; }
-                l.range = orig.x * 0.65f;
-                l.intensity = orig.y * 0.85f;
+                l.range = orig.x * 0.8f;
+                l.intensity = orig.y * 0.95f;
             }
         }
 

@@ -145,6 +145,11 @@ namespace Ashvale.UI
                 float pct = it.Durability01;
                 string col = pct > 0.5f ? Gray : pct > 0.2f ? Gold : Red;
                 sb.Append("<color=").Append(col).Append(">Durability ").Append(Mathf.CeilToInt(it.Durability)).Append(" / ").Append(Mathf.RoundToInt(it.MaxDurability)).Append("</color>\n");
+                if (d.IsEquippable && !d.IsLight)
+                    sb.Append("<color=").Append(Gray).Append(">").Append(Player.HeroInventory.IsMagicGear(d) ? "Wears out as you cast spells" + (Player.HeroInventory.MagicPower(it) >= 1.6f ? " — fast, its magic is strong" : "")
+                        : d.slot == EquipSlot.Weapon ? "Wears out with every blow it lands"
+                        : Player.HeroInventory.IsCloth(it) ? "Wears out as you wear it, and tears when you're hit"
+                        : "Wears out from blows you take").Append("</color>\n");
             }
             else if (d.IsEquippable) sb.Append("<color=").Append(Gray).Append(">Never breaks</color>\n");
 

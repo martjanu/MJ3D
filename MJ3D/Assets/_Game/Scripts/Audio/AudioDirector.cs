@@ -140,7 +140,12 @@ namespace Ashvale.Audio
             bool dayParity = s != null && s.Clock != null && (s.Clock.Day % 2 == 0);
             if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : (currentFloor >= 3 ? MusicKind.CaveDeep : MusicKind.Cave); a = AmbienceKind.Cave; }
             else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : (dayParity ? MusicKind.TownDay2 : MusicKind.TownDay); a = night ? AmbienceKind.Night : AmbienceKind.Village; }
-            else if (scene == GameSession.TitleScene) { m = TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title; a = TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night; }
+            else if (scene == GameSession.TitleScene)
+            {
+                // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
+                m = TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+            }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.None; }
             else if (scene == GameSession.CoastScene)
             {
@@ -174,12 +179,13 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon;
         bool TitleIsCoast() { TitleIsDesert(); return titleCoast; }
+        bool TitleIsGalleon() { TitleIsDesert(); return titleGalleon; }
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleCoast = World.TitleScene.SaveInChapter3(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); }
             return titleDesert;
         }
 

@@ -29,7 +29,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class TownInteriorsPass
     {
-        const string ScenePath = "Assets/_Game/Scenes/Town.unity";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity";
         const string MatDir = "Assets/_Game/Materials/Town/Interiors";
         const string MD = "Assets/_Game/Art/Kenney/MiniDungeon/", FT = "Assets/_Game/Art/Kenney/FantasyTown/", DS = "Assets/_Game/Art/Kenney/Desert/";
         const string DecorName = "Interior Decor";

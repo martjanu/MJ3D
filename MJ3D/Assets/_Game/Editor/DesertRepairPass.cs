@@ -13,7 +13,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class DesertRepairPass
     {
-        const string ScenePath = "Assets/_Game/Scenes/Desert.unity";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
 
         struct PoiData { public string id, icon, msg; public float radius; }
 

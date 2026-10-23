@@ -20,7 +20,7 @@ namespace Ashvale.EditorTools
     public static class Batch19Pass
     {
         const string ItemDir = "Assets/_Game/Data/Items", LootDir = "Assets/_Game/Data/Loot", IconDir = "Assets/_Game/Art/Resources/Icons";
-        const string DesertScene = "Assets/_Game/Scenes/Desert.unity";
+        const string DesertScene = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
 
         [MenuItem("Ashvale/Apply Batch 19 (economy, spells, oasis pool, coast sign)")]
         public static void Run()

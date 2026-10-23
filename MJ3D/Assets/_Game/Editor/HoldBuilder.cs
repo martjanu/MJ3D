@@ -4,6 +4,7 @@ using Ashvale.Combat;
 using Ashvale.Dialogue;
 using Ashvale.Npc;
 using Ashvale.Quests;
+using Ashvale.Stats;
 using Ashvale.Dungeon;
 using Ashvale.Ghost;
 using Ashvale.Items;
@@ -237,12 +238,64 @@ namespace Ashvale.EditorTools
             EditorUtility.SetDirty(d); return d;
         }
 
+        // ---------------- Chapter IV gear (the hold's loot) and durability for the old jewellery ----------------
+
+        static StatBonus B(Stat s, float flat, float pct = 0f) => new StatBonus(s, flat, pct);
+
+        /// <summary>A gear piece cloned from an existing one (icon, model look, rarity rules), then given its own stats.</summary>
+        static ItemDefinition Gear(string protoId, string id, string name, string desc, float armor, float maxDur, int value, Color color, GearRole role, params StatBonus[] bonuses)
+        {
+            var proto = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemDir + "/" + protoId + ".asset");
+            string p = ItemDir + "/" + id + ".asset";
+            var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(p);
+            if (d == null) { d = Object.Instantiate(proto); AssetDatabase.CreateAsset(d, p); }
+            else EditorUtility.CopySerialized(proto, d);
+            d.name = id; d.id = id; d.displayName = name; d.description = desc;
+            d.armor = armor; d.maxDurability = maxDur; d.value = value; d.iconColor = color; d.role = role; d.bonuses = bonuses;
+            d.shortLabel = name.Substring(0, 2).ToUpperInvariant();
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        static ItemDefinition[] ChapterGear()
+        {
+            // the jewellery and staffs that never wore out now do (old saves load them full)
+            foreach (var (id, dur) in new[] { ("item_apprentice_staff", 60f), ("item_ember_staff", 80f), ("item_copper_ring", 40f), ("item_band_of_might", 50f), ("item_ring_of_the_fox", 50f),
+                                              ("item_pearl_ring", 45f), ("item_bone_amulet", 40f), ("item_sages_pendant", 50f), ("item_coral_charm", 55f) })
+            {
+                var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemDir + "/" + id + ".asset");
+                if (d != null && d.maxDurability <= 0f) { d.maxDurability = dur; EditorUtility.SetDirty(d); }
+            }
+            var list = new[]
+            {
+                Gear("item_apprentice_robe", "item_drowned_officers_coat", "Drowned Officer's Coat", "A ship's officer's coat, sea-black and stiff with salt. Whoever wore it last still left some of his will in the weave: spells come easier in it.",
+                     2.5f, 70f, 340, new Color(0.25f, 0.35f, 0.5f), GearRole.Mage, B(Stat.SpellPower, 0f, 0.14f), B(Stat.ManaRegen, 0.6f), B(Stat.MaxMana, 20f)),
+                Gear("item_scholars_hat", "item_witchlight_hood", "Witch-Light Hood", "A deep hood of grey sailcloth. In the dark a green glimmer stays caught in its folds.",
+                     1f, 45f, 220, new Color(0.35f, 0.7f, 0.5f), GearRole.Mage, B(Stat.SpellPower, 0f, 0.09f), B(Stat.MaxMana, 20f)),
+                Gear("item_sages_pendant", "item_sea_glass_pendant", "Sea-Glass Pendant", "A shard of green sea-glass in a wire cage. Hold it to the light and there's a drowned sky inside.",
+                     0f, 50f, 300, new Color(0.4f, 0.85f, 0.7f), GearRole.Mage, B(Stat.SpellPower, 0f, 0.15f), B(Stat.ManaRegen, 0.5f)),
+                Gear("item_coral_charm", "item_drowned_signet", "Drowned Man's Signet", "A heavy gold signet, the crest worn smooth by the sea. Cold on the finger, and the head clears.",
+                     0f, 45f, 260, new Color(0.85f, 0.7f, 0.35f), GearRole.Any, B(Stat.Intelligence, 3f), B(Stat.MaxMana, 15f)),
+                Gear("item_ember_staff", "item_ghostwood_staff", "Ghostwood Staff", "Pale driftwood from the galleon's broken yard, bound in tarred cord. It hums when the fog is thick.",
+                     0f, 90f, 380, new Color(0.7f, 0.8f, 0.8f), GearRole.Mage, B(Stat.SpellPower, 0f, 0.3f), B(Stat.ManaRegen, 0.7f), B(Stat.MaxMana, 25f)),
+                Gear("item_sou_wester", "item_salt_tricorn", "Salt-Crusted Tricorn", "A boarding officer's hat, the brim white with dried salt. Keeps the rain off and the blows a little.",
+                     1.5f, 45f, 170, new Color(0.3f, 0.3f, 0.32f), GearRole.Any, B(Stat.MaxHealth, 20f), B(Stat.Vitality, 1f)),
+                Gear("item_oilskin_coat", "item_bosuns_oilcloth", "Bosun's Oilcloth", "A long tarred oilcloth coat. Nothing gets through it but cold — and not much of that.",
+                     4f, 70f, 270, new Color(0.22f, 0.24f, 0.2f), GearRole.Any, B(Stat.Vitality, 2f), B(Stat.MaxHealth, 25f)),
+                Gear("item_iron_gauntlets", "item_barnacle_gauntlets", "Barnacled Gauntlets", "Iron gauntlets dredged up from the bilge, crusted with barnacles. They hit like a ship's ram.",
+                     5f, 130f, 230, new Color(0.45f, 0.5f, 0.48f), GearRole.Warrior, B(Stat.Strength, 2f), B(Stat.AttackDamage, 2f)),
+                Gear("item_sea_boots", "item_boarding_boots", "Boarding Boots", "Hobnailed sea boots for leaping a gunwale. They grip a wet deck like nothing else.",
+                     3.5f, 70f, 190, new Color(0.35f, 0.28f, 0.2f), GearRole.Any, B(Stat.MoveSpeed, 0f, 0.06f), B(Stat.Dexterity, 1f)),
+                Gear("item_band_of_might", "item_captains_bone_ring", "Captain's Bone Ring", "Carved from a sailor's knuckle-bone and bound in gold. The hand that wears it doesn't shake.",
+                     0f, 50f, 240, new Color(0.85f, 0.82f, 0.72f), GearRole.Warrior, B(Stat.Strength, 3f), B(Stat.AttackDamage, 2f)),
+            };
+            AddToDb(list);
+            return list;
+        }
+
         static List<EnemyDefinition> Hauntings(ItemDefinition tea)
         {
-            var gear = new List<ItemDefinition>();
-            var cap = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_DeepFishman.asset");
-            if (cap != null && cap.gearPool != null) gear.AddRange(cap.gearPool);
-            var g = gear.ToArray();
+            var g = ChapterGear();   // the hold's loot: Chapter IV's own gear (the old "deep fishman" pool was empty)
             var salted = Item("item_salted_fish", false);
             var potion = Item("item_minor_health_potion", false);
             var mana = Item("item_minor_mana_potion", false);
@@ -478,7 +531,7 @@ namespace Ashvale.EditorTools
 
         static void Scene(DungeonConfig cfg, ShipHoldLook look)
         {
-            string src = ScenesDir + "/Dungeon.unity", dst = ScenesDir + "/" + GameSession.HoldScene + ".unity";
+            string src = ScenesDir + "/Chapter1 Ashvale/Dungeon.unity", dst = ScenesDir + "/Chapter4 Galleon/" + GameSession.HoldScene + ".unity";
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(dst) != null) AssetDatabase.DeleteAsset(dst);
             AssetDatabase.CopyAsset(src, dst);
             var scene = EditorSceneManager.OpenScene(dst, OpenSceneMode.Single);

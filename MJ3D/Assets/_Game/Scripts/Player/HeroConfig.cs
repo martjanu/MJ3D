@@ -55,6 +55,14 @@ namespace Ashvale.Player
         [Min(0)] public float magicWearManaLife = 4000f;
         [Tooltip("Clothes (no armor, only sun / cold / sand protection) wear this much slower from hits than armor.")]
         [Range(0f, 1f)] public float clothWearFactor = 0.12f;
+        [Tooltip("Spells a worn magic piece survives at an average magic bonus (stronger magic burns out sooner). 0 = never.")]
+        [Min(0)] public float magicWearCasts = 450f;
+        [Tooltip("In-game hours of wearing before clothes (hats, coats, wraps, soft boots) wear through on their own.")]
+        [Min(0)] public float clothLifeHours = 240f;
+        [Tooltip("In-game hours before armour, jewellery and magic gear wear through from time alone (on top of hits / spells).")]
+        [Min(0)] public float armorLifeHours = 1200f, jewelLifeHours = 900f, magicLifeHours = 1500f;
+        [Tooltip("Durability every worn piece of clothing loses per physical hit, times (1 + damage / 40).")]
+        [Min(0)] public float clothHitWear = 0.8f;
 
         [Header("Weight")]
         [Tooltip("Slowest speed multiplier when far over the weight limit.")]

@@ -52,6 +52,7 @@ MonoBehaviour:
   visualPrefab: {fileID: 7074015151292516925, guid: c37c481eac286094e9301f98f65d29cb, type: 3}
   visualTint: {r: 0.55, g: 0.6, b: 0.4, a: 1}
   creature: 0
+  creatureModel: 
   color: {r: 0.55, g: 0.6, b: 0.4, a: 1}
   bodyMaterial: {fileID: 2100000, guid: 96edf4c5537c19541b7b1fd84d3fafb2, type: 2}
   scale: 1.05

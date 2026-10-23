@@ -191,7 +191,7 @@ namespace Ashvale.EditorTools
 
         static void Scene(string sceneName, DungeonConfig cfg, System.Action<DungeonManager> setup)
         {
-            string src = ScenesDir + "/Dungeon.unity", dst = ScenesDir + "/" + sceneName + ".unity";
+            string src = ScenesDir + "/Chapter1 Ashvale/Dungeon.unity", dst = ScenesDir + "/Chapter2 Sunscar/" + sceneName + ".unity";
             string cfgPath = "Assets/_Game/Data/Dungeon/DungeonConfig_" + sceneName + ".asset";   // the cfg reference may be unloaded by the previous scene switch
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(dst) != null) AssetDatabase.DeleteAsset(dst);
             AssetDatabase.CopyAsset(src, dst);

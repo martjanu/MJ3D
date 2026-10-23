@@ -29,7 +29,7 @@ namespace Ashvale.EditorTools
             PrefabUtility.UnloadPrefabContents(rig);
 
             // the chest in the guild
-            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Town.unity", OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", OpenSceneMode.Single);
             var old = GameObject.Find("Guild Storage Chest");
             if (old != null) Object.DestroyImmediate(old);
             var guild = GameObject.Find("Adventurers' Guild");

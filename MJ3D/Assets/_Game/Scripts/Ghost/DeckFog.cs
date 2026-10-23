@@ -20,7 +20,7 @@ namespace Ashvale.Ghost
             ship = m != null && m.Ship != null ? m.Ship.transform : null;
             mat = SeaFog.FogMaterial();
             var rng = new System.Random(41);
-            int n = 34;
+            int n = 20;   // lighter than it was: a haze, not a blanket
             sheets = new Transform[n]; alpha = new float[n];
             for (int i = 0; i < n; i++)
             {
@@ -45,7 +45,7 @@ namespace Ashvale.Ghost
             var s = World.GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float k = Mathf.Clamp01(World.DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart) * 1.6f);
-            var c = new Color(0.62f * k, 0.6f * k, 0.6f * k, 0.2f * k);
+            var c = new Color(0.62f * k, 0.6f * k, 0.6f * k, 0.11f * k);
             mat.color = c;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             for (int i = 0; i < sheets.Length; i++)

@@ -22,7 +22,7 @@ namespace Ashvale.EditorTools
         [MenuItem("Ashvale/Dress Town")]
         public static void Dress()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Town.unity");
+            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity");
             var rng = new System.Random(31);
             int trees = 0, lamps = 0, scatter = 0;
             var treePositions = new List<Vector3>();

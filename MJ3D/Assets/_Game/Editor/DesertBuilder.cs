@@ -26,7 +26,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static partial class DesertBuilder
     {
-        const string ScenePath = "Assets/_Game/Scenes/Desert.unity";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
         const string ItemDir = "Assets/_Game/Data/Items", EnemyDir = "Assets/_Game/Data/Enemies", LootDir = "Assets/_Game/Data/Loot";
         const string ShopDir = "Assets/_Game/Data/Shops", SkillDir = "Assets/_Game/Data/Skills", NpcDir = "Assets/_Game/Data/Npcs", DlgDir = "Assets/_Game/Data/Dialogues", QuestDir = "Assets/_Game/Data/Quests";
         const string MatDir = "Assets/_Game/Materials/Desert";
@@ -430,8 +430,8 @@ namespace Ashvale.EditorTools
 
             Physics.SyncTransforms();
             surface.BuildNavMesh();
-            if (!AssetDatabase.IsValidFolder("Assets/_Game/Scenes/Desert")) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Desert");
-            const string navPath = "Assets/_Game/Scenes/Desert/NavMesh-Desert.asset";
+            if (!AssetDatabase.IsValidFolder("Assets/_Game/Scenes/Chapter2 Sunscar/Desert")) AssetDatabase.CreateFolder("Assets/_Game/Scenes/Chapter2 Sunscar", "Desert");
+            const string navPath = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert/NavMesh-Desert.asset";
             AssetDatabase.DeleteAsset(navPath);
             AssetDatabase.CreateAsset(surface.navMeshData, navPath);
 
@@ -509,9 +509,9 @@ namespace Ashvale.EditorTools
                     al[iz, ix, 0] = 1f - rk; al[iz, ix, 1] = rk;
                 }
             data.SetAlphamaps(0, 0, al);
-            if (!AssetDatabase.IsValidFolder("Assets/_Game/Scenes/Desert")) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Desert");
-            AssetDatabase.DeleteAsset("Assets/_Game/Scenes/Desert/Terrain-Desert.asset");
-            AssetDatabase.CreateAsset(data, "Assets/_Game/Scenes/Desert/Terrain-Desert.asset");
+            if (!AssetDatabase.IsValidFolder("Assets/_Game/Scenes/Chapter2 Sunscar/Desert")) AssetDatabase.CreateFolder("Assets/_Game/Scenes/Chapter2 Sunscar", "Desert");
+            AssetDatabase.DeleteAsset("Assets/_Game/Scenes/Chapter2 Sunscar/Desert/Terrain-Desert.asset");
+            AssetDatabase.CreateAsset(data, "Assets/_Game/Scenes/Chapter2 Sunscar/Desert/Terrain-Desert.asset");
             var go = Terrain.CreateTerrainGameObject(data);
             go.name = "Sand";
             go.transform.SetParent(parent, false);

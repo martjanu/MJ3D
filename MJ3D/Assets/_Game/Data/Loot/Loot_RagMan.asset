@@ -24,5 +24,15 @@ MonoBehaviour:
     min: 1
     max: 1
   gearChance: 0.2
-  gearPool: []
+  gearPool:
+  - {fileID: 11400000, guid: 78f8e35fc86c3af469fcd39ee7c7c91e, type: 2}
+  - {fileID: 11400000, guid: fe37e6736d6342544a30470f7b0058e7, type: 2}
+  - {fileID: 11400000, guid: 3b7d2d6ff70bcb843aa0e403844ffa30, type: 2}
+  - {fileID: 11400000, guid: 66bb5d8ae8de498428973abafa1fd3c9, type: 2}
+  - {fileID: 11400000, guid: 7635f164cb3d0194bb9933f93fddd3a3, type: 2}
+  - {fileID: 11400000, guid: 14b23c5de89de294daf46c7a4b3a4c66, type: 2}
+  - {fileID: 11400000, guid: 3bf1a031358ca37488114d05a9e96c79, type: 2}
+  - {fileID: 11400000, guid: fdd9668ede93f18438eb1c188e9cd405, type: 2}
+  - {fileID: 11400000, guid: d95c3b2f28897294588f4df1fab83986, type: 2}
+  - {fileID: 11400000, guid: ef53aa1c56aa0ce4ebbd6811d6390426, type: 2}
   luck: 0.1

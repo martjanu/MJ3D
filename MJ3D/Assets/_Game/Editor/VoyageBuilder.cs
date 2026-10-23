@@ -21,7 +21,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class VoyageBuilder
     {
-        const string ScenePath = "Assets/_Game/Scenes/Voyage.unity";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter3 Saltreach/Voyage.unity";
         const string TestDir = "Assets/_Game/Scenes/Tests";
         const string ItemDir = "Assets/_Game/Data/Items", QuestDir = "Assets/_Game/Data/Quests", NpcDir = "Assets/_Game/Data/Npcs", DlgDir = "Assets/_Game/Data/Dialogues";
         const string IconDir = "Assets/_Game/Art/Resources/Icons";

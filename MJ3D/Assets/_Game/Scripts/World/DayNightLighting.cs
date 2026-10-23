@@ -157,7 +157,7 @@ namespace Ashvale.World
                 RenderSettings.fogMode = FogMode.Linear;
                 float storm = Mathf.Clamp01(StormFog);
                 var sand = StormColor * Mathf.Lerp(0.25f, 1f, day);
-                float view = Mathf.Clamp(StormViewDistance, 8f, 60f);
+                float view = Mathf.Clamp(StormViewDistance, 8f, 200f);   // the galleon behind the title menu asks for a far wall
                 float blind = Mathf.Clamp01(RainBlind);
                 RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(fogStart, view * 0.55f, storm), view * 0.62f, blind);
                 RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(fogEnd, view + 14f, storm), view + 7f, blind);

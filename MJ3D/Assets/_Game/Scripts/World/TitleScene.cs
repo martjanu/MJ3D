@@ -62,10 +62,30 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>The saved game has reached Chapter IV (the galleon).</summary>
+        public static bool SaveInChapter4()
+        {
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.GhostShipScene || d.scene == GameSession.HoldScene || (d.flags != null && d.flags.Contains("chapter4_started"));
+            }
+            catch (System.Exception) { return false; }
+        }
+
         IEnumerator Start()
         {
             Loaded = false;
             yaw = startYaw;
+            if (SaveInChapter4() && Application.CanStreamedLevelBeLoaded(GameSession.GhostShipScene))
+            {
+                // the rule: the menu shows the chapter the save is in — Chapter IV is the galleon in her fog, a grey morning
+                DayNightLighting.PreviewHour = 10.5f;
+                yield return StartCoroutine(LoadGalleon());
+                yield break;
+            }
             bool coast = SaveInChapter3() && Application.CanStreamedLevelBeLoaded(GameSession.CoastScene);
             if (coast)
             {
@@ -97,6 +117,24 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(GameSession.TownScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter IV: the galleon behind the menu, the camera circling her slowly through the fog.</summary>
+        IEnumerator LoadGalleon()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.GhostShipScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;   // the manager spawns her a frame in
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var m = Ghost.GhostShipManager.Current;
+            center = m != null && m.Ship != null ? m.Ship.transform.position + Vector3.up * 4f : new Vector3(0f, 4f, 0f);
+            radius = 50f; height = 14f; sideOffset = 10f;
+            // no sky out here: the fog wall goes all the way up (the lighting paints the background in the fog colour)
+            var cam = Camera.main;
+            if (cam != null) cam.clearFlags = CameraClearFlags.SolidColor;
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

@@ -22,7 +22,7 @@ namespace Ashvale.EditorTools
     {
         const string ItemDir = "Assets/_Game/Data/Items", EnemyDir = "Assets/_Game/Data/Enemies", LootDir = "Assets/_Game/Data/Loot", SkillDir = "Assets/_Game/Data/Skills";
         const string IconDir = "Assets/_Game/Art/Resources/Icons", SkillIconDir = "Assets/_Game/Art/Resources/SkillIcons";
-        const string TempleScene = "Assets/_Game/Scenes/Temple.unity";
+        const string TempleScene = "Assets/_Game/Scenes/Chapter2 Sunscar/Temple.unity";
 
         [MenuItem("Ashvale/Apply Temple of the Sun (bosses, warden, temple spells, icons)")]
         public static void Run()

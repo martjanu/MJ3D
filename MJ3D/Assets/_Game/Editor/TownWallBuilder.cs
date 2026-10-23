@@ -28,7 +28,7 @@ namespace Ashvale.EditorTools
         [MenuItem("Ashvale/Build Town Wall")]
         public static void Build()
         {
-            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Town.unity");
+            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity");
             stone = AssetDatabase.LoadAssetAtPath<Material>(Mats + "Stone Wall.mat");
             roof = AssetDatabase.LoadAssetAtPath<Material>(Mats + "Roof Slate.mat");
             grass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "Grass.mat");

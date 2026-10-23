@@ -16,7 +16,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class Chapter4Builder
     {
-        const string ScenePath = "Assets/_Game/Scenes/GhostShip.unity";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter4 Galleon/GhostShip.unity";
         const string TestDir = "Assets/_Game/Scenes/Tests";
         const string NpcDir = "Assets/_Game/Data/Npcs", DlgDir = "Assets/_Game/Data/Dialogues";
         static readonly string[] Sailors = { "mate", "bosun", "jory", "tamsin", "wick", "hal", "bram", "pim", "nell" };

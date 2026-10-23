@@ -19,7 +19,7 @@ namespace Ashvale.EditorTools
         public static void Build()
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
-            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Town.unity", OpenSceneMode.Single);
+            var scene = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", OpenSceneMode.Single);
 
             var spotsParent = Object.FindAnyObjectByType<NpcSpot>().transform.parent;
             Home("home_1", "Lira's house", null);

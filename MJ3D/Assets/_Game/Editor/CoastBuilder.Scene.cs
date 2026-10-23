@@ -18,8 +18,8 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static partial class CoastBuilder
     {
-        const string ScenePath = "Assets/_Game/Scenes/Coast.unity";
-        const string SceneDir = "Assets/_Game/Scenes/Coast";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter3 Saltreach/Coast.unity";
+        const string SceneDir = "Assets/_Game/Scenes/Chapter3 Saltreach/Coast";
         const string MatDir = "Assets/_Game/Materials/Coast";
         const string Art = "Assets/_Game/Art/Saltreach/";
         const float HalfX = 260f, HalfZ = 180f, TerrainHeight = 60f, BaseY = 15f;
@@ -113,7 +113,7 @@ namespace Ashvale.EditorTools
 
             Physics.SyncTransforms();
             surface.BuildNavMesh();
-            if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Coast");
+            if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes/Chapter3 Saltreach", "Coast");
             string navPath = SceneDir + "/NavMesh-Coast.asset";
             AssetDatabase.DeleteAsset(navPath);
             AssetDatabase.CreateAsset(surface.navMeshData, navPath);
@@ -195,7 +195,7 @@ namespace Ashvale.EditorTools
             var rock = Layer("CoastRock", "Desert/DesertRock", 9f, new Color(0.62f, 0.64f, 0.68f));
             var dirt = Layer("CoastDirt", "Town/Dirt", 5f, new Color(0.7f, 0.68f, 0.66f));
             data.terrainLayers = new[] { sand, cobble, grass, rock, dirt };
-            if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Coast");
+            if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes/Chapter3 Saltreach", "Coast");
             AssetDatabase.DeleteAsset(SceneDir + "/Terrain-Coast.asset");
             AssetDatabase.CreateAsset(data, SceneDir + "/Terrain-Coast.asset");
             var go = Terrain.CreateTerrainGameObject(data);

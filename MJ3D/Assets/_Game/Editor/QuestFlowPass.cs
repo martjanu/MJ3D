@@ -21,7 +21,7 @@ namespace Ashvale.EditorTools
     public static class QuestFlowPass
     {
         const string ItemDir = "Assets/_Game/Data/Items", LootDir = "Assets/_Game/Data/Loot", QuestDir = "Assets/_Game/Data/Quests";
-        const string DesertScene = "Assets/_Game/Scenes/Desert.unity";
+        const string DesertScene = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
         public const string RopeId = "item_sunpriest_rope";
 
         [MenuItem("Ashvale/Apply Quest Flow (story order, canyon rope)")]

@@ -14,8 +14,8 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class TempleStairsPass
     {
-        const string ScenePath = "Assets/_Game/Scenes/Desert.unity";
-        const string NavPath = "Assets/_Game/Scenes/Desert/NavMesh-Desert.asset";
+        const string ScenePath = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
+        const string NavPath = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert/NavMesh-Desert.asset";
         const float Rise = 0.25f, Tread = 0.8f, Width = 8f;
 
         [MenuItem("Ashvale/Fix Temple Stairs (walkable + jump-down links)")]

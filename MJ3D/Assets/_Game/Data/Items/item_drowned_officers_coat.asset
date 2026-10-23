@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_drowned_officers_coat
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_drowned_officers_coat
+  displayName: Drowned Officer's Coat
+  description: 'A ship''s officer''s coat, sea-black and stiff with salt. Whoever
+    wore it last still left some of his will in the weave: spells come easier in
+    it.'
+  shortLabel: DR
+  icon: {fileID: 21300000, guid: 902464ed292fd25428d8fb879f9d4abf, type: 3}
+  iconColor: {r: 0.25, g: 0.35, b: 0.5, a: 1}
+  category: 1
+  slot: 4
+  weight: 2.8
+  value: 340
+  maxStack: 1
+  canRollRarity: 1
+  maxRarity: 2
+  role: 3
+  requirements:
+  - stat: 2
+    minimum: 8
+  bonuses:
+  - stat: 16
+    flat: 0
+    percent: 0.14
+  - stat: 9
+    flat: 0.6
+    percent: 0
+  - stat: 8
+    flat: 20
+    percent: 0
+  damage: 0
+  damageType: 0
+  attackInterval: 1
+  range: 1.4
+  twoHanded: 0
+  armor: 2.5
+  maxDurability: 70
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0
+  refillable: 0
+  refuelLight: 0
+  cooksInto: {fileID: 0}
+  restoreSanity: 0
+  rainHat: 0
+  rainCoat: 0
+  fishingRod: 0

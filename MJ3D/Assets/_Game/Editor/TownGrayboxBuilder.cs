@@ -18,7 +18,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class TownGrayboxBuilder
     {
-        public const string ScenePath = "Assets/_Game/Scenes/Town.unity";
+        public const string ScenePath = "Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity";
         const string MaterialDir = "Assets/_Game/Materials/Town";
 
         enum Side { North, East, South, West }

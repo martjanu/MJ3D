@@ -235,6 +235,25 @@ namespace Ashvale.Survival
             yield return End(true, nap ? NapLine(hours) : "You wake in the tent. Fog against the canvas, and the slow creak of a ship nobody steers.");
         }
 
+        /// <summary>Sit and let the hours pass awake (hungry and tired as if you'd been up and about), then go on.</summary>
+        public bool WaitFor(float hours, string startLine, string endLine)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(Waiting(hours, startLine, endLine));
+            return true;
+        }
+
+        IEnumerator Waiting(float hours, string startLine, string endLine)
+        {
+            yield return Begin(startLine);
+            var session = GameSession.Current;
+            float seconds = session != null ? session.Clock.RealSecondsFor(hours) : hours * 37.5f;
+            if (session != null) session.SkipHours(hours);
+            survival.Needs.Tick(seconds, 1f, 1f);
+            yield return End(false, endLine);
+        }
+
         public bool SleepAboard(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
