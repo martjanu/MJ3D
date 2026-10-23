@@ -26,11 +26,14 @@ namespace Ashvale.World
         /// <summary>The Chapter IV crewmate's own things (<see cref="Ghost.BuddyLife"/>), saved with the game.</summary>
         public static readonly List<ItemInstance> Buddy = new List<ItemInstance>();
         public const int BuddySlots = 12;
+        /// <summary>Chapter IV: the two sea-chests in the galleon's deckhouse, 4×3 slots each — safe for good.</summary>
+        public static readonly List<ItemInstance>[] DeckChests = { new List<ItemInstance>(), new List<ItemInstance>() };
+        public const int DeckChestSlots = 12;
         static readonly List<PileData> piles = new List<PileData>();
         static bool skipSnapshot;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Storage.Clear(); Buddy.Clear(); piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
+        static void Reset() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded -= OnSceneLoaded; SceneManager.sceneLoaded += OnSceneLoaded; }
@@ -40,7 +43,7 @@ namespace Ashvale.World
         /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
         public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene;
 
-        public static void Clear() { Storage.Clear(); Buddy.Clear(); piles.Clear(); }
+        public static void Clear() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); }
 
         // ---------------- storage ----------------
 
@@ -112,6 +115,11 @@ namespace Ashvale.World
             if (data.buddyItems == null) data.buddyItems = new List<ItemData>();
             data.buddyItems.Clear();
             foreach (var it in Buddy) data.buddyItems.Add(GameStateMapper.ToData(it));
+            if (data.deckChestA == null) data.deckChestA = new List<ItemData>();
+            if (data.deckChestB == null) data.deckChestB = new List<ItemData>();
+            data.deckChestA.Clear(); data.deckChestB.Clear();
+            foreach (var it in DeckChests[0]) data.deckChestA.Add(GameStateMapper.ToData(it));
+            foreach (var it in DeckChests[1]) data.deckChestB.Add(GameStateMapper.ToData(it));
             data.piles.Clear();
             data.piles.AddRange(piles);
             string scene = SceneManager.GetActiveScene().name;
@@ -133,6 +141,12 @@ namespace Ashvale.World
             Buddy.Clear();
             if (data.buddyItems != null)
                 foreach (var d in data.buddyItems) { var it = GameStateMapper.FromData(d, db); if (it != null) Buddy.Add(it); }
+            for (int c = 0; c < DeckChests.Length; c++)
+            {
+                DeckChests[c].Clear();
+                var src = c == 0 ? data.deckChestA : data.deckChestB;
+                if (src != null) foreach (var d in src) { var it = GameStateMapper.FromData(d, db); if (it != null) DeckChests[c].Add(it); }
+            }
             piles.Clear();
             if (data.piles != null) piles.AddRange(data.piles);
             skipSnapshot = true;

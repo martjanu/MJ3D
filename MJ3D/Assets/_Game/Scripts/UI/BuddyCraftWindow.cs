@@ -151,10 +151,16 @@ namespace Ashvale.UI
             var chart = Def(HoldChart.ItemId);
             if (!HoldChart.Owns(inv) && chart != null)
             {
-                var r = new Recipe { key = "chartinfo", title = "Copy a deck into the chart", result = chart, infoOnly = true,
-                    line = "\"There's a ship's log somewhere on the Gun Deck — someone drew the hold in it. Find it, bring me the torn leaves of the other decks, and I'll copy them in for you.\"" };
-                r.needs.Add(new Need { label = "The Hold Chart (a logbook in a chest on the Gun Deck)" });
-                r.needs.Add(new Need { label = "A chart leaf of the deck (found on it)" });
+                // no book yet (lost, or never found on the Gun Deck): he binds one, with the Gun Deck drawn in from what you tell him
+                var r = new Recipe { key = "chartbind", title = "Bind a Hold Chart", result = chart,
+                    line = "\"No book to copy into? Give me some sailcloth and I'll stitch you one — the Gun Deck I can draw from what you tell me. Then bring me the leaves of the other decks.\"" };
+                r.needs.Add(new Need { item = cloth, count = 2 });
+                r.after = n =>
+                {
+                    var gs = GameSession.Current;
+                    if (gs != null) gs.Flags.Set(HoldChart.FoundFlag, true);
+                    HoldChart.Cover(1);
+                };
                 recipes.Add(r);
             }
             if (HoldChart.Owns(inv) && chart != null)

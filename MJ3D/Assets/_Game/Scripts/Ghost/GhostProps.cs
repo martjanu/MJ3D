@@ -151,6 +151,21 @@ namespace Ashvale.Ghost
             bi.walls = walls.ToArray(); bi.wallNormals = normals.ToArray();
             bi.hideWhenInside = new GameObject[0];
             bi.below = 0.6f;
+            // two sea-chests against the outboard wall: somewhere to keep things safe (4×3 slots each)
+            for (int c = 0; c < 2; c++)
+            {
+                Vector3 local = new Vector3(w / 2f - 0.6f, 0f, (c == 0 ? -1f : 1f) * (d / 2f - 1.1f));
+                var box = Dungeon.PropFactory.InteractableRoot(c == 0 ? "Sea-Chest A" : "Sea-Chest B", root, root.TransformPoint(local), new Vector3(1.2f, 1f, 0.9f));
+                box.transform.rotation = root.rotation * Quaternion.Euler(0f, -90f, 0f);
+                if (Dungeon.KitProps.Spawn("Chest", box.transform, Vector3.zero, 0f, 1.1f) == null)
+                {
+                    Part(PrimitiveType.Cube, box.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), Lit(new Color(0.32f, 0.22f, 0.12f)));
+                    Part(PrimitiveType.Cube, box.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), Lit(new Color(0.45f, 0.35f, 0.15f)));
+                }
+                var sp = box.AddComponent<World.ServicePoint>();
+                sp.serviceId = UI.DeckChestWindow.ServiceId(c);
+                sp.range = 2.2f;
+            }
         }
 
         /// <summary>The way down into the hold: up on the poop, two flights above the main deck, at her stern.
