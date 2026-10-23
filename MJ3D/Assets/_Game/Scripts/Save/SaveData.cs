@@ -39,6 +39,8 @@ namespace Ashvale.Save
         public InventoryData inventory = new InventoryData();
         public SurvivalData survival = new SurvivalData();
         public DungeonData dungeon = new DungeonData();
+        /// <summary>Chapter IV: the galleon's hold (kills, looted chests, explored cells), kept between visits. Empty in older saves.</summary>
+        public DungeonData hold = new DungeonData();
         public StatisticsData statistics = new StatisticsData();
         /// <summary>
         /// When saved inside the dungeon: the state from just before entering it (JSON of a SaveData),

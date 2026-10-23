@@ -56,7 +56,7 @@ namespace Ashvale.EditorTools
                 "Ash wood, a brass reel and a good hook. Hold it in both hands, go out on a pier or the breakwater and click the water to cast. Wait for the bite, strike, then pull — fast.", 40, 1.2f, new Color(0.6f, 0.45f, 0.3f));
             rod.fishingRod = true; rod.slot = EquipSlot.Weapon; rod.twoHanded = true;   // in both hands (a lantern still fits in the other)
             var oil = I("item_lantern_oil", "Lantern Oil", ItemCategory.Consumable,
-                "A stoppered flask of whale oil: a minute of light in a storm lantern. Left-click it to fill your lantern.", 12, 0.4f, new Color(0.85f, 0.7f, 0.35f), 100);
+                "A stoppered flask of whale oil: a minute of light in a storm lantern. Left-click it to fill your lantern.", 12, 0.1f, new Color(0.85f, 0.7f, 0.35f), 100);
             oil.refuelLight = 1f;   // any value > 0 marks it as lamp oil; one flask = ItemDefinition.OilSeconds of light
             var lantern = I("item_storm_lantern", "Storm Lantern", ItemCategory.Misc,
                 "A ship's lantern in a brass cage, made to burn in wind and rain. It burns whenever you hold it in your off-hand, a flask of oil a minute (holds 30). Click it in your off-hand to set it down; click it on the ground to pick it up again.",

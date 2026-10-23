@@ -54,6 +54,7 @@ namespace Ashvale.UI
                 // only those coming for the hero: no names drifting about behind walls, or over a fight with someone else
                 bool relevant = e.IsAggro && e.AltTarget == null && e.Visible;
                 if (!relevant || (e.transform.position - heroPos).sqrMagnitude > maxSq) continue;
+                if (!World.NightNames.Visible(e.transform.position)) continue;   // at night: only what your light reaches
 
                 float height = 2.1f * e.Definition.scale + 0.3f;
                 Vector3 screen = cam.WorldToScreenPoint(e.transform.position + Vector3.up * height);

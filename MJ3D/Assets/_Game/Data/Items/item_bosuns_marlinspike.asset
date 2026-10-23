@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_bosuns_marlinspike
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_bosuns_marlinspike
+  displayName: Bosun's Marlinspike
+  description: A polished iron spike for splicing rope. Sharpened to a needle, it
+    slips between ribs just as easily.
+  shortLabel: BO
+  icon: {fileID: 21300000, guid: 7bf300af86f341ce843c0db4ad0f7cc6, type: 3}
+  iconColor: {r: 0.7, g: 0.72, b: 0.75, a: 1}
+  category: 0
+  slot: 1
+  weight: 1.3
+  value: 300
+  maxStack: 1
+  canRollRarity: 1
+  maxRarity: 2
+  role: 2
+  requirements:
+  - stat: 1
+    minimum: 7
+  bonuses:
+  - stat: 1
+    flat: 3
+    percent: 0
+  - stat: 15
+    flat: 0.04
+    percent: 0
+  damage: 15
+  damageType: 0
+  attackInterval: 0.6
+  range: 1.3
+  twoHanded: 0
+  armor: 0
+  maxDurability: 110
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0
+  refillable: 0
+  refuelLight: 0
+  cooksInto: {fileID: 0}
+  restoreSanity: 0
+  rainHat: 0
+  rainCoat: 0
+  fishingRod: 0

@@ -74,6 +74,8 @@ namespace Ashvale.World
 
         /// <summary>Mossfang Hollow for this game (created on first visit, kept between visits).</summary>
         public DungeonState Dungeon { get; private set; }
+        /// <summary>Chapter IV: the galleon's hold, kept between visits (a cleared deck stays cleared).</summary>
+        public DungeonState Hold { get; set; }
         /// <summary>Where the hero should appear in the scene being loaded (null = scene default).</summary>
         public string ArrivalId { get; private set; }
         /// <summary>The arrival id of the most recent scene entry (kept after <see cref="Arrived"/>).</summary>
@@ -385,6 +387,7 @@ namespace Ashvale.World
         public SaveData CaptureState()
         {
             var data = GameStateMapper.Capture(Hero.Current, Clock, Dungeon, Statistics);
+            data.hold = GameStateMapper.CaptureDungeon(Hold);
             data.worldSeed = WorldSeed;
             data.heroName = HeroName;
             data.flags = Flags.ToList();
@@ -470,6 +473,7 @@ namespace Ashvale.World
                 }
             WorldStash.Apply(data);
             Dungeon = GameStateMapper.RestoreDungeon(data.dungeon);
+            Hold = GameStateMapper.RestoreDungeon(data.hold);
             dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
             villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
@@ -564,6 +568,7 @@ namespace Ashvale.World
                 Flags.Restore(snap.flags);
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
+                Hold = GameStateMapper.RestoreDungeon(snap.hold);   // the hold as it was when you went down
                 RewindReason = "You wake at the top of the black stairs, gasping, as if you'd never gone down.";
                 Travel(GhostShipScene, ArriveFromHold);
                 yield break;

@@ -21,7 +21,7 @@ namespace Ashvale.Ghost
     /// </summary>
     public class HolyBomb : MonoBehaviour, IInteractable
     {
-        public const string ItemId = "item_holy_bomb", SaltId = "item_sea_salt", ClothId = "item_sailcloth";
+        public const string ItemId = "item_holy_bomb", SaltId = "item_sea_salt", ClothId = "item_sailcloth", BottleId = "item_empty_bottle";
         /// <summary>Side quest "Salt and Sailcloth": Ezra tells you you'll need them (HintFlag), you ask the survivor
         /// (AskedFlag), he makes your first (MadeFlag) — and it hands itself in.</summary>
         public const string QuestId = "q_c4_holy_bombs", HintFlag = "c4_bomb_hint", AskedFlag = "c4_bomb_asked", MadeFlag = "c4_bomb_made";

@@ -41,6 +41,9 @@ namespace Ashvale.Core
             return KeyBindings.Pressed((GameAction)((int)GameAction.Skill1 + slot));
         }
 
+        /// <summary>Run (held, Left Shift by default): faster, burning stamina.</summary>
+        public static bool RunHeld => K != null && !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Held(GameAction.Run);
+
         /// <summary>Quick slot 1 / 2 (keys 1 and 2): use a potion or food from the bags.</summary>
         public static bool QuickUsePressed(int q)
         {

@@ -17,7 +17,7 @@ MonoBehaviour:
   description: A deep hood of grey sailcloth. In the dark a green glimmer stays caught
     in its folds.
   shortLabel: WI
-  icon: {fileID: 21300000, guid: b1122aecbc27175499df2c9fbf6d9032, type: 3}
+  icon: {fileID: 21300000, guid: 63410f15c1bc40529870c951924b934e, type: 3}
   iconColor: {r: 0.35, g: 0.7, b: 0.5, a: 1}
   category: 1
   slot: 3

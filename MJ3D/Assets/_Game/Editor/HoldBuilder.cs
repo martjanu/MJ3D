@@ -4,6 +4,7 @@ using Ashvale.Combat;
 using Ashvale.Dialogue;
 using Ashvale.Npc;
 using Ashvale.Quests;
+using Ashvale.Skills;
 using Ashvale.Stats;
 using Ashvale.Dungeon;
 using Ashvale.Ghost;
@@ -143,7 +144,7 @@ namespace Ashvale.EditorTools
             var sea = Thing("item_bucket_seawater", "Bucket of Seawater", ItemCategory.Misc, "Black, cold seawater, too salt to drink. Pour it into the filter on deck.", new Color(0.35f, 0.5f, 0.6f), 4f);
             var salt = Thing(HolyBomb.SaltId, "Sea Salt", ItemCategory.Misc, "A pinch of grey sea salt scraped off the filter cloth. Ghosts hate it. One of three things that make a holy bomb.", new Color(0.9f, 0.9f, 0.85f), 0.05f, 20);
             var cloth = Thing(HolyBomb.ClothId, "Sailcloth Strip", ItemCategory.Misc, "A strip of old sailcloth, salt-stiff. The hold is full of it. One of three things that make a holy bomb.", new Color(0.7f, 0.68f, 0.6f), 0.1f, 20);
-            var bomb = Thing(HolyBomb.ItemId, "Holy Bomb", ItemCategory.Misc, "A corked bottle of blessed brine with a salt-packed wick. Right-click to set it down as a mine: a ghost that drifts over it is torn apart, and so is any other bomb lying close by. Don't shake it.", new Color(0.7f, 0.95f, 0.9f), 0.5f, 10);
+            var bomb = Thing(HolyBomb.ItemId, "Holy Bomb", ItemCategory.Misc, "A corked bottle of blessed brine with a salt-packed wick, made by your crewmate from an empty bottle, salt, oil and sailcloth. Right-click to set it down as a mine: a ghost that drifts over it is torn apart, and so is any other bomb lying close by. Don't shake it.", new Color(0.7f, 0.95f, 0.9f), 0.5f, 10);
             var red = Thing(ChapelStage.GlassIds[0], "Red Lamp-Glass", ItemCategory.Quest, "A lamp chimney of red glass, the Lookout's. It belongs in a brazier in the chapel.", new Color(1f, 0.3f, 0.2f), 0.3f);
             var blue = Thing(ChapelStage.GlassIds[1], "Blue Lamp-Glass", ItemCategory.Quest, "A lamp chimney of blue glass, the Gunner's. It belongs in a brazier in the chapel.", new Color(0.35f, 0.55f, 1f), 0.3f);
             var gold = Thing(ChapelStage.GlassIds[2], "Gold Lamp-Glass", ItemCategory.Quest, "A lamp chimney of amber glass, the Helmsman's. It belongs in a brazier in the chapel.", new Color(1f, 0.82f, 0.35f), 0.3f);
@@ -298,6 +299,8 @@ namespace Ashvale.EditorTools
             d.name = id; d.id = id; d.displayName = name; d.description = desc;
             d.armor = armor; d.maxDurability = maxDur; d.value = value; d.iconColor = color; d.role = role; d.bonuses = bonuses;
             d.shortLabel = name.Substring(0, 2).ToUpperInvariant();
+            var own = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/" + id + ".png");
+            if (own != null) d.icon = own;   // Chapter IV's own pieces have their own pictures, not the old item's
             EditorUtility.SetDirty(d);
             return d;
         }
@@ -316,6 +319,59 @@ namespace Ashvale.EditorTools
             EditorUtility.SetDirty(d);
             AddToDb(d);
             return d;
+        }
+
+        /// <summary>Chapter IV's own spells (salt, lamplight and the dead): five tomes found only in the hold.</summary>
+        static string[] ChapterSpells()
+        {
+            var skills = new List<SkillDefinition>();
+            var ids = new List<string>();
+            void Book(string baseSkill, string id, string name, string desc, float dmgMul, float manaMul, DamageType el, Color col, SpellStyle style, System.Action<SkillDefinition> tweak)
+            {
+                SkillDefinition src = null;
+                foreach (var g in AssetDatabase.FindAssets("t:SkillDefinition")) { var s0 = AssetDatabase.LoadAssetAtPath<SkillDefinition>(AssetDatabase.GUIDToAssetPath(g)); if (s0 != null && s0.id == baseSkill) { src = s0; break; } }
+                if (src == null) { Debug.LogWarning("[Hold] base skill missing " + baseSkill); return; }
+                string path = System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(src)).Replace('\\', '/') + "/" + id + ".asset";
+                var sk = AssetDatabase.LoadAssetAtPath<SkillDefinition>(path);
+                if (sk == null) { sk = Object.Instantiate(src); AssetDatabase.CreateAsset(sk, path); }
+                else EditorUtility.CopySerialized(src, sk);
+                sk.name = id; sk.id = id; sk.displayName = name; sk.description = desc;
+                sk.baseDamage = src.baseDamage * dmgMul; sk.manaCost = src.manaCost * manaMul;
+                sk.element = el; sk.color = col; sk.style = style; sk.shortLabel = name.Substring(0, 2).ToUpperInvariant();
+                tweak?.Invoke(sk);
+                EditorUtility.SetDirty(sk);
+                skills.Add(sk);
+                var b = Thing("item_book_" + id, "Tome: " + name, ItemCategory.SkillBook, "A spell written in a dead man's hand in the margins of a ship's log. " + desc, col, 1f, 5);
+                b.teachesSkill = sk; b.value = 600;
+                EditorUtility.SetDirty(b);
+                AddToDb(b);
+                ids.Add(b.id);
+            }
+            Book("skill_riptide", "skill_salt_lance", "Salt Lance", "A spear of white salt crystal flies in a straight line and pierces everything on it; the dead burn where it touches.",
+                 1.3f, 1.05f, DamageType.Holy, new Color(0.85f, 0.93f, 1f), SpellStyle.Plain, s => { s.slowFactor = 0.6f; s.slowSeconds = 2f; s.range = Mathf.Max(16f, s.range); });
+            Book("skill_storm_chain", "skill_corposant", "Corposant", "St. Elmo's fire: green flame leaps from your hand to one enemy and on to the next, mast to mast.",
+                 1.35f, 1.05f, DamageType.Lightning, new Color(0.45f, 1f, 0.65f), SpellStyle.WhiteArc, s => { s.chainJumps = Mathf.Max(5, s.chainJumps); });
+            Book("skill_meteor", "skill_drowned_bell", "Drowned Bell", "A drowned ship's bell tolls at the cursor; its sound breaks over everything near it and leaves them reeling.",
+                 1.3f, 1f, DamageType.Holy, new Color(1f, 0.82f, 0.42f), SpellStyle.Plain, s => { s.delay = 1.1f; s.radius = Mathf.Max(3.5f, s.radius); s.stunSeconds = 1.6f; });
+            Book("skill_frostnova_1", "skill_lamplight", "Lamplight", "A flare of lamplight bursts from you; the dead around you burn and stand frozen, blinded.",
+                 2.6f, 1.6f, DamageType.Holy, new Color(1f, 0.78f, 0.45f), SpellStyle.Plain, s => { s.radius = Mathf.Max(6f, s.radius * 1.4f); s.rootSeconds = 0f; s.stunSeconds = 1.2f; s.slowFactor = 1f; s.slowSeconds = 0f; });
+            Book("skill_life_drain", "skill_soul_tether", "Soul Tether", "A grey thread from your heart to an enemy's: it drinks what keeps them standing and gives it to you.",
+                 1.55f, 1.1f, DamageType.Spirit, new Color(0.7f, 0.88f, 0.75f), SpellStyle.Shadow, s => { s.drainShare = Mathf.Max(0.6f, s.drainShare); });
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            if (db != null)
+            {
+                var so = new SerializedObject(db);
+                var arr = so.FindProperty("skills");
+                foreach (var sk in skills)
+                {
+                    bool have = false;
+                    for (int i = 0; i < arr.arraySize; i++) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == sk) have = true;
+                    if (!have) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = sk; }
+                }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(db);
+            }
+            return ids.ToArray();
         }
 
         static ItemDefinition[] ChapterGear()
@@ -349,7 +405,25 @@ namespace Ashvale.EditorTools
                      3.5f, 70f, 190, new Color(0.35f, 0.28f, 0.2f), GearRole.Any, B(Stat.MoveSpeed, 0f, 0.06f), B(Stat.Dexterity, 1f)),
                 Gear("item_band_of_might", "item_captains_bone_ring", "Captain's Bone Ring", "Carved from a sailor's knuckle-bone and bound in gold. The hand that wears it doesn't shake.",
                      0f, 50f, 240, new Color(0.85f, 0.82f, 0.72f), GearRole.Warrior, B(Stat.Strength, 3f), B(Stat.AttackDamage, 2f)),
+                Gear("item_iron_mace", "item_boarding_axe", "Boarding Axe", "A bearded axe for cutting rigging and boarding nets. The edge is notched; the haft is black with old hands.",
+                     0f, 150f, 360, new Color(0.6f, 0.62f, 0.66f), GearRole.Warrior, B(Stat.Strength, 3f)),
+                Gear("item_rondel_dagger", "item_bosuns_marlinspike", "Bosun's Marlinspike", "A polished iron spike for splicing rope. Sharpened to a needle, it slips between ribs just as easily.",
+                     0f, 110f, 300, new Color(0.7f, 0.72f, 0.75f), GearRole.Rogue, B(Stat.Dexterity, 3f), B(Stat.CritChance, 0.04f)),
+                Gear("item_kite_shield", "item_hatch_shield", "Hatch-Cover Shield", "A square of planking pried off a hatch, banded with iron and an iron ring for a grip. Ugly, heavy, and nothing gets through.",
+                     8f, 160f, 280, new Color(0.45f, 0.36f, 0.26f), GearRole.Warrior, B(Stat.Vitality, 2f), B(Stat.MaxHealth, 20f)),
+                Gear("item_sand_goggles", "item_salt_mask", "Salt-Rimed Mask", "A drowned man's half-mask of hammered tin, crusted white with salt. Behind it the whispering seems further away.",
+                     1f, 60f, 210, new Color(0.85f, 0.88f, 0.9f), GearRole.Any, B(Stat.MaxHealth, 15f), B(Stat.Vitality, 1f)),
+                Gear("item_silk_gloves", "item_chaplains_mitts", "Chaplain's Mitts", "Fingerless wool mitts with a cross stitched on each back. The chaplain's hands were never warm, but they were steady.",
+                     1f, 55f, 240, new Color(0.55f, 0.5f, 0.62f), GearRole.Mage, B(Stat.SpellPower, 0f, 0.07f), B(Stat.MaxMana, 15f)),
             };
+            // the weapons' own numbers (stronger than anything before them), and the mask isn't desert gear
+            foreach (var d in list)
+            {
+                if (d.id == "item_boarding_axe") { d.damage = 24f; d.attackInterval = 1.15f; d.range = 1.6f; d.twoHanded = false; }
+                if (d.id == "item_bosuns_marlinspike") { d.damage = 15f; d.attackInterval = 0.6f; d.range = 1.3f; }
+                if (d.id == "item_salt_mask") { d.heatProtection = 0f; d.coldProtection = 0f; d.stormProtection = false; d.travelGear = false; }
+                EditorUtility.SetDirty(d);
+            }
             AddToDb(list);
             return list;
         }
@@ -365,19 +439,25 @@ namespace Ashvale.EditorTools
             // food, potions, oil, torches, tea; now and then a ship's key for a locked chest; rarely a tome or a piece of gear
             var oil = Item("item_lantern_oil", false); var torch = Item("item_torch", false);
             var biscuit = Item("item_ship_biscuit", false); var regen = Item("item_regen_draught", false);
-            var key = ShipsKey(); var scroll = Item("item_scroll_teleport", false);   // now and then a way back up to the tent
-            string[] tomeIds = { "item_book_skill_inferno", "item_book_skill_storm_chain", "item_book_skill_glacial_burst", "item_book_skill_radiance",
-                                 "item_book_skill_life_drain", "item_book_skill_frost_lance", "item_book_skill_meteor" };
+            var key = ShipsKey();
+            var bottle = Thing(HolyBomb.BottleId, "Empty Bottle", ItemCategory.Material, "A thick green glass bottle with its cork, rinsed out by the sea. Your crewmate makes holy bombs in these.", new Color(0.55f, 0.75f, 0.6f), 0.2f, 10);
+            AddToDb(bottle);
+            var pitch = Thing("item_ship_pitch", "Ship's Pitch", ItemCategory.Material, "A pot of black pitch scraped from the hull seams; it burns slow and smoky. Your crewmate makes torches with it.", new Color(0.35f, 0.3f, 0.25f), 0.2f, 20);
+            AddToDb(pitch);
+            var leaves = Thing("item_tea_leaves", "Tea Leaves", ItemCategory.Material, "A damp twist of black tea from a dead sailor's ration tin. Your crewmate can brew it into Salt Tea with a bucket of seawater.", new Color(0.45f, 0.6f, 0.4f), 0.05f, 20);
+            AddToDb(leaves);
+            var scroll = Item("item_scroll_teleport", false); var lantern = Item("item_storm_lantern", false);   // rarely, a storm lantern   // now and then a way back up to the tent
+            string[] tomeIds = ChapterSpells();   // Chapter IV's own tomes only — nothing from the chapters before
             LootEntry[] Tomes(float each) { var l = new List<LootEntry>(); foreach (var id in tomeIds) { var b = Item(id, false); if (b != null) l.Add(E(b, each)); } return l.ToArray(); }
             LootEntry[] With(LootEntry[] a, LootEntry[] b) { var l = new List<LootEntry>(a); l.AddRange(b); return l.ToArray(); }
             var lCommon = Loot("Loot_HoldDead", 0, 0, 0.02f, g, With(new[] { E(salted, 0.14f), E(biscuit, 0.12f, 1, 2), E(potion, 0.1f), E(mana, 0.06f), E(oil, 0.1f), E(torch, 0.08f),
-                                                                            E(tea, 0.05f), E(clothItem, 0.2f), E(key, 0.06f), E(scroll, 0.025f) }, Tomes(0.0025f)));
-            var lShade = Loot("Loot_HoldShade", 0, 0, 0.02f, g, With(new[] { E(tea, 0.1f), E(mana, 0.14f), E(oil, 0.08f), E(key, 0.05f), E(scroll, 0.03f) }, Tomes(0.003f)));
-            var lRag = Loot("Loot_RagMan", 0, 0, 0.1f, g, With(new[] { E(tea, 0.35f), E(potion, 0.3f), E(oil, 0.3f, 1, 2), E(torch, 0.3f, 1, 2), E(key, 0.25f), E(scroll, 0.06f) }, Tomes(0.01f)));
-            var lElite = Loot("Loot_HoldElite", 0, 0, 0.3f, g, With(new[] { E(tea, 1f, 1, 2), E(potion, 0.7f, 1, 2), E(mana, 0.5f), E(regen, 0.3f), E(oil, 0.5f, 1, 2), E(key, 0.6f), E(scroll, 0.15f) }, Tomes(0.03f)));
+                                                                            E(tea, 0.05f), E(clothItem, 0.2f), E(key, 0.12f), E(scroll, 0.025f), E(lantern, 0.004f), E(leaves, 0.08f, 1, 2), E(bottle, 0.1f), E(pitch, 0.1f) }, Tomes(0.0025f)));
+            var lShade = Loot("Loot_HoldShade", 0, 0, 0.02f, g, With(new[] { E(tea, 0.1f), E(mana, 0.14f), E(oil, 0.08f), E(key, 0.08f), E(scroll, 0.03f), E(lantern, 0.004f), E(leaves, 0.05f), E(bottle, 0.06f), E(pitch, 0.04f) }, Tomes(0.003f)));
+            var lRag = Loot("Loot_RagMan", 0, 0, 0.1f, g, With(new[] { E(tea, 0.35f), E(potion, 0.3f), E(oil, 0.3f, 1, 2), E(torch, 0.3f, 1, 2), E(key, 0.25f), E(scroll, 0.06f), E(lantern, 0.02f), E(leaves, 0.15f, 1, 2), E(bottle, 0.2f, 1, 2), E(pitch, 0.2f, 1, 2) }, Tomes(0.01f)));
+            var lElite = Loot("Loot_HoldElite", 0, 0, 0.3f, g, With(new[] { E(tea, 1f, 1, 2), E(potion, 0.7f, 1, 2), E(mana, 0.5f), E(regen, 0.3f), E(oil, 0.5f, 1, 2), E(key, 0.6f), E(scroll, 0.15f), E(lantern, 0.06f), E(leaves, 0.3f, 1, 3), E(bottle, 0.3f, 1, 2), E(pitch, 0.3f, 1, 2) }, Tomes(0.03f)));
             Loot("Loot_HoldChest", 0, 0, 0.15f, g, With(new[] { E(tea, 0.5f, 1, 2), E(potion, 0.45f), E(mana, 0.3f), E(salted, 0.35f, 1, 2), E(biscuit, 0.3f, 1, 2), E(clothItem, 0.6f, 2, 3),
-                                                                    E(oil, 0.5f, 1, 2), E(torch, 0.35f, 1, 2), E(key, 0.1f), E(scroll, 0.08f) }, Tomes(0.012f)));
-            Loot("Loot_HoldLockedChest", 0, 0, 0.45f, g, With(new[] { E(scroll, 0.3f), E(tea, 0.7f, 1, 3), E(potion, 0.7f, 1, 2), E(mana, 0.5f, 1, 2), E(regen, 0.35f), E(oil, 0.6f, 1, 3),
+                                                                    E(oil, 0.5f, 1, 2), E(torch, 0.35f, 1, 2), E(key, 0.1f), E(scroll, 0.08f), E(lantern, 0.04f), E(leaves, 0.25f, 1, 3), E(bottle, 0.3f, 1, 2), E(pitch, 0.3f, 1, 2) }, Tomes(0.012f)));
+            Loot("Loot_HoldLockedChest", 0, 0, 0.45f, g, With(new[] { E(scroll, 0.3f), E(lantern, 0.12f), E(leaves, 0.4f, 2, 4), E(bottle, 0.4f, 1, 3), E(pitch, 0.3f, 1, 2), E(tea, 0.7f, 1, 3), E(potion, 0.7f, 1, 2), E(mana, 0.5f, 1, 2), E(regen, 0.35f), E(oil, 0.6f, 1, 3),
                                                                     E(Item(HolyBomb.ItemId, false), 0.25f, 1, 2), E(clothItem, 0.5f, 2, 3) }, Tomes(0.035f)));
 
             var list = new List<EnemyDefinition>();
@@ -534,7 +614,7 @@ namespace Ashvale.EditorTools
             var lockedChest = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_HoldLockedChest.asset");
             var key = Item("item_ships_key", false);
             FloorSettings F(int pmin, int pmax, int cmin = 2, int cmax = 3) => new FloorSettings { packsMin = pmin, packsMax = pmax, chestsMin = cmin, chestsMax = cmax, chestLoot = chest,
-                lockedChance = 0.4f, lockedChestLoot = lockedChest, chestKey = key,
+                lockedChance = 1f, lockedChestLoot = lockedChest, chestKey = key,
                 trapChance = 0.18f, trapEnemy = Def(l, "enemy_wailing_shade"), trapCount = 3 };
             // one entry per hold floor: the three decks, the hall, the Silent decks (ghosts only, no packs), the Still Hall,
             // the Dead Men's decks, the Captain's Hall and the chapel (the handmade floors ignore theirs)

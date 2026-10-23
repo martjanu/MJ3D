@@ -121,7 +121,14 @@ namespace Ashvale.Dungeon
             {
                 // expeditions: generated once per new game from the world seed, always the same layout afterwards
                 int ws = session != null && session.WorldSeed != 0 ? session.WorldSeed : seed;
-                State = new DungeonState(ws ^ StableHash.Fnv1a("expedition:" + dungeonId), config.safeZoneCount);
+                int es = ws ^ StableHash.Fnv1a("expedition:" + dungeonId);
+                if (IsHold && session != null)
+                {
+                    // the galleon's hold keeps what you did down there: a cleared deck stays cleared, chests stay looted
+                    if (session.Hold == null || session.Hold.MasterSeed != es) session.Hold = new DungeonState(es, config.safeZoneCount);
+                    State = session.Hold;
+                }
+                else State = new DungeonState(es, config.safeZoneCount);
                 fromTown = !loading;
                 if (IsHold)
                 {
@@ -174,6 +181,9 @@ namespace Ashvale.Dungeon
         /// for a second, no control, slowed, and it costs some sanity), and one to three of the monsters that walk
         /// this floor come up out of it (so the deeper the floor, the worse they are).
         /// </summary>
+        /// <summary>When every chest is locked: the share of them that hold the richer haul.</summary>
+        const float RichChestShare = 0.35f;
+
         void SpringTrap(Corpse box, EnemyDefinition fallback, int maxCount, int floor, int id)
         {
             State.Floor(floor).lootedChests.Add(id);   // sprung once: an empty box from now on
@@ -442,11 +452,13 @@ namespace Ashvale.Dungeon
                 // some chests are locked: a key opens one (and is spent), and they hold better things
                 bool locked = fs.lockedChance > 0f && fs.chestKey != null && fs.lockedChestLoot != null
                               && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestlock:" + c.id).Float01() < fs.lockedChance;
-                // and some of the others are traps: nothing inside, and ghosts come up out of it
-                bool trap = !locked && fs.trapChance > 0f && fs.trapEnemy != null && fs.trapCount > 0
+                // and some are traps: nothing inside, and ghosts come up out of it
+                bool trap = fs.trapChance > 0f && fs.trapEnemy != null && fs.trapCount > 0
                             && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chesttrap:" + c.id).Float01() < fs.trapChance;
-                loot.Fill(locked ? fs.lockedChestLoot : trap ? null : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
-                if (!locked && !trap) plainChests.Add(loot);
+                // every chest locked (the hold): most hold an ordinary chest's things, some the richer haul
+                bool rich = locked && (fs.lockedChance < 0.999f || fs.chestLoot == null || new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestrich:" + c.id).Float01() < RichChestShare);
+                loot.Fill(trap ? null : rich ? fs.lockedChestLoot : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (!trap) plainChests.Add(loot);
                 if (trap)
                 {
                     int tid = c.id, tfloor = CurrentFloor;

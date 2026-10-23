@@ -8,7 +8,7 @@ namespace Ashvale.Ghost
 {
     /// <summary>
     /// The survivor's own life on the galleon, run on the game clock (it catches up over sleeps and loads):
-    /// his food and his energy; what he catches (every waking hour, 0–3 fish as his luck runs — less when he's worn
+    /// his food and his energy; what he catches (0–5 fish a day as his luck runs, each at an hour of its own — none while he's worn
     /// out) goes into his things (<see cref="WorldStash.Buddy"/>: his waterskin, his fish, whatever you hand him —
     /// look in with "What have you got on you?" and take what you like). Hungry, he eats cooked food from them — yours
     /// first, if you gave him some — and when he's down to fewer than three cooked he takes his raw fish to the roaster
@@ -158,15 +158,8 @@ namespace Ashvale.Ghost
             energy = Mathf.Clamp01(energy + (asleep ? EnergyBackPerHour : -EnergyPerHour) * hours);
             if (!asleep)
             {
-                // a cast every few minutes; on the hour, what bit: 0–3 (fewer when he's worn out) — into his things
-                if (at % 60 < 10)
-                {
-                    var rng = new System.Random(at * 31 + 7);
-                    double r = rng.NextDouble();
-                    int n = r < 0.42 ? 0 : r < 0.77 ? 1 : r < 0.94 ? 2 : 3;
-                    if (energy < 0.15f) n /= 2;
-                    AddFish(n, at);
-                }
+                // a cast every few minutes; a day's luck is 0–5 fish all told, each biting at an hour of its own (none when he's worn out)
+                if (at % 60 < 10 && energy >= 0.15f && BitesAt(at)) AddFish(1, at);
                 // fewer than three cooked and raw fish to hand: every couple of hours he cooks a few at the roaster
                 if (CookedCount() < CookedWanted && RawCount() > 0 && at % 120 < 10)
                 {
@@ -183,6 +176,26 @@ namespace Ashvale.Ghost
             SetNum(FoodKey, Mathf.RoundToInt(food * 1000f));
             SetNum(EnergyKey, Mathf.RoundToInt(energy * 1000f));
             if (food <= CollapseAt) Collapse(at);
+        }
+
+        /// <summary>A day's catch: 0–5 fish (fewer more often), each at one of the day's fishing hours (06–21), fixed per day.</summary>
+        public const int MaxFishPerDay = 5;
+
+        static bool BitesAt(int atMinute)
+        {
+            int day = atMinute / 1440, hour = (atMinute % 1440) / 60;
+            var rng = new System.Random(day * 7919 + 13);
+            double r = rng.NextDouble();
+            int n = r < 0.12 ? 0 : r < 0.32 ? 1 : r < 0.56 ? 2 : r < 0.77 ? 3 : r < 0.92 ? 4 : MaxFishPerDay;
+            var hours = new System.Collections.Generic.List<int>();
+            for (int h = 6; h <= 21; h++) hours.Add(h);
+            for (int i = 0; i < n && hours.Count > 0; i++)
+            {
+                int k = rng.Next(hours.Count);
+                if (hours[k] == hour) return true;
+                hours.RemoveAt(k);
+            }
+            return false;
         }
 
         // ---------------- his own things ----------------

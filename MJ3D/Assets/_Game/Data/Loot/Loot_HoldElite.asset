@@ -43,31 +43,39 @@ MonoBehaviour:
     chance: 0.15
     min: 1
     max: 1
-  - item: {fileID: 11400000, guid: 5618ce89df18b194989b1117395e4c37, type: 2}
+  - item: {fileID: 11400000, guid: d923c418d096757479bd51b9ab288788, type: 2}
+    chance: 0.06
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: c427722ce60beea45821ef6fff70b3cb, type: 2}
+    chance: 0.3
+    min: 1
+    max: 3
+  - item: {fileID: 11400000, guid: 2ca2ca9b3ee4ac4498ac45ff81af4f7d, type: 2}
+    chance: 0.3
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: 9ef6106206e92ed478f47edb99dd5395, type: 2}
+    chance: 0.3
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: 7d3dbe84f60592d4b818ee49199ca66e, type: 2}
     chance: 0.03
     min: 1
     max: 1
-  - item: {fileID: 11400000, guid: 8754c86cd4affa641b370a0e2db8faf7, type: 2}
+  - item: {fileID: 11400000, guid: ef2e8e805576fe64f99d3d06519540a6, type: 2}
     chance: 0.03
     min: 1
     max: 1
-  - item: {fileID: 11400000, guid: 2758dc5c4b5cd65418fd5bbab39a9e9a, type: 2}
+  - item: {fileID: 11400000, guid: a6cd1d2553dbf2541989e45c09298425, type: 2}
     chance: 0.03
     min: 1
     max: 1
-  - item: {fileID: 11400000, guid: 28c9a8bb34e3211418d01e630b9a1111, type: 2}
+  - item: {fileID: 11400000, guid: 0e5ecce00198b8f4cb886faef0819687, type: 2}
     chance: 0.03
     min: 1
     max: 1
-  - item: {fileID: 11400000, guid: f750411763d861c4594369791a94c93b, type: 2}
-    chance: 0.03
-    min: 1
-    max: 1
-  - item: {fileID: 11400000, guid: 40224005faebc534ba7e1ad401a7fc9a, type: 2}
-    chance: 0.03
-    min: 1
-    max: 1
-  - item: {fileID: 11400000, guid: c4c4dc3619bae3346a619b6829f4ea63, type: 2}
+  - item: {fileID: 11400000, guid: d747dd980e6e6c940815de5be0739244, type: 2}
     chance: 0.03
     min: 1
     max: 1
@@ -83,4 +91,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: fdd9668ede93f18438eb1c188e9cd405, type: 2}
   - {fileID: 11400000, guid: d95c3b2f28897294588f4df1fab83986, type: 2}
   - {fileID: 11400000, guid: ef53aa1c56aa0ce4ebbd6811d6390426, type: 2}
+  - {fileID: 11400000, guid: 643aa1af3d88e734eb019935480b84ba, type: 2}
+  - {fileID: 11400000, guid: 7190e674452d73147985a414395178cf, type: 2}
+  - {fileID: 11400000, guid: 7ec485776c016684c8611fd5286330fd, type: 2}
+  - {fileID: 11400000, guid: c2359b7f24cc2c04f8c9a897c5eed35d, type: 2}
+  - {fileID: 11400000, guid: eda0ccc523edac44b85599559f55237f, type: 2}
   luck: 0.1

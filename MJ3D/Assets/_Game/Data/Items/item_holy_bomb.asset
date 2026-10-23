@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_holy_bomb
   displayName: Holy Bomb
-  description: 'A corked bottle of blessed brine with a salt-packed wick. Right-click
-    to set it down as a mine: a ghost that drifts over it is torn apart, and so is
-    any other bomb lying close by. Don''t shake it.'
+  description: 'A corked bottle of blessed brine with a salt-packed wick, made by
+    your crewmate from an empty bottle, salt, oil and sailcloth. Right-click to set
+    it down as a mine: a ghost that drifts over it is torn apart, and so is any other
+    bomb lying close by. Don''t shake it.'
   shortLabel: HO
   icon: {fileID: 21300000, guid: 417ee4633d8a4a729dd9ac8f7b2c9355, type: 3}
   iconColor: {r: 0.7, g: 0.95, b: 0.9, a: 1}

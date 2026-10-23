@@ -39,6 +39,7 @@ namespace Ashvale.World
             }
             if (building != null && !building.HeroInside) visible = false;
             if (ForceHidden || HiddenByShip) visible = false;
+            if (visible && !NightNames.Visible(transform.position)) visible = false;   // at night, only names within reach of your light
             if (rend != null) rend.enabled = visible;
         }
     }

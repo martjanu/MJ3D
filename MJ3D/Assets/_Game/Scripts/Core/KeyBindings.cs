@@ -6,14 +6,14 @@ using UnityEngine.InputSystem.Controls;
 namespace Ashvale.Core
 {
     /// <summary>Rebindable keyboard actions (the mouse, Esc and Enter stay fixed; digits answer in dialogue).</summary>
-    public enum GameAction { Inventory, Character, Spellbook, Quests, Map, PlaceLight, RotateLeft, RotateRight, Skill1, Skill2, Skill3, Skill4, UseRune, QuickSlot1, QuickSlot2 }
+    public enum GameAction { Inventory, Character, Spellbook, Quests, Map, PlaceLight, RotateLeft, RotateRight, Skill1, Skill2, Skill3, Skill4, UseRune, QuickSlot1, QuickSlot2, Run }
 
     /// <summary>Key bindings stored in PlayerPrefs ("ashvale.key.&lt;action&gt;"); GameInput reads them.</summary>
     public static class KeyBindings
     {
         static readonly Key[] Defaults =
         {
-            Key.A, Key.C, Key.K, Key.J, Key.Tab, Key.L, Key.Z, Key.X, Key.Q, Key.W, Key.E, Key.R, Key.Space, Key.Digit1, Key.Digit2
+            Key.A, Key.C, Key.K, Key.J, Key.Tab, Key.L, Key.Z, Key.X, Key.Q, Key.W, Key.E, Key.R, Key.Space, Key.Digit1, Key.Digit2, Key.LeftShift
         };
         static readonly Key[] current = new Key[Defaults.Length];
         static bool loaded;
@@ -48,6 +48,14 @@ namespace Ashvale.Core
             if (k == null) return false;
             var key = Get(a);
             return key != Key.None && k[key].wasPressedThisFrame;
+        }
+
+        public static bool Held(GameAction a)
+        {
+            var k = Keyboard.current;
+            if (k == null) return false;
+            var key = Get(a);
+            return key != Key.None && k[key].isPressed;
         }
 
         public static string Label(GameAction a) => Label(Get(a));
@@ -104,6 +112,7 @@ namespace Ashvale.Core
                 case GameAction.UseRune: return "Use rune";
                 case GameAction.QuickSlot1: return "Quick slot 1";
                 case GameAction.QuickSlot2: return "Quick slot 2";
+                case GameAction.Run: return "Run (hold)";
                 default: return "Skill 4";
             }
         }

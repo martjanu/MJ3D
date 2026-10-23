@@ -30,6 +30,7 @@ namespace Ashvale.UI
             public bool canMany;
             public bool infoOnly;
             public System.Action<int> after;   // what else happens once made (count made)
+            public ItemDefinition givesBack;   // a container that comes back empty (the bucket)
         }
 
         readonly List<Recipe> recipes = new List<Recipe>();
@@ -129,20 +130,33 @@ namespace Ashvale.UI
             recipes.Clear();
             var cloth = Def(HolyBomb.ClothId); var oil = Def("item_lantern_oil"); var salt = Def(HolyBomb.SaltId);
             var s = GameSession.Current;
-            if (s != null && s.Flags.Has(HolyBomb.HintFlag))
+            // holy bombs: he knows the trick from the start (an empty bottle, the hold's monsters carry them)
             {
                 var r = new Recipe { key = "bomb", title = "Holy Bomb", result = Def(HolyBomb.ItemId), canMany = true,
                     line = "\"A pinch of salt, a flask of lamp oil, a strip of sailcloth, corked in a bottle of brine. Set it down where they walk, and get clear.\"" };
+                r.needs.Add(new Need { item = Def(HolyBomb.BottleId), count = 1 });
                 r.needs.Add(new Need { item = salt, count = 1 }); r.needs.Add(new Need { item = oil, count = 1 }); r.needs.Add(new Need { item = cloth, count = 1 });
                 r.after = n => HolyBomb.OnMade();
                 recipes.Add(r);
             }
             var torch = new Recipe { key = "torch", title = "Torch", result = Def("item_torch"), canMany = true,
-                line = "\"Sailcloth round a stave, soaked in oil. Burns smoky, but it burns.\"" };
-            torch.needs.Add(new Need { item = cloth, count = 2 }); torch.needs.Add(new Need { item = oil, count = 1 });
+                line = "\"Sailcloth round a stave, dipped in pitch. Burns smoky, but it burns. Keep the oil for your lantern.\"" };
+            torch.needs.Add(new Need { item = cloth, count = 2 }); torch.needs.Add(new Need { item = Def("item_ship_pitch"), count = 1 });
             recipes.Add(torch);
+            var tea = new Recipe { key = "tea", title = "Salt Tea", result = Def("item_salt_tea"), resultCount = 2, canMany = true, givesBack = Def("item_bucket_empty"),
+                line = "\"A bucket of the sea, boiled down on the roaster, and a twist of leaves off one of them down below. Tastes like a drowned man's boot. Steadies the hands, though.\" (Two cups; you get the bucket back.)" };
+            tea.needs.Add(new Need { item = Def("item_bucket_seawater"), count = 1 }); tea.needs.Add(new Need { item = Def("item_tea_leaves"), count = 1 });
+            recipes.Add(tea);
             // the Hold Chart: a deck copied in for each leaf you've found
             var chart = Def(HoldChart.ItemId);
+            if (!HoldChart.Owns(inv) && chart != null)
+            {
+                var r = new Recipe { key = "chartinfo", title = "Copy a deck into the chart", result = chart, infoOnly = true,
+                    line = "\"There's a ship's log somewhere on the Gun Deck — someone drew the hold in it. Find it, bring me the torn leaves of the other decks, and I'll copy them in for you.\"" };
+                r.needs.Add(new Need { label = "The Hold Chart (a logbook in a chest on the Gun Deck)" });
+                r.needs.Add(new Need { label = "A chart leaf of the deck (found on it)" });
+                recipes.Add(r);
+            }
             if (HoldChart.Owns(inv) && chart != null)
             {
                 bool any = false;
@@ -263,6 +277,8 @@ namespace Ashvale.UI
                 if (!resultIsKept && r.result != null && inv.Bag.SpaceFor(new ItemInstance(r.result, r.resultCount)) < r.resultCount) { Say("No room in your bags.", true); break; }
                 foreach (var nd in r.needs) if (!nd.kept && nd.item != null) inv.RemoveItems(nd.item, nd.count);
                 if (!resultIsKept && r.result != null) inv.Add(new ItemInstance(r.result, r.resultCount));
+                if (r.givesBack != null && inv.Add(new ItemInstance(r.givesBack, 1)) <= 0 && Hero.Current != null)
+                    Interaction.DroppedPile.Drop(Hero.Current.transform.position, Hero.Current.transform.forward, new ItemInstance(r.givesBack, 1));
                 made++;
             }
             if (made <= 0) return;
