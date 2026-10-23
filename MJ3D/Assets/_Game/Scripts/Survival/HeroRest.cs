@@ -57,6 +57,7 @@ namespace Ashvale.Survival
         public bool RentRoom()
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (!inventory.Bag.SpendGold(Cfg.innRoomPrice)) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
             StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested."));
             return true;
@@ -66,6 +67,7 @@ namespace Ashvale.Survival
         public bool WorkForRoom()
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Gold >= Cfg.innRoomPrice) { UIMessageEvent.Show("You can afford a room."); return false; }
             StartCoroutine(WorkThenSleep());
             return true;
@@ -159,6 +161,7 @@ namespace Ashvale.Survival
         public bool SleepAtCampfire(Vector3 firePosition, float enemyRadius)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position) || EnemyAI.AwakeEnemyNear(firePosition)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(SleepRoutine(Cfg.campfireSleepHours, Cfg.campfireAmbushChance, false, "You wake up by the embers."));
             return true;
@@ -176,6 +179,7 @@ namespace Ashvale.Survival
         public bool SleepInTent(Vector3 tentPosition, float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f) || EnemyAI.AwakeEnemyNear(tentPosition, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(TentSleep(hours, nap));
@@ -194,6 +198,7 @@ namespace Ashvale.Survival
         public bool SleepInLighthouse(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(LighthouseSleep(hours, nap));
@@ -212,6 +217,7 @@ namespace Ashvale.Survival
         public bool SleepOnGalleon(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(GalleonSleep(hours, nap));
             return true;
@@ -220,13 +226,19 @@ namespace Ashvale.Survival
         IEnumerator GalleonSleep(float hours, bool nap)
         {
             yield return Begin(nap ? "You crawl into the tent for a short sleep..." : "You crawl into the tent. The dead ship creaks around you...");
+            float before = SleepLeft;
             yield return nap ? Nap(hours) : SleepCore(hours, 0f);
+            // sleep mends the mind too: the full +40 for a full night, its share for a nap
+            float slept = Mathf.Max(0f, before - SleepLeft);
+            var sanity = GetComponent<HeroSanity>();
+            if (sanity != null) sanity.Calm(HeroSanity.SleepCalm * Mathf.Clamp01(slept / FullRestHours));
             yield return End(true, nap ? NapLine(hours) : "You wake in the tent. Fog against the canvas, and the slow creak of a ship nobody steers.");
         }
 
         public bool SleepAboard(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Voyage.VoyageManager.NoSleep) { UIMessageEvent.Warn(Voyage.VoyageManager.NoSleepLine); return false; }
             hours = Mathf.Min(hours, Voyage.VoyageManager.HoursUntilNoSleep);   // you wake before the fourth afternoon
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
@@ -285,8 +297,88 @@ namespace Ashvale.Survival
         /// <summary>A short sleep: energy, health and mana come back in proportion to the hours slept.</summary>
         IEnumerator Nap(float hours)
         {
+            if (hours >= FullRestHours - 0.001f) { yield return SleepCore(hours, 0f); yield break; }
+            hours = TakeSleep(hours);
+            yield return PartialRest(hours);
+        }
+
+        static string NapLine(float hours) => "You wake after " + hours.ToString("0") + (hours < 1.5f ? " hour" : " hours") + ", a little rested.";
+
+        IEnumerator SleepCore(float hours, float fatigueAfter)
+        {
+            float want = hours;
+            hours = TakeSleep(hours);
+            if (hours < want - 0.01f && hours < FullRestHours) { yield return PartialRest(hours); yield break; }   // woken by the daily limit
+            SkipHours(hours, Cfg.sleepHungerRate);
+            survival.Needs.SetFatigue(fatigueAfter);
+            hero.RestoreAll();
+            yield return null;
+        }
+
+        // ---------------- at most 12 hours of sleep in any 24 ----------------
+
+        /// <summary>No more than this many hours of sleep in any 24 hours of game time.</summary>
+        public const float MaxSleepPerDay = 12f;
+        const int SleepLogSize = 8;
+        const string SleepAtKey = "sleep_end", SleepLenKey = "sleep_len";
+        /// <summary>The last sleep was cut short by the daily limit (the wake-up line says so).</summary>
+        bool cutShort;
+
+        static double NowMinutes => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.TotalMinutes : 0.0;
+
+        /// <summary>Hours slept in the 24 hours before now (from the save's sleep log).</summary>
+        public static float SleptLastDay()
+        {
+            var s = GameSession.Current;
+            if (s == null) return 0f;
+            double now = NowMinutes, from = now - 1440.0;
+            double sum = 0;
+            for (int i = 0; i < SleepLogSize; i++)
+            {
+                int end = s.Flags.Number(SleepAtKey + i, -1), len = s.Flags.Number(SleepLenKey + i, 0);
+                if (end < 0 || len <= 0) continue;
+                double a = System.Math.Max(end - len, from), b = System.Math.Min(end, now);
+                if (b > a) sum += b - a;
+            }
+            return (float)(sum / 60.0);
+        }
+
+        /// <summary>Hours of sleep still allowed right now.</summary>
+        public static float SleepLeft => Mathf.Max(0f, MaxSleepPerDay - SleptLastDay());
+
+        public static bool CanSleep(out string reason)
+        {
+            reason = null;
+            if (SleepLeft < 0.5f) reason = "You've already slept " + MaxSleepPerDay.ToString("0") + " hours today. You lie down, but sleep won't come.";
+            return reason == null;
+        }
+
+        /// <summary>Clamps a sleep to what's still allowed and writes it into the log (the oldest entry goes).</summary>
+        float TakeSleep(float hours)
+        {
+            float left = SleepLeft;
+            cutShort = hours > left + 0.01f;
+            hours = Mathf.Max(0f, Mathf.Min(hours, left));
+            var s = GameSession.Current;
+            if (s != null && hours > 0f)
+            {
+                int oldest = 0, oldestEnd = int.MaxValue;
+                for (int i = 0; i < SleepLogSize; i++)
+                {
+                    int end = s.Flags.Number(SleepAtKey + i, -1);
+                    if (end < oldestEnd) { oldestEnd = end; oldest = i; }
+                }
+                int startMin = (int)NowMinutes, len = Mathf.RoundToInt(hours * 60f);
+                s.Flags.SetNumber(SleepAtKey + oldest, startMin + len);
+                s.Flags.SetNumber(SleepLenKey + oldest, len);
+            }
+            return hours;
+        }
+
+        /// <summary>A short sleep: energy, health and mana back in proportion to the hours slept (already taken from the allowance).</summary>
+        IEnumerator PartialRest(float hours)
+        {
             float k = Mathf.Clamp01(hours / FullRestHours);
-            if (k >= 0.999f) { yield return SleepCore(hours, 0f); yield break; }
             SkipHours(hours, Cfg.sleepHungerRate);
             survival.Needs.SetFatigue(Mathf.Max(0f, survival.Needs.Fatigue - k));
             if (hero.IsAlive)
@@ -295,16 +387,6 @@ namespace Ashvale.Survival
                 hero.Mana.Restore(hero.Mana.Max * k);
                 hero.Stamina.Fill();
             }
-            yield return null;
-        }
-
-        static string NapLine(float hours) => "You wake after " + hours.ToString("0") + (hours < 1.5f ? " hour" : " hours") + ", a little rested.";
-
-        IEnumerator SleepCore(float hours, float fatigueAfter)
-        {
-            SkipHours(hours, Cfg.sleepHungerRate);
-            survival.Needs.SetFatigue(fatigueAfter);
-            hero.RestoreAll();
             yield return null;
         }
 
@@ -328,6 +410,7 @@ namespace Ashvale.Survival
             if (!hero.IsAlive) yield break;
             hero.Movement.AcceptInput = true;
             bool saved = autosave && GameSession.Current != null && GameSession.Current.SaveGame();
+            if (cutShort) { cutShort = false; message = "You wake early — " + MaxSleepPerDay.ToString("0") + " hours of sleep in a day is all you can manage."; }
             UIMessageEvent.Show(saved ? message + " Game saved." : message);
         }
     }

@@ -23,6 +23,8 @@ namespace Ashvale.Player
         bool warnedDark;
 
         public bool HasLight => inv != null && inv.CarriedLight != null;
+        /// <summary>How far the carried light reaches right now (0 = none lit): what the silent ghosts are drawn to.</summary>
+        public float LitRange => point != null && point.enabled ? point.range : 0f;
 
         void Awake()
         {

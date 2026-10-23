@@ -1,0 +1,521 @@
+using System.Collections.Generic;
+using Ashvale.AI;
+using Ashvale.Combat;
+using Ashvale.Dialogue;
+using Ashvale.Npc;
+using Ashvale.Quests;
+using Ashvale.Dungeon;
+using Ashvale.Ghost;
+using Ashvale.Items;
+using Ashvale.World;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Ashvale.EditorTools
+{
+    /// <summary>
+    /// Chapter IV: the hold under the ghost galleon. Builds the hauntings (enemy definitions + loot), Salt Tea, the
+    /// hold's materials and look, its dungeon config (ship-shaped decks), the ShipHold scene (a copy of the dungeon
+    /// scene set up as the "hold" expedition), the Chapter4Content resource, the sanity full-screen pass (a URP
+    /// renderer feature on both renderers), and the test scenes Chapter4Test_Hold / Chapter4Test_Sanity.
+    /// </summary>
+    public static class HoldBuilder
+    {
+        const string EnemyDir = "Assets/_Game/Data/Enemies", LootDir = "Assets/_Game/Data/Loot", ItemDir = "Assets/_Game/Data/Items";
+        const string MatDir = "Assets/_Game/Materials/Hold", ScenesDir = "Assets/_Game/Scenes", TestDir = "Assets/_Game/Scenes/Tests";
+        const string CfgPath = "Assets/_Game/Data/Dungeon/DungeonConfig_ShipHold.asset";
+
+        [MenuItem("Ashvale/Build Chapter IV hold (dungeon, hauntings, sanity)")]
+        public static void BuildAll()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[Hold] stop play mode first"); return; }
+            var tea = SaltTea();
+            Relics();
+            var defs = Hauntings(tea);
+            var look = Look();
+            var cfg = Config(defs, tea);
+            Content(defs, tea);
+            Ezra();
+            Chapter4VisualsBuilder.AssignDefinitions();   // the Blender models, when built
+            Quest();
+            InstallSanityPass();
+            Scene(cfg, look);
+            Tests();
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Hold] Chapter IV hold built: " + defs.Count + " hauntings, ShipHold scene, sanity pass, tests.");
+        }
+
+        // ---------------- items ----------------
+
+        static ItemDefinition Item(string id, bool create = true)
+        {
+            string p = ItemDir + "/" + id + ".asset";
+            var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(p);
+            if (d == null && create) { d = ScriptableObject.CreateInstance<ItemDefinition>(); AssetDatabase.CreateAsset(d, p); }
+            if (d != null) { d.id = id; EditorUtility.SetDirty(d); }
+            return d;
+        }
+
+        static ItemDefinition SaltTea()
+        {
+            var d = Item("item_salt_tea");
+            d.displayName = "Salt Tea"; d.category = ItemCategory.Consumable;
+            d.description = "Black tea brewed with a pinch of sea salt, the way old sailors swear by. It steadies the hands and quiets the whispering. Restores 20 sanity.";
+            d.value = 18; d.weight = 0.3f; d.iconColor = new Color(0.55f, 0.75f, 0.72f); d.maxStack = 10;
+            d.shortLabel = "ST"; d.slot = EquipSlot.None;
+            d.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/item_salt_tea.png");
+            d.restoreSanity = 20f; d.restoreWater = 0.15f;
+            EditorUtility.SetDirty(d);
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            if (db != null)
+            {
+                var so = new SerializedObject(db);
+                var arr = so.FindProperty("items");
+                bool have = false;
+                for (int i = 0; i < arr.arraySize; i++) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == d) have = true;
+                if (!have) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = d; }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(db);
+            }
+            return d;
+        }
+
+        // ---------------- the Chained Hall: relics, Ezra, the quest ----------------
+
+        static void AddToDb(params ItemDefinition[] items)
+        {
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            if (db == null) return;
+            var so = new SerializedObject(db);
+            var arr = so.FindProperty("items");
+            foreach (var d in items)
+            {
+                bool have = false;
+                for (int i = 0; i < arr.arraySize; i++) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == d) have = true;
+                if (!have) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = d; }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(db);
+        }
+
+        static ItemDefinition Thing(string id, string name, ItemCategory cat, string desc, Color c, float weight, int stack = 1)
+        {
+            var d = Item(id);
+            d.displayName = name; d.category = cat; d.description = desc; d.value = 0; d.weight = weight; d.iconColor = c; d.maxStack = stack;
+            d.shortLabel = name.Substring(0, 2).ToUpperInvariant(); d.slot = EquipSlot.None;
+            d.icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Game/Art/Resources/Icons/" + id + ".png");
+            EditorUtility.SetDirty(d);
+            return d;
+        }
+
+        static void Relics()
+        {
+            var whistle = Thing(Seals.All[0].relicId, "Bosun's Whistle", ItemCategory.Quest, "A little brass bosun's call on a cord, ice-cold to hold. Press it to the Bosun's Seal in the Chained Hall.", new Color(0.8f, 0.85f, 0.95f), 0.1f);
+            var compass = Thing(Seals.All[1].relicId, "Captain's Compass", ItemCategory.Quest, "A heavy brass compass. Its needle doesn't point north; it points down. Press it to the Captain's Seal.", new Color(1f, 0.82f, 0.45f), 0.3f);
+            var rosary = Thing(Seals.All[2].relicId, "Chaplain's Rosary", ItemCategory.Quest, "Bone beads on a salt-stiff string, worn smooth by a frightened man's fingers. Press it to the Chaplain's Seal.", new Color(0.88f, 0.95f, 0.88f), 0.1f);
+            var flint = Thing(Seals.All[3].relicId, "Gunner's Flint", ItemCategory.Quest, "A black flint from the gunner's lock, still sharp. It throws sparks when nothing has touched it. Press it to the Gunner's Seal.", new Color(1f, 0.5f, 0.35f), 0.1f);
+            var pail = Thing("item_bucket_empty", "Empty Bucket", ItemCategory.Misc, "A wooden bucket, salt-crusted. Tie it to the rope at the rail and haul up seawater.", new Color(0.62f, 0.5f, 0.36f), 1f);
+            var sea = Thing("item_bucket_seawater", "Bucket of Seawater", ItemCategory.Misc, "Black, cold seawater, too salt to drink. Pour it into the filter on deck.", new Color(0.35f, 0.5f, 0.6f), 4f);
+            var salt = Thing(HolyBomb.SaltId, "Sea Salt", ItemCategory.Misc, "A pinch of grey sea salt scraped off the filter cloth. Ghosts hate it. One of three things that make a holy bomb.", new Color(0.9f, 0.9f, 0.85f), 0.05f, 20);
+            var cloth = Thing(HolyBomb.ClothId, "Sailcloth Strip", ItemCategory.Misc, "A strip of old sailcloth, salt-stiff. The hold is full of it. One of three things that make a holy bomb.", new Color(0.7f, 0.68f, 0.6f), 0.1f, 20);
+            var bomb = Thing(HolyBomb.ItemId, "Holy Bomb", ItemCategory.Misc, "A corked bottle of blessed brine with a salt-packed wick. Right-click to set it down as a mine: a ghost that drifts over it is torn apart, and so is any other bomb lying close by. Don't shake it.", new Color(0.7f, 0.95f, 0.9f), 0.5f, 10);
+            var red = Thing(ChapelStage.GlassIds[0], "Red Lamp-Glass", ItemCategory.Quest, "A lamp chimney of red glass, the Lookout's. It belongs in a brazier in the chapel.", new Color(1f, 0.3f, 0.2f), 0.3f);
+            var blue = Thing(ChapelStage.GlassIds[1], "Blue Lamp-Glass", ItemCategory.Quest, "A lamp chimney of blue glass, the Gunner's. It belongs in a brazier in the chapel.", new Color(0.35f, 0.55f, 1f), 0.3f);
+            var gold = Thing(ChapelStage.GlassIds[2], "Gold Lamp-Glass", ItemCategory.Quest, "A lamp chimney of amber glass, the Helmsman's. It belongs in a brazier in the chapel.", new Color(1f, 0.82f, 0.35f), 0.3f);
+            AddToDb(whistle, compass, rosary, flint, pail, sea, salt, cloth, bomb, red, blue, gold);
+        }
+
+        static DialogueChoice Ch(string text, string next, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, effects = fx };
+        static DialogueCondition IsSet(string f) => new DialogueCondition { kind = ConditionKind.FlagSet, key = f };
+
+        static void Ezra()
+        {
+            const string NpcDir = "Assets/_Game/Data/Npcs", DlgDir = "Assets/_Game/Data/Dialogues";
+            string gp = DlgDir + "/dlg_c4_ezra.asset";
+            var g = AssetDatabase.LoadAssetAtPath<DialogueGraph>(gp);
+            if (g == null) { g = ScriptableObject.CreateInstance<DialogueGraph>(); AssetDatabase.CreateAsset(g, gp); }
+            g.id = "dlg_c4_ezra";
+            var bye = Ch("I'll be back.", "");
+            var back = Ch("Tell me again...", "hello");
+            g.nodes = new[]
+            {
+                new DialogueNode { id = "free", entry = true, entryConditions = new[] { IsSet("c4_seals_all") },
+                    line = "Free. My legs don't remember how to stand yet, but they will. Go on ahead — I'll be right behind you. I owe you more than you know.",
+                    choices = new[] { bye } },
+                new DialogueNode { id = "hello", entry = true,
+                    line = "You came back. Good. The cold is bad today... Ask what you like. I've had a hundred years to think of the answers.",
+                    choices = new[]
+                    {
+                        Ch("Who are you?", "who"),
+                        Ch("Who did this to you?", "qm"),
+                        Ch("What breaks the seals?", "relics"),
+                        Ch("Where do the stairs go?", "stairs"),
+                        bye,
+                    } },
+                new DialogueNode { id = "who",
+                    line = "Ezra Holloway. I signed on this ship when she still flew colours and had a name of her own. I was... I kept her books. Counted her stores. A careful man. Much good it did me.",
+                    choices = new[] { back, bye } },
+                new DialogueNode { id = "qm",
+                    line = "Her quartermaster. He wanted what I knew, and when I wouldn't give it, he gave me to the pillars instead. He sealed them with the crew's own things, so no stranger could undo it. Only someone who found what the crew left behind.",
+                    choices = new[] { back, bye } },
+                new DialogueNode { id = "relics",
+                    line = "Four seals, four relics: the Bosun's whistle, the Captain's compass, the Chaplain's rosary, the Gunner's flint. Press each to its own pillar. The bosun's whistle... ask on deck. Someone up there picked up more than he knows.",
+                    choices = new[] { back, bye } },
+                new DialogueNode { id = "stairs",
+                    line = "Three ways down. The left one, where the dead men walk — the Captain went that way and never came up. The middle one, where nothing makes a sound. And the right, the old chapel. Go carefully. This ship remembers everything.",
+                    choices = new[] { back, bye } },
+            };
+            EditorUtility.SetDirty(g);
+            string np = NpcDir + "/npc_c4_ezra.asset";
+            var n = AssetDatabase.LoadAssetAtPath<NpcDefinition>(np);
+            if (n == null) { n = ScriptableObject.CreateInstance<NpcDefinition>(); AssetDatabase.CreateAsset(n, np); }
+            n.id = "npc_c4_ezra"; n.displayName = "Ezra Holloway"; n.title = "The Man in the Chains";
+            n.personality = "soft-spoken, grateful, patient — a careful man"; n.bodyColor = new Color(0.32f, 0.34f, 0.4f); n.height = 1.05f;
+            n.dialogue = g; n.runsService = "";
+            n.schedule = new[] { new ScheduleEntry { startHour = 0f, spot = "", activity = "chained" } };
+            n.appearsWithFlag = ""; n.goneWithFlag = "";
+            EditorUtility.SetDirty(n);
+            var c = AssetDatabase.LoadAssetAtPath<Chapter4Content>("Assets/_Game/Art/Resources/Chapter4Content.asset");
+            if (c != null) { c.ezra = n; EditorUtility.SetDirty(c); }
+        }
+
+        static void Quest()
+        {
+            const string QuestDir = "Assets/_Game/Data/Quests";
+            string path = QuestDir + "/" + Seals.QuestId + ".asset";
+            var q = AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
+            if (q == null) { q = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(q, path); }
+            q.id = Seals.QuestId; q.title = "The Four Seals"; q.main = true; q.giver = "Ezra Holloway";
+            q.description = "Below the hold, in a hall of four pillars, a man hangs in chains: Ezra Holloway, sealed there by the ship's quartermaster. Each pillar's seal breaks only to a relic of the old crew. Find them and press each to its pillar.";
+            q.turnInHint = "Break all four seals in the Chained Hall.";
+            q.requires = null; q.requiresFlag = null; q.endsChapter = false;
+            q.reward = new QuestReward { gold = 0, xp = 2500, rankPoints = 0, item = null, itemCount = 1 };
+            QuestObjective O(int i, string where) => new QuestObjective { kind = ObjectiveKind.Flag, key = Seals.All[i].Flag, count = 1, text = "Break the " + Seals.All[i].pillarName + " (" + Seals.All[i].relicName + " — " + where + ")" };
+            q.objectives = new[] { O(0, "ask on deck"), O(1, "the Dead Men's Stair"), O(2, "the Silent Stair"), O(3, "the Chapel Stair") };
+            EditorUtility.SetDirty(q);
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            if (db != null)
+            {
+                var so = new SerializedObject(db);
+                var arr = so.FindProperty("quests");
+                bool have = false;
+                for (int i = 0; i < arr.arraySize; i++) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == q) have = true;
+                if (!have) { arr.arraySize++; arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = q; }
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(db);
+            }
+        }
+
+        // ---------------- the hauntings ----------------
+
+        static LootTable Loot(string name, int gmin, int gmax, float gearChance, ItemDefinition[] gear, params LootEntry[] e)
+        {
+            string p = LootDir + "/" + name + ".asset";
+            var t = AssetDatabase.LoadAssetAtPath<LootTable>(p);
+            if (t == null) { t = ScriptableObject.CreateInstance<LootTable>(); AssetDatabase.CreateAsset(t, p); }
+            t.goldMin = gmin; t.goldMax = gmax; t.entries = e; t.gearChance = gearChance; t.gearPool = gear; t.luck = gearChance > 0.5f ? 0.5f : 0.1f;
+            EditorUtility.SetDirty(t); return t;
+        }
+
+        static LootEntry E(ItemDefinition it, float ch, int mn = 1, int mx = 1) => new LootEntry { item = it, chance = ch, min = mn, max = mx };
+
+        static EnemyDefinition Clone(string protoAsset, string asset, string id, string name, Color tint, float hp, float armor, float speed, float dmg, float scale, int xp, LootTable loot, CreatureTag tags, float aura, float auraRadius, SpookKind spook)
+        {
+            var proto = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDir + "/" + protoAsset + ".asset");
+            string p = EnemyDir + "/" + asset + ".asset";
+            var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(p);
+            if (d == null) { d = Object.Instantiate(proto); AssetDatabase.CreateAsset(d, p); }
+            else EditorUtility.CopySerialized(proto, d);
+            d.name = asset; d.id = id; d.displayName = name; d.tags = tags;
+            d.visualTint = tint; d.color = tint;
+            d.maxHealth = hp; d.armor = armor; d.moveSpeed = speed; d.attackDamage = dmg; d.scale = scale; d.xp = xp; d.lootTable = loot;
+            d.relentless = false; d.role = EnemyRole.None; d.leashRange = 40f; d.aggroRange = 10f; d.masteryKills = 40;
+            d.fearAura = aura; d.fearRadius = auraRadius; d.spook = spook;
+            d.resistances = new Resistance[0];
+            EditorUtility.SetDirty(d); return d;
+        }
+
+        static List<EnemyDefinition> Hauntings(ItemDefinition tea)
+        {
+            var gear = new List<ItemDefinition>();
+            var cap = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_DeepFishman.asset");
+            if (cap != null && cap.gearPool != null) gear.AddRange(cap.gearPool);
+            var g = gear.ToArray();
+            var salted = Item("item_salted_fish", false);
+            var potion = Item("item_minor_health_potion", false);
+            var mana = Item("item_minor_mana_potion", false);
+            var clothItem = Item(HolyBomb.ClothId, false);
+            var lCommon = Loot("Loot_HoldDead", 10, 30, 0.06f, g, E(tea, 0.07f), E(salted, 0.1f), E(potion, 0.06f), E(clothItem, 0.35f, 1, 2));
+            var lShade = Loot("Loot_HoldShade", 6, 22, 0.05f, g, E(tea, 0.1f), E(mana, 0.1f));
+            var lRag = Loot("Loot_RagMan", 30, 70, 0.2f, g, E(tea, 0.35f), E(potion, 0.2f));
+            var lElite = Loot("Loot_HoldElite", 120, 240, 0.65f, g, E(tea, 1f, 1, 2), E(potion, 0.6f, 1, 2), E(mana, 0.4f));
+            Loot("Loot_HoldChest", 40, 95, 0.35f, g, E(tea, 0.55f, 1, 2), E(potion, 0.45f), E(mana, 0.3f), E(salted, 0.3f, 1, 2), E(clothItem, 0.7f, 2, 4), E(Item("item_lantern_oil", false), 0.5f, 1, 2));
+
+            var list = new List<EnemyDefinition>();
+            // the drowned crew: grey, waterlogged, slow and heavy-handed
+            var deck = Clone("Fishman", "DrownedDeckhand", "enemy_drowned_deckhand", "Drowned Deckhand", new Color(0.46f, 0.55f, 0.52f), 380f, 6f, 2.6f, 34f, 1f, 140, lCommon, CreatureTag.Undead, 0.5f, 5f, SpookKind.None);
+            deck.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/VillagerVisual.prefab");
+            deck.windup = 0.8f; deck.attackCooldown = 1.6f; deck.packAlertRadius = 9f; EditorUtility.SetDirty(deck); list.Add(deck);
+            var corsair = Clone("SkeletonWarrior", "BoneCorsair", "enemy_bone_corsair", "Bone Corsair", new Color(0.8f, 0.78f, 0.7f), 330f, 4f, 4.2f, 30f, 1f, 150, lCommon, CreatureTag.Undead, 0.4f, 5f, SpookKind.None);
+            corsair.windup = 0.45f; corsair.attackCooldown = 1.0f; EditorUtility.SetDirty(corsair); list.Add(corsair);
+            var musket = Clone("SkeletonArcher", "BoneMusketeer", "enemy_bone_musketeer", "Bone Musketeer", new Color(0.78f, 0.76f, 0.66f), 260f, 2f, 3f, 40f, 1f, 150, lCommon, CreatureTag.Undead, 0.4f, 5f, SpookKind.None);
+            musket.isRanged = true; musket.attackRange = 11f; musket.windup = 1.1f; musket.attackCooldown = 3.2f; musket.projectileSpeed = 26f; musket.projectileColor = new Color(1f, 0.75f, 0.35f);
+            EditorUtility.SetDirty(musket); list.Add(musket);
+            var shade = Clone("Ghost", "WailingShade", "enemy_wailing_shade", "Wailing Shade", new Color(0.7f, 0.85f, 0.85f), 300f, 0f, 2.8f, 28f, 1.1f, 180, lShade, CreatureTag.Ghost | CreatureTag.Undead, 1.5f, 8f, SpookKind.Shade);
+            shade.attackType = DamageType.Spirit; shade.relentless = true; shade.aggroRange = 12f; shade.windup = 0.6f; shade.attackCooldown = 1.6f; shade.attackRange = 1.2f;
+            shade.resistances = new[] { new Resistance(DamageType.Physical, 0.5f) };
+            EditorUtility.SetDirty(shade); list.Add(shade);
+            var rag = Clone("SkeletonWarrior", "RagMan", "enemy_rag_man", "Rag Man", new Color(0.4f, 0.37f, 0.32f), 650f, 10f, 5.2f, 55f, 1.15f, 320, lRag, CreatureTag.Undead, 2f, 9f, SpookKind.RagMan);
+            rag.visualPrefab = null; rag.creature = CreatureKind.RagMan; rag.bodyMaterial = null; rag.relentless = true; rag.aggroRange = 14f; rag.windup = 0.5f; rag.attackCooldown = 1.4f; rag.knockback = 1.5f;
+            rag.resistances = new[] { new Resistance(DamageType.Fire, 1.5f) };   // sailcloth and straw
+            EditorUtility.SetDirty(rag); list.Add(rag);
+            var lurker = Clone("DeepFishman", "BilgeLurker", "enemy_bilge_lurker", "Bilge Lurker", new Color(0.14f, 0.24f, 0.22f), 460f, 8f, 3.8f, 45f, 1.05f, 220, lCommon, CreatureTag.Beast, 1f, 6f, SpookKind.Lurker);
+            lurker.relentless = true; EditorUtility.SetDirty(lurker); list.Add(lurker);
+            var bosun = Clone("Fishman", "DrownedBosun", "enemy_drowned_bosun", "Drowned Bosun", new Color(0.38f, 0.45f, 0.5f), 1500f, 14f, 2.8f, 62f, 1.45f, 800, lElite, CreatureTag.Undead, 1.6f, 9f, SpookKind.None);
+            bosun.knockback = 2.5f; bosun.role = EnemyRole.Captain; bosun.auraRadius = 9f; bosun.auraDamageBonus = 0.2f; bosun.auraSpeedBonus = 0.1f; bosun.windup = 0.9f;
+            EditorUtility.SetDirty(bosun); list.Add(bosun);
+            var cshade = Clone("Ghost", "CaptainsShade", "enemy_captains_shade", "Captain's Shade", new Color(0.62f, 0.8f, 0.78f), 1100f, 0f, 2.6f, 48f, 1.5f, 750, lElite, CreatureTag.Ghost | CreatureTag.Undead, 2f, 10f, SpookKind.Shade);
+            cshade.attackType = DamageType.Spirit; cshade.relentless = true; cshade.aggroRange = 13f; cshade.windup = 0.7f; cshade.attackCooldown = 1.8f; cshade.attackRange = 1.5f;
+            cshade.resistances = new[] { new Resistance(DamageType.Physical, 0.5f) };
+            EditorUtility.SetDirty(cshade); list.Add(cshade);
+            // the phantom of a broken mind: worth nothing, gone when you pull yourself together
+            var phantom = Clone("Ghost", "Phantom", "enemy_phantom", "Phantom", new Color(0.85f, 0.88f, 0.9f), 120f, 0f, 3.4f, 18f, 1f, 0, null, CreatureTag.Ghost, 0f, 0f, SpookKind.Phantom);
+            phantom.attackType = DamageType.Spirit; phantom.relentless = true; phantom.aggroRange = 40f; phantom.leashRange = 200f; phantom.windup = 0.5f; phantom.attackCooldown = 1.5f; phantom.masteryKills = 1;
+            EditorUtility.SetDirty(phantom); list.Add(phantom);
+
+            // ---- the Dead Men's decks (floors 9–10) and the Captain's Hall ----
+            // corpses nailed under the planks: they rise when you step near
+            var plank = Clone("Fishman", "PlankCorpse", "enemy_plank_corpse", "Plank Corpse", new Color(0.5f, 0.5f, 0.44f), 420f, 5f, 2.4f, 38f, 1f, 170, lCommon, CreatureTag.Undead, 0.9f, 5f, SpookKind.Riser);
+            plank.visualPrefab = deck.visualPrefab; plank.windup = 0.7f; plank.attackCooldown = 1.5f; plank.relentless = true; plank.aggroRange = 8f;
+            EditorUtility.SetDirty(plank); list.Add(plank);
+            // the ship's dogs, what's left of them: fast, in packs, little bite each
+            var hound = Clone("Jackal", "BoneHound", "enemy_bone_hound", "Bone Hound", new Color(0.82f, 0.8f, 0.72f), 240f, 2f, 5.6f, 24f, 1f, 130, lCommon, CreatureTag.Undead | CreatureTag.Beast, 0.6f, 5f, SpookKind.None);
+            hound.creature = CreatureKind.Jackal; hound.windup = 0.3f; hound.attackCooldown = 0.9f; hound.packAlertRadius = 12f; hound.aggroRange = 13f;
+            EditorUtility.SetDirty(hound); list.Add(hound);
+            // sailors dead of the plague: slow, and a cloud of it when they fall
+            var plague = Clone("Fishman", "PlagueSailor", "enemy_plague_sailor", "Plague Sailor", new Color(0.55f, 0.6f, 0.4f), 520f, 4f, 2.2f, 36f, 1.05f, 200, lCommon, CreatureTag.Undead, 1.2f, 6f, SpookKind.Plague);
+            plague.visualPrefab = deck.visualPrefab; plague.windup = 0.9f; plague.attackCooldown = 1.8f; plague.attackType = DamageType.Necrotic;
+            plague.resistances = new[] { new Resistance(DamageType.Necrotic, 0f) };
+            EditorUtility.SetDirty(plague); list.Add(plague);
+            // a shadow of the hero's own fear: no loot, gone when sanity comes back
+            var shadow = Clone("Ghost", "ShadowOfFear", "enemy_shadow", "Shadow", new Color(0.08f, 0.08f, 0.12f), 200f, 0f, 3.6f, 22f, 1.1f, 0, null, CreatureTag.Ghost, 1.2f, 6f, SpookKind.Shadow);
+            shadow.attackType = DamageType.Spirit; shadow.relentless = true; shadow.aggroRange = 30f; shadow.leashRange = 200f; shadow.windup = 0.5f; shadow.attackCooldown = 1.4f; shadow.masteryKills = 1;
+            EditorUtility.SetDirty(shadow); list.Add(shadow);
+            // the Captain, what the sea made of him: the lich on his throne (CaptainSkills throws the bolts, raises the dead, howls)
+            var lich = Clone("SkeletonCaptain", "CaptainLich", "enemy_captain_lich", "The Captain", new Color(0.55f, 0.7f, 0.6f), 4200f, 12f, 2.4f, 40f, 1.5f, 2400, lElite, CreatureTag.Undead, 2.5f, 12f, SpookKind.None);
+            lich.isRanged = true; lich.attackRange = 12f; lich.projectileSpeed = 18f; lich.projectileColor = new Color(0.35f, 0.9f, 0.5f); lich.attackType = DamageType.Necrotic;
+            lich.relentless = true; lich.aggroRange = 20f; lich.leashRange = 60f; lich.windup = 1f; lich.attackCooldown = 3.6f; lich.role = EnemyRole.Captain; lich.auraRadius = 12f; lich.auraDamageBonus = 0.25f;
+            lich.resistances = new[] { new Resistance(DamageType.Necrotic, 0f), new Resistance(DamageType.Holy, 1.6f), new Resistance(DamageType.Physical, 0.75f) };
+            EditorUtility.SetDirty(lich); list.Add(lich);
+            return list;
+        }
+
+        static EnemyDefinition Def(List<EnemyDefinition> l, string id) { foreach (var d in l) if (d.id == id) return d; return null; }
+
+        // ---------------- the look ----------------
+
+        static Material Mat(string name, Material src, Color c, float smooth, float metal = 0f)
+        {
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Materials", "Hold");
+            string p = MatDir + "/" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = src != null ? new Material(src) : new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            else if (src != null) m.CopyPropertiesFromMaterial(src);
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Material Coast(string n) => AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Materials/Coast/" + n + ".mat");
+
+        static ShipHoldLook Look()
+        {
+            string p = "Assets/_Game/Data/Dungeon/ShipHoldLook.asset";
+            var look = AssetDatabase.LoadAssetAtPath<ShipHoldLook>(p);
+            if (look == null) { look = ScriptableObject.CreateInstance<ShipHoldLook>(); AssetDatabase.CreateAsset(look, p); }
+            look.darkWood = Mat("Hold Dark Wood", Coast("Furn DarkWood"), new Color(0.28f, 0.22f, 0.18f), 0.2f);
+            look.wood = Mat("Hold Wood", Coast("Furn Wood"), new Color(0.5f, 0.42f, 0.34f), 0.15f);
+            look.iron = Mat("Hold Iron", Coast("Rusted Iron"), new Color(0.38f, 0.34f, 0.32f), 0.35f, 0.4f);
+            look.rope = Mat("Hold Rope", Coast("Furn Rope"), new Color(0.62f, 0.55f, 0.42f), 0.05f);
+            look.sack = Mat("Hold Sack", Coast("Furn Sack"), new Color(0.6f, 0.54f, 0.44f), 0.05f);
+            look.linen = Mat("Hold Linen", Coast("Furn Linen"), new Color(0.58f, 0.56f, 0.5f), 0.05f);
+            look.brass = Mat("Hold Brass", Coast("Brass"), new Color(0.6f, 0.48f, 0.25f), 0.5f, 0.6f);
+            // black, still and see-through enough to make out the planks under it
+            var water = Mat("Hold Bilge Water", null, new Color(0.03f, 0.05f, 0.055f, 0.72f), 0.95f, 0.1f);
+            water.SetFloat("_Surface", 1f); water.SetFloat("_Blend", 0f);
+            water.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            water.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            water.SetInt("_ZWrite", 0);
+            water.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            water.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            water.SetOverrideTag("RenderType", "Transparent");
+            EditorUtility.SetDirty(water);
+            look.water = water;
+            var glass = Mat("Hold Lantern Glass", null, new Color(1f, 0.75f, 0.42f), 0.6f);
+            glass.EnableKeyword("_EMISSION"); glass.SetColor("_EmissionColor", new Color(1f, 0.62f, 0.3f) * 2.2f);
+            glass.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; EditorUtility.SetDirty(glass);
+            look.lanternGlass = glass;
+            look.salt = Mat("Hold Salt", null, new Color(0.92f, 0.92f, 0.88f), 0.35f);
+            EditorUtility.SetDirty(look);
+            return look;
+        }
+
+        // ---------------- the config ----------------
+
+        static DungeonConfig Config(List<EnemyDefinition> l, ItemDefinition tea)
+        {
+            var baseCfg = AssetDatabase.LoadAssetAtPath<DungeonConfig>("Assets/_Game/Data/Dungeon/DungeonConfig.asset");
+            var c = AssetDatabase.LoadAssetAtPath<DungeonConfig>(CfgPath);
+            if (c == null) { c = Object.Instantiate(baseCfg); AssetDatabase.CreateAsset(c, CfgPath); }
+            else EditorUtility.CopySerialized(baseCfg, c);
+            c.name = "DungeonConfig_ShipHold";
+            c.shipHold = true;
+            c.cellSize = 2f; c.width = 84; c.height = 17;
+            c.wallHeight = 3f;
+            c.groundMaterial = Mat("Hold Planks", Coast("Grey Planks"), new Color(0.42f, 0.36f, 0.31f), 0.22f);
+            c.wallMaterial = Mat("Hold Hull", Coast("Furn DarkWood"), new Color(0.24f, 0.19f, 0.15f), 0.18f);
+            c.ambientLight = new Color(0.025f, 0.03f, 0.038f); c.sunIntensity = 0f;
+            c.safeRadius = 11f; c.safeZoneCount = 3;
+            c.trapsMin = 4; c.trapsMax = 6; c.nodesMin = 0; c.nodesMax = 0;
+            c.spikeDamage = 0f; c.gasPoisonPerSecond = 0f;
+            c.regrowth = 0.15f;
+            PackMember M(string id, int mn, int mx) => new PackMember { enemy = Def(l, id), min = mn, max = mx };
+            PackTemplate P(string name, int minF, int maxF, float w, params PackMember[] m) => new PackTemplate { name = name, members = m, minFloor = minF, maxFloor = maxF, weight = w, extraPerFloor = 0.4f };
+            c.packs = new[]
+            {
+                P("Drowned watch", 1, 3, 2f, M("enemy_drowned_deckhand", 3, 4)),
+                P("Corsairs", 1, 3, 1.6f, M("enemy_bone_corsair", 2, 3)),
+                P("Boarding party", 1, 3, 1.3f, M("enemy_drowned_deckhand", 1, 2), M("enemy_bone_corsair", 1, 2)),
+                P("A shade", 1, 3, 1.1f, M("enemy_wailing_shade", 1, 2)),
+                P("Gun crew", 2, 3, 1.5f, M("enemy_bone_musketeer", 2, 2), M("enemy_bone_corsair", 1, 2)),
+                P("The rag man", 2, 3, 0.9f, M("enemy_rag_man", 1, 1)),
+                P("Lurkers", 3, 3, 1.6f, M("enemy_bilge_lurker", 1, 2)),
+                P("The bosun's watch", 3, 3, 0.7f, M("enemy_drowned_bosun", 1, 1), M("enemy_drowned_deckhand", 2, 2)),
+                P("The captain's shade", 3, 3, 0.6f, M("enemy_captains_shade", 1, 1), M("enemy_wailing_shade", 1, 1)),
+                // the Dead Men's decks (floors 9–10): the undead crew in strength
+                P("Dead watch", HoldFloors.DeadFirst, HoldFloors.DeadLast, 2f, M("enemy_bone_corsair", 2, 3), M("enemy_drowned_deckhand", 1, 2)),
+                P("Under the planks", HoldFloors.DeadFirst, HoldFloors.DeadLast, 1.8f, M("enemy_plank_corpse", 2, 4)),
+                P("The dogs", HoldFloors.DeadFirst, HoldFloors.DeadLast, 1.5f, M("enemy_bone_hound", 3, 5)),
+                P("Plague ward", HoldFloors.DeadFirst, HoldFloors.DeadLast, 1.2f, M("enemy_plague_sailor", 1, 2), M("enemy_drowned_deckhand", 1, 1)),
+                P("Gun crew below", HoldFloors.DeadFirst, HoldFloors.DeadLast, 1.2f, M("enemy_bone_musketeer", 2, 3), M("enemy_bone_hound", 1, 2)),
+                P("The bosun's dead", HoldFloors.DeadLast, HoldFloors.DeadLast, 0.6f, M("enemy_drowned_bosun", 1, 1), M("enemy_plague_sailor", 1, 1), M("enemy_bone_hound", 2, 2)),
+            };
+            var chest = AssetDatabase.LoadAssetAtPath<LootTable>(LootDir + "/Loot_HoldChest.asset");
+            FloorSettings F(int pmin, int pmax, int cmin = 2, int cmax = 3) => new FloorSettings { packsMin = pmin, packsMax = pmax, chestsMin = cmin, chestsMax = cmax, chestLoot = chest };
+            // one entry per hold floor: the three decks, the hall, the Silent decks (ghosts only, no packs), the Still Hall,
+            // the Dead Men's decks, the Captain's Hall and the chapel (the handmade floors ignore theirs)
+            c.floors = new FloorSettings[HoldFloors.Count];
+            for (int f = 1; f <= HoldFloors.Count; f++)
+                c.floors[f - 1] = f <= 3 ? F(4 + f, 5 + f)
+                    : HoldFloors.Of(f) == HoldFloors.Kind.Silent ? F(0, 0, 1, 2)
+                    : HoldFloors.Of(f) == HoldFloors.Kind.Dead ? F(7, 9, 2, 3)
+                    : F(0, 0, 0, 0);
+            EditorUtility.SetDirty(c);
+            return c;
+        }
+
+        static void Content(List<EnemyDefinition> l, ItemDefinition tea)
+        {
+            string p = "Assets/_Game/Art/Resources/Chapter4Content.asset";
+            var c = AssetDatabase.LoadAssetAtPath<Chapter4Content>(p);
+            if (c == null) { c = ScriptableObject.CreateInstance<Chapter4Content>(); AssetDatabase.CreateAsset(c, p); }
+            c.enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Enemy.prefab").GetComponent<EnemyAI>();
+            c.phantom = Def(l, "enemy_phantom");
+            c.shadow = Def(l, "enemy_shadow");
+            c.risen = Def(l, "enemy_plank_corpse");
+            c.captain = Def(l, "enemy_captain_lich");
+            var hold = new List<EnemyDefinition>();
+            foreach (var d in l) if (d.spook != SpookKind.Phantom && d.spook != SpookKind.Shadow && d.id != "enemy_captain_lich") hold.Add(d);
+            c.hold = hold.ToArray();
+            c.saltTea = tea;
+            EditorUtility.SetDirty(c);
+        }
+
+        // ---------------- the sanity full-screen pass ----------------
+
+        static void InstallSanityPass()
+        {
+            string mp = "Assets/_Game/Materials/SanityScreen.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(mp);
+            var shader = Shader.Find("Ashvale/SanityScreen");
+            if (shader == null) { Debug.LogError("[Hold] Ashvale/SanityScreen shader missing"); return; }
+            if (mat == null) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, mp); }
+            else mat.shader = shader;
+            EditorUtility.SetDirty(mat);
+            foreach (var rp in new[] { "Assets/Settings/PC_Renderer.asset", "Assets/Settings/Mobile_Renderer.asset" })
+            {
+                var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rp);
+                if (data == null) continue;
+                FullScreenPassRendererFeature f = null;
+                foreach (var rf in data.rendererFeatures) if (rf is FullScreenPassRendererFeature fs && rf.name == "Sanity Screen") f = fs;
+                if (f == null)
+                {
+                    f = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>();
+                    f.name = "Sanity Screen";
+                    AssetDatabase.AddObjectToAsset(f, data);
+                    AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out _, out long localId);
+                    var so = new SerializedObject(data);
+                    var feats = so.FindProperty("m_RendererFeatures");
+                    var map = so.FindProperty("m_RendererFeatureMap");
+                    feats.arraySize++; feats.GetArrayElementAtIndex(feats.arraySize - 1).objectReferenceValue = f;
+                    map.arraySize++; map.GetArrayElementAtIndex(map.arraySize - 1).longValue = localId;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                f.passMaterial = mat;
+                f.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.AfterRenderingPostProcessing;
+                f.requirements = ScriptableRenderPassInput.Color | ScriptableRenderPassInput.Depth;
+                f.fetchColorBuffer = true;
+                f.SetActive(true);
+                EditorUtility.SetDirty(f);
+                EditorUtility.SetDirty(data);
+            }
+        }
+
+        // ---------------- scenes ----------------
+
+        static void Scene(DungeonConfig cfg, ShipHoldLook look)
+        {
+            string src = ScenesDir + "/Dungeon.unity", dst = ScenesDir + "/" + GameSession.HoldScene + ".unity";
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(dst) != null) AssetDatabase.DeleteAsset(dst);
+            AssetDatabase.CopyAsset(src, dst);
+            var scene = EditorSceneManager.OpenScene(dst, OpenSceneMode.Single);
+            var dm = Object.FindAnyObjectByType<DungeonManager>();
+            cfg = AssetDatabase.LoadAssetAtPath<DungeonConfig>(CfgPath);
+            look = AssetDatabase.LoadAssetAtPath<ShipHoldLook>("Assets/_Game/Data/Dungeon/ShipHoldLook.asset");
+            var so = new SerializedObject(dm);
+            so.FindProperty("config").objectReferenceValue = cfg;
+            so.FindProperty("startFloor").intValue = 1;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            dm.dungeonId = "hold"; dm.regionName = "The Hold Below"; dm.floorCount = HoldFloors.Count;   // three decks, the Chained Hall, and the three stairs below it
+            dm.exitScene = GameSession.GhostShipScene; dm.exitArrival = GameSession.ArriveFromHold;
+            dm.finalBoss = null; dm.miniBoss = null; dm.ambientTemperature = 0f; dm.leverDoors = false;
+            dm.trapStyle = DungeonManager.TrapStyle.Ship; dm.expeditionQuest = ""; dm.styleDecor = new GameObject[0]; dm.puddleMaterial = null;
+            dm.styleLight = new Color(1f, 0.62f, 0.32f);
+            dm.holdLook = look;
+            EditorUtility.SetDirty(dm);
+            EditorSceneManager.SaveScene(scene);
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            if (!scenes.Exists(s => s.path == dst)) scenes.Add(new EditorBuildSettingsScene(dst, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+
+        static void Tests()
+        {
+            Test("Chapter4Test_Hold", false);
+            Test("Chapter4Test_Sanity", true);
+        }
+
+        static void Test(string name, bool panel)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var go = new GameObject("Chapter IV Test Starter");
+            var st = go.AddComponent<Chapter4TestStarter>(); st.campUp = true; st.hour = 10f; st.hold = true; st.sanityPanel = panel;
+            var camGo = new GameObject("Placeholder Camera");
+            var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
+            EditorSceneManager.SaveScene(scene, TestDir + "/" + name + ".unity");
+        }
+    }
+}

@@ -35,6 +35,7 @@ namespace Ashvale.Save
                     d.survival.satiety = sv.Needs.Satiety;
                     d.survival.fatigue = sv.Needs.Fatigue;
                     if (hero.TryGetComponent(out HeroDesertNeeds dn)) { d.survival.bodyTemp = dn.BodyTemp; d.survival.water = dn.Water; }
+                    if (hero.TryGetComponent(out HeroSanity sn)) d.survival.sanity = sn.Value;
                 }
             }
             d.dungeon = CaptureDungeon(dungeon);
@@ -209,6 +210,7 @@ namespace Ashvale.Save
 
             if (hero.TryGetComponent(out HeroSurvival sv)) sv.Restore(d.survival.satiety, d.survival.fatigue);
             if (hero.TryGetComponent(out HeroDesertNeeds dneeds)) dneeds.Restore(d.survival.bodyTemp, d.survival.water);
+            if (hero.TryGetComponent(out HeroSanity sanity)) sanity.Restore(d.survival.sanity);
 
             // Max values now include gear bonuses; set current values last.
             hero.Damageable.Health.SetCurrent(Mathf.Max(1f, h.health));

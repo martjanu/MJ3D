@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_salt_tea
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_salt_tea
+  displayName: Salt Tea
+  description: Black tea brewed with a pinch of sea salt, the way old sailors swear
+    by. It steadies the hands and quiets the whispering. Restores 20 sanity.
+  shortLabel: ST
+  icon: {fileID: 21300000, guid: d2714e1d3a714e1aa20397e11b7f8da0, type: 3}
+  iconColor: {r: 0.55, g: 0.75, b: 0.72, a: 1}
+  category: 3
+  slot: 0
+  weight: 0.3
+  value: 18
+  maxStack: 100
+  canRollRarity: 0
+  maxRarity: 2
+  role: 0
+  requirements: []
+  bonuses: []
+  damage: 0
+  damageType: 0
+  attackInterval: 1
+  range: 1.4
+  twoHanded: 0
+  armor: 0
+  maxDurability: 0
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0.15
+  bodyTemperature: 0
+  refillable: 0
+  refuelLight: 0
+  cooksInto: {fileID: 0}
+  restoreSanity: 20
+  rainHat: 0
+  rainCoat: 0
+  fishingRod: 0

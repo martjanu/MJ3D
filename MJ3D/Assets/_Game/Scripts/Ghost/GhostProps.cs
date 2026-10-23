@@ -94,6 +94,24 @@ namespace Ashvale.Ghost
             return root;
         }
 
+        /// <summary>The survivor's rig at the rail: a spar lashed out over the side, a block, and a bucket on a rope
+        /// hanging down toward the water. Haul it up for a bucket of seawater.</summary>
+        public static GameObject RopeBucket(Transform parent, Vector3 at, Vector3 outboard)
+        {
+            var root = Service(parent, "Bucket on a Rope", at, outboard, ServicePoint.RopeBucket, new Vector3(0.9f, 1.6f, 0.9f), 2.4f);
+            var t = root.transform;
+            var wood = Lit(new Color(0.38f, 0.28f, 0.18f)); var rope = Lit(new Color(0.62f, 0.55f, 0.4f)); var iron = Lit(new Color(0.2f, 0.2f, 0.22f));
+            Part(PrimitiveType.Cube, t, new Vector3(0f, 0.75f, -0.1f), new Vector3(0.12f, 1.5f, 0.12f), wood);                          // the post
+            Part(PrimitiveType.Cube, t, new Vector3(0f, 1.5f, 0.45f), new Vector3(0.1f, 0.1f, 1.2f), wood);                             // the spar out over the side
+            Part(PrimitiveType.Cube, t, new Vector3(0f, 1.18f, 0.18f), new Vector3(0.06f, 0.06f, 0.75f), wood, new Vector3(-38f, 0f, 0f));   // its brace
+            Part(PrimitiveType.Cylinder, t, new Vector3(0f, 1.42f, 1.0f), new Vector3(0.12f, 0.05f, 0.12f), iron, new Vector3(0f, 0f, 90f));   // the block
+            Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.75f, 1.0f), new Vector3(0.02f, 0.66f, 0.02f), rope);                      // the rope down the side
+            Part(PrimitiveType.Cylinder, t, new Vector3(0f, -0.05f, 1.0f), new Vector3(0.3f, 0.16f, 0.3f), wood);                      // the bucket
+            Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.04f, 1.0f), new Vector3(0.31f, 0.01f, 0.31f), iron);
+            Part(PrimitiveType.Cylinder, t, new Vector3(0f, 0.85f, -0.1f), new Vector3(0.18f, 0.06f, 0.18f), rope);                   // the coil on the post
+            return root;
+        }
+
         // ---------------- the deckhouse ----------------
 
         /// <summary>The empty deckhouse on her starboard side, its door toward the middle of the deck; inside, nothing but

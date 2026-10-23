@@ -19,6 +19,10 @@ namespace Ashvale.Ghost
         public string buddy = "npc_voy_jory";
         [Tooltip("Hour of the day to start at.")]
         public float hour = 9f;
+        [Tooltip("Go straight down into the hold (as if by the black stairs) instead of staying on deck.")]
+        public bool hold;
+        [Tooltip("The sanity test panel (slider, thresholds, spawn hauntings, fire frights, jump floors).")]
+        public bool sanityPanel;
 
         IEnumerator Start()
         {
@@ -34,11 +38,29 @@ namespace Ashvale.Ghost
             if (campUp) { s.Flags.Set(GhostShipManager.CampFlag, true); s.Flags.Set(GhostShipManager.ArrivedFlag, true); }
             int day = Mathf.Max(1, s.Clock.Day);
             s.Clock.SetTotalMinutes(day * Survival.GameClock.MinutesPerDay + hour * 60.0);
-            s.Travel(GameSession.GhostShipScene, GameSession.ArriveChapter4);
-            while (s.IsTraveling || SceneManager.GetActiveScene().name != GameSession.GhostShipScene) yield return null;
+            if (hold) Kit();
+            string scene = hold ? GameSession.HoldScene : GameSession.GhostShipScene;
+            s.Travel(scene, hold ? GameSession.ArriveHoldTop : GameSession.ArriveChapter4);
+            while (s.IsTraveling || SceneManager.GetActiveScene().name != scene) yield return null;
             yield return new WaitForSeconds(1f);
-            UIMessageEvent.Show(campUp ? "Test: Chapter IV, the camp already up." : "Test: Chapter IV, the first morning.", Color.cyan);
+            if (sanityPanel) { var p = new GameObject("Sanity Test Panel").AddComponent<SanityTestPanel>(); DontDestroyOnLoad(p.gameObject); }
+            UIMessageEvent.Show(hold ? "Test: Chapter IV, down in the hold." + (sanityPanel ? " Sanity panel: top right (F9 hides it)." : "") : campUp ? "Test: Chapter IV, the camp already up." : "Test: Chapter IV, the first morning.", Color.cyan);
             Destroy(gameObject);
+        }
+
+        /// <summary>Down in the hold you need a light: a storm lantern in hand, oil for it, and some Salt Tea.</summary>
+        static void Kit()
+        {
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (inv == null || !Services.TryGet(out Items.GameDatabase db)) return;
+            var lamp = db.FindItem("item_storm_lantern") ?? db.FindItem("item_lantern");
+            if (lamp != null && inv.CarriedLight == null && inv.Bag.Add(new Items.ItemInstance(lamp, 1)) > 0)
+                for (int i = 0; i < inv.Bag.Capacity; i++) if (inv.Bag[i] != null && inv.Bag[i].Definition == lamp) { inv.Equip(i); break; }
+            foreach (var (id, n) in new[] { ("item_lantern_oil", 3), ("item_salt_tea", 3) })
+            {
+                var d = db.FindItem(id);
+                if (d != null) inv.Bag.Add(new Items.ItemInstance(d, n));
+            }
         }
     }
 }

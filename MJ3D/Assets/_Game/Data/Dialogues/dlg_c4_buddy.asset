@@ -14,6 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_c4_buddy
   nodes:
+  - id: dead
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_buddy_dead
+      value: 0
+    line: He lies where he fell by the rail, cold and still. A little brass bosun's
+      whistle hangs on a cord round his neck.
+    choices:
+    - text: Take the whistle. ("I'm sorry.")
+      next: 
+      conditions:
+      - kind: 0
+        key: c4_hall_seen
+        value: 0
+      - kind: 1
+        key: c4_whistle_taken
+        value: 0
+      effects:
+      - kind: 11
+        key: c4_whistle
+        value: 0
+    - text: Leave him be.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: fed
     entry: 1
     entryConditions:
@@ -55,6 +82,19 @@ MonoBehaviour:
     line: "Fog, fog and more fog. The fish don't seem to mind it. I eat my fill first,
       mind \u2014 a man can't fish on an empty belly. The rest is yours."
     choices:
+    - text: Do you have anything that belonged to this ship's crew?
+      next: 
+      conditions:
+      - kind: 0
+        key: c4_hall_seen
+        value: 0
+      - kind: 1
+        key: c4_whistle_taken
+        value: 0
+      effects:
+      - kind: 11
+        key: c4_whistle
+        value: 0
     - text: Any fish to spare?
       next: 
       conditions: []
@@ -68,6 +108,16 @@ MonoBehaviour:
       effects:
       - kind: 11
         key: c4_rod
+        value: 0
+    - text: Can you make me a holy bomb? (salt + oil + sailcloth)
+      next: 
+      conditions:
+      - kind: 0
+        key: c4_hall_seen
+        value: 0
+      effects:
+      - kind: 11
+        key: c4_bomb
         value: 0
     - text: Where is she taking us?
       next: where

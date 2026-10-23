@@ -114,6 +114,8 @@ namespace Ashvale.Save
     {
         public float satiety = 1f, fatigue;
         public float bodyTemp, water = 1f;
+        /// <summary>Chapter IV, 0..100 (older saves: full).</summary>
+        public float sanity = 100f;
     }
 
     [Serializable]

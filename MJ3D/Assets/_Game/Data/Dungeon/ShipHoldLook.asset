@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c5b88438d3fb4e4889abc2ac4c44735, type: 3}
+  m_Name: ShipHoldLook
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dungeon.ShipHoldLook
+  darkWood: {fileID: 2100000, guid: af9c1316ab603774cb36313f315d56db, type: 2}
+  wood: {fileID: 2100000, guid: 20a4d4541bbb1494faf10b9c266e46b5, type: 2}
+  iron: {fileID: 2100000, guid: f95d910958119f8489f3cc0f64f5e3b5, type: 2}
+  rope: {fileID: 2100000, guid: d795ba6e7df424b48a258c79b51bc8cc, type: 2}
+  sack: {fileID: 2100000, guid: 5fd55d0a712053f44b752cd17aac23e0, type: 2}
+  linen: {fileID: 2100000, guid: 1c6e7bde97cb42641a4a474f03939512, type: 2}
+  brass: {fileID: 2100000, guid: 5b4a75ae06ccdc14f8141cdc8e523ecb, type: 2}
+  water: {fileID: 2100000, guid: 3231883b4c3cac34da1d828ffcbd53c5, type: 2}
+  lanternGlass: {fileID: 2100000, guid: 368ebef14e8615b4181b9a7473e3c17d, type: 2}
+  salt: {fileID: 2100000, guid: 5e87123b4a22bc54c9102ed6c8fcb06f, type: 2}

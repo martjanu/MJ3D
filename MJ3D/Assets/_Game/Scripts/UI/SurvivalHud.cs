@@ -17,7 +17,9 @@ namespace Ashvale.UI
         static readonly Color FatigueColor = new Color(0.55f, 0.5f, 0.78f);
         static readonly Color DangerColor = new Color(0.9f, 0.15f, 0.1f);
 
-        RoundGauge food, fatigue, water, temp;
+        RoundGauge food, fatigue, water, temp, sanity;
+        HeroSanity mind;
+        static readonly Color SanityColor = new Color(0.62f, 0.78f, 0.74f);
         HeroDesertNeeds desert;
         static readonly Color WaterColor = new Color(0.3f, 0.6f, 0.95f);
         static readonly Color HotColor = new Color(0.95f, 0.45f, 0.15f), ColdColor = new Color(0.45f, 0.75f, 1f), FineColor = new Color(0.55f, 0.8f, 0.5f);
@@ -37,7 +39,9 @@ namespace Ashvale.UI
             fatigue = new RoundGauge("Energy", root, new Vector2(28f + step, y), FatigueColor, "hud_energy");
             water = new RoundGauge("Water", root, new Vector2(28f + step * 2f, y), WaterColor, "hud_water");
             temp = new RoundGauge("Body", root, new Vector2(28f + step * 3f, y), FineColor, "hud_heat");
-            water.SetVisible(false); temp.SetVisible(false);
+            // Chapter IV: in the temperature gauge's place (no heat or cold out on the galleon)
+            sanity = new RoundGauge("Sanity", root, new Vector2(28f + step * 3f, y), SanityColor, "hud_sanity");
+            water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false);
 
             clock = UIFactory.Text("Clock", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.UpperRight);
             var cr = clock.rectTransform;
@@ -73,6 +77,19 @@ namespace Ashvale.UI
                 temp.FillImage.color = Mathf.Abs(b) >= HeroDesertNeeds.Danger ? Color.Lerp(c, DangerColor, pulse) : c;
                 bool cold = b < -0.15f;
                 if (cold != showingCold) { showingCold = cold; temp.SetIcon(cold ? "hud_cold" : "hud_heat"); }
+            }
+
+            if (mind == null && Hero.Current != null) Hero.Current.TryGetComponent(out mind);
+            bool showMind = mind != null && HeroSanity.Active && !(show && desert.TemperatureMatters);
+            sanity.SetVisible(showMind);
+            if (showMind)
+            {
+                sanity.Set(mind.Ratio, Mathf.RoundToInt(mind.Value).ToString());
+                bool low = mind.Value < HeroSanity.Narrow;
+                // pulses while something is frightening you (an aura) or the dark is eating at you
+                bool draining = mind.AuraNow > 0.01f || !mind.InLight;
+                float p2 = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (draining ? 4f : 6f));
+                sanity.FillImage.color = low ? Color.Lerp(SanityColor, DangerColor, pulse) : draining ? Color.Lerp(SanityColor, new Color(0.35f, 0.42f, 0.5f), p2) : SanityColor;
             }
 
             var s = GameSession.Current;

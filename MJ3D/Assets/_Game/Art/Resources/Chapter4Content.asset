@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b56269684949f9b4a9b5b0318b8f3abc, type: 3}
+  m_Name: Chapter4Content
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.Chapter4Content
+  enemyPrefab: {fileID: 1090750295442053728, guid: 46baa50c507c95d40a78653166733929, type: 3}
+  phantom: {fileID: 11400000, guid: cbe3ec3a34d7daf48895d7d02ddd6d81, type: 2}
+  hold:
+  - {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+  - {fileID: 11400000, guid: 534dd7d0c6d055d4496332a0e44c0264, type: 2}
+  - {fileID: 11400000, guid: afd2bc1639b48b54f963e635a9572657, type: 2}
+  - {fileID: 11400000, guid: 2cbc8336138d770488334245a3ccbb36, type: 2}
+  - {fileID: 11400000, guid: 27e34f375f115334fb6942219d7d5744, type: 2}
+  - {fileID: 11400000, guid: ebd23763fbbb71a47b3cfbf604e6fe12, type: 2}
+  - {fileID: 11400000, guid: 4aa51cfaeb73bff43b4a009d49b8d92a, type: 2}
+  - {fileID: 11400000, guid: ebe97c344a94d58478eadbc753889d44, type: 2}
+  - {fileID: 11400000, guid: b0420839c8a189746bf5d111ac4abba3, type: 2}
+  - {fileID: 11400000, guid: f3777bb22fc4def438f24c6f99d2a9d5, type: 2}
+  - {fileID: 11400000, guid: b7e32a65564a6b2459c0e6a58ef24812, type: 2}
+  saltTea: {fileID: 11400000, guid: 9a91db82274a07647ace5242cdf06fec, type: 2}
+  ezra: {fileID: 11400000, guid: 8cc8a09baf6ee184c93165fcca3aae7d, type: 2}
+  shadow: {fileID: 11400000, guid: 912b9df93912a124bae4ae3a26b4c03f, type: 2}
+  risen: {fileID: 11400000, guid: b0420839c8a189746bf5d111ac4abba3, type: 2}
+  captain: {fileID: 11400000, guid: 5d22dd45e00795a4bb1ca57b6354b714, type: 2}

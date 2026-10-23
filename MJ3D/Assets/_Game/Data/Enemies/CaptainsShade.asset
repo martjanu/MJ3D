@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: CaptainsShade
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_captains_shade
+  displayName: Captain's Shade
+  tags: 3
+  maxHealth: 1100
+  armor: 0
+  resistances:
+  - type: 0
+    multiplier: 0.5
+  moveSpeed: 2.6
+  aggroRange: 13
+  leashRange: 40
+  relentless: 1
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 6
+  attackDamage: 48
+  attackRange: 1.5
+  windup: 0.7
+  recovery: 0.5
+  attackCooldown: 1.8
+  knockback: 0.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 2
+  fearRadius: 10
+  spook: 1
+  xp: 750
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: 8d00c7b8f867bd74f991af0566364205, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 0.62, g: 0.8, b: 0.78, a: 1}
+  creature: 3
+  color: {r: 0.62, g: 0.8, b: 0.78, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 7ece5bcd10819f0408413705b1843235, type: 2}
+  scale: 1.5

@@ -102,11 +102,19 @@ namespace Ashvale.Voyage
                 {
                     // ...the boss is beaten, the ones who fell in the waves are gone — again from the moment he goes over
                     int dead = s.Flags.Number(CrewDeadKey, 0);
-                    foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && (dead & (1 << cm.index)) != 0) cm.gameObject.SetActive(false); }
                     HoldClock(NightHour);
                     yield return new WaitForSeconds(0.8f);
+                    // everyone who was still standing when he went over stands again (whatever the fall did to them)
+                    foreach (var n in V.Crew)
+                    {
+                        var cm = n != null ? n.GetComponent<CrewMember>() : null;
+                        if (cm == null) continue;
+                        bool lost = (dead & (1 << cm.index)) != 0;
+                        cm.gameObject.SetActive(!lost);
+                        if (!lost) { cm.Restore(V.OnDeck(VoyageMap.DayPost[cm.index % VoyageMap.DayPost.Length])); cm.Fight(true, cm.Captain ? 2400f : 1400f + 100f * (cm.index % 3)); }
+                    }
                     BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f)));
-                    BossBeaten();
+                    BossBeaten(dead);
                     yield break;
                 }
                 // ...again from the first wave
@@ -397,7 +405,11 @@ namespace Ashvale.Voyage
         }
 
         /// <summary>The boss is down to his last tenth: the kraken.</summary>
-        public void BossBeaten()
+        public void BossBeaten() => BossBeaten(-1);
+
+        /// <summary>The champion is down. <paramref name="keepDead"/> ≥ 0: a restart from this moment — the ones lost
+        /// in the waves are these (as saved), everyone else stands.</summary>
+        public void BossBeaten(int keepDead)
         {
             if (phase != Phase.Boss) return;
             phase = Phase.KrakenIntro;
@@ -407,8 +419,12 @@ namespace Ashvale.Voyage
             foreach (var e in live) if (e != null && e != Boss.Enemy && !e.IsDead) e.Damageable.Kill();
             UI.BossBar.Expedition = null;
             // from here a fall starts again with the champion going over the side (the dead stay dead)
-            int dead = 0;
-            foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && (!cm.Alive || !cm.gameObject.activeInHierarchy)) dead |= 1 << cm.index; }
+            int dead = keepDead;
+            if (dead < 0)
+            {
+                dead = 0;
+                foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && (!cm.Alive || !cm.gameObject.activeInHierarchy)) dead |= 1 << cm.index; }
+            }
             s.Flags.Set(KrakenBegun, true);
             s.Flags.SetNumber(CrewDeadKey, dead);
             s.TakeCoastCheckpoint();
@@ -515,10 +531,9 @@ namespace Ashvale.Voyage
         {
             int killed = Kraken != null ? Kraken.Killed : 0;
             float hp = ShipHealth;
-            int secs = Mathf.CeilToInt(HoldLeft);
             UI.BossBar.ScriptedOn = true;
             UI.BossBar.ScriptedValue = hp;
-            UI.BossBar.ScriptedLabel = "The Kittiwake  ·  tentacles cut down " + Mathf.Min(killed, ArmsToKill) + "/" + ArmsToKill + "  ·  0:" + secs.ToString("00");
+            UI.BossBar.ScriptedLabel = "The Kittiwake  ·  tentacles cut down " + Mathf.Min(killed, ArmsToKill) + "/" + ArmsToKill;   // (no clock on screen: the bar is the clock)
             if (hp <= 0f) { UI.BossBar.ScriptedOn = false; StartCoroutine(Capsize()); return; }
             if (Time.time >= holdEnd)
             {

@@ -8,7 +8,9 @@ namespace Ashvale.Audio
     {
         HitPhysical, HitCrit, HitMagic, HurtHero, EnemyDie, HeroDie, Pickup, Coin, LevelUp, QuestDone,
         UiTick, UiConfirm, UiOpen, UiClose, DoorOpen, Lever, TrapSpikes, TrapGas, Stairs, BossRoar, Victory, Gather, Eat,
-        VoiceA, VoiceE, VoiceI, VoiceO, VoiceU
+        VoiceA, VoiceE, VoiceI, VoiceO, VoiceU,
+        // Chapter IV (append only)
+        Sting, Wail, Creak, Thud, Splash, Musket, Whisper
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -115,6 +117,20 @@ namespace Ashvale.Audio
                 case SfxKind.Stairs: return Make("sfx_stairs", 0.9f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.8f, 0.5f, 0.2f, 0.25f, 0.05f); Tone(d, r, 0f, 0.8f, 140f, 0.3f, 0.2f, 0.3f, 1, -1f); return d; });
                 case SfxKind.BossRoar: return Make("sfx_roar", 1.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 1.2f, 0.7f, 0.05f, 0.4f, 0.06f); Tone(d, r, 0f, 1.1f, 70f, 0.6f, 0.05f, 0.4f, 2, 0.4f); Tone(d, r, 0.1f, 1f, 105f, 0.4f, 0.05f, 0.35f, 2, -0.3f); return d; });
                 case SfxKind.Victory: return Make("sfx_victory", 2f, (d, r, rng) => { int[] seq = { 60, 64, 67, 72, 76 }; for (int i = 0; i < 5; i++) Tone(d, r, i * 0.16f, 1f, NoteHz(seq[i]), 0.4f, 0.01f, 0.35f, 3); Tone(d, r, 0.8f, 1.1f, NoteHz(79), 0.4f, 0.02f, 0.45f, 3); Tone(d, r, 0.8f, 1.1f, NoteHz(72), 0.3f, 0.02f, 0.45f, 3); return d; });
+                // a horror stinger: a dissonant cluster that hits at once and a screech of high noise over it
+                case SfxKind.Sting: return Make("sfx_sting", 1.6f, (d, r, rng) => { Tone(d, r, 0f, 1.5f, NoteHz(50), 0.45f, 0.004f, 0.6f, 2, -0.2f); Tone(d, r, 0f, 1.5f, NoteHz(51), 0.4f, 0.004f, 0.6f, 2, -0.15f); Tone(d, r, 0f, 1.4f, NoteHz(57), 0.3f, 0.004f, 0.5f, 2); Tone(d, r, 0f, 1.2f, NoteHz(86), 0.22f, 0.004f, 0.35f, 2, 0.3f); Tone(d, r, 0f, 1.2f, NoteHz(87), 0.2f, 0.004f, 0.35f, 2, 0.25f); NoiseBurst(d, r, rng, 0f, 0.6f, 0.6f, 0.002f, 0.18f, 0.6f); NoiseBurst(d, r, rng, 0f, 0.3f, 0.9f, 0.001f, 0.05f, 0.08f); return d; });
+                // a ghost's wail: a wavering falling howl with breath in it
+                case SfxKind.Wail: return Make("sfx_wail", 2.2f, (d, r, rng) => { int n = d.Length; float ph = 0f, ph2 = 0f; for (int i = 0; i < n; i++) { float t = i / (float)r; float f = 620f * Mathf.Pow(2f, -t * 0.55f) * (1f + 0.035f * Mathf.Sin(t * 33f)); ph += f / r; ph2 += f * 1.5f / r; float env = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((2.2f - t) / 0.7f); d[i] += (Mathf.Sin(ph * 6.2831853f) * 0.5f + Mathf.Sin(ph2 * 6.2831853f) * 0.18f) * env * 0.7f; } NoiseBurst(d, r, rng, 0f, 2.1f, 0.25f, 0.2f, 1.2f, 0.12f); return d; });
+                // old timber under strain: a slow rising groan with grain clicks in it
+                case SfxKind.Creak: return Make("sfx_creak", 1.4f, (d, r, rng) => { int n = d.Length; float ph = 0f; for (int i = 0; i < n; i++) { float t = i / (float)r; float f = 95f + 60f * t + 18f * Mathf.Sin(t * 9f); ph += f / r; float saw = (ph - Mathf.Floor(ph)) * 2f - 1f; float grain = (rng.NextDouble() < 0.0025 ? 1f : 0f) * 0.8f; float env = Mathf.Clamp01(t / 0.15f) * Mathf.Clamp01((1.4f - t) / 0.4f); d[i] += (saw * 0.35f + grain) * env; } NoiseBurst(d, r, rng, 0f, 1.3f, 0.2f, 0.1f, 0.6f, 0.05f); return d; });
+                // something heavy hitting planks
+                case SfxKind.Thud: return Make("sfx_thud", 0.9f, (d, r, rng) => { Tone(d, r, 0f, 0.8f, 58f, 0.9f, 0.002f, 0.22f, 0, -1.2f); Tone(d, r, 0f, 0.4f, 120f, 0.5f, 0.002f, 0.08f, 1, -2f); NoiseBurst(d, r, rng, 0f, 0.5f, 0.7f, 0.001f, 0.12f, 0.1f); NoiseBurst(d, r, rng, 0.05f, 0.6f, 0.25f, 0.02f, 0.3f, 0.3f); return d; });
+                // something bursting up out of water
+                case SfxKind.Splash: return Make("sfx_splash", 1.1f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 1f, 0.9f, 0.005f, 0.3f, 0.35f); NoiseBurst(d, r, rng, 0.08f, 0.9f, 0.5f, 0.02f, 0.35f, 0.12f); Tone(d, r, 0f, 0.25f, 300f, 0.3f, 0.003f, 0.06f, 0, 2f); return d; });
+                // a flintlock: the crack and a smoky boom
+                case SfxKind.Musket: return Make("sfx_musket", 0.9f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.08f, 1f, 0.0005f, 0.02f, 0.9f); NoiseBurst(d, r, rng, 0f, 0.8f, 0.8f, 0.002f, 0.2f, 0.07f); Tone(d, r, 0f, 0.5f, 70f, 0.6f, 0.002f, 0.12f, 0, -1.5f); return d; });
+                // whispering at the edge of hearing: breathy, filtered, pulsing like words
+                case SfxKind.Whisper: return Make("sfx_whisper", 2.4f, (d, r, rng) => { int n = d.Length; float y = 0f, y2 = 0f; for (int i = 0; i < n; i++) { float t = i / (float)r; float x = Noise(rng); y += (x - y) * 0.35f; y2 += (y - y2) * 0.5f; float hp = y - y2; float syll = Mathf.Max(0f, Mathf.Sin(t * 13f + Mathf.Sin(t * 3.1f) * 2f)); float env = Mathf.Clamp01(t / 0.3f) * Mathf.Clamp01((2.4f - t) / 0.5f); d[i] += hp * syll * env * 1.4f; } return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }

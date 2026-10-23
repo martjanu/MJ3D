@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_c4_four_seals
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_c4_four_seals
+  title: The Four Seals
+  description: 'Below the hold, in a hall of four pillars, a man hangs in chains:
+    Ezra Holloway, sealed there by the ship''s quartermaster. Each pillar''s seal
+    breaks only to a relic of the old crew. Find them and press each to its pillar.'
+  main: 1
+  giver: Ezra Holloway
+  turnInHint: Break all four seals in the Chained Hall.
+  objectives:
+  - kind: 5
+    key: c4_seal_bosun
+    count: 1
+    text: "Break the Bosun's Seal (Bosun's Whistle \u2014 ask on deck)"
+  - kind: 5
+    key: c4_seal_captain
+    count: 1
+    text: "Break the Captain's Seal (Captain's Compass \u2014 the Dead Men's Stair)"
+  - kind: 5
+    key: c4_seal_chaplain
+    count: 1
+    text: "Break the Chaplain's Seal (Chaplain's Rosary \u2014 the Silent Stair)"
+  - kind: 5
+    key: c4_seal_gunner
+    count: 1
+    text: "Break the Gunner's Seal (Gunner's Flint \u2014 the Chapel Stair)"
+  reward:
+    gold: 0
+    xp: 2500
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

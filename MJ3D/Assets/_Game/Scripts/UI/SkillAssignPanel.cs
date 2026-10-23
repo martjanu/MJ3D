@@ -96,7 +96,9 @@ namespace Ashvale.UI
 
         /// <summary>Spells change only where it's safe: Ashvale, or Sunwell in Chapter II.</summary>
         static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage)
-                              || InSaltreachSquare || Voyage.VoyageManager.Current != null;   // ...and aboard the Kittiwake
+                              || InSaltreachSquare || Voyage.VoyageManager.Current != null   // ...and aboard the Kittiwake
+                              || Ghost.GhostShipManager.Current != null                      // Chapter IV: the galleon's deck
+                              || (Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold && Player.Hero.Current != null && Player.Hero.Current.InSafeZone);   // ...and the hold's safe corners
 
         /// <summary>Saltreach (Chapter III): spells can be changed anywhere in the town.</summary>
         static bool InSaltreachSquare => Coast.CoastManager.Current != null;

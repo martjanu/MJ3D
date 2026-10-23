@@ -33,16 +33,17 @@ namespace Ashvale.Dungeon
                 var vis = Object.Instantiate(def.visualPrefab, e.transform);
                 vis.name = "Visual";
                 vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity; vis.transform.localScale = Vector3.one;
-                CharacterVisual.Tint(vis, def.visualTint);
+                if (def.visualTint != Color.white) CharacterVisual.Tint(vis, def.visualTint);   // a tint overrides every untextured colour, so the Chapter IV models keep their own
                 if (e.GetComponent<Player.CharacterAnimator>() == null) e.gameObject.AddComponent<Player.CharacterAnimator>();
             }
             else if (def.creature != CreatureKind.None)
             {
                 foreach (var n in new[] { "Body", "Facing" }) { var c = e.transform.Find(n); if (c != null && c.TryGetComponent(out Renderer r)) r.enabled = false; }
-                CreatureVisual.Build(def.creature, e.transform, def.color, 1f);
+                CreatureVisual.Build(def.creature, e.transform, def.color, 1f, def.creatureModel);
             }
             e.Apply(def);
             EnemySkillSet.Attach(e);   // bosses and elites get their special moves
+            SpookyEnemy.Attach(e);     // Chapter IV: fear auras, shades through walls, the rag man, the lurker
             e.transform.SetParent(parent, true);   // activates: Awake/OnEnable run with the final setup
             return e;
         }

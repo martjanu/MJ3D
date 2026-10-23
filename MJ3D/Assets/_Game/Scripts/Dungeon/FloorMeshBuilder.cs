@@ -14,14 +14,16 @@ namespace Ashvale.Dungeon
     {
         const int Chunk = 8;   // smaller wall chunks so the see-through fade hides less of the cave
 
-        public static void Build(FloorLayout L, DungeonConfig cfg, Transform parent)
+        public static void Build(FloorLayout L, DungeonConfig cfg, Transform parent) => Build(L, cfg, parent, cfg.wallHeight);
+
+        public static void Build(FloorLayout L, DungeonConfig cfg, Transform parent, float wallHeight)
         {
             for (int cy = 0; cy < L.height; cy += Chunk)
                 for (int cx = 0; cx < L.width; cx += Chunk)
                 {
                     var ground = BuildGround(L, cx, cy);
                     if (ground != null) Spawn("Ground " + cx + "," + cy, ground, cfg.groundMaterial, Layers.Ground, parent, false);
-                    var walls = BuildWalls(L, cfg.wallHeight, cx, cy);
+                    var walls = BuildWalls(L, wallHeight, cx, cy);
                     if (walls != null) Spawn("Walls " + cx + "," + cy, walls, cfg.wallMaterial, Layers.Wall, parent, true);
                 }
         }

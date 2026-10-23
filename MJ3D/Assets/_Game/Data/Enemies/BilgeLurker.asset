@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: BilgeLurker
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_bilge_lurker
+  displayName: Bilge Lurker
+  tags: 4
+  maxHealth: 460
+  armor: 8
+  resistances: []
+  moveSpeed: 3.8
+  aggroRange: 10
+  leashRange: 40
+  relentless: 1
+  packAlertRadius: 14
+  isRanged: 0
+  attackType: 0
+  attackDamage: 45
+  attackRange: 1.4
+  windup: 0.5
+  recovery: 0.6
+  attackCooldown: 1.2
+  knockback: 0.8
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 1
+  fearRadius: 6
+  spook: 3
+  xp: 220
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: 8685dc38b70af2c429b0c8c2b4e0b887, type: 2}
+  visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}
+  visualTint: {r: 0.14, g: 0.24, b: 0.22, a: 1}
+  creature: 0
+  color: {r: 0.14, g: 0.24, b: 0.22, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 96edf4c5537c19541b7b1fd84d3fafb2, type: 2}
+  scale: 1.05

@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Ashvale.AI
 {
-    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture }
+    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture, RagMan }
 
     /// <summary>
     /// Low-poly creatures assembled from primitives at spawn (no external models): rat, spider,
@@ -28,14 +28,14 @@ namespace Ashvale.AI
         Vector3 bodyBase;
         Vector3 prev;
 
-        public static CreatureVisual Build(CreatureKind kind, Transform parent, Color tint, float scale)
+        public static CreatureVisual Build(CreatureKind kind, Transform parent, Color tint, float scale, string modelName = null)
         {
             var root = new GameObject("Visual");
             root.transform.SetParent(parent, false);
             root.transform.localScale = Vector3.one * scale;
             var v = root.AddComponent<CreatureVisual>();
             v.kind = kind;
-            var model = Resources.Load<GameObject>("Creatures/" + kind);
+            var model = Resources.Load<GameObject>("Creatures/" + (string.IsNullOrEmpty(modelName) ? kind.ToString() : modelName));
             if (model != null && v.BuildFromModel(model, tint)) return v;
             switch (kind)
             {
@@ -43,6 +43,7 @@ namespace Ashvale.AI
                 case CreatureKind.Spider: v.BuildSpider(tint, 1f); break;
                 case CreatureKind.Queen: v.BuildSpider(tint, 1f); v.BuildCrown(); break;
                 case CreatureKind.Ghost: v.BuildGhost(tint); break;
+                case CreatureKind.RagMan: v.BuildRagMan(tint); break;
                 case CreatureKind.Golem: v.BuildGolem(tint); break;
                 case CreatureKind.Scorpion: v.BuildScorpion(tint); break;
                 case CreatureKind.Snake: v.BuildSnake(tint); break;
@@ -95,6 +96,7 @@ namespace Ashvale.AI
         static bool IsHideMaterial(string n)
         {
             n = n.Replace(" (Instance)", "");
+            if (n.StartsWith("C4_")) n = n.Substring(3);
             return n.StartsWith("Fur") || n.StartsWith("Chitin") || n.StartsWith("Stone") || n.StartsWith("Ecto") || n.StartsWith("Hide") || n.StartsWith("Pivot");
         }
 
@@ -173,6 +175,52 @@ namespace Ashvale.AI
             foreach (var r in GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; if (mat != null) r.sharedMaterial = mat; }
             bodyBase = body.localPosition;
         }
+
+        /// <summary>
+        /// The Rag Man (Chapter IV): a scarecrow of the galleon — a spar for a spine with a yard across it for arms,
+        /// torn sailcloth hung over it, a rope belt, a stitched sack for a head with two dull button eyes, straw
+        /// sticking out of the cuffs. No legs: it doesn't walk so much as get nearer.
+        /// </summary>
+        void BuildRagMan(Color c)
+        {
+            var cloth = c; cloth.a = 1f;
+            var dark = new Color(c.r * 0.55f, c.g * 0.55f, c.b * 0.55f, 1f);
+            var wood = new Color(0.22f, 0.15f, 0.1f);
+            var sack = new Color(0.52f, 0.43f, 0.3f);
+            var straw = new Color(0.62f, 0.52f, 0.28f);
+            var rope = new Color(0.45f, 0.38f, 0.25f);
+            P(PrimitiveType.Cylinder, "Spar", transform, new Vector3(0f, 1.15f, 0f), new Vector3(0.11f, 1.15f, 0.11f), wood);
+            body = new GameObject("Body").transform; body.SetParent(transform, false); body.localPosition = new Vector3(0f, 1.55f, 0f);
+            var yard = P(PrimitiveType.Cylinder, "Yard", body, new Vector3(0f, 0.32f, 0f), new Vector3(0.08f, 0.85f, 0.08f), wood);
+            yard.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            P(PrimitiveType.Cube, "Coat", body, new Vector3(0f, -0.05f, 0f), new Vector3(0.7f, 0.95f, 0.32f), cloth);
+            // rags hanging from the yard and the coat's hem, each at its own angle
+            for (int i = 0; i < 9; i++)
+            {
+                float x = -0.8f + i * 0.2f;
+                bool arm = Mathf.Abs(x) > 0.36f;
+                var rag = P(PrimitiveType.Cube, "Rag", body, new Vector3(x, arm ? 0.08f : -0.62f, (i % 2) * 0.06f - 0.03f), new Vector3(0.17f, arm ? 0.5f : 0.45f + (i % 3) * 0.12f, 0.03f), i % 3 == 0 ? dark : cloth);
+                rag.transform.localRotation = Quaternion.Euler((i % 2) * 8f - 4f, 0f, ((i * 37) % 21) - 10f);
+                if (arm) tailParts.Add(rag.transform);
+            }
+            P(PrimitiveType.Cylinder, "Belt", body, new Vector3(0f, -0.38f, 0f), new Vector3(0.74f, 0.04f, 0.36f), rope);
+            for (int s = -1; s <= 1; s += 2)
+                for (int k = 0; k < 3; k++)
+                {
+                    var tuft = P(PrimitiveType.Cylinder, "Straw", body, new Vector3(s * (0.92f + k * 0.02f), 0.3f - k * 0.04f, k * 0.04f - 0.04f), new Vector3(0.025f, 0.12f, 0.025f), straw);
+                    tuft.transform.localRotation = Quaternion.Euler(k * 20f - 20f, 0f, s * (70f + k * 12f));
+                }
+            var head = P(PrimitiveType.Sphere, "Sack", body, new Vector3(0f, 0.78f, 0.02f), new Vector3(0.5f, 0.56f, 0.48f), sack).transform;
+            head.localRotation = Quaternion.Euler(0f, 0f, 14f);   // lolling to one side
+            P(PrimitiveType.Cylinder, "Neck Rope", body, new Vector3(0f, 0.5f, 0f), new Vector3(0.26f, 0.04f, 0.26f), rope);
+            P(PrimitiveType.Cylinder, "Eye L", head, new Vector3(-0.17f, 0.08f, 0.47f), new Vector3(0.2f, 0.03f, 0.2f), new Color(0.04f, 0.04f, 0.05f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            P(PrimitiveType.Cylinder, "Eye R", head, new Vector3(0.17f, 0.1f, 0.47f), new Vector3(0.2f, 0.03f, 0.2f), new Color(0.04f, 0.04f, 0.05f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            for (int k = 0; k < 6; k++)   // a stitched mouth
+                P(PrimitiveType.Cube, "Stitch", head, new Vector3(-0.2f + k * 0.08f, -0.2f, 0.46f), new Vector3(0.02f, 0.1f, 0.02f), new Color(0.12f, 0.08f, 0.06f));
+            P(PrimitiveType.Cube, "Seam", head, new Vector3(0f, -0.2f, 0.47f), new Vector3(0.44f, 0.015f, 0.01f), new Color(0.12f, 0.08f, 0.06f));
+            bodyBase = body.localPosition;
+        }
+        readonly List<Transform> tailParts = new List<Transform>();
 
         void BuildGolem(Color c)
         {
@@ -362,6 +410,12 @@ namespace Ashvale.AI
             lunge = Mathf.MoveTowards(lunge, 0f, Time.deltaTime * 3f);
             body.localPosition = bodyBase + Vector3.up * bob + Vector3.forward * (lunge * 0.25f);
             if (kind == CreatureKind.Ghost) transform.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
+            // the rag man lurches rather than walks: a tilt from side to side, the arm-rags flapping
+            if (kind == CreatureKind.RagMan)
+            {
+                transform.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.9f) * 4f * stride, 0f, Mathf.Sin(phase * 1.7f) * 9f * stride);
+                for (int i = 0; i < tailParts.Count; i++) tailParts[i].localRotation = Quaternion.Euler(Mathf.Sin(phase * 2f + i) * 18f * stride, 0f, ((i * 37) % 21) - 10f);
+            }
         }
     }
 }

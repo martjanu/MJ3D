@@ -25,6 +25,8 @@ namespace Ashvale.Npc
         [TextArea(2, 5)] public string personality;
         public Color bodyColor = new Color(0.7f, 0.6f, 0.5f);
         [Range(0.8f, 1.3f)] public float height = 1f;
+        [Tooltip("A model of their own instead of the villager visual (Ezra in his chains).")]
+        public GameObject visualPrefab;
         public DialogueGraph dialogue;
         [Tooltip("Sorted by startHour. The last entry wraps past midnight.")]
         public ScheduleEntry[] schedule;

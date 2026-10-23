@@ -70,7 +70,7 @@ namespace Ashvale.VFX
 
         void Apply(Scene s)
         {
-            bool dungeon = s.name == "Dungeon";
+            bool dungeon = s.name == "Dungeon" || s.name == World.GameSession.HoldScene;
             baseVignette = dungeon ? 0.32f : 0.16f;
             vignette.intensity.Override(baseVignette);
             bloom.intensity.Override(dungeon ? 1.0f : 0.8f);

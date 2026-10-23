@@ -158,6 +158,7 @@ namespace Ashvale.Audio
                 a = night || ph != Voyage.VoyageAttack.Phase.Calm ? AmbienceKind.SeaNight : AmbienceKind.SeaVoyage;
             }
             else if (scene == GameSession.GhostShipScene) { m = MusicKind.GhostShip; a = AmbienceKind.SeaNight; }
+            else if (scene == GameSession.HoldScene) { m = MusicKind.GhostShip; a = AmbienceKind.Cave; }   // the galleon's own dirge, down in the dark
             else if (scene == "Temple" || scene == "Canyon")
             {
                 var boss = UI.BossBar.Expedition;

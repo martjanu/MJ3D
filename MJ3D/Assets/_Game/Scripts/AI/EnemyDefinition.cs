@@ -6,6 +6,26 @@ namespace Ashvale.AI
     /// <summary>Special behaviours layered on top of the standard brain.</summary>
     public enum EnemyRole { None, Scavenger, Captain, Golem }
 
+    /// <summary>Chapter IV: how a haunting of the ghost galleon behaves on top of (or instead of) the normal brain.</summary>
+    public enum SpookKind
+    {
+        None,
+        /// <summary>Drifts straight at you through walls and floors; wails now and then (a burst of fright).</summary>
+        Shade,
+        /// <summary>The scarecrow: stock-still while you're looking at it in the light; creeps when you aren't.</summary>
+        RagMan,
+        /// <summary>Waits under the bilge water and lunges out when you come close.</summary>
+        Lurker,
+        /// <summary>Born of a broken mind: comes through the walls, worth nothing, gone when you pull yourself together.</summary>
+        Phantom,
+        /// <summary>Lies under the deck planks and claws up through them when you come close.</summary>
+        Riser,
+        /// <summary>Bloated with rot: bursts when it dies into a cloud that eats at your mind.</summary>
+        Plague,
+        /// <summary>A shadow of your own fear: only there while your sanity is low, gone when it climbs.</summary>
+        Shadow,
+    }
+
     /// <summary>All tunable data for one enemy type. One asset per type (Giant Rat, Skeleton Warrior...).</summary>
     [CreateAssetMenu(fileName = "Enemy", menuName = "Ashvale/Enemy")]
     public class EnemyDefinition : ScriptableObject
@@ -65,6 +85,11 @@ namespace Ashvale.AI
         [Tooltip("Scavenger: how long it runs before it settles down (seconds).")]
         [Range(1f, 20f)] public float fleeSeconds = 7f;
 
+        [Header("Chapter IV: fear")]
+        [Tooltip("Sanity drained per second while the hero is inside the aura (0 = no aura).")]
+        [Min(0)] public float fearAura;
+        [Range(0f, 20f)] public float fearRadius = 6f;
+        public SpookKind spook = SpookKind.None;
         [Header("Rewards")]
         [Min(0)] public int xp = 5;
         [Tooltip("After this many kills the type is mastered and gives no more XP (loot still drops).")]
@@ -77,6 +102,8 @@ namespace Ashvale.AI
         public Color visualTint = Color.white;
         [Tooltip("Built-in primitive creature used when no visual prefab is set.")]
         public CreatureKind creature = CreatureKind.None;
+        [Tooltip("A model under Resources/Creatures to use instead of the kind's own (e.g. BoneHound for a Jackal-kind hound).")]
+        public string creatureModel;
         [Header("Placeholder look")]
         public Color color = Color.gray;
         [Tooltip("Optional body material (e.g. transparent for ghosts). Used by spawners.")]

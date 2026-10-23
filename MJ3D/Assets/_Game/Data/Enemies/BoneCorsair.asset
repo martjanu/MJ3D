@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: BoneCorsair
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_bone_corsair
+  displayName: Bone Corsair
+  tags: 1
+  maxHealth: 330
+  armor: 4
+  resistances: []
+  moveSpeed: 4.2
+  aggroRange: 10
+  leashRange: 40
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 30
+  attackRange: 1.1
+  windup: 0.45
+  recovery: 0.6
+  attackCooldown: 1
+  knockback: 1
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0.4
+  fearRadius: 5
+  spook: 0
+  xp: 150
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: 8685dc38b70af2c429b0c8c2b4e0b887, type: 2}
+  visualPrefab: {fileID: 1678511208071309120, guid: 150f1bb414d0e6d44862e5307b38a44b, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.8, g: 0.78, b: 0.7, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 96edf4c5537c19541b7b1fd84d3fafb2, type: 2}
+  scale: 1

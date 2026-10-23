@@ -81,9 +81,12 @@ namespace Ashvale.Cinematics
             return t;
         }
 
-        protected Transform FishActor(Vector3 at, float scale, GameObject visual)
+        /// <summary>A plain fishman as an actor (the first boarders: no glow, the ordinary colours).</summary>
+        protected Transform PlainFishActor(Vector3 at) => FishActor(at, 1f, null, false);
+
+        protected Transform FishActor(Vector3 at, float scale, GameObject visual, bool frenzied = true)
         {
-            var def = V != null ? (V.deepFishman ?? V.fishman) : null;
+            var def = V != null ? (frenzied ? (V.deepFishman ?? V.fishman) : V.fishman) : null;
             var root = new GameObject("Fishman").transform;
             root.SetParent(actors, false);
             root.position = at;
@@ -94,12 +97,11 @@ namespace Ashvale.Cinematics
                 var vis = Instantiate(prefab, root);
                 vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity;
                 var tint = def != null ? def.visualTint : Color.white;
-                CharacterVisual.Tint(vis, new Color(tint.r * 0.5f, tint.g * 0.75f, tint.b * 1.45f));
+                CharacterVisual.Tint(vis, frenzied ? new Color(tint.r * 0.5f, tint.g * 0.75f, tint.b * 1.45f) : tint);
                 var anim = root.gameObject.AddComponent<Player.CharacterAnimator>();
                 anim.Bind(vis.GetComponentInChildren<Animator>());
             }
-            FishmanBrain.MoonGlow(root);
-            FishmanBrain.MoonEyes(root);
+            if (frenzied) { FishmanBrain.MoonGlow(root); FishmanBrain.MoonEyes(root); }
             return root;
         }
 
@@ -172,8 +174,11 @@ namespace Ashvale.Cinematics
             // something in the fog, astern — sliding up alongside
             var ghost = A != null && A.Ghost != null ? A.Ghost.transform : null;
             if (ghost != null) StartCoroutine(Glide(ghost, VoyageMap.GhostFar, VoyageMap.GhostPos, 11f));
-            Vector3 low = VoyageMap.ShipPos + new Vector3(30f, 1.5f, -46f);
-            yield return cs.Shot(() => low, () => low + new Vector3(-6f, 0.5f, 10f), () => ghost != null ? ghost.position + Vector3.up * 8f : VoyageMap.GhostPos, () => ghost != null ? ghost.position + Vector3.up * 8f : VoyageMap.GhostPos, 40f, 34f, 6.5f, 0.002f);
+            // far out to starboard, well clear of both hulls (she is ~90 m long and swings as she comes): she slides up
+            // out of the fog and lays herself alongside the Kittiwake, both in the frame
+            Vector3 low = VoyageMap.ShipPos + new Vector3(72f, 12f, -30f);
+            yield return cs.Shot(() => low, () => low + new Vector3(-6f, 1f, 8f), () => VoyageMap.ShipPos + new Vector3(42f, 7f, -78f), () => VoyageMap.ShipPos + new Vector3(13f, 6f, -4f), 40f, 36f, 6.5f, 0.002f);
+            // (the camera settles on the berth beside the Kittiwake; she glides on into that frame and stops)
             yield return cs.Say(Jory, "A ship — there's a ship in the fog! No lights — no, green lights...!", Pitch("npc_crew_jory"), 1.2f);
             yield return Cutscene.Wait(3.2f);
             // she grinds alongside
@@ -181,9 +186,9 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.35f, VoyageMap.GhostPos);
             if (ghost != null) ghost.SetPositionAndRotation(VoyageMap.GhostPos, Quaternion.Euler(0f, VoyageMap.ShipYaw, 0f));
             Vector3 between = VoyageMap.ShipPos + new Vector3(-1f, 7.5f, -10f);   // from the Kittiwake's deck, across to her
-            // her deck: fishmen, glowing; one heaves a plank across
+            // her deck: fishmen (the first wave — plain ones; the glowing frenzied come last); one heaves a plank across
             var f = new Transform[6];
-            for (int i = 0; i < f.Length; i++) { f[i] = FishActor(GhostDeck(VoyageMap.GhostDeck[i])); Face(f[i], VoyageMap.ShipPos); }
+            for (int i = 0; i < f.Length; i++) { f[i] = PlainFishActor(GhostDeck(VoyageMap.GhostDeck[i])); Face(f[i], VoyageMap.ShipPos); }
             var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(plank.GetComponent<Collider>());
             plank.transform.SetParent(actors, false);
@@ -316,7 +321,7 @@ namespace Ashvale.Cinematics
             {
                 shipRot = ship.rotation; tilted = true;
                 // everyone on her deck goes over with her
-                boss.SetParent(ship, true); hero.SetParent(ship, true); mate.SetParent(ship, true);
+                Carry(boss, ship); Carry(hero, ship); Carry(mate, ship);
                 StartCoroutine(Heel(ship, 17f, 6.5f));
                 StartCoroutine(SlideOver(ship, boss));
             }
@@ -512,7 +517,7 @@ namespace Ashvale.Cinematics
             if (sinking != null) StartCoroutine(GoDown(sinking, 11f, 1.6f));
             cs.Shake(0.8f);
             // the captain at her wheel — he goes down with her
-            if (sinking != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); cap.SetParent(sinking, true); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
+            if (sinking != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); Carry(cap, sinking); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
             Transform s2 = null;
             if (survivorThere)
             {
@@ -535,9 +540,9 @@ namespace Ashvale.Cinematics
             {
                 // on her main deck at the rail (where you came across), watching the place she went down fall behind
                 hero.position = GhostDeck(new Vector3(6.0f, 5.0f, 1.65f));
-                hero.SetParent(ghost, true);
+                Carry(hero, ghost);
                 StartCoroutine(KeepFacing(hero, VoyageMap.ShipPos));
-                if (s2 != null) { s2.position = GhostDeck(new Vector3(5.6f, 6.6f, 1.65f)); s2.SetParent(ghost, true); StartCoroutine(KeepFacing(s2, VoyageMap.ShipPos)); }
+                if (s2 != null) { s2.position = GhostDeck(new Vector3(5.6f, 6.6f, 1.65f)); Carry(s2, ghost); StartCoroutine(KeepFacing(s2, VoyageMap.ShipPos)); }
                 var lg = new GameObject("Deck Lantern").AddComponent<Light>();
                 lg.transform.SetParent(hero, false); lg.transform.localPosition = new Vector3(0.6f, 2.6f, 0.8f);
                 lg.type = LightType.Point; lg.range = 9f; lg.intensity = 3f; lg.color = new Color(0.55f, 1f, 0.75f); lg.shadows = LightShadows.None;
@@ -803,9 +808,9 @@ namespace Ashvale.Cinematics
             var ship = V != null && V.Ship != null ? V.Ship.transform : null;
             if (A != null && A.Plank != null) A.Plank.gameObject.SetActive(false);
             var hero = HeroActor(heroAt);
-            if (ship != null) hero.SetParent(ship, true);
+            if (ship != null) Carry(hero, ship);
             Face(hero, VoyageMap.GhostPos);
-            if (ship != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); cap.SetParent(ship, true); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
+            if (ship != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); Carry(cap, ship); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
             Transform sv = svThere ? CrewActor(survivor, GhostDeck(new Vector3(6.0f, 3.4f, 1.65f))) : null;
             if (sv != null) Face(sv, heroAt);
             // every arm comes down across her at once — and she goes, with you on her

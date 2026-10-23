@@ -75,13 +75,13 @@ namespace Ashvale.Npc
             go.transform.position = spot != null ? spot.transform.position : Vector3.zero;
 
             float h = 1.8f * def.height;
-            var visualPrefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
+            var visualPrefab = def.visualPrefab != null ? def.visualPrefab : Resources.Load<GameObject>("Visuals/VillagerVisual");
             if (visualPrefab != null)
             {
                 var vis = Object.Instantiate(visualPrefab, go.transform);
                 vis.name = "Visual";
                 vis.transform.localPosition = Vector3.zero; vis.transform.localScale = Vector3.one * def.height;
-                CharacterVisual.Tint(vis, def.bodyColor);
+                if (def.visualPrefab == null) CharacterVisual.Tint(vis, def.bodyColor);
                 go.AddComponent<Player.CharacterAnimator>();
             }
             else

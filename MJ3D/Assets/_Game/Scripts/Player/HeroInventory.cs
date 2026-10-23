@@ -224,7 +224,8 @@ namespace Ashvale.Player
             if (!Bag.RemoveAt(index, 1)) return false;
             UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
             // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
-            if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
+            if (Dungeon.DungeonManager.Current.IsHold) session.Travel(World.GameSession.GhostShipScene, World.GameSession.ArriveScrollDeck);   // up to the tent on the galleon's deck
+            else if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
             else session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
             return true;
         }
@@ -482,6 +483,15 @@ namespace Ashvale.Player
                 if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); return true; }
                 return false;
             }
+            if (it.Definition.id == Ghost.HolyBomb.ItemId)
+            {
+                // a holy bomb is set down as a mine, one at a time, where you stand
+                if (!Ghost.HolyBomb.Place(it.Definition, transform.position + transform.forward * 0.6f)) { UIMessageEvent.Warn("No floor to set it on here."); return false; }
+                Bag.RemoveAt(index, 1); OnContentsChanged();
+                UIMessageEvent.Show("You set the holy bomb down, wick up, and step back.", new Color(0.85f, 1f, 0.95f));
+                Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.5f, 0.7f);
+                return true;
+            }
             it = Bag.TakeAt(index);
             if (it == null) return false;
             Interaction.DroppedPile.Drop(transform.position, transform.forward, it);
@@ -556,8 +566,12 @@ namespace Ashvale.Player
             var desert = GetComponent<Survival.HeroDesertNeeds>();
             bool drink = desert != null && (d.restoreWater > 0f || Mathf.Abs(d.bodyTemperature) > 0.001f);
             if (drink && (d.restoreWater > 0f && desert.Water < 0.995f || Mathf.Abs(d.bodyTemperature) > 0.001f)) useful = true;
-            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : "Already full"); return false; }
+            var sanity = GetComponent<Survival.HeroSanity>();
+            float calm = sanity != null && Survival.HeroSanity.Active ? Survival.HeroSanity.Calming(d) : 0f;
+            if (calm > 0f && d.restoreSanity > 0f && sanity.Value < Survival.HeroSanity.Max - 0.5f) useful = true;
+            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : d.restoreSanity > 0f ? "Your mind is clear enough" : "Already full"); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
+            if (calm > 0f) sanity.Calm(calm, d.restoreSanity > 0f);
             if (food) survival.Eat(d.restoreHunger);
             if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }
             Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);

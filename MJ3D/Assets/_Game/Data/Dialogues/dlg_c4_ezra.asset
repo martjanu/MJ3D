@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c4_ezra
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c4_ezra
+  nodes:
+  - id: free
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_seals_all
+      value: 0
+    line: "Free. My legs don't remember how to stand yet, but they will. Go on ahead
+      \u2014 I'll be right behind you. I owe you more than you know."
+    choices:
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: You came back. Good. The cold is bad today... Ask what you like. I've had
+      a hundred years to think of the answers.
+    choices:
+    - text: Who are you?
+      next: who
+      conditions: []
+      effects: []
+    - text: Who did this to you?
+      next: qm
+      conditions: []
+      effects: []
+    - text: What breaks the seals?
+      next: relics
+      conditions: []
+      effects: []
+    - text: Where do the stairs go?
+      next: stairs
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: who
+    entry: 0
+    entryConditions: []
+    line: Ezra Holloway. I signed on this ship when she still flew colours and had
+      a name of her own. I was... I kept her books. Counted her stores. A careful
+      man. Much good it did me.
+    choices:
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: qm
+    entry: 0
+    entryConditions: []
+    line: Her quartermaster. He wanted what I knew, and when I wouldn't give it,
+      he gave me to the pillars instead. He sealed them with the crew's own things,
+      so no stranger could undo it. Only someone who found what the crew left behind.
+    choices:
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: relics
+    entry: 0
+    entryConditions: []
+    line: 'Four seals, four relics: the Bosun''s whistle, the Captain''s compass,
+      the Chaplain''s rosary, the Gunner''s flint. Press each to its own pillar.
+      The bosun''s whistle... ask on deck. Someone up there picked up more than he
+      knows.'
+    choices:
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stairs
+    entry: 0
+    entryConditions: []
+    line: "Three ways down. The left one, where the dead men walk \u2014 the Captain
+      went that way and never came up. The middle one, where nothing makes a sound.
+      And the right, the old chapel. Go carefully. This ship remembers everything."
+    choices:
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

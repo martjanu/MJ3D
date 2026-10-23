@@ -60,6 +60,7 @@ MonoBehaviour:
   refillable: 0
   refuelLight: 0
   cooksInto: {fileID: 0}
+  restoreSanity: 0
   rainHat: 0
   rainCoat: 0
   fishingRod: 0

@@ -1,0 +1,922 @@
+fileFormatVersion: 2
+guid: 448d81083f59f434dbc9106b8742e0eb
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_BoneBead
+    second: {fileID: 2100000, guid: 7677c9bcc6675704ca5af9d7e572e712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_BoneBead.001
+    second: {fileID: 2100000, guid: 7677c9bcc6675704ca5af9d7e572e712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_BoneBead.002
+    second: {fileID: 2100000, guid: 7677c9bcc6675704ca5af9d7e572e712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_BoneBead.003
+    second: {fileID: 2100000, guid: 7677c9bcc6675704ca5af9d7e572e712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Brass
+    second: {fileID: 2100000, guid: fe74ca824b422824aa2bc171f3e02f42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Brass.001
+    second: {fileID: 2100000, guid: fe74ca824b422824aa2bc171f3e02f42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Brass.002
+    second: {fileID: 2100000, guid: fe74ca824b422824aa2bc171f3e02f42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Brass.003
+    second: {fileID: 2100000, guid: fe74ca824b422824aa2bc171f3e02f42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_CaptainCoat
+    second: {fileID: 2100000, guid: 4c52e8b5aa83c0d43ba9386ddf57949c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_CaptainCoat.001
+    second: {fileID: 2100000, guid: 4c52e8b5aa83c0d43ba9386ddf57949c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_CaptainCoat.002
+    second: {fileID: 2100000, guid: 4c52e8b5aa83c0d43ba9386ddf57949c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_CaptainCoat.003
+    second: {fileID: 2100000, guid: 4c52e8b5aa83c0d43ba9386ddf57949c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainCassock
+    second: {fileID: 2100000, guid: e31ef31ac0036b5499ca486102c481a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainCassock.001
+    second: {fileID: 2100000, guid: e31ef31ac0036b5499ca486102c481a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainCassock.002
+    second: {fileID: 2100000, guid: e31ef31ac0036b5499ca486102c481a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainCassock.003
+    second: {fileID: 2100000, guid: e31ef31ac0036b5499ca486102c481a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainEyes
+    second: {fileID: 2100000, guid: aec8ac325666ea947b936ebb09ff1403, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainEyes.001
+    second: {fileID: 2100000, guid: aec8ac325666ea947b936ebb09ff1403, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainEyes.002
+    second: {fileID: 2100000, guid: aec8ac325666ea947b936ebb09ff1403, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainEyes.003
+    second: {fileID: 2100000, guid: aec8ac325666ea947b936ebb09ff1403, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainStole
+    second: {fileID: 2100000, guid: 2564270a97b231e4086a491a523ee430, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainStole.001
+    second: {fileID: 2100000, guid: 2564270a97b231e4086a491a523ee430, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainStole.002
+    second: {fileID: 2100000, guid: 2564270a97b231e4086a491a523ee430, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_ChaplainStole.003
+    second: {fileID: 2100000, guid: 2564270a97b231e4086a491a523ee430, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_DrownedBone
+    second: {fileID: 2100000, guid: 0100e06bd95446a4d827ad90c0fc13dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_DrownedBone.001
+    second: {fileID: 2100000, guid: 0100e06bd95446a4d827ad90c0fc13dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_DrownedBone.002
+    second: {fileID: 2100000, guid: 0100e06bd95446a4d827ad90c0fc13dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_DrownedBone.003
+    second: {fileID: 2100000, guid: 0100e06bd95446a4d827ad90c0fc13dc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ecto
+    second: {fileID: 2100000, guid: 19012d61ae8709e45980535de2cee500, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ecto.001
+    second: {fileID: 2100000, guid: 19012d61ae8709e45980535de2cee500, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ecto.002
+    second: {fileID: 2100000, guid: 19012d61ae8709e45980535de2cee500, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ecto.003
+    second: {fileID: 2100000, guid: 19012d61ae8709e45980535de2cee500, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_EctoShroud
+    second: {fileID: 2100000, guid: 4f06f34e904047341a4d9b2836b21057, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_EctoShroud.001
+    second: {fileID: 2100000, guid: 4f06f34e904047341a4d9b2836b21057, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_EctoShroud.002
+    second: {fileID: 2100000, guid: 4f06f34e904047341a4d9b2836b21057, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_EctoShroud.003
+    second: {fileID: 2100000, guid: 4f06f34e904047341a4d9b2836b21057, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ezra_rogue_texture
+    second: {fileID: 2100000, guid: 5fe9f67c03fe03543b1a54be3fbd6aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ezra_rogue_texture.001
+    second: {fileID: 2100000, guid: 5fe9f67c03fe03543b1a54be3fbd6aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ezra_rogue_texture.002
+    second: {fileID: 2100000, guid: 5fe9f67c03fe03543b1a54be3fbd6aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Ezra_rogue_texture.003
+    second: {fileID: 2100000, guid: 5fe9f67c03fe03543b1a54be3fbd6aa7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_FadedRed
+    second: {fileID: 2100000, guid: dac523f40acd6a54ba7aadc2c2f30798, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_FadedRed.001
+    second: {fileID: 2100000, guid: dac523f40acd6a54ba7aadc2c2f30798, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_FadedRed.002
+    second: {fileID: 2100000, guid: dac523f40acd6a54ba7aadc2c2f30798, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_FadedRed.003
+    second: {fileID: 2100000, guid: dac523f40acd6a54ba7aadc2c2f30798, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Frost
+    second: {fileID: 2100000, guid: 59fd441542e40a34aa9e647e0c8e7f01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Frost.001
+    second: {fileID: 2100000, guid: 59fd441542e40a34aa9e647e0c8e7f01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Frost.002
+    second: {fileID: 2100000, guid: 59fd441542e40a34aa9e647e0c8e7f01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Frost.003
+    second: {fileID: 2100000, guid: 59fd441542e40a34aa9e647e0c8e7f01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostEyes
+    second: {fileID: 2100000, guid: 44a1a798ef85ba54489df0701573739b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostEyes.001
+    second: {fileID: 2100000, guid: 44a1a798ef85ba54489df0701573739b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostEyes.002
+    second: {fileID: 2100000, guid: 44a1a798ef85ba54489df0701573739b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostEyes.003
+    second: {fileID: 2100000, guid: 44a1a798ef85ba54489df0701573739b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostRope
+    second: {fileID: 2100000, guid: 88f29ed19e6750c488fbe5a54c42d8c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostRope.001
+    second: {fileID: 2100000, guid: 88f29ed19e6750c488fbe5a54c42d8c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostRope.002
+    second: {fileID: 2100000, guid: 88f29ed19e6750c488fbe5a54c42d8c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostRope.003
+    second: {fileID: 2100000, guid: 88f29ed19e6750c488fbe5a54c42d8c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostVoid
+    second: {fileID: 2100000, guid: 1cfee398fcf23aa4cbce8bdc060b9f91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostVoid.001
+    second: {fileID: 2100000, guid: 1cfee398fcf23aa4cbce8bdc060b9f91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostVoid.002
+    second: {fileID: 2100000, guid: 1cfee398fcf23aa4cbce8bdc060b9f91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GhostVoid.003
+    second: {fileID: 2100000, guid: 1cfee398fcf23aa4cbce8bdc060b9f91, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Glow
+    second: {fileID: 2100000, guid: bdd63bf57b324004bb0094cb2bdd5275, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Glow.001
+    second: {fileID: 2100000, guid: bdd63bf57b324004bb0094cb2bdd5275, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Glow.002
+    second: {fileID: 2100000, guid: bdd63bf57b324004bb0094cb2bdd5275, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Glow.003
+    second: {fileID: 2100000, guid: bdd63bf57b324004bb0094cb2bdd5275, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GreyHair
+    second: {fileID: 2100000, guid: 28266d6b3dba4cc4e9bdba441405d7b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GreyHair.001
+    second: {fileID: 2100000, guid: 28266d6b3dba4cc4e9bdba441405d7b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GreyHair.002
+    second: {fileID: 2100000, guid: 28266d6b3dba4cc4e9bdba441405d7b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_GreyHair.003
+    second: {fileID: 2100000, guid: 28266d6b3dba4cc4e9bdba441405d7b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_LichGlow
+    second: {fileID: 2100000, guid: da375449e84e88048aa390e7d57242bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_LichGlow.001
+    second: {fileID: 2100000, guid: da375449e84e88048aa390e7d57242bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_LichGlow.002
+    second: {fileID: 2100000, guid: da375449e84e88048aa390e7d57242bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_LichGlow.003
+    second: {fileID: 2100000, guid: da375449e84e88048aa390e7d57242bd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Oilskin
+    second: {fileID: 2100000, guid: 1cb8e2ff816378d4b848e93f6337ab0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Oilskin.001
+    second: {fileID: 2100000, guid: 1cb8e2ff816378d4b848e93f6337ab0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Oilskin.002
+    second: {fileID: 2100000, guid: 1cb8e2ff816378d4b848e93f6337ab0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Oilskin.003
+    second: {fileID: 2100000, guid: 1cb8e2ff816378d4b848e93f6337ab0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RopeTan
+    second: {fileID: 2100000, guid: bdbd685b5f0d53f46b710f3c5bb81d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RopeTan.001
+    second: {fileID: 2100000, guid: bdbd685b5f0d53f46b710f3c5bb81d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RopeTan.002
+    second: {fileID: 2100000, guid: bdbd685b5f0d53f46b710f3c5bb81d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RopeTan.003
+    second: {fileID: 2100000, guid: bdbd685b5f0d53f46b710f3c5bb81d93, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RustIron
+    second: {fileID: 2100000, guid: 034210d9674cf4c4d960ddf85bc37596, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RustIron.001
+    second: {fileID: 2100000, guid: 034210d9674cf4c4d960ddf85bc37596, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RustIron.002
+    second: {fileID: 2100000, guid: 034210d9674cf4c4d960ddf85bc37596, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_RustIron.003
+    second: {fileID: 2100000, guid: 034210d9674cf4c4d960ddf85bc37596, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SackCloth
+    second: {fileID: 2100000, guid: 0cd6ddb43609b554a8eeaffd5276798f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SackCloth.001
+    second: {fileID: 2100000, guid: 0cd6ddb43609b554a8eeaffd5276798f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SackCloth.002
+    second: {fileID: 2100000, guid: 0cd6ddb43609b554a8eeaffd5276798f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SackCloth.003
+    second: {fileID: 2100000, guid: 0cd6ddb43609b554a8eeaffd5276798f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SaltCrust
+    second: {fileID: 2100000, guid: 9ee1fd435e88f9e4ea7b0a79dd470233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SaltCrust.001
+    second: {fileID: 2100000, guid: 9ee1fd435e88f9e4ea7b0a79dd470233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SaltCrust.002
+    second: {fileID: 2100000, guid: 9ee1fd435e88f9e4ea7b0a79dd470233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_SaltCrust.003
+    second: {fileID: 2100000, guid: 9ee1fd435e88f9e4ea7b0a79dd470233, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Straw
+    second: {fileID: 2100000, guid: 29d6989b63fa08540bed9ee9b4c805f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Straw.001
+    second: {fileID: 2100000, guid: 29d6989b63fa08540bed9ee9b4c805f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Straw.002
+    second: {fileID: 2100000, guid: 29d6989b63fa08540bed9ee9b4c805f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Straw.003
+    second: {fileID: 2100000, guid: 29d6989b63fa08540bed9ee9b4c805f0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarnishedGold
+    second: {fileID: 2100000, guid: 31a450eff5675c04290cfebace504bbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarnishedGold.001
+    second: {fileID: 2100000, guid: 31a450eff5675c04290cfebace504bbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarnishedGold.002
+    second: {fileID: 2100000, guid: 31a450eff5675c04290cfebace504bbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarnishedGold.003
+    second: {fileID: 2100000, guid: 31a450eff5675c04290cfebace504bbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarredCloth
+    second: {fileID: 2100000, guid: f5c83dc93c0bb284e9133844f64e1c7e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarredCloth.001
+    second: {fileID: 2100000, guid: f5c83dc93c0bb284e9133844f64e1c7e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarredCloth.002
+    second: {fileID: 2100000, guid: f5c83dc93c0bb284e9133844f64e1c7e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_TarredCloth.003
+    second: {fileID: 2100000, guid: f5c83dc93c0bb284e9133844f64e1c7e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Weed
+    second: {fileID: 2100000, guid: 5312053032044474e89c6db9124db55c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Weed.001
+    second: {fileID: 2100000, guid: 5312053032044474e89c6db9124db55c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Weed.002
+    second: {fileID: 2100000, guid: 5312053032044474e89c6db9124db55c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_Weed.003
+    second: {fileID: 2100000, guid: 5312053032044474e89c6db9124db55c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_WetWood
+    second: {fileID: 2100000, guid: 0c3875ee4d5850e469aa4f74d81ad9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_WetWood.001
+    second: {fileID: 2100000, guid: 0c3875ee4d5850e469aa4f74d81ad9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_WetWood.002
+    second: {fileID: 2100000, guid: 0c3875ee4d5850e469aa4f74d81ad9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_WetWood.003
+    second: {fileID: 2100000, guid: 0c3875ee4d5850e469aa4f74d81ad9c5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_skeleton
+    second: {fileID: 2100000, guid: a836e09c7d8c31547855f588634c371a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_skeleton.001
+    second: {fileID: 2100000, guid: a836e09c7d8c31547855f588634c371a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_skeleton.002
+    second: {fileID: 2100000, guid: a836e09c7d8c31547855f588634c371a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: C4_skeleton.003
+    second: {fileID: 2100000, guid: a836e09c7d8c31547855f588634c371a, type: 2}
+  materials:
+    materialImportMode: 1
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: Walking_D_Skeletons
+      takeName: Walking_D_Skeletons
+      internalID: -4431010552204222233
+      firstFrame: 0
+      lastFrame: 38
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Unarmed_Melee_Attack_Punch_A
+      takeName: Unarmed_Melee_Attack_Punch_A
+      internalID: 5420517045014120221
+      firstFrame: 0
+      lastFrame: 35
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Skeletons_Inactive_Floor_Pose
+      takeName: Skeletons_Inactive_Floor_Pose
+      internalID: 173667399216329291
+      firstFrame: 0
+      lastFrame: 1
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Skeletons_Awaken_Floor
+      takeName: Skeletons_Awaken_Floor
+      internalID: -5207089531524238507
+      firstFrame: 0
+      lastFrame: 55
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Running_A
+      takeName: Running_A
+      internalID: 3543698089625107784
+      firstFrame: 0
+      lastFrame: 19
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Idle
+      takeName: Idle
+      internalID: -3100369314251171874
+      firstFrame: 0
+      lastFrame: 26
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Hit_A
+      takeName: Hit_A
+      internalID: 2825485217256495706
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Death_A
+      takeName: Death_A
+      internalID: -1923750366902163184
+      firstFrame: 0
+      lastFrame: 19
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 0
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 1
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

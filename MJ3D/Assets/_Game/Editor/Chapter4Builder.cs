@@ -33,6 +33,9 @@ namespace Ashvale.EditorTools
 
         static DialogueEffect Custom(string id) => new DialogueEffect { kind = EffectKind.Custom, key = id, value = 0 };
         static DialogueChoice C(string text, string next, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, effects = fx };
+        static DialogueChoice CIf(DialogueCondition[] when, string text, string next, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, effects = fx, conditions = when };
+        static DialogueCondition Is(string f) => new DialogueCondition { kind = ConditionKind.FlagSet, key = f };
+        static DialogueCondition Not(string f) => new DialogueCondition { kind = ConditionKind.FlagNotSet, key = f };
 
         public static NpcDefinition[] BuildData()
         {
@@ -44,6 +47,10 @@ namespace Ashvale.EditorTools
             DialogueCondition[] Flag(string f) => new[] { new DialogueCondition { kind = ConditionKind.FlagSet, key = f } };
             g.nodes = new[]
             {
+                // dead: the bosun's whistle can still be taken from his body (once Ezra has asked for it)
+                new DialogueNode { id = "dead", entry = true, entryConditions = Flag(BuddyLife.DeadFlag),
+                    line = "He lies where he fell by the rail, cold and still. A little brass bosun's whistle hangs on a cord round his neck.",
+                    choices = new[] { CIf(new[] { Is(Seals.HallSeenFlag), Not(Seals.WhistleTakenFlag) }, "Take the whistle. (\"I'm sorry.\")", "", Custom("c4_whistle")), C("Leave him be.", "") } },
                 new DialogueNode { id = "fed", entry = true, entryConditions = Flag(BuddyLife.FedFlag),
                     line = "...He's chewing, slowly, eyes half-closed. A little colour is coming back into his face. Give him an hour.",
                     choices = new[] { C("I'll let him rest.", "") } },
@@ -54,8 +61,10 @@ namespace Ashvale.EditorTools
                     line = "Fog, fog and more fog. The fish don't seem to mind it. I eat my fill first, mind — a man can't fish on an empty belly. The rest is yours.",
                     choices = new[]
                     {
+                        CIf(new[] { Is(Seals.HallSeenFlag), Not(Seals.WhistleTakenFlag) }, "Do you have anything that belonged to this ship's crew?", "", Custom("c4_whistle")),
                         C("Any fish to spare?", "", Custom("c4_fish")),
                         C("Can I borrow a rod?", "", Custom("c4_rod")),
+                        CIf(new[] { Is(Seals.HallSeenFlag) }, "Can you make me a holy bomb? (salt + oil + sailcloth)", "", Custom("c4_bomb")),
                         C("Where is she taking us?", "where"),
                         C("What's down those black stairs?", "below"),
                         bye,

@@ -43,6 +43,10 @@ namespace Ashvale.World
         public const string ArriveVoyage = "voyage";
         /// <summary>Chapter IV: adrift on the ghost galleon in the fog.</summary>
         public const string GhostShipScene = "GhostShip";
+        /// <summary>Chapter IV: the generated hold under the galleon (down the black stairs) and its arrivals.</summary>
+        public const string HoldScene = "ShipHold", ArriveHoldTop = "hold_top", ArriveFromHold = "from_hold";
+        /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
+        public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
         /// <summary>Chapter III: over the last dune, looking down at Saltreach.</summary>
         public const string ArriveChapter3 = "chapter3";
@@ -246,6 +250,9 @@ namespace Ashvale.World
             // Death reset: remember the hero exactly as they walk into the dungeon; leaving it forgets that.
             if (scene == DungeonScene && arrivalId == ArriveDungeonTop) dungeonEntry = CaptureState();
             else if (scene == TownScene && arrivalId != ArriveLoad) dungeonEntry = null;
+            // the hold under the galleon works the same way: a death down there puts you back as you went down
+            else if (scene == HoldScene && (arrivalId == ArriveHoldTop || arrivalId == ArriveHoldHall)) dungeonEntry = CaptureState();
+            else if (scene == GhostShipScene && arrivalId != ArriveLoad) dungeonEntry = null;
             if (hero != null)
             {
                 hero.Movement.Stop();
@@ -547,6 +554,18 @@ namespace Ashvale.World
             if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
             if (Cinematics.BossTest.HandleDeath()) yield break;    // a boss test scene: just back on your feet
 
+            // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
+            if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)
+            {
+                var snap = dungeonEntry;
+                dungeonEntry = null;
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                RewindReason = "You wake at the top of the black stairs, gasping, as if you'd never gone down.";
+                Travel(GhostShipScene, ArriveFromHold);
+                yield break;
+            }
             if (DungeonManager.Current != null && dungeonEntry != null)
             {
                 var snap = dungeonEntry;

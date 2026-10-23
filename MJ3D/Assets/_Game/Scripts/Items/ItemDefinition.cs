@@ -144,6 +144,9 @@ namespace Ashvale.Items
         [Range(0f, 1f)] public float refuelLight;
         [Tooltip("Raw food that a fire turns into this (raw fish -> cooked fish).")]
         public ItemDefinition cooksInto;
+        [Header("The galleon (Chapter IV)")]
+        [Tooltip("Sanity given back when used (0..100 scale). Cooked food gives a little anyway.")]
+        [Min(0)] public float restoreSanity;
         [Tooltip("Rain hat: in a downpour you see much farther.")]
         public bool rainHat;
         [Tooltip("Raincoat: a downpour doesn't slow you down.")]

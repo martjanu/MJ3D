@@ -39,11 +39,11 @@ namespace Ashvale.Cinematics
             float pitch = Pitch(m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory");
             Vector3 rail = m.OnDeck(GhostShipManager.HeroRail);
             var hero = HeroActor(rail);
-            hero.SetParent(ship, true);
+            Carry(hero, ship);
             Face(hero, rail + ship.TransformDirection(Vector3.left) * 5f);
             Vector3 from = m.OnDeck(new Vector2(-1.0f, 12.0f));
             var buddy = Villager(name, from, cloth);
-            buddy.SetParent(ship, true);
+            Carry(buddy, ship);
             // what he carries across his shoulders: a canvas bundle with an iron box and a barrel lashed in
             var bundle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(bundle.GetComponent<Collider>());

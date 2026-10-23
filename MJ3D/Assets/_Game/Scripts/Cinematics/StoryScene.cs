@@ -74,7 +74,21 @@ namespace Ashvale.Cinematics
             if (finished) return;
             finished = true;
             if (actors != null) Destroy(actors.gameObject);
+            // actors handed to something that moves (a ship's deck) don't go with the actors' root: they go now
+            foreach (var t in carried) if (t != null) Destroy(t.gameObject);
+            carried.Clear();
             Finish();
+        }
+
+        readonly List<Transform> carried = new List<Transform>();
+
+        /// <summary>Stand an actor on something that moves (a ship): it rides with it, and still goes when the scene ends
+        /// (skipped or not).</summary>
+        protected void Carry(Transform actor, Transform by)
+        {
+            if (actor == null || by == null) return;
+            actor.SetParent(by, true);
+            if (!carried.Contains(actor)) carried.Add(actor);
         }
 
         // ---------------- actors ----------------

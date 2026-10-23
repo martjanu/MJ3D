@@ -9,6 +9,10 @@ Only free assets are used. Licences are kept next to the files.
 
 ## Models
 - Kenney Mini Dungeon, Fantasy Town Kit 2.0, Nature Kit (https://kenney.nl) — Creative Commons CC0. Nature kit palette retinted (Art/Kenney/Nature/Materials).
+- KayKit Character Pack: Skeletons 1.0 and Adventurers 1.0 by Kay Lousberg (https://kaylousberg.com, github.com/KayKit-Game-Assets) — Creative Commons CC0 (`Art/Chapter4/Textures/LICENSE-KayKit-CC0.txt`). The Chapter IV undead (Bone Corsair, Bone Musketeer, Plank Corpse, the Captain) and Ezra Holloway are these rigs re-dressed in Blender (tricorn, bandana, musket, bicorne and coat, plank and nails, shackles, hair, frost) with the palettes recoloured to a drowned, salt-crusted look (`Art/Chapter4/Textures/*.png`); their animations are KayKit's. Source: `Blender/Chapter4_Hauntings.blend`.
+
+## Chapter IV creatures (Art/Chapter4)
+The Silent Ghost, the Chaplain (great ghost), the Rag Man scarecrow and the Bone Hound were modelled in Blender 5.2 by script for this project (`Blender/Chapter4_Hauntings.blend`). Original work, no third-party assets.
 
 ## Audio
 - All music, ambience and sound effects are synthesized at runtime by the game (Scripts/Audio/SynthClips.cs); no third-party audio.

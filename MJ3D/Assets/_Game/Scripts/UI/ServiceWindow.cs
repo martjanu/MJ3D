@@ -88,7 +88,8 @@ namespace Ashvale.UI
         void OnRequested(ServiceRequestedEvent e)
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
-                && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService) return;
+                && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
+                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Ghost.FogStairs.ChoiceService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -170,16 +171,18 @@ namespace Ashvale.UI
                     break;
                 }
                 case ServicePoint.Campfire:
-                    Title.text = "Campfire";
-                    description.text = "A small fire in a quiet corner of the cave. Sleeping here is risky: something may find you.";
-                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    bool saltRing = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold;
+                    Title.text = saltRing ? "Salt Circle" : "Campfire";
+                    description.text = saltRing ? "A ring of salt on the planks and a lantern that never gutters. The dark keeps its distance here — mostly. You can change your spells while you're inside it."
+                                                : "A small fire in a quiet corner of the cave. Sleeping here is risky: something may find you.";
+                    if (!saltRing) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     float radius = point != null && point.TryGetComponent(out Ashvale.Dungeon.SafeZone sz) ? sz.enemyCheckRadius : 12f;
                     Vector3 fire = point != null ? point.transform.position : hero.transform.position;
                     var inv = hero.GetComponent<HeroInventory>();
                     int scrollIndex = -1;
                     for (int i = 0; i < inv.Bag.Capacity; i++) if (inv.Bag[i] != null && inv.Bag[i].Definition.teleportsToTown) { scrollIndex = i; break; }
-                    if (scrollIndex >= 0) actions.Add(new Action { label = "Read Scroll of Teleportation (back to town)", enabled = true, run = () => { if (inv.ReadTeleportScroll(scrollIndex)) Close(); } });
-                    actions.Add(new Action { label = "Sleep by the fire (" + cfg.campfireSleepHours.ToString("0") + " h, risky)", enabled = true, run = () => { if (rest.SleepAtCampfire(fire, radius)) Close(); } });
+                    if (scrollIndex >= 0) actions.Add(new Action { label = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold ? "Read Scroll of Teleportation (up to the deck)" : "Read Scroll of Teleportation (back to town)", enabled = true, run = () => { if (inv.ReadTeleportScroll(scrollIndex)) Close(); } });
+                    actions.Add(new Action { label = (saltRing ? "Sleep inside the salt (" : "Sleep by the fire (") + cfg.campfireSleepHours.ToString("0") + " h, risky)", enabled = true, run = () => { if (rest.SleepAtCampfire(fire, radius)) Close(); } });
                     break;
                 case Voyage.VoyageManager.BunkService:
                 {
@@ -239,6 +242,15 @@ namespace Ashvale.UI
                         run = () => { int k = Mathf.Min(rest.RawMeatCount, per > 0 ? Mathf.FloorToInt(hero.Mana.Current / per) : rest.RawMeatCount); if (k <= 0) return; int done = rest.CookAll(k); if (done > 0) hero.Mana.Spend(done * per); } });
                     break;
                 }
+                case Ghost.FogStairs.ChoiceService:
+                {
+                    Title.text = "The Black Stairs";
+                    description.text = "Fog pours up the steps, cold as a cellar. You know the way down now — all the way to the hall, if you want it.";
+                    var fs = FindFirstObjectByType<Ghost.FogStairs>();
+                    actions.Add(new Action { label = "Down into the hold (the gun deck)", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldTop); } });
+                    actions.Add(new Action { label = "Straight down to the Chained Hall", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldHall); } });
+                    break;
+                }
                 case Ghost.BuddyLife.FeedService:
                 {
                     var gm = Ghost.GhostShipManager.Current;
@@ -266,12 +278,59 @@ namespace Ashvale.UI
                     Title.text = "Water Filter";
                     var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
                     var bag = hero.GetComponent<HeroInventory>();
+                    var sess = GameSession.Current;
+                    int stored = sess != null ? sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) : 0;
                     int skins = 0, empty = 0;
                     if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
-                    description.text = "A barrel, a bucket on a rope and layers of sand, charcoal and cloth. Seawater goes in at the top; what drips out of the bottom is cold, flat and drinkable.\n" +
-                                       (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
-                    actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => Desert.WaterSource.DrinkHere(hero, "the filter") });
-                    actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, "the filter") });
+                    Services.TryGet(out Items.GameDatabase wdb);
+                    var sea = wdb != null ? wdb.FindItem("item_bucket_seawater") : null;
+                    var pail = wdb != null ? wdb.FindItem("item_bucket_empty") : null;
+                    int buckets = sea != null && bag != null ? bag.CountOf(sea) : 0;
+                    description.text = "A barrel, layers of sand, charcoal and cloth. Seawater goes in at the top; what drips out of the bottom is cold, flat and drinkable.\n" +
+                                       "Filtered water in it: " + (stored == 0 ? "none — pour in a bucket of seawater." : stored + (stored == 1 ? " drink." : " drinks.")) +
+                                       (skins == 0 ? "\nYou have nothing to carry water in." : empty > 0 ? "\nYour waterskin could use filling (" + Ghost.GhostShipManager.SkinDrinks + " drinks' worth)." : "");
+                    actions.Add(new Action { label = buckets > 0 ? "Pour in a bucket of seawater (+" + Ghost.GhostShipManager.BucketDrinks + ")" : "Pour in a bucket of seawater (you have none — the rope's at the rail)",
+                        enabled = buckets > 0 && stored < Ghost.GhostShipManager.FilterMax, run = () =>
+                        {
+                            if (!bag.RemoveItems(sea, 1)) return;
+                            if (pail != null) bag.Bag.Add(new Items.ItemInstance(pail, 1));
+                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Min(Ghost.GhostShipManager.FilterMax, stored + Ghost.GhostShipManager.BucketDrinks));
+                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterSaltKey, sess.Flags.Number(Ghost.GhostShipManager.FilterSaltKey, 0) + 1);   // every bucket leaves its salt on the cloth
+                            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.4f, 1.3f);
+                            UIMessageEvent.Show("You tip the bucket into the filter. Grey water soaks down through the sand; clean drops start to fall into the barrel. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
+                        } });
+                    int saltReady = sess != null ? sess.Flags.Number(Ghost.GhostShipManager.FilterSaltKey, 0) : 0;
+                    var saltDef = wdb != null ? wdb.FindItem(Ghost.HolyBomb.SaltId) : null;
+                    actions.Add(new Action { label = saltReady > 0 ? "Scrape the salt off the cloth (" + saltReady + ")" : "Scrape the salt off the cloth (none yet — filter more water)", enabled = saltReady > 0 && saltDef != null, run = () =>
+                        {
+                            int got = 0; for (int i = 0; i < saltReady; i++) { if (bag.Bag.Add(new Items.ItemInstance(saltDef, 1)) <= 0) break; got++; }
+                            sess.Flags.SetNumber(Ghost.GhostShipManager.FilterSaltKey, saltReady - got);
+                            if (got > 0) UIMessageEvent.Show("You scrape the grey crust off the filter cloth: " + got + " pinch" + (got == 1 ? "" : "es") + " of sea salt.", new Color(0.9f, 0.9f, 0.85f)); else UIMessageEvent.Warn("Your bag is full.");
+                        } });
+                    actions.Add(new Action { label = "Drink (1)", enabled = stored >= 1 && dn != null && dn.Water < 0.995f, run = () =>
+                        { if (Desert.WaterSource.DrinkHere(hero, "the filter")) sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Max(0, sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) - 1)); } });
+                    actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin (" + Ghost.GhostShipManager.SkinDrinks + ")", enabled = empty > 0 && stored >= Ghost.GhostShipManager.SkinDrinks, run = () =>
+                        { if (Desert.WaterSource.FillHere(hero, "the filter")) sess.Flags.SetNumber(Ghost.GhostShipManager.FilterWaterKey, Mathf.Max(0, sess.Flags.Number(Ghost.GhostShipManager.FilterWaterKey, 0) - Ghost.GhostShipManager.SkinDrinks)); } });
+                    break;
+                }
+                case ServicePoint.RopeBucket:
+                {
+                    Title.text = "Bucket on a Rope";
+                    var bag = hero.GetComponent<HeroInventory>();
+                    Services.TryGet(out Items.GameDatabase wdb);
+                    var sea = wdb != null ? wdb.FindItem("item_bucket_seawater") : null;
+                    var pail = wdb != null ? wdb.FindItem("item_bucket_empty") : null;
+                    int full = sea != null && bag != null ? bag.CountOf(sea) : 0, emptyB = pail != null && bag != null ? bag.CountOf(pail) : 0;
+                    description.text = "A spar lashed out over the rail, a block, and a rope going down into the fog. Somewhere below, the bucket knocks against the hull." +
+                                       (full > 0 ? "\nYou're carrying a full bucket already — take it to the filter." : emptyB > 0 ? "\nTie your empty bucket on and let it down." : "");
+                    actions.Add(new Action { label = "Haul up a bucket of seawater", enabled = full == 0 && sea != null, run = () =>
+                    {
+                        if (emptyB > 0) bag.RemoveItems(pail, 1);
+                        if (bag.Bag.Add(new Items.ItemInstance(sea, 1)) <= 0) { UIMessageEvent.Warn("Your bag is full."); if (emptyB > 0) bag.Bag.Add(new Items.ItemInstance(pail, 1)); return; }
+                        Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.5f, 0.9f);
+                        UIMessageEvent.Show("Hand over hand, the bucket comes up out of the fog, slopping black seawater. Too salt to drink — the filter will clean it.", new Color(0.6f, 0.85f, 1f));
+                        Close();
+                    } });
                     break;
                 }
                 default:

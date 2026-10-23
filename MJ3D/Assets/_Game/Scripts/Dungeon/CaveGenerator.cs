@@ -39,7 +39,7 @@ namespace Ashvale.Dungeon
                 };
                 var layoutRng = new SeededRandom(masterSeed, key + "/layout");
                 var contentRng = new SeededRandom(masterSeed, key + "/content");
-                if (!BuildCave(cfg, layout, layoutRng)) { last = layout; continue; }
+                if (!(cfg.shipHold ? ShipHoldGenerator.Build(cfg, layout, layoutRng) : BuildCave(cfg, layout, layoutRng))) { last = layout; continue; }
                 PlaceContent(cfg, layout, contentRng, hasSafeZone);
                 FloorFeatures.Place(cfg, layout, new SeededRandom(masterSeed, key + "/features"));
                 if (Validate(cfg, layout, hasSafeZone, out _) && FloorFeatures.ValidateKeys(layout, out _)) return layout;

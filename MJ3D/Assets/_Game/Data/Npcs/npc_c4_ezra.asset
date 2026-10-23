@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c4_ezra
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c4_ezra
+  displayName: Ezra Holloway
+  title: The Man in the Chains
+  personality: "soft-spoken, grateful, patient \u2014 a careful man"
+  bodyColor: {r: 0.32, g: 0.34, b: 0.4, a: 1}
+  height: 1.05
+  visualPrefab: {fileID: 7923690655349302954, guid: 594fee3eb9e0e2b4c856f739a5723da2, type: 3}
+  dialogue: {fileID: 11400000, guid: 5aec1b749967f744ab9f9c4432775b6c, type: 2}
+  schedule:
+  - startHour: 0
+    spot: 
+    activity: chained
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

@@ -58,6 +58,9 @@ namespace Ashvale.Dungeon
         [Tooltip("Share of wall cells near open space that start open before smoothing (rougher caves).")]
         [Range(0f, 0.8f)] public float roughness = 0.2f;
 
+        [Tooltip("Chapter IV: lay the floors out as the decks of a ship (long and narrow, bulkheads and cabins) instead of a cave.")]
+        public bool shipHold;
+
         [Header("Look")]
         [Range(1f, 5f)] public float wallHeight = 2.2f;
         public Material groundMaterial;

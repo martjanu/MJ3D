@@ -214,7 +214,7 @@ namespace Ashvale.Ghost
                 if (dead)
                 {
                     UIMessageEvent.Warn(m.BuddyName + " is dead. Nobody fed him.");
-                    foreach (var c in m.Buddy.GetComponentsInChildren<Collider>()) c.enabled = false;
+                    // (his body can still be looked at: the bosun's whistle on its cord)
                     foreach (var b in m.Buddy.GetComponentsInChildren<Billboard>(true)) b.ForceHidden = true;
                 }
             }

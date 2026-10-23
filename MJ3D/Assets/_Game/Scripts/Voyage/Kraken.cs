@@ -275,8 +275,8 @@ namespace Ashvale.Voyage
         void OnDestroy() { if (Current == this) Current = null; }
 
         /// <summary>
-        /// How much an arm can take: tuned so that cutting down three takes about fifty seconds of fighting — the hero's
-        /// damage per second (weapon plus every spell on its cooldown) and a share for the crew, times ~17 s each.
+        /// How much an arm can take: tuned so that cutting down three takes well under the minute, grabs and all — the hero's
+        /// damage per second (weapon plus every spell on its cooldown) and a share for the crew, times ~8 s each.
         /// </summary>
         static float ArmHealth()
         {
@@ -292,7 +292,7 @@ namespace Ashvale.Voyage
                     var k = sc.GetSlot(i);
                     if (k != null && k.baseDamage > 0f) dps += k.baseDamage * hero.SpellPower / Mathf.Max(1f, k.cooldown);
                 }
-            return Mathf.Clamp((dps + 60f) * 17f, 1500f, 20000f);
+            return Mathf.Clamp((dps + 60f) * 8f, 700f, 9000f);
         }
 
         bool risen;
@@ -436,7 +436,7 @@ namespace Ashvale.Voyage
             Vector3 target = PickTarget();
             var a = PickArm(target);
             // some blows smash and lift straight away; others stay lying across her deck (and can be cut down there)
-            if (a != null) StartCoroutine(Strike(a, target, Random.value < 0.55f, false));
+            if (a != null) StartCoroutine(Strike(a, target, Random.value < 0.8f, false));
         }
 
         void RampageUpdate()

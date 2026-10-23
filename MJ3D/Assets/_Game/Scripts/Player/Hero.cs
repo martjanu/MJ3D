@@ -67,6 +67,7 @@ namespace Ashvale.Player
             Stamina = new ResourcePool(Stats.Get(Stat.MaxStamina), Stats.Get(Stat.StaminaRegen));
             Stats.Changed += ApplyStats;
             if (GetComponent<Survival.HeroDesertNeeds>() == null) gameObject.AddComponent<Survival.HeroDesertNeeds>();
+            if (GetComponent<Survival.HeroSanity>() == null) gameObject.AddComponent<Survival.HeroSanity>();
         }
 
         void OnDestroy() { if (Stats != null) Stats.Changed -= ApplyStats; }

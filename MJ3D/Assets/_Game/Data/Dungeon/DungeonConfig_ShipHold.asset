@@ -1,0 +1,273 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bbbe0620ebe055499dc34c25883074b, type: 3}
+  m_Name: DungeonConfig_ShipHold
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dungeon.DungeonConfig
+  cellSize: 2
+  width: 84
+  height: 17
+  chambersMin: 8
+  chambersMax: 11
+  chamberSpacing: 6
+  chamberRadiusMin: 3
+  chamberRadiusMax: 6
+  loopChance: 0.25
+  smoothingPasses: 4
+  roughness: 0.2
+  shipHold: 1
+  wallHeight: 3
+  groundMaterial: {fileID: 2100000, guid: f2bfd63d4f97d2a4495496c99fcf5d90, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 690f14c5cdde48c4abe8b9f4cf1706ac, type: 2}
+  safeRadius: 11
+  packs:
+  - name: Drowned watch
+    members:
+    - enemy: {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+      min: 3
+      max: 4
+    minFloor: 1
+    maxFloor: 3
+    weight: 2
+    extraPerFloor: 0.4
+  - name: Corsairs
+    members:
+    - enemy: {fileID: 11400000, guid: 534dd7d0c6d055d4496332a0e44c0264, type: 2}
+      min: 2
+      max: 3
+    minFloor: 1
+    maxFloor: 3
+    weight: 1.6
+    extraPerFloor: 0.4
+  - name: Boarding party
+    members:
+    - enemy: {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+      min: 1
+      max: 2
+    - enemy: {fileID: 11400000, guid: 534dd7d0c6d055d4496332a0e44c0264, type: 2}
+      min: 1
+      max: 2
+    minFloor: 1
+    maxFloor: 3
+    weight: 1.3
+    extraPerFloor: 0.4
+  - name: A shade
+    members:
+    - enemy: {fileID: 11400000, guid: 2cbc8336138d770488334245a3ccbb36, type: 2}
+      min: 1
+      max: 2
+    minFloor: 1
+    maxFloor: 3
+    weight: 1.1
+    extraPerFloor: 0.4
+  - name: Gun crew
+    members:
+    - enemy: {fileID: 11400000, guid: afd2bc1639b48b54f963e635a9572657, type: 2}
+      min: 2
+      max: 2
+    - enemy: {fileID: 11400000, guid: 534dd7d0c6d055d4496332a0e44c0264, type: 2}
+      min: 1
+      max: 2
+    minFloor: 2
+    maxFloor: 3
+    weight: 1.5
+    extraPerFloor: 0.4
+  - name: The rag man
+    members:
+    - enemy: {fileID: 11400000, guid: 27e34f375f115334fb6942219d7d5744, type: 2}
+      min: 1
+      max: 1
+    minFloor: 2
+    maxFloor: 3
+    weight: 0.9
+    extraPerFloor: 0.4
+  - name: Lurkers
+    members:
+    - enemy: {fileID: 11400000, guid: ebd23763fbbb71a47b3cfbf604e6fe12, type: 2}
+      min: 1
+      max: 2
+    minFloor: 3
+    maxFloor: 3
+    weight: 1.6
+    extraPerFloor: 0.4
+  - name: The bosun's watch
+    members:
+    - enemy: {fileID: 11400000, guid: 4aa51cfaeb73bff43b4a009d49b8d92a, type: 2}
+      min: 1
+      max: 1
+    - enemy: {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+      min: 2
+      max: 2
+    minFloor: 3
+    maxFloor: 3
+    weight: 0.7
+    extraPerFloor: 0.4
+  - name: The captain's shade
+    members:
+    - enemy: {fileID: 11400000, guid: ebe97c344a94d58478eadbc753889d44, type: 2}
+      min: 1
+      max: 1
+    - enemy: {fileID: 11400000, guid: 2cbc8336138d770488334245a3ccbb36, type: 2}
+      min: 1
+      max: 1
+    minFloor: 3
+    maxFloor: 3
+    weight: 0.6
+    extraPerFloor: 0.4
+  - name: Dead watch
+    members:
+    - enemy: {fileID: 11400000, guid: 534dd7d0c6d055d4496332a0e44c0264, type: 2}
+      min: 2
+      max: 3
+    - enemy: {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+      min: 1
+      max: 2
+    minFloor: 9
+    maxFloor: 10
+    weight: 2
+    extraPerFloor: 0.4
+  - name: Under the planks
+    members:
+    - enemy: {fileID: 11400000, guid: b0420839c8a189746bf5d111ac4abba3, type: 2}
+      min: 2
+      max: 4
+    minFloor: 9
+    maxFloor: 10
+    weight: 1.8
+    extraPerFloor: 0.4
+  - name: The dogs
+    members:
+    - enemy: {fileID: 11400000, guid: f3777bb22fc4def438f24c6f99d2a9d5, type: 2}
+      min: 3
+      max: 5
+    minFloor: 9
+    maxFloor: 10
+    weight: 1.5
+    extraPerFloor: 0.4
+  - name: Plague ward
+    members:
+    - enemy: {fileID: 11400000, guid: b7e32a65564a6b2459c0e6a58ef24812, type: 2}
+      min: 1
+      max: 2
+    - enemy: {fileID: 11400000, guid: 1cad5a1c7f4358e48836b871ed21d43d, type: 2}
+      min: 1
+      max: 1
+    minFloor: 9
+    maxFloor: 10
+    weight: 1.2
+    extraPerFloor: 0.4
+  - name: Gun crew below
+    members:
+    - enemy: {fileID: 11400000, guid: afd2bc1639b48b54f963e635a9572657, type: 2}
+      min: 2
+      max: 3
+    - enemy: {fileID: 11400000, guid: f3777bb22fc4def438f24c6f99d2a9d5, type: 2}
+      min: 1
+      max: 2
+    minFloor: 9
+    maxFloor: 10
+    weight: 1.2
+    extraPerFloor: 0.4
+  - name: The bosun's dead
+    members:
+    - enemy: {fileID: 11400000, guid: 4aa51cfaeb73bff43b4a009d49b8d92a, type: 2}
+      min: 1
+      max: 1
+    - enemy: {fileID: 11400000, guid: b7e32a65564a6b2459c0e6a58ef24812, type: 2}
+      min: 1
+      max: 1
+    - enemy: {fileID: 11400000, guid: f3777bb22fc4def438f24c6f99d2a9d5, type: 2}
+      min: 2
+      max: 2
+    minFloor: 10
+    maxFloor: 10
+    weight: 0.6
+    extraPerFloor: 0.4
+  floors:
+  - packsMin: 5
+    packsMax: 6
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 6
+    packsMax: 7
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 7
+    packsMax: 8
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 0
+    chestsMax: 0
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 1
+    chestsMax: 2
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 1
+    chestsMax: 2
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 1
+    chestsMax: 2
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 0
+    chestsMax: 0
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 7
+    packsMax: 9
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 7
+    packsMax: 9
+    chestsMin: 2
+    chestsMax: 3
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 0
+    chestsMax: 0
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  - packsMin: 0
+    packsMax: 0
+    chestsMin: 0
+    chestsMax: 0
+    chestLoot: {fileID: 11400000, guid: baba160b2ae65b443b7d395172f2fed7, type: 2}
+  safeZoneCount: 3
+  trapsMin: 4
+  trapsMax: 6
+  nodesMin: 0
+  nodesMax: 0
+  spikeDamage: 0
+  gasPoisonPerSecond: 0
+  gasSeconds: 6
+  trapRearm: 6
+  nightDamageMultiplier: 1.25
+  nightRegrowthMultiplier: 2
+  keyItem: {fileID: 11400000, guid: 1e2669573e1ce6243aaa175e84179d2b, type: 2}
+  oreItem: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
+  herbItem: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
+  crystalItem: {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
+  exploreRadius: 6
+  ambientLight: {r: 0.025, g: 0.03, b: 0.038, a: 1}
+  sunIntensity: 0
+  regrowth: 0.15

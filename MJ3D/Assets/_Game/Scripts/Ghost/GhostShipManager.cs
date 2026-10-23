@@ -62,16 +62,20 @@ namespace Ashvale.Ghost
         {
             Current = this;
             Survival.HeroDesertNeeds.ThirstOnly = true;
+            Survival.HeroSanity.EnterZone();
             WaterFishing.AtSea = true;
             Life = gameObject.AddComponent<BuddyLife>();
             Dialogue.DialogueActions.Register("c4_fish", () => { if (Life != null) Life.GiveCatch(); });
             Dialogue.DialogueActions.Register("c4_rod", LendRod);
+            Dialogue.DialogueActions.Register("c4_whistle", GiveWhistle);
+            Dialogue.DialogueActions.Register("c4_bomb", HolyBomb.Craft);
         }
 
         void OnDestroy()
         {
             if (Current != this) return;
             Current = null;
+            Survival.HeroSanity.LeaveZone();
             Survival.HeroDesertNeeds.ThirstOnly = false;
             Survival.HeroDesertNeeds.Sheltered = false;
             WaterFishing.AtSea = false;
@@ -128,6 +132,10 @@ namespace Ashvale.Ghost
             bool first = session != null && !session.Flags.Has(ArrivedFlag);
             if (id == GameSession.ArriveLoad && session != null && session.LoadPosition.sqrMagnitude > 0.01f)
                 GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            else if (id == GameSession.ArriveScrollDeck)
+                GameSession.PlaceHero(OnDeck(TentSpot + new Vector2(1.6f, -1.2f)), 0f);   // the scroll's light sets you down by the tent
+            else if (id == GameSession.ArriveFromHold && FindFirstObjectByType<FogStairs>() is FogStairs fs)
+                GameSession.PlaceHero(fs.InteractPoint, fs.transform.eulerAngles.y + 180f);   // up out of the dark, at the top of the black stairs
             else
                 GameSession.PlaceHero(OnDeck(first ? HeroRail : ArrivalSpot), 0f);
             if (session != null)
@@ -217,14 +225,22 @@ namespace Ashvale.Ghost
             Tent = GhostProps.Tent(root, OnDeck(TentSpot), Ship.transform.TransformDirection(Vector3.right));
             Roaster = GhostProps.Roaster(root, OnDeck(RoasterSpot), Ship.transform.TransformDirection(Vector3.left));
             Filter = GhostProps.Filter(root, OnDeck(FilterSpot), Ship.transform.TransformDirection(Vector3.right));
+            Bucket = GhostProps.RopeBucket(root, OnDeck(BucketSpot), Ship.transform.TransformDirection(Vector3.left));
         }
+
+        /// <summary>The rope-and-bucket at the port rail, by the filter.</summary>
+        public static readonly Vector2 BucketSpot = new Vector2(-6.0f, -6.9f);
+        public GameObject Bucket { get; private set; }
+        public const string FilterWaterKey = "c4_filter_water", FilterSaltKey = "c4_filter_salt", SkinGivenFlag = "c4_skin_given";
+        /// <summary>Filtered water in the filter, in drinks (a bucket of seawater makes 4; filling a waterskin takes 2).</summary>
+        public const int BucketDrinks = 4, SkinDrinks = 2, FilterMax = 8;
 
         /// <summary>Show or hide the camp's things (the intro builds them before your eyes).</summary>
         public void ShowCamp(bool on)
         {
-            foreach (var g in new[] { Tent, Roaster, Filter })
+            foreach (var g in new[] { Tent, Roaster, Filter, Bucket })
                 if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
-            foreach (var g in new[] { Tent, Roaster, Filter })
+            foreach (var g in new[] { Tent, Roaster, Filter, Bucket })
                 if (g != null) foreach (var sp in g.GetComponentsInChildren<ServicePoint>(true)) { var c = sp.GetComponent<Collider>(); if (c != null) c.enabled = on; }
         }
 
@@ -267,6 +283,36 @@ namespace Ashvale.Ghost
             Buddy.transform.rotation = Quaternion.LookRotation(Outboard(FishSpot));
             var f = Buddy.GetComponent<BuddyFisher>();
             if (f != null) f.Fishing(p, Outboard(FishSpot));
+        }
+
+        /// <summary>Once the camp is up he hands you a waterskin — he kept two, one for himself. Lose it and there's no other.</summary>
+        void GiveSkin(Hero hero, GameSession s)
+        {
+            s.Flags.Set(SkinGivenFlag, true);
+            if (!Core.Services.TryGet(out Items.GameDatabase db)) return;
+            var skin = db.FindItem("item_waterskin");
+            var inv = hero.GetComponent<HeroInventory>();
+            if (skin == null || inv == null) return;
+            if (inv.Bag.Add(new Items.ItemInstance(skin, 1)) <= 0) { UIMessageEvent.Warn("Your bag is full — there was a waterskin for you."); return; }
+            UIMessageEvent.Show(BuddyName + ": \"Here — I grabbed two skins off the Kittiwake, one for each of us. Mind it: there's no third. The rope and bucket's at the port rail; filter's next to it.\"", new Color(0.95f, 0.85f, 0.7f));
+        }
+
+        /// <summary>The first seal-breaker: the bosun's whistle he picked up on the Kittiwake (or that you take from his body).</summary>
+        void GiveWhistle()
+        {
+            var hero = Hero.Current; var s = S;
+            if (hero == null || s == null || s.Flags.Has(Seals.WhistleTakenFlag)) return;
+            if (!Core.Services.TryGet(out Items.GameDatabase db)) return;
+            var w = db.FindItem(Seals.All[0].relicId);
+            var inv = hero.GetComponent<HeroInventory>();
+            if (w == null || inv == null) return;
+            if (inv.Bag.Add(new Items.ItemInstance(w, 1)) <= 0) { UIMessageEvent.Warn("Your bag is full."); return; }
+            s.Flags.Set(Seals.WhistleTakenFlag, true);
+            bool dead = Life != null && Life.Dead;
+            var col = new Color(0.95f, 0.85f, 0.7f);
+            if (dead) UIMessageEvent.Show("You lift the cord over his head. The whistle is ice-cold, and heavier than brass should be.", col);
+            else UIMessageEvent.Show(BuddyName + ": \"Of the crew's? I've nothing of — wait.\" He digs in his coat and pulls out a little brass whistle on a cord. \"Found it on the deck the day we came aboard. A bosun's whistle. Never blew it. Didn't feel right. Take it.\"", col);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 0.9f, hero.transform.position);
         }
 
         void LendRod()
@@ -343,6 +389,7 @@ namespace Ashvale.Ghost
             Survival.HeroDesertNeeds.Sheltered = true;
             if (hero != null) hero.RegenMultiplier = 2.5f;
             UpdateBuddySleep();
+            if (s != null && CampUp && !s.Flags.Has(SkinGivenFlag) && !Cinematics.Cutscene.Active && hero != null) GiveSkin(hero, s);
             if (s != null && s.Clock != null && s.Clock.Day != announcedDay && hour >= CoastTime.DayStart && hour < CoastTime.DuskStart && !Cinematics.Cutscene.Active)
             {
                 announcedDay = s.Clock.Day;

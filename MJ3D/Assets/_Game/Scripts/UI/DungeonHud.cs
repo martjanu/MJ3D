@@ -63,7 +63,7 @@ namespace Ashvale.UI
         {
             loading = false;
             titleStart = Time.time;
-            if (title != null) title.text = "Floor " + e.floor;
+            if (title != null) title.text = DungeonManager.Current != null ? DungeonManager.Current.FloorLabel : "Floor " + e.floor;
             if (subtitle != null) subtitle.text = (Region() + (e.firstVisit ? "" : " · revisited"));
         }
 
@@ -86,7 +86,7 @@ namespace Ashvale.UI
                 if (dm.CurrentFloor != shownFloor || pct != shownPct)
                 {
                     shownFloor = dm.CurrentFloor; shownPct = pct;
-                    corner.text = $"{Region()} · Floor {shownFloor}\nFloor cleared: {shownPct}%";
+                    corner.text = $"{Region()} · {dm.FloorLabel}\nFloor cleared: {shownPct}%";
                 }
             }
             else

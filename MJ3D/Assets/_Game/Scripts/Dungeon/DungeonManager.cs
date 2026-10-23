@@ -29,7 +29,7 @@ namespace Ashvale.Dungeon
         [Tooltip("0 = new random dungeon each play. Any other value always gives the same dungeon (testing).")]
         [SerializeField] int fixedSeed;
 
-        public enum TrapStyle { Hollow, Temple, Canyon }
+        public enum TrapStyle { Hollow, Temple, Canyon, Ship }
         [Header("Expeditions (Chapter II temple / canyon)")]
         [Tooltip("hollow = Mossfang Hollow (saved state, floor 5 boss arena). Anything else is an expedition dungeon generated from the world seed.")]
         public string dungeonId = "hollow";
@@ -55,6 +55,10 @@ namespace Ashvale.Dungeon
         [Tooltip("Canyon: dark water puddles on the floor.")]
         public Material puddleMaterial;
         public Color styleLight = new Color(1f, 0.7f, 0.4f);
+        [Header("Chapter IV: the galleon's hold")]
+        [Tooltip("Materials for the hold's ribs, lanterns and clutter (set = this is the ship hold).")]
+        public ShipHoldLook holdLook;
+        public bool IsHold => dungeonId == "hold";
 
         public bool IsHollow => dungeonId == "hollow";
         static int Today => GameSession.Current != null ? GameSession.Current.Clock.Day : 0;
@@ -94,7 +98,8 @@ namespace Ashvale.Dungeon
             // left within a moment of arriving: the coroutine that hides the region name died with us
             if (regionPromptShown) UI.ScreenPrompt.Hide();
             EnemyAI.GlobalDamageMultiplier = 1f;
-            if (!IsHollow) Survival.HeroDesertNeeds.OverrideAmbient = null;
+            if (!IsHollow && !IsHold) Survival.HeroDesertNeeds.OverrideAmbient = null;
+            if (IsHold) { Survival.HeroSanity.LeaveZone(); Survival.HeroDesertNeeds.ThirstOnly = false; }
             if (Current == this) Current = null;
         }
 
@@ -113,10 +118,12 @@ namespace Ashvale.Dungeon
                 int ws = session != null && session.WorldSeed != 0 ? session.WorldSeed : seed;
                 State = new DungeonState(ws ^ StableHash.Fnv1a("expedition:" + dungeonId), config.safeZoneCount);
                 fromTown = !loading;
-                Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
+                if (IsHold) { Survival.HeroDesertNeeds.ThirstOnly = true; Survival.HeroSanity.EnterZone(); }   // the galleon's rules: water, no heat, and the mind
+                else Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
                 if (!loading) StartCoroutine(BeginExpedition());
             }
             int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, LastFloor) : fromTown ? 1 : startFloor;
+            if (IsHold && session != null && session.ArrivalId == GameSession.ArriveHoldHall) floor = ChainedHall.Floor;   // straight down to the hall
             yield return EnterFloor(floor, true, !loading);   // loading a save is not a new visit (no regrowth)
             if (loading) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
             if (session != null) session.Arrived(null, null);
@@ -127,16 +134,48 @@ namespace Ashvale.Dungeon
         {
             if (IsLoading) return;
             int target = CurrentFloor + direction;
+            if (IsHold)
+            {
+                target = direction > 0 ? HoldFloors.Down(CurrentFloor) : HoldFloors.Up(CurrentFloor);
+                if (target < 0) { UIMessageEvent.Show("There is no way further from here."); return; }
+            }
             if (target < 1)
             {
                 if (GameSession.Current != null) GameSession.Current.Travel(IsHollow ? GameSession.TownScene : exitScene, IsHollow ? GameSession.ArriveFromDungeon : exitArrival);
                 else UIMessageEvent.Show("There is no town in this test scene.");
                 return;
             }
-            if (target > LastFloor) { UIMessageEvent.Show(IsHollow ? "The gate is sealed by the guild's old wards. The road deeper opens in the next chapter." : "There is no way further from here."); return; }
+            if (target > LastFloor) { UIMessageEvent.Show(IsHollow ? "The gate is sealed by the guild's old wards. The road deeper opens in the next chapter." : IsHold ? "The hatch is nailed shut — from below. Something knocks back, slowly, three times." : "There is no way further from here."); return; }
             if (arenaSealed && direction < 0 && IsBossFloor) { UIMessageEvent.Warn("Webs seal the way back. Only the Queen's death opens it."); return; }
             StartCoroutine(EnterFloor(target, direction > 0));
         }
+
+        /// <summary>Chapter IV: the hold's floor 4 is the handmade Chained Hall.</summary>
+        public bool IsHallFloor(int floor) => IsHold && floor == ChainedHall.Floor;
+        public HoldFloors.Kind HoldKind => IsHold ? HoldFloors.Of(CurrentFloor) : HoldFloors.Kind.Deck;
+        /// <summary>What the HUD calls this floor.</summary>
+        public string FloorLabel => IsHold ? HoldFloors.Label(CurrentFloor) : "Floor " + CurrentFloor;
+
+        FloorLayout HoldLayout(int floor)
+        {
+            switch (HoldFloors.Of(floor))
+            {
+                case HoldFloors.Kind.Hall: return ChainedHall.Build(config);
+                case HoldFloors.Kind.GreatGhost: return StillHall.Build(config);
+                case HoldFloors.Kind.Lich: return CaptainsHall.Build(config);
+                case HoldFloors.Kind.Chapel: return Chapel.Build(config);
+                default: return CaveGenerator.Generate(config, State.MasterSeed, floor, HoldFloors.HasSafeCorner(floor));
+            }
+        }
+        bool Handmade(int floor) { var k = HoldFloors.Of(floor); return IsHold && (k == HoldFloors.Kind.Hall || k == HoldFloors.Kind.GreatGhost || k == HoldFloors.Kind.Lich || k == HoldFloors.Kind.Chapel); }
+
+        /// <summary>Straight to a floor (the hall's branch stairs, test panels).</summary>
+        public void GoToFloor(int floor)
+        {
+            if (IsLoading || floor < 1 || floor > LastFloor) return;
+            StartCoroutine(EnterFloor(floor, true));
+        }
+        public void DebugGoTo(int floor) => GoToFloor(floor);
 
         IEnumerator EnterFloor(int floor, bool fromAbove, bool countVisit = true)
         {
@@ -155,12 +194,15 @@ namespace Ashvale.Dungeon
 
             var sw = System.Diagnostics.Stopwatch.StartNew();
             CurrentFloor = floor;
-            Layout = IsHollow && floor == BossFloorNumber ? BossFloor.Build(config) : CaveGenerator.Generate(config, State.MasterSeed, Mathf.Min(floor, DungeonConfig.GeneratedFloors), State.SafeZoneFloors.Contains(floor) || !IsHollow);
+            Layout = IsHollow && floor == BossFloorNumber ? BossFloor.Build(config)
+                   : IsHold ? HoldLayout(floor)
+                   : CaveGenerator.Generate(config, State.MasterSeed, Mathf.Min(floor, DungeonConfig.GeneratedFloors), State.SafeZoneFloors.Contains(floor) || !IsHollow);
             arenaSealed = false;
             queen = null;
             long genMs = sw.ElapsedMilliseconds;
             if (dungeonId == "temple" && floor == LastFloor) TempleFeatures.CarveHall(Layout);   // a hall big enough for the giant priest
-            FloorMeshBuilder.Build(Layout, config, floorRoot.transform);
+            FloorMeshBuilder.Build(Layout, config, floorRoot.transform, IsHallFloor(floor) ? ChainedHall.WallHeight : Handmade(floor) ? 4.5f : config.wallHeight);
+            if (IsHallFloor(floor)) ChainedHall.Geometry(Layout, holdLook, floorRoot.transform, propsRoot);
             Physics.SyncTransforms();
             floorRoot.Build();
             SpawnProps();
@@ -170,7 +212,8 @@ namespace Ashvale.Dungeon
             if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
             else diff.totalEnemies = Layout.enemies.Count;
             if (!IsBossFloor) EnsureQuestEnemies(diff);
-            if (IsBossFloor) SpawnBoss(diff); else SpawnEnemies(diff);
+            if (IsBossFloor) SpawnBoss(diff); else if (!Handmade(floor)) SpawnEnemies(diff);
+            if (IsHold) HoldStage(floor);
             if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
             if (!IsHollow && miniBoss != null && floor == miniBossFloor) TempleFeatures.SpawnWarden(enemyPrefab, miniBoss, Layout, enemiesRoot, staging);
             SpawnPlacedLights(diff);
@@ -180,7 +223,7 @@ namespace Ashvale.Dungeon
 
             if (hero != null)
             {
-                var arrive = Layout.CellToWorld(ArrivalCell(fromAbove ? Layout.stairsUp : Layout.stairsDown));
+                var arrive = IsHallFloor(floor) ? ChainedHall.Arrival(Layout) : Layout.CellToWorld(ArrivalCell(fromAbove ? Layout.stairsUp : Layout.stairsDown));
                 if (UnityEngine.AI.NavMesh.SamplePosition(arrive, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) arrive = hit.position;
                 hero.transform.position = arrive;   // move first so the agent attaches to the new NavMesh
                 hero.Movement.Agent.enabled = true;
@@ -216,20 +259,27 @@ namespace Ashvale.Dungeon
         void SpawnProps()
         {
             // Stairs
-            var up = PropFactory.InteractableRoot("Stairs Up", propsRoot, Layout.CellToWorld(Layout.stairsUp), new Vector3(2.4f, 1.2f, 2.4f));
-            if (KitProps.Spawn("Stairs", up.transform, new Vector3(0f, 0f, 0.6f), 180f, 0.85f) == null)
+            var up = PropFactory.InteractableRoot(IsHold ? "Ladder Up" : "Stairs Up", propsRoot, Layout.CellToWorld(Layout.stairsUp), new Vector3(2.4f, 1.2f, 2.4f));
+            if (IsHold) HoldLadder(up.transform);
+            else if (KitProps.Spawn("Stairs", up.transform, new Vector3(0f, 0f, 0.6f), 180f, 0.85f) == null)
                 for (int i = 0; i < 3; i++)
                     PropFactory.Primitive(PrimitiveType.Cube, "Step " + i, up.transform, new Vector3(0f, 0.2f + i * 0.3f, -0.6f + i * 0.5f),
                         new Vector3(2f, 0.4f + i * 0.6f, 0.6f), new Color(0.62f, 0.58f, 0.5f));
             var su = up.AddComponent<Stairs>(); su.direction = -1; su.manager = this;
 
             bool lastExpedition = !IsHollow && CurrentFloor >= LastFloor;
-            var down = PropFactory.InteractableRoot(lastExpedition ? "Boss Hall" : "Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", down.transform, new Vector3(0f, 0.05f, 0f), new Vector3(2.8f, 0.05f, 2.8f), new Color(0.35f, 0.3f, 0.25f));
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
+            var down = PropFactory.InteractableRoot(IsHold ? "Hatch Down" : lastExpedition ? "Boss Hall" : "Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
+            if (IsHold) HoldHatch(down.transform, lastExpedition);
+            else
+            {
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", down.transform, new Vector3(0f, 0.05f, 0f), new Vector3(2.8f, 0.05f, 2.8f), new Color(0.35f, 0.3f, 0.25f));
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
+            }
             var sd = down.AddComponent<Stairs>(); sd.direction = 1; sd.manager = this;
-            AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
-            if (lastExpedition) { foreach (Transform c in down.transform) Destroy(c.gameObject); Destroy(sd); down.layer = 0; }
+            if (!IsHold) AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
+            if (lastExpedition && !IsHold) { foreach (Transform c in down.transform) Destroy(c.gameObject); Destroy(sd); down.layer = 0; }
+            if (IsHallFloor(CurrentFloor)) { Destroy(down); up.transform.position += Vector3.up * ChainedHall.Gallery; }   // the hall: the ladder is up on the gallery, the ways on are the three stairs
+            else if (IsHold && HoldFloors.Down(CurrentFloor) < 0) Destroy(down);   // the end of a branch
             if (IsBossFloor)
             {
                 // The sealed gate deeper: a dark door between two pillars instead of a hole.
@@ -273,7 +323,7 @@ namespace Ashvale.Dungeon
             }
 
             SpawnFeatures(diff);
-            SpawnDecorations();
+            if (Handmade(CurrentFloor)) { } else if (IsHold) DressHold(); else SpawnDecorations();
             if (dungeonId == "temple")
             {
                 TempleFeatures.SunChests(Layout, propsRoot, CurrentFloor);
@@ -287,6 +337,9 @@ namespace Ashvale.Dungeon
                 var sp = fire.AddComponent<ServicePoint>();
                 sp.serviceId = ServicePoint.Campfire;
                 sp.range = 2.2f;
+                if (IsHold) { SaltCircle(fire.transform); var hz = fire.AddComponent<SafeZone>(); hz.enemyCheckRadius = config.safeRadius; if (IsHallFloor(CurrentFloor)) hz.radius = 10f; }
+                else
+                {
                 if (KitProps.Spawn("Campfire", fire.transform, Vector3.zero, 0f, 1.6f) == null)
                     for (int i = 0; i < 3; i++)
                     {
@@ -297,6 +350,7 @@ namespace Ashvale.Dungeon
                 AddLight(fire.transform, new Color(1f, 0.6f, 0.3f), 3f, 10f);
                 var sz = fire.AddComponent<SafeZone>();
                 sz.enemyCheckRadius = config.safeRadius;
+                }
             }
         }
 
@@ -354,7 +408,8 @@ namespace Ashvale.Dungeon
                 kp.Taken += _ => State.Floor(floor).takenKeys.Add(id);
             }
             // Traps
-            foreach (var t in Layout.traps)
+            if (trapStyle == TrapStyle.Ship) SpawnFrights();
+            else foreach (var t in Layout.traps)
             {
                 var go = new GameObject("Trap " + t.id);
                 go.transform.SetParent(propsRoot, false);
@@ -432,6 +487,106 @@ namespace Ashvale.Dungeon
                     var lv = lever.AddComponent<Lever>();
                     lv.target = sw;
                 }
+            }
+        }
+
+        // ---------------- Chapter IV: the galleon's hold ----------------
+
+        /// <summary>A ship's ladder up through a square of dim light (the deck above), against the stern bulkhead.</summary>
+        void HoldLadder(Transform at)
+        {
+            var wood = new Color(0.3f, 0.22f, 0.15f);
+            foreach (int s in new[] { -1, 1 })
+            {
+                var rail = PropFactory.Primitive(PrimitiveType.Cube, "Rail", at, new Vector3(s * 0.45f, 1.6f, -0.4f), new Vector3(0.1f, 3.4f, 0.1f), wood);
+                rail.transform.localRotation = Quaternion.Euler(-18f, 0f, 0f);
+            }
+            for (int i = 0; i < 7; i++)
+                PropFactory.Primitive(PrimitiveType.Cube, "Rung", at, new Vector3(0f, 0.25f + i * 0.45f, -0.4f - (0.25f + i * 0.45f) * 0.32f + 0.5f), new Vector3(0.9f, 0.07f, 0.12f), wood);
+            AddLight(at, new Color(0.62f, 0.68f, 0.75f), 1.1f, 6f, at.position + Vector3.up * 3.2f);   // a little grey light from the hatch above
+        }
+
+        /// <summary>The hatch down: a dark square framed in heavy timber (on the last deck, nailed shut with planks).</summary>
+        void HoldHatch(Transform at, bool nailed)
+        {
+            var wood = new Color(0.25f, 0.18f, 0.12f);
+            PropFactory.Primitive(PrimitiveType.Cube, "Hole", at, new Vector3(0f, 0.02f, 0f), new Vector3(1.9f, 0.02f, 1.9f), new Color(0.01f, 0.01f, 0.012f));
+            foreach (var o in new[] { new Vector3(0f, 0f, 1.05f), new Vector3(0f, 0f, -1.05f), new Vector3(1.05f, 0f, 0f), new Vector3(-1.05f, 0f, 0f) })
+                PropFactory.Primitive(PrimitiveType.Cube, "Coaming", at, o + Vector3.up * 0.12f, o.x != 0f ? new Vector3(0.22f, 0.25f, 2.3f) : new Vector3(2.3f, 0.25f, 0.22f), wood);
+            if (nailed)
+                for (int i = 0; i < 4; i++)
+                    PropFactory.Primitive(PrimitiveType.Cube, "Plank", at, new Vector3(-0.66f + i * 0.44f, 0.28f, 0f), new Vector3(0.38f, 0.05f, 2.25f), new Color(0.33f, 0.25f, 0.17f)).transform.localRotation = Quaternion.Euler(0f, (i - 1.5f) * 4f, 0f);
+            else
+                AddLight(at, new Color(0.35f, 0.45f, 0.5f), 0.7f, 4f, at.position + Vector3.down * 0.5f);   // a cold glimmer from below
+        }
+
+        /// <summary>The hold's safe corner: a ring of salt on the planks and a lantern burning steady inside it.</summary>
+        void SaltCircle(Transform at)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                float a = i * Mathf.PI * 2f / 20f;
+                var g = PropFactory.Primitive(PrimitiveType.Cube, "Salt", at, new Vector3(Mathf.Cos(a) * 1.5f, 0.02f, Mathf.Sin(a) * 1.5f), new Vector3(0.5f, 0.02f, 0.14f), new Color(0.9f, 0.9f, 0.86f));
+                g.transform.localRotation = Quaternion.Euler(0f, -a * Mathf.Rad2Deg + 90f, 0f);
+                if (holdLook != null && holdLook.salt != null) { var r = g.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = holdLook.salt; }
+            }
+            PropFactory.Primitive(PrimitiveType.Cylinder, "Lantern Stand", at, new Vector3(0f, 0.4f, 0f), new Vector3(0.12f, 0.4f, 0.12f), new Color(0.2f, 0.18f, 0.16f));
+            var glass = PropFactory.Primitive(PrimitiveType.Cube, "Lantern", at, new Vector3(0f, 0.98f, 0f), new Vector3(0.26f, 0.34f, 0.26f), new Color(1f, 0.8f, 0.5f));
+            if (holdLook != null && holdLook.lanternGlass != null) { var r = glass.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = holdLook.lanternGlass; }
+            AddLight(at, new Color(1f, 0.78f, 0.5f), 2.2f, 9f, at.position + Vector3.up * 1.1f);
+        }
+
+        /// <summary>What lives on each of the hold's floors beyond the plain decks.</summary>
+        void HoldStage(int floor)
+        {
+            switch (HoldFloors.Of(floor))
+            {
+                case HoldFloors.Kind.Hall: Ghost.ChainedHallStage.Build(Layout, holdLook, propsRoot); break;
+                case HoldFloors.Kind.Silent: Ghost.SilentDeckStage.Build(Layout, holdLook, State.MasterSeed, propsRoot); break;
+                case HoldFloors.Kind.GreatGhost: Ghost.StillHallStage.Build(Layout, holdLook, propsRoot); break;
+                case HoldFloors.Kind.Dead: Ghost.DeadDeckStage.Build(Layout, holdLook, State.MasterSeed, propsRoot, enemyPrefab, enemiesRoot, staging); break;
+                case HoldFloors.Kind.Lich: Ghost.CaptainsHallStage.Build(Layout, holdLook, propsRoot, enemyPrefab, enemiesRoot, staging); break;
+                case HoldFloors.Kind.Chapel: Ghost.ChapelStage.Build(Layout, holdLook, propsRoot); break;
+            }
+        }
+
+        void DressHold()
+        {
+            var used = new HashSet<Vector2Int>();
+            foreach (var e in Layout.enemies) used.Add(e.cell);
+            foreach (var c in Layout.chests) used.Add(c.cell);
+            foreach (var k in Layout.keys) used.Add(k.cell);
+            foreach (var t in Layout.traps) used.Add(t.cell);
+            foreach (var d in Layout.doors) foreach (var c in FloorFeatures.DoorCells(Layout, d.cell, d.along)) used.Add(c);
+            foreach (var sec in Layout.secrets) { used.Add(sec.leverCell); used.Add(sec.wallCell); }
+            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown);
+            ShipHoldDress.Build(Layout, holdLook, propsRoot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/dress"), used, config.wallHeight);
+        }
+
+        /// <summary>The hold's traps are frights: one of each kind in turn (shuffled by the seed), facing the nearest wall.</summary>
+        void SpawnFrights()
+        {
+            var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/frights");
+            var kinds = new List<FrightKind> { FrightKind.Plank, FrightKind.Corpse, FrightKind.DoorSlam, FrightKind.Porthole, FrightKind.GhostThrough, FrightKind.Hanged };
+            rng.Shuffle(kinds);
+            int i = 0;
+            foreach (var t in Layout.traps)
+            {
+                var go = new GameObject("Fright " + t.id);
+                go.transform.SetParent(propsRoot, false);
+                go.transform.position = Layout.CellToWorld(t.cell);
+                var f = go.AddComponent<FrightTrap>();
+                f.kind = kinds[(i++ + CurrentFloor) % kinds.Count];
+                // the nearest wall, straight along the grid
+                float best = 99f; Vector3 dir = Vector3.forward;
+                foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+                {
+                    int n = 1;
+                    while (n < 8 && Layout.IsOpen(t.cell + d * n)) n++;
+                    float dist = (n - 0.5f) * Layout.cellSize;
+                    if (dist < best) { best = dist; dir = new Vector3(d.x, 0f, d.y); }
+                }
+                f.wallDir = dir; f.wallDist = best;
             }
         }
 
@@ -523,7 +678,7 @@ namespace Ashvale.Dungeon
         System.Collections.IEnumerator BeginExpedition()
         {
             yield return new WaitForSeconds(0.8f);
-            UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", new Color(1f, 0.82f, 0.55f));
+            UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), IsHold ? "Black, wet timber. Somewhere ahead, something drags itself across the planks." : ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", IsHold ? new Color(0.72f, 0.8f, 0.85f) : new Color(1f, 0.82f, 0.55f));
             regionPromptShown = true;
             yield return new WaitForSecondsRealtime(2.6f);
             UI.ScreenPrompt.Hide();
@@ -531,7 +686,7 @@ namespace Ashvale.Dungeon
             var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
             var s = GameSession.Current;
             if (hq != null && !string.IsNullOrEmpty(expeditionQuest) && s != null && !s.Flags.Has(BossClearedFlag)) hq.Accept(expeditionQuest);
-            UIMessageEvent.Show(ambientTemperature > 0f ? "The heat inside is heavy. Come by night, drink often." : "The cold creeps into your bones. Warm clothes, and go by day.", new Color(1f, 0.9f, 0.7f));
+            UIMessageEvent.Show(IsHold ? "Keep a light burning. The dark down here gets into your head." : ambientTemperature > 0f ? "The heat inside is heavy. Come by night, drink often." : "The cold creeps into your bones. Warm clothes, and go by day.", new Color(1f, 0.9f, 0.7f));
         }
 
         System.Collections.IEnumerator HandInExpedition()
@@ -712,7 +867,7 @@ namespace Ashvale.Dungeon
             if (night != nightApplied)
             {
                 nightApplied = night;
-                if (night && !IsLoading) UIMessageEvent.Show("Night falls over the Hollow. The creatures grow bolder.", new Color(0.75f, 0.7f, 0.95f));
+                if (night && !IsLoading) UIMessageEvent.Show(IsHold ? "Night falls outside. You can feel it through the hull — they're bolder now." : "Night falls over the Hollow. The creatures grow bolder.", new Color(0.75f, 0.7f, 0.95f));
             }
         }
 

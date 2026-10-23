@@ -25,7 +25,7 @@ namespace Ashvale.World
         /// <summary>Saltreach: the spare cot in the lighthouse (sleep, once you've met the keeper).</summary>
         public const string LighthouseCot = "lighthouse_cot";
         /// <summary>Chapter IV, the galleon's deck: the tent, the mana roaster and the water filter.</summary>
-        public const string GalleonTent = "c4_tent", ManaRoaster = "c4_roaster", WaterFilter = "c4_filter";
+        public const string GalleonTent = "c4_tent", ManaRoaster = "c4_roaster", WaterFilter = "c4_filter", RopeBucket = "c4_rope_bucket";
 
         public string serviceId;
         [TextArea] public string message;
