@@ -61,7 +61,7 @@ namespace Ashvale.Cinematics
             yield return cs.Shot(() => new Vector3(-70f, 20f, -10f), () => new Vector3(-40f, 15f, 18f),
                                  () => SaltreachMap.WreckA + new Vector3(0f, 1f, 0f), () => SaltreachMap.WreckB + new Vector3(0f, 2f, 0f), 46f, 40f, 6f, 0.004f);
             yield return cs.Shot(() => new Vector3(80f, 14f, 30f), () => new Vector3(100f, 12f, 48f),
-                                 () => SaltreachMap.Lighthouse + Vector3.up * 8f, () => SaltreachMap.Lighthouse + Vector3.up * 14f, 40f, 34f, 5f, 0.004f);
+                                 () => SaltreachMap.Lighthouse + Vector3.up * 11f, () => SaltreachMap.Lighthouse + Vector3.up * 19f, 40f, 34f, 5f, 0.004f);
             yield return cs.Shot(() => new Vector3(-3f, 13f, -30f), () => new Vector3(-1f, 10f, -19f),
                                  () => new Vector3(0f, 2f, 10f), () => new Vector3(0f, 3f, 24f), 48f, 44f, 4.5f, 0.004f);
 

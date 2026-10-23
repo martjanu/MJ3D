@@ -167,6 +167,7 @@ namespace Ashvale.Dialogue
                     case EffectKind.CompleteQuest: world.CompleteQuest(e.key); break;
                     case EffectKind.GiveXp: world.GiveXp(e.value); break;
                     case EffectKind.PlayCutscene: RequestedCutscene = e.key; break;
+                    case EffectKind.Custom: DialogueActions.Run(e.key); break;
                 }
             }
         }

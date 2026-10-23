@@ -45,13 +45,13 @@ namespace Ashvale.World
             var listed = new HashSet<Renderer>(parts);
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
             {
-                if (r == null || listed.Contains(r) || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r is SkinnedMeshRenderer) continue;
+                if (r == null || !r.enabled || listed.Contains(r) || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r is SkinnedMeshRenderer) continue;
                 if (r.GetComponentInParent<Coast.LighthouseLamp>() != null || IsActor(r.transform)) continue;
                 var b = r.bounds;
                 Vector3 d = b.center - transform.position;
                 if (new Vector2(d.x, d.z).magnitude > radius || b.size.x > radius * 2.5f) continue;
                 int f = FloorOf(b.min.y + 0.05f);
-                if (f < 1) continue;   // the ground floor is never hidden
+                if (b.size.y > 3.5f) continue;   // the tower itself, the spiral stair: things spanning floors stay
                 extra.Add(r); extraFloor.Add(f);
             }
         }
@@ -68,6 +68,9 @@ namespace Ashvale.World
             for (int i = 0; i < floorY.Length; i++) if (y >= floorY[i] - 0.6f) f = i;
             return f;
         }
+
+        /// <summary>Is a point at this height hidden right now (on a floor above the one the hero is on)?</summary>
+        public bool Hides(float worldY) => shownFloor >= 0 && FloorOf(worldY + 0.05f) > shownFloor;
 
         bool Inside(Vector3 p, float pad = 0f)
         {
@@ -91,7 +94,7 @@ namespace Ashvale.World
 
         void HideIfAbove(Transform t, int heroFloor)
         {
-            if (!Inside(t.position) || FloorOf(t.position.y + 0.1f) <= heroFloor) return;
+            if (!Inside(t.position) || FloorOf(t.position.y + 0.1f) == heroFloor) return;   // anyone on another floor, above or below
             foreach (var b in t.GetComponentsInChildren<Billboard>()) { b.ForceHidden = true; hiddenPlates.Add(b); }
             foreach (var r in t.GetComponentsInChildren<Renderer>())
                 if (r.enabled && r.GetComponent<Billboard>() == null) { r.enabled = false; hiddenActors.Add(r); }
@@ -109,8 +112,13 @@ namespace Ashvale.World
                 float top = floorY.Length > 0 ? floorY[floorY.Length - 1] + 5f : 5f;
                 if (new Vector2(d.x, d.z).magnitude < radius && d.y > -1.5f && d.y < top)
                 {
-                    floor = 0;
-                    for (int i = 0; i < floorY.Length; i++) if (d.y >= floorY[i] - 0.6f) floor = i;
+                    // standing on a floor: that floor. On the stairs between two: still the floor you came from —
+                    // the next room shows only once you're all the way up (or down) the last step
+                    int on = -1;
+                    for (int i = 0; i < floorY.Length; i++) if (d.y > floorY[i] - 0.15f && d.y < floorY[i] + 0.6f) on = i;
+                    if (on >= 0) floor = on;
+                    else if (shownFloor >= 0) floor = shownFloor;
+                    else { floor = 0; for (int i = 0; i < floorY.Length; i++) if (d.y >= floorY[i] - 0.6f) floor = i; }
                 }
             }
             if (cam == null && Camera.main != null) cam = Camera.main.transform;
@@ -121,7 +129,7 @@ namespace Ashvale.World
                 if (shownFloor != -1) ShowAll();
                 return;
             }
-            for (int i = 0; i < extra.Count; i++) if (extra[i] != null) extra[i].enabled = extraFloor[i] <= floor;
+            for (int i = 0; i < extra.Count; i++) if (extra[i] != null) extra[i].enabled = extraFloor[i] == floor;   // only your own floor's things
             Vector3 toCam = cam != null ? cam.position - transform.position : -Vector3.forward;
             toCam.y = 0f; toCam.Normalize();
             for (int i = 0; i < parts.Length; i++)
@@ -131,7 +139,7 @@ namespace Ashvale.World
                 int pf = i < partFloor.Length ? partFloor[i] : 0;
                 bool on = pf <= floor;
                 Vector3 o = i < partOutward.Length ? partOutward[i] : Vector3.zero;
-                if (on && o.sqrMagnitude > 0.01f && Vector3.Dot(o, toCam) > 0.2f) on = false;   // the camera's side of the wall
+                if (on && pf == floor && o.sqrMagnitude > 0.01f && Vector3.Dot(o, toCam) > 0.2f) on = false;   // the camera's side of your own floor's wall (the storeys below stay closed)
                 r.enabled = on;
             }
             if (floor != shownFloor)

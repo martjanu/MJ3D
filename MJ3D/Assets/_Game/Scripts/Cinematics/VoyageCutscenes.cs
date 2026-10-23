@@ -16,6 +16,7 @@ namespace Ashvale.Cinematics
         public static void PlayKraken() => KrakenCutscene.Play();
         public static void PlaySinking() => SinkingCutscene.Play();
         public static void PlayAbandon() => AbandonCutscene.Play();
+        public static void PlayDrowned() => DrownedCutscene.Play();
     }
 
     /// <summary>Shared bits: the ship's crew as actors, fishmen actors, hiding the live people.</summary>
@@ -26,6 +27,7 @@ namespace Ashvale.Cinematics
         protected const string Captain = "Captain Maren Holt", Mate = "Edda Strand", Jory = "Jory";
         protected static readonly Color CaptainCloth = new Color(0.15f, 0.2f, 0.42f), MateCloth = new Color(0.2f, 0.32f, 0.22f), JoryCloth = new Color(0.55f, 0.16f, 0.12f);
         Player.Hero hidden;
+        readonly System.Collections.Generic.List<GameObject> hiddenNpcs = new System.Collections.Generic.List<GameObject>();
 
         protected Transform Sailor(string name, Vector3 at, Color cloth) => Villager(name, at, cloth, 1f);
 
@@ -48,14 +50,17 @@ namespace Ashvale.Cinematics
         {
             if (hide)
             {
-                foreach (var n in Npc.NpcBrain.All.ToArray()) if (n != null) n.gameObject.SetActive(false);
+                hiddenNpcs.Clear();
+                foreach (var n in Npc.NpcBrain.All.ToArray()) if (n != null && n.gameObject.activeSelf) { hiddenNpcs.Add(n.gameObject); n.gameObject.SetActive(false); }
                 hidden = Player.Hero.Current;
                 if (hidden != null) hidden.gameObject.SetActive(false);
                 if (A != null) A.ShowBoarders(false);
             }
             else
             {
-                foreach (var n in Object.FindObjectsByType<Npc.NpcBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)) n.gameObject.SetActive(true);
+                // only the ones this scene hid (the sailors already lost stay gone)
+                foreach (var g in hiddenNpcs) if (g != null) g.SetActive(true);
+                hiddenNpcs.Clear();
                 if (hidden != null) hidden.gameObject.SetActive(true);
                 foreach (var h in Object.FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);
                 if (A != null) A.ShowBoarders(true);
@@ -96,6 +101,28 @@ namespace Ashvale.Cinematics
             FishmanBrain.MoonGlow(root);
             FishmanBrain.MoonEyes(root);
             return root;
+        }
+
+        protected static void Attack(Transform actor)
+        {
+            var a = actor != null ? actor.GetComponent<Player.CharacterAnimator>() : null;
+            if (a != null && a.Animator != null) a.Animator.SetTrigger("Attack");
+        }
+
+        /// <summary>The Kittiwake goes under: down by the stern, rolling, foam all along her.</summary>
+        protected IEnumerator GoDown(Transform ship, float seconds, float delay)
+        {
+            yield return Cutscene.Wait(delay);
+            if (ship == null) yield break;
+            Vector3 p0 = ship.position;
+            for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, x);
+                ship.position = p0 + Vector3.down * (22f * k);
+                ship.rotation = Quaternion.Euler(-24f * k, VoyageMap.ShipYaw, 20f * k);
+                if (Random.value < 0.08f) VFX.SpellVfx.Burst(new Vector3(p0.x + Random.Range(-8f, 8f), VoyageMap.SeaLevel + 0.2f, p0.z + Random.Range(-30f, 30f)), 1.6f, new Color(0.8f, 0.9f, 0.95f));
+                yield return null;
+            }
         }
 
         protected IEnumerator Arc(Transform t, Vector3 from, Vector3 to, float height, float seconds)
@@ -469,6 +496,7 @@ namespace Ashvale.Cinematics
         {
             yield return null;
             var survivor = A != null ? A.Survivor : null;
+            bool survivorThere = survivor != null && (A.SurvivorAcross || survivor.Alive);
             HideLive(true);
             cs.Letterbox(true);
             AudioDirector.MusicOverride = MusicKind.None;
@@ -486,10 +514,11 @@ namespace Ashvale.Cinematics
             // the captain at her wheel — he goes down with her
             if (sinking != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); cap.SetParent(sinking, true); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
             Transform s2 = null;
-            if (survivor != null && survivor.Alive)
+            if (survivorThere)
             {
-                s2 = CrewActor(survivor, Deck(VoyageMap.PlankFoot));
-                StartCoroutine(Walk(s2, Deck(VoyageMap.PlankFoot), rail + new Vector3(0f, 0f, -1.4f), 2.2f));
+                // he's been on the galleon since the captain sent him: at the rail beside you
+                s2 = CrewActor(survivor, GhostDeck(new Vector3(6.0f, 3.4f, 1.65f)));
+                Face(s2, VoyageMap.ShipPos);
             }
             Vector3 over = Head(hero) + new Vector3(1.2f, 0.4f, -2.6f);
             yield return cs.Shot(() => over, () => over + new Vector3(0.3f, 0f, -0.4f), () => VoyageMap.ShipPos + Vector3.up * 3f, () => VoyageMap.ShipPos + Vector3.up * 3f, 46f, 42f, 2.4f, 0.003f);
@@ -504,11 +533,12 @@ namespace Ashvale.Cinematics
             var ghost = A != null && A.Ghost != null ? A.Ghost.transform : null;
             if (ghost != null)
             {
-                hero.position = GhostDeck(new Vector3(0.6f, 31.2f, 8.0f));
+                // on her main deck at the rail (where you came across), watching the place she went down fall behind
+                hero.position = GhostDeck(new Vector3(6.0f, 5.0f, 1.65f));
                 hero.SetParent(ghost, true);
-                Face(hero, VoyageMap.ShipPos);
-                if (s2 != null) { s2.position = GhostDeck(new Vector3(2.8f, 30.4f, 8.0f)); s2.SetParent(ghost, true); Face(s2, VoyageMap.ShipPos); }
-                var lg = new GameObject("Stern Lantern").AddComponent<Light>();
+                StartCoroutine(KeepFacing(hero, VoyageMap.ShipPos));
+                if (s2 != null) { s2.position = GhostDeck(new Vector3(5.6f, 6.6f, 1.65f)); s2.SetParent(ghost, true); StartCoroutine(KeepFacing(s2, VoyageMap.ShipPos)); }
+                var lg = new GameObject("Deck Lantern").AddComponent<Light>();
                 lg.transform.SetParent(hero, false); lg.transform.localPosition = new Vector3(0.6f, 2.6f, 0.8f);
                 lg.type = LightType.Point; lg.range = 9f; lg.intensity = 3f; lg.color = new Color(0.55f, 1f, 0.75f); lg.shadows = LightShadows.None;
                 StartCoroutine(Away(ghost, 26f));
@@ -518,12 +548,11 @@ namespace Ashvale.Cinematics
             DayNightLighting.StormColor = new Color(0.62f, 0.7f, 0.8f);
             DayNightLighting.StormViewDistance = 40f;
             StartCoroutine(FogRolls(0.55f, 6f));
-            // close behind her stern: the hero looking back as she gathers way
-            System.Func<Vector3> heroHead = () => Head(hero);
-            System.Func<Vector3> behind = () => ghost != null ? ghost.TransformPoint(new Vector3(-6f, 19f, -47f)) : VoyageMap.GhostPos + new Vector3(-6f, 19f, -47f);
-            System.Func<Vector3> behind2 = () => ghost != null ? ghost.TransformPoint(new Vector3(-3.5f, 16f, -44f)) : VoyageMap.GhostPos + new Vector3(-3.5f, 16f, -44f);
+            // over the hero's shoulder at the rail: the place she went down, falling behind as the galleon gathers way
+            System.Func<Vector3> wreck = () => VoyageMap.ShipPos + Vector3.up * 1.5f;
+            System.Func<Vector3> shoulder = () => { Vector3 h = Head(hero); Vector3 back = h - VoyageMap.ShipPos; back.y = 0f; back = back.normalized; return h + back * 4.2f + Vector3.Cross(Vector3.up, back) * 1.3f + Vector3.up * 1.4f; };
             if (s2 != null) StartCoroutine(cs.Say(survivor.DisplayName, "Where is this thing taking us?", 1f, 1.4f));
-            yield return cs.Shot(behind, behind2, heroHead, heroHead, 32f, 28f, 6f, 0.002f);
+            yield return cs.Shot(shoulder, shoulder, wreck, wreck, 38f, 34f, 6f, 0f);
             // then the camera stays where the Kittiwake went down, and the galleon goes on into the fog until she's gone
             Vector3 stay = ghost != null ? ghost.TransformPoint(new Vector3(-10f, 13f, -74f)) : VoyageMap.GhostPos + new Vector3(-10f, 13f, -74f);
             DayNightLighting.StormViewDistance = 60f;   // (the clamp's top: she fades out over the next hundred metres)
@@ -535,26 +564,17 @@ namespace Ashvale.Cinematics
         }
 
         bool fogged; float oldFog, oldView; Color oldColor;
+
+        /// <summary>Stands at the rail looking at one spot of sea while the ship carries them on.</summary>
+        IEnumerator KeepFacing(Transform t, Vector3 at)
+        {
+            while (t != null) { Face(t, at); yield return null; }
+        }
         IEnumerator FogRolls(float to, float seconds)
         {
             float from = DayNightLighting.StormFog;
             for (float x = 0f; x < 1f; x += Time.deltaTime / seconds) { DayNightLighting.StormFog = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, x)); yield return null; }
             DayNightLighting.StormFog = to;
-        }
-
-        IEnumerator GoDown(Transform ship, float seconds, float delay)
-        {
-            yield return Cutscene.Wait(delay);
-            if (ship == null) yield break;
-            Vector3 p0 = ship.position;
-            for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds)
-            {
-                float k = Mathf.SmoothStep(0f, 1f, x);
-                ship.position = p0 + Vector3.down * (22f * k);
-                ship.rotation = Quaternion.Euler(-24f * k, VoyageMap.ShipYaw, 20f * k);
-                if (Random.value < 0.08f) VFX.SpellVfx.Burst(new Vector3(p0.x + Random.Range(-8f, 8f), VoyageMap.SeaLevel + 0.2f, p0.z + Random.Range(-30f, 30f)), 1.6f, new Color(0.8f, 0.9f, 0.95f));
-                yield return null;
-            }
         }
 
         IEnumerator Away(Transform t, float seconds)
@@ -584,56 +604,148 @@ namespace Ashvale.Cinematics
     public class AbandonCutscene : VoyageScene
     {
         public static void Play() => Launch<AbandonCutscene>("Abandon Ship");
-        Vector3 heroSpot, survSpot;
+        Vector3 svWait, svFace;
+        bool svAcross;
 
         protected override IEnumerator Run()
         {
             yield return null;
             var survivor = A != null ? A.Survivor : null;
+            bool svAlive = survivor != null && survivor.Alive && !survivor.Captain;
+            // where everyone really is when the minute runs out
+            var liveHero = Player.Hero.Current;
+            Vector3 heroAt = liveHero != null ? liveHero.transform.position : Deck(VoyageMap.PlankFoot + new Vector3(2.6f, 3.2f, 0f));
+            Vector3 svAt = svAlive ? survivor.transform.position : Vector3.zero;
+            var pc = A != null && A.Plank != null ? A.Plank.GetComponent<PlankCrossing>() : null;
+            Vector3 onKitt = pc != null ? pc.onKittiwake : Deck(VoyageMap.PlankFoot);
+            Vector3 onGhost = pc != null ? pc.onGhost : GhostDeck(VoyageMap.GhostPlankFoot);
             HideLive(true);
             cs.Letterbox(true);
             StartCoroutine(cs.Fade(Color.black, 0f, 0.5f));
             // the arms don't stop: they go on smashing at her all through it, and she shudders under every blow
             if (A != null && A.Kraken != null) { A.Kraken.Rampage = true; Kraken.Impacted += Shudder; }
-            heroSpot = Deck(VoyageMap.PlankFoot + new Vector3(2.6f, 3.2f, 0f));
-            survSpot = Deck(VoyageMap.PlankFoot + new Vector3(3.4f, 1.2f, 0f));
-            Vector3 capSpot = Deck(VoyageMap.PlankFoot + new Vector3(5.4f, 3.0f, 0f));
-            var hero = HeroActor(heroSpot);
+            Vector3 capSpot = Deck(VoyageMap.Helm + new Vector3(1.4f, -0.8f, 0f));   // a step out beside his wheel, so we see his face
+            var hero = HeroActor(heroAt);
             var cap = Sailor(Captain, capSpot, CaptainCloth);
             Player.HeldGear.Dress(cap.gameObject, CrewMember.Weapons[0], "");
-            Transform sv = survivor != null && survivor.Alive ? CrewActor(survivor, survSpot) : null;
-            Face(hero, cap.position); Face(cap, hero.position); if (sv != null) Face(sv, cap.position);
-            // a dropped storm lantern burning on the deck beside them
-            var glow = new GameObject("Deck Lantern").AddComponent<Light>();
+            Face(hero, capSpot); Face(cap, heroAt);
+            var glow = new GameObject("Helm Lantern").AddComponent<Light>();
             glow.transform.SetParent(actors, false);
-            glow.transform.position = (hero.position + cap.position) * 0.5f + Vector3.up * 1.6f;
-            glow.type = LightType.Point; glow.range = 9f; glow.intensity = 2.6f; glow.color = new Color(1f, 0.72f, 0.42f); glow.shadows = LightShadows.None;
-            // the two-shot: from the side of the line between them
-            Vector3 mid = (Head(hero) + Head(cap)) * 0.5f;
-            Vector3 across = Vector3.Cross(Vector3.up, (cap.position - hero.position).normalized);
-            if (Vector3.Dot(across, VoyageMap.ShipPos - mid) > 0f) across = -across;   // looking in from the open side, not the masts
-            cs.Shake(0.5f);
-            yield return cs.Shot(() => mid + across * 6.5f + Vector3.up * 1.8f, () => mid + across * 5.8f + Vector3.up * 1.6f, () => mid, () => mid, 40f, 37f, 1.0f, 0.004f);
-            yield return cs.Say(Captain, "Enough! She's broken her back — she's going down, and nothing we do will stop it now.", Pitch("npc_crew_captain"), 1.0f);
-            Vector3 plank = A != null && A.Plank != null ? A.Plank.position : Deck(VoyageMap.PlankFoot);
-            // his face: from in front of him, over the hero's shoulder
+            glow.transform.position = capSpot + cap.forward * 1.6f + Vector3.up * 2.2f;   // a lantern held up before him: lights his face
+            glow.type = LightType.Point; glow.range = 8f; glow.intensity = 3.4f; glow.color = new Color(1f, 0.72f, 0.42f); glow.shadows = LightShadows.None;
             System.Func<Transform, float, float, Vector3> front = (t, dist, side) => Head(t) + t.forward * dist + t.right * side + Vector3.up * 0.25f;
+
+            // 1 — the last of her crew still on his feet, still fighting: hacking at an arm across the deck
+            Transform sv = null;
+            if (svAlive)
+            {
+                sv = CrewActor(survivor, svAt);
+                var arm = A != null && A.Kraken != null ? Kraken.NearestStuck(svAt, 14f) : null;
+                Vector3 foe = arm != null && arm.Body != null ? arm.Body.transform.position : svAt + (VoyageMap.ShipPos - svAt).normalized * -3f;
+                Face(sv, foe);
+                var lamp = new GameObject("Survivor Light").AddComponent<Light>();
+                lamp.transform.SetParent(sv, false); lamp.transform.localPosition = new Vector3(0.8f, 2.6f, 1.6f);
+                lamp.type = LightType.Point; lamp.range = 7f; lamp.intensity = 2f; lamp.color = new Color(0.75f, 0.85f, 1f); lamp.shadows = LightShadows.None;
+                StartCoroutine(Hack(sv, 3.4f));
+                Vector3 svHead = Head(sv);
+                // from the side of the fight, a little above: him and the arm he's hacking at in one frame
+                Vector3 line = foe - svAt; line.y = 0f; line = line.sqrMagnitude > 0.01f ? line.normalized : sv.forward;
+                Vector3 perp = Vector3.Cross(Vector3.up, line);
+                if (Vector3.Dot(perp, svAt - VoyageMap.ShipPos) < 0f) perp = -perp;   // from the open side, over the rail
+                Vector3 focus = Vector3.Lerp(svHead, foe + Vector3.up * 0.8f, 0.35f);
+                Vector3 cam = focus + perp * 7.5f - line * 2.0f + Vector3.up * 3.2f;
+                cs.Shake(0.4f);
+                yield return cs.Shot(() => cam, () => cam + perp * -0.8f, () => focus, () => focus, 46f, 42f, 1.4f, 0.004f);
+                yield return cs.Say(survivor.DisplayName, "Back! Get back, damn you!", 1f, 0.9f);
+            }
+
+            // 2 — the captain at his wheel calls it, to all of them
             Vector3 capHead = Head(cap);
-            yield return cs.Shot(() => front(cap, 4.8f, 1.5f), () => front(cap, 4.4f, 1.4f), () => capHead, () => capHead, 34f, 32f, 0.8f, 0.004f);
-            Face(cap, plank);
-            yield return cs.Say(Captain, "That galleon is the only thing still afloat. Across the plank — now!", Pitch("npc_crew_captain"), 1.0f);
+            // (the wheel stands right in front of him: the camera looks in from his side, a little ahead and above)
+            float away = Vector3.Dot(cap.right, Deck(VoyageMap.Helm) - capSpot) > 0f ? -1f : 1f;   // the side away from the wheel
+            System.Func<float, Vector3> capCam = d => capHead + cap.forward * d + cap.right * (d * 0.35f * away) + Vector3.up * 0.5f;   // in front of him
+            yield return cs.Shot(() => capCam(4.6f), () => capCam(4.1f), () => capHead, () => capHead, 36f, 32f, 0.6f, 0.004f);
+            yield return cs.Say(Captain, "Enough! She's broken her back — she's going down, and nothing we do will stop it now!", Pitch("npc_crew_captain"), 0.9f);
+            yield return cs.Say(Captain, "Abandon ship! Over the plank to the galleon — both of you, NOW!", Pitch("npc_crew_captain"), 0.9f);
             if (sv != null)
             {
+                Face(sv, capSpot);
                 Vector3 svHead = Head(sv);
-                Face(sv, cap.position);
-                yield return cs.Shot(() => front(sv, 4.6f, -1.4f), () => front(sv, 4.2f, -1.3f), () => svHead, () => svHead, 34f, 32f, 0.6f, 0.004f);
-                yield return cs.Say(survivor.DisplayName, "Captain — come with us! You can't stay!", 1f, 0.9f);
+                yield return cs.Shot(() => front(sv, 4.6f, -1.4f), () => front(sv, 4.2f, -1.3f), () => svHead, () => svHead, 34f, 32f, 0.5f, 0.004f);
+                yield return cs.Say(survivor.DisplayName, "Captain — come with us! You can't stay!", 1f, 0.8f);
             }
-            Face(cap, hero.position);
-            yield return cs.Shot(() => front(cap, 4.2f, 1.2f), () => front(cap, 3.8f, 1.1f), () => capHead, () => capHead, 32f, 30f, 0.6f, 0.004f);
-            yield return cs.Say(Captain, "No. She's my ship. Twenty years I've sailed her — I'll not leave her now.", Pitch("npc_crew_captain"), 1.2f);
-            yield return cs.Say(Captain, "Go! Before she takes you down with her!", Pitch("npc_crew_captain"), 0.8f);
-            yield return cs.Fade(Color.black, 1f, 0.5f);
+            yield return cs.Shot(() => capCam(3.8f), () => capCam(3.4f), () => capHead, () => capHead, 32f, 30f, 0.5f, 0.004f);
+            yield return cs.Say(Captain, "No. She's my ship — twenty years I've sailed her, and I'll not leave her now. GO!", Pitch("npc_crew_captain"), 1.0f);
+
+            // 3 — he runs for it: across her deck, up onto the plank, over to the galleon
+            if (sv != null)
+            {
+                var path = new System.Collections.Generic.List<Vector3> { svAt };
+                var nav = new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.CalculatePath(svAt, onKitt, UnityEngine.AI.NavMesh.AllAreas & ~(1 << VoyageAttack.PlankArea), nav) && nav.corners.Length > 1)
+                    for (int i = 1; i < nav.corners.Length; i++) path.Add(nav.corners[i]);
+                path.Add(onKitt);
+                svFace = onKitt;
+                Vector3 across = onGhost - onKitt; across.y = 0f;
+                svWait = onGhost + across.normalized * 1.6f;
+                bool done = false;
+                StartCoroutine(RunAcross(sv, path, onKitt, onGhost, svWait, () => done = true));
+                // the camera rides along beside him
+                System.Func<Vector3> eye = () => Head(sv) + new Vector3(0f, 5.5f, 0f) - FlatDir(sv) * 6.5f + Vector3.Cross(Vector3.up, FlatDir(sv)) * 3.2f;
+                System.Func<Vector3> look = () => Head(sv);
+                StartCoroutine(SayAfter(0.6f, survivor.DisplayName, "Aye, Captain...!", 1f, 0.8f));
+                float t0 = Time.time;
+                while (!done && Time.time - t0 < 12f) { yield return cs.Shot(eye, eye, look, look, 40f, 40f, 0.25f, 0f); }
+                // on the galleon's deck: he turns back for you
+                Face(sv, heroAt);
+                Vector3 h2 = Head(sv);
+                yield return cs.Shot(() => front(sv, 4.4f, 1.2f), () => front(sv, 4.0f, 1.1f), () => h2, () => h2, 36f, 34f, 0.4f, 0.004f);
+                yield return cs.Say(survivor.DisplayName, N("{name}! Across — now! She's going under!"), 1f, 0.9f);
+                svAcross = true;
+            }
+            else
+            {
+                Face(hero, onKitt);
+                yield return cs.Say(heroName, "...", HeroPitch, 0.5f);
+            }
+            yield return cs.Fade(Color.black, 1f, 0.4f);
+        }
+
+        static Vector3 FlatDir(Transform t) { Vector3 f = t.forward; f.y = 0f; return f.sqrMagnitude > 0.001f ? f.normalized : Vector3.forward; }
+
+        IEnumerator Hack(Transform t, float seconds)
+        {
+            for (float e = 0f; e < seconds && t != null; e += 0.75f) { Attack(t); yield return Cutscene.Wait(0.75f); }
+        }
+
+        IEnumerator RunAcross(Transform t, System.Collections.Generic.List<Vector3> path, Vector3 onKitt, Vector3 onGhost, Vector3 wait, System.Action done)
+        {
+            const float speed = 5.6f;
+            for (int i = 1; i < path.Count && t != null; i++)
+            {
+                Vector3 a = t.position, b = path[i];
+                float dur = Vector3.Distance(a, b) / speed;
+                if (dur < 0.02f) continue;
+                Face(t, b);
+                for (float x = 0f; x < 1f && t != null; x += Time.deltaTime / dur) { t.position = Vector3.Lerp(a, b, x); yield return null; }
+            }
+            if (t == null) { done(); yield break; }
+            // a jump up onto the plank, and a sprint across it
+            Vector3 mid = (onKitt + onGhost) * 0.5f + Vector3.up * 0.55f;
+            yield return Arc(t, t.position, Vector3.Lerp(onKitt, mid, 0.25f), 0.7f, 0.35f);
+            Vector3 p0 = t.position;
+            float len = Vector3.Distance(p0, mid) + Vector3.Distance(mid, onGhost);
+            float d2 = Mathf.Max(0.6f, len / speed);
+            Face(t, onGhost);
+            for (float x = 0f; x < 1f && t != null; x += Time.deltaTime / d2)
+            {
+                Vector3 p = x < 0.5f ? Vector3.Lerp(p0, mid, x * 2f) : Vector3.Lerp(mid, onGhost, (x - 0.5f) * 2f);
+                p.y += Mathf.Abs(Mathf.Sin(x * Mathf.PI * 6f)) * 0.08f;
+                t.position = p;
+                yield return null;
+            }
+            if (t != null) yield return Walk(t, onGhost, wait, 0.45f);
+            done();
         }
 
         void Shudder() { if (cs != null) cs.Shake(0.45f); }
@@ -643,22 +755,88 @@ namespace Ashvale.Cinematics
             Kraken.Impacted -= Shudder;
             HideLive(false);
             if (A != null && A.Kraken != null) A.Kraken.Rampage = false;
-            var hero = Player.Hero.Current;
-            if (hero != null && heroSpot.sqrMagnitude > 0.01f && hero.Movement.Agent.enabled) hero.Movement.Warp(heroSpot);
-            var survivor = A != null ? A.Survivor : null;
-            if (survivor != null && survivor.Alive)
+            // the survivor waits on the galleon; the captain goes back to his wheel and stays there
+            if (A != null && A.Survivor != null && !A.Survivor.Captain && (svAcross || A.Survivor.Alive))
             {
-                var ag = survivor.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                if (ag != null && ag.enabled) ag.Warp(survSpot);
+                if (svWait.sqrMagnitude < 0.01f)
+                {
+                    var pc = A.Plank != null ? A.Plank.GetComponent<PlankCrossing>() : null;
+                    svWait = pc != null ? pc.onGhost : GhostDeck(VoyageMap.GhostPlankFoot);
+                    svFace = pc != null ? pc.onKittiwake : Deck(VoyageMap.PlankFoot);
+                }
+                A.SurvivorCrossed(svWait, svFace);
             }
-            // the captain goes back to his wheel and stays there
             if (V != null)
                 foreach (var n in V.Crew)
                 {
                     var cm = n != null ? n.GetComponent<CrewMember>() : null;
-                    if (cm != null && cm.Captain && cm.Alive) { cm.Fight(false, 0f); n.GetComponent<Npc.NpcBrain>().BusyMessage = "\"She's my ship. Go!\""; }
+                    if (cm != null && cm.Captain && cm.Alive)
+                    {
+                        cm.Fight(false, 0f);
+                        var ag = cm.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                        if (ag != null && ag.enabled) ag.Warp(Deck(VoyageMap.Helm));
+                        n.GetComponent<Npc.NpcBrain>().BusyMessage = "\"She's my ship. Go!\"";
+                    }
                 }
             if (A != null) A.EscapeBegins();
+        }
+    }
+
+    // =====================================================================================================
+    /// <summary>Too late: twenty seconds and you never made the plank. The arms wrap her and drag her under — with you on her deck.</summary>
+    public class DrownedCutscene : VoyageScene
+    {
+        public static void Play() => Launch<DrownedCutscene>("Taken Down With Her");
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            var survivor = A != null ? A.Survivor : null;
+            bool svThere = survivor != null && A.SurvivorAcross;
+            var liveHero = Player.Hero.Current;
+            Vector3 heroAt = liveHero != null ? liveHero.transform.position : Deck(new Vector3(0f, 0f, 0f));
+            HideLive(true);
+            cs.Letterbox(true);
+            AudioDirector.MusicOverride = MusicKind.None;
+            AudioDirector.AmbienceOverride = AmbienceKind.SeaNight;
+            StartCoroutine(cs.Fade(Color.black, 0f, 0.4f));
+            var ship = V != null && V.Ship != null ? V.Ship.transform : null;
+            if (A != null && A.Plank != null) A.Plank.gameObject.SetActive(false);
+            var hero = HeroActor(heroAt);
+            if (ship != null) hero.SetParent(ship, true);
+            Face(hero, VoyageMap.GhostPos);
+            if (ship != null) { var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth); cap.SetParent(ship, true); Face(cap, VoyageMap.ShipPos + Vector3.forward * 40f); }
+            Transform sv = svThere ? CrewActor(survivor, GhostDeck(new Vector3(6.0f, 3.4f, 1.65f))) : null;
+            if (sv != null) Face(sv, heroAt);
+            // every arm comes down across her at once — and she goes, with you on her
+            if (ship != null && A != null && A.Kraken != null) A.Kraken.Engulf(ship, 0.4f, 9f);
+            if (ship != null) StartCoroutine(GoDown(ship, 9f, 1.0f));
+            cs.Shake(0.9f);
+            // close on you as the deck heaves and the arms close round
+            System.Func<Vector3> eye = () => Head(hero) + new Vector3(0f, 4.2f, 0f) - FlatDir(hero) * 5.5f;
+            System.Func<Vector3> look = () => Head(hero);
+            yield return cs.Shot(eye, eye, look, look, 42f, 38f, 2.6f, 0.006f);
+            if (sv != null)
+            {
+                Vector3 h2 = Head(sv);
+                StartCoroutine(cs.Say(survivor.DisplayName, N("{name}! NO —!"), 1f, 1.0f));
+                yield return cs.Shot(() => h2 + sv.forward * 4.2f + Vector3.up * 0.3f, () => h2 + sv.forward * 3.8f + Vector3.up * 0.3f, () => h2, () => h2, 36f, 34f, 1.8f, 0.004f);
+            }
+            // she goes: the arms wrap her and pull her down by the stern — and you with her
+            Vector3 low = VoyageMap.ShipPos + new Vector3(-52f, 16f, -58f);   // well out, above the arms ringing her
+            yield return cs.Shot(() => low, () => low + new Vector3(-4f, -2f, -4f), () => VoyageMap.ShipPos + Vector3.up * 3f, () => VoyageMap.ShipPos + Vector3.down * 3f, 44f, 40f, 5.5f, 0.002f);
+            UIMessageEvent.Warn("The sea closes over the Kittiwake — and over you.");
+            yield return cs.Fade(Color.black, 1f, 1.2f);
+        }
+
+        static Vector3 FlatDir(Transform t) { Vector3 f = t.forward; f.y = 0f; return f.sqrMagnitude > 0.001f ? f.normalized : Vector3.forward; }
+
+        protected override void Finish()
+        {
+            AudioDirector.MusicOverride = null;
+            AudioDirector.AmbienceOverride = null;
+            HideLive(false);
+            if (A != null) A.DrownedEnds();
         }
     }
 }

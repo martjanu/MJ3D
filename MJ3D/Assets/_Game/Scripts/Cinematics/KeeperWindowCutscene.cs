@@ -15,7 +15,7 @@ namespace Ashvale.Cinematics
     public class KeeperWindowCutscene : StoryScene
     {
         public const string SeenFlag = "keeper_window_seen";
-        const float Top = 13.5f;
+        const float Top = Coast.SaltreachMap.LighthouseTop;
         static readonly Color FishSkin = new Color(0.45f, 0.68f, 0.62f);
 
         public static void Play() => Launch<KeeperWindowCutscene>("The Tide");

@@ -16,7 +16,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static partial class CoastBuilder
     {
-        const float LhWallIn = 5.7f, LhWallT = 0.6f, LhStairR = 4.55f, LhStairW = 2.2f, LhDisc = 3.4f, LhFloorH = 4.5f;
+        const float LhWallIn = 5.7f, LhWallT = 0.6f, LhStairR = 4.55f, LhStairW = 2.2f, LhDisc = 3.4f, LhFloorH = SaltreachMap.LighthouseStorey;
         const float LhStairStart = 215f, LhStepDeg = 12f;
         const int LhStepsPerFloor = 24, LhFloors = 4;   // hall, oil store, log room, lamp room
         public const string KeeperSpot = "lighthouse_keeper", KeeperBed = "lighthouse_keeper_bed", KeeperShop = "shop_keeper";
@@ -71,12 +71,12 @@ namespace Ashvale.EditorTools
                         var m = f == 1 ? mLhRed : mPlaster;
                         if (door)
                         {
-                            Part(Box("Door Lintel", tower, P(LhWallIn + LhWallT / 2f, deg, y0 + 3.75f), new Vector3(segW, 1.5f, LhWallT), m, wallLayer, deg), f, o);
+                            Part(Box("Door Lintel", tower, P(LhWallIn + LhWallT / 2f, deg, y0 + (3f + LhFloorH) / 2f), new Vector3(segW, LhFloorH - 3f, LhWallT), m, wallLayer, deg), f, o);
                             continue;
                         }
                         Part(Box("Wall", tower, P(LhWallIn + LhWallT / 2f, deg, y0 + LhFloorH / 2f), new Vector3(segW, LhFloorH, LhWallT), m, wallLayer, deg), f, o);
                         if (f > 0 && i % 6 == 2)
-                            Part(Box("Window", tower, P(LhWallIn + LhWallT + 0.02f, deg, y0 + 2.4f), new Vector3(0.7f, 1.3f, 0.06f), mDark, 0, deg, false), f, o);
+                            Part(Box("Window", tower, P(LhWallIn + LhWallT + 0.02f, deg, y0 + LhFloorH * 0.55f), new Vector3(0.7f, 1.6f, 0.06f), mDark, 0, deg, false), f, o);
                     }
                     else
                     {
@@ -147,7 +147,7 @@ namespace Ashvale.EditorTools
                 if (k == steps) break;
                 float topOfStep = (k + 1) * rise;
                 int floor = Mathf.Clamp(Mathf.FloorToInt(topOfStep / LhFloorH - 0.01f), 0, LhFloors - 1);
-                Part(Box("Step", tower, P(LhStairR, deg + LhStepDeg / 2f, topOfStep - 0.08f), new Vector3(tread, 0.16f, LhStairW), mStone, 0, deg + LhStepDeg / 2f, false), floor, Vector3.zero);
+                Part(Box("Step", tower, P(LhStairR, deg + LhStepDeg / 2f, topOfStep - (rise + 0.04f) / 2f), new Vector3(tread, rise + 0.04f, LhStairW), mStone, 0, deg + LhStepDeg / 2f, false), floor, Vector3.zero);
                 if (topOfStep < 2.3f)   // the low turn of the stairs in the hall: nobody walks under it
                     Box("Stair Blocker", tower, P(LhStairR, deg + LhStepDeg / 2f, topOfStep / 2f), new Vector3(tread, topOfStep, LhStairW), null, wallLayer, deg + LhStepDeg / 2f, true).GetComponent<Renderer>().enabled = false;
             }
@@ -176,7 +176,7 @@ namespace Ashvale.EditorTools
             flame.transform.SetParent(tower, false); flame.transform.position = C + new Vector3(0f, topY + 1.85f, 0f); flame.transform.localScale = Vector3.one * 0.6f;
             flame.GetComponent<Renderer>().sharedMaterial = lamp;
             var lampGo = new GameObject("Great Lamp"); lampGo.transform.SetParent(tower, false); lampGo.transform.position = C + new Vector3(0f, topY + 1.9f, 0f);
-            var glow = lampGo.AddComponent<Light>(); glow.type = LightType.Point; glow.range = 42f; glow.intensity = 3.2f; glow.color = new Color(1f, 0.84f, 0.55f); glow.shadows = LightShadows.None;
+            var glow = lampGo.AddComponent<Light>(); glow.type = LightType.Point; glow.range = 52f; glow.intensity = 3.2f; glow.color = new Color(1f, 0.84f, 0.55f); glow.shadows = LightShadows.None;
             var pivot = new GameObject("Beam Pivot").transform; pivot.SetParent(lampGo.transform, false);
             var beamGo = new GameObject("Beam"); beamGo.transform.SetParent(pivot, false); beamGo.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
             var beam = beamGo.AddComponent<Light>(); beam.type = LightType.Spot; beam.spotAngle = 16f; beam.range = 140f; beam.intensity = 9f; beam.color = new Color(1f, 0.9f, 0.7f); beam.shadows = LightShadows.None;

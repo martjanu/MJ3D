@@ -133,7 +133,7 @@ namespace Ashvale.Coast
             // in a cutscene the sea is as loud as it is where the camera is, not where the hero was left standing
             var cam = Camera.main;
             if ((Cinematics.Cutscene.Active || hero == null) && cam != null) Audio.AudioDirector.SeaProximity = SeaNearness(cam.transform.position);
-            else if (hero != null) Audio.AudioDirector.SeaProximity = SeaNearness(hero.transform.position);
+            else if (hero != null) Audio.AudioDirector.SeaProximity = SeaNearness(hero.transform.position) * HeightFade(hero.transform.position.y);
             if (hero == null) return;
             bool now = SaltreachMap.InSquare(hero.transform.position);
             Survival.HeroDesertNeeds.Sheltered = now;
@@ -155,6 +155,9 @@ namespace Ashvale.Coast
         }
 
         /// <summary>1 at the water's edge, fading to 0 about thirty metres inland (the quay, the west beach, the breakwater).</summary>
+        /// <summary>High above the water the wash fades: full up to 2 m, about a quarter at the top of the lighthouse.</summary>
+        static float HeightFade(float y) => Mathf.Lerp(1f, 0.22f, Mathf.InverseLerp(2f, SaltreachMap.LighthouseTop, y));
+
         static float SeaNearness(Vector3 p)
         {
             float d;

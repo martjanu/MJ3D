@@ -20,6 +20,18 @@ namespace Ashvale.Items
 
         Dictionary<string, ItemDefinition> byId;
 
+        /// <summary>Plain consumables (food, drink, potions, tonics — nothing with a rarity or durability) stack to 100
+        /// in one slot; the weight is still per item. Enforced on load so a rebuilt item can't fall back to a small stack.</summary>
+        public const int ConsumableStack = 100;
+
+        void OnEnable()
+        {
+            if (items == null) return;
+            foreach (var it in items)
+                if (it != null && it.category == ItemCategory.Consumable && !it.canRollRarity && !it.Breakable && it.maxStack < ConsumableStack)
+                    it.maxStack = ConsumableStack;
+        }
+
         public ItemDefinition FindItem(string id)
         {
             if (byId == null)

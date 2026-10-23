@@ -10,7 +10,7 @@ namespace Ashvale.Cinematics
     /// <summary>Shared bits for the Saltreach cutscenes: the lamp room, the keeper actor, hiding the live NPCs.</summary>
     public abstract class SaltreachScene : StoryScene
     {
-        protected const float Top = 13.5f;
+        protected const float Top = Coast.SaltreachMap.LighthouseTop;
         protected const string Keeper = "Tobias Wren";
         protected static readonly Color KeeperCloth = new Color(0.25f, 0.3f, 0.4f);
         protected float KeeperPitch => Pitch("npc_keeper");

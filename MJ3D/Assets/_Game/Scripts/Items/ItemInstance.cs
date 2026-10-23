@@ -89,7 +89,7 @@ namespace Ashvale.Items
         /// <summary>Only plain, unrolled, undamaged copies of the same definition stack.</summary>
         public bool CanStackWith(ItemInstance other) =>
             other != null && other.Definition == Definition && Definition.IsStackable &&
-            other.Rarity == Rarity && affixes.Count == 0 && other.affixes.Count == 0 && other.Tag == Tag;
+            other.Rarity == Rarity && affixes.Count == 0 && other.affixes.Count == 0 && (other.Tag ?? "") == (Tag ?? "");   // (a loaded item's empty tag is "", a new one's null)
 
         /// <summary>Reduce durability; returns true if this made it break.</summary>
         public bool Wear(float amount)

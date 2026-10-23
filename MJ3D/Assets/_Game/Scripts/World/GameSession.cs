@@ -41,6 +41,9 @@ namespace Ashvale.World
         public const string VoyageScene = "Voyage";
         /// <summary>Arriving aboard as she stands out to sea (the end of the farewell cutscene).</summary>
         public const string ArriveVoyage = "voyage";
+        /// <summary>Chapter IV: adrift on the ghost galleon in the fog.</summary>
+        public const string GhostShipScene = "GhostShip";
+        public const string ArriveChapter4 = "chapter4";
         /// <summary>Chapter III: over the last dune, looking down at Saltreach.</summary>
         public const string ArriveChapter3 = "chapter3";
         /// <summary>Chapter III: woke up in the town hall after dying in Saltreach.</summary>
@@ -335,6 +338,19 @@ namespace Ashvale.World
             if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
             villageExit = null; villageExitAtCamp = false;
             Travel(CoastScene, ArriveChapter3);
+        }
+
+        /// <summary>Chapter IV: the morning after the Kittiwake went down, aboard the ghost galleon.</summary>
+        public void BeginChapter4()
+        {
+            Flags.Set("chapter4_started", true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch4"));
+            ClearCoastCheckpoint();
+            // the night goes by in the fog: wake at eight the next morning
+            double day0 = System.Math.Floor(Clock.TotalMinutes / Survival.GameClock.MinutesPerDay);
+            Clock.SetTotalMinutes((day0 + 1) * Survival.GameClock.MinutesPerDay + 8.0 * 60.0);
+            villageExit = null; villageExitAtCamp = false;
+            Travel(GhostShipScene, ArriveChapter4);
         }
 
         /// <summary>Back to the title screen: fade, drop the whole game rig, load the title scene.</summary>

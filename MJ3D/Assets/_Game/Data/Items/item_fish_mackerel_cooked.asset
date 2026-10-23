@@ -22,7 +22,7 @@ MonoBehaviour:
   slot: 0
   weight: 0.3
   value: 10
-  maxStack: 10
+  maxStack: 100
   canRollRarity: 0
   maxRarity: 2
   role: 0

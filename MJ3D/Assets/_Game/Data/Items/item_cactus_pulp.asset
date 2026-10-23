@@ -22,7 +22,7 @@ MonoBehaviour:
   slot: 0
   weight: 0.51
   value: 3
-  maxStack: 10
+  maxStack: 100
   canRollRarity: 0
   maxRarity: 2
   role: 0
@@ -57,3 +57,9 @@ MonoBehaviour:
   stormProtection: 0
   restoreWater: 0.12
   bodyTemperature: -0.35
+  refillable: 0
+  refuelLight: 0
+  cooksInto: {fileID: 0}
+  rainHat: 0
+  rainCoat: 0
+  fishingRod: 0

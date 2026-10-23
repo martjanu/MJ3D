@@ -66,6 +66,7 @@ namespace Ashvale.Voyage
         void Update()
         {
             if (V == null || npc == null) return;
+            if (waiting) { WaitUpdate(); return; }
             if (Fighting) { FightUpdate(); return; }
             if (npc.Talking || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
             float hour = S != null && S.Clock != null ? S.Clock.Hour : 12f;
@@ -163,6 +164,31 @@ namespace Ashvale.Voyage
         // ---------------- the fight ----------------
 
         /// <summary>The fishmen are aboard: lanterns down, weapons out.</summary>
+        bool waiting; Vector3 waitFace;
+        /// <summary>Off the fight, standing at a spot (the survivor on the galleon's deck, waiting for you); can't be hurt.</summary>
+        public void WaitAt(Vector3 at, Vector3 face)
+        {
+            Fighting = false;
+            waiting = true; waitFace = face;
+            if (Body != null) { Body.Friendly = true; Body.Invulnerable = true; }
+            if (agent != null)
+            {
+                agent.enabled = true;
+                if (NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas)) at = hit.position;
+                agent.Warp(at);
+                agent.ResetPath();
+            }
+            else transform.position = at;
+            npc.BusyMessage = "\"Across — now! Jump!\"";
+            npc.TradesWhenBusy = false;
+        }
+
+        void WaitUpdate()
+        {
+            Vector3 d = waitFace - transform.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), Time.deltaTime * 6f);
+        }
+
         public void Fight(bool on, float maxHp)
         {
             Fighting = on;

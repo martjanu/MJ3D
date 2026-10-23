@@ -45,12 +45,30 @@ namespace Ashvale.Interaction
         {
             var it = c.GetComponentInParent<IInteractable>();
             if (it == null || !it.CanInteract) { Cancel(); return; }
+            // something on another floor (a crate downstairs, seen from the floor above): not reachable from here — ignore it
+            // rather than walk off to that floor
+            if (InsideBuilding(transform.position) && !SameFloor(transform.position, it)) { Cancel(); return; }
             pending = it;
             pendingComponent = it as Component;
             nextRepath = 0f;
         }
 
         public void Cancel() { pending = null; pendingComponent = null; }
+
+        /// <summary>In a house or the lighthouse — somewhere with floors one above another.</summary>
+        public static bool InsideBuilding(Vector3 p)
+        {
+            if (World.TowerLevels.HeroInside) return true;
+            foreach (var b in World.BuildingInterior.All) if (b != null && b.HeroInside) return true;
+            return false;
+        }
+
+        /// <summary>Walk to this and use it (as if it had been clicked).</summary>
+        public void Begin(IInteractable it)
+        {
+            if (it == null || !it.CanInteract) { Cancel(); return; }
+            pending = it; pendingComponent = it as Component; nextRepath = 0f;
+        }
 
         void Update()
         {

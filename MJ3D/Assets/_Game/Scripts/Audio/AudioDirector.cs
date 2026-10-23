@@ -151,12 +151,13 @@ namespace Ashvale.Audio
             else if (scene == GameSession.VoyageScene)
             {
                 var ph = Voyage.VoyageAttack.State;
-                if (ph == Voyage.VoyageAttack.Phase.Hold || ph == Voyage.VoyageAttack.Phase.Escape || ph == Voyage.VoyageAttack.Phase.KrakenIntro) m = MusicKind.Kraken;
+                if (ph == Voyage.VoyageAttack.Phase.Hold || ph == Voyage.VoyageAttack.Phase.Escape || ph == Voyage.VoyageAttack.Phase.KrakenIntro || ph == Voyage.VoyageAttack.Phase.Abandon || ph == Voyage.VoyageAttack.Phase.Drowned) m = MusicKind.Kraken;
                 else if (ph == Voyage.VoyageAttack.Phase.Waves || ph == Voyage.VoyageAttack.Phase.Boss || ph == Voyage.VoyageAttack.Phase.Nightfall || ph == Voyage.VoyageAttack.Phase.BossIntro) m = MusicKind.VoyageBattle;
                 else if (ph == Voyage.VoyageAttack.Phase.Ending) m = MusicKind.None;
                 else m = night ? MusicKind.VoyageNight : MusicKind.Voyage;
                 a = night || ph != Voyage.VoyageAttack.Phase.Calm ? AmbienceKind.SeaNight : AmbienceKind.SeaVoyage;
             }
+            else if (scene == GameSession.GhostShipScene) { m = MusicKind.GhostShip; a = AmbienceKind.SeaNight; }
             else if (scene == "Temple" || scene == "Canyon")
             {
                 var boss = UI.BossBar.Expedition;

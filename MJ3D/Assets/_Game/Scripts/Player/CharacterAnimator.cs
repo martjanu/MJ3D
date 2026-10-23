@@ -23,6 +23,7 @@ namespace Ashvale.Player
         bool wasDead;
         float lastPos;
         Vector3 prevPosition;
+        Transform prevParent;
 
         public Animator Animator => animator;
 
@@ -33,7 +34,8 @@ namespace Ashvale.Player
             hero = GetComponent<Hero>();
             combat = GetComponent<PlayerCombat>();
             enemy = GetComponent<AI.EnemyAI>();
-            prevPosition = transform.position;
+            prevParent = transform.parent;
+            prevPosition = prevParent != null ? prevParent.InverseTransformPoint(transform.position) : transform.position;
         }
 
         void OnEnable()
@@ -56,9 +58,18 @@ namespace Ashvale.Player
         {
             if (animator == null) return;
             float speed;
-            if (agent != null && agent.enabled && agent.isOnNavMesh) speed = agent.velocity.magnitude;
-            else { speed = (transform.position - prevPosition).magnitude / Mathf.Max(Time.deltaTime, 0.0001f); }
-            prevPosition = transform.position;
+            if (agent != null && agent.enabled && agent.isOnNavMesh) { speed = agent.velocity.magnitude; prevParent = transform.parent; prevPosition = prevParent != null ? prevParent.InverseTransformPoint(transform.position) : transform.position; }
+            else
+            {
+                // measured against whatever carries it (an actor standing on a ship that sails on is standing still)
+                var par = transform.parent;
+                Vector3 now = par != null ? par.InverseTransformPoint(transform.position) : transform.position;
+                if (par != prevParent) { prevParent = par; prevPosition = now; }
+                Vector3 moved = now - prevPosition;
+                if (par != null) moved = par.TransformVector(moved);
+                speed = moved.magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+                prevPosition = now;
+            }
             animator.SetFloat(SpeedId, speed);
         }
 

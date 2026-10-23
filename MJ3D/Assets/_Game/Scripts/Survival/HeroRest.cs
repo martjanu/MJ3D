@@ -96,11 +96,14 @@ namespace Ashvale.Survival
         // ---------------- cooking ----------------
 
         /// <summary>Turn all raw meat in the bag into cooked meat. Returns how many were cooked.</summary>
-        public int CookAll()
+        public int CookAll() => CookAll(int.MaxValue);
+
+        /// <summary>Cook up to <paramref name="limit"/> pieces of raw food (the rest stays raw).</summary>
+        public int CookAll(int limit)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return 0; }
-            int n = RawMeatCount;
-            if (n == 0) { UIMessageEvent.Show("You have nothing raw to cook."); return 0; }
+            int n = Mathf.Min(RawMeatCount, limit);
+            if (n <= 0) { UIMessageEvent.Show("You have nothing raw to cook."); return 0; }
             // gather every raw kind -> what the fire turns it into (meat, fish...)
             var counts = new System.Collections.Generic.Dictionary<ItemDefinition, int>();
             for (int i = 0; i < inventory.Bag.Capacity; i++)
@@ -108,13 +111,20 @@ namespace Ashvale.Survival
                 var it = inventory.Bag[i];
                 if (it == null || CookedFrom(it.Definition) == null) continue;
                 counts.TryGetValue(it.Definition, out int c);
-                counts[it.Definition] = c + it.Count;
+                int total = 0; foreach (var v in counts.Values) total += v;
+                int take = Mathf.Min(it.Count, n - total);
+                if (take <= 0) break;
+                counts[it.Definition] = c + take;
             }
+            var taking = new System.Collections.Generic.Dictionary<ItemDefinition, int>(counts);
             // Raw food leaves first, so its slots are free for the cooked food.
             for (int i = 0; i < inventory.Bag.Capacity; i++)
             {
                 var it = inventory.Bag[i];
-                if (it != null && counts.ContainsKey(it.Definition)) inventory.Bag.RemoveAt(i, it.Count);
+                if (it == null || !taking.TryGetValue(it.Definition, out int want) || want <= 0) continue;
+                int k = Mathf.Min(want, it.Count);
+                inventory.Bag.RemoveAt(i, k);
+                taking[it.Definition] = want - k;
             }
             int burned = 0, done = 0;
             foreach (var kv in counts)
@@ -198,6 +208,22 @@ namespace Ashvale.Survival
         }
 
         /// <summary>The guest bunk aboard the Kittiwake.</summary>
+        /// <summary>Chapter IV: the tent on the galleon's deck (safe; saves).</summary>
+        public bool SleepOnGalleon(float hours, bool nap = false)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(GalleonSleep(hours, nap));
+            return true;
+        }
+
+        IEnumerator GalleonSleep(float hours, bool nap)
+        {
+            yield return Begin(nap ? "You crawl into the tent for a short sleep..." : "You crawl into the tent. The dead ship creaks around you...");
+            yield return nap ? Nap(hours) : SleepCore(hours, 0f);
+            yield return End(true, nap ? NapLine(hours) : "You wake in the tent. Fog against the canvas, and the slow creak of a ship nobody steers.");
+        }
+
         public bool SleepAboard(float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }

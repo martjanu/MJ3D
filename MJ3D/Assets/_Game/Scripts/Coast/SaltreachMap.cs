@@ -11,6 +11,8 @@ namespace Ashvale.Coast
     {
         /// <summary>Height of the sea surface.</summary>
         public const float SeaLevel = -1.1f;
+        /// <summary>Height of one lighthouse storey, and the lamp room's floor (three storeys up): high over the sea.</summary>
+        public const float LighthouseStorey = 7f, LighthouseTop = 3f * LighthouseStorey;
         /// <summary>The quay edge: streets end here, water beyond.</summary>
         public const float QuayZ = 52f;
 

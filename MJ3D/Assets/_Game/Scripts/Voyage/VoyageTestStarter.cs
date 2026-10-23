@@ -44,7 +44,7 @@ namespace Ashvale.Voyage
             Destroy(gameObject);
         }
 
-        static void ApplyPreset()
+        public static void ApplyPreset()
         {
             var json = Resources.Load<TextAsset>("TestPresets/voyage_hero");
             var hero = Hero.Current;

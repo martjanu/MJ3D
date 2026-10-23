@@ -39,7 +39,21 @@ namespace Ashvale.Dialogue
         /// <summary>XP reward.</summary>
         GiveXp,
         /// <summary>Close the talk and play a story cutscene (key = cutscene id).</summary>
-        PlayCutscene
+        PlayCutscene,
+        /// <summary>Run a scripted action registered in <see cref="DialogueActions"/> (key = action id).</summary>
+        Custom
+    }
+
+    /// <summary>Scripted dialogue effects (a catch that depends on the day's luck...): scenes register them by id.</summary>
+    public static class DialogueActions
+    {
+        static readonly System.Collections.Generic.Dictionary<string, System.Action> actions = new System.Collections.Generic.Dictionary<string, System.Action>();
+        public static void Register(string id, System.Action run) { if (!string.IsNullOrEmpty(id)) actions[id] = run; }
+        public static void Unregister(string id) { if (id != null) actions.Remove(id); }
+        public static void Run(string id) { if (id != null && actions.TryGetValue(id, out var a)) a?.Invoke(); }
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => actions.Clear();
     }
 
     [Serializable]

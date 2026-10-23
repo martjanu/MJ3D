@@ -262,13 +262,16 @@ namespace Ashvale.UI
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
             bool gallery = Cinematics.CutsceneGallery.Active;
+            bool chapter4 = Application.CanStreamedLevelBeLoaded(GameSession.GhostShipScene);
             Show("CHAPTER III · COMPLETE", "THE GHOST SHIP", "The Kittiwake is lost",
                 "Four days out from Saltreach the full moon rose, and the dead ship came out of the fog. You held her deck against the drowned, and their champion fell — " +
                 "into the arms of something far older. The Kittiwake went down; the only thing still afloat was the galleon that brought them. Now it carries you on, into the fog. " +
-                "Chapter IV — coming soon. (Your last save is aboard the Kittiwake, on the fourth day.)",
+                (chapter4 ? "Chapter IV begins aboard the galleon." : "Chapter IV — coming soon. (Your last save is aboard the Kittiwake, on the fourth day.)"),
                 lines,
-                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+                gallery ? new[] { "Back to the gallery" } : chapter4 ? new[] { "Continue to Chapter IV", "Quit to title" } : new[] { "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } }
+                : chapter4 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter4(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
+                : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
         static void RestoreHero()

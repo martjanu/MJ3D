@@ -57,10 +57,14 @@ namespace Ashvale.Coast
                 if (hidden && rend != null) rend.enabled = false;
                 if (rend != null) rend.shadowCastingMode = n.StartsWith("Deco_Rigging") ? UnityEngine.Rendering.ShadowCastingMode.Off : rend.shadowCastingMode;
                 Collider col = null;
+                Renderer upR = null;
                 if (walk && (isWalk || isWall))
                 {
                     var mc = go.AddComponent<MeshCollider>(); mc.sharedMesh = isWalk ? UpFacing(mf.sharedMesh, Quaternion.Inverse(transform.rotation) * go.transform.rotation) : mf.sharedMesh; col = mc;
                     go.layer = isWalk ? Layers.Ground : Layers.Wall;
+                    // a deck modelled facing down is see-through from above (the sea showed through the galleon's main deck):
+                    // draw its up-facing copy too
+                    if (isWalk && mc.sharedMesh != mf.sharedMesh && rend != null && rend.enabled && !hidden) upR = UpFace(go, mf.sharedMesh, mc.sharedMesh, rend);
                 }
                 else if (!walk && n == "Hull")
                 {
@@ -68,6 +72,8 @@ namespace Ashvale.Coast
                 }
                 if (n.EndsWith("_QD")) { if (rend != null) roofAft.Add(rend); if (col != null) roofAftCols.Add(col); }
                 if (n.EndsWith("_FC")) { if (rend != null) roofFore.Add(rend); if (col != null) roofForeCols.Add(col); }
+                if (upR != null && n.EndsWith("_QD")) roofAft.Add(upR);
+                if (upR != null && n.EndsWith("_FC")) roofFore.Add(upR);
                 if (n.StartsWith("Deco_Masts") || n.StartsWith("Deco_Rigging") || n.StartsWith("Sails_")) if (rend != null) rig.Add(rend);
             }
             if (gangwayOther != null) gangwayOther.SetActive(false);   // the sea side
@@ -130,6 +136,21 @@ namespace Ashvale.Coast
         /// NavMesh stopped half way up them: a click on the forecastle sent you into the cabin underneath). Faces that point
         /// down are turned over in a copy; a mesh that's already right is used as it is.
         /// </summary>
+        static Renderer UpFace(GameObject go, Mesh src, Mesh up, Renderer rend)
+        {
+            var m = Instantiate(up);
+            m.name = src.name + " (up face)";
+            if (src.uv != null && src.uv.Length == m.vertexCount) m.uv = src.uv;
+            m.RecalculateNormals();
+            var face = new GameObject("Up Face");
+            face.transform.SetParent(go.transform, false);
+            face.AddComponent<MeshFilter>().sharedMesh = m;
+            var r = face.AddComponent<MeshRenderer>();
+            r.sharedMaterial = rend.sharedMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return r;
+        }
+
         static Mesh UpFacing(Mesh m, Quaternion toShip)
         {
             if (m == null || !m.isReadable) return m;

@@ -40,6 +40,8 @@ namespace Ashvale.Voyage
             }
         }
 
+        /// <summary>The hero is on the plank right now.</summary>
+        public bool Crossing => crossing;
         public float InteractRange => 2.6f;
         public Vector3 InteractPoint => onKittiwake;
         public bool CanInteract => open && !crossing;

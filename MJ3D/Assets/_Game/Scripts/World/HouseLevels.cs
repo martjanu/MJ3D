@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Player;
 using UnityEngine;
 
@@ -39,7 +40,68 @@ namespace Ashvale.World
 
         void Awake() => bi = GetComponent<BuildingInterior>();
 
-        void Start() => Apply(0);
+        int[] contentFloor = new int[0];
+
+        void Start()
+        {
+            // which floor each piece of furniture stands on (1 cellar, 2 ground, 3 upper)
+            contentFloor = new int[contents.Length];
+            for (int i = 0; i < contents.Length; i++)
+                contentFloor[i] = contents[i] != null ? FloorAt(contents[i].bounds.min.y + 0.05f) : 2;
+            Apply(0);
+        }
+
+        int FloorAt(float worldY)
+        {
+            float y = worldY - transform.position.y;
+            return cellarFloorY < -0.1f && y < -1.2f ? 1 : upperFloorY > 0.1f && y > upperFloorY - 0.6f ? 3 : 2;
+        }
+
+        // people, monsters, bodies, dropped things and finds on a floor other than the hero's: hidden while the hero is inside
+        readonly List<Renderer> hiddenOthers = new List<Renderer>();
+        readonly List<Billboard> hiddenPlates = new List<Billboard>();
+        float nextOthers;
+        static readonly List<Component> loose = new List<Component>();
+        static float nextLooseScan;
+
+        void HideOthers(int level)
+        {
+            if (Time.time < nextOthers) return;
+            nextOthers = Time.time + 0.2f;
+            foreach (var r in hiddenOthers) if (r != null) r.enabled = true;
+            hiddenOthers.Clear();
+            foreach (var b in hiddenPlates) if (b != null) b.HiddenByShip = false;
+            hiddenPlates.Clear();
+            if (level == 0) return;
+            if (Time.time >= nextLooseScan)
+            {
+                nextLooseScan = Time.time + 1f;
+                loose.Clear();
+                loose.AddRange(FindObjectsByType<Interaction.Corpse>(FindObjectsSortMode.None));
+                loose.AddRange(FindObjectsByType<Interaction.DroppedPile>(FindObjectsSortMode.None));
+                loose.AddRange(FindObjectsByType<Coast.SaltStash>(FindObjectsSortMode.None));
+                loose.AddRange(FindObjectsByType<GroundLantern>(FindObjectsSortMode.None));
+            }
+            foreach (var n in Npc.NpcBrain.All) if (n != null) HideIfElsewhere(n.transform, level);
+            foreach (var e in AI.EnemyAI.All) if (e != null) HideIfElsewhere(e.transform, level);
+            foreach (var c in loose) if (c != null) HideIfElsewhere(c.transform, level);
+        }
+
+        void HideIfElsewhere(Transform t, int level)
+        {
+            if (!bi.Contains(t.position) || FloorAt(t.position.y + 0.1f) == level) return;
+            foreach (var b in t.GetComponentsInChildren<Billboard>()) { b.HiddenByShip = true; hiddenPlates.Add(b); }
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+                if (r.enabled && r.GetComponent<Billboard>() == null) { r.enabled = false; hiddenOthers.Add(r); }
+        }
+
+        void OnDisable()
+        {
+            foreach (var r in hiddenOthers) if (r != null) r.enabled = true;
+            hiddenOthers.Clear();
+            foreach (var b in hiddenPlates) if (b != null) b.HiddenByShip = false;
+            hiddenPlates.Clear();
+        }
 
         void Update()
         {
@@ -51,6 +113,7 @@ namespace Ashvale.World
                 level = cellarFloorY < -0.1f && y < -1.2f ? 1 : upperFloorY > 0.1f && y > upperFloorY - 0.6f ? 3 : 2;
             }
             if (level != shown) Apply(level);
+            HideOthers(level);
             if (level == 0 || partitions == null || partitions.Length == 0) return;
             if (cam == null) { var c = Camera.main; if (c == null) return; cam = c.transform; }
             for (int i = 0; i < partitions.Length; i++)
@@ -82,7 +145,9 @@ namespace Ashvale.World
             Set(upper, level == 0 || level == 3);
             Set(ground, level != 1);
             Set(cellar, level == 1);
-            if (level == 0) Set(contents, false);
+            // furniture: only what stands on the hero's own floor (nothing at all from outside)
+            for (int i = 0; i < contents.Length; i++)
+                if (contents[i] != null) contents[i].enabled = level != 0 && (i >= contentFloor.Length || contentFloor[i] == level);
             for (int i = 0; i < picks.Length; i++)
                 if (picks[i] != null)
                 {

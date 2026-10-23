@@ -337,6 +337,22 @@ namespace Ashvale.Voyage
             Calm(false);
         }
 
+        /// <summary>The captain has called it: the arms go on smashing her, and come for you while you run for the plank.</summary>
+        public void BeginEscape()
+        {
+            nextStrike = Time.time + 0.6f;
+            nextSeize = Time.time + Random.Range(5f, 7f);
+            Calm(false);
+        }
+
+        /// <summary>Is a point on the Kittiwake (not across on the galleon)?</summary>
+        bool OnKittiwake(Vector3 p)
+        {
+            if (v == null || v.Ship == null) return false;
+            Vector3 l = v.Ship.transform.InverseTransformPoint(p);
+            return Mathf.Abs(l.x) < 8f && Mathf.Abs(l.z) < 40f;
+        }
+
         public IReadOnlyList<Tentacle> Arms => arms;
 
         /// <summary>The arms lying across the deck right now (what the crew go for).</summary>
@@ -406,16 +422,16 @@ namespace Ashvale.Voyage
                     var arm = PickArm(cm.transform.position);
                     if (arm != null) { doomed.RemoveAt(0); doomedAt.RemoveAt(0); StartCoroutine(GrabStrike(arm, cm.transform, cm)); return; }
                 }
-                // ...and now and then one goes for YOU
-                if (!seizing && hero != null && hero.IsAlive && Time.time >= nextSeize)
-                {
-                    nextSeize = Time.time + Random.Range(13f, 19f);
-                    var arm = PickArm(hero.transform.position);
-                    if (arm != null) { StartCoroutine(GrabStrike(arm, hero.transform, null)); return; }
-                }
+            }
+            // ...and now and then one goes for YOU (on the run for the plank too: sooner and more often)
+            if (!seizing && hero != null && hero.IsAlive && Time.time >= nextSeize && OnKittiwake(hero.transform.position))
+            {
+                nextSeize = Time.time + (phase == VoyageAttack.Phase.Hold ? Random.Range(13f, 19f) : Random.Range(6f, 9f));
+                var arm = PickArm(hero.transform.position);
+                if (arm != null) { StartCoroutine(GrabStrike(arm, hero.transform, null)); return; }
             }
             if (Time.time < nextStrike) return;
-            float gap = phase == VoyageAttack.Phase.Hold ? Mathf.Lerp(1.8f, 0.9f, Mathf.Clamp01(t / VoyageAttack.HoldSeconds)) : 2.6f;
+            float gap = phase == VoyageAttack.Phase.Hold ? Mathf.Lerp(1.8f, 0.9f, Mathf.Clamp01(t / VoyageAttack.HoldSeconds)) : 1.1f;
             nextStrike = Time.time + gap * Random.Range(0.8f, 1.2f);
             Vector3 target = PickTarget();
             var a = PickArm(target);
@@ -436,7 +452,7 @@ namespace Ashvale.Voyage
         {
             var hero = Hero.Current;
             float r = Random.value;
-            if (hero != null && hero.IsAlive && r < 0.3f) return hero.transform.position;
+            if (hero != null && hero.IsAlive && r < (VoyageAttack.State == VoyageAttack.Phase.Escape ? 0.45f : 0.3f) && OnKittiwake(hero.transform.position)) return hero.transform.position;
             if (r < 0.6f)
             {
                 var crew = new List<CrewMember>();
@@ -662,6 +678,9 @@ namespace Ashvale.Voyage
                 {
                     Vector3 d = hero.transform.position - at; float dy = Mathf.Abs(d.y); d.y = 0f;
                     heroCaught = d.magnitude <= R && dy <= 2.5f;
+                    // on the plank (or already across): out of its reach
+                    var va = VoyageAttack.Current;
+                    if (heroCaught && va != null && va.Plank != null && va.Plank.GetComponent<PlankCrossing>().Crossing) heroCaught = false;
                 }
                 CrewMember sailor = null;
                 if (!heroCaught)

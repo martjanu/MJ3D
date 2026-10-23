@@ -25,7 +25,7 @@ namespace Ashvale.Voyage
     /// </summary>
     public class VoyageAttack : MonoBehaviour
     {
-        public enum Phase { Calm, Intro, Waves, Nightfall, BossIntro, Boss, KrakenIntro, Hold, Escape, Ending, Done, Abandon, Capsize }
+        public enum Phase { Calm, Intro, Waves, Nightfall, BossIntro, Boss, KrakenIntro, Hold, Escape, Ending, Done, Abandon, Capsize, Drowned }
 
         public const string Begun = "ch3_attack_begun", Done = "ch3_chapter_done";
         /// <summary>The champion went over the side: a fall from here starts again at the kraken.</summary>
@@ -52,6 +52,11 @@ namespace Ashvale.Voyage
         public ShipWreckage Wreck { get; private set; }
         public Transform Plank { get; private set; }
         public CrewMember Survivor { get; private set; }
+        /// <summary>The survivor ran the plank in the captain's cutscene: he waits on the galleon's deck.</summary>
+        public bool SurvivorAcross { get; private set; }
+        /// <summary>Seconds you have to get across the plank once the captain has called it (nothing on screen counts them).</summary>
+        public const float EscapeSeconds = 20f;
+        float escapeEnd;
 
         Phase phase = Phase.Calm;
         int wave;
@@ -139,9 +144,11 @@ namespace Ashvale.Voyage
                     Target();
                     AllDown();
                     if (phase == Phase.Hold) HoldUpdate();
+                    else EscapeUpdate();
                     break;
                 case Phase.Abandon:
                 case Phase.Capsize:
+                case Phase.Drowned:
                     HoldClock(NightHour + 0.3f);
                     break;
             }
@@ -591,23 +598,41 @@ namespace Ashvale.Voyage
             var s = S;
             Coast.Chapter3Story.Mark(VoyageQuests.HeldOn);
             if (s.Quests.StateOf(VoyageQuests.HoldShip) == Quests.QuestState.Complete) s.CompleteQuest(VoyageQuests.HoldShip);
-            // the last one standing runs to you
-            if (Survivor != null && Survivor.Alive)
-            {
-                var a = Survivor.GetComponent<NavMeshAgent>();
-                var hero = Hero.Current;
-                Survivor.Fight(false, 0f);
-                for (float t = 0f; t < 6f && hero != null; t += 0.25f)
-                {
-                    if (a != null && a.enabled && a.isOnNavMesh) { a.speed = 4.2f; a.SetDestination(hero.transform.position); if (a.remainingDistance < 2.2f && !a.pathPending) break; }
-                    yield return new WaitForSeconds(0.25f);
-                }
-                string who = Survivor.DisplayName;
-                UIMessageEvent.Show(who + ": \"The plank! Go — I'm right behind you!\"", new Color(0.95f, 0.85f, 0.7f));
-            }
-            else UIMessageEvent.Show("She's breaking up under you. The only thing still afloat is the ghost ship — across the plank!", new Color(0.95f, 0.85f, 0.7f));
             if (s.Quests.StateOf(VoyageQuests.Abandon) == Quests.QuestState.Unavailable) s.StartQuest(VoyageQuests.Abandon);
             if (Plank != null) Plank.GetComponent<PlankCrossing>().Open = true;
+            // the survivor is already across, shouting for you; the arms keep coming. Twenty seconds, and she's gone.
+            escapeEnd = Time.time + EscapeSeconds;
+            if (Kraken != null) Kraken.BeginEscape();
+            yield break;
+        }
+
+        void EscapeUpdate()
+        {
+            if (phase != Phase.Escape || Time.time < escapeEnd) return;
+            var pc = Plank != null ? Plank.GetComponent<PlankCrossing>() : null;
+            if (pc != null && pc.Crossing) return;   // already on the plank: they make it
+            var hero = Hero.Current;
+            if (hero == null || !hero.IsAlive) return;
+            phase = Phase.Drowned;
+            if (pc != null) pc.Open = false;
+            Cinematics.VoyageCutscenes.PlayDrowned();
+        }
+
+        /// <summary>The drowned cutscene is over: she took you down with her (back to the moment the champion went over).</summary>
+        public void DrownedEnds()
+        {
+            var hero = Hero.Current;
+            if (hero == null) return;
+            hero.Damageable.Invulnerable = false;
+            hero.Damageable.Kill();
+        }
+
+        /// <summary>The captain's cutscene: the survivor has run the plank — he waits on the galleon, out of reach.</summary>
+        public void SurvivorCrossed(Vector3 onGhost, Vector3 face)
+        {
+            SurvivorAcross = true;
+            if (Survivor == null) return;
+            Survivor.WaitAt(onGhost, face);
         }
 
         /// <summary>The hero is across: the end.</summary>
@@ -733,6 +758,22 @@ namespace Ashvale.Voyage
                     SetTheStage(false); HoldClock(NightHour); BossLanded(V.OnDeck(new Vector3(-2f, 2f, 0f))); phase = Phase.KrakenIntro;
                     s.Flags.Set(KrakenBegun, true); s.Flags.SetNumber(CrewDeadKey, 0); s.TakeCoastCheckpoint();
                     KrakenRisen(); break;
+                case Phase.Abandon:
+                case Phase.Drowned:
+                    SetTheStage(false); HoldClock(NightHour); PrepareKraken(); Kraken.BeginAssault(); Wreck.StartSinking(60f);
+                    Survivor = null;
+                    foreach (var n in V.Crew)
+                    {
+                        var cm = n != null ? n.GetComponent<CrewMember>() : null;
+                        if (cm == null) continue;
+                        if (cm.index == 3) Survivor = cm;
+                        else if (!cm.Captain) cm.gameObject.SetActive(false);   // by now the arms have taken the rest
+                    }
+                    foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && cm.gameObject.activeSelf) cm.Fight(true, 2400f); }
+                    if (Survivor != null) Survivor.Spared = true;
+                    if (to == Phase.Abandon) { phase = Phase.Abandon; Cinematics.VoyageCutscenes.PlayAbandon(); }
+                    else { phase = Phase.Escape; escapeEnd = Time.time; if (Plank != null) Plank.GetComponent<PlankCrossing>().Open = true; }
+                    break;
                 case Phase.Ending:
                     SetTheStage(false); HoldClock(NightHour); PrepareKraken(); Wreck.StartSinking(60f);
                     Survivor = null;

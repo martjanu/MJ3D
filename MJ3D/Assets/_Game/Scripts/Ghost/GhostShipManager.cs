@@ -1,0 +1,538 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Coast;
+using Ashvale.Core;
+using Ashvale.Npc;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace Ashvale.Ghost
+{
+    /// <summary>
+    /// Chapter IV: adrift on the ghost galleon. She lies still at the origin and the sea slides past her (nobody at the
+    /// wheel, and still she sails). Fog all round and on her deck too: past her rails there is nothing to see. The days
+    /// are a long grey dusk, the nights pitch black. Her deck is safe: the survivor of the Kittiwake set up a tent, a mana
+    /// roaster and a water filter on it (the first time: <see cref="Cinematics.GhostIntroCutscene"/>), and he fishes off
+    /// the starboard rail all day — once a day he hands over whatever he caught. In the empty deckhouse a black stair
+    /// goes down into the hull, fog pouring up out of it (not yet).
+    /// </summary>
+    public class GhostShipManager : MonoBehaviour
+    {
+        public const string ArrivedFlag = "ch4_arrived";
+        public const string CampFlag = "ch4_camp";
+        public const string FishDayKey = "ch4_fish_day";
+        public const string BuddyPrefix = "ch3_buddy_id:";
+        /// <summary>Mana the roaster takes for each piece of raw food.</summary>
+        public const int ManaPerCook = 5;
+        public const float Speed = 3.2f;
+
+        public GameObject ghostModel;
+        [Tooltip("Chapter IV's survivor, one per sailor who might have come across (npc_c4_*, matched by name to npc_voy_*).")]
+        public NpcDefinition[] buddies = new NpcDefinition[0];
+
+        public static GhostShipManager Current { get; private set; }
+        public ShipRig Ship { get; private set; }
+        public NpcBrain Buddy { get; private set; }
+        /// <summary>His food, energy, catch, collapse and death.</summary>
+        public BuddyLife Life { get; private set; }
+        public NpcDefinition BuddyDef { get; private set; }
+        public GameObject Tent { get; private set; }
+        public GameObject Roaster { get; private set; }
+        public GameObject Filter { get; private set; }
+
+        // where things are on her main deck (the model's own axes: bow at +z, port at -x; the deck runs z -14..27)
+        public static readonly Vector2 ArrivalSpot = new Vector2(1.0f, -3.0f);
+        public static readonly Vector2 TentSpot = new Vector2(-3.6f, -8.6f);
+        public static readonly Vector2 RoasterSpot = new Vector2(-1.0f, -6.4f);
+        public static readonly Vector2 FilterSpot = new Vector2(-5.4f, -5.9f);
+        public static readonly Vector2 FishSpot = new Vector2(6.2f, 2.6f);
+        public static readonly Vector2 HeroRail = new Vector2(-6.1f, -1.0f);
+        public static readonly Vector2 CabinCentre = new Vector2(4.3f, 15.4f);
+        public static readonly Vector2 CabinSize = new Vector2(4.2f, 6.0f);
+
+        static GameSession S => GameSession.Current;
+        readonly List<Light> shipLamps = new List<Light>();
+        ParticleSystem wakeL, wakeR, sternWake;
+        int announcedDay = -1;
+        bool ready;
+
+        void Awake()
+        {
+            Current = this;
+            Survival.HeroDesertNeeds.ThirstOnly = true;
+            WaterFishing.AtSea = true;
+            Life = gameObject.AddComponent<BuddyLife>();
+            Dialogue.DialogueActions.Register("c4_fish", () => { if (Life != null) Life.GiveCatch(); });
+            Dialogue.DialogueActions.Register("c4_rod", LendRod);
+        }
+
+        void OnDestroy()
+        {
+            if (Current != this) return;
+            Current = null;
+            Survival.HeroDesertNeeds.ThirstOnly = false;
+            Survival.HeroDesertNeeds.Sheltered = false;
+            WaterFishing.AtSea = false;
+            DayNightLighting.StormFog = 0f;
+            DayNightLighting.StormViewDistance = 20f;
+            if (Hero.Current != null) Hero.Current.RegenMultiplier = 1f;
+            foreach (var kv in heroLights) if (kv.Key != null) { kv.Key.range = kv.Value.x; kv.Key.intensity = kv.Value.y; }
+            if (zzz != null) Destroy(zzz);
+            Dialogue.DialogueActions.Unregister("c4_fish");
+            Dialogue.DialogueActions.Unregister("c4_rod");
+        }
+
+        /// <summary>A point on her main deck (the model's own x and z) → world, standing on the deck.</summary>
+        public Vector3 OnDeck(Vector2 local)
+        {
+            if (Ship == null) return new Vector3(local.x, 2f, local.y);
+            Vector3 p = Ship.transform.TransformPoint(new Vector3(local.x, 0f, local.y));
+            Vector3 top = p + Vector3.up * 12f;
+            if (Physics.Raycast(top, Vector3.down, out var hit, 20f, Layers.GroundMask, QueryTriggerInteraction.Ignore)) p = hit.point;
+            else p.y = Ship.transform.position.y + 3.2f;
+            if (NavMesh.SamplePosition(p, out var nh, 1.5f, NavMesh.AllAreas)) return nh.position;
+            return p;
+        }
+
+        /// <summary>Which way is out to sea from a spot at her rail (world).</summary>
+        public Vector3 Outboard(Vector2 local) => Ship != null ? Ship.transform.TransformDirection(new Vector3(Mathf.Sign(local.x), 0f, 0f)) : Vector3.right;
+
+        public bool CampUp => S != null && S.Flags.Has(CampFlag);
+
+        IEnumerator Start()
+        {
+            yield return null;
+            if (TitleScene.Active) yield break;
+            var seaGo = GameObject.Find("Sea");
+            if (seaGo != null) { var sea = seaGo.GetComponent<SeaSurface>() ?? seaGo.AddComponent<SeaSurface>(); sea.Flow = new Vector2(0f, -Speed); }
+            Ship = ShipRig.Spawn(ghostModel, transform, new Vector3(0f, SaltreachMap.SeaLevel, 0f), 0f, true, true, "The Galleon");
+            if (Ship == null) { Debug.LogError("[Ghost] no galleon model"); yield break; }
+            // her own green lamps stay dark: nights out here are black
+            foreach (var l in Ship.GetComponentsInChildren<Light>(true)) { l.enabled = false; shipLamps.Add(l); }
+            SheerRags();
+            Physics.SyncTransforms();
+            AddStairRamps();
+            GhostProps.BuildCabin(this);
+            BuildCamp();
+            Ship.BuildNavMesh();
+            ShowCamp(CampUp);
+            BuildWake();
+            new GameObject("Deck Fog").AddComponent<DeckFog>().transform.SetParent(transform, false);
+            if (GetComponent<WaterFishing>() == null) gameObject.AddComponent<WaterFishing>();
+            SpawnBuddy();
+
+            var session = S;
+            string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter4;
+            bool first = session != null && !session.Flags.Has(ArrivedFlag);
+            if (id == GameSession.ArriveLoad && session != null && session.LoadPosition.sqrMagnitude > 0.01f)
+                GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            else
+                GameSession.PlaceHero(OnDeck(first ? HeroRail : ArrivalSpot), 0f);
+            if (session != null)
+            {
+                session.Flags.Set(ArrivedFlag, true);
+                session.Arrived("The Galleon", "Somewhere in the fog");
+                if (!string.IsNullOrEmpty(session.RewindReason)) { UIMessageEvent.Warn(session.RewindReason); session.RewindReason = null; }
+            }
+            announcedDay = session != null && session.Clock != null ? session.Clock.Day : -1;
+            ready = true;
+            if (!CampUp) StartCoroutine(FirstMorning(session));
+        }
+
+        IEnumerator FirstMorning(GameSession session)
+        {
+            for (float t = 0f; t < 6f && session != null && session.IsTraveling; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSeconds(0.6f);
+            if (!CampUp) Cinematics.GhostIntroCutscene.Play();
+        }
+
+        /// <summary>
+        /// Her stairs: the model's walkable stair surfaces stop short of the decks they lead to (up to two metres
+        /// below), so the NavMesh never reached the stern castle, the poop or the forecastle. An unseen ramp over each
+        /// flight, from the deck at its foot to the edge of the deck above, carries you up (ship's own coordinates).
+        /// </summary>
+        void AddStairRamps()
+        {
+            var root = new GameObject("Stair Ramps").transform;
+            root.SetParent(Ship.transform, false);
+            void Ramp(Vector3 a, Vector3 b, float width)
+            {
+                Vector3 d = b - a;
+                var go = new GameObject("Hidden_Ramp");
+                go.layer = Layers.Ground;
+                go.transform.SetParent(root, false);
+                var rot = Quaternion.LookRotation(d.normalized, Vector3.up);
+                go.transform.localRotation = rot;
+                go.transform.localPosition = (a + b) * 0.5f - (rot * Vector3.up) * 0.1f;
+                var bc = go.AddComponent<BoxCollider>();
+                bc.size = new Vector3(width, 0.2f, d.magnitude + 0.3f);
+            }
+            // each flight in two pieces: up the steps and over the castle's front wall, then onto its deck
+            // (the castle decks bevel up from their front edge; their flat tops are a few metres in)
+            foreach (float x in new[] { 5.4f, -5.4f })
+            {
+                // the stern castle (the flights rise aft, toward -z)
+                Ramp(new Vector3(x, 2.0f, -10.0f), new Vector3(x, 4.35f, -15.2f), 1.25f);
+                Ramp(new Vector3(x, 4.35f, -15.2f), new Vector3(x * 0.8f, 5.05f, -18.6f), 1.25f);
+            }
+            foreach (float x in new[] { 4.6f, -4.6f })
+            {
+                // the forecastle (rising forward, toward +z; she narrows toward the bow)
+                Ramp(new Vector3(x, 2.0f, 21.6f), new Vector3(x, 3.75f, 26.6f), 1.25f);
+                Ramp(new Vector3(x, 3.75f, 26.6f), new Vector3(x * 0.65f, 4.88f, 31.0f), 1.25f);
+            }
+            // from the stern castle up to the poop
+            Ramp(new Vector3(0f, 5.15f, -23.2f), new Vector3(0f, 8.35f, -28.0f), 1.8f);
+            Ramp(new Vector3(0f, 8.35f, -28.0f), new Vector3(0f, 8.48f, -31.2f), 1.8f);
+        }
+
+        /// <summary>The intro is over: the camp stands, he goes to his fishing, and the game saves.</summary>
+        public void CampMade()
+        {
+            var s = S;
+            if (s != null) s.Flags.Set(CampFlag, true);
+            ShowCamp(true);
+            if (Life != null) Life.Begin();
+            PutBuddyAtRail();
+            StartCoroutine(SaveSoon());
+        }
+
+        IEnumerator SaveSoon()
+        {
+            yield return new WaitForSeconds(1.2f);
+            var s = S;
+            if (s != null && s.SaveGame()) UIMessageEvent.Show("Game saved.", new Color(0.7f, 0.8f, 0.9f));
+            yield return new WaitForSeconds(1.5f);
+            UIMessageEvent.Show("The tent, the roaster and the filter stand on the deck. Rest, cook, drink — and look around, if you dare.", new Color(0.75f, 0.85f, 0.95f));
+        }
+
+        // ---------------- the camp on her deck ----------------
+
+        void BuildCamp()
+        {
+            var root = new GameObject("Camp").transform;
+            root.SetParent(Ship.transform, false);
+            Tent = GhostProps.Tent(root, OnDeck(TentSpot), Ship.transform.TransformDirection(Vector3.right));
+            Roaster = GhostProps.Roaster(root, OnDeck(RoasterSpot), Ship.transform.TransformDirection(Vector3.left));
+            Filter = GhostProps.Filter(root, OnDeck(FilterSpot), Ship.transform.TransformDirection(Vector3.right));
+        }
+
+        /// <summary>Show or hide the camp's things (the intro builds them before your eyes).</summary>
+        public void ShowCamp(bool on)
+        {
+            foreach (var g in new[] { Tent, Roaster, Filter })
+                if (g != null) foreach (var r in g.GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+            foreach (var g in new[] { Tent, Roaster, Filter })
+                if (g != null) foreach (var sp in g.GetComponentsInChildren<ServicePoint>(true)) { var c = sp.GetComponent<Collider>(); if (c != null) c.enabled = on; }
+        }
+
+        // ---------------- the survivor ----------------
+
+        /// <summary>Which sailor came across with you (the Chapter III flags), as his Chapter IV self.</summary>
+        NpcDefinition FindBuddy()
+        {
+            var s = S;
+            string voyId = null;
+            if (s != null) foreach (var f in s.Flags.ToList()) if (f.StartsWith(BuddyPrefix)) { voyId = f.Substring(BuddyPrefix.Length); break; }
+            string suffix = voyId != null && voyId.StartsWith("npc_voy_") ? voyId.Substring("npc_voy_".Length) : null;
+            NpcDefinition fallback = null;
+            foreach (var b in buddies)
+            {
+                if (b == null) continue;
+                if (fallback == null || b.id == "npc_c4_jory") fallback = b;
+                if (suffix != null && b.id == "npc_c4_" + suffix) return b;
+            }
+            return fallback;
+        }
+
+        void SpawnBuddy()
+        {
+            BuddyDef = FindBuddy();
+            if (BuddyDef == null) return;
+            var parent = new GameObject("Survivor").transform; parent.SetParent(transform, false);
+            Buddy = NpcSpawner.Spawn(BuddyDef, parent);
+            Buddy.Direct(true);
+            Buddy.gameObject.AddComponent<BuddyFisher>();
+            PutBuddyAtRail();
+        }
+
+        public void PutBuddyAtRail()
+        {
+            if (Buddy == null) return;
+            var p = OnDeck(FishSpot);
+            var a = Buddy.Agent;
+            if (a != null && a.enabled) a.Warp(p); else Buddy.transform.position = p;
+            Buddy.transform.rotation = Quaternion.LookRotation(Outboard(FishSpot));
+            var f = Buddy.GetComponent<BuddyFisher>();
+            if (f != null) f.Fishing(p, Outboard(FishSpot));
+        }
+
+        void LendRod()
+        {
+            var hero = Hero.Current;
+            if (hero == null) return;
+            string who = BuddyDef != null ? BuddyDef.displayName : "He";
+            var inv = hero.GetComponent<HeroInventory>();
+            var col = new Color(0.95f, 0.85f, 0.7f);
+            if (inv == null) return;
+            bool has = false;
+            foreach (var it in inv.AllItems()) if (it.Definition.fishingRod) { has = true; break; }
+            if (inv.Gear != null && inv.Gear.Weapon != null && inv.Gear.Weapon.Definition.fishingRod) has = true;
+            if (has) { UIMessageEvent.Show(who + ": \"You've a rod of your own. Hold it in both hands and cast off the rail.\"", col); return; }
+            if (!Core.Services.TryGet(out Items.GameDatabase db)) return;
+            var rod = db.FindItem(SaltStash.RodId);
+            if (rod != null && inv.Bag.Add(new Items.ItemInstance(rod, 1)) > 0)
+                UIMessageEvent.Show(who + ": \"Here — the spare from the galley crate. Hold it in both hands and cast off the rail.\"", col);
+            else UIMessageEvent.Warn("Your bag is full.");
+        }
+
+        // ---------------- under way ----------------
+
+        void BuildWake()
+        {
+            Vector3 P(float x, float z) => Ship.transform.TransformPoint(new Vector3(x, 0f, z));
+            wakeL = Foam("Wake Port", P(-8.0f, 6f), 50f);
+            wakeR = Foam("Wake Starboard", P(8.0f, 6f), 50f);
+            sternWake = Foam("Stern Wake", P(0f, -42f), 70f, 5f);
+            // the foam goes as dark as everything else at night
+            foreach (var ps in new[] { wakeL, wakeR, sternWake }) ps.gameObject.AddComponent<FogByDaylight>().system = ps;
+        }
+
+        ParticleSystem Foam(string name, Vector3 at, float rate, float width = 1.2f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.position = new Vector3(at.x, SaltreachMap.SeaLevel + 0.08f, at.z);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(2.2f, 3.6f); m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.6f); m.maxParticles = 500; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            m.startColor = new Color(0.8f, 0.85f, 0.85f, 0.45f);
+            var e = ps.emission; e.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(width, 0.1f, 36f);
+            var v = ps.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.World;
+            v.x = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f); v.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+            v.z = new ParticleSystem.MinMaxCurve(-Speed * 1.05f, -Speed * 0.9f);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0.7f, 0f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.renderMode = ParticleSystemRenderMode.HorizontalBillboard;
+            r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Glow, VFX.VfxBlend.Alpha, 1f);
+            ps.Play();
+            return ps;
+        }
+
+        // ---------------- every frame: the fog, the safe deck, the days ----------------
+
+        void Update()
+        {
+            var s = S;
+            float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
+            float day = DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart);
+            // fog everywhere, the deck too: a grey wall a few metres past her rails by day, black by night
+            DayNightLighting.StormFog = 1f;
+            DayNightLighting.StormViewDistance = 22f;
+            DayNightLighting.StormColor = Color.Lerp(new Color(0.01f, 0.01f, 0.012f), new Color(0.46f, 0.42f, 0.41f), Mathf.Clamp01(day * 1.6f));
+            if (!ready) return;
+            // her deck is safe: you heal and rest easy aboard
+            var hero = Hero.Current;
+            Survival.HeroDesertNeeds.Sheltered = true;
+            if (hero != null) hero.RegenMultiplier = 2.5f;
+            UpdateBuddySleep();
+            if (s != null && s.Clock != null && s.Clock.Day != announcedDay && hour >= CoastTime.DayStart && hour < CoastTime.DuskStart && !Cinematics.Cutscene.Active)
+            {
+                announcedDay = s.Clock.Day;
+                UIMessageEvent.Show("Another grey day in the fog. Still no land. Still nobody at the wheel.", new Color(0.75f, 0.85f, 0.95f));
+                if (CampUp && s.SaveGame()) UIMessageEvent.Show("Game saved.", new Color(0.7f, 0.8f, 0.9f));
+            }
+        }
+
+        // ---------------- the rags: sheer, so they don't hide the deck ----------------
+
+        /// <summary>Her torn sails and the rigging go half see-through (ghost rags): from the camera's height they'd
+        /// otherwise cover the whole deck.</summary>
+        void SheerRags()
+        {
+            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            foreach (var r in Ship.GetComponentsInChildren<Renderer>(true))
+            {
+                string n = r.name;
+                bool sail = n.StartsWith("Sails_"), rope = n.StartsWith("Deco_Rigging");
+                if (!sail && !rope) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    if (mats[i] == null) continue;
+                    var g = new Material(mats[i]) { name = mats[i].name + " (sheer)" };
+                    g.SetFloat("_Surface", 1f); g.SetFloat("_Blend", 0f);
+                    g.SetOverrideTag("RenderType", "Transparent");
+                    g.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha); g.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    g.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One); g.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    g.SetFloat("_ZWrite", 0f); g.SetFloat("_AlphaClip", 0f);
+                    g.DisableKeyword("_ALPHATEST_ON"); g.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                    g.SetShaderPassEnabled("ShadowCaster", false);
+                    // no sky sheen off the rags (it glowed cyan in the black nights)
+                    g.SetFloat("_EnvironmentReflections", 0f); g.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                    g.SetFloat("_SpecularHighlights", 0f); g.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+                    g.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                    var c = g.HasProperty("_BaseColor") ? g.GetColor("_BaseColor") : g.color;
+                    c.a = sail ? 0.22f : 0.35f;
+                    if (g.HasProperty("_BaseColor")) g.SetColor("_BaseColor", c); else g.color = c;
+                    mats[i] = g;
+                }
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
+        // ---------------- the survivor sleeps: eight hours a day, in the tent ----------------
+
+        GameObject zzz;
+        bool buddySleepShown;
+        BuddyNeedsPanel needsPanel;
+
+        /// <summary>When he lies down on a given day (0–24 h): a different hour every day.</summary>
+        static float SleepStart(int day) => (float)(new System.Random(day * 7919 + 31).NextDouble() * 24.0);
+        public const float SleepHours = 8f;
+
+        /// <summary>Hours until he wakes, or 0 if he's up.</summary>
+        public float BuddyAsleepFor
+        {
+            get
+            {
+                var s = S;
+                if (s == null || s.Clock == null || !CampUp || Buddy == null) return 0f;
+                if (Life != null && (Life.Down || Life.Dead)) return 0f;
+                return SleepLeft(s.Clock.TotalMinutes / 60.0);
+            }
+        }
+
+        /// <summary>Hours of his sleep still to go at this moment of the game (in hours since the start), 0 if he's up.</summary>
+        public static float SleepLeft(double now)
+        {
+            int d = (int)System.Math.Floor(now / 24.0);
+            for (int k = 0; k < 2; k++)
+            {
+                int dd = d - k;
+                double st = dd * 24.0 + SleepStart(dd);
+                if (now >= st && now < st + SleepHours) return (float)(st + SleepHours - now);
+            }
+            return 0f;
+        }
+        public static bool AsleepAt(double hours) => SleepLeft(hours) > 0f;
+        public bool BuddyAsleep => BuddyAsleepFor > 0f;
+        public string BuddyName => BuddyDef != null ? BuddyDef.displayName : "He";
+
+        void UpdateBuddySleep()
+        {
+            if (Buddy == null || Cinematics.Cutscene.Active) return;
+            if (needsPanel == null) needsPanel = gameObject.AddComponent<BuddyNeedsPanel>();
+            bool asleep = BuddyAsleep;
+            if (asleep != buddySleepShown)
+            {
+                buddySleepShown = asleep;
+                Buddy.gameObject.SetActive(!asleep);
+                if (!asleep) PutBuddyAtRail();
+                var hero = Hero.Current;
+                bool near = hero != null && (hero.transform.position - (Tent != null ? Tent.transform.position : transform.position)).sqrMagnitude < 30f * 30f;
+                if (near && ready && Time.timeSinceLevelLoad > 3f)
+                    UIMessageEvent.Show(asleep ? BuddyName + " reels in, yawns, and crawls into the tent." : BuddyName + " crawls out of the tent, stretches, and goes back to his rod.", new Color(0.75f, 0.85f, 0.95f));
+            }
+            if (asleep && Tent != null)
+            {
+                if (zzz == null)
+                {
+                    zzz = new GameObject("Zzz");
+                    var tm = zzz.AddComponent<TextMesh>();
+                    var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    tm.font = font; zzz.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                    tm.text = "z Z z"; tm.characterSize = 0.09f; tm.fontSize = 48; tm.anchor = TextAnchor.MiddleCenter;
+                    tm.color = new Color(0.85f, 0.9f, 1f, 0.9f);
+                }
+                zzz.SetActive(true);
+                zzz.transform.position = Tent.transform.position + Vector3.up * (2.0f + Mathf.Sin(Time.time * 1.6f) * 0.12f);
+                var cam = Camera.main;
+                if (cam != null) zzz.transform.rotation = Quaternion.LookRotation(zzz.transform.position - cam.transform.position);
+            }
+            else if (zzz != null && zzz.activeSelf) zzz.SetActive(false);
+        }
+
+        // ---------------- your own light: the fog swallows most of it ----------------
+
+        readonly Dictionary<Light, Vector2> heroLights = new Dictionary<Light, Vector2>();
+
+        void DimHeroLights()
+        {
+            var hero = Hero.Current;
+            if (hero == null) return;
+            foreach (var l in hero.GetComponentsInChildren<Light>(true))
+            {
+                if (!heroLights.TryGetValue(l, out var orig)) { orig = new Vector2(l.range, l.intensity); heroLights[l] = orig; }
+                l.range = orig.x * 0.65f;
+                l.intensity = orig.y * 0.85f;
+            }
+        }
+
+        // ---------------- the nights: pitch black ----------------
+
+        readonly List<Material> glowMats = new List<Material>();
+        readonly List<Color> glowBase = new List<Color>();
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        bool glowsCollected;
+
+        void CollectGlows()
+        {
+            glowsCollected = true;
+            if (Ship == null) return;
+            foreach (var r in Ship.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer) continue;
+                bool any = false;
+                foreach (var m in r.sharedMaterials) if (m != null && m.IsKeywordEnabled("_EMISSION") && m.HasProperty(EmissionId)) any = true;
+                if (!any) continue;
+                foreach (var m in r.materials)   // this ship's own copies (the model's materials stay as they are)
+                    if (m != null && m.IsKeywordEnabled("_EMISSION") && m.HasProperty(EmissionId)) { glowMats.Add(m); glowBase.Add(m.GetColor(EmissionId)); }
+            }
+        }
+
+        /// <summary>After the day/night lighting has had its say: from dusk to dawn there is no light at all out here —
+        /// no sky, no ambient, no glow off the dead ship. Only what you carry yourself.</summary>
+        void LateUpdate()
+        {
+            if (!ready) return;
+            if (!glowsCollected) CollectGlows();
+            DimHeroLights();
+            var s = S;
+            float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
+            float lit = Mathf.Clamp01(DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart) * 1.6f);
+            float dark = 1f - lit;
+            if (dark <= 0.001f && glowLevel >= 0.999f) return;
+            RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, Color.black, dark);
+            RenderSettings.reflectionIntensity = Mathf.Lerp(RenderSettings.reflectionIntensity, 0f, dark);
+            RenderSettings.fogColor = Color.Lerp(RenderSettings.fogColor, Color.black, dark);
+            var sun = RenderSettings.sun;
+            if (sun != null) sun.intensity = Mathf.Lerp(sun.intensity, 0f, dark);
+            var cam = Camera.main;
+            if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = Color.Lerp(cam.backgroundColor, Color.black, dark);
+            if (Mathf.Abs(glowLevel - lit) > 0.01f)
+            {
+                glowLevel = lit;
+                // the sea too: no foam, no sheen, nothing to see down there at night
+                if (seaMat == null) { var sg = GameObject.Find("Sea"); if (sg != null) { seaMat = sg.GetComponent<Renderer>().material; foreach (var id in SeaColours) seaBase.Add(seaMat.HasProperty(id) ? seaMat.GetColor(id) : Color.black); } }
+                if (seaMat != null) for (int i = 0; i < SeaColours.Length; i++) if (seaMat.HasProperty(SeaColours[i])) { var c = seaBase[i] * Mathf.Lerp(0.0f, 1f, lit); c.a = seaBase[i].a; seaMat.SetColor(SeaColours[i], c); }
+                for (int i = 0; i < glowMats.Count; i++) if (glowMats[i] != null) glowMats[i].SetColor(EmissionId, glowBase[i] * lit);
+            }
+        }
+        float glowLevel = 1f;
+        Material seaMat;
+        readonly List<Color> seaBase = new List<Color>();
+        static readonly string[] SeaColours = { "_DeepColor", "_CrestColor", "_FoamColor", "_SheenColor" };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Current = null;
+    }
+}

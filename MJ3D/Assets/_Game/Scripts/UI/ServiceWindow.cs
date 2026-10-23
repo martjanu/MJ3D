@@ -87,7 +87,8 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService) return;
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
+                && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -211,6 +212,66 @@ namespace Ashvale.UI
                     // in Saltreach the tent stays where it was pitched (there's nowhere else to go)
                     if (Coast.CoastManager.Current == null)
                         actions.Add(new Action { label = "Pack up the tent", enabled = true, run = () => { Desert.CampTent.PackUp(); Close(); } });
+                    break;
+                }
+                case ServicePoint.GalleonTent:
+                {
+                    Title.text = "Tent";
+                    description.text = "A patched canvas tent lashed to the galleon's deck. Sleeping here is safe and saves.";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    bool night = HeroRest.IsNightHour(now);
+                    var gm = Ghost.GhostShipManager.Current;
+                    float taken = gm != null ? gm.BuddyAsleepFor : 0f;
+                    if (taken > 0f) description.text += "\n" + gm.BuddyName + " is asleep in it — there's no room for two. He'll be up in about " + Mathf.Max(1, Mathf.CeilToInt(taken)) + " h.";
+                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), taken <= 0f, (h, nap) => rest.SleepOnGalleon(h, nap));
+                    break;
+                }
+                case ServicePoint.ManaRoaster:
+                {
+                    Title.text = "Mana Roaster";
+                    int raw = rest.RawMeatCount;
+                    int per = Ghost.GhostShipManager.ManaPerCook;
+                    int can = per > 0 ? Mathf.FloorToInt(hero.Mana.Current / per) : raw;
+                    int n = Mathf.Min(raw, can);
+                    description.text = "A squat iron box from the Kittiwake's galley, its lid scratched with runes. No fire, no smoke: charge it with a little mana and it roasts whatever's inside.\n" +
+                                       "Cooking costs " + per + " mana a piece." + (raw > 0 && n < raw ? "\nNot enough mana for all of it — it will cook " + n + "." : "");
+                    actions.Add(new Action { label = raw == 0 ? "Cook raw food (nothing raw)" : "Cook raw food (" + n + (n < raw ? " of " + raw : "") + ", " + (n * per) + " mana)", enabled = n > 0,
+                        run = () => { int k = Mathf.Min(rest.RawMeatCount, per > 0 ? Mathf.FloorToInt(hero.Mana.Current / per) : rest.RawMeatCount); if (k <= 0) return; int done = rest.CookAll(k); if (done > 0) hero.Mana.Spend(done * per); } });
+                    break;
+                }
+                case Ghost.BuddyLife.FeedService:
+                {
+                    var gm = Ghost.GhostShipManager.Current;
+                    var life = gm != null ? gm.Life : null;
+                    Title.text = "Feed " + (gm != null ? gm.BuddyName : "him");
+                    var bag = hero.GetComponent<HeroInventory>();
+                    var kinds = new List<Items.ItemDefinition>();
+                    if (bag != null) foreach (var it in bag.AllItems()) if (Ghost.BuddyLife.Nourishes(it.Definition) > 0f && !kinds.Contains(it.Definition)) kinds.Add(it.Definition);
+                    kinds.Sort((a, b) => Ghost.BuddyLife.Nourishes(b).CompareTo(Ghost.BuddyLife.Nourishes(a)));
+                    description.text = life == null || !life.Down ? "He's on his feet." : life.Fed ? "He's eating already. Give him an hour." :
+                        kinds.Count == 0 ? "He's lying on the deck, barely breathing. You have nothing he could eat — find food, fast." :
+                        "He's lying on the deck, grey-faced, barely breathing. Choose what to feed him:";
+                    if (life != null && life.Down && !life.Fed)
+                        for (int k = 0; k < kinds.Count && k < MaxActions; k++)
+                        {
+                            var d = kinds[k];
+                            int have = 0; foreach (var it in bag.AllItems()) if (it.Definition == d) have += it.Count;
+                            actions.Add(new Action { label = d.displayName + " (" + have + ")  +" + Mathf.RoundToInt(Ghost.BuddyLife.Nourishes(d) * 100f) + "% food", enabled = true,
+                                run = () => { if (life.Feed(d)) Close(); } });
+                        }
+                    break;
+                }
+                case ServicePoint.WaterFilter:
+                {
+                    Title.text = "Water Filter";
+                    var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
+                    var bag = hero.GetComponent<HeroInventory>();
+                    int skins = 0, empty = 0;
+                    if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
+                    description.text = "A barrel, a bucket on a rope and layers of sand, charcoal and cloth. Seawater goes in at the top; what drips out of the bottom is cold, flat and drinkable.\n" +
+                                       (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
+                    actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => Desert.WaterSource.DrinkHere(hero, "the filter") });
+                    actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, "the filter") });
                     break;
                 }
                 default:

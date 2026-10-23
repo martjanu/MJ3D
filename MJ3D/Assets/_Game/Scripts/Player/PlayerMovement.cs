@@ -64,6 +64,8 @@ namespace Ashvale.Player
             nextRepath = Time.time + repathInterval;
 
             var ray = GameInput.MouseRay(cam);
+            // a step of the lighthouse spiral: up if it's above you, down if below
+            if (pressed && World.StairWay.HandleClick(GetComponent<Hero>(), ray)) return;
             var target = CursorPick.Target(ray, pickDistance);   // forgiving: near misses on enemies/corpses/NPCs count
             if (target != null)
             {
@@ -71,6 +73,9 @@ namespace Ashvale.Player
                 return;
             }
             if (!PickGround(ray, pickDistance, out var hit, transform.position.y))
+                return;
+            // indoors, a floor below the one you're on (seen past the stairwell) isn't somewhere a click takes you
+            if (hit.point.y < transform.position.y - Interaction.PlayerInteraction.MaxRise && Interaction.PlayerInteraction.InsideBuilding(transform.position))
                 return;
 
 

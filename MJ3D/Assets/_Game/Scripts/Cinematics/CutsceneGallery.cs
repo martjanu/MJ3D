@@ -39,8 +39,8 @@ namespace Ashvale.Cinematics
             public System.Func<IEnumerator> play;
         }
 
-        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II", "CHAPTER III" };
-        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast" };
+        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV" };
+        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -154,7 +154,27 @@ namespace Ashvale.Cinematics
             Add("The ghost ship", "At sea · the fourth night", "The full moon, the fog — the galleon grinds alongside and the plank comes down", () => OnVoyage(Voyage.VoyageAttack.Phase.Intro));
             Add("The Moonbound", "At sea · the Kittiwake", "Full night: their champion leaps across from the galleon", () => OnVoyage(Voyage.VoyageAttack.Phase.BossIntro));
             Add("The kraken", "At sea · the Kittiwake", "Beaten to his knees — and something takes him from below", () => OnVoyage(Voyage.VoyageAttack.Phase.KrakenIntro));
+            Add("Abandon ship", "At sea · the Kittiwake", "The captain calls it: the last sailor runs the plank — then twenty seconds for you", () => OnVoyage(Voyage.VoyageAttack.Phase.Abandon));
+            Add("Taken down with her", "At sea · the Kittiwake", "Too late for the plank: the arms drag her under, and you with her", () => OnVoyage(Voyage.VoyageAttack.Phase.Drowned));
             Add("She goes down", "At sea · the galleon", "Across the plank: the Kittiwake sinks, the ghost ship slips into the fog", () => OnVoyage(Voyage.VoyageAttack.Phase.Ending));
+
+            chapterOf = 4;
+            Add("Adrift", "The ghost galleon", "The morning after: fog all round, and the survivor makes camp on her deck", OnGhostShip);
+        }
+
+        IEnumerator OnGhostShip()
+        {
+            var s = GameSession.Current;
+            if (s != null)
+            {
+                bool any = false;
+                foreach (var f in s.Flags.ToList()) if (f.StartsWith(Ghost.GhostShipManager.BuddyPrefix)) any = true;
+                if (!any) s.Flags.Set(Ghost.GhostShipManager.BuddyPrefix + "npc_voy_jory", true);
+                s.Flags.Set(Ghost.GhostShipManager.CampFlag, false);
+                s.Clock.SetTotalMinutes(System.Math.Floor(s.Clock.TotalMinutes / Survival.GameClock.MinutesPerDay) * Survival.GameClock.MinutesPerDay + 9.0 * 60.0);
+            }
+            yield return Go(GameSession.GhostShipScene, GameSession.ArriveChapter4);
+            yield return WaitForCutscene(8f);
         }
 
         IEnumerator OnVoyage(Voyage.VoyageAttack.Phase phase)
@@ -438,7 +458,7 @@ namespace Ashvale.Cinematics
                 MenuStyle.MenuItem(chaptersPage.transform, ChapterNames[c], 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
                 var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, ChapterSubs[c] + "  ·  " + count + " scenes", MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
-                y += 110f;
+                y += 96f;
             }
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);

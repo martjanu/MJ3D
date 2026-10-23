@@ -53,8 +53,14 @@ namespace Ashvale.Coast
         }
 
         /// <summary>Out on a pier, the breakwater or the lighthouse rock — not standing on the quay.</summary>
-        public static bool OutOverWater(Vector3 p) => p.z > SaltreachMap.QuayZ + 3f;
+        public static bool OutOverWater(Vector3 p) => AtSea || p.z > SaltreachMap.QuayZ + 3f;
 
-        static bool DeepWater(Vector3 p) => p.z > SaltreachMap.PierEndZ - 2f || p.x > 125f;
+        /// <summary>Aboard a ship at sea (Chapter IV): all of it is deep water, cast from the rail.</summary>
+        public static bool AtSea { get; set; }
+
+        static bool DeepWater(Vector3 p) => AtSea || p.z > SaltreachMap.PierEndZ - 2f || p.x > 125f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AtSea = false;
     }
 }

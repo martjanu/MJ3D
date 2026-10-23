@@ -12,7 +12,7 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
 
     /// <summary>
@@ -249,8 +249,72 @@ namespace Ashvale.Audio
                     "74:0.5,73:0.5,74:0.5,76:0.5,77:1,76:1,74:0.5,72:0.5,70:0.5,69:0.5,70:2,74:0.5,76:0.5,77:0.5,79:0.5,81:1,79:1,77:0.5,76:0.5,74:0.5,73:0.5,74:2,81:0.5,79:0.5,77:0.5,76:0.5,77:1,76:1,74:0.5,73:0.5,70:0.5,69:0.5,73:2", 3);
                 case MusicKind.Kraken: return Pad("music_kraken", new[] { "26,38,50,53,56", "25,37,49,52,56", "26,38,50,53,57", "28,40,52,55,58" }, 1.3f, 0.38f, 0.48f, 2,
                     "74:0.5,75:0.5,74:0.5,71:0.5,68:1,71:1,74:0.5,75:0.5,77:0.5,80:0.5,79:2,77:0.5,75:0.5,74:0.5,71:0.5,74:0.5,75:0.5,68:2", 2);
+                // Chapter IV, the ghost galleon: a cold drone, dissonant pads, an out-of-tune music box and a far-off wail
+                case MusicKind.GhostShip: return Ghost("music_ghost_ship");
                 default: return null;
             }
+        }
+
+        /// <summary>Spooky: a beating low drone under slow, sour chords; a music box a little out of tune picking out a
+        /// D-minor tune with long silences; now and then something wails, far off, sliding down.</summary>
+        static AudioClip Ghost(string name)
+        {
+            const float total = 64f;
+            return Make(name, total, (d, r, rng) =>
+            {
+                // the drone: D, a hair out of tune with itself (slow beating), and a minor second rubbing above it
+                Tone(d, r, 0f, total, NoteHz(38), 0.15f, 4f, 9999f, 0);
+                Tone(d, r, 0f, total, NoteHz(38) * 1.006f, 0.13f, 4f, 9999f, 0);
+                Tone(d, r, 0f, total, NoteHz(39), 0.035f, 10f, 9999f, 0);
+                Tone(d, r, 0f, total, NoteHz(44) * 0.998f, 0.03f, 12f, 9999f, 1);   // the tritone, barely there
+                // slow, sour chords (8 s each): D minor with a flat 9, a diminished slide, a dark Bb, an A with no third
+                string[] chords = { "50,53,57,63", "49,52,55,58", "46,50,53,57", "45,52,57,58", "50,53,56,60", "48,51,54,57", "46,49,53,58", "45,51,57,61" };
+                for (int c = 0; c < chords.Length; c++)
+                {
+                    float st = c * 8f;
+                    foreach (var ns in chords[c].Split(','))
+                    {
+                        float hz = NoteHz(int.Parse(ns));
+                        Tone(d, r, st, 10.5f, hz, 0.06f, 3.5f, 5f, 1);
+                        Tone(d, r, st, 10.5f, hz * 1.0045f, 0.05f, 4f, 5f, 0);
+                    }
+                }
+                // the music box: high bell notes, sparse, a few of them flat
+                string tune = "74:2,77:1,76:1,74:2,0:3,73:2,74:1,70:4,0:6,69:2,70:1,73:1,74:3,0:5,81:1,80:1,77:2,76:1,74:3,0:8,70:1,69:1,66:2,0:2,67:3,0:9";
+                float beat = 0.62f, t = 2f;
+                var notes = tune.Split(',');
+                int idx = 0;
+                while (t < total - 2f)
+                {
+                    var part = notes[idx % notes.Length].Split(':'); idx++;
+                    int midi = int.Parse(part[0]); float len = float.Parse(part[1], System.Globalization.CultureInfo.InvariantCulture) * beat;
+                    if (midi > 0)
+                    {
+                        float hz = NoteHz(midi) * (idx % 5 == 3 ? 0.985f : 1f);   // the old box is going out of tune
+                        Tone(d, r, t, 2.8f, hz, 0.16f, 0.004f, 1.6f, 0);
+                        Tone(d, r, t, 1.2f, hz * 2.0f, 0.05f, 0.003f, 0.6f, 0);
+                        Tone(d, r, t, 0.5f, hz * 4.1f, 0.025f, 0.002f, 0.25f, 0);
+                        Tone(d, r, t + 0.48f, 2.2f, hz, 0.045f, 0.004f, 1.2f, 0);   // the echo off the fog
+                    }
+                    t += len;
+                }
+                // far-off wails: a voice-like slide, down and away
+                foreach (float w in new[] { 13f, 41f })
+                {
+                    Tone(d, r, w, 5.5f, NoteHz(81), 0.05f, 1.6f, 2.5f, 0, -0.22f);
+                    Tone(d, r, w + 0.2f, 5.2f, NoteHz(81) * 1.01f, 0.03f, 1.8f, 2.5f, 1, -0.22f);
+                }
+                // a deep thump now and then, like something knocking on the hull from below
+                foreach (float k in new[] { 22f, 23.1f, 54f })
+                    Tone(d, r, k, 0.6f, 46f, 0.3f, 0.01f, 0.25f, 0, -1.2f);
+                int fade = Mathf.RoundToInt(2f * r);
+                for (int i = 0; i < fade && i < d.Length; i++)
+                {
+                    float kf = i / (float)fade; int tail = d.Length - fade + i;
+                    d[tail] = d[tail] * (1f - kf) + d[i] * kf;
+                }
+                return d;
+            });
         }
 
         static AudioClip Pad(string name, string[] chords, float secondsPerChord, float amp, float pulse, int shape, string melody = null, int leadShape = 0)
