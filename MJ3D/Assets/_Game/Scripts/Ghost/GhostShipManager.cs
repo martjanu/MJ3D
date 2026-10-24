@@ -68,6 +68,7 @@ namespace Ashvale.Ghost
             Dialogue.DialogueActions.Register("c4_rod", LendRod);
             Dialogue.DialogueActions.Register("c4_whistle", GiveWhistle);
             Dialogue.DialogueActions.Register("c4_bomb", HolyBomb.Craft);
+            Dialogue.DialogueActions.Register("c4_ezra_eat", EzraLife.Eat);
         }
 
         void OnDestroy()
@@ -84,6 +85,9 @@ namespace Ashvale.Ghost
             foreach (var kv in heroLights) if (kv.Key != null) { kv.Key.range = kv.Value.x; kv.Key.intensity = kv.Value.y; }
             if (zzz != null) Destroy(zzz);
             Dialogue.DialogueActions.Unregister("c4_rod");
+            Dialogue.DialogueActions.Unregister("c4_ezra_eat");
+            DayNightLighting.FullMoon = 0f;
+            DayNightLighting.ClearAir = 0f;
         }
 
         /// <summary>A point on her main deck (the model's own x and z) → world, standing on the deck.</summary>
@@ -160,6 +164,8 @@ namespace Ashvale.Ghost
             }
             announcedDay = session != null && session.Clock != null ? session.Clock.Day : -1;
             ready = true;
+            StartCoroutine(ReturnHoldLanternsSoon(session));
+            EndgameOnDeck(session);
             if (!CampUp) StartCoroutine(FirstMorning(session));
         }
 
@@ -449,8 +455,9 @@ namespace Ashvale.Ghost
             // the title menu: she herself stays clear, the fog is a solid grey wall just past her (start ~60 m, end ~125 m)
             // every seal broken in the Chained Hall lifts a quarter of it; all four, and it's gone
             fogLift = Mathf.MoveTowards(fogLift, Seals.FogLifted, Time.deltaTime * 0.25f);
-            DayNightLighting.StormFog = (titleBackdrop ? 1f : 0.8f) * (1f - fogLift);
+            DayNightLighting.StormFog = Escape.HarbourScene ? 0f : (titleBackdrop ? 1f : 0.8f) * (1f - fogLift);
             DayNightLighting.StormViewDistance = Mathf.Lerp(titleBackdrop ? 110f : 32f, 200f, fogLift);
+            DayNightLighting.ClearAir = Escape.HarbourScene ? 1f : fogLift;
             DayNightLighting.StormColor = Color.Lerp(new Color(0.01f, 0.01f, 0.012f), new Color(0.46f, 0.42f, 0.41f), Mathf.Clamp01(day * 1.6f));
             if (!ready) return;
             // her deck is safe: you heal and rest easy aboard
@@ -459,6 +466,7 @@ namespace Ashvale.Ghost
             if (hero != null) hero.RegenMultiplier = 2.5f;
             UpdateBuddySleep();
             UpdateBuddyRoutine();
+            UpdateEndgame();
             if (BuddyLife.CookedJustNow)
             {
                 // he's just cooked his catch: walk him over to the roaster and back (only when you could see it)
@@ -614,6 +622,116 @@ namespace Ashvale.Ghost
             }
         }
 
+        /// <summary>Lanterns set down in the hold don't stay there between trips: back on deck, they're in your bags again
+        /// (whatever doesn't fit goes in the port sea-chest). Also tidies older saves that had them lying below.</summary>
+        // ---------------- the chapter's end: Ezra on deck, the planks, the boat ----------------
+
+        public static readonly Vector2 EzraDeckSpot = new Vector2(-3.8f, 3.2f);
+        public static readonly Vector2 BoatSpot = new Vector2(-6.0f, 9.0f);
+        static readonly Vector2[] PlankSpots = { new Vector2(2.4f, 12.5f), new Vector2(-2.6f, 16.0f), new Vector2(2.8f, -13.5f) };
+        public NpcBrain Ezra { get; private set; }
+        GameObject boat;
+        MoonDisc moonDisc;
+
+        /// <summary>Arriving with Ezra (the escort over), or any day after: he's on deck, and from the scene on the planks
+        /// are loose and the boat can be built.</summary>
+        void EndgameOnDeck(GameSession s)
+        {
+            if (s == null) return;
+            if (s.Flags.Has(Escape.EscortFlag))
+            {
+                s.Flags.Set(Escape.EscortFlag, false);
+                s.Flags.Set(Escape.OnDeckFlag, true);   // (the escort quest's objective)
+                EzraLife.Begin();
+            }
+            if (Escape.EzraOnDeck) SpawnEzraOnDeck();
+            if (Escape.EzraOnDeck && !s.Flags.Has(Escape.FogSceneFlag)) StartCoroutine(FogSceneSoon());
+            else BuildEndgameProps();
+        }
+
+        IEnumerator FogSceneSoon()
+        {
+            yield return new WaitForSeconds(1.2f);
+            Cinematics.DeckClearCutscene.Play();
+        }
+
+        /// <summary>The loose planks (once the scene has told you about the boat) and the boat itself once it's built.</summary>
+        public void BuildEndgameProps()
+        {
+            var s = S;
+            if (s == null || !s.Flags.Has(Escape.FogSceneFlag) || s.Flags.Has(Escape.EscapedFlag)) return;
+            if (!s.Flags.Has(Escape.BoatFlag) && Escape.PlanksLeft > 0 && FindFirstObjectByType<LoosePlanks>() == null)
+                foreach (var p in PlankSpots) LoosePlanks.Build(this, p);
+            if (s.Flags.Has(Escape.BoatFlag) && boat == null) boat = ShipsBoat.Build(this, BoatSpot);
+        }
+
+        void SpawnEzraOnDeck()
+        {
+            if (Ezra != null) return;
+            var c = AI.Chapter4Content.Get();
+            if (c == null || c.ezra == null) return;
+            var parent = new GameObject("Ezra").transform; parent.SetParent(transform, false);
+            Ezra = NpcSpawner.Spawn(c.ezra, parent);
+            Ezra.Direct(true);
+            Vector3 p = OnDeck(EzraDeckSpot);
+            var a = Ezra.Agent;
+            if (a != null && a.enabled && a.isOnNavMesh) a.Warp(p); else Ezra.transform.position = p;
+            Ezra.transform.rotation = Quaternion.LookRotation(Outboard(EzraDeckSpot));
+            if (Ship != null) Ezra.transform.SetParent(Ship.transform, true);
+        }
+
+        /// <summary>Every frame on deck: his hunger, the moonlit nights.</summary>
+        void UpdateEndgame()
+        {
+            if (Escape.HarbourScene) return;
+            DayNightLighting.FullMoon = Escape.MoonNights && !titleBackdrop ? 1f : 0f;
+            if (Escape.MoonNights)
+            {
+                if (moonDisc == null) moonDisc = MoonDisc.Make(transform);
+                moonDisc.Follow(Ship != null ? Ship.transform.position : transform.position, Darkness);
+            }
+            if (Ezra != null && Ezra.Agent != null)
+            {
+                // lying there when he's collapsed
+                var vis = Ezra.transform.Find("Visual");
+                if (vis != null) vis.localRotation = EzraLife.Down ? Quaternion.Euler(-80f, 0f, 0f) : Quaternion.identity;
+            }
+            if (!Cinematics.Cutscene.Active && EzraLife.Simulate())
+            {
+                UIMessageEvent.Warn("Ezra is dead. Without him, there's no leaving this ship.");
+                var hero = Hero.Current;
+                if (hero != null && hero.IsAlive) hero.Damageable.Kill();
+            }
+        }
+
+        IEnumerator ReturnHoldLanternsSoon(GameSession session)
+        {
+            yield return new WaitForSeconds(1f);   // (after the hero's things are all in place)
+            ReturnHoldLanterns(session);
+        }
+
+        void ReturnHoldLanterns(GameSession session)
+        {
+            if (session == null || session.Hold == null || !Core.Services.TryGet(out Items.GameDatabase db)) return;
+            var inv = Hero.Current != null ? Hero.Current.GetComponent<HeroInventory>() : null;
+            if (inv == null) return;
+            int back = 0, chest = 0;
+            foreach (var kv in session.Hold.Floors)
+            {
+                var list = kv.Value.lanterns;
+                foreach (var l in list)
+                {
+                    var it = Dungeon.DungeonManager.LanternFromKey(l.Key, db);
+                    if (it == null) continue;
+                    if (inv.Add(it) > 0) back++;
+                    else if (BuddyLife.AddTo(WorldStash.DeckChests[0], it)) chest++;
+                }
+                list.Clear();
+            }
+            if (back + chest > 0)
+                UIMessageEvent.Show("You brought your lanterns back up with you" + (chest > 0 ? " (" + chest + " in the port sea-chest — your bags were full)" : "") + ".", new Color(0.9f, 0.86f, 0.7f));
+        }
+
         IEnumerator ClearFlagSoon(string flag)
         {
             yield return null; yield return null;
@@ -721,13 +839,15 @@ namespace Ashvale.Ghost
         /// no sky, no ambient, no glow off the dead ship. Only what you carry yourself.</summary>
         void LateUpdate()
         {
-            if (!ready) return;
+            if (!ready || Escape.HarbourScene) return;
             if (!glowsCollected) CollectGlows();
             DimHeroLights();
             var s = S;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float lit = Mathf.Clamp01(DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart) * 1.6f);
             float dark = 1f - lit;
+            // from the day Ezra comes up, every night is a full moon: still night, but you can see
+            if (Escape.MoonNights) dark *= 0.45f;
             Darkness = dark;
             if (dark <= 0.001f && glowLevel >= 0.999f) return;
             RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, Color.black, dark);

@@ -148,7 +148,8 @@ namespace Ashvale.EditorTools
             var red = Thing(ChapelStage.GlassIds[0], "Red Lamp-Glass", ItemCategory.Quest, "A lamp chimney of red glass, the Lookout's. It belongs in a brazier in the chapel.", new Color(1f, 0.3f, 0.2f), 0.3f);
             var blue = Thing(ChapelStage.GlassIds[1], "Blue Lamp-Glass", ItemCategory.Quest, "A lamp chimney of blue glass, the Gunner's. It belongs in a brazier in the chapel.", new Color(0.35f, 0.55f, 1f), 0.3f);
             var gold = Thing(ChapelStage.GlassIds[2], "Gold Lamp-Glass", ItemCategory.Quest, "A lamp chimney of amber glass, the Helmsman's. It belongs in a brazier in the chapel.", new Color(1f, 0.82f, 0.35f), 0.3f);
-            AddToDb(whistle, compass, rosary, flint, pail, sea, salt, cloth, bomb, red, blue, gold);
+            var plank = Thing(Escape.PlankId, "Ship's Plank", ItemCategory.Material, "A deck plank pried up off the galleon — rotten at the ends, sound in the middle. Your crewmate wants ten of them for the boat.", new Color(0.62f, 0.48f, 0.32f), 2f, 20);
+            AddToDb(whistle, compass, rosary, flint, pail, sea, salt, cloth, bomb, red, blue, gold, plank);
         }
 
         static DialogueChoice Ch(string text, string next, params DialogueEffect[] fx) => new DialogueChoice { text = text, next = next, effects = fx };
@@ -163,8 +164,24 @@ namespace Ashvale.EditorTools
             g.id = "dlg_c4_ezra";
             var bye = Ch("I'll be back.", "");
             var back = Ch("Tell me again...", "hello");
+            DialogueEffect Act(string id) => new DialogueEffect { kind = EffectKind.Custom, key = id, value = 0 };
+            var deckBack = Ch("Something else...", "deck");
             g.nodes = new[]
             {
+                // the end of the chapter: up on deck, waiting for the boat and the moon
+                new DialogueNode { id = "deck", entry = true, entryConditions = new[] { IsSet(Escape.OnDeckFlag) },
+                    line = "The sea, all the way to the edge of the world. I'd forgotten what it looked like. ...Have you anything to eat? A hundred years is a long time between meals.",
+                    choices = new[] { Ch("Here — eat something.", "", Act("c4_ezra_eat")), Ch("How do we get off her?", "boat"), Ch("Why only under a full moon?", "moon"), bye } },
+                new DialogueNode { id = "boat",
+                    line = "A boat. She'd go down under us if we tried to sail her. Your friend can build one — ten sound planks off this deck, sailcloth for the seams, pitch to caulk her. Pry the planks up, bring him the rest.",
+                    choices = new[] { deckBack, bye } },
+                new DialogueNode { id = "moon",
+                    line = "She takes you aboard by a full moon, and only by a full moon will she let you go. Every night is full now — she's nothing left to hide it with. When the boat's ready, wait for dark. Then we go.",
+                    choices = new[] { deckBack, bye } },
+                // walking up through the hold behind you
+                new DialogueNode { id = "escort", entry = true, entryConditions = new[] { IsSet(Escape.EscortFlag) },
+                    line = "Lead on. I'm right behind you — and if anything comes, I'll be behind you a good deal further. Up, up. I want to see the sky.",
+                    choices = new[] { Ch("Stay close.", "") } },
                 new DialogueNode { id = "free", entry = true, entryConditions = new[] { IsSet("c4_seals_all") },
                     line = "Free. My legs don't remember how to stand yet, but they will. Go on ahead — I'll be right behind you. I owe you more than you know.",
                     choices = new[] { bye } },
@@ -248,6 +265,35 @@ namespace Ashvale.EditorTools
             };
             EditorUtility.SetDirty(b);
             RegisterQuest(b);
+
+            // the end of the chapter: Ezra up to the deck, then a boat by moonlight
+            string ep = QuestDir + "/" + Escape.EscortQuest + ".asset";
+            var e = AssetDatabase.LoadAssetAtPath<QuestDefinition>(ep);
+            if (e == null) { e = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(e, ep); }
+            e.id = Escape.EscortQuest; e.title = "Up Into the Air"; e.main = true; e.giver = "Ezra Holloway";
+            e.description = "Ezra Holloway is free of his chains — but a hundred years below have left him lost in the ship and too weak to fight. Bring him up through the hold to the galleon's deck. Keep the dead off him: if he falls, you'll both wake in the Chained Hall. (A teleport scroll read in the hall takes you both up.)";
+            e.turnInHint = "Done.";
+            e.requires = null; e.requiresFlag = null; e.endsChapter = false;
+            e.reward = new QuestReward { gold = 0, xp = 1500, rankPoints = 0, item = null, itemCount = 1 };
+            e.objectives = new[] { new QuestObjective { kind = ObjectiveKind.Flag, key = Escape.OnDeckFlag, count = 1, text = "Bring Ezra up to the galleon's deck" } };
+            EditorUtility.SetDirty(e);
+            RegisterQuest(e);
+
+            string bq = QuestDir + "/" + Escape.BoatQuest + ".asset";
+            var bt = AssetDatabase.LoadAssetAtPath<QuestDefinition>(bq);
+            if (bt == null) { bt = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(bt, bq); }
+            bt.id = Escape.BoatQuest; bt.title = "A Boat by Moonlight"; bt.main = true; bt.giver = "Ezra Holloway";
+            bt.description = "The fog is gone; the galleon is just an old dead ship now, and she won't sail. Your crewmate can build a boat with oars from ten planks pried off her deck, six strips of sailcloth and three pots of ship's pitch. And you can only leave by night, under a full moon — the way she took you aboard.";
+            bt.turnInHint = "Done.";
+            bt.requires = null; bt.requiresFlag = null; bt.endsChapter = false;
+            bt.reward = new QuestReward { gold = 0, xp = 2000, rankPoints = 0, item = null, itemCount = 1 };
+            bt.objectives = new[]
+            {
+                new QuestObjective { kind = ObjectiveKind.Flag, key = Escape.BoatFlag, count = 1, text = "Pry 10 planks off the deck; bring your crewmate them, 6 sailcloth and 3 ship's pitch" },
+                new QuestObjective { kind = ObjectiveKind.Flag, key = Escape.EscapedFlag, count = 1, text = "At night, lower the boat at the port rail and leave the galleon" },
+            };
+            EditorUtility.SetDirty(bt);
+            RegisterQuest(bt);
         }
 
         static void RegisterQuest(QuestDefinition q)

@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_c4_boat
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_c4_boat
+  title: A Boat by Moonlight
+  description: "The fog is gone; the galleon is just an old dead ship now, and she
+    won't sail. Your crewmate can build a boat with oars from ten planks pried off
+    her deck, six strips of sailcloth and three pots of ship's pitch. And you can
+    only leave by night, under a full moon \u2014 the way she took you aboard."
+  main: 1
+  giver: Ezra Holloway
+  turnInHint: Done.
+  objectives:
+  - kind: 5
+    key: c4_boat_built
+    count: 1
+    text: Pry 10 planks off the deck; bring your crewmate them, 6 sailcloth and 3
+      ship's pitch
+  - kind: 5
+    key: c4_escaped
+    count: 1
+    text: At night, lower the boat at the port rail and leave the galleon
+  reward:
+    gold: 0
+    xp: 2000
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

@@ -137,7 +137,16 @@ namespace Ashvale.Player
 
         /// <summary>The stack the slot holds (null when it's run out).</summary>
         public ItemInstance QuickStack(int q) => q >= 0 && q < QuickSlotCount ? quickStacks[q] : null;
-        public int QuickCount(int q) { var s = QuickStack(q); return s != null ? s.Count : 0; }
+        public int QuickCount(int q)
+        {
+            var s = QuickStack(q);
+            if (s != null) return s.Count;
+            var d = QuickItem(q);
+            if (d == null || Holdable(d)) return 0;
+            int n = 0;   // a linked kind (waterskin, oil): how many are in the bags
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) n += Bag[i].Count;
+            return n;
+        }
 
         /// <summary>How many of this item kind the hero carries (bags and quick slots).</summary>
         public int CountOf(ItemDefinition d)
@@ -149,7 +158,11 @@ namespace Ashvale.Player
             return n;
         }
 
-        static bool QuickAllowed(ItemDefinition d) => d != null && d.IsConsumable && d.refuelLight <= 0f && !d.refillable && !d.Breakable;
+        /// <summary>Anything you use up or drink from can go on a quick key.</summary>
+        static bool QuickAllowed(ItemDefinition d) => d != null && (d.IsConsumable || d.id == Ghost.HolyBomb.ItemId);   // (a holy bomb: the key sets one down)
+        /// <summary>Plain stacks (potions, food, tea) move into the slot itself. Things with charges or wear (a waterskin,
+        /// lamp oil) stay in the bag: the slot just points at them.</summary>
+        static bool Holdable(ItemDefinition d) => QuickAllowed(d) && d.refuelLight <= 0f && !d.refillable && !d.Breakable;
 
         /// <summary>Drag a bag stack onto a quick slot: it moves into the slot (the slot's old stack goes back to the bag).</summary>
         public bool SetQuickFromBag(int q, int bagIndex)
@@ -158,8 +171,22 @@ namespace Ashvale.Player
             var it = bagIndex >= 0 && bagIndex < Bag.Capacity ? Bag[bagIndex] : null;
             if (it == null) return false;
             var d = it.Definition;
-            if (!QuickAllowed(d)) { UIMessageEvent.Show("Only potions and food go in a quick slot."); return false; }
+            if (!QuickAllowed(d)) { UIMessageEvent.Show("Only things you can use up — potions, food, drink — go in a quick slot."); return false; }
             var cur = quickStacks[q];
+            if (!Holdable(d))
+            {
+                // linked, not held: what was in the slot goes back to the bag, the item itself stays where it is
+                if (cur != null && cur.Count > 0)
+                {
+                    if (Bag.SpaceFor(cur) < cur.Count) { UIMessageEvent.Warn("No room in your bags for what's in the slot."); return false; }
+                    Bag.Add(cur);
+                }
+                for (int o = 0; o < QuickSlotCount; o++) if (o != q && quick[o] == d.id) { quick[o] = ""; }
+                quick[q] = d.id;
+                quickStacks[q] = null;
+                OnContentsChanged();
+                return true;
+            }
             if (cur != null && cur.Definition == d)
             {
                 int move = Mathf.Min(d.maxStack - cur.Count, it.Count);
@@ -213,8 +240,24 @@ namespace Ashvale.Player
         {
             if (!hero.IsAlive) return false;
             var d = QuickItem(q);
-            if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion onto it in the inventory."); return false; }
+            if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion, food or drink onto it in the inventory."); return false; }
             var st = quickStacks[q];
+            if (d.id == Ghost.HolyBomb.ItemId)
+            {
+                // the key sets a bomb down where you stand, like right-clicking one in the bag
+                if (st != null && st.Count > 0)
+                {
+                    if (!Ghost.HolyBomb.Place(d, transform.position + transform.forward * 0.6f)) { UIMessageEvent.Warn("No floor to set it on here."); return false; }
+                    st.Count--; if (st.Count <= 0) quickStacks[q] = null;
+                    OnContentsChanged();
+                    UIMessageEvent.Show("You set the holy bomb down, wick up, and step back.", new Color(0.85f, 1f, 0.95f));
+                    Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.5f, 0.7f);
+                    return true;
+                }
+                for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) return DropAt(i);
+                UIMessageEvent.Warn("No holy bombs left.");
+                return false;
+            }
             if (st != null && st.Count > 0)
                 return ConsumeCore(st, () =>
                 {
@@ -250,7 +293,7 @@ namespace Ashvale.Player
                     if (counts[q] > 0) quickStacks[q] = new ItemInstance(d, counts[q]);
                     continue;
                 }
-                if (!QuickAllowed(d)) continue;
+                if (!Holdable(d)) continue;
                 int want = d.maxStack, got = 0;
                 for (int i = 0; i < Bag.Capacity && got < want; i++)
                 {
@@ -269,7 +312,7 @@ namespace Ashvale.Player
         int TopUpQuick(ItemInstance item)
         {
             var d = item.Definition;
-            if (!QuickAllowed(d)) return 0;
+            if (!Holdable(d)) return 0;
             int moved = 0;
             for (int q = 0; q < QuickSlotCount && item.Count > 0; q++)
             {
@@ -339,6 +382,7 @@ namespace Ashvale.Player
             bool safe = false;
             foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
             if (!safe) { UIMessageEvent.Warn("Read it by a safe-zone campfire, with no enemies near."); return false; }
+            if (!Ghost.EzraEscort.Near(transform.position)) { UIMessageEvent.Warn("Ezra is too far away — the scroll would leave him behind. Bring him close first."); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
             UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
             // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon

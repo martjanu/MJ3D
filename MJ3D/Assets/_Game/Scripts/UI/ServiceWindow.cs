@@ -92,7 +92,7 @@ namespace Ashvale.UI
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
-                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Ghost.FogStairs.ChoiceService) return;
+                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -253,12 +253,32 @@ namespace Ashvale.UI
                         run = () => { int k = Mathf.Min(rest.RawMeatCount, per > 0 ? Mathf.FloorToInt(hero.Mana.Current / per) : rest.RawMeatCount); if (k <= 0) return; int done = rest.CookAll(k); if (done > 0) hero.Mana.Spend(done * per); } });
                     break;
                 }
+                case Ghost.ShipsBoat.LeaveService:
+                {
+                    Title.text = "The Boat";
+                    description.text = "Ten planks off her own deck, caulked with pitch and sailcloth, two oars. The moon is full and the sea is clear to the horizon. " +
+                                       "Ezra and your crewmate are waiting by the rail.\n(Your game is saved first.)";
+                    actions.Add(new Action { label = "Lower the boat and leave the galleon", enabled = true, run = () =>
+                    {
+                        Close();
+                        var gs = GameSession.Current;
+                        if (gs != null && gs.SaveGame()) UIMessageEvent.Show("Game saved.", new Color(0.7f, 0.8f, 0.9f));
+                        Cinematics.LowerBoatCutscene.Play();
+                    } });
+                    actions.Add(new Action { label = "Not yet", enabled = true, run = () => Close() });
+                    break;
+                }
                 case Ghost.FogStairs.ChoiceService:
                 {
                     Title.text = "The Black Stairs";
-                    description.text = "Fog pours up the steps, cold as a cellar. You know the way down now — all the way to the hall, if you want it.";
                     var fs = FindFirstObjectByType<Ghost.FogStairs>();
-                    actions.Add(new Action { label = "Down into the hold (the gun deck)", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldTop); } });
+                    var bag = hero.GetComponent<HeroInventory>();
+                    int scroll = -1, scrolls = 0;
+                    for (int i = 0; i < bag.Bag.Capacity; i++) if (bag.Bag[i] != null && bag.Bag[i].Definition.teleportsToTown) { if (scroll < 0) scroll = i; scrolls += bag.Bag[i].Count; }
+                    description.text = "Fog pours up the steps, cold as a cellar. The stairs go down to the gun deck. A teleport scroll would take you straight to the Chained Hall." + (scrolls == 0 ? "\nYou have no teleport scroll." : "");
+                    actions.Add(new Action { label = "Down the stairs (the gun deck)", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldTop); } });
+                    int si = scroll;
+                    actions.Add(new Action { label = "Read a teleport scroll: to the Chained Hall (" + scrolls + " left)", enabled = si >= 0, run = () => { Close(); bag.ReadTeleportScroll(si); } });
                     break;
                 }
                 case Ghost.BuddyLife.FeedService:

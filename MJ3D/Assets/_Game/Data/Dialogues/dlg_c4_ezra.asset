@@ -14,6 +14,81 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_c4_ezra
   nodes:
+  - id: deck
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_ezra_deck
+      value: 0
+    line: The sea, all the way to the edge of the world. I'd forgotten what it looked
+      like. ...Have you anything to eat? A hundred years is a long time between meals.
+    choices:
+    - text: "Here \u2014 eat something."
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c4_ezra_eat
+        value: 0
+    - text: How do we get off her?
+      next: boat
+      conditions: []
+      effects: []
+    - text: Why only under a full moon?
+      next: moon
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: boat
+    entry: 0
+    entryConditions: []
+    line: "A boat. She'd go down under us if we tried to sail her. Your friend can
+      build one \u2014 ten sound planks off this deck, sailcloth for the seams, pitch
+      to caulk her. Pry the planks up, bring him the rest."
+    choices:
+    - text: Something else...
+      next: deck
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: moon
+    entry: 0
+    entryConditions: []
+    line: "She takes you aboard by a full moon, and only by a full moon will she
+      let you go. Every night is full now \u2014 she's nothing left to hide it with.
+      When the boat's ready, wait for dark. Then we go."
+    choices:
+    - text: Something else...
+      next: deck
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: escort
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_ezra_escort
+      value: 0
+    line: "Lead on. I'm right behind you \u2014 and if anything comes, I'll be behind
+      you a good deal further. Up, up. I want to see the sky."
+    choices:
+    - text: Stay close.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: free
     entry: 1
     entryConditions:

@@ -2,6 +2,7 @@ using System.Collections;
 using Ashvale.Audio;
 using Ashvale.Dungeon;
 using Ashvale.Ghost;
+using Ashvale.World;
 using UnityEngine;
 
 namespace Ashvale.Cinematics
@@ -62,6 +63,12 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 0.6f, 0.35f);
         }
 
+        static IEnumerator Freed()
+        {
+            yield return new WaitForSeconds(0.6f);
+            EzraFreedCutscene.Play(true);
+        }
+
         /// <summary>The seal's light bursts out as it cracks and lights the falling chain, then dies.</summary>
         IEnumerator Flash(Vector3 at, Color c)
         {
@@ -95,6 +102,8 @@ namespace Ashvale.Cinematics
             if (st == null) return;
             if (!st.IsBroken(seal)) st.Break(seal, record, true);   // skipped before the snap
             if (record) st.FogNews(Seals.Broken(), 1.5f);
+            // the last chain: he's free (a scene of his own, straight after)
+            if (record && Seals.Broken() >= Seals.All.Length && GameSession.Current != null && !GameSession.Current.Flags.Has(Escape.FreeFlag)) st.StartCoroutine(Freed());
         }
     }
 }

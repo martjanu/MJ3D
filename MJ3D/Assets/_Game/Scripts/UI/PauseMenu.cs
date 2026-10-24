@@ -78,7 +78,7 @@ namespace Ashvale.UI
         void Update()
         {
             if (root == null) return;
-            if (GameInput.PausePressed && !GameWindow.EscConsumedThisFrame && !Cinematics.Cutscene.Active)
+            if (GameInput.PausePressed && !GameWindow.EscConsumedThisFrame && !Cinematics.Cutscene.Active && !Ghost.ReadablePage.IsOpen)
             {
                 if (IsOpen)
                 {

@@ -42,10 +42,12 @@ namespace Ashvale.Dungeon
             if (inv == null) return;
             if (Item.Definition.IsOilLamp) { if (!inv.HoldLantern(Item)) return; }
             else if (inv.Add(Item) <= 0) { UIMessageEvent.Warn("Inventory full"); return; }
-            var s = GameSession.Current;
-            if (s != null && s.Dungeon != null)
+            // forget it in this dungeon's own diff (the hold has its own state: it used to stay there and come back every trip)
+            var dm = DungeonManager.Current;
+            var state = dm != null ? dm.State : null;
+            if (state != null)
             {
-                var list = s.Dungeon.Floor(Floor).lanterns;
+                var list = state.Floor(Floor).lanterns;
                 for (int i = 0; i < list.Count; i++)
                     if ((list[i].Value - transform.position).sqrMagnitude < 0.01f) { list.RemoveAt(i); break; }
             }

@@ -62,10 +62,12 @@ namespace Ashvale.World
         public static float RainBlind { get; set; }
         /// <summary>0..1 a full moon: the black hours become a bright, cold blue night instead.</summary>
         public static float FullMoon { get; set; }
+        /// <summary>0..1: pushes the scene's own fog far out (the galleon's fog lifting as the seals break).</summary>
+        public static float ClearAir { get; set; }
         static readonly Color MoonBlue = new Color(0.55f, 0.68f, 1f), MoonAmbient = new Color(0.16f, 0.22f, 0.38f), MoonSky = new Color(0.1f, 0.15f, 0.3f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; }
+        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; ClearAir = 0f; }
 
         void Update()
         {
@@ -161,6 +163,13 @@ namespace Ashvale.World
                 float blind = Mathf.Clamp01(RainBlind);
                 RenderSettings.fogStartDistance = Mathf.Lerp(Mathf.Lerp(fogStart, view * 0.55f, storm), view * 0.62f, blind);
                 RenderSettings.fogEndDistance = Mathf.Lerp(Mathf.Lerp(fogEnd, view + 14f, storm), view + 7f, blind);
+                if (ClearAir > 0f)
+                {
+                    // a scene's own close fog lifting (the galleon once the seals are broken): out to a far sea haze
+                    float k = Mathf.Clamp01(ClearAir);
+                    RenderSettings.fogStartDistance = Mathf.Lerp(RenderSettings.fogStartDistance, 180f, k);
+                    RenderSettings.fogEndDistance = Mathf.Lerp(RenderSettings.fogEndDistance, 700f, k);
+                }
                 sky = Color.Lerp(sky, sand, storm);
                 if (blind > 0f) sky = Color.Lerp(sky, sky * 0.55f, blind);
                 RenderSettings.fogColor = sky;

@@ -164,6 +164,10 @@ namespace Ashvale.Cinematics
             Add("Alone", "The ghost galleon · the rail", "Nobody fed him: he's dead, and without him there's no way off the ship", () => OnDeck(() => BuddyDeathCutscene.Play()));
             Add("The Chained Hall", "The hold · the Chained Hall", "Down out of the hold: the four seals, the chains, and Ezra Holloway hanging in them", ChainedHallScene);
             Add("A Seal Breaks", "The hold · the Chained Hall", "A relic pressed to a seal: the runes blaze, and the chain snaps off the pillar", SealBreakScene);
+            Add("Free", "The hold · the Chained Hall", "The last chain falls: Ezra stands up out of it — and doesn't know the way out", FreedScene);
+            Add("Clear Water", "The ghost galleon · the deck", "Up on deck with Ezra: the fog is gone, and a boat is the only way off — by a full moon", () => OnDeck(() => DeckClearCutscene.Play()));
+            Add("By Moonlight", "The ghost galleon · the port rail", "The boat goes down, the three of you row away from her — and on to the harbour", () => OnDeck(() => LowerBoatCutscene.Play()));
+            Add("The City of Adventurers", "At sea · the harbour", "Three days later: the city on its hills, and the end of Chapter IV", () => OnDeck(() => HarbourCutscene.Play()));
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
@@ -214,6 +218,19 @@ namespace Ashvale.Cinematics
             int pick = 0;
             for (int i = 0; i < Ghost.Seals.All.Length; i++) if (!Ghost.ChainedHallStage.Current.IsBroken(i)) { pick = i; break; }
             SealBreakCutscene.Play(pick, false);
+            yield return WaitForCutscene(3f);
+        }
+
+        /// <summary>To the hall (its own scene seen, Ezra still in his chains), then he's freed — nothing saved.</summary>
+        IEnumerator FreedScene()
+        {
+            var s = GameSession.Current;
+            if (s != null) { s.Flags.Set(Ghost.Seals.HallSeenFlag, true); s.Flags.Set(Ghost.Escape.FreeFlag, false); s.Flags.Set(Ghost.Escape.EscortFlag, false); }
+            yield return Go(GameSession.HoldScene, GameSession.ArriveHoldHall);
+            for (float t = 0f; t < 8f && (Ghost.ChainedHallStage.Current == null || Ghost.ChainedHallStage.Current.Ezra == null); t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (Ghost.ChainedHallStage.Current == null) { Status("The hall didn't load."); yield break; }
+            EzraFreedCutscene.Play(false);
             yield return WaitForCutscene(3f);
         }
 

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_c4_ezra_up
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_c4_ezra_up
+  title: Up Into the Air
+  description: "Ezra Holloway is free of his chains \u2014 but a hundred years below
+    have left him lost in the ship and too weak to fight. Bring him up through the
+    hold to the galleon's deck. Keep the dead off him: if he falls, you'll both wake
+    in the Chained Hall. (A teleport scroll read in the hall takes you both up.)"
+  main: 1
+  giver: Ezra Holloway
+  turnInHint: Done.
+  objectives:
+  - kind: 5
+    key: c4_ezra_deck
+    count: 1
+    text: Bring Ezra up to the galleon's deck
+  reward:
+    gold: 0
+    xp: 1500
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

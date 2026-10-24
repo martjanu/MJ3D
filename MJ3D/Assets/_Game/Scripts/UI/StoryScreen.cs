@@ -274,6 +274,41 @@ namespace Ashvale.UI
                 : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
+        /// <summary>The end of Chapter IV: off the galleon by moonlight, into the harbour of the City of Adventurers.</summary>
+        public static void ShowChapterFourEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding4();
+        }
+
+        public void ShowEnding4()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All)
+            {
+                if (q.Def == null || !q.Def.id.StartsWith("q_c4")) continue;
+                total++; if (q.State == QuestState.TurnedIn || q.State == QuestState.Complete) turnedIn++;
+            }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days on the galleon", s.Clock.Day.ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            Show("CHAPTER IV · COMPLETE", "THE GHOST GALLEON", "Out of the fog",
+                "Four seals broken, four chains on the planks, and the man who hung in them walking free beside you. The fog that had hidden her for a hundred years is gone; " +
+                "under a full moon you lowered a boat of her own planks and rowed away from an old dead ship. Three days later the City of Adventurers rose out of the sea. " +
+                "Chapter V — coming soon. (Your last save is on the galleon's deck, just before you left her.)",
+                lines,
+                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
         static void RestoreHero()
         {
             foreach (var h in FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);

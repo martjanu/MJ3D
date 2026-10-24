@@ -147,6 +147,23 @@ namespace Ashvale.UI
                 line = "\"A bucket of the sea, boiled down on the roaster, and a twist of leaves off one of them down below. Tastes like a drowned man's boot. Steadies the hands, though.\" (Two cups; you get the bucket back.)" };
             tea.needs.Add(new Need { item = Def("item_bucket_seawater"), count = 1 }); tea.needs.Add(new Need { item = Def("item_tea_leaves"), count = 1 });
             recipes.Add(tea);
+            // the end of the chapter: a boat to row away in (once the fog's gone and Ezra's up)
+            if (s != null && s.Flags.Has(Escape.FogSceneFlag) && !s.Flags.Has(Escape.BoatFlag))
+            {
+                var r = new Recipe { key = "boat", title = "A Boat with Oars", result = null,
+                    line = "\"Planks off her own deck — ten sound ones. Sailcloth for the seams, pitch to caulk her, and I'll shape you two oars out of the spare. She'll hold the three of us as far as we need.\" (He builds it at the rail.)" };
+                r.needs.Add(new Need { item = Def(Escape.PlankId), count = Escape.BoatPlanks });
+                r.needs.Add(new Need { item = cloth, count = Escape.BoatCloth });
+                r.needs.Add(new Need { item = Def(Escape.PitchId), count = Escape.BoatPitch });
+                r.after = n =>
+                {
+                    var gs = GameSession.Current;
+                    if (gs != null) gs.Flags.Set(Escape.BoatFlag, true);
+                    if (GhostShipManager.Current != null) GhostShipManager.Current.BuildEndgameProps();
+                    UIMessageEvent.Show(Who + " works through the day with your knife and his. By the end of it a boat hangs at the port rail, two oars across her thwarts. \"Now we wait for the moon.\"", new Color(0.95f, 0.88f, 0.7f));
+                };
+                recipes.Insert(0, r);
+            }
             // the Hold Chart: a deck copied in for each leaf you've found
             var chart = Def(HoldChart.ItemId);
             if (!HoldChart.Owns(inv) && chart != null)

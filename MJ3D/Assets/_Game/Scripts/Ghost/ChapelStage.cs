@@ -32,6 +32,9 @@ namespace Ashvale.Ghost
         static readonly Color[] GlassColors = { Color.black, new Color(1f, 0.25f, 0.15f), new Color(0.3f, 0.5f, 1f), new Color(1f, 0.8f, 0.3f) };
         static readonly int[] Wanted = { 1, 2, 3, 0 };   // N red, E blue, S gold, W dark
         static readonly int[] Order = { 0, 1, 2, 3 };
+        /// <summary>Which glass (index into <see cref="GlassIds"/>) each side room hides: 0 the Lookout's room (red, sea-chest),
+        /// 1 the Helmsman's cabin (gold, on the hook), 2 the Gunner's store (blue, behind the powder crates).</summary>
+        static readonly int[] RoomGlass = { 0, 2, 1 };
 
         FloorLayout L;
         readonly Light[] fires = new Light[4];
@@ -182,11 +185,17 @@ namespace Ashvale.Ghost
             else if (r == 1) { at = c + new Vector3(1.5f, 1.5f, -1.2f); PropFactory.Primitive(PrimitiveType.Cube, "Hook", transform, Vector3.zero, new Vector3(0.05f, 0.05f, 0.25f), new Color(0.2f, 0.2f, 0.2f)).transform.position = at + Vector3.up * 0.2f; }
             else { at = c + new Vector3(1.3f, 0f, 1.0f); Crates(at + new Vector3(-0.9f, 0f, -0.3f), look, r); at += Vector3.up * 0.3f; }
             var glass = PropFactory.InteractableRoot("Lamp Glass", transform, at, new Vector3(0.5f, 0.5f, 0.5f));
-            var g = PropFactory.Primitive(PrimitiveType.Cube, "Glass", glass.transform, new Vector3(0f, 0.15f, 0f), new Vector3(0.22f, 0.3f, 0.22f), Color.white);
-            var gr = g.GetComponent<Renderer>(); gr.SetPropertyBlock(null); gr.sharedMaterial = Unlit(GlassColors[r + 1]);
+            int gi = RoomGlass[r];   // as the letters say: the Lookout's red, the Helmsman's gold on his hook, the Gunner's blue behind the crates
+            // drawn as the item's own icon, floating and glowing in its colour
+            if (Services.TryGet(out GameDatabase gdb) && gdb.FindItem(GlassIds[gi]) is ItemDefinition gdef && gdef.Icon != null)
+            {
+                var mk = new GameObject("Icon").transform; mk.SetParent(glass.transform, false); mk.localPosition = new Vector3(0f, -0.75f, 0f); mk.localScale = Vector3.one * 0.7f;
+                var gc = GlassColors[gi + 1];
+                mk.gameObject.AddComponent<ChartFindMarker>().Show(gdef.Icon, Color.Lerp(gc, Color.white, 0.25f), new Color(gc.r, gc.g, gc.b, 0.45f));
+            }
             var gl = new GameObject("Glow").AddComponent<Light>(); gl.transform.SetParent(glass.transform, false); gl.transform.localPosition = Vector3.up * 0.3f;
-            gl.type = LightType.Point; gl.color = GlassColors[r + 1]; gl.intensity = 0.7f; gl.range = 2.5f; gl.shadows = LightShadows.None;
-            var pick = glass.AddComponent<GlassPickup>(); pick.itemId = GlassIds[r]; pick.flag = flag; pick.blockedBy = r == 2 ? crateBlock : null;
+            gl.type = LightType.Point; gl.color = GlassColors[gi + 1]; gl.intensity = 0.7f; gl.range = 2.5f; gl.shadows = LightShadows.None;
+            var pick = glass.AddComponent<GlassPickup>(); pick.itemId = GlassIds[gi]; pick.flag = flag; pick.blockedBy = r == 2 ? crateBlock : null;
         }
         GameObject crateBlock;
 
@@ -330,12 +339,22 @@ namespace Ashvale.Ghost
     public class ChapelStatue : MonoBehaviour, IInteractable
     {
         public ChapelStage stage; public int index;
+        public const string BookReadFlag = "c4_chapel_book_read";
         public float InteractRange => 2.4f; public Vector3 InteractPoint => transform.position; public bool CanInteract => true;
         public void Interact(Hero hero)
         {
             if (hero == null) return;
             hero.Movement.Stop();
-            if (index == 3) { ReadablePage.Show("The Chaplain's Book", ChapelStage.Manuscript); return; }
+            // the Chaplain holds his book: the first click reads it, after that he turns like the others
+            var ss = World.GameSession.Current;
+            if (index == 3 && ss != null && !ss.Flags.Has(BookReadFlag))
+            {
+                ss.Flags.Set(BookReadFlag, true);
+                ReadablePage.Show("The Chaplain's Book", ChapelStage.Manuscript);
+                UIMessageEvent.Show("(Click the Chaplain again to turn him; Shift+click him to read his book.)", new Color(0.85f, 0.85f, 0.8f));
+                return;
+            }
+            if (index == 3 && Core.GameInput.ShiftHeld) { ReadablePage.Show("The Chaplain's Book", ChapelStage.Manuscript); return; }
             stage.TurnStatue(index);
         }
     }
@@ -411,6 +430,8 @@ namespace Ashvale.Ghost
         public void Interact(Hero hero) { if (hero != null) hero.Movement.Stop(); Show(title, text); }
 
         static GameObject open;
+        /// <summary>A page is up (Esc puts it down, it doesn't open the pause menu).</summary>
+        public static bool IsOpen => open != null;
         public static void Show(string title, string text)
         {
             if (open != null) Destroy(open);
@@ -436,7 +457,7 @@ namespace Ashvale.Ghost
 
         class PageCloser : MonoBehaviour
         {
-            void Update() { var k = UnityEngine.InputSystem.Keyboard.current; if (k != null && k.escapeKey.wasPressedThisFrame) Close(); }
+            void Update() { var k = UnityEngine.InputSystem.Keyboard.current; if (k != null && k.escapeKey.wasPressedThisFrame) { UI.GameWindow.ConsumeEsc(); Close(); } }
             public void Close() { GameInput.GameplayBlocked = false; AudioDirector.Play(SfxKind.UiClose, 0.6f, 0.9f); Destroy(gameObject); }
             void OnDestroy() { GameInput.GameplayBlocked = false; }
         }

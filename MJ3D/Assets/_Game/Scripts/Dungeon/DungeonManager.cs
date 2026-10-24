@@ -152,6 +152,7 @@ namespace Ashvale.Dungeon
         public void Travel(int direction)
         {
             if (IsLoading) return;
+            if (IsHold && Hero.Current != null && !Ghost.EzraEscort.Near(Hero.Current.transform.position)) { UIMessageEvent.Warn(Ghost.EzraEscort.WaitLine); return; }
             int target = CurrentFloor + direction;
             if (IsHold)
             {
@@ -309,6 +310,13 @@ namespace Ashvale.Dungeon
             return ChainedHall.Arrival(Layout);
         }
 
+        /// <summary>Build the floor you're on again from scratch (Ezra fell in the Chained Hall: wake there).</summary>
+        public void RebuildCurrent()
+        {
+            if (IsLoading || CurrentFloor < 1) return;
+            StartCoroutine(EnterFloor(CurrentFloor, true, false));
+        }
+
         public void GoToFloor(int floor)
         {
             if (IsLoading || floor < 1 || floor > LastFloor) return;
@@ -316,9 +324,34 @@ namespace Ashvale.Dungeon
         }
         public void DebugGoTo(int floor) => GoToFloor(floor);
 
+        /// <summary>Sacks dropped on each floor this visit (not saved: leave the dungeon and they're gone). A floor's own
+        /// sacks are put away when you leave it and come back with it — never on another floor.</summary>
+        readonly Dictionary<int, List<(Vector3 pos, string title, List<ItemInstance> items, double at)>> floorPiles = new Dictionary<int, List<(Vector3, string, List<ItemInstance>, double)>>();
+
+        void StashPiles(int floor)
+        {
+            var list = new List<(Vector3, string, List<ItemInstance>, double)>();
+            foreach (var p in new List<Interaction.DroppedPile>(Interaction.DroppedPile.All))
+            {
+                if (p == null) continue;
+                if (floor > 0 && p.Container != null && !p.Container.IsEmpty)
+                    list.Add((p.transform.position, p.Container.Title, new List<ItemInstance>(p.Container.Items), p.DroppedAt));
+                Destroy(p.gameObject);
+            }
+            if (floor > 0) floorPiles[floor] = list;
+        }
+
+        void RestorePiles(int floor)
+        {
+            if (!floorPiles.TryGetValue(floor, out var list)) return;
+            foreach (var p in list) Interaction.DroppedPile.Restore(p.pos, p.title, p.items, p.at);
+            floorPiles.Remove(floor);
+        }
+
         IEnumerator EnterFloor(int floor, bool fromAbove, bool countVisit = true)
         {
             int prevFloor = CurrentFloor;
+            StashPiles(prevFloor);
             IsLoading = true;
             EventBus.Publish(new FloorLoadingEvent { floor = floor });
             var hero = Hero.Current;
@@ -357,6 +390,7 @@ namespace Ashvale.Dungeon
             if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
             if (!IsHollow && miniBoss != null && floor == miniBossFloor) TempleFeatures.SpawnWarden(enemyPrefab, miniBoss, Layout, enemiesRoot, staging);
             SpawnPlacedLights(diff);
+            RestorePiles(floor);
             ApplyLighting();
             Debug.Log($"[Dungeon] Floor {floor} seed {Layout.seed} (attempt {Layout.attempts}): gen {genMs} ms, total {sw.ElapsedMilliseconds} ms, " +
                       $"{Layout.chambers.Count} chambers, {Layout.enemies.Count} enemies, {Layout.chests.Count} chests, safe zone {Layout.HasSafeZone}");
@@ -370,6 +404,15 @@ namespace Ashvale.Dungeon
                 hero.Movement.Warp(arrive);
                 hero.Movement.AcceptInput = hero.IsAlive;
                 if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SnapToTarget();
+                // Chapter IV's end: Ezra walks up through the hold with you
+                if (IsHold && Ghost.Escape.Escorting)
+                {
+                    bool fell = Ghost.EzraEscort.WakeInHall;
+                    Ghost.EzraEscort.WakeInHall = false;
+                    var ez = Ghost.EzraEscort.SpawnNear(propsRoot, hero.transform.position, hero.transform.forward);
+                    if (ez != null) ez.HealFully();
+                    if (fell) UIMessageEvent.Warn("...You come to on the gallery of the Chained Hall, Ezra beside you, both of you breathing. Start the climb again — and keep them off him.");
+                }
             }
             IsLoading = false;
             EventBus.Publish(new FloorEnteredEvent { floor = floor, firstVisit = first });
@@ -975,7 +1018,22 @@ namespace Ashvale.Dungeon
         public void PlaceLight(ItemInstance item, Vector3 position)
         {
             SpawnPlacedLight(item, position);
-            State.Floor(CurrentFloor).lanterns.Add(new KeyValuePair<string, Vector3>(item.Definition.id, position));
+            State.Floor(CurrentFloor).lanterns.Add(new KeyValuePair<string, Vector3>(LanternKey(item), position));
+        }
+
+        /// <summary>A set-down lantern as remembered in the floor diff: its id and how much oil is left ("id|oil";
+        /// older saves have the id alone = full).</summary>
+        public static string LanternKey(ItemInstance item) => item.Definition.id + "|" + item.Durability.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+        public static ItemInstance LanternFromKey(string key, GameDatabase db)
+        {
+            if (string.IsNullOrEmpty(key) || db == null) return null;
+            int bar = key.IndexOf('|');
+            var def = db.FindItem(bar < 0 ? key : key.Substring(0, bar));
+            if (def == null) return null;
+            float dur = -1f;
+            if (bar >= 0) float.TryParse(key.Substring(bar + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out dur);
+            return new ItemInstance(def, 1, Rarity.Common, null, dur);
         }
 
         void SpawnPlacedLight(ItemInstance item, Vector3 position)
@@ -991,9 +1049,8 @@ namespace Ashvale.Dungeon
             Services.TryGet(out GameDatabase db);
             foreach (var l in diff.lanterns)
             {
-                var def = db != null ? db.FindItem(l.Key) : null;
-                if (def == null) continue;
-                SpawnPlacedLight(new ItemInstance(def), l.Value);
+                var it = LanternFromKey(l.Key, db);
+                if (it != null) SpawnPlacedLight(it, l.Value);
             }
         }
 

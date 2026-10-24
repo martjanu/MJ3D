@@ -204,6 +204,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a6cd1d2553dbf2541989e45c09298425, type: 2}
   - {fileID: 11400000, guid: 0e5ecce00198b8f4cb886faef0819687, type: 2}
   - {fileID: 11400000, guid: d747dd980e6e6c940815de5be0739244, type: 2}
+  - {fileID: 11400000, guid: 779fb0b1335537240ae767c4643fea73, type: 2}
   skills:
   - {fileID: 11400000, guid: 942afba4f31b42a4da5c25911dee012d, type: 2}
   - {fileID: 11400000, guid: fc1c0a3038ef05943b2978e1128963f9, type: 2}
@@ -309,3 +310,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: f12ecfadaee1b5f47a4dfd72b3654170, type: 2}
   - {fileID: 11400000, guid: ff7edea3c7cf01e44954431be6e47173, type: 2}
   - {fileID: 11400000, guid: ec4af812d66157643a309c6944e7aa03, type: 2}
+  - {fileID: 11400000, guid: 2ed05a3aa3acd46498cd1605f8f17b5e, type: 2}
+  - {fileID: 11400000, guid: a01fd5e9bd708d940a6b0a7d47a1d2e5, type: 2}

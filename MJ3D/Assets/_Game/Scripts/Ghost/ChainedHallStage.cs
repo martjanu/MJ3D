@@ -106,6 +106,8 @@ namespace Ashvale.Ghost
         {
             var c = AI.Chapter4Content.Get();
             if (c == null || c.ezra == null) return;
+            var ss = GameSession.Current;
+            if (ss != null && ss.Flags.Has(Escape.FreeFlag)) return;   // out of his chains: he walks with you (EzraEscort), or he's gone up
             var parent = new GameObject("Ezra").transform; parent.SetParent(transform, false);
             Ezra = NpcSpawner.Spawn(c.ezra, parent);
             Ezra.Direct(true);
@@ -422,6 +424,7 @@ namespace Ashvale.Ghost
             var dm = DungeonManager.Current;
             if (dm == null || dm.IsLoading) return;
             if (!AI.EnemyAI.CheckSafeToLeave(hero.transform.position)) return;
+            if (!EzraEscort.Near(hero.transform.position)) { UIMessageEvent.Warn(EzraEscort.WaitLine); return; }
             UIMessageEvent.Show(ChainedHall.BranchNames[branch] + ". " + Lines[branch], new Color(0.78f, 0.82f, 0.88f));
             Audio.AudioDirector.Play(Audio.SfxKind.Stairs, 0.8f, 0.9f, transform.position);
             dm.GoToFloor(HoldFloors.BranchStart(branch));

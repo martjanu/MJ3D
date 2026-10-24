@@ -222,8 +222,11 @@ namespace Ashvale.Ghost
             var s = World.GameSession.Current;
             if (s == null || !s.Flags.Has(takenFlag))
             {
-                var relic = PropFactory.Primitive(PrimitiveType.Sphere, "Relic", root.transform, new Vector3(0f, 1.35f, 0f), Vector3.one * 0.28f, glow);
-                var l = new GameObject("Glow").AddComponent<Light>(); l.transform.SetParent(relic.transform, false);
+                // the relic drawn as its own icon over the pedestal's top
+                var relic = new GameObject("Relic").transform; relic.SetParent(root.transform, false); relic.localPosition = new Vector3(0f, 0.45f, 0f);
+                if (Services.TryGet(out GameDatabase rdb) && rdb.FindItem(relicId) is ItemDefinition rdef && rdef.Icon != null)
+                    relic.gameObject.AddComponent<ChartFindMarker>().Show(rdef.Icon, Color.Lerp(glow, Color.white, 0.3f), new Color(glow.r, glow.g, glow.b, 0.5f));
+                var l = new GameObject("Glow").AddComponent<Light>(); l.transform.SetParent(relic, false); l.transform.localPosition = Vector3.up * 1.1f;
                 l.type = LightType.Point; l.color = glow; l.intensity = 1.3f; l.range = 4f; l.shadows = LightShadows.None;
             }
             var p = root.AddComponent<RelicPedestal>();

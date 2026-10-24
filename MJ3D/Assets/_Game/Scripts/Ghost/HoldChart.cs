@@ -213,7 +213,10 @@ namespace Ashvale.Ghost
         float phase;
         static Sprite disc;
 
-        public void Show(Sprite sprite)
+        public void Show(Sprite sprite) => Show(sprite, new Color(1f, 0.93f, 0.72f), new Color(1f, 0.85f, 0.45f, 0.55f));
+
+        /// <summary>An item lying in the world, drawn as its own icon (tinted) over a soft glow — never a bare cube.</summary>
+        public void Show(Sprite sprite, Color tint, Color glow)
         {
             phase = Random.value * 6f;
             var go = new GameObject("Icon");
@@ -222,7 +225,7 @@ namespace Ashvale.Ghost
             go.transform.localScale = Vector3.one * 0.85f;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
-            sr.color = new Color(1f, 0.93f, 0.72f);
+            sr.color = tint;
             icon = go.transform;
             if (disc == null) disc = MakeDisc();
             var rg = new GameObject("Glow");
@@ -232,7 +235,7 @@ namespace Ashvale.Ghost
             rg.transform.localScale = Vector3.one * 1.4f;
             var rr = rg.AddComponent<SpriteRenderer>();
             rr.sprite = disc;
-            rr.color = new Color(1f, 0.85f, 0.45f, 0.55f);
+            rr.color = glow;
             ring = rg.transform;
         }
 
