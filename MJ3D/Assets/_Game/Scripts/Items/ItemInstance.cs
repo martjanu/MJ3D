@@ -48,6 +48,9 @@ namespace Ashvale.Items
 
         readonly List<StatBonus> affixes;
 
+        /// <summary>A copy of this item with its own count (this stack is left as it is).</summary>
+        public ItemInstance Copy(int count) => new ItemInstance(Definition, count, Rarity, new List<StatBonus>(affixes), Durability, Upgrade) { Tag = Tag };
+
         public ItemInstance(ItemDefinition def, int count = 1, Rarity rarity = Rarity.Common, List<StatBonus> rolledAffixes = null, float durability = -1f, int upgrade = 0)
         {
             Definition = def;

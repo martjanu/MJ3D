@@ -45,7 +45,7 @@ namespace Ashvale.Ghost
             var s = World.GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float k = Mathf.Clamp01(World.DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart) * 1.6f);
-            var c = new Color(0.62f * k, 0.6f * k, 0.6f * k, 0.11f * k);
+            var c = new Color(0.62f * k, 0.6f * k, 0.6f * k, 0.11f * k * (1f - Seals.FogLifted));   // each broken seal thins it
             mat.color = c;
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", c);
             for (int i = 0; i < sheets.Length; i++)

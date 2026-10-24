@@ -163,6 +163,7 @@ namespace Ashvale.Cinematics
             Add("He collapses", "The ghost galleon · the rail", "Nothing to eat: the survivor goes down at the rail — two hours to feed him", () => OnDeck(() => BuddyFaintCutscene.Play(true, 120)));
             Add("Alone", "The ghost galleon · the rail", "Nobody fed him: he's dead, and without him there's no way off the ship", () => OnDeck(() => BuddyDeathCutscene.Play()));
             Add("The Chained Hall", "The hold · the Chained Hall", "Down out of the hold: the four seals, the chains, and Ezra Holloway hanging in them", ChainedHallScene);
+            Add("A Seal Breaks", "The hold · the Chained Hall", "A relic pressed to a seal: the runes blaze, and the chain snaps off the pillar", SealBreakScene);
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
@@ -190,6 +191,21 @@ namespace Ashvale.Cinematics
             if (s != null) s.Flags.Set(Ghost.Seals.HallSeenFlag, false);   // the hall plays it on the first visit
             yield return Go(GameSession.HoldScene, GameSession.ArriveHoldHall);
             yield return WaitForCutscene(12f);
+        }
+
+        /// <summary>Straight to the hall (its own scene already seen), then the first seal still standing breaks — nothing saved.</summary>
+        IEnumerator SealBreakScene()
+        {
+            var s = GameSession.Current;
+            if (s != null) s.Flags.Set(Ghost.Seals.HallSeenFlag, true);
+            yield return Go(GameSession.HoldScene, GameSession.ArriveHoldHall);
+            for (float t = 0f; t < 8f && Ghost.ChainedHallStage.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (Ghost.ChainedHallStage.Current == null) { Status("The hall didn't load."); yield break; }
+            int pick = 0;
+            for (int i = 0; i < Ghost.Seals.All.Length; i++) if (!Ghost.ChainedHallStage.Current.IsBroken(i)) { pick = i; break; }
+            SealBreakCutscene.Play(pick, false);
+            yield return WaitForCutscene(3f);
         }
 
         IEnumerator OnGhostShip()

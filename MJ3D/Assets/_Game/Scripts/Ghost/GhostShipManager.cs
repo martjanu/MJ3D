@@ -373,7 +373,8 @@ namespace Ashvale.Ghost
             bool dead = Life != null && Life.Dead;
             var col = new Color(0.95f, 0.85f, 0.7f);
             if (dead) UIMessageEvent.Show("You lift the cord over his head. The whistle is ice-cold, and heavier than brass should be.", col);
-            else UIMessageEvent.Show(BuddyName + ": \"Of the crew's? I've nothing of — wait.\" He digs in his coat and pulls out a little brass whistle on a cord. \"Found it on the deck the day we came aboard. A bosun's whistle. Never blew it. Didn't feel right. Take it.\"", col);
+            else UIMessageEvent.Show(BuddyName + ": \"Found it on deck the day we came aboard. A bosun's whistle. Never blew it — didn't feel right. Take it.\"", col);
+            UIMessageEvent.Show("Bosun's Whistle — quest item, in your bags. Press it to the Bosun's Seal.", new Color(1f, 0.85f, 0.55f));
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 0.9f, hero.transform.position);
         }
 
@@ -436,15 +437,20 @@ namespace Ashvale.Ghost
 
         // ---------------- every frame: the fog, the safe deck, the days ----------------
 
+        float fogLift = -1f;
+
         void Update()
         {
+            if (fogLift < 0f) fogLift = Seals.FogLifted;   // (as it was when you came up: no slow clearing on arrival)
             var s = S;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float day = DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart);
             // fog everywhere, the deck too: a grey wall a few metres past her rails by day, black by night
             // the title menu: she herself stays clear, the fog is a solid grey wall just past her (start ~60 m, end ~125 m)
-            DayNightLighting.StormFog = titleBackdrop ? 1f : 0.8f;
-            DayNightLighting.StormViewDistance = titleBackdrop ? 110f : 32f;
+            // every seal broken in the Chained Hall lifts a quarter of it; all four, and it's gone
+            fogLift = Mathf.MoveTowards(fogLift, Seals.FogLifted, Time.deltaTime * 0.25f);
+            DayNightLighting.StormFog = (titleBackdrop ? 1f : 0.8f) * (1f - fogLift);
+            DayNightLighting.StormViewDistance = Mathf.Lerp(titleBackdrop ? 110f : 32f, 200f, fogLift);
             DayNightLighting.StormColor = Color.Lerp(new Color(0.01f, 0.01f, 0.012f), new Color(0.46f, 0.42f, 0.41f), Mathf.Clamp01(day * 1.6f));
             if (!ready) return;
             // her deck is safe: you heal and rest easy aboard
@@ -581,6 +587,22 @@ namespace Ashvale.Ghost
                 }));
                 return;
             }
+            // you've seen the Chained Hall and he still has the bosun's whistle: he comes over with it (once; after that it's
+            // a choice in his talk)
+            if (s != null && s.Flags.Has(Seals.HallSeenFlag) && !s.Flags.Has(Seals.WhistleTakenFlag) && !s.Flags.Has(Seals.WhistleOfferedFlag) && Time.time >= nextAsk)
+            {
+                nextAsk = Time.time + 60f;
+                fisher.StartCoroutine(fisher.AskForFood(hero.transform, () =>
+                {
+                    var h = Hero.Current;
+                    if (h == null || Buddy == null || UI.DialogueWindow.IsOpen || Cinematics.Cutscene.Active) return;
+                    s.Flags.Set(Seals.WhistleOfferedFlag, true);
+                    s.Flags.Set(Seals.WhistleOfferFlag, true);
+                    Buddy.Interact(h);
+                    StartCoroutine(ClearFlagSoon(Seals.WhistleOfferFlag));
+                }));
+                return;
+            }
             // worn out at the rod: a slow walk round the deck
             if (Life.Energy < 0.5f && Time.time >= nextStroll)
             {
@@ -590,6 +612,13 @@ namespace Ashvale.Ghost
                 for (int i = 0; i < n; i++) pts[i] = OnDeck(new Vector2(Random.Range(-4.5f, 4.5f), Random.Range(-8f, 18f)));
                 fisher.StartCoroutine(fisher.Stroll(pts));
             }
+        }
+
+        IEnumerator ClearFlagSoon(string flag)
+        {
+            yield return null; yield return null;
+            var s = S;
+            if (s != null) s.Flags.Set(flag, false);
         }
 
         IEnumerator ClearAskFlag()

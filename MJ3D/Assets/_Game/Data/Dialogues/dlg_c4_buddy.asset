@@ -76,6 +76,31 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: whistle
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_whistle_offer
+      value: 0
+    line: "You've been down there. Down the black stairs \u2014 I can see it on you.
+      Listen... whatever's below wants something of this ship's crew, doesn't it?
+      I might have a thing. Found it on the deck the day we came aboard."
+    choices:
+    - text: Show me.
+      next: 
+      conditions:
+      - kind: 1
+        key: c4_whistle_taken
+        value: 0
+      effects:
+      - kind: 11
+        key: c4_whistle
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: asks
     entry: 1
     entryConditions:
@@ -117,6 +142,19 @@ MonoBehaviour:
       that roaster of yours and keep a couple by \u2014 a man can't fish on an empty
       belly. Whatever I've got, help yourself."
     choices:
+    - text: Do you have anything that belonged to this ship's crew?
+      next: 
+      conditions:
+      - kind: 0
+        key: c4_hall_seen
+        value: 0
+      - kind: 1
+        key: c4_whistle_taken
+        value: 0
+      effects:
+      - kind: 11
+        key: c4_whistle
+        value: 0
     - text: What have you got on you?
       next: 
       conditions: []
@@ -157,19 +195,6 @@ MonoBehaviour:
     entryConditions: []
     line: Go on, then.
     choices:
-    - text: Do you have anything that belonged to this ship's crew?
-      next: 
-      conditions:
-      - kind: 0
-        key: c4_hall_seen
-        value: 0
-      - kind: 1
-        key: c4_whistle_taken
-        value: 0
-      effects:
-      - kind: 11
-        key: c4_whistle
-        value: 0
     - text: A few questions.
       next: ask
       conditions: []

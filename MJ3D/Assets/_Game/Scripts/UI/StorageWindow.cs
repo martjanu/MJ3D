@@ -61,7 +61,7 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold per stack; taking back is free.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold a time; taking back is free. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
             leftTitle = UIFactory.Text("Left", page, "Stored: click to take back", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
@@ -142,7 +142,7 @@ namespace Ashvale.UI
             if (it == null) return;
             if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold.", true); return; }
             if (WorldStash.Storage.Count >= WorldStash.StorageSlots && !CanMerge(it)) { Say("The chest is full.", true); return; }
-            var taken = inv.Bag.TakeAt(bi);
+            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack, for one fee)
             if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }
             inv.Bag.SpendGold(Economy.HeroTrading.FeeFor(WorldStash.DepositFee));
             inv.NotifyChanged();
@@ -161,12 +161,10 @@ namespace Ashvale.UI
         {
             if (i >= WorldStash.Storage.Count) return;
             var it = WorldStash.Storage[i];
-            int before = it.Count;
-            int added = inv.Add(it);
+            int added = StackMove.ToHero(WorldStash.Storage, i, inv);
             if (added <= 0) { Say("No room in your bags.", true); return; }
-            if (added >= before) WorldStash.Storage.RemoveAt(i); else it.Count = before - added;
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.7f, 1f);
-            Say("Took " + it.Name + ".", false);
+            Say("Took " + it.Name + (added > 1 ? " ×" + added : "") + ".", false);
             Refresh();
         }
 

@@ -42,6 +42,8 @@ namespace Ashvale.Core
         }
 
         /// <summary>Run (held, Left Shift by default): faster, burning stamina.</summary>
+        /// <summary>Shift held (either one): a click on a stack moves the whole stack instead of one.</summary>
+        public static bool ShiftHeld => K != null && (K.leftShiftKey.isPressed || K.rightShiftKey.isPressed);
         public static bool RunHeld => K != null && !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Held(GameAction.Run);
 
         /// <summary>Quick slot 1 / 2 (keys 1 and 2): use a potion or food from the bags.</summary>

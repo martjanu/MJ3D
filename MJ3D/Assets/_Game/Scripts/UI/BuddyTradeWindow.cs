@@ -10,7 +10,7 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// Chapter IV: "What have you got on you?" — the crewmate's things on the left (click = take), yours on the right
-    /// (click = hand him the whole stack). Cooked food you give him he eats when he's hungry; his waterskin lives here.
+    /// (click = hand him one, Shift+click = the whole stack). Cooked food you give him he eats when he's hungry; his waterskin lives here.
     /// Opened from his dialogue (service "c4_trade"); closes if you walk off.
     /// </summary>
     public class BuddyTradeWindow : GameWindow
@@ -68,7 +68,7 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            hint = UIFactory.Text("Hint", content, "Hand him cooked food and he'll eat it when he's hungry. Whatever he carries is his to keep — or to give back.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            hint = UIFactory.Text("Hint", content, "Hand him cooked food and he'll eat it when he's hungry. Whatever he carries is his to keep — or to give back. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
@@ -169,7 +169,7 @@ namespace Ashvale.UI
             var life = Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.Life : null;
             bool food = Ghost.BuddyLife.IsFood(it.Definition);
             if (!food && life != null && life.Hungry) { Say(Who + " pushes it back. \"Food first, friend. Something to eat — raw fish will do, I'll cook it.\"", true); return; }
-            var taken = inv.Bag.TakeAt(bi);
+            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack)
             if (!Ghost.BuddyLife.AddTo(WorldStash.Buddy, taken)) { inv.Add(taken); Say(Who + " has no room for more.", true); return; }
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.9f);
@@ -189,12 +189,10 @@ namespace Ashvale.UI
             var list = WorldStash.Buddy;
             if (i >= list.Count) return;
             var it = list[i];
-            int before = it.Count;
-            int added = inv.Add(it);
+            int added = StackMove.ToHero(list, i, inv);
             if (added <= 0) { Say("No room in your bags.", true); return; }
-            if (added >= before) list.RemoveAt(i); else it.Count = before - added;
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.7f, 1f);
-            Say("You take the " + it.Name + ".", false);
+            Say("You take the " + it.Name + (added > 1 ? " ×" + added : "") + ".", false);
             Refresh();
         }
 

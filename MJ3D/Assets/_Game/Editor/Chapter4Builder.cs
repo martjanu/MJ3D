@@ -57,6 +57,14 @@ namespace Ashvale.EditorTools
                 new DialogueNode { id = "down", entry = true, entryConditions = Flag(BuddyLife.DownFlag),
                     line = "He's lying on the deck by the rail, grey-faced, barely breathing. The rod has slipped from his hand. He hasn't eaten — he needs food, now.",
                     choices = new[] { C("Feed him...", "", new DialogueEffect { kind = EffectKind.OpenService, key = BuddyLife.FeedService, value = 0 }), C("Not now.", "") } },
+                // he came over to you himself once you'd seen the Chained Hall: he has something of the crew's
+                new DialogueNode { id = "whistle", entry = true, entryConditions = Flag(Seals.WhistleOfferFlag),
+                    line = "You've been down there. Down the black stairs — I can see it on you. Listen... whatever's below wants something of this ship's crew, doesn't it? I might have a thing. Found it on the deck the day we came aboard.",
+                    choices = new[]
+                    {
+                        CIf(new[] { Not(Seals.WhistleTakenFlag) }, "Show me.", "", Custom("c4_whistle")),
+                        C("Not now.", ""),
+                    } },
                 // he came over to you himself: hungry, and nothing left to eat
                 new DialogueNode { id = "asks", entry = true, entryConditions = Flag(BuddyLife.AsksFlag),
                     line = "There you are. Listen... I've had nothing since yesterday, and they're not biting — not a nibble. My belly's chewing on my backbone. Could you spare me something to eat? Enough to fill me up, if you can. I'm no use to anyone like this.",
@@ -72,6 +80,7 @@ namespace Ashvale.EditorTools
                     line = "Fog, fog and more fog. The fish don't seem to mind it. I cook my own on that roaster of yours and keep a couple by — a man can't fish on an empty belly. Whatever I've got, help yourself.",
                     choices = new[]
                     {
+                        CIf(new[] { Is(Seals.HallSeenFlag), Not(Seals.WhistleTakenFlag) }, "Do you have anything that belonged to this ship's crew?", "", Custom("c4_whistle")),
                         C("What have you got on you?", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyTradeWindow.ServiceId, value = 0 }),
                         CIf(new[] { Not(HolyBomb.HintFlag) }, "Can you make anything?", "", new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyCraftWindow.ServiceId, value = 0 }),
                         CIf(new[] { Is(HolyBomb.HintFlag) }, "Can you make anything? Holy bombs, say?", "", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.AskedFlag, value = 1 }, new DialogueEffect { kind = EffectKind.OpenService, key = UI.BuddyCraftWindow.ServiceId, value = 0 }),
@@ -81,7 +90,6 @@ namespace Ashvale.EditorTools
                     line = "Go on, then.",
                     choices = new[]
                     {
-                        CIf(new[] { Is(Seals.HallSeenFlag), Not(Seals.WhistleTakenFlag) }, "Do you have anything that belonged to this ship's crew?", "", Custom("c4_whistle")),
                         C("A few questions.", "ask"),
                         C("Never mind.", ""),
                     } },

@@ -10,7 +10,7 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// Chapter IV: one of the two sea-chests in the galleon's deckhouse — 4×3 slots on the left (click to take), your
-    /// bags on the right (click to put the whole stack in). Whatever is inside stays there, safe, for good.
+    /// bags on the right (click puts one in, Shift+click the whole stack). Whatever is inside stays there, safe, for good.
     /// Services "c4_chest_0" and "c4_chest_1"; closes if you walk off.
     /// </summary>
     public class DeckChestWindow : GameWindow
@@ -72,13 +72,13 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            var hint = UIFactory.Text("Hint", content, "Whatever you leave in here stays safe. Click a stack in your bags to put it in; click one in the chest to take it.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            var hint = UIFactory.Text("Hint", content, "Whatever you leave in here stays safe. Click your things to put them in, the chest's to take them. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 740f, 40f);
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -44f), new Vector2(750f, 330f));
             leftTitle = UIFactory.Text("Left", page, "In the chest", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
             UIFactory.TopLeft(leftTitle.rectTransform, 0f, 0f, 300f, 22f);
-            var rightTitle = UIFactory.Text("Right", page, "You carry: click to put it in", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
+            var rightTitle = UIFactory.Text("Right", page, "You carry: click to put in", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
             UIFactory.TopLeft(rightTitle.rectTransform, RightX, 0f, 400f, 22f);
             stored = new ItemSlotView[WorldStash.DeckChestSlots];
             for (int i = 0; i < stored.Length; i++)
@@ -148,7 +148,7 @@ namespace Ashvale.UI
             var it = inv.Bag[bi];
             if (it == null) return;
             if (it.Definition.IsBoundQuestItem) { Say("You'd better keep that on you.", true); return; }
-            var taken = inv.Bag.TakeAt(bi);
+            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack)
             if (!Ghost.BuddyLife.AddTo(Box, taken)) { inv.Bag.Add(taken); Say("The chest is full.", true); Refresh(); return; }
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.85f);
@@ -161,12 +161,10 @@ namespace Ashvale.UI
             var box = Box;
             if (i >= box.Count) return;
             var it = box[i];
-            int before = it.Count;
-            int added = inv.Add(it);
+            int added = StackMove.ToHero(box, i, inv);
             if (added <= 0) { Say("No room in your bags.", true); return; }
-            if (added >= before) box.Remove(it); else it.Count = before - added;
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.7f, 1f);
-            Say("You take the " + it.Name + ".", false);
+            Say("You take the " + it.Name + (added > 1 ? " ×" + added : "") + ".", false);
             Refresh();
         }
 

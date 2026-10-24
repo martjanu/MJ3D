@@ -244,23 +244,50 @@ namespace Ashvale.Ghost
         // ---------------- the seals ----------------
 
         /// <summary>Break seal i (the relic has been spent): the rune dies, the chain falls, Ezra breathes easier.</summary>
-        public void Break(int i)
+        /// <summary>The seal's runes blaze up just before it breaks (the cutscene's first beat).</summary>
+        public void Flare(int i)
         {
+            foreach (var ch in chains)
+                if (ch.seal == i && ch.rune != null) StartCoroutine(FlareRune(ch.rune));
+            AudioDirector.Play(SfxKind.Creak, 0.8f, 1.4f, ChainedHall.PillarCentre(L, i));
+        }
+
+        IEnumerator FlareRune(Light l)
+        {
+            float b = l.intensity;
+            for (float t = 0f; t < 1.4f && l != null; t += Time.unscaledDeltaTime) { l.intensity = b * (1f + 5f * t / 1.4f) * (0.85f + 0.3f * Mathf.PerlinNoise(t * 9f, 0f)); yield return null; }
+        }
+
+        public bool IsBroken(int i) => brokenNow.Contains(i) || (GameSession.Current != null && GameSession.Current.Flags.Has(Seals.All[i].Flag));
+        readonly HashSet<int> brokenNow = new HashSet<int>();
+
+        /// <summary>Ezra's word after the n-th seal goes.</summary>
+        public static string EzraLine(int n) => n == 1 ? "Ahh... One less. I can feel my hands again." : n == 2 ? "Two. The cold's going out of me. Keep going." : n == 3 ? "Three... One more, and I'll stand on my own feet for the first time in a hundred years." : "Free. Free...! Thank you. You don't know what you've done for me.";
+
+        /// <summary>Break a seal: its chain snaps off the pillar and falls. <paramref name="record"/> false = the cutscene
+        /// gallery (nothing saved); <paramref name="quiet"/> = the cutscene says Ezra's line itself.</summary>
+        public void Break(int i, bool record = true, bool quiet = false)
+        {
+            if (!brokenNow.Add(i)) return;
             var seal = Seals.All[i];
-            GameSession.Mark(seal.Flag);
+            if (record) GameSession.Mark(seal.Flag);
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.6f, ChainedHall.PillarCentre(L, i));
             AudioDirector.Play(SfxKind.Thud, 1f, 0.8f, ChainedHall.PillarCentre(L, i));
             VFX.SpellVfx.Burst(ChainedHall.PillarCentre(L, i) + Vector3.up * 3.3f, 2.5f, seal.glow);
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.4f);
             foreach (var ch in chains) if (ch.seal == i) Drop(ch, false);
-            int n = Seals.Broken();
-            if (n >= 4) GameSession.Mark("c4_seals_all");
+            int n = record ? Seals.Broken() : Mathf.Max(1, brokenNow.Count);
+            if (record && n >= 4) GameSession.Mark("c4_seals_all");
             string who = "Ezra Holloway";
             var col = new Color(0.78f, 0.85f, 0.95f);
+            if (quiet) return;
             UIMessageEvent.Show("The " + seal.pillarName.ToLowerInvariant() + " cracks from top to bottom. Its chain drops to the planks with a crash.", new Color(0.9f, 0.85f, 0.7f));
-            string line = n == 1 ? "Ahh... One less. I can feel my hands again." : n == 2 ? "Two. The cold's going out of me. Keep going." : n == 3 ? "Three... One more, and I'll stand on my own feet for the first time in a hundred years." : "Free. Free...! Thank you. You don't know what you've done for me.";
-            StartCoroutine(Say(who + ": \"" + line + "\"", col, 1.4f));
+            StartCoroutine(Say(who + ": \"" + EzraLine(n) + "\"", col, 1.4f));
+            FogNews(n, 4.5f);
         }
+
+        /// <summary>Up on deck the fog lifts by a quarter for every seal: a line to say so.</summary>
+        public void FogNews(int n, float delay) => StartCoroutine(Say(n >= 4 ? "Far above, something gives way. The fog that wrapped the ship is gone." : "A breath of wind comes down the stairs. Up on deck, the fog must be thinning.", new Color(0.75f, 0.85f, 0.95f), delay));
 
         IEnumerator Say(string text, Color c, float delay) { yield return new WaitForSeconds(delay); UIMessageEvent.Show(text, c); }
 
@@ -278,11 +305,19 @@ namespace Ashvale.Ghost
             var links = new List<Transform>();
             foreach (Transform t in ch.root) if (t.name == "Link" || t.name == "Shackle") links.Add(t);
             var start = new List<Vector3>(); foreach (var t in links) start.Add(t.position);
-            float dur = instant ? 0f : 0.6f;
-            for (float t = 0f; t < dur; t += Time.deltaTime)
+            // it snaps at the pillar: the links there go first, the drop runs along the chain to his wrist
+            float span = Mathf.Max(0.1f, Vector3.Distance(ch.a, ch.b));
+            var delay = new List<float>();
+            foreach (var p in start) delay.Add(Mathf.Clamp01(Vector3.Distance(new Vector3(p.x, ch.a.y, p.z), ch.a) / span) * 0.5f);
+            float dur = instant ? 0f : 0.55f;
+            for (float t = 0f; t < dur + 0.5f && !instant; t += Time.deltaTime)
             {
-                float k = (t / dur) * (t / dur);
-                for (int i = 0; i < links.Count; i++) { var p = start[i]; links[i].position = new Vector3(p.x, Mathf.Lerp(p.y, 0.05f, k), p.z); }
+                for (int i = 0; i < links.Count; i++)
+                {
+                    float u = Mathf.Clamp01((t - delay[i]) / dur); u *= u;
+                    var p = start[i];
+                    links[i].position = new Vector3(p.x, Mathf.Lerp(p.y, 0.05f, u), p.z);
+                }
                 yield return null;
             }
             for (int i = 0; i < links.Count; i++) { var p = start[i]; links[i].position = new Vector3(p.x, 0.05f, p.z); }
@@ -337,7 +372,7 @@ namespace Ashvale.Ghost
             }
             inv.RemoveItems(relic, 1);
             UIMessageEvent.Show("You press the " + seal.relicName + " to the runes. They flare — and the light runs out of them like water.", seal.glow);
-            if (stage != null) stage.Break(index);
+            if (stage != null) Cinematics.SealBreakCutscene.Play(index, true);   // a short scene: the chain snaps off the pillar
         }
     }
 
