@@ -58,6 +58,23 @@ namespace Ashvale.Ghost
                 }
                 loot.Changed += () => { if (loot.IsEmpty) s.Flags.Set("c4_still_chest", true); };
             }
+            // lockers along both long walls, every few metres: somewhere to vanish from the great one's sight
+            int placedL = 0;
+            for (int x = 8; x < L.width - 8; x += 6)
+                for (int side = 0; side < 2; side++)
+                {
+                    int cx = x + (side == 0 ? 0 : 3), y = -1;
+                    if (cx >= L.width) continue;
+                    // the open cell nearest that long wall (the hall's floor doesn't start at the map's edge)
+                    if (side == 0) { for (int yy = 0; yy < L.height; yy++) if (L.IsOpen(cx, yy)) { y = yy; break; } }
+                    else { for (int yy = L.height - 1; yy >= 0; yy--) if (L.IsOpen(cx, yy)) { y = yy; break; } }
+                    if (y < 0) continue;
+                    var c = new Vector2Int(cx, y);
+                    Vector3 wall = !L.IsOpen(c.x, c.y - 1) ? Vector3.back : !L.IsOpen(c.x, c.y + 1) ? Vector3.forward : Vector3.zero;
+                    if (wall == Vector3.zero) continue;
+                    SilentDeckStage.MakeLocker(transform, L.CellToWorld(c) + wall * (L.cellSize * 0.5f - 0.35f), -wall, look);
+                    placedL++;
+                }
             if (SilentDeckStage.Eye.Instance == null) new GameObject("Stealth Eye").AddComponent<SilentDeckStage.Eye>();
         }
     }

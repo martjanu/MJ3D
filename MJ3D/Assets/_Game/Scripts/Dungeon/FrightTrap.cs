@@ -9,7 +9,7 @@ namespace Ashvale.Dungeon
     public enum FrightKind { Plank, Corpse, DoorSlam, Porthole, GhostThrough, Hanged }
 
     /// <summary>
-    /// A jumpscare in the galleon's hold (Chapter IV). Nothing here hurts — it costs sanity: a plank gives way under
+    /// A jumpscare in the galleon's hold (Chapter IV). Nothing here hurts — it costs sanity and strikes you with Fear (2 s): a plank gives way under
     /// you (−8), a body drops out of a hatch above (−12), a door slams and the lamp by it goes out (−5), a face
     /// looks in at a porthole and is gone (−8), a ghost runs straight through you (−10), a hanged sailor swings out of
     /// the dark into your face (−12). Each one fires once per visit, with a sound sting and a short camera jolt.
@@ -128,7 +128,7 @@ namespace Ashvale.Dungeon
                 {
                     AudioDirector.Play(SfxKind.Creak, 1f, 1.3f, transform.position);
                     AudioDirector.Play(SfxKind.Thud, 0.8f, 1.2f, transform.position);
-                    if (mind != null) mind.Fright(cost, "A plank gives way under you — you catch yourself on the edge of the hole.");
+                    FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "A plank gives way under you — you catch yourself on the edge of the hole.");
                     hero.Movement.Stop();
                     bool had = hero.Movement.AcceptInput;
                     hero.Movement.AcceptInput = false;
@@ -162,7 +162,7 @@ namespace Ashvale.Dungeon
                     b.position = land + Vector3.up * 0.22f;
                     b.rotation = Quaternion.LookRotation(fwd) * Quaternion.Euler(90f, 0f, 20f);
                     AudioDirector.Play(SfxKind.Thud, 1f, 0.85f, land);
-                    if (mind != null) mind.Fright(cost, "A body drops out of the hatch above — right in front of you. Its eyes are open.");
+                    FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "A body drops out of the hatch above — right in front of you. Its eyes are open.");
                     break;
                 }
                 case FrightKind.DoorSlam:
@@ -174,7 +174,7 @@ namespace Ashvale.Dungeon
                         yield return null;
                     }
                     AudioDirector.Play(SfxKind.Thud, 1f, 1.1f, transform.position);
-                    if (mind != null) mind.Fright(cost, "The door slams. The lamp beside it gutters... and goes out.");
+                    FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "The door slams. The lamp beside it gutters... and goes out.");
                     for (int i = 0; i < 5 && lamp != null; i++)
                     {
                         lamp.intensity = i % 2 == 0 ? 0.2f : 1.1f;
@@ -188,7 +188,7 @@ namespace Ashvale.Dungeon
                     if (prop == null) break;
                     prop.gameObject.SetActive(true);
                     AudioDirector.Play(SfxKind.Whisper, 0.9f, 0.7f, prop.position);
-                    if (mind != null) mind.Fright(cost, "A white face at the porthole, looking in at you — then there's only black glass.");
+                    FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "A white face at the porthole, looking in at you — then there's only black glass.");
                     yield return new WaitForSeconds(0.4f);
                     prop.gameObject.SetActive(false);
                     break;
@@ -210,7 +210,7 @@ namespace Ashvale.Dungeon
                         if (!hit && (ghost.position - hero.transform.position).sqrMagnitude < 1.2f)
                         {
                             hit = true;
-                            if (mind != null) mind.Fright(cost, "Something cold runs straight through you — through you — and on into the wall.");
+                            FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "Something cold runs straight through you — through you — and on into the wall.");
                         }
                         yield return null;
                     }
@@ -239,7 +239,7 @@ namespace Ashvale.Dungeon
                         swing.localRotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(Mathf.Lerp(start, 0f, Mathf.SmoothStep(0f, 1f, t / 0.55f)), 0f, 0f);
                         yield return null;
                     }
-                    if (mind != null) mind.Fright(cost, "A hanged man swings out of the dark into your face, rope creaking.");
+                    FearEffect.Strike(hero, transform.position); if (mind != null) mind.Fright(cost, "A hanged man swings out of the dark into your face, rope creaking.");
                     var sway = swing.gameObject.AddComponent<Sway>();
                     sway.baseRot = Quaternion.LookRotation(-fwd);
                     break;

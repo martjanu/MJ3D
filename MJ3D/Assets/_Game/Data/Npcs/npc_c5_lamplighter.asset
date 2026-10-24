@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_lamplighter
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_lamplighter
+  displayName: Old Tobin
+  title: Lamplighter
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 6064083400195233127, guid: 570b54b689ef0ce4eb686b6d154df5ed, type: 3}
+  dialogue: {fileID: 0}
+  schedule:
+  - startHour: 19
+    spot: vm_square_1
+    activity: lighting the lamps
+  - startHour: 20
+    spot: vm_lane_Harbour_1
+    activity: lighting the lamps
+  - startHour: 22
+    spot: vm_door_Lowtown_117
+    activity: at home
+  - startHour: 6
+    spot: vm_door_Lowtown_328
+    activity: asleep
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

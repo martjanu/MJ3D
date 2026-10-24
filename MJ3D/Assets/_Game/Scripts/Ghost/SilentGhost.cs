@@ -59,21 +59,64 @@ namespace Ashvale.Ghost
     public class SilentGhost : MonoBehaviour
     {
         public static readonly List<SilentGhost> All = new List<SilentGhost>();
-        enum State { Patrol, Curious, Chase, Return }
+        enum State { Patrol, Curious, Chase, Return, Linger }
 
         public float sightDeg = 80f, patrolSpeed = 1.6f, chaseSpeed = 2.7f, drainPerSecond = 1.1f;
+        /// <summary>A touch: this much sanity, and this share of the hero's max health.</summary>
+        public const float TouchSanity = 8f, TouchDamage = 0.12f;
         public bool Gone { get; private set; }
         public bool Chasing => state == State.Chase;
         public float Awareness { get; private set; }
 
-        NavMeshAgent agent;
+        WallWalker agent;
         State state;
         Vector3[] route;
         int leg;
-        float wait, lastSeen = -99f, nextTouch, curiousUntil, bob;
+        float wait, lastSeen = -99f, nextTouch, curiousUntil, bob, lingerUntil, lingerAngle;
+        Vector3 lingerAt;
         Vector3 curiousAt;
-        Transform visual;
+        Transform visual, ring;
         Light lamp;
+
+        /// <summary>The ghost glows: every part of it lit from inside in its own pale colour (it shows in the pitch dark).</summary>
+        static void Glow(GameObject vis, Color tint)
+        {
+            foreach (var r in vis.GetComponentsInChildren<Renderer>())
+                foreach (var m in r.materials)
+                {
+                    if (m == null || !m.HasProperty("_EmissionColor")) continue;
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", tint * 1.4f);
+                }
+        }
+
+        static Sprite ringSprite;
+        static Transform MakeRing(Transform parent, Color tint)
+        {
+            if (ringSprite == null)
+            {
+                const int n = 64;
+                var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                        float a = r > 1f ? 0f : Mathf.Clamp01(1f - Mathf.Abs(r - 0.78f) / 0.2f) * 0.85f + Mathf.Clamp01(1f - r) * 0.3f;
+                        px[y * n + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
+                    }
+                tex.SetPixels32(px); tex.Apply(false);
+                ringSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
+            }
+            var go = new GameObject("Spirit Ring");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+            go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = ringSprite;
+            sr.color = new Color(tint.r, tint.g, tint.b, 0.6f);
+            return go.transform;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => All.Clear();
@@ -85,21 +128,23 @@ namespace Ashvale.Ghost
             go.transform.position = route[0];
             var g = go.AddComponent<SilentGhost>();
             g.route = route;
-            g.agent = go.AddComponent<NavMeshAgent>();
-            g.agent.radius = 0.4f; g.agent.height = 1.8f; g.agent.speed = g.patrolSpeed; g.agent.angularSpeed = 240f; g.agent.acceleration = 6f;
-            g.agent.obstacleAvoidanceType = ObstacleAvoidanceType.NoObstacleAvoidance;
-            g.agent.areaMask = NavMesh.AllAreas;
+            // they drift straight through bulkheads and walls: no paths, just the shortest way to where they're going
+            g.agent = go.AddComponent<WallWalker>();
+            g.agent.speed = g.patrolSpeed;
             var vis = CreatureVisual.Build(CreatureKind.Ghost, go.transform, tint, 1.05f);
             g.visual = vis.transform;
             foreach (var r in vis.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Glow(vis.gameObject, tint);
             g.lamp = new GameObject("Spirit Light").AddComponent<Light>();
             g.lamp.transform.SetParent(go.transform, false); g.lamp.transform.localPosition = Vector3.up * 1.3f;
-            g.lamp.type = LightType.Point; g.lamp.color = new Color(0.6f, 0.8f, 1f); g.lamp.intensity = 0.9f; g.lamp.range = 4.5f; g.lamp.shadows = LightShadows.None;
+            g.lamp.type = LightType.Point; g.lamp.color = new Color(0.6f, 0.8f, 1f); g.lamp.intensity = 1.6f; g.lamp.range = 6f; g.lamp.shadows = LightShadows.None;
+            // a pale ring under it on the planks: you can see where it is, and which way it's drifting, even in the dark
+            g.ring = MakeRing(go.transform, tint);
             All.Add(g);
             return g;
         }
 
-        void OnDestroy() => All.Remove(this);
+        void OnDestroy() { All.Remove(this); if (state == State.Chase) Stealth.Chasers = Mathf.Max(0, Stealth.Chasers - 1); }
 
         void Update()
         {
@@ -125,11 +170,32 @@ namespace Ashvale.Ghost
                     else Patrol();
                     break;
                 case State.Curious:
+                    if (Stealth.Hidden != null) { state = State.Return; agent.speed = patrolSpeed; agent.SetDestination(route[leg]); break; }
                     if (Awareness >= 1f) { BeginChase(hero); break; }
                     if (Lured(hero, dist) && (hero.transform.position - curiousAt).sqrMagnitude > 4f) { curiousAt = hero.transform.position; agent.SetDestination(curiousAt); curiousUntil = Time.time + 6f; }
                     if (Time.time >= curiousUntil || (!agent.pathPending && agent.remainingDistance < 1f && Time.time >= curiousUntil - 3f)) { state = State.Return; agent.speed = patrolSpeed; agent.SetDestination(route[leg]); }
                     break;
+                case State.Linger:
+                    // hovering about the hiding place, looking; come out too soon and it has you again
+                    if (Stealth.Hidden == null && Awareness >= 1f) { BeginChase(hero); break; }
+                    if (Time.time >= lingerUntil) { state = State.Return; agent.speed = patrolSpeed; agent.SetDestination(route[leg]); break; }
+                    if (!agent.pathPending && agent.remainingDistance < 0.6f)
+                    {
+                        lingerAngle += Random.Range(70f, 140f);
+                        agent.SetDestination(lingerAt + Quaternion.Euler(0f, lingerAngle, 0f) * Vector3.forward * Random.Range(1.6f, 2.8f));
+                    }
+                    break;
                 case State.Chase:
+                    // you've hidden: it loses you at once and drifts back to its rounds
+                    // you've hidden: it stops hunting at once, but drifts round where it lost you for a while before it gives up
+                    if (Stealth.Hidden != null)
+                    {
+                        Awareness = Mathf.Min(Awareness, 0.5f); state = State.Linger; agent.speed = patrolSpeed;
+                        lingerAt = Stealth.Hidden.transform.position; lingerUntil = Time.time + Random.Range(5f, 8f); lingerAngle = Random.value * 360f;
+                        agent.SetDestination(lingerAt + Quaternion.Euler(0f, lingerAngle, 0f) * Vector3.forward * 2.2f);
+                        Stealth.Chasers = Mathf.Max(0, Stealth.Chasers - 1);
+                        break;
+                    }
                     if (Time.time - lastSeen > 6f && Awareness <= 0.01f) { state = State.Return; agent.speed = patrolSpeed; agent.SetDestination(route[leg]); Stealth.Chasers = Mathf.Max(0, Stealth.Chasers - 1); break; }
                     if (Time.time - lastSeen < 1.5f) agent.SetDestination(hero.transform.position);
                     if (sees)
@@ -141,13 +207,18 @@ namespace Ashvale.Ghost
                     {
                         nextTouch = Time.time + 2.2f;
                         var mind = hero.GetComponent<HeroSanity>();
-                        if (mind != null) mind.Fright(6f, "Its hand goes through your chest, and the cold of it stops your heart for a beat.", false);
+                        if (mind != null) mind.Fright(TouchSanity, "Its hand goes through your chest, and the cold of it stops your heart for a beat.", false);
+                        // the cold of it hurts as well: a share of your health, so it bites at any level
+                        var hd = hero.Damageable;
+                        if (hd != null && hd.Health != null && !hd.Invulnerable)
+                            hd.ApplyDamage(Combat.DamageInfo.Simple(Mathf.Max(8f, hd.Health.Max * TouchDamage), Combat.DamageType.Spirit, gameObject));
                         AudioDirector.Play(SfxKind.Wail, 0.6f, 1.3f, transform.position);
                         if (hero.Movement != null && hero.Movement.Agent != null && hero.Movement.Agent.enabled) hero.Movement.Agent.velocity = to.normalized * 6f;
                     }
                     break;
             }
-            if (lamp != null) lamp.intensity = state == State.Chase ? 1.6f + 0.4f * Mathf.Sin(Time.time * 9f) : 0.9f;
+            if (lamp != null) lamp.intensity = state == State.Chase ? 2.4f + 0.5f * Mathf.Sin(Time.time * 9f) : 1.6f;
+            if (ring != null) ring.localScale = Vector3.one * (state == State.Chase ? 1.5f + 0.15f * Mathf.Sin(Time.time * 9f) : 1.25f + 0.08f * Mathf.Sin(bob * 2f));
             if (Awareness > Stealth.Awareness) Stealth.Awareness = Awareness;
         }
 
@@ -193,10 +264,16 @@ namespace Ashvale.Ghost
         }
 
         /// <summary>A holy bomb: torn apart.</summary>
+        /// <summary>Which of its deck's ghosts this is (remembered when banished, so it stays gone for the trip).</summary>
+        public int id = -1, floor;
+        public const int KillIdBase = 5000;
+
         public void Banish()
         {
             if (Gone) return;
             Gone = true;
+            var dm = Dungeon.DungeonManager.Current;
+            if (id >= 0 && dm != null && dm.State != null) { var fd = dm.State.Floor(floor); if (!fd.killed.Contains(KillIdBase + id)) fd.killed.Add(KillIdBase + id); }
             if (state == State.Chase) Stealth.Chasers = Mathf.Max(0, Stealth.Chasers - 1);
             AudioDirector.Play(SfxKind.Wail, 1f, 1.6f, transform.position);
             if (agent != null) agent.enabled = false;
@@ -274,5 +351,51 @@ namespace Ashvale.Ghost
         }
 
         void OnDestroy() { if (inside != null) Out(); }
+
+        static Sprite hideIcon;
+        /// <summary>A hiding place you can see in the dark: a small closed-eye sign floating over it and a cool glow at its foot.</summary>
+        public static void Mark(Transform spot, Vector3 local)
+        {
+            if (hideIcon == null) hideIcon = Resources.Load<Sprite>("Icons/map_hide");
+            if (hideIcon == null) return;
+            var mk = new GameObject("Hide Mark").transform; mk.SetParent(spot, false); mk.localPosition = local; mk.localScale = Vector3.one * 0.8f;
+            mk.gameObject.AddComponent<ChartFindMarker>().Show(hideIcon, new Color(0.65f, 0.9f, 1f, 0.85f), new Color(0.45f, 0.75f, 1f, 0.35f));
+        }
+    }
+}
+
+namespace Ashvale.Ghost
+{
+    /// <summary>
+    /// How a spirit of the Silent Decks moves: straight to where it's going, through bulkheads and walls, at its own
+    /// height above the planks. Shaped like the bits of a NavMeshAgent the ghost uses, so its brain reads the same.
+    /// </summary>
+    public class WallWalker : MonoBehaviour
+    {
+        public float speed = 1.6f;
+        Vector3 dest;
+        bool has;
+        public bool pathPending => false;
+        public bool hasPath => has;
+        public bool isOnNavMesh => true;
+        public float remainingDistance { get { Vector3 d = dest - transform.position; d.y = 0f; return has ? d.magnitude : 0f; } }
+
+        public void SetDestination(Vector3 to) { dest = to; has = true; }
+        public void ResetPath() => has = false;
+
+        void Update()
+        {
+            if (!has) return;
+            Vector3 p = transform.position;
+            Vector3 d = dest - p; d.y = 0f;
+            float dist = d.magnitude;
+            if (dist < 0.05f) { has = false; return; }
+            Vector3 step = d / dist * Mathf.Min(dist, speed * Time.deltaTime);
+            p += step;
+            p.y = Mathf.MoveTowards(p.y, dest.y, Time.deltaTime * 2f);
+            transform.position = p;
+            var face = Quaternion.LookRotation(d);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, face, 240f * Time.deltaTime);
+        }
     }
 }

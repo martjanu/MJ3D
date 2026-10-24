@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_noble_m
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_noble_m
+  displayName: Lord Edric Hallow
+  title: Nobleman
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 1334042350498920484, guid: b2acd51b767813e4e924d612461192e7, type: 3}
+  dialogue: {fileID: 0}
+  schedule:
+  - startHour: 9
+    spot: vm_grand_hotel_door
+    activity: at the Sovereign
+  - startHour: 13
+    spot: vm_square_1
+    activity: at the market
+  - startHour: 17
+    spot: vm_lane_CrownHill_1
+    activity: strolling
+  - startHour: 21
+    spot: vm_door_CrownHill_244
+    activity: at home
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

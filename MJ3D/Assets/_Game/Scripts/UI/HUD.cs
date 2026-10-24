@@ -28,6 +28,7 @@ namespace Ashvale.UI
         bool quickDirty = true;
 
         public Canvas Canvas => canvas;
+        public SkillDefinition SlotSkill(int i) => caster != null && i >= 0 && i < SkillCaster.SlotCount ? caster.GetSlot(i) : null;
 
         class SkillSlotView
         {
@@ -85,6 +86,9 @@ namespace Ashvale.UI
                 v.timer = UIFactory.Text("Timer", rt, "", 22, Color.white); UIFactory.Fill(v.timer.rectTransform);
                 v.key = UIFactory.Text("Key", rt, KeyBindings.Label(SkillActions[i]), 15, new Color(1f, 1f, 1f, 0.85f), TextAnchor.UpperLeft);
                 UIFactory.Fill(v.key.rectTransform, 6f);
+                // hover: the skill's card (mana, damage per target, range...)
+                var hov = rt.gameObject.AddComponent<SkillSlotHover>(); hov.hud = this; hov.index = i;
+                v.frame.raycastTarget = true;
                 slots[i] = v;
             }
 
@@ -170,5 +174,17 @@ namespace Ashvale.UI
             castBar.SetVisible(casting);
             if (casting) castBar.Set(caster.CastProgress01 * 100f, 100f);
         }
+    }
+
+    /// <summary>Mouse over a skill-bar slot: show that skill's card; off it: hide.</summary>
+    public class SkillSlotHover : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
+    {
+        public HUD hud; public int index;
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e)
+        {
+            var s = hud != null ? hud.SlotSkill(index) : null;
+            if (s != null) ItemTooltip.ShowText(SkillTooltip.Describe(s, Hero.Current));
+        }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => ItemTooltip.Hide();
     }
 }

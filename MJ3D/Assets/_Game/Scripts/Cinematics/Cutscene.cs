@@ -243,6 +243,7 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = t / 0.25f; yield return null; }
             subtitleGroup.alpha = 1f;
             float cps = 34f; int shown = 0, since = 0; float acc = 0f;
+            int accent = VoiceAccent.ForSpeaker(who); int per = VoiceAccent.Of(accent).lettersPerSyllable + 1;
             while (shown < text.Length)
             {
                 acc += Time.unscaledDeltaTime * cps;
@@ -250,10 +251,10 @@ namespace Ashvale.Cinematics
                 {
                     acc -= 1f;
                     char ch = text[shown++];
-                    if (char.IsLetter(ch) && voicePitch > 0f && ++since >= 3)
+                    if (char.IsLetter(ch) && voicePitch > 0f && ++since >= per)
                     {
                         since = 0;
-                        AudioDirector.Play(Vowel(ch), 0.55f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
+                        AudioDirector.PlayVoice(accent, ch, 0.55f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
                     }
                 }
                 line.text = text.Substring(0, shown);

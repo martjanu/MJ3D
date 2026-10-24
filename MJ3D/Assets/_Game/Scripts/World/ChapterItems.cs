@@ -33,7 +33,7 @@ namespace Ashvale.World
 
         /// <summary>The chapter the save is in (by the chapter-start flags).</summary>
         public static int Current(Dialogue.StoryFlags f) =>
-            f.Has("chapter4_started") ? 4 : f.Has("chapter3_started") ? 3 : f.Has("chapter2_started") ? 2 : 1;
+            f.Has("chapter5_started") ? 5 : f.Has("chapter4_started") ? 4 : f.Has("chapter3_started") ? 3 : f.Has("chapter2_started") ? 2 : 1;
 
         /// <summary>Does this item belong to a chapter that's over?</summary>
         public static bool Stale(ItemDefinition d, int chapter)

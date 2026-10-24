@@ -46,6 +46,8 @@ namespace Ashvale.World
 
         /// <summary>Hour to show when there is no game session (title screen background). -1 = off.</summary>
         public static float PreviewHour { get; set; } = -1f;
+        /// <summary>Whether the street lamps are lit right now (windows and such follow it).</summary>
+        public static bool LampsOn { get; private set; } = true;
 
         /// <summary>Hour forced by a cutscene (dawn establishing shot, dusk memory). -1 = follow the clock.</summary>
         public static float OverrideHour { get; set; } = -1f;
@@ -181,7 +183,7 @@ namespace Ashvale.World
             bool on = day < lampsOnBelow;
             if (on != lampsOn && lamps != null)
             {
-                lampsOn = on;
+                lampsOn = on; LampsOn = on;
                 foreach (var l in lamps) if (l != null) l.enabled = on;
             }
         }

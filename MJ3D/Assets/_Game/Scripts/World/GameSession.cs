@@ -45,6 +45,8 @@ namespace Ashvale.World
         public const string GhostShipScene = "GhostShip";
         /// <summary>Chapter IV: the generated hold under the galleon (down the black stairs) and its arrivals.</summary>
         public const string HoldScene = "ShipHold", ArriveHoldTop = "hold_top", ArriveFromHold = "from_hold";
+        /// <summary>Chapter V: Vellmark, the City of Adventurers (arrival on the middle pier).</summary>
+        public const string VellmarkScene = "Vellmark", ArriveChapter5 = "chapter5";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";

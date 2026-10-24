@@ -331,12 +331,13 @@ namespace Ashvale.UI
                             if (!bag.RemoveItems(sea, 1)) return;
                             if (pail != null) bag.Bag.Add(new Items.ItemInstance(pail, 1));
                             sess.Flags.SetNumber(WKey, Mathf.Min(Ghost.GhostShipManager.FilterMax, sess.Flags.Number(WKey, 0) + Ghost.GhostShipManager.BucketDrinks));
-                            int salt = sess.Flags.Number(SKey, 0) + 1;   // every bucket leaves its salt on the cloth
+                            int left = Random.Range(1, 6);   // every bucket leaves its salt on the cloth: 1-5 pinches
+                            int salt = sess.Flags.Number(SKey, 0) + left;
                             sess.Flags.SetNumber(SKey, salt);
                             Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.4f, 1.3f);
                             UIMessageEvent.Show(salt >= Ghost.GhostShipManager.FilterSaltMax
                                 ? "You tip the bucket in. The water barely seeps through — the cloth is crusted grey with salt. Scrape it before the next bucket."
-                                : "You tip the bucket into the filter. Clean drops start to fall into the barrel. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
+                                : "You tip the bucket into the filter. Clean drops start to fall into the barrel, and it leaves " + left + " pinch" + (left == 1 ? "" : "es") + " of salt on the cloth. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
                         } });
                     actions.Add(new Action { label = saltReady > 0 ? "Scrape off the salt (" + saltReady + ")" : "Scrape off the salt (none yet)", enabled = saltReady > 0 && saltDef != null, run = () =>
                         {

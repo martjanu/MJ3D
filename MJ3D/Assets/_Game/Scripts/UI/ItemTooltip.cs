@@ -64,11 +64,23 @@ namespace Ashvale.UI
         public static void Hide()
         {
             if (instance == null) return;
-            instance.shown = null;
+            instance.shown = null; instance.plain = false;
             instance.panel.gameObject.SetActive(false);
         }
 
-        void LateUpdate() { if (shown != null) Follow(); }
+        /// <summary>Any rich text (a skill card, say), following the mouse like an item tooltip.</summary>
+        public static void ShowText(string richText)
+        {
+            if (instance == null) return;
+            if (string.IsNullOrEmpty(richText)) { Hide(); return; }
+            instance.shown = null; instance.plain = true;
+            instance.text.text = richText;
+            instance.panel.gameObject.SetActive(true);
+            instance.Follow();
+        }
+        bool plain;
+
+        void LateUpdate() { if (shown != null || plain) Follow(); }
 
         void Follow()
         {

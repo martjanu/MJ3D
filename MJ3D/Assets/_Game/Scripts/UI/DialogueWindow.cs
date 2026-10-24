@@ -98,6 +98,8 @@ namespace Ashvale.UI
             fullLine = r.Node.line.Replace("{name}", GameSessionName());
             shownChars = 0f; lastChar = 0; line.text = "";
             voicePitch = VoicePitch(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
+            accent = Audio.VoiceAccent.ForSpeaker(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
+            if (accent == Audio.VoiceAccent.Current() && npc.Definition != null) accent = Audio.VoiceAccent.ForSpeaker(npc.DisplayName);
             int n = r.Choices.Count;
             for (int i = 0; i < answers.Length; i++)
             {
@@ -146,6 +148,7 @@ namespace Ashvale.UI
         const float CharsPerSecond = 48f;
         string fullLine = "";
         float shownChars, voicePitch = 1f;
+        int accent = Audio.VoiceAccent.Ashvale;
         int lastChar, sinceVoice;
 
         /// <summary>Each NPC gets a stable voice pitch from its id (0.75 - 1.45).</summary>
@@ -177,10 +180,10 @@ namespace Ashvale.UI
             while (lastChar < target)
             {
                 char c = fullLine[lastChar++];
-                if (char.IsLetter(c) && ++sinceVoice >= 2)
+                if (char.IsLetter(c) && ++sinceVoice >= Audio.VoiceAccent.Of(accent).lettersPerSyllable)
                 {
                     sinceVoice = 0;
-                    Audio.AudioDirector.Play(VowelFor(c), 0.45f, voicePitch * Random.Range(0.92f, 1.1f));
+                    Audio.AudioDirector.PlayVoice(accent, c, 0.45f, voicePitch * Random.Range(0.92f, 1.1f));
                 }
                 else if (!char.IsLetter(c)) sinceVoice = 1;
             }

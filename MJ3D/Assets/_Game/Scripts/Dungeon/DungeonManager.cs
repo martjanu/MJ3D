@@ -224,17 +224,8 @@ namespace Ashvale.Dungeon
         {
             var mind = hero.GetComponent<Survival.HeroSanity>();
             if (mind != null && Survival.HeroSanity.Active) mind.Fright(8f, null, false);
-            Vector3 away = hero.transform.position - from; away.y = 0f;
-            away = away.sqrMagnitude > 0.01f ? away.normalized : -hero.transform.forward;
-            hero.transform.rotation = Quaternion.LookRotation(away, Vector3.up);
-            hero.Movement.AcceptInput = false;
-            var pc = hero.GetComponent<Player.PlayerCombat>(); if (pc != null) pc.ClearTarget();
-            hero.Status.ApplySlow(0.4f, 1.2f);
-            hero.Status.ApplyFear(1f);   // no attacks, no spells while it lasts
-            hero.Movement.MoveTo(hero.transform.position + away * 2.5f);
-            UIMessageEvent.Show("FEAR — your legs carry you away from it.", new Color(0.8f, 0.85f, 1f));
-            yield return new WaitForSeconds(1f);
-            if (hero != null && hero.IsAlive) { hero.Movement.Stop(); hero.Movement.AcceptInput = true; }
+            Survival.FearEffect.Strike(hero, from);
+            yield break;
         }
 
         // ---------------- the Hold Chart (Chapter IV) ----------------

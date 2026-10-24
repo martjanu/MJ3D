@@ -32,8 +32,10 @@ namespace Ashvale.Ghost
             var rooms = new List<Chamber>();
             foreach (var ch in L.chambers) if (ch.radius >= 1.5f && Vector2.Distance(ch.center, L.stairsUp) > 7f) rooms.Add(ch);
             rooms.Sort((a, b) => a.center.x.CompareTo(b.center.x));
-            int ghosts = Mathf.Clamp(rooms.Count / 3, 3, 6) + (L.floor - HoldFloors.SilentFirst);
+            int ghosts = Mathf.Clamp(rooms.Count / 2, 6, 10) + 2 * (L.floor - HoldFloors.SilentFirst);   // plenty of them: the bombs are how you thin them out
             var tints = new[] { new Color(0.62f, 0.8f, 0.95f), new Color(0.7f, 0.9f, 0.85f), new Color(0.78f, 0.75f, 0.95f) };
+            var dmS = DungeonManager.Current;
+            var diff = dmS != null && dmS.State != null ? dmS.State.Floor(L.floor) : null;
             for (int g = 0; g < ghosts && rooms.Count > 0; g++)
             {
                 int from = Mathf.FloorToInt(rooms.Count * g / (float)ghosts);
@@ -42,7 +44,9 @@ namespace Ashvale.Ghost
                 for (int i = from; i <= to; i++) { var p = L.CellToWorld(rooms[i].center); if (NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) pick.Add(hit.position); }
                 if (pick.Count < 2) continue;
                 if (rng.Chance(0.5f)) pick.Reverse();
-                SilentGhost.Spawn(transform, pick.ToArray(), tints[g % tints.Length]);
+                if (diff != null && diff.killed.Contains(SilentGhost.KillIdBase + g)) continue;   // banished earlier this trip: gone
+                var sg = SilentGhost.Spawn(transform, pick.ToArray(), tints[g % tints.Length]);
+                sg.id = g; sg.floor = L.floor;
             }
             // lockers against the cabin walls (never in the gangway)
             int yc = Mathf.FloorToInt(L.height * 0.5f);
@@ -50,13 +54,19 @@ namespace Ashvale.Ghost
             foreach (var e in L.enemies) used.Add(e.cell);
             foreach (var c in L.chests) used.Add(c.cell);
             int lockers = 0;
-            for (int tries = 0; tries < 400 && lockers < 8 + (L.floor - HoldFloors.SilentFirst) * 2; tries++)
+            int wantLockers = 18 + (L.floor - HoldFloors.SilentFirst) * 3;   // plenty: never far to the next place to hide
+            var placed = new List<Vector2Int>();
+            for (int tries = 0; tries < 2000 && lockers < wantLockers; tries++)
             {
                 var c = new Vector2Int(rng.Range(3, L.width - 3), rng.Range(1, L.height - 1));
                 if (!L.IsOpen(c) || used.Contains(c) || Mathf.Abs(c.y - yc) <= 2) continue;
                 Vector3 wall = Vector3.zero;
                 if (!L.IsOpen(c.x, c.y - 1)) wall = Vector3.back; else if (!L.IsOpen(c.x, c.y + 1)) wall = Vector3.forward; else continue;
                 if (Vector2.Distance(c, L.stairsUp) < 3f) continue;
+                bool crowded = false;
+                foreach (var q in placed) if (Vector2.Distance(q, c) < 4.5f) { crowded = true; break; }
+                if (crowded) continue;   // spread out along the whole deck
+                placed.Add(c);
                 used.Add(c); used.Add(c + Vector2Int.left); used.Add(c + Vector2Int.right);
                 Locker(L.CellToWorld(c) + wall * (L.cellSize * 0.5f - 0.35f), -wall, look);
                 lockers++;
@@ -64,11 +74,15 @@ namespace Ashvale.Ghost
             if (Eye.Instance == null) new GameObject("Stealth Eye").AddComponent<Eye>();
         }
 
-        void Locker(Vector3 at, Vector3 facing, ShipHoldLook look)
+        void Locker(Vector3 at, Vector3 facing, ShipHoldLook look) => MakeLocker(transform, at, facing, look);
+
+        /// <summary>A tall sailor's locker against a wall, its doors facing out: you can hide in it. Marked with a faint
+        /// glow and a little closed-eye sign so you can find it in the dark.</summary>
+        public static GameObject MakeLocker(Transform parent, Vector3 at, Vector3 facing, ShipHoldLook look)
         {
             var root = new GameObject("Locker");
             root.layer = Layers.Interactable;
-            root.transform.SetParent(transform, false);
+            root.transform.SetParent(parent, false);
             root.transform.SetPositionAndRotation(at, Quaternion.LookRotation(facing));
             var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0f, 1f, 0f); box.size = new Vector3(1.1f, 2f, 0.7f);
             var wood = look != null ? look.darkWood : null;
@@ -79,6 +93,8 @@ namespace Ashvale.Ghost
             PropFactory.Primitive(PrimitiveType.Sphere, "Knob", root.transform, new Vector3(-0.05f, 1f, 0.39f), Vector3.one * 0.06f, new Color(0.5f, 0.4f, 0.2f));
             for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Cube, "Slat", root.transform, new Vector3(0f, 1.5f + i * 0.12f, 0.38f), new Vector3(0.9f, 0.03f, 0.01f), new Color(0.12f, 0.1f, 0.08f));
             var h = root.AddComponent<HidingSpot>(); h.front = new Vector3(0f, 0f, 0.9f);
+            HidingSpot.Mark(root.transform, new Vector3(0f, 1.25f, 0.55f));
+            return root;
         }
 
         /// <summary>The eye on the HUD (top centre): opens as a spirit notices you, red while one hunts you.</summary>

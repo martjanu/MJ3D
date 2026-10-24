@@ -16,8 +16,8 @@ namespace Ashvale.Ghost
     /// A holy bomb (Chapter IV): a corked bottle of blessed brine with a salt-packed cloth wick, made by the survivor
     /// on deck from sea salt, lantern oil and sailcloth. Right-click it in the bag and it is set down where you stand
     /// as a mine. A ghost (anything with the Ghost tag, the silent patrols above all) that drifts over it sets it off:
-    /// everything ghostly within its small radius is destroyed outright — and so is every other bomb lying in that
-    /// radius, so they must be spaced out. Nothing else is harmed. Pick it up again by clicking it.
+    /// everything ghostly the burst reaches (a wide radius) is destroyed outright — and every other bomb lying close
+    /// by is doused, so they must be spaced out. Nothing else is harmed. Pick it up again by clicking it.
     /// </summary>
     public class HolyBomb : MonoBehaviour, IInteractable
     {
@@ -25,7 +25,10 @@ namespace Ashvale.Ghost
         /// <summary>Side quest "Salt and Sailcloth": Ezra tells you you'll need them (HintFlag), you ask the survivor
         /// (AskedFlag), he makes your first (MadeFlag) — and it hands itself in.</summary>
         public const string QuestId = "q_c4_holy_bombs", HintFlag = "c4_bomb_hint", AskedFlag = "c4_bomb_asked", MadeFlag = "c4_bomb_made";
-        public const float Radius = 2.6f, Trigger = 1.1f;
+        /// <summary>Radius: other bombs in it are doused. BlastRadius: every spirit the burst reaches is destroyed.</summary>
+        public const float Radius = 2.6f, BlastRadius = 5.5f, Trigger = 1.1f;
+        /// <summary>One recipe at the crewmate's makes this many.</summary>
+        public const int PerCraft = 3;
         public static readonly List<HolyBomb> All = new List<HolyBomb>();
 
         ItemDefinition def;
@@ -98,24 +101,28 @@ namespace Ashvale.Ghost
             Vector3 p = transform.position;
             AudioDirector.Play(SfxKind.HitMagic, 1f, 0.7f, p);
             AudioDirector.Play(SfxKind.Splash, 0.6f, 1.4f, p);
-            VFX.SpellVfx.HolyLight(p + Vector3.up * 0.3f, Radius);
-            VFX.SpellVfx.Burst(p + Vector3.up * 0.4f, Radius, new Color(0.8f, 1f, 0.95f));
+            VFX.SpellVfx.HolyLight(p + Vector3.up * 0.3f, BlastRadius);
+            VFX.SpellVfx.Burst(p + Vector3.up * 0.4f, BlastRadius, new Color(0.8f, 1f, 0.95f));
+            var flash = new GameObject("Holy Flash").AddComponent<Light>(); flash.transform.position = p + Vector3.up * 1.2f;
+            flash.type = LightType.Point; flash.color = new Color(0.85f, 1f, 0.95f); flash.range = BlastRadius * 2.2f; flash.intensity = 5f; flash.shadows = LightShadows.None;
+            Destroy(flash.gameObject, 0.35f);
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.25f);
             int gone = 0;
             foreach (var e in EnemyAI.All.ToArray())
             {
                 if (e == null || e.IsDead || e.Definition == null || (e.Definition.tags & CreatureTag.Ghost) == 0) continue;
                 Vector3 d = e.transform.position - p; d.y = 0f;
-                if (d.sqrMagnitude <= Radius * Radius) { e.Damageable.Kill(); gone++; }
+                float r = BlastRadius + (e.Damageable != null ? e.Damageable.Radius : 0.4f);   // touched by the burst at all
+                if (d.sqrMagnitude <= r * r) { e.Damageable.Kill(); gone++; }
             }
             foreach (var g in SilentGhost.All.ToArray())
             {
                 if (g == null || g.Gone) continue;
                 Vector3 d = g.transform.position - p; d.y = 0f;
-                if (d.sqrMagnitude <= Radius * Radius) { g.Banish(); gone++; }
+                if (d.sqrMagnitude <= (BlastRadius + 0.5f) * (BlastRadius + 0.5f)) { g.Banish(); gone++; }
             }
             var boss = GreatGhost.Current;
-            if (boss != null && !boss.Dead) { Vector3 d = boss.transform.position - p; d.y = 0f; if (d.sqrMagnitude <= (Radius + 1.5f) * (Radius + 1.5f)) boss.Hit(); }
+            if (boss != null && !boss.Dead) { Vector3 d = boss.transform.position - p; d.y = 0f; if (d.sqrMagnitude <= (BlastRadius + 1.5f) * (BlastRadius + 1.5f)) boss.Hit(); }
             // the brine douses every other bomb in reach
             int lost = 0;
             foreach (var b in All.ToArray())
@@ -172,14 +179,15 @@ namespace Ashvale.Ghost
             int made = 0;
             for (int i = 0; i < can; i++)
             {
-                if (inv.Bag.Add(new ItemInstance(bomb, 1)) <= 0) break;
+                if (inv.Bag.SpaceFor(new ItemInstance(bomb, PerCraft)) < PerCraft) break;
+                inv.Bag.Add(new ItemInstance(bomb, PerCraft));
                 inv.RemoveItems(salt, 1); inv.RemoveItems(oil, 1); inv.RemoveItems(cloth, 1);
                 made++;
             }
             if (made == 0) { UIMessageEvent.Warn("Your bag is full."); return; }
             AudioDirector.Play(SfxKind.Gather, 0.7f, 1f, hero.transform.position);
             OnMade();
-            UIMessageEvent.Show(who + " packs the salt into the cloth, soaks it in oil and corks it into a bottle of brine. \"Don't shake it. Set it down where they walk, and get clear.\" (" + made + " holy bomb" + (made == 1 ? "" : "s") + ")", col);
+            UIMessageEvent.Show(who + " packs the salt into the cloth, soaks it in oil and corks it into a bottle of brine. \"Don't shake it. Set it down where they walk, and get clear.\" (" + made * PerCraft + " holy bombs)", col);
         }
     }
 }

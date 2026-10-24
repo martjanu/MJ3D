@@ -143,8 +143,8 @@ namespace Ashvale.Audio
             else if (scene == GameSession.TitleScene)
             {
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
-                m = TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                m = TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.None; }
             else if (scene == GameSession.CoastScene)
@@ -164,6 +164,7 @@ namespace Ashvale.Audio
             }
             else if (scene == GameSession.GhostShipScene) { m = MusicKind.GhostShip; a = AmbienceKind.SeaNight; }
             else if (scene == GameSession.HoldScene) { m = MusicKind.GhostShip; a = AmbienceKind.Cave; }   // the galleon's own dirge, down in the dark
+            else if (scene == GameSession.VellmarkScene) { m = night ? MusicKind.VellmarkNight : MusicKind.VellmarkDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == "Temple" || scene == "Canyon")
             {
                 var boss = UI.BossBar.Expedition;
@@ -179,13 +180,14 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark;
         bool TitleIsCoast() { TitleIsDesert(); return titleCoast; }
+        bool TitleIsVellmark() { TitleIsDesert(); return titleVellmark; }
         bool TitleIsGalleon() { TitleIsDesert(); return titleGalleon; }
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); }
             return titleDesert;
         }
 
@@ -219,9 +221,17 @@ namespace Ashvale.Audio
             Current.PlayInternal(kind, volume, pitch, position);
         }
 
-        void PlayInternal(SfxKind kind, float volume, float pitch, Vector3? position)
+        /// <summary>One babble syllable for a letter, in a chapter's accent.</summary>
+        public static void PlayVoice(int accent, char letter, float volume = 0.45f, float pitch = 1f)
         {
-            var clip = SynthClips.Sfx(kind);
+            if (Current == null) return;
+            Current.PlayClip(SynthClips.Voice(accent, VoiceAccent.VowelIndex(letter)), volume, pitch, null);
+        }
+
+        void PlayInternal(SfxKind kind, float volume, float pitch, Vector3? position) => PlayClip(SynthClips.Sfx(kind), volume, pitch, position);
+
+        void PlayClip(AudioClip clip, float volume, float pitch, Vector3? position)
+        {
             if (clip == null) return;
             var s = sfxPool[nextSfx]; nextSfx = (nextSfx + 1) % sfxPool.Length;
             s.Stop();

@@ -1,0 +1,178 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace Ashvale.EditorTools
+{
+    /// <summary>
+    /// Chapter V people (Blender/Temp/Mock/vellmark_mock.blend → Art/Chapter5/V_*.fbx): KayKit CC0 adventurer bodies re-dressed
+    /// with our own palette textures and extra pieces, exported with a shared set of clips. Each becomes a prefab under
+    /// Resources/Visuals/V5_<name> with an Animator that speaks CharacterAnimator's language (Speed, Attack, Die, Revive, Interact)
+    /// plus Cheer / Sit triggers for the city's idle life. The four chapel statues come in as static meshes.
+    /// </summary>
+    public static class VellmarkVisualsBuilder
+    {
+        const string ArtDir = "Assets/_Game/Art/Chapter5", MatDir = ArtDir + "/Materials", TexDir = ArtDir + "/Textures";
+        const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
+        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer" };
+        static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
+        {
+            ["hero"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_m"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_f"] = "1H_Melee_Attack_Chop", ["warrior_b"] = "2H_Melee_Attack_Chop",
+            ["mage_m"] = "Spellcast_Shoot", ["mage_f"] = "Spellcast_Shoot", ["rogue_m"] = "Dualwield_Melee_Attack_Slice", ["rogue_f"] = "Dualwield_Melee_Attack_Stab",
+            ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw",
+        };
+
+        [MenuItem("Ashvale/Build Chapter V visuals (Vellmark people → prefabs)")]
+        public static void BuildAll()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[C5 visuals] stop play mode first"); return; }
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder(ArtDir, "Materials");
+            int built = 0;
+            foreach (var n in Names)
+            {
+                string fbx = ArtDir + "/V_" + n + ".fbx";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) { Debug.LogWarning("[C5 visuals] missing " + fbx); continue; }
+                Import(fbx, n, rigged: true);
+            }
+            foreach (var st in new[] { "lookout", "gunner", "helmsman", "chaplain" })
+            {
+                string fbx = ArtDir + "/Statue_" + st + ".fbx";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) != null) Import(fbx, "statue", rigged: false);
+            }
+            AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+            foreach (var n in Names)
+            {
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(ArtDir + "/V_" + n + ".fbx") == null) continue;
+                Rigged(n); built++;
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("[C5 visuals] built " + built + " rigged visuals.");
+        }
+
+        static Material Lit(string name, Color c, float smooth, float metal = 0f, Texture2D tex = null, Color? emission = null)
+        {
+            string p = MatDir + "/" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal);
+            if (tex != null) m.SetTexture("_BaseMap", tex);
+            if (emission.HasValue) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission.Value); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
+            else m.DisableKeyword("_EMISSION");
+            m.enableInstancing = true; EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static Texture2D Tex(string file)
+        {
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "/" + file);
+            if (t == null) return null;
+            var ti = AssetImporter.GetAtPath(TexDir + "/" + file) as TextureImporter;
+            if (ti != null && (ti.filterMode != FilterMode.Point || ti.mipmapEnabled)) { ti.filterMode = FilterMode.Point; ti.mipmapEnabled = false; ti.SaveAndReimport(); }
+            return t;
+        }
+
+        /// <summary>Materials by Blender name: the body texture (V_<name>_mat), and the small accessory colours by their Blender material names.</summary>
+        static Dictionary<string, Material> Materials(string npc)
+        {
+            var d = new Dictionary<string, Material>();
+            if (npc == "statue")
+            {
+                d["statue_stone"] = Lit("V5_StatueStone", new Color(0.5f, 0.5f, 0.47f), 0.05f); d["statue_dark"] = Lit("V5_StatueDark", new Color(0.3f, 0.3f, 0.28f), 0.05f); d["statue_moss"] = Lit("V5_StatueMoss", new Color(0.35f, 0.42f, 0.3f), 0.05f);
+                foreach (var (st, b) in new[] { ("lookout", "r"), ("gunner", "b"), ("helmsman", "k"), ("chaplain", "m") }) d["V_st_" + st + "_mat"] = Lit("V5_StatueTex_" + b, Color.white, 0.05f, 0f, Tex("vm_stone_" + b + ".png"));
+            }
+            else d["V_" + npc + "_mat"] = Lit("V5_" + npc + "_Tex", Color.white, 0.2f, 0f, Tex("vm_" + npc + ".png"));
+            var acc = new Dictionary<string, (Color, float, float, Color?)>
+            {
+                ["gold"] = (new Color(0.85f, 0.65f, 0.25f), 0.7f, 0.9f, null), ["silver"] = (new Color(0.8f, 0.82f, 0.85f), 0.7f, 0.9f, null), ["bronze"] = (new Color(0.6f, 0.4f, 0.2f), 0.6f, 0.8f, null), ["steel"] = (new Color(0.55f, 0.57f, 0.6f), 0.6f, 0.8f, null),
+                ["wood"] = (new Color(0.4f, 0.28f, 0.16f), 0.2f, 0f, null), ["leather"] = (new Color(0.32f, 0.22f, 0.14f), 0.25f, 0f, null), ["leather_black"] = (new Color(0.12f, 0.1f, 0.1f), 0.3f, 0f, null),
+                ["feather"] = (new Color(0.9f, 0.85f, 0.7f), 0.1f, 0f, null), ["feather_r"] = (new Color(0.9f, 0.2f, 0.2f), 0.1f, 0f, null), ["feather_w"] = (new Color(0.95f, 0.95f, 0.9f), 0.1f, 0f, null), ["feather_gold"] = (new Color(0.85f, 0.65f, 0.25f), 0.3f, 0.5f, null),
+                ["hat_purple"] = (new Color(0.3f, 0.12f, 0.4f), 0.2f, 0f, null), ["hat_green"] = (new Color(0.2f, 0.35f, 0.2f), 0.2f, 0f, null), ["hat_navy"] = (new Color(0.08f, 0.15f, 0.3f), 0.2f, 0f, null),
+                ["cape_darkred"] = (new Color(0.35f, 0.06f, 0.08f), 0.15f, 0f, null), ["cape_char"] = (new Color(0.16f, 0.16f, 0.18f), 0.15f, 0f, null), ["mask_red"] = (new Color(0.3f, 0.06f, 0.08f), 0.2f, 0f, null),
+                ["patch"] = (new Color(0.3f, 0.33f, 0.25f), 0.1f, 0f, null), ["cap_brown"] = (new Color(0.3f, 0.22f, 0.15f), 0.15f, 0f, null), ["cap_grey"] = (new Color(0.25f, 0.25f, 0.27f), 0.15f, 0f, null),
+                ["scarf_rust"] = (new Color(0.6f, 0.3f, 0.2f), 0.1f, 0f, null), ["apron_cream"] = (new Color(0.85f, 0.8f, 0.7f), 0.1f, 0f, null), ["bandana_red"] = (new Color(0.6f, 0.12f, 0.1f), 0.1f, 0f, null), ["oilskin"] = (new Color(0.75f, 0.6f, 0.2f), 0.45f, 0f, null),
+                ["flame"] = (new Color(1f, 0.6f, 0.2f), 0.5f, 0f, new Color(1f, 0.6f, 0.2f) * 4f), ["lantern_glass"] = (new Color(1f, 0.75f, 0.4f), 0.6f, 0f, new Color(1f, 0.75f, 0.4f) * 2f),
+            };
+            foreach (var kv in acc) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);
+            return d;
+        }
+
+        static void Import(string path, string npc, bool rigged)
+        {
+            var imp = AssetImporter.GetAtPath(path) as ModelImporter;
+            if (imp == null) { Debug.LogWarning("[C5 visuals] missing " + path); return; }
+            imp.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            imp.importBlendShapes = false; imp.importCameras = false; imp.importLights = false;
+            imp.useFileScale = true; imp.globalScale = 1f;
+            imp.animationType = rigged ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+            imp.importAnimation = rigged;
+            if (rigged)
+            {
+                var clips = imp.defaultClipAnimations;
+                foreach (var c in clips)
+                {
+                    bool loop = c.name.Contains("Idle") || c.name.Contains("Walking") || c.name.Contains("Running") || c.name.Contains("Pose") || c.name.Contains("Blocking") || c.name.Contains("Spellcasting");
+                    c.loopTime = loop; c.loopPose = false;
+                    c.lockRootRotation = true; c.lockRootHeightY = true; c.lockRootPositionXZ = true; c.keepOriginalPositionXZ = true; c.keepOriginalOrientation = true; c.keepOriginalPositionY = true;
+                    c.name = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
+                }
+                imp.clipAnimations = clips;
+            }
+            foreach (var kv in Materials(npc))
+            {
+                imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), kv.Value);
+                for (int i = 1; i <= 3; i++) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key + "." + i.ToString("000")), kv.Value);
+            }
+            imp.SaveAndReimport();
+        }
+
+        static AnimationClip Clip(string model, string name)
+        {
+            AnimationClip best = null;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(model))
+                if (o is AnimationClip c && !c.name.StartsWith("__preview") && (c.name == name || c.name.EndsWith("|" + name))) best = c;
+            return best;
+        }
+
+        static GameObject Rigged(string name)
+        {
+            string model = ArtDir + "/V_" + name + ".fbx", cp = ArtDir + "/V_" + name + ".controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(cp) != null) AssetDatabase.DeleteAsset(cp);
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(cp);
+            foreach (var p in new[] { "Attack", "Die", "Revive", "Interact", "Cheer", "Sit", "Stand", "Hit" }) ac.AddParameter(p, AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            var sm = ac.layers[0].stateMachine;
+            AnimatorState S(string n, string clip) { var st = sm.AddState(n); st.motion = Clip(model, clip) ?? Clip(model, "Idle"); return st; }
+            var sIdle = S("Idle", "Idle"); var sWalk = S("Walk", "Walking_A"); var sRun = S("Run", "Running_A");
+            var sAttack = S("Attack", Attack.TryGetValue(name, out var atk) ? atk : "Unarmed_Melee_Attack_Punch_A"); var sDie = S("Die", "Death_A"); var sInteract = S("Interact", "Interact");
+            var sCheer = S("Cheer", "Cheer"); var sSit = S("Sit", "Sit_Chair_Idle"); var sHit = S("Hit", "Hit_A");
+            sm.defaultState = sIdle;
+            AnimatorStateTransition T(AnimatorState a, AnimatorState b, float dur, bool exit = false, float exitTime = 0.9f) { var t = a.AddTransition(b); t.hasExitTime = exit; t.exitTime = exitTime; t.duration = dur; return t; }
+            T(sIdle, sWalk, 0.12f).AddCondition(AnimatorConditionMode.Greater, 0.15f, "Speed");
+            T(sWalk, sIdle, 0.12f).AddCondition(AnimatorConditionMode.Less, 0.15f, "Speed");
+            T(sWalk, sRun, 0.15f).AddCondition(AnimatorConditionMode.Greater, 0.75f, "Speed");
+            T(sRun, sWalk, 0.15f).AddCondition(AnimatorConditionMode.Less, 0.75f, "Speed");
+            T(sRun, sIdle, 0.12f).AddCondition(AnimatorConditionMode.Less, 0.15f, "Speed");
+            foreach (var (st, trig, self) in new[] { (sAttack, "Attack", true), (sInteract, "Interact", false), (sCheer, "Cheer", false), (sHit, "Hit", true), (sDie, "Die", false), (sSit, "Sit", false) })
+            { var t = sm.AddAnyStateTransition(st); t.hasExitTime = false; t.duration = 0.05f; t.canTransitionToSelf = self; t.AddCondition(AnimatorConditionMode.If, 0f, trig); }
+            T(sAttack, sIdle, 0.1f, true, 0.9f); T(sInteract, sIdle, 0.1f, true, 0.95f); T(sCheer, sIdle, 0.1f, true, 0.95f); T(sHit, sIdle, 0.1f, true, 0.9f);
+            T(sSit, sIdle, 0.2f).AddCondition(AnimatorConditionMode.If, 0f, "Stand");
+            T(sDie, sIdle, 0.2f).AddCondition(AnimatorConditionMode.If, 0f, "Revive");
+
+            string path = VisualsDir + "/V5_" + name + ".prefab";
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>(model);
+            var root = new GameObject("V5_" + name);
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.transform.SetParent(root.transform, false); inst.name = "Model";
+            var animator = inst.GetComponent<Animator>(); if (animator == null) animator = inst.AddComponent<Animator>();
+            animator.runtimeAnimatorController = ac; animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            foreach (var r in root.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) AssetDatabase.DeleteAsset(path);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+    }
+}

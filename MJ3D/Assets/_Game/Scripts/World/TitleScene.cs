@@ -38,6 +38,7 @@ namespace Ashvale.World
         /// <summary>The saved game has reached Chapter II (the Sunscar), so the title shows Sunwell.</summary>
         public static bool SaveInChapter2()
         {
+            if (DebugChapter > 0) return DebugChapter >= 2;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -52,6 +53,7 @@ namespace Ashvale.World
         /// <summary>The saved game has reached Chapter III (Saltreach).</summary>
         public static bool SaveInChapter3()
         {
+            if (DebugChapter > 0) return DebugChapter >= 3;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -65,6 +67,7 @@ namespace Ashvale.World
         /// <summary>The saved game has reached Chapter IV (the galleon).</summary>
         public static bool SaveInChapter4()
         {
+            if (DebugChapter > 0) return DebugChapter >= 4;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -75,10 +78,46 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>Dev: pretend the save is in this chapter (0 = read the real save). Lets the title backdrops be checked without touching anyone's save.</summary>
+        public static int DebugChapter
+        {
+#if UNITY_EDITOR
+            get => UnityEditor.SessionState.GetInt("ashvale.title.chapter", 0);   // survives the play-mode domain reload
+            set => UnityEditor.SessionState.SetInt("ashvale.title.chapter", value);
+#else
+            get => 0;
+            set { }
+#endif
+        }
+
+        /// <summary>The saved game has reached Chapter V (Vellmark).</summary>
+        public static bool SaveInChapter5()
+        {
+            if (DebugChapter > 0) return DebugChapter >= 5;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.VellmarkScene || (d.flags != null && d.flags.Contains("chapter5_started"));
+            }
+            catch (System.Exception) { return false; }
+        }
+
         IEnumerator Start()
         {
             Loaded = false;
             yaw = startYaw;
+            if (SaveInChapter5() && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene))
+            {
+                // Chapter V: Vellmark at lamp-lighting, the camera circling the market square and the cathedral
+                DayNightLighting.PreviewHour = 20.3f;   // just after lamp-lighting
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = new Color(0.36f, 0.33f, 0.4f);
+                RenderSettings.fogStartDistance = 90f; RenderSettings.fogEndDistance = 420f;
+                yield return StartCoroutine(LoadVellmark());
+                yield break;
+            }
             if (SaveInChapter4() && Application.CanStreamedLevelBeLoaded(GameSession.GhostShipScene))
             {
                 // the rule: the menu shows the chapter the save is in — Chapter IV is the galleon in her fog, a grey morning
@@ -117,6 +156,21 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(GameSession.TownScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter V: the city behind the menu — a slow circle over the market square, the cathedral and the lamps.</summary>
+        IEnumerator LoadVellmark()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.VellmarkScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var sq = City.VellmarkMap.Statue;
+            center = new Vector3(sq.x, 6f, sq.y + 10f);
+            radius = 80f; height = 36f; sideOffset = 12f;
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

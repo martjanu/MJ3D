@@ -135,6 +135,8 @@ namespace Ashvale.UI
         void ShowHover(SkillDefinition s)
         {
             hoverText = s == null ? null : "<b>" + s.displayName + "</b>  <color=#A8A29A>" + s.element + " · " + s.manaCost.ToString("0") + " mana · " + s.cooldown.ToString("0.#") + " s</color>  <color=#C9BFA8>" + (string.IsNullOrEmpty(s.description) ? "" : s.description) + "</color>";
+            // the full card follows the mouse
+            if (s != null) ItemTooltip.ShowText(SkillTooltip.Describe(s, Player.Hero.Current)); else ItemTooltip.Hide();
             Refresh();
         }
 

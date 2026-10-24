@@ -14,7 +14,7 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
 
     /// <summary>
@@ -167,6 +167,36 @@ namespace Ashvale.Audio
 
         static float Formant(float f, float centre, float width) { float x = (f - centre) / width; return Mathf.Exp(-x * x * 0.5f); }
 
+        static readonly float[][] VowelFormants = { new[] { 750f, 1150f, 2500f }, new[] { 450f, 1800f, 2550f }, new[] { 300f, 2250f, 2950f }, new[] { 480f, 850f, 2450f }, new[] { 330f, 750f, 2350f } };
+
+        /// <summary>A babble syllable in one chapter's accent (see <see cref="VoiceAccent"/>): pitch, length, fall, vowel brightness, breath and a consonant click differ per accent.</summary>
+        public static AudioClip Voice(int accent, int vowel)
+        {
+            var a = VoiceAccent.Of(accent); vowel = Mathf.Clamp(vowel, 0, 4);
+            float f1 = VowelFormants[vowel][0] * a.formantScale, f2 = VowelFormants[vowel][1] * a.formantScale, f3 = VowelFormants[vowel][2] * a.formantScale;
+            return Make("sfx_voice_" + accent + "_" + vowel, a.seconds, (d, r, rng) =>
+            {
+                float f0 = a.f0, dur = a.seconds;
+                for (int i = 0; i < d.Length; i++)
+                {
+                    float t = i / (float)r;
+                    float hz = f0 * (1f - a.fall * t / dur) * (1f + a.vibrato * Mathf.Sin(6.2831853f * 6f * t));
+                    float v = 0f;
+                    for (int k = 1; k <= 26; k++)
+                    {
+                        float fk = k * hz;
+                        float amp = Formant(fk, f1, 90f) + 0.6f * Formant(fk, f2, 120f) + 0.25f * Formant(fk, f3, 160f);
+                        v += Mathf.Sin(6.2831853f * fk * t) * amp / Mathf.Sqrt(k);
+                    }
+                    float env = t < 0.012f ? t / 0.012f : Mathf.Exp(-(t - 0.012f) / (dur * 0.35f));
+                    float breath = a.breath * Noise(rng) * env;
+                    float click = t < 0.008f ? a.click * Noise(rng) * (1f - t / 0.008f) : 0f;
+                    d[i] = (v * 0.35f + breath + click) * env;
+                }
+                return d;
+            });
+        }
+
         /// <summary>
         /// Underground score, deliberately unlike the village pads: a beating low drone, sparse bell tones from a
         /// dark scale with echoes, falling water drips and (deeper floors) a slow heartbeat thump.
@@ -267,6 +297,14 @@ namespace Ashvale.Audio
                     "74:0.5,75:0.5,74:0.5,71:0.5,68:1,71:1,74:0.5,75:0.5,77:0.5,80:0.5,79:2,77:0.5,75:0.5,74:0.5,71:0.5,74:0.5,75:0.5,68:2", 2);
                 // Chapter IV, the ghost galleon: a cold drone, dissonant pads, an out-of-tune music box and a far-off wail
                 case MusicKind.GhostShip: return Ghost("music_ghost_ship");
+                // Chapter V, Vellmark: a big city in G major — a brisk market tune by day, a hushed lamp-lit walk at night,
+                // and for the title a stately processional with a bell-like lead
+                case MusicKind.VellmarkDay: return Pad("music_vellmark_day", new[] { "43,50,55,59", "48,52,55,60", "50,54,57,62", "43,50,55,59", "40,47,52,55", "48,52,55,60", "50,54,57,62", "43,50,55,59" }, 2.8f, 0.24f, 0.12f, 1,
+                    "79:1,78:1,79:1,81:1,83:2,81:1,79:1,78:1,76:1,78:2,79:2,74:1,76:1,78:1,79:1,81:2,79:1,78:1,76:1,74:1,76:2,74:2,0:2,83:1,81:1,79:1,78:1,79:2,81:1,83:1,86:1,84:1,83:1,81:1,79:2,78:2,79:4,0:4", 3);
+                case MusicKind.VellmarkNight: return Pad("music_vellmark_night", new[] { "43,50,55,59", "40,47,52,55", "45,52,57,60", "38,45,50,54", "43,50,55,59", "41,48,53,57" }, 7f, 0.18f, 0f, 0,
+                    "71:4,0:6,74:2,71:2,0:10,79:3,78:1,76:4,0:8,74:4,71:2,0:10,67:6,0:10", 0);
+                case MusicKind.TitleVellmark: return Pad("music_title_vellmark", new[] { "43,50,55,59,62", "48,52,55,60", "40,47,52,55,59", "50,54,57,62", "43,50,55,59,62", "45,52,57,60", "38,45,50,54,57", "43,50,55,59,62" }, 5f, 0.25f, 0f, 1,
+                    "79:4,81:2,83:2,86:6,0:2,83:2,81:2,79:4,78:4,0:4,74:2,76:2,78:2,79:2,81:4,79:2,78:2,76:4,74:4,0:4,79:2,83:2,86:4,84:2,83:2,81:4,79:8", 1);
                 default: return null;
             }
         }

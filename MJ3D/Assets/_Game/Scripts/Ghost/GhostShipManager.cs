@@ -271,7 +271,7 @@ namespace Ashvale.Ghost
         /// <summary>Filtered water in the filter, in drinks (a bucket of seawater makes 4; filling a waterskin takes 2).</summary>
         public const int BucketDrinks = 4, SkinDrinks = 2, FilterMax = 8;
         /// <summary>This much salt caked on the cloth and the filter clogs: no water gets through until it's scraped off.</summary>
-        public const int FilterSaltMax = 20;
+        public const int FilterSaltMax = 40;
 
         /// <summary>Show or hide the camp's things (the intro builds them before your eyes).</summary>
         public void ShowCamp(bool on)
