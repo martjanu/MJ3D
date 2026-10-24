@@ -326,6 +326,15 @@ namespace Ashvale.Player
         public bool ReadTeleportScroll(int index)
         {
             var session = World.GameSession.Current;
+            // Chapter IV, on the galleon's deck: the scroll takes you straight down to the Chained Hall (once you've found it)
+            if (session != null && Ghost.GhostShipManager.Current != null && Dungeon.DungeonManager.Current == null)
+            {
+                if (!session.Flags.Has(Ghost.Seals.HallSeenFlag)) { UIMessageEvent.Show("The scroll's light flickers and dies down: it knows no place below to take you. Not yet."); return false; }
+                if (!Bag.RemoveAt(index, 1)) return false;
+                UIMessageEvent.Show("The scroll crumbles to light... and the deck drops away beneath you.", new Color(0.75f, 0.85f, 1f));
+                session.Travel(World.GameSession.HoldScene, World.GameSession.ArriveHoldHall);
+                return true;
+            }
             if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
             bool safe = false;
             foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
@@ -744,8 +753,8 @@ namespace Ashvale.Player
             return true;
         }
 
-        /// <summary>Lantern oil (left-click): fills the held lantern (or the emptiest one in the bag). One flask is a
-        /// minute of light; as many flasks are poured as the lantern has room for.</summary>
+        /// <summary>Lantern oil (left-click): one flask into the held lantern (or the emptiest one in the bag) — a minute of
+        /// light per click; click again for more.</summary>
         bool Refuel(int index)
         {
             var oil = Bag[index];
@@ -762,13 +771,13 @@ namespace Ashvale.Player
             if (target == null) { UIMessageEvent.Show(held != null && held.Definition.IsOilLamp ? "Your lantern is full." : "No lantern that needs oil."); return false; }
             float perFlask = target.MaxDurability * ItemDefinition.OilSeconds / target.Definition.burnSeconds;
             float room = target.MaxDurability - target.Durability;
-            int flasks = Mathf.Clamp(Mathf.CeilToInt(room / perFlask - 0.05f), 1, oil.Count);
+            const int flasks = 1;   // one at a time, never the whole stack
             if (!Bag.RemoveAt(index, flasks)) return false;
             target.Refill(perFlask * flasks);
             warnedLow.Remove(target);
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.7f);
             float minutes = target.Durability / target.MaxDurability * target.Definition.burnSeconds / 60f;
-            UIMessageEvent.Show("You pour " + flasks + (flasks == 1 ? " flask" : " flasks") + " of oil into the " + target.Definition.displayName + " (" + Mathf.RoundToInt(minutes) + " min of light).", new Color(1f, 0.85f, 0.5f));
+            UIMessageEvent.Show("You pour a flask of oil into the " + target.Definition.displayName + " (" + Mathf.RoundToInt(minutes) + " min of light" + (room <= perFlask ? ", full" : "") + ").", new Color(1f, 0.85f, 0.5f));
             OnContentsChanged();
             return true;
         }

@@ -657,7 +657,7 @@ namespace Ashvale.Ghost
             }
             // while he sleeps his rod stays propped at the rail: you can take it up and fish there yourself
             ShowRailRod(asleep);
-            if (asleep && Tent != null)
+            if (asleep && Tent != null && Buddy != null && !Buddy.gameObject.activeSelf)   // only once he's actually crawled in
             {
                 if (zzz == null)
                 {

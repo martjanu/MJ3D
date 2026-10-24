@@ -33,7 +33,7 @@ namespace Ashvale.Ghost
             var s = GameSession.Current;
             if (s == null) { UIMessageEvent.Show("Pitch black down there. (No game session in this test scene.)"); return; }
             if (!AI.EnemyAI.CheckSafeToLeave(hero.transform.position)) return;
-            if (s.Flags.Has(Seals.HallSeenFlag)) { hero.Movement.Stop(); EventBus.Publish(new ServiceRequestedEvent { serviceId = ChoiceService, point = null, at = transform.position }); return; }
+            // (the stairs always lead to the first deck; the way straight to the Chained Hall is a teleport scroll)
             Go(GameSession.ArriveHoldTop);
         }
 

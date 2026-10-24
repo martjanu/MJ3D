@@ -42,6 +42,10 @@ MonoBehaviour:
       next: relics
       conditions: []
       effects: []
+    - text: What's down the three stairs?
+      next: stairs
+      conditions: []
+      effects: []
     - text: How do I stand against what's down here?
       next: salt
       conditions: []
@@ -130,10 +134,103 @@ MonoBehaviour:
   - id: stairs
     entry: 0
     entryConditions: []
-    line: "Three ways down. The left one, where the dead men walk \u2014 the Captain
-      went that way and never came up. The middle one, where nothing makes a sound.
-      And the right, the old chapel. Go carefully. This ship remembers everything."
+    line: Three ways down, and each one keeps a relic. The left, where the dead men
+      walk. The middle, where nothing makes a sound. The right, the old chapel. Each
+      wants something different of you. Go carefully. This ship remembers everything.
     choices:
+    - text: "The left \u2014 the dead men?"
+      next: dead
+      conditions: []
+      effects: []
+    - text: "The middle \u2014 the silent one?"
+      next: silent
+      conditions: []
+      effects: []
+    - text: "The right \u2014 the chapel?"
+      next: chapel
+      conditions: []
+      effects: []
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: dead
+    entry: 0
+    entryConditions: []
+    line: "The Dead Men's Stair. Two decks of the crew that wouldn't lie down \u2014
+      skeletons, the drowned, things that crawl up out of the planks. There's no
+      slipping past them: you fight. Kill your way to the long hall at the bottom.
+      The Captain sits there on his throne, dead and not resting. His curses bite
+      the mind as well as the flesh. The compass is with him. Look behind the shelves
+      on the way down \u2014 the crew hid more than relics."
+    choices:
+    - text: And the middle stair?
+      next: silent
+      conditions: []
+      effects: []
+    - text: And the chapel?
+      next: chapel
+      conditions: []
+      effects: []
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: silent
+    entry: 0
+    entryConditions: []
+    line: "The Silent Stair. Don't fight there \u2014 you can't. The ghosts below
+      have no bodies to cut. They drift, they watch, and if they see you they follow,
+      and your mind goes with every one that does. Keep to the dark, hide behind
+      the cargo and in the cupboards, and keep your light small \u2014 they come
+      to light like moths. Three decks of it, and at the bottom the great one, lying
+      on the Chaplain's rosary. Holy bombs are the only thing that hurts it. Let
+      it see you, and you're dead."
+    choices:
+    - text: And the left stair?
+      next: dead
+      conditions: []
+      effects: []
+    - text: And the chapel?
+      next: chapel
+      conditions: []
+      effects: []
+    - text: Tell me again...
+      next: hello
+      conditions: []
+      effects: []
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: chapel
+    entry: 0
+    entryConditions: []
+    line: "The chapel. Nothing there will lift a hand to you. It's a lock, not a
+      fight: four statues of the last watch, braziers, coloured glass, a compass
+      rose in the floor. The crew left letters, and the Chaplain left his book \u2014
+      read them, all of them. Do it in the right order and the compass opens on the
+      Gunner's flint. Get it wrong and the ship whispers to you. It's not kind."
+    choices:
+    - text: And the left stair?
+      next: dead
+      conditions: []
+      effects: []
+    - text: And the middle stair?
+      next: silent
+      conditions: []
+      effects: []
     - text: Tell me again...
       next: hello
       conditions: []

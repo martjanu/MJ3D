@@ -259,7 +259,6 @@ namespace Ashvale.UI
                     description.text = "Fog pours up the steps, cold as a cellar. You know the way down now — all the way to the hall, if you want it.";
                     var fs = FindFirstObjectByType<Ghost.FogStairs>();
                     actions.Add(new Action { label = "Down into the hold (the gun deck)", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldTop); } });
-                    actions.Add(new Action { label = "Straight down to the Chained Hall", enabled = fs != null, run = () => { Close(); fs.Go(GameSession.ArriveHoldHall); } });
                     break;
                 }
                 case Ghost.BuddyLife.FeedService:

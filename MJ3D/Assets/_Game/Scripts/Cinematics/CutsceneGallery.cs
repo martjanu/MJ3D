@@ -190,6 +190,15 @@ namespace Ashvale.Cinematics
             var s = GameSession.Current;
             if (s != null) s.Flags.Set(Ghost.Seals.HallSeenFlag, false);   // the hall plays it on the first visit
             yield return Go(GameSession.HoldScene, GameSession.ArriveHoldHall);
+            // it waits until he's in sight: walk the hero most of the way to him
+            for (float t = 0f; t < 8f && Ghost.ChainedHallStage.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            var st = Ghost.ChainedHallStage.Current; var h = Player.Hero.Current;
+            if (st != null && h != null)
+            {
+                Vector3 from = h.transform.position; from.y = st.EzraPos.y;
+                h.Movement.Warp(st.EzraPos + (from - st.EzraPos).normalized * 10f);
+                if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SnapToTarget();
+            }
             yield return WaitForCutscene(12f);
         }
 

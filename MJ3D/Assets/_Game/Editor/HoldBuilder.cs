@@ -174,6 +174,7 @@ namespace Ashvale.EditorTools
                     {
                         Ch("Who are you?", "who"),
                         Ch("What breaks the seals?", "relics"),
+                        Ch("What's down the three stairs?", "stairs"),
                         Ch("How do I stand against what's down here?", "salt", new DialogueEffect { kind = EffectKind.SetFlag, key = HolyBomb.HintFlag, value = 1 }, new DialogueEffect { kind = EffectKind.StartQuest, key = HolyBomb.QuestId, value = 0 }),
                     } },
                 new DialogueNode { id = "who",
@@ -189,8 +190,17 @@ namespace Ashvale.EditorTools
                     line = "Four seals, four relics: the Bosun's whistle, the Captain's compass, the Chaplain's rosary, the Gunner's flint. Press each to its own pillar. The bosun's whistle... ask on deck. Someone up there picked up more than he knows.",
                     choices = new[] { Ch("Where do the stairs go?", "stairs"), back, bye } },
                 new DialogueNode { id = "stairs",
-                    line = "Three ways down. The left one, where the dead men walk — the Captain went that way and never came up. The middle one, where nothing makes a sound. And the right, the old chapel. Go carefully. This ship remembers everything.",
-                    choices = new[] { back, bye } },
+                    line = "Three ways down, and each one keeps a relic. The left, where the dead men walk. The middle, where nothing makes a sound. The right, the old chapel. Each wants something different of you. Go carefully. This ship remembers everything.",
+                    choices = new[] { Ch("The left — the dead men?", "dead"), Ch("The middle — the silent one?", "silent"), Ch("The right — the chapel?", "chapel"), back, bye } },
+                new DialogueNode { id = "dead",
+                    line = "The Dead Men's Stair. Two decks of the crew that wouldn't lie down — skeletons, the drowned, things that crawl up out of the planks. There's no slipping past them: you fight. Kill your way to the long hall at the bottom. The Captain sits there on his throne, dead and not resting. His curses bite the mind as well as the flesh. The compass is with him. Look behind the shelves on the way down — the crew hid more than relics.",
+                    choices = new[] { Ch("And the middle stair?", "silent"), Ch("And the chapel?", "chapel"), back, bye } },
+                new DialogueNode { id = "silent",
+                    line = "The Silent Stair. Don't fight there — you can't. The ghosts below have no bodies to cut. They drift, they watch, and if they see you they follow, and your mind goes with every one that does. Keep to the dark, hide behind the cargo and in the cupboards, and keep your light small — they come to light like moths. Three decks of it, and at the bottom the great one, lying on the Chaplain's rosary. Holy bombs are the only thing that hurts it. Let it see you, and you're dead.",
+                    choices = new[] { Ch("And the left stair?", "dead"), Ch("And the chapel?", "chapel"), back, bye } },
+                new DialogueNode { id = "chapel",
+                    line = "The chapel. Nothing there will lift a hand to you. It's a lock, not a fight: four statues of the last watch, braziers, coloured glass, a compass rose in the floor. The crew left letters, and the Chaplain left his book — read them, all of them. Do it in the right order and the compass opens on the Gunner's flint. Get it wrong and the ship whispers to you. It's not kind.",
+                    choices = new[] { Ch("And the left stair?", "dead"), Ch("And the middle stair?", "silent"), back, bye } },
             };
             EditorUtility.SetDirty(g);
             string np = NpcDir + "/npc_c4_ezra.asset";

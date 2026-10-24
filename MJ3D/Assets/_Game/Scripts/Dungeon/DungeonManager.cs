@@ -295,6 +295,20 @@ namespace Ashvale.Dungeon
         }
 
         /// <summary>Straight to a floor (the hall's branch stairs, test panels).</summary>
+        /// <summary>Into the Chained Hall: up out of one of its three stairways = at the foot of that stairway; otherwise
+        /// (down from the decks, a scroll) on the gallery at the near end.</summary>
+        Vector3 HallArrival(int from)
+        {
+            if (IsHold)
+                for (int b = 0; b < ChainedHall.Branches.Length; b++)
+                    if (from > 0 && from == HoldFloors.BranchStart(b))
+                    {
+                        var c = ChainedHall.Branches[b];
+                        return Layout.CellToWorld(new Vector2Int(c.x - 3, c.y));
+                    }
+            return ChainedHall.Arrival(Layout);
+        }
+
         public void GoToFloor(int floor)
         {
             if (IsLoading || floor < 1 || floor > LastFloor) return;
@@ -304,6 +318,7 @@ namespace Ashvale.Dungeon
 
         IEnumerator EnterFloor(int floor, bool fromAbove, bool countVisit = true)
         {
+            int prevFloor = CurrentFloor;
             IsLoading = true;
             EventBus.Publish(new FloorLoadingEvent { floor = floor });
             var hero = Hero.Current;
@@ -348,7 +363,7 @@ namespace Ashvale.Dungeon
 
             if (hero != null)
             {
-                var arrive = IsHallFloor(floor) ? ChainedHall.Arrival(Layout) : Layout.CellToWorld(ArrivalCell(fromAbove ? Layout.stairsUp : Layout.stairsDown));
+                var arrive = IsHallFloor(floor) ? HallArrival(prevFloor) : Layout.CellToWorld(ArrivalCell(fromAbove ? Layout.stairsUp : Layout.stairsDown));
                 if (UnityEngine.AI.NavMesh.SamplePosition(arrive, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) arrive = hit.position;
                 hero.transform.position = arrive;   // move first so the agent attaches to the new NavMesh
                 hero.Movement.Agent.enabled = true;

@@ -325,13 +325,35 @@ namespace Ashvale.Ghost
 
         // ---------------- the first visit ----------------
 
+        /// <summary>The first time: the hall's scene plays once you've come close enough to see him — when he's on screen
+        /// and within <see cref="SeenRange"/>, not the moment you arrive.</summary>
         IEnumerator FirstVisit()
         {
             yield return new WaitForSeconds(0.6f);
-            var s = GameSession.Current;
-            if (s == null || s.Flags.Has(Seals.HallSeenFlag)) yield break;
-            Cinematics.ChainedHallCutscene.Play();
+            while (true)
+            {
+                var s = GameSession.Current;
+                if (s == null || s.Flags.Has(Seals.HallSeenFlag)) yield break;
+                var hero = Hero.Current;
+                var cam = Camera.main;
+                var dm = DungeonManager.Current;
+                if (hero != null && cam != null && dm != null && !dm.IsLoading && !Cinematics.Cutscene.Active)
+                {
+                    Vector3 head = EzraPos + Vector3.up * 1.4f;
+                    var vp = cam.WorldToViewportPoint(head);
+                    float d = Vector3.Distance(new Vector3(hero.transform.position.x, 0f, hero.transform.position.z), new Vector3(EzraPos.x, 0f, EzraPos.z));
+                    if (vp.z > 0f && vp.x > 0.08f && vp.x < 0.92f && vp.y > 0.08f && vp.y < 0.92f && d <= SeenRange)
+                    {
+                        hero.Movement.Stop();
+                        Cinematics.ChainedHallCutscene.Play();
+                        yield break;
+                    }
+                }
+                yield return new WaitForSeconds(0.2f);
+            }
         }
+
+        const float SeenRange = 18f;
 
         /// <summary>The cutscene is over (or skipped): the quest is on.</summary>
         public static void BeginQuest()
