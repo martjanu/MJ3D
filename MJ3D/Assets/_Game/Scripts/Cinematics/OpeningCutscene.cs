@@ -192,8 +192,8 @@ namespace Ashvale.Cinematics
             actors = new GameObject("Opening Actors").transform;
             actors.SetParent(transform, false);
 
-            var villagerPrefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
-            var heroPrefab = Resources.Load<GameObject>("Visuals/HeroVisual");
+            var villagerPrefab = CharacterVisuals.Villager;
+            var heroPrefab = CharacterVisuals.Hero;
 
             // the crowd around the well
             Color[] cloth = { new Color(0.55f, 0.36f, 0.3f), new Color(0.35f, 0.45f, 0.6f), new Color(0.5f, 0.55f, 0.35f), new Color(0.65f, 0.55f, 0.4f),
@@ -207,7 +207,7 @@ namespace Ashvale.Cinematics
                 v.gameObject.SetActive(false);
                 crowd.Add(v);
             }
-            fennick = Actor(villagerPrefab, "Old Fennick", Well + new Vector3(2.2f, 0f, -2.0f), new Color(0.55f, 0.5f, 0.45f));
+            fennick = Actor(CharacterVisuals.ForName("Old Fennick") ?? villagerPrefab, "Old Fennick", Well + new Vector3(2.2f, 0f, -2.0f), CharacterVisuals.ForName("Old Fennick") != null ? Color.white : new Color(0.55f, 0.5f, 0.45f));
             fennick.localScale = Vector3.one * 0.94f;
             Face(fennick, Well);
             fennick.gameObject.SetActive(false);
@@ -227,7 +227,7 @@ namespace Ashvale.Cinematics
             }
 
             // Corwin Hale: the old adventurer, darker steel, a torch in hand
-            corwin = Actor(heroPrefab, OldHero, CaveOutside, new Color(0.42f, 0.45f, 0.52f));
+            corwin = Actor(heroPrefab, OldHero, CaveOutside, Color.white);   // the old hero, the same body (a tint would paint over his texture)
             var torch = new GameObject("Torch").AddComponent<Light>();
             torch.transform.SetParent(corwin, false);
             torch.transform.localPosition = new Vector3(0.45f, 1.5f, 0.35f);
@@ -256,7 +256,8 @@ namespace Ashvale.Cinematics
             {
                 var v = Instantiate(prefab, root);
                 v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
-                if (tint != Color.white) CharacterVisual.Tint(v, tint);
+                KayKitRig.Ensure(v);
+                if (tint != Color.white && !KayKitRig.IsKayKit(v)) CharacterVisual.Tint(v, tint);
                 var anim = root.gameObject.AddComponent<CharacterAnimator>();
                 anim.Bind(v.GetComponentInChildren<Animator>());
             }

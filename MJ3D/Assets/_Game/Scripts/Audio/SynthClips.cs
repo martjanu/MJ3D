@@ -14,7 +14,7 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
 
     /// <summary>
@@ -303,6 +303,22 @@ namespace Ashvale.Audio
                     "79:1,78:1,79:1,81:1,83:2,81:1,79:1,78:1,76:1,78:2,79:2,74:1,76:1,78:1,79:1,81:2,79:1,78:1,76:1,74:1,76:2,74:2,0:2,83:1,81:1,79:1,78:1,79:2,81:1,83:1,86:1,84:1,83:1,81:1,79:2,78:2,79:4,0:4", 3);
                 case MusicKind.VellmarkNight: return Pad("music_vellmark_night", new[] { "43,50,55,59", "40,47,52,55", "45,52,57,60", "38,45,50,54", "43,50,55,59", "41,48,53,57" }, 7f, 0.18f, 0f, 0,
                     "71:4,0:6,74:2,71:2,0:10,79:3,78:1,76:4,0:8,74:4,71:2,0:10,67:6,0:10", 0);
+                // Vellmark's districts, each its own air (the city crossfades between them as you walk):
+                // the Harbour a rolling 6/8 shanty in D; the Guild Quarter a bold A-major march; Crown Hill a slow,
+                // courtly minuet in F; the Lantern Gardens an unhurried pastoral in C with a flute; Lowtown a plain
+                // A-minor folk song; the Rookery sparse, plucked and wary in E minor
+                case MusicKind.VmHarbour: return Pad("music_vm_harbour", new[] { "50,54,57", "55,59,62", "50,54,57", "45,49,52", "50,54,57", "55,59,62", "45,49,52", "50,54,57" }, 2.6f, 0.24f, 0.15f, 1,
+                    "74:1.5,73:0.5,74:1,76:1.5,78:0.5,76:1,74:3,71:1.5,73:0.5,74:1,76:3,78:1.5,79:0.5,81:1,79:1.5,78:0.5,76:1,74:1.5,73:0.5,71:1,69:3,0:3", 3);
+                case MusicKind.VmGuild: return Pad("music_vm_guild", new[] { "45,52,57,61", "50,57,62,66", "52,59,64,68", "45,52,57,61", "42,49,54,57", "50,57,62,66", "52,59,64,68", "45,52,57,61" }, 2.2f, 0.28f, 0.35f, 2,
+                    "69:1,73:1,76:2,76:0.5,78:0.5,76:1,73:2,74:1,78:1,81:2,80:1,78:1,76:4,0:1,76:1,78:1,80:1,81:2,83:1,81:1,80:1,78:1,76:2,73:2,69:4,0:2", 3);
+                case MusicKind.VmCrownHill: return Pad("music_vm_crownhill", new[] { "41,48,53,57", "46,53,58,62", "48,55,60,64", "41,48,53,57", "38,45,50,57", "46,53,58,62", "48,52,55,60", "41,48,53,57" }, 3.6f, 0.2f, 0.05f, 1,
+                    "77:2,76:1,74:1,72:2,74:1,76:1,77:2,79:2,81:4,0:2,79:1,77:1,76:2,74:1,72:1,70:2,72:2,69:4,0:4", 1);
+                case MusicKind.VmGardens: return Pad("music_vm_gardens", new[] { "48,55,60,64", "45,52,57,60", "41,48,53,57", "43,50,55,59" }, 5.5f, 0.18f, 0f, 0,
+                    "79:3,76:1,77:2,79:2,0:2,81:2,79:2,76:4,0:6,72:2,74:2,76:3,74:1,72:4,0:8", 0);
+                case MusicKind.VmLowtown: return Pad("music_vm_lowtown", new[] { "45,52,57,60", "41,48,53,57", "43,50,55,59", "40,47,52,56", "45,52,57,60", "38,45,50,53", "40,47,52,56", "45,52,57,60" }, 3.4f, 0.21f, 0.08f, 1,
+                    "69:2,72:1,74:1,76:2,74:1,72:1,71:2,69:2,0:2,76:2,77:1,76:1,74:2,72:1,71:1,69:4,0:4", 0);
+                case MusicKind.VmRookery: return Pad("music_vm_rookery", new[] { "40,47,52,55", "40,46,52,55", "36,43,48,52", "35,42,47,51" }, 4.5f, 0.17f, 0.3f, 2,
+                    "64:0.5,0:1.5,67:0.5,0:1.5,66:0.5,0:0.5,64:0.5,0:2.5,71:0.5,0:1.5,70:0.5,0:0.5,67:1,0:4,64:0.5,63:0.5,64:1,0:6", 2);
                 case MusicKind.TitleVellmark: return Pad("music_title_vellmark", new[] { "43,50,55,59,62", "48,52,55,60", "40,47,52,55,59", "50,54,57,62", "43,50,55,59,62", "45,52,57,60", "38,45,50,54,57", "43,50,55,59,62" }, 5f, 0.25f, 0f, 1,
                     "79:4,81:2,83:2,86:6,0:2,83:2,81:2,79:4,78:4,0:4,74:2,76:2,78:2,79:2,81:4,79:2,78:2,76:4,74:4,0:4,79:2,83:2,86:4,84:2,83:2,81:4,79:8", 1);
                 default: return null;

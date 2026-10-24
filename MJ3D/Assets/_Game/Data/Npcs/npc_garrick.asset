@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Blacksmith
   personality: Few words. Judges people by how they treat their tools.
   bodyColor: {r: 0.35, g: 0.35, b: 0.4, a: 1}
-  height: 1.15
+  height: 1
+  visualPrefab: {fileID: 2076207737202637062, guid: 2795413a172c723449d3d69ad85cf02d, type: 3}
   dialogue: {fileID: 11400000, guid: 359c9ca9c591a114d9e0276152d28421, type: 2}
   schedule:
   - startHour: 7
@@ -30,3 +31,5 @@ MonoBehaviour:
     spot: home_3
     activity: at home
   runsService: shop_blacksmith
+  appearsWithFlag: 
+  goneWithFlag: 

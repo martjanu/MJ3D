@@ -17,7 +17,8 @@ MonoBehaviour:
   title: sailor
   personality: Curious; pokes into every house.
   bodyColor: {r: 0.16, g: 0.42, b: 0.42, a: 1}
-  height: 0.96
+  height: 1
+  visualPrefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
   dialogue: {fileID: 11400000, guid: b56855cb6ab9c17429105165b8ed1ead, type: 2}
   schedule:
   - startHour: 0

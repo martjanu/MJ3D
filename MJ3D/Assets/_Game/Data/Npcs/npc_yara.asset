@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Lean, sun-dark, laughs at danger and never at the desert.
   bodyColor: {r: 0.55, g: 0.45, b: 0.3, a: 1}
   height: 1
+  visualPrefab: {fileID: 397999576008417565, guid: 5ce974e790eefa944adbc494e063027f, type: 3}
   dialogue: {fileID: 11400000, guid: 6343b6d7ca50cf746b23592768a18a26, type: 2}
   schedule:
   - startHour: 0

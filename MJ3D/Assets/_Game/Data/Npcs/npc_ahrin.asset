@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Weaver and outfitter
   personality: Quiet, exact, measures you with her eyes before you speak.
   bodyColor: {r: 0.65, g: 0.25, b: 0.35, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 8042993678092924025, guid: e103148869b4f344fba3ccc1c63fe4af, type: 3}
   dialogue: {fileID: 11400000, guid: dd4709b64da9ca74492656062b6b1d65, type: 2}
   schedule:
   - startHour: 0

@@ -17,7 +17,8 @@ MonoBehaviour:
   title: ship's cook
   personality: Won't cook local fish.
   bodyColor: {r: 0.8, g: 0.78, b: 0.7, a: 1}
-  height: 0.94
+  height: 1
+  visualPrefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
   dialogue: {fileID: 11400000, guid: d5b9102c163af3941b838cc3d4ae9ad9, type: 2}
   schedule:
   - startHour: 0

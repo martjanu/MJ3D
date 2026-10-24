@@ -19,6 +19,7 @@ MonoBehaviour:
     travellers.
   bodyColor: {r: 0.4, g: 0.55, b: 0.35, a: 1}
   height: 1
+  visualPrefab: {fileID: 533327825971947320, guid: bdc2a1322d8b6d54e82d82662f7a8b37, type: 3}
   dialogue: {fileID: 11400000, guid: e6a233161554ef8489f468bd42792a4d, type: 2}
   schedule:
   - startHour: 0

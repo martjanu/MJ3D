@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Smith's apprentice
   personality: Eager, clumsy, talks fast. Dreams of the dungeon. Asks a lot of questions.
   bodyColor: {r: 0.6, g: 0.5, b: 0.3, a: 1}
-  height: 0.85
+  height: 1
+  visualPrefab: {fileID: 5519051282622253096, guid: 8d1a888516a00b748a4513b2d0a18dda, type: 3}
   dialogue: {fileID: 11400000, guid: fc494b7a686625545ba17e29ac61f9ae, type: 2}
   schedule:
   - startHour: 7
@@ -30,3 +31,5 @@ MonoBehaviour:
     spot: home_3
     activity: at home
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

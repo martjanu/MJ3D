@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Steady, blunt, brave; came in only because of the light.
   bodyColor: {r: 0.15, g: 0.2, b: 0.42, a: 1}
   height: 1
+  visualPrefab: {fileID: 1856721839945267455, guid: 5256e37c215c18a4594e5add0ab4f736, type: 3}
   dialogue: {fileID: 11400000, guid: 36c66d25f3bf2d1418d234b13747d98b, type: 2}
   schedule:
   - startHour: 0

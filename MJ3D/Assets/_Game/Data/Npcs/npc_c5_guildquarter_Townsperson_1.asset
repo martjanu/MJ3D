@@ -25,13 +25,13 @@ MonoBehaviour:
     spot: vm_guild_yard1
     activity: about the quarter
   - startHour: 13
-    spot: vm_door_GuildQuarter_29
+    spot: vm_door_GuildQuarter_300
     activity: at home
   - startHour: 15
     spot: vm_lane_GuildQuarter_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_GuildQuarter_29
+    spot: vm_door_GuildQuarter_300
     activity: at home
   runsService: 
   appearsWithFlag: 

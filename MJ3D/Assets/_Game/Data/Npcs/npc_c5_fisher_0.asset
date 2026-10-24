@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_fishing_dock
     activity: fishing
   - startHour: 18
-    spot: vm_door_Harbour_280
+    spot: vm_door_Harbour_355
     activity: at home
   runsService: 
   appearsWithFlag: 

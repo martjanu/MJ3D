@@ -426,9 +426,9 @@ namespace Ashvale.Desert
 
         void SpawnVillagers(int n)
         {
-            var prefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
             for (int i = 0; i < n; i++)
             {
+                var prefab = CharacterVisuals.DesertExtra(i) ?? CharacterVisuals.Villager;
                 Vector3 p = RandomPlazaPoint();
                 var root = new GameObject("Panicking villager " + i).transform;
                 root.SetParent(transform, false);
@@ -436,7 +436,7 @@ namespace Ashvale.Desert
                 if (prefab != null)
                 {
                     var v = Instantiate(prefab, root);
-                    CharacterVisual.Tint(v, Cloths[i % Cloths.Length]);
+                    if (!KayKitRig.IsKayKit(v)) CharacterVisual.Tint(v, Cloths[i % Cloths.Length]);
                     root.gameObject.AddComponent<CharacterAnimator>().Bind(v.GetComponentInChildren<Animator>());
                 }
                 var agent = root.gameObject.AddComponent<NavMeshAgent>();

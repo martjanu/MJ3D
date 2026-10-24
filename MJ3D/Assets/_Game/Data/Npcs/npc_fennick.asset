@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Retired adventurer
   personality: Drunk, rambling, occasionally dead right. Lives in the tavern corner.
   bodyColor: {r: 0.55, g: 0.5, b: 0.45, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 107192364401257751, guid: 93dac242f5cae2049a6a5ff2533f23db, type: 3}
   dialogue: {fileID: 11400000, guid: d0a3c697dc2990548b18510527fde20b, type: 2}
   schedule:
   - startHour: 2

@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Gentle, worried. Hears the dead under the hill in her prayers.
   bodyColor: {r: 0.85, g: 0.85, b: 0.8, a: 1}
   height: 1
+  visualPrefab: {fileID: 6944116777406424745, guid: 1c0de5f5d8cb4cf4b831ebefc45827c8, type: 3}
   dialogue: {fileID: 11400000, guid: 1beaea8f7299acc4f92b93ae51458d5d, type: 2}
   schedule:
   - startHour: 6

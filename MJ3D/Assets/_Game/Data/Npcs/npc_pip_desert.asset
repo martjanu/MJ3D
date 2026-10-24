@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Smith's apprentice (far from home)
   personality: Pip from Ashvale! Scared, sunburnt, very glad to see a familiar face.
   bodyColor: {r: 0.6, g: 0.5, b: 0.3, a: 1}
-  height: 0.85
+  height: 1
+  visualPrefab: {fileID: 8010222036405947126, guid: cdd9a547d9945dd4dba4de9c0e03c636, type: 3}
   dialogue: {fileID: 11400000, guid: 8302b4aa550d65b4e8f9adac0745bdd7, type: 2}
   schedule:
   - startHour: 0

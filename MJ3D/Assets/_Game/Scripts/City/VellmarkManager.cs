@@ -16,10 +16,14 @@ namespace Ashvale.City
         public const string ArrivedFlag = "ch5_arrived";
         public static VellmarkManager Current { get; private set; }
         public VellmarkMap.District HeroDistrict { get; private set; } = VellmarkMap.District.None;
+        /// <summary>The district whose music plays: follows <see cref="HeroDistrict"/> once you've been there 3 s, so
+        /// walking along a border doesn't flip the music back and forth.</summary>
+        public VellmarkMap.District MusicDistrict { get; private set; } = VellmarkMap.District.OldTown;
+        float enteredAt;
         float nextCheck;
 
-        void Awake() { Current = this; }
-        void OnDestroy() { if (Current == this) Current = null; }
+        void Awake() { Current = this; OcclusionFader.OnlyMarked = true; }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; } }
 
         static Vector3 Ground(Vector3 p)
         {
@@ -45,6 +49,7 @@ namespace Ashvale.City
             if (session != null) session.Arrived("Vellmark", first ? "The City of Adventurers" : VellmarkMap.DistrictName(DistrictOf(Hero.Current)));
             if (session != null) session.Flags.Set(ArrivedFlag, true);
             HeroDistrict = DistrictOf(Hero.Current);
+            if (HeroDistrict != VellmarkMap.District.None) MusicDistrict = HeroDistrict;   // arriving: the music of where you stand, no wait
         }
 
         static VellmarkMap.District DistrictOf(Hero h) => h != null ? VellmarkMap.DistrictAt(new Vector2(h.transform.position.x, h.transform.position.z)) : VellmarkMap.District.None;
@@ -53,9 +58,10 @@ namespace Ashvale.City
         {
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 0.5f;
+            if (HeroDistrict != VellmarkMap.District.None && HeroDistrict != MusicDistrict && Time.time - enteredAt >= 3f) MusicDistrict = HeroDistrict;
             var d = DistrictOf(Hero.Current);
             if (d == HeroDistrict || d == VellmarkMap.District.None) return;
-            HeroDistrict = d;
+            HeroDistrict = d; enteredAt = Time.time;
             UIMessageEvent.Show(VellmarkMap.DistrictName(d), new Color(0.9f, 0.85f, 0.7f));
         }
     }

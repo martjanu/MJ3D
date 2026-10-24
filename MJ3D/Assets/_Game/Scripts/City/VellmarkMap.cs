@@ -33,7 +33,7 @@ namespace Ashvale.City
         public static readonly Vector2[] River = { P(1700,690), P(1640,700), P(1560,720), P(1480,790), P(1380,860), P(1250,900), P(1130,940), P(1000,990), P(880,1040), P(760,1050), P(640,1020), P(540,980), P(430,930), P(340,900), P(280,890) };
         public const float RiverWidth = 9f;
         public static readonly Vector2 Pond = P(1170, 860); public const float PondRadius = 18f;
-        public static readonly Vector2[] Bridges = { P(960,1030), P(1130,935), P(1460,800), P(640,1020) };   // Old Bridge, park bridge, High Ward bridge, Lowtown footbridge
+        public static readonly Vector2[] Bridges = { P(960,1030), P(1310,880), P(1460,800), P(640,1020) };   // (the park bridge moved upstream: where the river runs into the pond its north end landed in the water)   // Old Bridge, park bridge, High Ward bridge, Lowtown footbridge
 
         /// <summary>Main streets (lamp-lit): polylines.</summary>
         public static readonly Vector2[][] MainStreets =

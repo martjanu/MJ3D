@@ -17,7 +17,8 @@ MonoBehaviour:
   title: sailor
   personality: Cheerful until the sun starts to go down.
   bodyColor: {r: 0.62, g: 0.5, b: 0.2, a: 1}
-  height: 1.02
+  height: 1
+  visualPrefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
   dialogue: {fileID: 11400000, guid: b56855cb6ab9c17429105165b8ed1ead, type: 2}
   schedule:
   - startHour: 0

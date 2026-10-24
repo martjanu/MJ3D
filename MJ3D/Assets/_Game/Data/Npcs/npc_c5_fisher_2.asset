@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_fishmarket_1
     activity: at the fish market
   - startHour: 18
-    spot: vm_door_Harbour_357
+    spot: vm_door_Harbour_12
     activity: at home
   runsService: 
   appearsWithFlag: 

@@ -90,12 +90,12 @@ namespace Ashvale.Desert
             var root = new GameObject("Elder Oshane (siege)").transform;
             root.position = at;
             root.rotation = Quaternion.Euler(0f, 20f, 0f);
-            var prefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
+            var prefab = CharacterVisuals.ForNameOrVillager("Elder Oshane", out bool own);
             if (prefab != null)
             {
                 var v = Instantiate(prefab, root);
                 v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
-                CharacterVisual.Tint(v, elderCloth);
+                if (!own) CharacterVisual.Tint(v, elderCloth);
                 var anim = root.gameObject.AddComponent<CharacterAnimator>();
                 elderAnim = v.GetComponentInChildren<Animator>();
                 anim.Bind(elderAnim);

@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Caravan trader
   personality: A talker, a haggler, a collector of rumours from every caravan.
   bodyColor: {r: 0.35, g: 0.5, b: 0.6, a: 1}
-  height: 1.05
+  height: 1
+  visualPrefab: {fileID: 6199897357646102869, guid: 8caf69233e202b841a76be913588e3d3, type: 3}
   dialogue: {fileID: 11400000, guid: 5d123cfa9f3db734abf2e00db201b6e5, type: 2}
   schedule:
   - startHour: 0

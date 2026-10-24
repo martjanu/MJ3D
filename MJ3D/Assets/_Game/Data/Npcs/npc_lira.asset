@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Cheerful, fussy about paperwork, secretly proud of every adventurer
     she signs up.
   bodyColor: {r: 0.55, g: 0.65, b: 0.85, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 7451794525147303780, guid: e2778cd4bb0002948856fa5fa697bd69, type: 3}
   dialogue: {fileID: 11400000, guid: ba6401fafb35f0c4f9b230d34e389a66, type: 2}
   schedule:
   - startHour: 7
@@ -31,3 +32,5 @@ MonoBehaviour:
     spot: home_1
     activity: at home
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

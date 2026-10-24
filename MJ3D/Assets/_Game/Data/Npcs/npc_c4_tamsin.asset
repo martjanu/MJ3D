@@ -17,8 +17,8 @@ MonoBehaviour:
   title: Survivor of the Kittiwake
   personality: Curious; pokes into every house.
   bodyColor: {r: 0.16, g: 0.42, b: 0.42, a: 1}
-  height: 0.96
-  visualPrefab: {fileID: 0}
+  height: 1
+  visualPrefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
   dialogue: {fileID: 11400000, guid: 9b55d298475718e4982fd84380b50ac5, type: 2}
   schedule:
   - startHour: 0

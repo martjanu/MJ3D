@@ -28,7 +28,7 @@ MonoBehaviour:
     spot: vm_garden_1
     activity: in the gardens
   - startHour: 18
-    spot: vm_door_CrownHill_47
+    spot: vm_door_CrownHill_51
     activity: at home
   runsService: 
   appearsWithFlag: 

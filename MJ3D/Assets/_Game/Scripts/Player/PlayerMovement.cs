@@ -79,9 +79,38 @@ namespace Ashvale.Player
                 return;
 
 
+            // the rule: a click is a short walk. If the only way there is a long way round (the far bank of a river,
+            // the other side of a wall) the click is refused rather than sending you across half the town
+            if (!ClickReachable(hit.point, out var refusal))
+            {
+                if (pressed) { Stop(); UIMessageEvent.Show(refusal, new Color(1f, 0.75f, 0.55f)); }
+                return;
+            }
             if (pressed) OnGroundClicked?.Invoke(hit.point);
             if (MoveTo(hit.point) && pressed && clickMarker != null)
                 clickMarker.Show(hit.point);
+        }
+
+        /// <summary>A click is refused when the route is a big detour: more than <see cref="DetourFactor"/> × the straight
+        /// distance and more than <see cref="DetourSlack"/> m longer than it — or when there is no way there at all.</summary>
+        public const float DetourFactor = 2f, DetourSlack = 15f;
+        public static bool IsBigDetour(float pathLength, float straight) => pathLength > straight * DetourFactor && pathLength - straight > DetourSlack;
+        static NavMeshPath clickPath;
+        public bool ClickReachable(Vector3 point, out string refusal)
+        {
+            refusal = null;
+            if (!Agent.enabled || !Agent.isOnNavMesh) return true;   // nothing to judge with: let MoveTo decide
+            if (!NavMesh.SamplePosition(point, out var navHit, 2f, NavMesh.AllAreas)) return true;
+            if (clickPath == null) clickPath = new NavMeshPath();
+            var from = Agent.nextPosition;
+            if (!NavMesh.CalculatePath(from, navHit.position, NavMesh.AllAreas, clickPath) || clickPath.corners.Length == 0) { refusal = "You can't get there from here."; return false; }
+            var corners = clickPath.corners;
+            float len = 0f; for (int i = 1; i < corners.Length; i++) len += Vector3.Distance(corners[i - 1], corners[i]);
+            var end = corners[corners.Length - 1];
+            if (clickPath.status != NavMeshPathStatus.PathComplete && Vector3.Distance(end, navHit.position) > 2f) { refusal = "You can't get there from here."; return false; }
+            var d = navHit.position - from; d.y = 0f; float straight = d.magnitude;
+            if (IsBigDetour(len, straight)) { refusal = "Too far round — find a closer way across."; return false; }
+            return true;
         }
 
         static readonly RaycastHit[] groundHits = new RaycastHit[16];

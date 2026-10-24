@@ -1,3 +1,4 @@
+using Ashvale.Player;
 using UnityEngine;
 
 namespace Ashvale.Desert
@@ -101,14 +102,15 @@ namespace Ashvale.Desert
             Lamp(root, lh + new Vector3(0f, 16f, 0f), 6f, 40f);
 
             // a few people on the quay
-            var vis = Resources.Load<GameObject>("Visuals/VillagerVisual");
-            if (vis != null)
-                for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 6; i++)
                 {
+                    // the port's people: Saltreach sailors (Chapter III's crew models, in turn)
+                    var vis = CharacterVisuals.ForName(new[] { "c3_hal", "c3_bram", "c3_tamsin", "c3_wick", "c3_jory", "c3_mate" }[i]) ?? CharacterVisuals.Villager;
+                    if (vis == null) continue;
                     var v = Object.Instantiate(vis, root);
                     v.transform.position = new Vector3(-30f + i * 11f, 0.3f, seaZ - 5f + (i % 3) * 2f);
                     v.transform.rotation = Quaternion.Euler(0f, i * 67f, 0f);
-                    CharacterVisual.Tint(v, Color.HSVToRGB((i * 0.17f) % 1f, 0.4f, 0.75f));
+                    if (!KayKitRig.IsKayKit(v)) CharacterVisual.Tint(v, Color.HSVToRGB((i * 0.17f) % 1f, 0.4f, 0.75f));
                 }
             return root.gameObject;
         }

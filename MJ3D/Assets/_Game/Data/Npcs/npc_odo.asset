@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Chatty haggler. Everything has a price and a story. Buys anything.
   bodyColor: {r: 0.4, g: 0.55, b: 0.4, a: 1}
   height: 1
+  visualPrefab: {fileID: 2491881692825689518, guid: a885d4b06e83ee64881afe4f0117a08c, type: 3}
   dialogue: {fileID: 11400000, guid: 1ead841e81a86b64a99a9c1bafa66361, type: 2}
   schedule:
   - startHour: 7.5
@@ -30,3 +31,5 @@ MonoBehaviour:
     spot: home_4
     activity: at home
   runsService: shop_trader
+  appearsWithFlag: 
+  goneWithFlag: 

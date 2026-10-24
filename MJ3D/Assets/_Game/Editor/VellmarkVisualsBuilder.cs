@@ -15,6 +15,7 @@ namespace Ashvale.EditorTools
     public static class VellmarkVisualsBuilder
     {
         const string ArtDir = "Assets/_Game/Art/Chapter5", MatDir = ArtDir + "/Materials", TexDir = ArtDir + "/Textures";
+        public const float BodyScale = 0.87f;
         const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
         public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer" };
         static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
@@ -95,10 +96,33 @@ namespace Ashvale.EditorTools
                 ["flame"] = (new Color(1f, 0.6f, 0.2f), 0.5f, 0f, new Color(1f, 0.6f, 0.2f) * 4f), ["lantern_glass"] = (new Color(1f, 0.75f, 0.4f), 0.6f, 0f, new Color(1f, 0.75f, 0.4f) * 2f),
             };
             foreach (var kv in acc) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);
+            // the Chapter I–III people brought their own accessory materials: Blender wrote their colours to mats_c123.json
+            foreach (var kv in ExtraMats()) if (!d.ContainsKey(kv.Key)) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);
             return d;
         }
 
-        static void Import(string path, string npc, bool rigged)
+        static Dictionary<string, (Color, float, float, Color?)> extraMats;
+        [System.Serializable] class MatJson { public string name; public float[] color; public float rough; public float metal; public float[] emit; }
+        [System.Serializable] class MatList { public MatJson[] mats; }
+        static Dictionary<string, (Color, float, float, Color?)> ExtraMats()
+        {
+            if (extraMats != null) return extraMats;
+            extraMats = new Dictionary<string, (Color, float, float, Color?)>();
+            var ta = AssetDatabase.LoadAssetAtPath<TextAsset>(ArtDir + "/mats_c123.json");
+            if (ta == null) return extraMats;
+            var list = JsonUtility.FromJson<MatList>(ta.text);
+            if (list?.mats == null) return extraMats;
+            foreach (var m in list.mats)
+            {
+                if (m.color == null || m.color.Length < 3 || m.name.StartsWith("V_")) continue;   // V_… are the textured bodies, not accessories
+                var c = new Color(m.color[0], m.color[1], m.color[2]);
+                Color? e = m.emit != null && m.emit.Length >= 3 ? new Color(m.emit[0], m.emit[1], m.emit[2]) : (Color?)null;
+                extraMats[m.name] = (c, 1f - Mathf.Clamp01(m.rough), Mathf.Clamp01(m.metal), e);
+            }
+            return extraMats;
+        }
+
+        internal static void Import(string path, string npc, bool rigged)
         {
             var imp = AssetImporter.GetAtPath(path) as ModelImporter;
             if (imp == null) { Debug.LogWarning("[C5 visuals] missing " + path); return; }
@@ -120,12 +144,33 @@ namespace Ashvale.EditorTools
                 }
                 imp.clipAnimations = clips;
             }
-            foreach (var kv in Materials(npc))
+            var mats = Materials(npc);
+            foreach (var kv in mats)
             {
                 imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), kv.Value);
                 for (int i = 1; i <= 3; i++) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key + "." + i.ToString("000")), kv.Value);
             }
             imp.SaveAndReimport();
+            // whatever Blender actually called the materials (it adds .003, .003.001… when names collide across rebuilds):
+            // anything named after the body (V_<npc>_mat…) is the body texture, anything else maps by its base name
+            bool more = false;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+            {
+                if (!(o is Material m)) continue;
+                string baseName = System.Text.RegularExpressions.Regex.Replace(m.name, @"(\.\d{3})+$", "");
+                Material target = null;
+                if (m.name.StartsWith("V_" + npc + "_mat")) mats.TryGetValue("V_" + npc + "_mat", out target);
+                else if (npc == "statue" && m.name.StartsWith("V_st_")) mats.TryGetValue(baseName, out target);
+                else mats.TryGetValue(baseName, out target);
+                if (target == null || target == m) continue;
+                var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name);
+                imp.AddRemap(id, target); more = true;
+            }
+            // and stale remaps from earlier runs that point a body material somewhere else
+            if (mats.TryGetValue("V_" + npc + "_mat", out var body))
+                foreach (var kv in imp.GetExternalObjectMap())
+                    if (kv.Key.type == typeof(Material) && kv.Key.name.StartsWith("V_" + npc + "_mat") && kv.Value != body) { imp.AddRemap(kv.Key, body); more = true; }
+            if (more) imp.SaveAndReimport();
         }
 
         static AnimationClip Clip(string model, string name)
@@ -136,7 +181,7 @@ namespace Ashvale.EditorTools
             return best;
         }
 
-        static GameObject Rigged(string name)
+        internal static GameObject Rigged(string name)
         {
             string model = ArtDir + "/V_" + name + ".fbx", cp = ArtDir + "/V_" + name + ".controller";
             if (AssetDatabase.LoadAssetAtPath<AnimatorController>(cp) != null) AssetDatabase.DeleteAsset(cp);
@@ -166,11 +211,11 @@ namespace Ashvale.EditorTools
             var root = new GameObject("V5_" + name);
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
             inst.transform.SetParent(root.transform, false); inst.name = "Model";
+            inst.transform.localScale = Vector3.one * BodyScale;   // the KayKit body is 2.0 m tall; the world (doors, cameras, colliders) was built for 1.75 m people
             var animator = inst.GetComponent<Animator>(); if (animator == null) animator = inst.AddComponent<Animator>();
             animator.runtimeAnimatorController = ac; animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             foreach (var r in root.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
-            if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) AssetDatabase.DeleteAsset(path);
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);   // over the old one: same asset, the NPC definitions' references survive
             Object.DestroyImmediate(root);
             return prefab;
         }

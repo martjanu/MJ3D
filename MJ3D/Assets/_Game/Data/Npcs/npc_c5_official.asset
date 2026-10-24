@@ -31,7 +31,7 @@ MonoBehaviour:
     spot: vm_magistracy_door
     activity: at the Magistracy
   - startHour: 20
-    spot: vm_door_CrownHill_42
+    spot: vm_door_CrownHill_256
     activity: at home
   runsService: 
   appearsWithFlag: 

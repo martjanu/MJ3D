@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Superstitious, keeps a charm in his fist.
   bodyColor: {r: 0.4, g: 0.12, b: 0.18, a: 1}
   height: 1
+  visualPrefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
   dialogue: {fileID: 11400000, guid: 7658c501dad4d2c4c9437f55125304d9, type: 2}
   schedule:
   - startHour: 0

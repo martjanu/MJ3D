@@ -17,8 +17,8 @@ MonoBehaviour:
   title: Survivor of the Kittiwake
   personality: Young, brave, wants to see everything.
   bodyColor: {r: 0.25, g: 0.35, b: 0.65, a: 1}
-  height: 0.86
-  visualPrefab: {fileID: 0}
+  height: 1
+  visualPrefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
   dialogue: {fileID: 11400000, guid: 9b55d298475718e4982fd84380b50ac5, type: 2}
   schedule:
   - startHour: 0

@@ -1,0 +1,489 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2472205d14d7f7e4691145b4b6b05de4, type: 3}
+  m_Name: NpcVisualTable
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Player.NpcVisualTable
+  entries:
+  - key: c1_brannoc
+    prefab: {fileID: 7204926734012027372, guid: 1630c2e53c019d743b395060029d85ec, type: 3}
+  - key: c1_lira
+    prefab: {fileID: 7451794525147303780, guid: e2778cd4bb0002948856fa5fa697bd69, type: 3}
+  - key: c1_garrick
+    prefab: {fileID: 2076207737202637062, guid: 2795413a172c723449d3d69ad85cf02d, type: 3}
+  - key: c1_pip
+    prefab: {fileID: 5519051282622253096, guid: 8d1a888516a00b748a4513b2d0a18dda, type: 3}
+  - key: c1_marta
+    prefab: {fileID: 8786504518067715597, guid: 5a87b79d89c37f64095796a24728a5df, type: 3}
+  - key: c1_tobin
+    prefab: {fileID: 2472044385342200521, guid: 68b0165afb2353745beff43bbc60f3e1, type: 3}
+  - key: c1_odo
+    prefab: {fileID: 2491881692825689518, guid: a885d4b06e83ee64881afe4f0117a08c, type: 3}
+  - key: c1_selwyn
+    prefab: {fileID: 2087053453311957059, guid: b7f2a221d2bf41f4f9a7616713e49509, type: 3}
+  - key: c1_fennick
+    prefab: {fileID: 107192364401257751, guid: 93dac242f5cae2049a6a5ff2533f23db, type: 3}
+  - key: c1_elin
+    prefab: {fileID: 6471105044855308936, guid: 579a200aaf24dad4793d18a2d408dc12, type: 3}
+  - key: c1_elowen
+    prefab: {fileID: 6944116777406424745, guid: 1c0de5f5d8cb4cf4b831ebefc45827c8, type: 3}
+  - key: c1_hobb
+    prefab: {fileID: 811208449919962105, guid: e279fe36669af594e87bfd258ea77c83, type: 3}
+  - key: c1_ahrin
+    prefab: {fileID: 8042993678092924025, guid: e103148869b4f344fba3ccc1c63fe4af, type: 3}
+  - key: c1_aldric
+    prefab: {fileID: 8037317002281897270, guid: 62024186d14cec94e8c34fe4054e69a4, type: 3}
+  - key: c2_oshane
+    prefab: {fileID: 8482148246989584985, guid: 2e20ccd228188dc41b381a5eea405ccf, type: 3}
+  - key: c2_mesa
+    prefab: {fileID: 533327825971947320, guid: bdc2a1322d8b6d54e82d82662f7a8b37, type: 3}
+  - key: c2_talo
+    prefab: {fileID: 159684443692082530, guid: a0e54ec25d5a6fd4da09a6c45938fff7, type: 3}
+  - key: c2_pell
+    prefab: {fileID: 6199897357646102869, guid: 8caf69233e202b841a76be913588e3d3, type: 3}
+  - key: c2_yara
+    prefab: {fileID: 397999576008417565, guid: 5ce974e790eefa944adbc494e063027f, type: 3}
+  - key: c2_pip
+    prefab: {fileID: 8010222036405947126, guid: cdd9a547d9945dd4dba4de9c0e03c636, type: 3}
+  - key: c3_keeper
+    prefab: {fileID: 3267094247476577567, guid: 0f5e24a4f22cf494880bc2b41a28c51d, type: 3}
+  - key: c3_captain
+    prefab: {fileID: 1856721839945267455, guid: 5256e37c215c18a4594e5add0ab4f736, type: 3}
+  - key: c3_mate
+    prefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
+  - key: c3_bosun
+    prefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
+  - key: c3_bram
+    prefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
+  - key: c3_hal
+    prefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
+  - key: c3_jory
+    prefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
+  - key: c3_nell
+    prefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
+  - key: c3_pim
+    prefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
+  - key: c3_tamsin
+    prefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
+  - key: c3_wick
+    prefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
+  - key: npc_ahrin
+    prefab: {fileID: 8042993678092924025, guid: e103148869b4f344fba3ccc1c63fe4af, type: 3}
+  - key: Ahrin
+    prefab: {fileID: 8042993678092924025, guid: e103148869b4f344fba3ccc1c63fe4af, type: 3}
+  - key: npc_aldric
+    prefab: {fileID: 8037317002281897270, guid: 62024186d14cec94e8c34fe4054e69a4, type: 3}
+  - key: Aldric
+    prefab: {fileID: 8037317002281897270, guid: 62024186d14cec94e8c34fe4054e69a4, type: 3}
+  - key: npc_brannoc
+    prefab: {fileID: 7204926734012027372, guid: 1630c2e53c019d743b395060029d85ec, type: 3}
+  - key: Brannoc
+    prefab: {fileID: 7204926734012027372, guid: 1630c2e53c019d743b395060029d85ec, type: 3}
+  - key: npc_c4_bosun
+    prefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
+  - key: Bosun Kell
+    prefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
+  - key: npc_c4_bram
+    prefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
+  - key: Bram
+    prefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
+  - key: npc_c4_ezra
+    prefab: {fileID: 7923690655349302954, guid: 594fee3eb9e0e2b4c856f739a5723da2, type: 3}
+  - key: Ezra Holloway
+    prefab: {fileID: 7923690655349302954, guid: 594fee3eb9e0e2b4c856f739a5723da2, type: 3}
+  - key: npc_c4_hal
+    prefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
+  - key: Hal
+    prefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
+  - key: npc_c4_jory
+    prefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
+  - key: Jory
+    prefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
+  - key: npc_c4_mate
+    prefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
+  - key: Edda Strand
+    prefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
+  - key: npc_c4_nell
+    prefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
+  - key: Nell
+    prefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
+  - key: npc_c4_pim
+    prefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
+  - key: Old Pim
+    prefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
+  - key: npc_c4_tamsin
+    prefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
+  - key: Tamsin
+    prefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
+  - key: npc_c4_wick
+    prefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
+  - key: Wick
+    prefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
+  - key: npc_c5_adv_0_0
+    prefab: {fileID: 898320349901104187, guid: 00702435c42ccea46a73ff3912b54762, type: 3}
+  - key: Sir Aldous Ferne
+    prefab: {fileID: 898320349901104187, guid: 00702435c42ccea46a73ff3912b54762, type: 3}
+  - key: npc_c5_adv_0_1
+    prefab: {fileID: 6857602657729765850, guid: 86c8fc851c00dc14bb57ce6d5d1f3b33, type: 3}
+  - key: Magister Quill
+    prefab: {fileID: 6857602657729765850, guid: 86c8fc851c00dc14bb57ce6d5d1f3b33, type: 3}
+  - key: npc_c5_adv_0_2
+    prefab: {fileID: 7213339960740922074, guid: 0210130ff88d2604297eac6ecffc7d4e, type: 3}
+  - key: Shade
+    prefab: {fileID: 7213339960740922074, guid: 0210130ff88d2604297eac6ecffc7d4e, type: 3}
+  - key: npc_c5_adv_1_0
+    prefab: {fileID: 1413075802201579157, guid: f7e01e03f02cd0e4ba0fca9cf9f04bea, type: 3}
+  - key: Brenna Steelhand
+    prefab: {fileID: 1413075802201579157, guid: f7e01e03f02cd0e4ba0fca9cf9f04bea, type: 3}
+  - key: npc_c5_adv_1_1
+    prefab: {fileID: 8208989786281349354, guid: fe70d262636815e4590f67c66b783596, type: 3}
+  - key: Ysolde Ashvane
+    prefab: {fileID: 8208989786281349354, guid: fe70d262636815e4590f67c66b783596, type: 3}
+  - key: npc_c5_adv_1_2
+    prefab: {fileID: 3364226040870582359, guid: a1dc9519d841734489856592f05248e4, type: 3}
+  - key: Nix
+    prefab: {fileID: 3364226040870582359, guid: a1dc9519d841734489856592f05248e4, type: 3}
+  - key: npc_c5_adv_2_0
+    prefab: {fileID: 3257196400788656024, guid: 7bb9851292c34164dbba129d92a0a35e, type: 3}
+  - key: Grom Ironjaw
+    prefab: {fileID: 3257196400788656024, guid: 7bb9851292c34164dbba129d92a0a35e, type: 3}
+  - key: npc_c5_adv_2_1
+    prefab: {fileID: 6857602657729765850, guid: 86c8fc851c00dc14bb57ce6d5d1f3b33, type: 3}
+  - key: Elder Mortlake
+    prefab: {fileID: 6857602657729765850, guid: 86c8fc851c00dc14bb57ce6d5d1f3b33, type: 3}
+  - key: npc_c5_adv_2_2
+    prefab: {fileID: 3364226040870582359, guid: a1dc9519d841734489856592f05248e4, type: 3}
+  - key: Wren
+    prefab: {fileID: 3364226040870582359, guid: a1dc9519d841734489856592f05248e4, type: 3}
+  - key: npc_c5_bard
+    prefab: {fileID: 4736602502824083356, guid: e773db4136d140a41af6191d152273de, type: 3}
+  - key: Finnegan Lark
+    prefab: {fileID: 4736602502824083356, guid: e773db4136d140a41af6191d152273de, type: 3}
+  - key: npc_c5_beggar_square
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Tam
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_dealer
+    prefab: {fileID: 2215420528898509619, guid: 3dc305b3429a4b845ba4a5cb8a0d42f9, type: 3}
+  - key: Silas Crake
+    prefab: {fileID: 2215420528898509619, guid: 3dc305b3429a4b845ba4a5cb8a0d42f9, type: 3}
+  - key: npc_c5_fisher_0
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: Old Nettie
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: npc_c5_fisher_1
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: Cob Haddock
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: npc_c5_fisher_2
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: Weylan
+    prefab: {fileID: 8502461512681552323, guid: 316ab33b6b607f247b76f560b32bed53, type: 3}
+  - key: npc_c5_guard_east
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: Guard
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guard_hill
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guard_magistracy
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guard_north
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guard_south
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guard_square
+    prefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  - key: npc_c5_guildquarter_Townsperson_0
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Garth
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_guildquarter_Townsperson_1
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Ffion
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_guildquarter_Townsperson_2
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Hamish
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_harbour_Dockhand_0
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Ewan
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_harbour_Dockhand_1
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Dilys
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_harbour_Dockhand_2
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Fergal
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_harbour_Dockhand_3
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Enid
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_lamplighter
+    prefab: {fileID: 6064083400195233127, guid: 570b54b689ef0ce4eb686b6d154df5ed, type: 3}
+  - key: Old Tobin
+    prefab: {fileID: 6064083400195233127, guid: 570b54b689ef0ce4eb686b6d154df5ed, type: 3}
+  - key: npc_c5_lowtown_Townsperson_0
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Idris
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_lowtown_Townsperson_1
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Gwen
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_lowtown_Townsperson_2
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Jory Pell
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_lowtown_Townsperson_3
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Hester
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_lowtown_Townsperson_4
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Kester
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_lowtown_Townsperson_5
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Ione
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_merchant_0
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: Hob Pennywort
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: npc_c5_merchant_1
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Marla Finch
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_merchant_2
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: Dorrin Vale
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: npc_c5_merchant_3
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Isolde Crane
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_merchant_4
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: Pell Marrow
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: npc_c5_merchant_5
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Wenna Tallow
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_merchant_6
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: Gaspard Rook
+    prefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
+  - key: npc_c5_noble_f
+    prefab: {fileID: 7819295780516783555, guid: 14da0f3b16923c0489d88eb9d74aef1f, type: 3}
+  - key: Lady Seraphine Vane-Morrow
+    prefab: {fileID: 7819295780516783555, guid: 14da0f3b16923c0489d88eb9d74aef1f, type: 3}
+  - key: npc_c5_noble_m
+    prefab: {fileID: 1334042350498920484, guid: b2acd51b767813e4e924d612461192e7, type: 3}
+  - key: Lord Edric Hallow
+    prefab: {fileID: 1334042350498920484, guid: b2acd51b767813e4e924d612461192e7, type: 3}
+  - key: npc_c5_official
+    prefab: {fileID: 5825727852580971202, guid: 2fe98e9a2dfc2cb47bde45ebc00f786c, type: 3}
+  - key: Clerk Ambrose Pike
+    prefab: {fileID: 5825727852580971202, guid: 2fe98e9a2dfc2cb47bde45ebc00f786c, type: 3}
+  - key: npc_c5_oldtown_Townsperson_0
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Bertram
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_oldtown_Townsperson_1
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Agnes
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_oldtown_Townsperson_2
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Colm
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_oldtown_Townsperson_3
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Bridie
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_oldtown_Townsperson_4
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: Dunstan
+    prefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
+  - key: npc_c5_oldtown_Townsperson_5
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Cerys
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_c5_priest
+    prefab: {fileID: 6620796368363622637, guid: 3f716c4baebfd4a41b1f55f088fd41fc, type: 3}
+  - key: Father Orrin
+    prefab: {fileID: 6620796368363622637, guid: 3f716c4baebfd4a41b1f55f088fd41fc, type: 3}
+  - key: npc_c5_rookery_Beggar_0
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Lorcan
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_rookery_Beggar_1
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Jenna
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_rookery_Beggar_2
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Mungo
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_rookery_Beggar_3
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Kerra
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_rookery_Beggar_4
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: Niall
+    prefab: {fileID: 396639149840641119, guid: 23346c6ec2c193e478c9f1ca24733950, type: 3}
+  - key: npc_c5_sailor_0
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: Jax
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: npc_c5_sailor_1
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: Tomlin
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: npc_c5_sailor_2
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: Ruddy Kell
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: npc_c5_sailor_3
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: Bosun Marr
+    prefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
+  - key: npc_c5_smith
+    prefab: {fileID: 490474761685308488, guid: 0941d82a54ac98044be4daff73870f3c, type: 3}
+  - key: Hagen Blackforge
+    prefab: {fileID: 490474761685308488, guid: 0941d82a54ac98044be4daff73870f3c, type: 3}
+  - key: npc_c5_walker_gardens
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: Maud
+    prefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
+  - key: npc_crew_bosun
+    prefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
+  - key: npc_crew_bram
+    prefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
+  - key: npc_crew_captain
+    prefab: {fileID: 1856721839945267455, guid: 5256e37c215c18a4594e5add0ab4f736, type: 3}
+  - key: Captain Maren Holt
+    prefab: {fileID: 1856721839945267455, guid: 5256e37c215c18a4594e5add0ab4f736, type: 3}
+  - key: npc_crew_hal
+    prefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
+  - key: npc_crew_jory
+    prefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
+  - key: npc_crew_mate
+    prefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
+  - key: npc_crew_nell
+    prefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
+  - key: npc_crew_pim
+    prefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
+  - key: npc_crew_tamsin
+    prefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
+  - key: npc_crew_wick
+    prefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
+  - key: npc_elin
+    prefab: {fileID: 6471105044855308936, guid: 579a200aaf24dad4793d18a2d408dc12, type: 3}
+  - key: Elin
+    prefab: {fileID: 6471105044855308936, guid: 579a200aaf24dad4793d18a2d408dc12, type: 3}
+  - key: npc_elowen
+    prefab: {fileID: 6944116777406424745, guid: 1c0de5f5d8cb4cf4b831ebefc45827c8, type: 3}
+  - key: Sister Elowen
+    prefab: {fileID: 6944116777406424745, guid: 1c0de5f5d8cb4cf4b831ebefc45827c8, type: 3}
+  - key: npc_fennick
+    prefab: {fileID: 107192364401257751, guid: 93dac242f5cae2049a6a5ff2533f23db, type: 3}
+  - key: Old Fennick
+    prefab: {fileID: 107192364401257751, guid: 93dac242f5cae2049a6a5ff2533f23db, type: 3}
+  - key: npc_garrick
+    prefab: {fileID: 2076207737202637062, guid: 2795413a172c723449d3d69ad85cf02d, type: 3}
+  - key: Garrick
+    prefab: {fileID: 2076207737202637062, guid: 2795413a172c723449d3d69ad85cf02d, type: 3}
+  - key: npc_hobb
+    prefab: {fileID: 811208449919962105, guid: e279fe36669af594e87bfd258ea77c83, type: 3}
+  - key: Hobb
+    prefab: {fileID: 811208449919962105, guid: e279fe36669af594e87bfd258ea77c83, type: 3}
+  - key: npc_keeper
+    prefab: {fileID: 3267094247476577567, guid: 0f5e24a4f22cf494880bc2b41a28c51d, type: 3}
+  - key: Tobias Wren
+    prefab: {fileID: 3267094247476577567, guid: 0f5e24a4f22cf494880bc2b41a28c51d, type: 3}
+  - key: npc_lira
+    prefab: {fileID: 7451794525147303780, guid: e2778cd4bb0002948856fa5fa697bd69, type: 3}
+  - key: Lira
+    prefab: {fileID: 7451794525147303780, guid: e2778cd4bb0002948856fa5fa697bd69, type: 3}
+  - key: npc_marta
+    prefab: {fileID: 8786504518067715597, guid: 5a87b79d89c37f64095796a24728a5df, type: 3}
+  - key: Marta
+    prefab: {fileID: 8786504518067715597, guid: 5a87b79d89c37f64095796a24728a5df, type: 3}
+  - key: npc_mesa
+    prefab: {fileID: 533327825971947320, guid: bdc2a1322d8b6d54e82d82662f7a8b37, type: 3}
+  - key: Mesa
+    prefab: {fileID: 533327825971947320, guid: bdc2a1322d8b6d54e82d82662f7a8b37, type: 3}
+  - key: npc_odo
+    prefab: {fileID: 2491881692825689518, guid: a885d4b06e83ee64881afe4f0117a08c, type: 3}
+  - key: Odo
+    prefab: {fileID: 2491881692825689518, guid: a885d4b06e83ee64881afe4f0117a08c, type: 3}
+  - key: npc_oshane
+    prefab: {fileID: 8482148246989584985, guid: 2e20ccd228188dc41b381a5eea405ccf, type: 3}
+  - key: Elder Oshane
+    prefab: {fileID: 8482148246989584985, guid: 2e20ccd228188dc41b381a5eea405ccf, type: 3}
+  - key: npc_pell
+    prefab: {fileID: 6199897357646102869, guid: 8caf69233e202b841a76be913588e3d3, type: 3}
+  - key: Pell
+    prefab: {fileID: 6199897357646102869, guid: 8caf69233e202b841a76be913588e3d3, type: 3}
+  - key: npc_pip
+    prefab: {fileID: 5519051282622253096, guid: 8d1a888516a00b748a4513b2d0a18dda, type: 3}
+  - key: Pip
+    prefab: {fileID: 5519051282622253096, guid: 8d1a888516a00b748a4513b2d0a18dda, type: 3}
+  - key: npc_pip_desert
+    prefab: {fileID: 8010222036405947126, guid: cdd9a547d9945dd4dba4de9c0e03c636, type: 3}
+  - key: npc_selwyn
+    prefab: {fileID: 2087053453311957059, guid: b7f2a221d2bf41f4f9a7616713e49509, type: 3}
+  - key: Selwyn
+    prefab: {fileID: 2087053453311957059, guid: b7f2a221d2bf41f4f9a7616713e49509, type: 3}
+  - key: npc_talo
+    prefab: {fileID: 159684443692082530, guid: a0e54ec25d5a6fd4da09a6c45938fff7, type: 3}
+  - key: Talo
+    prefab: {fileID: 159684443692082530, guid: a0e54ec25d5a6fd4da09a6c45938fff7, type: 3}
+  - key: npc_tobin
+    prefab: {fileID: 2472044385342200521, guid: 68b0165afb2353745beff43bbc60f3e1, type: 3}
+  - key: Tobin
+    prefab: {fileID: 2472044385342200521, guid: 68b0165afb2353745beff43bbc60f3e1, type: 3}
+  - key: npc_voy_bosun
+    prefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
+  - key: npc_voy_bram
+    prefab: {fileID: 767327127062965758, guid: a70de1e9f470b304f8adeb7e2e7e7f2d, type: 3}
+  - key: npc_voy_captain
+    prefab: {fileID: 1856721839945267455, guid: 5256e37c215c18a4594e5add0ab4f736, type: 3}
+  - key: npc_voy_hal
+    prefab: {fileID: 1061519513032826488, guid: f111a6d41a11a68438a54791b584b6ce, type: 3}
+  - key: npc_voy_jory
+    prefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
+  - key: npc_voy_mate
+    prefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
+  - key: npc_voy_nell
+    prefab: {fileID: 4120724295690943957, guid: d01b1bed1dcca9e48bbc1f297cf21da1, type: 3}
+  - key: npc_voy_pim
+    prefab: {fileID: 3415600461210261334, guid: 5e5f82253b2fcaf419cbcce05a484ab6, type: 3}
+  - key: npc_voy_tamsin
+    prefab: {fileID: 3579531911021290013, guid: 108bf3547d2b14944b9e5bcb34a78c3b, type: 3}
+  - key: npc_voy_wick
+    prefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
+  - key: npc_yara
+    prefab: {fileID: 397999576008417565, guid: 5ce974e790eefa944adbc494e063027f, type: 3}
+  - key: Yara
+    prefab: {fileID: 397999576008417565, guid: 5ce974e790eefa944adbc494e063027f, type: 3}
+  - key: Stranger
+    prefab: {fileID: 8037317002281897270, guid: 62024186d14cec94e8c34fe4054e69a4, type: 3}
+  - key: Elder
+    prefab: {fileID: 8482148246989584985, guid: 2e20ccd228188dc41b381a5eea405ccf, type: 3}
+  - key: Keeper
+    prefab: {fileID: 3267094247476577567, guid: 0f5e24a4f22cf494880bc2b41a28c51d, type: 3}

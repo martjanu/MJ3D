@@ -18,6 +18,7 @@ MonoBehaviour:
   personality: Warm but stern. Runs the inn like a ship. Will feed anyone who works.
   bodyColor: {r: 0.75, g: 0.4, b: 0.35, a: 1}
   height: 1
+  visualPrefab: {fileID: 8786504518067715597, guid: 5a87b79d89c37f64095796a24728a5df, type: 3}
   dialogue: {fileID: 11400000, guid: 98de0acd56afc0747985ac051b252f68, type: 2}
   schedule:
   - startHour: 6
@@ -27,3 +28,5 @@ MonoBehaviour:
     spot: inn_counter
     activity: behind the counter
   runsService: inn
+  appearsWithFlag: 
+  goneWithFlag: 

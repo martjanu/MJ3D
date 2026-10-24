@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_smithy_anvil
     activity: at the anvil
   - startHour: 21
-    spot: vm_door_GuildQuarter_389
+    spot: vm_door_GuildQuarter_382
     activity: at home
   runsService: 
   appearsWithFlag: 

@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Freckled, quick-witted, braver than she should be. Gathers herbs at
     the very mouth of the Hollow.
   bodyColor: {r: 0.62, g: 0.72, b: 0.45, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 6471105044855308936, guid: 579a200aaf24dad4793d18a2d408dc12, type: 3}
   dialogue: {fileID: 11400000, guid: 3889347e89e9b0b49bed81ae0eeebf75, type: 2}
   schedule:
   - startHour: 6

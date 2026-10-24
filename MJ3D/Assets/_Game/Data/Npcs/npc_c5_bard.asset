@@ -28,7 +28,7 @@ MonoBehaviour:
     spot: vm_market_inn_door
     activity: at the inn
   - startHour: 2
-    spot: vm_door_Lowtown_312
+    spot: vm_door_Lowtown_60
     activity: asleep
   runsService: 
   appearsWithFlag: 

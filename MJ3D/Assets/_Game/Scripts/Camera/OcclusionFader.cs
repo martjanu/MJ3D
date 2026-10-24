@@ -12,6 +12,9 @@ namespace Ashvale
     /// </summary>
     public class OcclusionFader : MonoBehaviour
     {
+        /// <summary>When set (Vellmark), only things marked <see cref="OcclusionFadeAlways"/> (trees) fade; buildings stay solid.</summary>
+        public static bool OnlyMarked { get; set; }
+
         [SerializeField, Range(0.05f, 0.8f)] float fadedAlpha = 0.22f;
         [SerializeField, Range(1f, 30f)] float fadeSpeed = 8f;
         [SerializeField, Range(0.1f, 2f)] float probeRadius = 0.6f;
@@ -48,6 +51,8 @@ namespace Ashvale
                 int n = Physics.SphereCastNonAlloc(origin, probeRadius, dir / dist, hits, dist - 1.0f, Layers.WallMask, QueryTriggerInteraction.Ignore);
                 for (int i = 0; i < n; i++)
                 {
+                    // in a city the player turns the camera (Z / X) to see round buildings: only trees ghost there
+                    if (OnlyMarked && hits[i].collider.GetComponentInParent<OcclusionFadeAlways>() == null) continue;
                     var group = hits[i].collider.GetComponentInParent<OcclusionGroup>();
                     if (group != null) { foreach (var gr in group.Renderers) Want(gr); }
                     else Want(hits[i].collider.GetComponent<Renderer>());

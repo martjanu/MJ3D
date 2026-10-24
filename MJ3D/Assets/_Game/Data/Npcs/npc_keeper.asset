@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Half mad, kind, talks to his lamp. Keeps a log of every night. The
     last man in Saltreach.
   bodyColor: {r: 0.25, g: 0.3, b: 0.4, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 3267094247476577567, guid: 0f5e24a4f22cf494880bc2b41a28c51d, type: 3}
   dialogue: {fileID: 11400000, guid: 880f9794c90dae74790a485368667c4d, type: 2}
   schedule:
   - startHour: 0

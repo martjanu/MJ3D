@@ -438,6 +438,24 @@ namespace Ashvale.City
             return go;
         }
 
+        /// <summary>A stone channel wall (river, pond): from below the water up to street level, flush with the street.</summary>
+        public GameObject Embankment(Transform parent, Vector3 a, Vector3 b, float height, float t = 0.8f)
+        {
+            float L = Vector3.Distance(new Vector3(a.x, 0, a.z), new Vector3(b.x, 0, b.z)); float yaw = Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
+            Box(new Vector3(0, height / 2f, L / 2f), new Vector3(t, height, L + 0.1f), stone);
+            Box(new Vector3(0, height - 0.06f, L / 2f), new Vector3(t * 1.05f, 0.14f, L + 0.12f), trim);
+            colliders.Add((new Vector3(0, height / 2f, L / 2f), new Vector3(t, height, L)));
+            return Finish("Embankment", parent, a, yaw, Layers.Wall);
+        }
+
+        /// <summary>A stone bridge; <paramref name="pitch"/> tilts it when one bank is higher than the other.</summary>
+        public GameObject Bridge(Transform parent, Vector3 pos, float yaw, float length, float width, float pitch)
+        {
+            var go = Bridge(parent, pos, yaw, length, width);
+            go.transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
+            return go;
+        }
+
         public GameObject Bridge(Transform parent, Vector3 pos, float yaw, float length, float width)
         {
             Box(new Vector3(0, 0.2f, 0), new Vector3(width, 0.5f, length + 2f), stone);
@@ -485,6 +503,7 @@ namespace Ashvale.City
             var tree = Finish("Tree", parent, pos, R(0f, 360f), Layers.Wall, false);
             // the canopy gets a collider too, kept above head height so the NavMesh bake ignores it: the camera's
             // occlusion fader probes the Wall layer, and a canopy without one hid the hero in the gardens
+            tree.AddComponent<OcclusionFadeAlways>();
             float r = 1.6f * size; var sc = tree.AddComponent<SphereCollider>(); sc.radius = r; sc.center = new Vector3(0, Mathf.Max(3.6f * size, 2.3f + r), 0);
             return tree;
         }

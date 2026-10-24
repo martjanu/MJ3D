@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_square_1
     activity: begging
   - startHour: 22
-    spot: vm_door_Rookery_201
+    spot: vm_door_Rookery_102
     activity: in the Rookery
   runsService: 
   appearsWithFlag: 

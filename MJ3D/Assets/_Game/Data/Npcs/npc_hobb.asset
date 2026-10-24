@@ -17,7 +17,8 @@ MonoBehaviour:
   title: Farmer
   personality: Practical, tired, grumbles. Rats in the barn, always rats.
   bodyColor: {r: 0.5, g: 0.45, b: 0.3, a: 1}
-  height: 1.05
+  height: 1
+  visualPrefab: {fileID: 811208449919962105, guid: e279fe36669af594e87bfd258ea77c83, type: 3}
   dialogue: {fileID: 11400000, guid: 2a07ba47e5d8630428be45c6afb908de, type: 2}
   schedule:
   - startHour: 5.5
@@ -33,3 +34,5 @@ MonoBehaviour:
     spot: home_2
     activity: at home
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

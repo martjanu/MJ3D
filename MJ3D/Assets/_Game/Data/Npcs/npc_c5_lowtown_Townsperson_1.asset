@@ -25,13 +25,13 @@ MonoBehaviour:
     spot: vm_graveyard_1
     activity: about Lowtown
   - startHour: 13
-    spot: vm_door_Lowtown_316
+    spot: vm_door_Lowtown_137
     activity: at home
   - startHour: 15
     spot: vm_lane_Lowtown_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_Lowtown_316
+    spot: vm_door_Lowtown_137
     activity: at home
   runsService: 
   appearsWithFlag: 

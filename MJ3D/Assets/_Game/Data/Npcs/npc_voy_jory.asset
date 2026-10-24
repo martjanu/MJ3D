@@ -17,7 +17,8 @@ MonoBehaviour:
   title: sailor
   personality: Young, jumpy, sure something watches from the water.
   bodyColor: {r: 0.55, g: 0.16, b: 0.12, a: 1}
-  height: 0.97
+  height: 1
+  visualPrefab: {fileID: 4004553743266220076, guid: d8f5f1cbc2b8ad548bba9df0c3c4e2ba, type: 3}
   dialogue: {fileID: 11400000, guid: bc0afad858857c64b9384259bd892eea, type: 2}
   schedule:
   - startHour: 0

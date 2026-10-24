@@ -164,7 +164,24 @@ namespace Ashvale.Audio
             }
             else if (scene == GameSession.GhostShipScene) { m = MusicKind.GhostShip; a = AmbienceKind.SeaNight; }
             else if (scene == GameSession.HoldScene) { m = MusicKind.GhostShip; a = AmbienceKind.Cave; }   // the galleon's own dirge, down in the dark
-            else if (scene == GameSession.VellmarkScene) { m = night ? MusicKind.VellmarkNight : MusicKind.VellmarkDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
+            else if (scene == GameSession.VellmarkScene)
+            {
+                // each district its own air, crossfaded as you walk from one to the next (the Old Town keeps the
+                // market tune by day and the hushed lamp-lit walk at night)
+                var vm = City.VellmarkManager.Current;
+                var d = vm != null ? vm.MusicDistrict : City.VellmarkMap.District.OldTown;
+                switch (d)
+                {
+                    case City.VellmarkMap.District.Harbour: m = MusicKind.VmHarbour; break;
+                    case City.VellmarkMap.District.GuildQuarter: m = MusicKind.VmGuild; break;
+                    case City.VellmarkMap.District.CrownHill: m = MusicKind.VmCrownHill; break;
+                    case City.VellmarkMap.District.LanternGardens: m = MusicKind.VmGardens; break;
+                    case City.VellmarkMap.District.Lowtown: m = MusicKind.VmLowtown; break;
+                    case City.VellmarkMap.District.Rookery: m = MusicKind.VmRookery; break;
+                    default: m = night ? MusicKind.VellmarkNight : MusicKind.VellmarkDay; break;
+                }
+                a = d == City.VellmarkMap.District.Harbour ? (night ? AmbienceKind.SeaNight : AmbienceKind.Sea) : night ? AmbienceKind.Night : AmbienceKind.Village;
+            }
             else if (scene == "Temple" || scene == "Canyon")
             {
                 var boss = UI.BossBar.Expedition;

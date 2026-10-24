@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_stall_2
     activity: selling
   - startHour: 20
-    spot: vm_door_OldTown_355
+    spot: vm_door_OldTown_259
     activity: at home
   runsService: 
   appearsWithFlag: 

@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Young, serious, guards the village's water like treasure. Because
     it is.
   bodyColor: {r: 0.3, g: 0.45, b: 0.75, a: 1}
-  height: 1.05
+  height: 1
+  visualPrefab: {fileID: 159684443692082530, guid: a0e54ec25d5a6fd4da09a6c45938fff7, type: 3}
   dialogue: {fileID: 11400000, guid: 78adc4ba70d78c54fbcf1c1f490c89fe, type: 2}
   schedule:
   - startHour: 0

@@ -22,13 +22,13 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   schedule:
   - startHour: 13
-    spot: vm_door_OldTown_254
+    spot: vm_door_OldTown_371
     activity: at home
   - startHour: 15
     spot: vm_square_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_OldTown_254
+    spot: vm_door_OldTown_371
     activity: at home
   runsService: 
   appearsWithFlag: 

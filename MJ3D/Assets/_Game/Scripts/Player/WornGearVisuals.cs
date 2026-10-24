@@ -48,6 +48,7 @@ namespace Ashvale.Player
         /// <summary>Dress a character visual (any root containing the mini-character bones) in these items.</summary>
         public static void Dress(GameObject root, ItemDefinition helmet, ItemDefinition face, ItemDefinition chest, ItemDefinition gloves, ItemDefinition boots, ItemDefinition neck)
         {
+            KayKitRig.Ensure(root);   // a KayKit body gets the Kenney bone names planted where they belong
             Transform head = null, torso = null, armR = null, armL = null, legR = null, legL = null;
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
@@ -91,6 +92,8 @@ namespace Ashvale.Player
         {
             var g = new GameObject(Tag + what).transform;
             g.SetParent(bone, false);
+            var proxy = bone.GetComponent<RigProxy>();
+            if (proxy != null) { g.localScale = proxy.gearScale; return g; }   // a KayKit stand-in: gear in its own scale
             float s = bone.lossyScale.x > 0.0001f ? 1f / bone.lossyScale.x : 1f;
             g.localScale = Vector3.one * s;
             return g;
@@ -268,6 +271,14 @@ namespace Ashvale.Player
         static void Glove(Transform a, ItemDefinition d, bool right)
         {
             float s = right ? 1f : -1f;
+            var proxy = a.parent != null ? a.parent.GetComponent<RigProxy>() : null;
+            if (proxy != null && proxy.hasFist)
+            {
+                // a KayKit hand: the proxy is the fist itself, the forearm runs up and in from it
+                Part(PrimitiveType.Cube, a, proxy.fist, new Vector3(0.3f, 0.3f, 0.32f), Main(d));
+                Part(PrimitiveType.Cube, a, proxy.fist + new Vector3(0f, 0.2f, 0f), new Vector3(0.3f, 0.08f, 0.34f), Darker(d));   // cuff
+                return;
+            }
             Part(PrimitiveType.Cube, a, new Vector3(0.6f * s, -0.01f, 0.05f), new Vector3(0.24f, 0.32f, 0.36f), Main(d));
             Part(PrimitiveType.Cube, a, new Vector3(0.46f * s, -0.01f, 0.05f), new Vector3(0.07f, 0.34f, 0.38f), Darker(d));   // cuff
         }

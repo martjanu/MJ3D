@@ -17,7 +17,8 @@ MonoBehaviour:
   title: bosun
   personality: Big, quiet, unsettled by the empty town.
   bodyColor: {r: 0.4, g: 0.28, b: 0.16, a: 1}
-  height: 1.06
+  height: 1
+  visualPrefab: {fileID: 946928631452022787, guid: f64cd9ab322ba784ea8b6dacbe2d382d, type: 3}
   dialogue: {fileID: 11400000, guid: b56855cb6ab9c17429105165b8ed1ead, type: 2}
   schedule:
   - startHour: 0

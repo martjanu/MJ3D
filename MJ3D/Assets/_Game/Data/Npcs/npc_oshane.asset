@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Old, unhurried, remembers every storm. Knows more of the world than
     she lets on.
   bodyColor: {r: 0.6, g: 0.3, b: 0.25, a: 1}
-  height: 0.95
+  height: 1
+  visualPrefab: {fileID: 8482148246989584985, guid: 2e20ccd228188dc41b381a5eea405ccf, type: 3}
   dialogue: {fileID: 11400000, guid: 77e5713d03e7319458e9dc2458ef5242, type: 2}
   schedule:
   - startHour: 0

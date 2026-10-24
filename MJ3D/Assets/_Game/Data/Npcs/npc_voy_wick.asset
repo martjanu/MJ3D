@@ -17,7 +17,8 @@ MonoBehaviour:
   title: sailor
   personality: Old salt, says little.
   bodyColor: {r: 0.42, g: 0.42, b: 0.44, a: 1}
-  height: 0.99
+  height: 1
+  visualPrefab: {fileID: 309593960995041462, guid: b4caf63f3bb76ff499179f9b757f3196, type: 3}
   dialogue: {fileID: 11400000, guid: 7658c501dad4d2c4c9437f55125304d9, type: 2}
   schedule:
   - startHour: 0

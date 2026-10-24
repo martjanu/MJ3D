@@ -25,13 +25,13 @@ MonoBehaviour:
     spot: vm_lane_Rookery_1
     activity: in the Rookery
   - startHour: 13
-    spot: vm_door_Rookery_104
+    spot: vm_door_Rookery_216
     activity: at home
   - startHour: 15
     spot: vm_lane_Rookery_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_Rookery_104
+    spot: vm_door_Rookery_216
     activity: at home
   runsService: 
   appearsWithFlag: 

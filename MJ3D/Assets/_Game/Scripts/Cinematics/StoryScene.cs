@@ -99,12 +99,19 @@ namespace Ashvale.Cinematics
             root.SetParent(actors, false);
             root.position = pos;
             root.localScale = Vector3.one * scale;
-            var prefab = Resources.Load<GameObject>("Visuals/" + prefabName);
+            // the rule: a named person looks the same everywhere — their own model from the table when they have
+            // one (then no tint), the hero's body for the hero, the plain villager otherwise
+            bool own = false;
+            var prefab = prefabName == "HeroVisual" ? CharacterVisuals.Hero
+                       : prefabName == "VillagerVisual" ? CharacterVisuals.ForNameOrVillager(name == "Stranger" ? "Aldric" : name, out own)
+                       : Resources.Load<GameObject>("Visuals/" + prefabName);
+            if (prefabName == "VillagerVisual" && !own && DesertPeople) { var d = CharacterVisuals.DesertExtra(name.GetHashCode() & 0x7fff); if (d != null) { prefab = d; own = true; } }
             if (prefab != null)
             {
                 var v = Instantiate(prefab, root);
                 v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
-                if (tint != Color.white) CharacterVisual.Tint(v, tint);
+                KayKitRig.Ensure(v);
+                if (tint != Color.white && !own && prefabName != "HeroVisual") CharacterVisual.Tint(v, tint);
                 var anim = root.gameObject.AddComponent<CharacterAnimator>();
                 anim.Bind(v.GetComponentInChildren<Animator>());
             }
@@ -112,6 +119,9 @@ namespace Ashvale.Cinematics
         }
 
         protected Transform Villager(string name, Vector3 pos, Color cloth, float scale = 1f) => Actor("VillagerVisual", name, pos, cloth, scale);
+
+        /// <summary>The nameless villagers of this scene are Sunwell's people (Chapter II): robes and head-wraps, not the tinted mini-villager.</summary>
+        protected virtual bool DesertPeople => false;
 
         /// <summary>The hero as an actor, dressed exactly like the player: weapon and off-hand in hand, and the worn
         /// hat, face gear, robe or armour, gloves, boots and neck wrap (see <see cref="TravelOutfit"/>).</summary>

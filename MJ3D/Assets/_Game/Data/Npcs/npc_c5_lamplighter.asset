@@ -28,10 +28,10 @@ MonoBehaviour:
     spot: vm_lane_Harbour_1
     activity: lighting the lamps
   - startHour: 22
-    spot: vm_door_Lowtown_117
+    spot: vm_door_Lowtown_327
     activity: at home
   - startHour: 6
-    spot: vm_door_Lowtown_328
+    spot: vm_door_Lowtown_120
     activity: asleep
   runsService: 
   appearsWithFlag: 

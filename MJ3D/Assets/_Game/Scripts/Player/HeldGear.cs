@@ -92,6 +92,7 @@ namespace Ashvale.Player
         /// <summary>Equip a character visual (any root that contains the arm bones) with these items.</summary>
         public static void Dress(GameObject root, ItemDefinition weapon, ItemDefinition offHand)
         {
+            KayKitRig.Ensure(root);
             Transform armR = null, armL = null;
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
@@ -131,6 +132,8 @@ namespace Ashvale.Player
         {
             var g = new GameObject(name).transform;
             g.SetParent(arm, false);
+            var proxy = arm.GetComponent<RigProxy>();
+            if (proxy != null && proxy.hasFist) { g.localPosition = proxy.fist; g.localScale = proxy.gearScale; return g; }   // a KayKit hand: the proxy is the fist
             g.localPosition = fist;
             float s = arm.lossyScale.x > 0.0001f ? 1f / arm.lossyScale.x : 1f;
             g.localScale = Vector3.one * s;

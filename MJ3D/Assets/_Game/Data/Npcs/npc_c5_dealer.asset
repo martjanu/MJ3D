@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_blackmarket_door
     activity: dealing
   - startHour: 3
-    spot: vm_door_Rookery_329
+    spot: vm_door_Rookery_182
     activity: gone to ground
   runsService: 
   appearsWithFlag: 

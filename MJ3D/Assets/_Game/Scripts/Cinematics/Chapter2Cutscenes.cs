@@ -10,6 +10,8 @@ namespace Ashvale.Cinematics
     /// <summary>Shared bits for the Chapter II story scenes (village spots, terrain heights, sand, worms).</summary>
     public abstract class SunscarScene : StoryScene
     {
+        protected override bool DesertPeople => true;
+
         protected static readonly Color SandColor = new Color(0.82f, 0.66f, 0.42f);
         protected static readonly Color ElderCloth = new Color(0.86f, 0.82f, 0.74f);
         protected static readonly Color[] Cloths =

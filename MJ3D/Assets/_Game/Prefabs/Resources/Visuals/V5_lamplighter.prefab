@@ -41,6 +41,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 2120375362675115418}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 799a6abd25a7b7b4fbcc903177c81ff4, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.87
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 799a6abd25a7b7b4fbcc903177c81ff4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.87
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 799a6abd25a7b7b4fbcc903177c81ff4, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.87
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 799a6abd25a7b7b4fbcc903177c81ff4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}

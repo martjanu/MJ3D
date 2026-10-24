@@ -17,7 +17,8 @@ MonoBehaviour:
   title: first mate
   personality: Sharp, superstitious about the sea, protective of the crew.
   bodyColor: {r: 0.2, g: 0.32, b: 0.22, a: 1}
-  height: 0.98
+  height: 1
+  visualPrefab: {fileID: 1172686006165603663, guid: 06e6d6ff26d662440a780f9f861d16de, type: 3}
   dialogue: {fileID: 11400000, guid: 5d0af201e431b5c48961ac80fc775329, type: 2}
   schedule:
   - startHour: 0

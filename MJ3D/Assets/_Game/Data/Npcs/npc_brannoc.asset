@@ -18,7 +18,8 @@ MonoBehaviour:
   personality: Gruff ex-adventurer with a limp. Short sentences. Respects people
     who come back alive.
   bodyColor: {r: 0.45, g: 0.35, b: 0.3, a: 1}
-  height: 1.1
+  height: 1
+  visualPrefab: {fileID: 7204926734012027372, guid: 1630c2e53c019d743b395060029d85ec, type: 3}
   dialogue: {fileID: 11400000, guid: c489ad4184a5f6848988649059b11271, type: 2}
   schedule:
   - startHour: 7
@@ -31,3 +32,5 @@ MonoBehaviour:
     spot: home_2
     activity: at home
   runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

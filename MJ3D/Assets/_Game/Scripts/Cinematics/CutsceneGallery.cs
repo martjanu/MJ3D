@@ -383,11 +383,11 @@ namespace Ashvale.Cinematics
                 if (n != null && n.gameObject.activeSelf) { n.gameObject.SetActive(false); hiddenNpcs.Add(n.gameObject); }
             var root = new GameObject("Elder (gallery)");
             root.transform.position = Desert.Sandworm.Ground(Desert.VillageSiege.ElderSpot);
-            var prefab = Resources.Load<GameObject>("Visuals/VillagerVisual");
+            var prefab = CharacterVisuals.ForNameOrVillager("Elder Oshane", out bool own);
             if (prefab != null)
             {
                 var v = Instantiate(prefab, root.transform);
-                CharacterVisual.Tint(v, new Color(0.86f, 0.82f, 0.74f));
+                if (!own) CharacterVisual.Tint(v, new Color(0.86f, 0.82f, 0.74f));
                 root.AddComponent<CharacterAnimator>().Bind(v.GetComponentInChildren<Animator>());
             }
             stagedElder = root;
