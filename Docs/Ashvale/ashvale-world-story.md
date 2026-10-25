@@ -1,0 +1,53 @@
+# Ashvale – World & story plan (draft, agreed with the user 2026-10-23, updated 2026-10-24)
+
+No code — story and world planning only. Update this as decisions are made.
+
+## The spine
+The hero frees all three "villains" one by one, each locked away by the government: the Warrior by accident (Ch IV), the Rogue half by accident (Ch VI), the Mage on purpose (Ch IX). Later it turns out they are revolutionaries fighting a corrupt World Government.
+- Warrior = **Ezra Holloway** (the ghost galleon, Ch IV).
+- Rogue = a **woman assassin** (name TBD), met in prison (Ch VI).
+- Mage = **Vaelor Morne** ("Aldric" in Ch I; teleportation magic).
+- Supreme ruler of the World Government = **High Sovereign Aurelian Vane** (decided 2026-10-24). The hero kills him at the end of the game. His huge statue stands in Vellmark's Market Square and is pulled down when the city is freed.
+
+## Chapters (0 + 12)
+| # | Chapter | Place | What happens |
+|---|---|---|---|
+| 0 | Prologue (working name: Stillwater) | The hero's home: a small cottage by a lake, NW of Ashvale | The hero lives a quiet life, fishing with his rod. A carriage arrives; he gets in and rides to Ashvale. Short, calm, sets "the life he wants back". |
+| I | Ashvale | Home village | The Queen, the orb, the teleport incident. Built. |
+| II | The Sunscar | Desert | Sunwell, temple, canyon; Sunwell falls. Built. |
+| III | Saltreach | Port + voyage | Fishmen, Tobias, the Kittiwake, the kraken. Built. |
+| IV | The Ghost Galleon | At sea | The four seals; the hero frees Ezra (Warrior). Being built. |
+| V | **Vellmark**, the City of Adventurers | Big walled gothic city on the east shore of the Pale Sea | Whole chapter in the city (full layout: ashvale-chapter5-city-plan.md). Guild, Ruler's Day festival + arena tournament. **Ezra attacks during Ruler's Day**; the hero is named as the one who freed him, gets a bounty and is **arrested at the end**. |
+| VI | **The Pit of Ten Thousand Steps** | Prison, a separate place **north of Vellmark**, between it and the Wildwood | A prison carved down into the rock: every level goes deeper and worse. Survive inside, meet the Rogue (assassin), escape with her by climbing up through the levels. Bounty rises. |
+| VII | The Wildwood | Forests | On the run, off the roads; forest storylines. |
+| VIII | The Greyspine | Mountains | Crossing the pass; refugees who fled the government → **the twist**: the three are revolutionaries. |
+| IX | Ashvale Again | Home, razed | Ashvale destroyed. The love interest is revealed as a traitor who handed the Mage to the government. Rescue Vaelor. |
+| X | The Gathering | Rebel fortress + old places | Gather the team (hero + three) **and** raise the army: a hidden rebel fortress as hub; recruit allies by returning to old places (Sunwell survivors, Tobias/Saltreach, mountain refugees, forest folk). |
+| XI | The Great War | Road to the capital | Open war; the march on the World Government's castle. |
+| XII | The Throne | The castle | The final fight against High Sovereign Aurelian Vane. |
+
+## Proposed ideas (not yet confirmed)
+- The government razed Ashvale; the orb/teleport incident was Vaelor evacuating the villagers just before the strike (and pulling the hero out of the Hollow).
+- Saltreach's violet night was a government experiment; the fishmen are its test subjects.
+- The quartermaster who sealed Ezra was a government agent.
+- The love interest was a government plant in Ashvale watching for Vaelor; she only looked taken by the orb. Fits Lira (guild clerk) best.
+- Chapter X: rebel-fortress hub with a touch of a drowned/ruined old capital.
+- Chapter 0: the carriage could bring the "Letter of Trust" (Ch I intro quest). In Ch IX the lake cottage could be burned too, or be the one place still standing; the fishing rod could return as a callback at the very end.
+
+## Map (agreed layout, illustrated sketch made 2026-10-23)
+- North: the Capital (World Government castle, top centre-right); the Rebel fortress in a hidden valley NW.
+- West: Ashvale + Mossfang Hollow; the hero's lake cottage just NW of Ashvale.
+- Middle: the Greyspine mountains. East: the Wildwood forest.
+- South-centre: the Pale Sea (opens to the ocean in the south); the ghost galleon on it.
+- Sea's west shore: Saltreach. South-west: the Sunscar desert with Sunwell.
+- Sea's east shore: **Vellmark**; the Pit north of it, toward the Wildwood.
+- Route: 0 lake → 1 Ashvale → (teleport) 2 Sunwell → 3 Saltreach → 4 galleon → 5 Vellmark → 6 Pit → 7 Wildwood → 8 Greyspine → 9 Ashvale → 10 fortress → 11–12 capital.
+
+## Open questions
+1. Love interest: keep random (Elin/Lira) or fix to one (suggested: Lira)?
+2. Is the hero special (chosen by Vaelor, bloodline) or just in the right place?
+3. The Rogue's name and why she was imprisoned.
+4. Does the Ch IV crewmate come to Vellmark or part ways?
+5. Ending: clean win or bittersweet?
+6. The Pit: thrown in at the bottom (climb up to escape) or the top?
+7. Chapter 0: name of the lake/home; who sends the carriage and why.

@@ -1,0 +1,1467 @@
+# Ashvale (MJ3D) – development status & handoff
+
+Read this first when continuing development in a new chat. Last updated: 2026-10-18 evening (batches 1–7 + Chapter II built — see the last section).
+
+## The game
+- "Ashvale" (working title): 3D real-time action-RPG dungeon crawler, 45° rotatable camera, town + dungeon loop, medieval anime-adventurer tone. PC hobby project.
+- Chapter 1 MVP: village Ashvale + dungeon Mossfang Hollow (floors 1–4 generated, floor 5 = handmade Giant Spider Queen arena). **The full loop exists: title → town → guild registration → quests → floors 1–4 → boss → turn-in.**
+- Source of truth for rules/numbers: Claude Doc "Ashvale – Chapter 1 Game Design Document" — https://claude.ai/artifact/P1hvvqRWkNcPfmGjqmcDnA (docs tools; write ops need full block ids like `mydwsyrcwsk.13124`).
+- Menu design mockups (user chose **A · Gilded Dusk**): https://claude.ai/artifact/2FWjqsRkpKZdabBQwNu6C5
+- Saved skills to load: ashvale-unity-engineering, ashvale-rpg-systems, ashvale-dungeon-generation, blender-unity-modeling, ashvale-vfx (spell/explosion effects), ashvale-game-feel (shake, hit-stop, tiers).
+
+## Working with the user
+- User writes Lithuanian or English; reply in English. The game is in English.
+- Free assets only (Kenney, Quaternius, Poly Haven, free Asset Store packs, Mixamo, Google Fonts OFL). Never paid.
+- **Standing instruction (2026-10-17): "continue your work and don't stop until you finish; don't ask me for confirmation."** → work through the queue on your own, pick recommended options, send short progress updates (SendUserMessage) after each step, play-test each step.
+- User wants professional-looking UI: use the Gilded Dusk style (`UI/MenuStyle`) for every new screen.
+- **Git: the user commits with GitHub Desktop.** After each finished phase, tell the user the phase is ready and suggest a commit summary; do NOT run `git push` from inside Unity (a synchronous Process.Start + credential prompt froze the editor once and Unity had to be killed). Repo: https://github.com/martjanu/MJ3D (branch main; repo root is one level above the Unity project).
+- Blender is closed by default; **ask the user to open Blender before any modelling step** (visual pass).
+
+## Setup / workflow
+- Unity 6.3 LTS (6000.3.4f1), URP 17.3, new Input System only, AI Navigation 2.0.9, uGUI (legacy Text).
+- Project on user's PC: `C:\Users\Administrator\Documents\GitHub\MJ3D\MJ3D`.
+- Code in `Assets/_Game/` (Scripts, Data, Materials, Prefabs, Scenes, Tests, Editor, Art). Assemblies: `Ashvale.Runtime`, `Ashvale.Editor` (refs Runtime, AI.Navigation, InputSystem, UnityEngine.UI), `Ashvale.Tests.EditMode`.
+- Unity tools: `mcp__remote-devices__unityMCP__*`. If another Unity project is open on the PC the bridge can silently switch to it: call `set_active_instance` ("MJ3D@<hash>") and start snippets with `if (Application.productName != "MJ3D") return "WRONG INSTANCE";`. execute_code = CodeDom C# 6 (`action:"execute"`): write `UnityEngine.Object`; no `?.`/`??` on Unity objects, no `using X = ...` aliases; a lambda parameter name must not be reused as a local anywhere in the snippet; `System.Func` max 16 args (pass object[] instead); `safety_checks:false` for File/Directory.Delete and Process; a MonoBehaviour method named `Start(args)` triggers a Unity warning (use Accept etc.); a call that times out may still have run — re-check state before retrying; never add a Rigidbody to the hero in tests (it falls through the floor and dies).
+- `create_script` can't overwrite: create in `Assets/_Game/Incoming/`, File.Copy over, delete folder + .meta. Edits: ReadAllText/Replace/WriteAllText. Then refresh_unity + `EditorUtility.scriptCompilationFailed`, EditMode tests (`run_tests` + `get_test_job`), play-test via execute_code (`Application.runInBackground = true`; `GameSession.Current`/`CreateRig()`, set `WorldSeed` via reflection for a known layout, `BeginNewGame`, `Flags.Set("guild_registered", true)`, `Travel("Dungeon","dungeon_top")`, `DungeonManager.Current.Travel(±1)`, `EnemyFactory.Spawn(prefab, def, pos, yaw, enemiesRoot, staging)` with the private fields read by reflection, `Damageable.Kill()`, `Damageable.Configure(hp,...)` to make the hero immortal, `GameSession.PlaceHero`, `Clock.AdvanceHours`, interact with IInteractable.Interact(hero)); screenshots via manage_camera (output_folder Temp/Screenshots; omit camera to include overlay UI) — viewing them needs folder access (none connected currently).
+- Downloading free assets: System.Net.WebClient on the user's PC (github raw works).
+- Save file: `%USERPROFILE%/AppData/LocalLow/DefaultCompany/MJ3D/ashvale_save.json` (+ .bak). Delete test saves after play-testing; reset `startFloor` to 1 in Dungeon.unity after boss tests.
+- Prefab edits: PrefabUtility.LoadPrefabContents → change → SaveAsPrefabAsset → UnloadPrefabContents. SO assets via SerializedObject or direct field set + SetDirty + SaveAssets.
+- Layers: Ground 8, Wall 9, Player 10, Enemy 11, Interactable 12, Corpse 13, Projectile 14, Trigger 15. Build order: Title (0), Town, Dungeon, Sandbox. Version 0.5.
+- Editor menus (re-run to regenerate; they overwrite): Ashvale/Build Title Scene, Build Town Graybox, Build Residents, Build Quests.
+
+## Done (all verified in Play mode; 83 EditMode tests pass)
+1–4. Foundation, combat, progression & items, dungeon generation (floors 1–4).
+5a–5d. Town + travel, clock/day-night/hunger/fatigue, save/load + death reset, walk-in buildings + inn + campfire, shops + blacksmith + skill books + spellbook (K) + teleport scroll.
+**Title screen** (Gilded Dusk): `UI/MenuStyle`, `MenuItemView`/`MenuGroup`, `SettingsPanel`, `Core/GameSettings`, `UI/TitleMenu`, `World/TitleScene` (dusk village background), `Editor/TitleSceneBuilder`; PauseMenu restyled (+Settings, Quit to Title); GameSession.HeroName/CreateRig/BeginNewGame/QuitToTitle. Fonts Cinzel + Cormorant Garamond in `Art/Resources/Fonts` (OFL, see Art/CREDITS.md).
+**5e Villagers**: `Dialogue/` (DialogueGraph SO: entry nodes tried in order + conditions/effects; DialogueRunner plain C#; StoryFlags; HeroDialogue bridge), `Npc/` (NpcDefinition with schedule, NpcSpot, NpcBrain: clock routines, walks, talks; NpcSpawner from GameDatabase.residents; graybox capsules + plates), `UI/DialogueWindow` (bottom panel, 1/2/3 keys). 11 residents + dialogues as assets (`Data/Npcs`, `Data/Dialogues`, built by `Editor/ResidentsBuilder`). Town builder adds NpcSpots and the spawner. Guild registration: Lira, 20 g, flag `guild_registered`; cave Doorway.requiresRegistration. ServicePoint.needsKeeper: shop counters closed when the keeper isn't at an indoor spot; inn always open. Flags saved + reverted by death reset. Billboard hides indoor plates unless the hero is in that building.
+**Quests**: `Quests/` (QuestDefinition SO: Kill/Collect/ReachFloor/Talk/KillBoss/Flag objectives, rewards gold/xp/item/rankPoints; QuestLog plain C# with Rank F..S thresholds {0,100,300,700,1500,3000,6000}; HeroQuests bridge). GameSession.Quests + QuestStateOf/StartQuest/CompleteQuest used by dialogue. `UI/QuestWindow` (J). 4 main (Brannoc chain: q_main_first_descent → q_main_bones → q_main_deeper → q_main_queen) + 6 side quests built by `Editor/QuestsBuilder` (run after Build Residents). Saved.
+**Boss floor**: poison DoT, CaveSpider/Spiderling/SpiderQueen + loot, `Dungeon/BossFloor` (fixed layout), DungeonManager floor 5 (SpawnBoss, arena trigger, Sealed Gate, WebPatch, `IsBossFloor`), `AI/BossPhaseLogic` (pure), `AI/SpiderQueen`, `UI/BossBar`. Item: item_spider_silk.
+**Dungeon features (floors 1–4)**: `Dungeon/FloorFeatures` (pure data, runs inside CaveGenerator after PlaceContent, stream `key+"/features"`): one progress **locked door** per floor on a choke of the critical chamber path (`ChokeCandidates` walks the real BFS grid path between two chambers, narrowest cells first; a door must cut the departure off in a blocked BFS) with its **key** in the region still reachable (prefers dead ends; `KeyId = "key:<floor>:<id>"`); a **secret room** on a dead-end chamber (false wall + lever 2–5 cells outside; content inside becomes the secret's guards/loot, chest id 100+n; never seals a key); 2–4 **traps** in tunnels (Spikes; Gas from floor 3, poison); 3–6 **resource nodes** (Ore/Herb/Crystal) against walls. `FloorFeatures.ValidateKeys` is part of CaveGenerator validation. Rates with the real config (240 floors): ~46 % have a door, ~20 % a secret, 4.5 traps, 4.5 nodes per floor, 2.5 ms/floor. `Dungeon/FeatureProps`: LockedDoor (NavMeshObstacle; opens with bag item category Quest + `ItemInstance.Tag == keyId`, consumes it), KeyPickup (gives `DungeonConfig.keyItem` with Tag; name shows "(floor N)"), Trap (hits hero and enemies in r 1.1, rearm, "spotted" hint), ResourceNode, SecretWall + Lever. DungeonManager.SpawnFeatures(diff) before the safe-zone campfire. FloorDiff/SaveData FloorData: openedDoors, takenKeys, gatheredNodes, revealedSecrets (round-trip verified). Items: item_dungeon_key (Quest, stack 1), item_iron_ore, item_cave_herb, item_glow_crystal (blacksmith/alchemist buy Material). DungeonConfig "Features" header (trapsMin/Max, nodesMin/Max, spikeDamage 18, gasPoisonPerSecond 3, gasSeconds 6, trapRearm 6, nightDamageMultiplier 1.25, nightRegrowthMultiplier 2 – night multipliers NOT applied yet, item refs). Tests: `Tests/EditMode/FeatureTests.cs` (120 seeds × 4 floors). Cross-floor optional keys not implemented.
+**Enemy roster additions**: `EnemyDefinition.role` (EnemyRole None/Scavenger/Captain/Golem) + auraRadius/auraDamageBonus/auraSpeedBonus, fleeSpeedMultiplier/fleeSeconds. EnemyAI: new `Flee` state; Scavenger steals one random non-Quest stack on a melee hit (`TrySteal` → `Stolen`, message), runs away (`FleePoint` via NavMesh.SamplePosition) and keeps fleeing when approached/hit; on death the corpse gets the item back (`Corpse.AddItem`). Captain: `Rally()` every think tick gives allies within auraRadius `IsRallied` (+damage, +speed) with a one-time "rallies its warband" message. Golem: stats only (420 HP, armor 14, dmg 30, knockback 3, slow, Holy ×1.6, scale 1.9). `EnemyAI.GlobalDamageMultiplier` (static) is set by `DungeonManager.UpdateNight()` = `nightDamageMultiplier` while `GameSession.Clock.IsNight` (HUD message when night falls), reset in OnDestroy; regrowth on floor entry × `nightRegrowthMultiplier` at night. Assets: `Data/Enemies/GoblinScavenger` (floors 1–3), `SkeletonCaptain`, `BoneGolem` + `Data/Loot/Loot_GoblinScavenger/_SkeletonCaptain/_BoneGolem`; packs "Goblin raiders" f1–3 w1.8, "Skeleton warband" f3–4 w1.2 (captain + 2–3 warriors + 0–1 archer), "Bone golem (rare)" f3–4 w0.35. Tests: `EnemyRosterTests`. Play-tested: steal → flee → corpse returns item; rally speed ×1.2; night hits ×1.25.
+
+**Light & map**: `ItemDefinition` light fields (lightRange/lightIntensity/lightColor, burnSeconds uses durability as fuel, placeable), `revealsMap`, `bagSlots`. `Player/HeroLight` (on Hero in GameRoot prefab): point light "Carried Light" fed by `HeroInventory.CarriedLight` (off-hand item with IsLight), torch flicker + `BurnLight` only inside the dungeon ("burns out" → removed), faint glow without a light underground, **L** = `TakeCarriedLight` + `DungeonManager.PlaceLight` (placeable lantern). `Dungeon/PlacedLight` (IInteractable: pick up again; stored in `FloorDiff.lanterns` (item id + world pos) and saved). Map: `DungeonManager.UpdateMap` marks cells within `exploreRadius` (6) into `FloorDiff.explored` every 0.25 s while `HeroHasMap` (any bag item with revealsMap); `UI/MapWindow` (Tab, on UI in GameRoot): Gilded Dusk window 1120×500, five parchment panels (RawImage textures width×height, point filter; explored open = parchment, walls bordering explored = ink, markers: hero gold/red, stairs up blue, stairs down green, campfire orange, locked doors gold), % charted; without the map item it says the trader sells one; outside the dungeon Tab shows a toast. Layouts regenerated per master seed (`DungeonManager.Config` public, `BossFloorNumber` public). Bags: `Inventory.Grow` (MaxCapacity 60), `HeroInventory.UseBag`, capacity saved (`InventoryData.capacity`). `DungeonManager.ApplyLighting` sets ambient `config.ambientLight` (0.07) + directional `sunIntensity` (0.04) on each floor build. Items: item_torch (off-hand, 480 s, 5 g; 2 in the starting kit, one equipped), item_lantern (60 g, placeable), item_hollow_map (40 g), item_small_bag (+8 slots, 45 g, also 35 % golem drop) — all in GameDatabase and the trader's stock. GameInput.PlaceLightPressed (L). Tests: `LightMapTests`.
+
+**Chapter end & polish**: `UI/StoryScreen` (on UI in GameRoot; pauses the game, MenuGroup buttons): intro card after a new game arrives in town (`GameSession.LastArrivalId == ArriveNewGame`, sets flag `intro_done`) and the ending card after the chapter quest is turned in (`QuestDefinition.endsChapter` on q_main_queen — also set by QuestsBuilder; `HeroQuests.TurnIn` sets flag `chapter1_done` + publishes `ChapterEndedEvent`) with statistics (days, time played via new `GameStatistics.PlaySeconds` ticked in GameSession.Update, kills, deepest floor, deaths, gold, quests, rank) and "Keep playing / Quit to title". `Doorway.openFlag/openMessage`: the south gate shows "to be continued in Chapter II" once `chapter1_done` (set in Town.unity and in TownGrayboxBuilder). **Gilded Dusk everywhere**: `UIFactory.Window/Button/Text` and the `UIBar` now use the ink panel, gold hairline frame, Cinzel titles/buttons, Cormorant body text (font size ×1.1), so every GameWindow (inventory, character, loot, shop, service, spellbook) and the HUD bars match the menus. **Key rebinding**: `Core/KeyBindings` (GameAction enum: Inventory A, Character C, Spellbook K, Quests J, Map Tab, PlaceLight L, RotateLeft Z, RotateRight X, Skill1–4 QWER; PlayerPrefs `ashvale.key.<action>`; `Set` swaps the old owner; `ListenThisFrame`), GameInput reads through it; `UI/KeyRebindButton` chips in `SettingsPanel` (two columns, "Reset keys to defaults", Esc cancels; `KeyRebindButton.Listening` suppresses gameplay keys and Esc while rebinding). Verified in play mode (Map → M). HUD key hints are still hardcoded text.
+
+**Visual & audio pass (part 1)**: `Camera/OcclusionFader` (on Main Camera in GameRoot): SphereCast camera→hero on the Wall layer, hit renderers swap to cached transparent URP copies (alpha 0.22, fade 8/s) and restore; dungeon wall chunks now 8×8 cells (`FloorMeshBuilder.Chunk`). **Audio, all synthesized** (no third-party clips): `Audio/SynthClips` (SfxKind/MusicKind/AmbienceKind; 22 kHz clips generated and cached; `Tone`/`NoiseBurst` helpers; generative chord pads for Title/TownDay/TownNight/Cave/Boss; ambience Village/Night/Cave), `Audio/AudioDirector` (self-spawning DontDestroyOnLoad singleton, two crossfading music sources + ambience + 10-voice SFX pool, prewarms clips one per frame, picks music by scene/night/boss (BossEvent wake/dead), volumes from GameSettings; SFX hooks: DamageEvent (hit/crit/magic/hurt), EnemyKilled, PlayerDied, ItemPickedUp, LevelUp, QuestUpdated complete, FloorEntered, OpenLoot, ChapterEnded; plus calls in FeatureProps (door/lever/trap/gather/key), HeroTrading & Corpse gold (Coin), MenuItemView/MenuGroup (UiConfirm/UiTick), GameWindow open/close, HeroInventory.Consume (Eat)). **Kenney kits (CC0)** in `Art/Kenney/{MiniDungeon,FantasyTown,Nature}` (FBX + colormap; downloaded via WebClient from kenney.nl, zips in Temp/Downloads): `Editor/CharacterVisualsBuilder` ("Ashvale/Build Character Visuals": loops idle/walk/sprint clips, builds `Art/Animators/MiniCharacter.controller` (Speed, Attack, Die, Revive, Interact), prefabs `Prefabs/Resources/Visuals/HeroVisual|VillagerVisual|OrcVisual` at CharacterScale 2.3 (~1.7 m) with weapon-sword on arm-right, wires HeroVisual into GameRoot (graybox Body/FacingMarker renderers disabled, old Torch Light removed, `Player/CharacterAnimator` added)). `Player/CharacterAnimator` drives Speed from the NavMeshAgent, Attack from `PlayerCombat.Swung` / `EnemyAI.WindUpStarted`, Die/Revive from Hero events. `CharacterVisual.Tint` (MaterialPropertyBlock _BaseColor; Damageable keeps pre-tinted colours). `EnemyDefinition.visualPrefab/visualTint`: Goblin → OrcVisual, Skeleton Warrior/Archer → VillagerVisual (pale tints), Captain → OrcVisual (grey-blue); EnemyFactory hides the graybox body and adds CharacterAnimator (no death squash when animated). NpcSpawner uses VillagerVisual tinted by `NpcDefinition.bodyColor` (Interact anim when talked to). `Editor/TownDresser` ("Ashvale/Dress Town", idempotent; run again after "Build Town Graybox"): graybox trees → Nature kit trees (6.5 m, capsule trunk collider on Wall layer), lamps → Fantasy Town lantern, scatter bushes/rocks/mushrooms around trees. `Editor/NatureKitRetint` ("Ashvale/Retint Nature Kit"): the kit's turquoise palette remapped to warm greens/browns via `Art/Kenney/Nature/Materials` + ModelImporter remaps. `Editor/PropVisualsBuilder` ("Ashvale/Build Prop Visuals") → `Prefabs/Resources/Props/*` (Chest, Stairs, Key, Gate, Trap, Barrel, Pot, Column, Banner, Table, Coin, Potion, Rocks, Stones, Campfire, Ore, Herb, Lantern, Cart, Stall, Fence), used by `Dungeon/KitProps.Spawn` in DungeonManager (chest, stairs up, campfire logs, key, spike trap, ore/herb nodes, `SpawnDecorations` seeded clutter per chamber) with graybox fallbacks. HeroLight only lights in the dungeon or at night. Goblin steal chance 50 % per hit. Art/CREDITS.md updated.
+
+**Visual pass (part 2)**: `TownDresser` now also dresses buildings — kit wall tiles (2 m storeys; stone `wall*` or wood `wall-wood*` variants with random windows, `wall-door` + `overhang` on outside-only buildings' door face; tiles are registered into `BuildingInterior.walls/wallNormals` so the cutaway hides them), a `chimney` on every roof, square props (two stalls, a cart, field fences). `AI/CreatureVisual` builds low-poly creatures from primitives (`CreatureKind` Rat/Spider/Ghost/Golem/Queen via `EnemyDefinition.creature`; EnemyFactory hides the graybox body); legs/tail/bob animation, lunge on wind-up, collapse on death; ghost uses `Materials/Resources/Materials/Ghost.mat` (transparent, emissive). Assets set: GiantRat Rat, CaveSpider/Spiderling Spider, Ghost Ghost, BoneGolem Golem, SpiderQueen Queen (scaled by the enemy root ×2.6). Kit stairs at 0.85 scale, offset 0.6 m behind the arrival cell. Blender was not needed in the end.
+
+**Balance pass**: tuned assets — SpiderQueen 650 HP / 15 dmg / cd 1.8; BoneGolem 300 HP / 22 dmg / armor 12 / scale 1.0; SkeletonCaptain 120 HP / 12 dmg / cd 1.8 / aura +20 %; SkeletonWarrior 8 dmg / cd 1.8; CaveSpider 5 dmg; Ghost 7 dmg; HeroConfig healthPerLevel 12, xpCurve exponent 1.4, 3 starting potions. `Tests/EditMode/BalanceTests` is a paper time-to-kill model over the real assets (rat pack & skeleton patrol at L1, warband at L5 with potions, queen at L8 in 40–120 s and winnable but dangerous, XP curve reaching L7–9 before the queen) — re-run after any stat change. **Blender creatures (organic, v2)**: the user asked for non-blocky, more realistic models. `Temp/creature_lib.py` (Blender-side helper, re-`exec`'d in every MCP call) builds each creature from **metaball bodies** (`meta_body`, ellipsoid elements, `use_negative` for cavities — a negative radius does nothing) and **Skin-modifier limbs** (`skin_chain`: vertex chain with per-vertex radii + Subsurf, applied), plus `sphere`/`cone` details joined into `Body` with their own materials, `roughen` (Displace + Clouds) for the golem's rock, a lathe profile + tattered hem for the ghost's robe, `decimate` to budget (~3–5k tris body, 0.3–1k per leg), `snapshot` (EEVEE render to `Temp/Screenshots`) and `export`. Axis convention verified with a test export: **Blender −Y = Unity +Z (forward), Blender +X = Unity −X, Blender Z = Unity Y** — heads at −Y, `Leg_L*` at Blender −X. Flat hierarchy (tiny `Pivot` root cube + `Body` + `Leg_L0..`, `Leg_R0..`, `Tail`), origins at the joints, `bake_space_transform=True`, `-Z` forward / `Y` up. Ghost arms and golem arms are named `Leg_L0/R0` / `Leg_L1/R1` so the walk cycle swings them. `CreatureVisual.BuildFromModel` tints **only material slots named Fur/Chitin/Stone/Ecto/Hide/Pivot** (`Renderer.SetPropertyBlock(block, slot)`), Eye/Fang/Mark/Pink/Spike/Shadow keep authored colours; Ghost swaps just the Ecto slots to `Materials/Ghost`. Hide tint = lerp(tint, sqrt(tint), 0.5).
+
+## Known placeholders / open items
+- Balance is untuned (a level-1 hero dies to the queen in seconds; XP per floor, prices, boss numbers need a real play-through). Goblin Scavenger steal rate = every melee hit while it has nothing yet (may be too mean — tune with a chance if needed).
+- HUD key hints don't follow rebinding. Music/SFX are synthesized placeholders (serviceable, not final). UI not visually reviewed after the restyle (screenshots can't be viewed without folder access) — ask the user how it looks.
+- Not built: cross-floor optional keys, pressure plates / torch-order puzzles, magic item box. Map window not yet visually reviewed by the user (screenshots can't be viewed without folder access).
+- Still simple: building roofs are still prisms (now shingle-textured + kit chimney), interiors (box furniture), town ground/walls/floors and cave walls/ground now have baked procedural textures; the square's well is still a graybox cylinder. Creature models are smooth metaball/skin builds — good silhouettes, but untextured flat colours; no normal maps or fur.
+- `Assets/Screenshots` has old test screenshots (could be git-ignored).
+
+## Queue (do in this order, no confirmations needed)
+1. **Real play-through by the user** – collect feedback on feel, difficulty and UI; fix what they report. (A scripted play-through on 2026-10-17 passed: new game → register → floors 1–5 all enemies have visuals, fight + hit VFX + corpse, boss music/bar on floor 5, queen kill → quest state → turn-in in town → ChapterDone + ending screen populated → save → quit → load restores level/xp/flags/position. Note: the queen's 400 XP is ~1.6× the whole dungeon's XP — fine as a chapter-end reward, but revisit if Chapter II continues the level curve.) Fixed: duplicate EventSystem warning on title → load / quit-to-title (GameSession.CreateRig disables+destroys the title's EventSystem before instantiating the rig; QuitToTitle disables the rig's before loading Title).
+2. Polish backlog: creature textures/normal maps, the graybox well on the square, threading the synth prewarm (each track takes ~0.7–1.3 s on the main thread during the title screen). Done: **music variety** — `SynthClips.Pad` takes an optional melody string (`"midi:beats,..."`, 0 = rest, beat = ¼ chord, looped, lead + detune + echo); TownDay and Cave got melodies, new `MusicKind.TownDay2` (alternate day tune, picked on even days via `Clock.Day`) and `MusicKind.CaveDeep` (chromatic, saw pad, floors ≥3 via `FloorEnteredEvent.floor` tracked in AudioDirector.currentFloor). Done: **procedural textures** — `Editor/CaveTextureBaker.cs` ("Ashvale/Bake Cave Textures": periodic value/FBM + cellular noise → `Art/Textures/Cave/Cave_{Wall,Ground}_{Albedo,Normal}.png`, wired into `Materials/Cave_Wall|Cave_Ground` with `_NORMALMAP`; floor cells have 0..1 UVs so one texture = one 2 m cell) and `Editor/RoofTextureBaker.cs` ("Ashvale/Bake Roof Textures": grey shingle albedo + normal applied to every `Materials/Town/Roof *.mat`, tiling 6×3, `_BaseColor` ×1.35 keeps the per-building colour). Re-run the menu items after changing the generators; the PNGs are committed. **Town**: `Editor/TownTextureBaker.cs` ("Ashvale/Bake Town Textures") bakes Grass/Dirt/Cobble/Flagstone/StoneWall/Plaster/Timber/FloorPlanks (neutral grey albedo + normal, the material's `_BaseColor` keeps the colour — lifted ×1.6 once on first bake) and adds `Scripts/World/WorldTiling.cs` (ExecuteAlways; sets `_BaseMap_ST` per renderer from its world size ÷ metersPerTile so primitives tile in metres) to every Town renderer using those materials, then saves the scene. Order after a graybox rebuild: Dress Town → Bake Town Textures. TownDresser now also tiles the door column above the lintel on enterable buildings (`TileFace(..., firstRow: 1)`). Done: hit VFX (`Scripts/VFX/HitVfx.cs` — self-spawning, pooled procedural particle bursts coloured by DamageType + kill puff + point-light flash, listens to DamageEvent/EnemyKilledEvent/HealEvent), HUD skill-slot key labels and the "(C)" hint follow `KeyBindings.Changed`.
+
+## User feedback batch 1 (2026-10-18)
+- **Pitch-black dungeon**: DungeonConfig ambient = black, sun 0; `DungeonManager.ApplyLighting` also zeroes ambient/reflection intensity, disables directional lights and fog, camera background black. `HeroLight` no longer has the "eyes adjusted" glow: without a torch/lantern the hero sees nothing (one-time warning toast). Torches/lanterns, campfires, placed lights and emissive eyes are the only light.
+- **Cheat**: `Scripts/Player/CheatCodes.cs` (self-spawning). **Ctrl+Shift+F** (or **F10**; the editor binds Ctrl+Shift+F to Align With View) toggles `SurvivalNeeds.CheatNoHunger`: hunger pinned to full (also during sleep); underground `HeroLight` gives 7x range (cap 90) and 7x intensity even without a torch; `Hero.Update` multiplies agent speed and acceleration by 3. Remembered in PlayerPrefs `ashvale.cheat.nohunger`.
+- **HP regen**: `Hero.Update` sets HP regen multiplier to 0 while `DungeonManager.Current != null` unless `Hero.InSafeZone` (set by `SafeZone` campfires). Mana and stamina still regenerate; town keeps its ×4 regen. Potions, food effects and level-up refills still heal.
+- **Food prices**: inn meal 6→2 g, bread 3→1 g (SurvivalConfig), item_bread value 3→1 (trader price follows).
+- **Town wall + outskirts**: `Editor/TownWallBuilder.cs` ("Ashvale/Build Town Wall", idempotent): deletes the graybox Palisade and the South Gate posts/beam, builds a 7 m stone curtain wall (plinth, cap, merlons) on the old palisade line (x ±44, z −42..45), 8 round towers + 2 gatehouse towers with slate cone roofs (`Art/Meshes/TowerCone.asset`, convex MeshCollider so it can fade), a gate arch; all under `Town/Town Walls` (NavMesh sees them). Each section/tower has `OcclusionGroup` so `OcclusionFader` fades the whole section (merlons, roof) when it hides the hero. Outside (root `Outskirts`, not in the NavMesh): 900 m meadow plane, dirt road south from the gate, ~520 trees + 260 bushes/rocks (no colliders, no shadows) thickening into woods. Scene fog linear 45–140 m; `DayNightLighting` now drives fog colour + camera background (skyDay/skyDusk/skyNight) so the horizon is sky, never a black void. `WorldTiling.fixedTiles` added for cylinders/cones. Re-run order after a graybox rebuild: Dress Town → Bake Town Textures → Build Town Wall.
+
+
+## User feedback batch 2 (2026-10-18)
+- **Title Load Game**: the first item is always "Load Game"; greyed with an explanation when no save exists. **Autosave** whenever the hero arrives in town (TownManager, not after a load) with a "Game saved" toast — so a save exists after any town visit. Pause menu Save/Load unchanged.
+- **Settings scroll + Back**: `UI/UIScroll.cs` (RectMask2D + ScrollRect + thin gold Scrollbar, wheel 40). Title and pause settings build SettingsPanel into it; Back sits fixed below. SettingsPanel key rows tightened (56 px chips, best-fit captions, hint on its own line); captions "Camera left/right".
+- **Dungeon music**: `SynthClips.Cave()` — beating low drone + fifth, sparse bell tones (inharmonic partials, triple echo) from a phrygian-ish scale, water drips; CaveDeep adds a semitone rub and a heartbeat thump. Town keeps the chord-pad + melody tracks.
+- **Torch**: torch range 7.5→12, intensity 1.4→2.4; lantern 9.5→13 / 1.8→2.6. `HeroLight` scales range (down to 30%) and intensity once fuel < 50% (smoothstep), so the circle shrinks as the torch gutters.
+- **Map**: exploration is always recorded (no map item needed) and saved per floor; MapWindow always draws explored cells. Carrying item_hollow_map additionally sketches unexplored open cells faintly + stairs on every floor (description updated).
+- **Stacked corpses**: LootWindow gathers every non-empty Corpse within 2.6 m of the clicked one (OverlapSphere) into one list (gold summed, rows from all, Take all over all; title "N bodies"), 10 rows.
+- **Interaction**: NpcBrain InteractRange 2.2→4; all Town ServicePoints range 1.8→3.2 (scene). `Player/CursorPick.cs`: exact raycast first, else SphereCast radius 0.85 on Enemy/Interactable/Corpse picking the collider closest to the ray (enemies slightly preferred, empty corpses last); PlayerMovement uses it, ground clicks raycast the Ground layer only.
+
+
+## User feedback batch 3 (2026-10-18)
+- **NPC voices**: `SynthClips.Syllable` makes 5 vowel babble clips (VoiceA..VoiceU: 140 Hz harmonic series through 3 formants). DialogueWindow types each line at 48 chars/s and plays a syllable every 2 letters at a per-NPC pitch (`StableHash` of the NPC id → 0.75–1.45, ±jitter).
+- **Item icons**: 36 item + 6 map icons from game-icons.net (CC BY 3.0 — credited in Art/CREDITS.md and the title Credits screen), rasterised in the cloud workspace with cairosvg + PIL (white glyph, dark outline, drop shadow, vertical shade; script kept at scratchpad gi/make_icons.py — re-run there to add icons) into `Art/Resources/Icons/<item asset name>.png` (Sprite, 128 px). `ItemDefinition.icon` (assigned) + `Icon` property falling back to `Resources/Icons/<name>`. ItemSlotView draws a dark tile tinted by iconColor and the glyph (iconColor lightened); shortLabel only when no icon. Loot gold row uses `item_gold` via `ItemSlotView.SetIcon`.
+- **Map icons**: MapWindow overlays pooled 18 px Images: floor 1 stairs-up = portal (exit to Ashvale, violet), stairs up (blue), stairs down (green), unopened doors (gold), safe zone campfire (orange); shown when explored or when carrying the map item. Pixel marks for these were removed (hero mark stays).
+- **Safe zones**: `DungeonConfig.safeZoneCount` = 4 (asset and code default) → a campfire on every generated floor 1–4 (floor 5 keeps its pre-boss camp). Test `SafeZones_OnePerFloor_WithShippedConfig` + the seed sweep uses the config count. Existing saves keep their stored SafeZoneFloors.
+- **Load Game**: works from title and Esc menu whenever a save exists; Esc menu shows a hint when none exists yet (autosave on entering the village).
+
+
+## User feedback batch 4 (2026-10-18)
+- **Keys**: generation already puts every progress key on its door's floor (FloorFeatures); FeatureTests now asserts key↔door pairing per floor. The locked-door message no longer says "or the floor above"; key glow raised (2.6 intensity, 6 m) and keys get a map icon (item_dungeon_key sprite).
+- **Map**: landmark icons (portal, stairs, doors, keys, safe zones) are shown on every floor regardless of exploration; a red `map_hero` (meeple) icon always marks the hero's cell on the current floor.
+- **Dropping items**: right-click a bag slot → `HeroInventory.DropAt` (Quest items refused) → `Interaction/DroppedPile` (leather sack, Corpse container on the Corpse layer, merges drops within 1.8 m, destroys itself when emptied; loot it back like a corpse). Not saved: piles vanish when leaving the scene. `ItemSlotView.RightClicked` event added.
+- **Item tiers & names**: `ItemDefinition.maxRarity` (default Rare; all current Chapter I bases are simple tier) clamps rolls in `LootSettings.Roll`. `Items/ItemNames.cs` names special gear deterministically from its affixes: Uncommon "Nimble Leather Boots", Rare "Hale Copper Ring of the Bear", Epic proper name ("Ashthorn"), Legendary proper name + epithet ("Hollowshard of the Deep Queen"). Tooltip shows "<Rarity> <base>" under the name. Future higher-grade bases: set maxRarity = Epic/Legendary. Already-saved items keep their rarity (only new rolls are clamped).
+- **Starting kit**: every stack is 1 (health potion, mana potion, bread, torch + spare torch).
+- **Skills**: the hero starts with Q = Fireball and E = Chain Lightning only (GameRoot SkillCaster slots 1/3 cleared). New books item_book_frostnova_1 / item_book_holylight_1 (60 g, always in Selwyn's alchemist stock, in GameDatabase). Reading a skill book auto-assigns the spell to the first empty Q/W/E/R slot. HUD empty slots are dark.
+
+
+## Spell VFX pass (2026-10-18)
+- **Textures**: 12 procedural particle textures in `Art/Resources/VFX/` (glow, core, spark, star, ring, shard, rune circle, 4×4 smoke and flame flipbooks, wisp, beam, chip) generated in the cloud workspace by scratchpad `vfxtex/gen.py` (numpy FBM). Imported Clamp + mipmaps + CompressedHQ. `Universal Render Pipeline/Particles/Unlit` added to Always Included Shaders (materials are created at runtime).
+- **Code** (`Scripts/VFX/`): `VfxAssets` (texture + shared material cache per texture/blend/intensity; intensity >1 = HDR so bloom catches cores; soft particles), `VfxEffect` (pooled multi-layer effect: per-layer base size/speed/radius/burst counts scaled per play, optional tint, animated point light with flicker, follow + Detach for trails, autoDetach for cast charge), `SpellVfx` (self-spawning library + pools, cull 70 m, max 90 active; recipes: fire_trail, explosion_fire (flash, flipbook fireball, sparks, floor shockwave, scorch, smoke, embers, light 9), trail_<DamageType>, impact_<DamageType>, cast_<DamageType> (hand glow + inward motes + rune glyph), frost_nova (rune circle, 2 rings, ice shards skating out, ice spikes, mist, frost motes), holy_light (pillar, rune circle, rising rings, spiral motes, sparkles), blink_out/in, burst_magic / burst_dust (tintable; `SpellVfx.Burst` picks dust for low-saturation colours)), `LightningBolt` (jittered 14-point core + glow LineRenderers, fork, flicker light), `PostFx` (self-spawning global Volume: Bloom threshold 1.05, vignette 0.16 town / 0.32 dungeon, mild contrast/saturation; turns on camera post-processing + HDR). Ashvale.Runtime asmdef now references URP + Core RP runtime.
+- **Wiring**: `CombatFx.Burst` → `SpellVfx.Burst`, `CombatFx.Line` → `SpellVfx.Bolt` (old graybox versions kept as SphereBurst/StraightLine). `Projectile` hides its sphere, attaches `SpellVfx.Trail` by damage type (tint used for Physical), impact = `Explosion` for fire with radius else `Impact`; trail detaches and lingers. `SkillEffects`: Nova (Ice/Water) → FrostNova, Blink → SpellVfx.Blink, HolyLight → SpellVfx.HolyLight. `SkillCaster` plays `CastCharge` during cast time. Explosion/Frost Nova add camera trauma.
+- Verified in play mode (town daylight + pitch-black floor 1): fireball trail + explosion, chain lightning across 3 rats, frost nova, holy light, blink, gold burst. SurvivalNeedsTests now force `CheatNoHunger` off in SetUp (they failed when the cheat pref was on). 89/89 EditMode tests pass.
+- Next VFX ideas: game-feel pass (hit-stop, hit flash, damage numbers per `ashvale-game-feel`), creature-specific death bursts, torch/campfire flame particles, ambient cave motes.
+
+
+## User feedback batch 5 (2026-10-18)
+- **Item requirements**: `ItemTooltip` lists a requirement only while it is unmet, in red with the current value ("Requires 7 Strength (you have 5)"); met requirements are hidden.
+- **Map discovery + rotation**: landmark icons (portal, stairs, doors, keys, safe zone) show only once their cell is in `FloorDiff.explored` (hero has been near). Each floor drawing sits under a `Floor Pivot` RectTransform that rotates by `IsoCameraRig.Main.Yaw` (camera forward = up), scaled to fit the square panel; icons and the hero marker are children, counter-rotated/un-scaled so they stay upright.
+- **Level-up refill**: `HeroProgression.OnLeveledUp` = `RestoreAll()` (HP/mana/stamina, already worked) + `HeroSurvival.Restore(1, fatigue)` (food bar full). Fatigue unchanged.
+- **Fatigue recovery**: `HeroSurvival.Update` ticks fatigue negative in town (`SurvivalConfig.townFatigueRecovery` 1.5× build-up speed) and at a safe-zone campfire (`Hero.InSafeZone`, `campfireFatigueRecovery` 3×); underground elsewhere it builds as before. Warnings re-arm as it recovers. Beds still reset it instantly.
+- **Cursor**: `UI/GameCursor.cs` (self-spawning, 20 picks/s with `CursorPick`, hardware cursor 48 px from `Art/Resources/Cursors/cursor_*.png`, importer type Cursor): Pointer (gilded arrow; UI, ground, paused, dialogue), Attack (steel sword, tip hotspot), Talk (NPC), Use (hand: service points, levers, keys, nodes, lanterns, door with key), Loot (bag: corpses/dropped sacks), Travel (stairs: stairs, travel doorways), Inspect (lens: message doorways/signs), Locked (padlock: locked door without key, cave gate before registration), Unavailable (grey arrow + red cross: empty corpse, closed shop, busy NPC, stunned vs enemy). `LockedDoor.HeroHasKey(hero)` added. Images generated by scratchpad `gi/make_cursors.py` (PIL arrow + game-icons badges; credits updated in CREDITS.md and title Credits).
+- 89/89 EditMode tests pass; probes in play mode confirmed each cursor kind.
+- **Dropped items visible** (batch 5b): `DroppedPile` now lands 1.3 m on the camera side of the hero (never hidden behind the body), shows a lighter leather sack, up to 3 item icons on dark gold-rimmed discs floating above it (billboard SpriteRenderers, bobbing, rim tinted by rarity, "+N" TextMesh for more), a rotating pulsing additive ring on the floor (rarity colour, gold for commons) and a point light (stronger underground). Collider enlarged to cover the icons.
+
+## Gear roles (2026-10-18)
+- User choices: three roles Warrior/Rogue/Mage; gear stays locked until the requirement is met (no soft penalty); a full set per role; the role attribute scales that role's weapons.
+- `ItemDefinition.role` (`GearRole` Any/Warrior/Rogue/Mage) + `RoleStat` (Str/Dex/Int; Any = Str). `HeroInventory.WeaponRole/WeaponStat`. `PlayerCombat.AttackDamage` now = (weapon + flat) × `PhysicalMultiplier(WeaponStat)` for every weapon (was Strength, physical only); `PlayerCombat.CritChance` adds `StatFormulas.bladeCritPerDexterity` (0.4 %/Dex above 5) with a Rogue weapon; `Hero.SpellPower` adds `staffSpellPowerPerIntelligence` (3 %/Int above 5) with a Mage weapon. CharacterWindow shows these. Tooltip shows a coloured role line ("Warrior · heavy armour", "Rogue weapon · damage and crit grow with Dexterity", "Mage · cloth"...).
+- Retagged: iron mace (W, Str 7), hunting spear (W, Str 9), iron helm (W, Str 8, armour 3→4), chainmail (W, Str 10, armour 6→8), wooden shield (W, Str 6), worn shortsword (R, starter, no req), apprentice staff (M, Int 7). Leather cap/gloves/boots, padded tunic, copper ring, bone amulet stay Any (starter basics).
+- New (18, icons from game-icons via scratchpad gi/make_icons.py): Warrior — Iron Warhammer (2H, 18 dmg, Str 12), Iron Gauntlets (3, Str 9), Iron Greaves (3, −3 % move, Str 9), Kite Shield (6, Str 11), Band of Might (+2 Str, Str 8). Rogue — Rondel Dagger (6 dmg/0.6 s, +5 % crit, Dex 7), Duelist's Sabre (11/0.85 s, +3 % crit +5 % AS, Dex 10), Shadow Mask (2, +2 % crit), Studded Vest (4, +3 % crit +4 % AS, Dex 9), Thief's Wraps (1.5, +6 % AS), Swift Boots (1.5, +8 % move), Ring of the Fox (+2 Dex). Mage — Ember Staff (2H, +22 % SP, +0.5 MR, +15 mana, Int 11, unbreakable), Scholar's Hat (0.5, +5 % SP +10 mana), Apprentice Robe (1.5, +8 % SP +0.4 MR +10 mana), Silk Gloves (0.5, +4 % SP +0.2 MR), Soft Slippers (0.5, +12 mana +3 % move), Sage's Pendant (+10 % SP +0.3 MR). In GameDatabase (55 items), blacksmith (warrior + rogue, chance 0.6), alchemist (mage, 0.7), trader (jewellery, 0.5), and every loot table's gearPool.
+- Tests `GearRoleTests` (role gear needs its own attribute > 5 and no other attribute; per slot heavy > light > cloth armour; each role has a weapon + jewellery; mage armour boosts magic, rogue armour boosts crit/speed). 94/94 pass. Play-checked: dagger refused at Dex 5; shortsword 7 → 8.7 dmg and crit 5 → 10.4 % at Dex 11; staff raises spell power 130 % → 161 % at Int 11.
+
+## QUEUED batch 6 (agreed with user 2026-10-18, NOT built yet — user will add more items before leaving for ~3 h; then build everything without asking)
+- **Spider Queen**: summoned spiderlings drop no loot. At 10 % HP she blasts webs everywhere → time slows + prompt "Use the Blue Flame Rune! (key)". Used in time: blue fire burns webs and her (no damage to hero), she dies and all spiderlings die. Not used / no rune: web hits = certain death. Rune item `item_blue_flame_rune` (Quest) given by **Old Fennick** at the end of the main story chain with a good-luck line. After the kill: cave shakes, ceiling collapse effect, teleport circle under the hero → town.
+- **Boss floor**: arrival safe room with campfire + a portal that is just the way up to floor 4; arena further on, dressed with webs (wall webbing, hanging threads, cocoons, webbed bones).
+- **Intro quest "Letter of trust"** (before registration): Marta (carry flour sacks from the cart → reference), Garrick (inspects your weapon → token), Old Fennick (tells what woke in the Hollow). All three → Lira allows registration → cave opens.
+- **Inventory**: start with 12 slots; identical consumables/materials stack, weapons/armour never stack. 2 bag slots; bags add slots (small +6, bigger +10). Dropping a bag drops its contents inside it (lootable). Old saves: overflow goes into a dropped sack.
+- **Danger rule**: stairs/portals/sleep blocked if an awake enemy (chasing or sees you) is within 12 m ("Enemies are too close").
+- **Relentless enemies**: Ghosts chase forever once they've seen you (others unchanged).
+- **Energy** (rename Fatigue; full = rested): campfire sleep fills to max; slow regen in town/at campfire. At 0 you pass out: enemy near = death; in town = robbed of 20–50 % gold + 1–2 random bag items (never equipped/quest); otherwise wake hours later.
+- **Additions (14:14, clarified)**: bags by role, bought in shops (plus a basic bag for anyone):
+  - Warrior bags: carry a lot of WEIGHT (big carry-weight bonus) — for heavy armour/weapons.
+  - Rogue bags: many different items (most slots) and the items inside weigh less.
+  - Mage "magic bag": items inside weigh nothing, but weapons and armour cannot be put in it.
+  - Role bags need the role stat (Str / Dex / Int). Sold by role: warrior bags at the blacksmith, rogue bags at the trader, mage magic bag at Selwyn; basic bag at the trader.
+  - Rune prompt appears ONLY if the hero carries the rune; without it the web blast simply hits (death), no prompt.
+  - Using the rune = automatic win: every enemy is instantly stunned and burns; the Queen and spiderlings die. Prompt key: Space (rebindable).
+  - After the Queen: teleport to town, then the existing chapter-end screen after reporting to Brannoc.
+- **Boss phases (14:22, user picked "Hunter / Nest / Cocoon")** — each phase changes behaviour, the last one ends with the Blue Flame Rune:
+  - P1 100–60 % HUNTER: bites, poison spit, lunges across the arena (red line telegraph).
+  - P2 60–30 % NEST: climbs onto the ceiling web, untouchable; drops onto marked circles, spiderling waves, sticky web patches on the floor slow/root; kill 2 egg sacs → she falls down stunned.
+  - P3 30–10 % COCOON: enraged, poison pools, web-bolts that cocoon you (mash to break free); at 10 % the web blast → rune prompt (only if carried) → automatic win.
+  - Blue flames VFX "Spectral wildfire": rune flash, expanding ring of cyan-blue fire racing over the floor, tall blue flame tongues wrapping every spider and the Queen, white-hot cores, drifting blue embers and smoke, webs burning away into sparks, whole cave lit blue. Must look very beautiful (use ashvale-vfx skill; make or find textures).
+- **Queen death cutscene (14:25)**: in-engine cinematic per `ashvale-cinematics` skill — slow-mo + letterbox, low-angle orbit of the burning Queen, spiderlings burning, pull-back as the cave shakes and rocks fall, push-in on the hero as the teleport circle ignites, white-out → town. Skippable with Esc (skip = same final state). ~12–15 s.
+- **Opening cutscene (14:34)** on New Game, replaces the "Chapter I / Ashvale" text card. In-engine letterboxed shots + subtitled narration by Old Fennick, ~45–60 s, skippable (skip = same end state, intro_done flag). Story: Ashvale lives off the Hollow (villagers go down for herbs and ore); for years an adventurer (give him a name) kept it safe. Recently a Spider Queen hatched deep below; he went down to stop her and never came back (his torn cloak/sword is a later discovery in the cave — dead). The village fears she will climb up and destroy Ashvale; there are no fighters left. The hero arrives on the cart as a newcomer and volunteers → hands over to the "Letter of trust" quest and registration. Shots: village at dawn, villagers gathering in worry, cave mouth, dark tunnels with webs and the Queen's silhouette/glowing eyes, the old adventurer's last descent, the cart arriving, hero stepping forward.
+- **The Orb (14:37)**: a dark orb in the sky over Ashvale (visible from anywhere in town, slowly swirling, faint violet edge). Appears after the 2nd main quest (Bones), grows after Deeper and again when Fennick gives the rune. A few villagers mention it in their normal talk once it appears (worried / superstitious / curious).
+- **Cutscene 2 – Fennick and the rune**: before the last quest, short cutscene: hero talks with Old Fennick, he points up at the orb, both worried — something is wrong with it, nobody can explain it; a few words ("we don't know… go, I'll head down and see what happens") then he gives the Blue Flame Rune and wishes luck.
+- **Cutscene 3 – Queen death + teleport incident (REPLACES the earlier Queen-death plan and the "chapter end after Brannoc" step)**: the blue flames burn everything and bring the Queen down to 1 HP, then the cutscene starts: she dies dramatically, a teleport circle appears under the hero (the hero has no teleport skill — nobody knows who did it) → hero arrives in town confused, walks out: all villagers are gathered in the yard by the dungeon entrance staring at the orb, now crackling with lightning; panic chatter. The orb explodes dramatically in lightning over the whole town and takes all the people — camera behind the hero: the blast strikes the ground first, then the shockwave rushes straight into the camera/face. This is the "teleportation incident": everyone is scattered to different places → Chapter II begins in a new location (user will describe it later). Until Chapter II exists: white-out → chapter statistics screen → "Chapter II — coming soon" (my assumption, tell the user).
+- **Game-wide story (14:43)**: the whole game has three legendary main enemies — a Mage, a Warrior and a Rogue. Nothing about the Warrior or Rogue yet; Chapter I only introduces the **Mage** (real name decided later), whose magic is teleportation, traps and similar.
+  - He arrives in Ashvale **disguised as an ordinary traveller under a fake name** (I pick an ordinary name, e.g. "Aldric"), at the inn, **when the orb appears (after main quest 2)**.
+  - Side-chain: he asks you to bring a Glow Crystal and a Spider Silk from the Hollow "for his studies"; in return he later gives the **Blue Flame Rune** (NOT Fennick any more).
+  - **Rune cutscene = Fennick + stranger**: Fennick worries about the orb with you (nobody understands it; "I'll go down and see"); afterwards the stranger approaches and quietly gives the rune and wishes luck.
+  - He is the one who teleports you out of the Hollow after the Queen (hidden motives: he needs the hero for his own plans later). **Subtle hints only**: violet sparks when he leaves, the teleport circle has the same violet runes as the orb's edge, he knows things he shouldn't. Never stated outright.
+
+## Built 2026-10-18 afternoon: opening cutscene + held gear
+- **Cutscene toolkit** `Scripts/Cinematics/Cutscene.cs`: `Cutscene.Begin(name, onSkip)` → session (input blocked, all screen canvases + building `Billboard` plates hidden, `IsoCameraRig`/`OcclusionFader` parked, hero renderers hidden), overlay (letterbox bars 12 %, subtitle speaker + typed line with voice babble, title card, full-screen fade, "ESC · SKIP"), camera `Shot`/`Orbit` (unscaled time, ease in-out, sway, `Shake`), `DarkSet(on)` for staged sets, `Say`, `Fade`, `Title`, `Wait`. Esc = skip → onSkip (final state) → End. `Restore()` runs from End AND OnDestroy (scene unload mid-scene). Hooks: `DayNightLighting.OverrideHour`, `AudioDirector.MusicOverride/AmbienceOverride` (nullable), `PostFx.SetCinematic(memory, extraVignette)` (sepia memory look), PauseMenu ignores Esc while `Cutscene.Active`.
+- **Opening cutscene** `Scripts/Cinematics/OpeningCutscene.cs` (~80 s, replaces the old intro text card; started by StoryScreen on new-game arrival; flag `intro_done` set by the completion path `Finish()` which skip also uses; hero ends at (4.2, 0, -5.4) facing the guild + toast "Go to the Adventurers' Guild and speak with Lira."). Shots: dawn crane over the walls → gatherers with baskets to the cave → sepia dusk memory of **Corwin Hale** (old adventurer, torch) entering the Hollow → dark nest set at y=-400 (cave materials via `Resources/Cinematics/CinematicAssets`, webs `vfx_web`, strands `vfx_strand`, cocoons, Queen + spiderlings via `CreatureVisual.Build`, coloured lights, motes; Queen rears + BossRoar + shake) → "...and he never came back." → worried crowd orbit at the well → cart + newcomer through the south gate → newcomer walks up, dialogue with Old Fennick → low push-in "I'll do it." → title "ASHVALE · Chapter I · The Mossfang Hollow". Narration voice = Fennick's stable pitch.
+- **Held gear** `Scripts/Player/HeldGear.cs` (+ `HeldModels.cs` SO at `Art/Resources/HeldModels.asset` with Kenney sword/spear/shields/lantern): on the hero (GameRoot) the equipped weapon is shown in the right fist and the off-hand item (shield/torch/lantern) in the left; rebuilt on `HeroInventory.Changed`; `HeldGear.Dress(root, weaponId, offHandId)` for actors. `GripAligner` keeps each grip leaning `pitch`° forward relative to the body every frame (the arm bones' animated rotation pointed items sideways) and plays a wind-back→chop swing on `PlayerCombat.Swung`. The old fixed prefab "Sword" under arm-right is hidden. Per-item builds: Kenney models where available, primitives for mace, warhammer, dagger, sabre, staffs (glowing orb; Ember staff has a light), torch (flame particles).
+- 94/94 EditMode tests pass. Full cutscene recorded in play mode (22 frames) and skip verified (same end state, no pause menu).
+
+## QUEUED batch 7 (user 2026-10-18 15:15, NOT built yet — build after batch 6, when the user leaves)
+- **Opening cutscene must start instantly**: today one second of normal gameplay shows before it. Fix: black cover from the moment the new game loads (StoryScreen 0.1 s delay + scene arrival) until the first shot.
+- **More town quests** welcome (user has more ideas; I may add several small side quests of my own).
+- **Romance storyline (main story, Chapter I)**: the hero meets a village girl, they grow fond of each other (she likes him too). A light, silly storyline quest = a **date**: talk for a while, joke, a conversation (dinner at the inn and/or sitting together on a bench in town), both have a great time. After it a **short cutscene** showing the hero is truly in love. In the final teleport-incident cutscene **the last person he sees as everything fades is her**; he is heartbroken, afraid to lose her. Chapter II goal: get back to the village and check whether she is there. "Add a bit of spicy lore to all of Chapter I."
+- **Chapter II (desert)** — after everything above: build the village first (full functionality), then the rest:
+  - The hero is teleported next to a desert village; sand everywhere, sandstorms, heat; "indian-style" village (ambiguity Native-American vs India — asked).
+  - No stacked dungeon: a big open desert to walk around freely, enemies spawn around. Two mini-dungeons: a **temple** (NOT a pyramid) climbed ~3 floors UP to a **mummy mini-boss** at the top → return to the village, do a quest; then a **canyon** you descend (a few levels, wider and harder) with a **giant snake** mini-boss.
+  - Collect supplies from villagers via quests (clothes against sandstorms and heat, camp gear…) so you can cross the desert alone = **Chapter III** (journey across the desert to a port, then home).
+  - Maps: temple map, canyon map AND a world map of the whole desert; the temple's location has to be discovered.
+  - **Heat mechanic**: you can overheat; midday max heat, dawn/dusk mild, night cool (travel at night); canyon is the shaded daytime route; the temple interior is not hot. Cooling items in the village; cactus (and other finds in canyon/temple) cool you.
+  - Enemies with an Egyptian vibe: scorpions, snakes, etc.
+  - User may not answer questions: decide on my own (90 % of my decisions fit), user will review and we edit later.
+- **Answers 15:23 (romance + Chapter II)**:
+  - Love interest is a local villager. Per new game pick ONE at random (seeded): **Elin** (new NPC, herbalist's apprentice gathering herbs by the cave mouth) or **Lira** (guild clerk). Main story, very light quests: meet → 2 small favours → date (dinner at the inn, then a bench by the well at sunset with the orb visible) → short "he's in love" cutscene. Date choices matter very little; it almost always goes well. Nothing "spicy"/special — keep it wholesome, no special content.
+  - No specific extra town-quest ideas from the user → I design 4–6 small ones.
+  - Chapter II: the hero keeps EVERYTHING (items, gold, level, skills). On arrival the journal (J) already has the main quest **"Return home"** (cannot be completed in Ch II — leads toward Chapter III). Rumours/a letter from travellers of other towns: the teleport incident is known, she is alive but nobody knows where.
+  - Style: "indieniško" → **Native-American pueblo** (adobe, ladders, poles, woven cloth, totems). Use good-looking FREE assets so the style really works.
+  - Mage in Ch II: only small reveals — the desert village **elder** knows rumours: the Mage is one of the three strongest and most evil; you learn his real name and realise the stranger who gave you the Blue Flame Rune was him. Nothing more.
+  - Questions 11–21 unanswered → use my defaults (600×600 m fixed hand-made desert with random spawns; temple location via villager hint + world map revealed by exploring; order village → temple (3 floors up, Mummy Priest) → village quest → canyon (3 levels down, Giant Snake) → supplies → Ch III; hand-made layouts with random enemies/loot; Heat bar (70 % slower stamina, 90 % HP loss, 100 % pass out; shade/canyon/temple/night cool); night cool but more enemies, no freezing; no thirst bar — waterskin/cactus/cooling items lower Heat; sandstorm ~every 2 in-game days, veil/cloak protects; kit = Desert Robes, Sand Veil, Waterskin, Camp Kit, Star Chart, no mount yet; enemies scorpions + giant scorpion elite, cobras/rattlesnakes, jackals, vultures, scarab swarms; temple mummies, cursed skeletons, sand spirits).
+- **Answers 15:28 (desert + dungeons) — these OVERRIDE the defaults above**:
+  - World 600×600 m OK. **World edge = huge chasms/canyons all around** (you can see across them, no void); you cannot cross — walking off isn't possible (NavMesh ends at the rim).
+  - Finding places: quests give rough directions ("from the X building go the other way"), or you stumble on them by wandering. **World map must be bought from a villager first**; then discovered places (temple, canyon, oasis…) get icons on the map/minimap. Arriving, you can talk to everyone and learn where you are and what's going on.
+  - **Fully non-linear**: temple and canyon can be done in any order. Canyon is MUCH harder (stronger enemies + boss, more XP); the temple is the intended first one. You can also grind random desert enemies.
+  - Canyon 3 levels down (default OK). Temple + canyon are **generated once per new game from the save seed** (always the same afterwards); enemies/loot random.
+  - **Temperature**: one body-temperature meter with HOT and COLD sides. Heat ≥ 90 % → slowed + HP loss; 100 % → pass out = death. **Freezing** also exists (same thresholds on the cold side). Temple interior = warm/hot (go at NIGHT), canyon = very cold (go by DAY), desert = scorching midday, mild dawn/dusk, cold night. **Village = always comfortable safe zone** (a pool + shade trees cool you any time).
+  - **Thirst bar** added next to food (water bar).
+  - **Sandstorms**: last up to ~2 in-game days; visibility hugely reduced and movement very slow, combat normal, random enemy spawns; travel still possible; temple/canyon interiors unaffected. **Special goggles** remove the storm penalties (view clear).
+- **Answers 15:30**: Q20 OK — to leave for Chapter III you need a **full travel outfit** protecting from both heat AND cold (I design the items: e.g. Desert Robes/hooded cloak, Sand Goggles, Sand Veil, Night Furs/Wool Wrap, Sun Hat, Sandals/Boots, Waterskins, Camp Kit, Star Chart), any bag, plus a required amount of **water and food for a 3-day/3-night journey** to the port. No mount. Q21 enemy list OK as proposed (scorpions + giant scorpion elite, cobras/rattlesnakes, jackals, vultures, scarab swarms; temple mummies, cursed skeletons, sand spirits, Mummy Priest boss; canyon Giant Snake boss).
+- **Design notes 15:32**:
+  - Village "indiškas" design + desert all around (style word still ambiguous: Native-American pueblo vs India — asked again 15:32).
+  - **Canyon look**: damp — puddles, wet rocks, dripping water, moss, mist, all kinds of stones (cold, blue-green light).
+  - **Temple look**: NOT a pyramid — sandstone, lots of sand drifts, statues, columns, carved reliefs, braziers; real temple atmosphere.
+  - **Canyon traps**: rockfalls (stones crash down), a wall bursts and water floods out → you get swept/knocked away (damage), or it freezes → cold damage / plain damage from the water.
+  - **Temple traps**: hidden (not visible until triggered) — statues topple onto you, pressure plates open floor spikes as you walk, arrows shoot out of the walls. Dodgeable (short telegraph: click/dust), but they fire.
+- **15:33 Puzzles**: no special secret rooms in the canyon. In the temple, locked doors open NOT with keys but with a **lever** or a **pressure plate** somewhere else on the floor: step on it / pull it → you hear a grinding sound of a wall sliding open far away (+ short camera hint/toast). Same progress-lock logic as Chapter I keys (FloorFeatures), only the "key" is a plate/lever placed in the reachable region.
+- **15:36 final before leaving (~3 h)**: build EVERYTHING queued (batch 6 → batch 7 → Chapter II). Models: download good-looking free ones or build nice ones in Blender (user turns Blender on). All VFX with particle systems (or downloaded). Desert village shops must sell **more advanced skill books** (desert enemies are much stronger). Style answer not given → Native-American pueblo default.
+
+
+## BUILT 2026-10-18 evening (user away): batch 6 + batch 7 + Chapter II — supersedes the "QUEUED / NOT built yet" notes above
+- 95/95 EditMode tests pass.
+- Test saves were renamed to `claude_test_ashvale_save.json(.bak)` in the save folder, not deleted.
+- **Commit lesson:** re-committing the same staged path through the device bridge can leave the OLD file on the PC.
+  - Stage each re-commit under a fresh folder (outputs/v2, v3, …).
+  - md5-check the device copy before compiling.
+- **Scene-switch lesson:** opening a scene from an editor script (OpenScene Single) unloads assets loaded earlier in the same method. Reload ScriptableObjects by path after each scene switch.
+
+**Batch 6**
+- **Spider Queen rewrite** (`AI/SpiderQueen`, `AI/BossPhaseLogic`, `AI/BossTelegraphs`, `AI/CocoonBind`):
+  - Hunter: bite, spit, telegraphed lunge.
+  - Nest: she climbs 4.2 m. Drop circles, web patches and spiderling waves. Two egg sacs sit at cells (16,34) and (28,34); destroying both makes her fall, stunned.
+  - Cocoon: poison pools, and web bolts that cocoon you (mash Space or click to break free).
+  - At 10 % HP: slow-mo 0.18. `ScreenPrompt` "Use the Blue Flame Rune (Space)" appears ONLY if `item_blue_flame_rune` is carried; otherwise the blast kills.
+  - `RuneWin`: `SpellVfx.BlueWildfire/BlueFlames/WebBurn`, every web (`BurnableWeb`) burns, `RuneVictory` event fires, loot goes straight into the pack.
+  - Summoned spiderlings drop nothing.
+  - Arena dressing `Dungeon/BossArena.Dress`: webs, egg sacs, cocoons.
+  - `UI/BossBar` shows the phase names.
+- **Letter of Trust** intro quest `q_intro_trust`: Marta's flour sacks from the cart at (13.2,0,6.4), Garrick's token, a talk with Fennick, then Lira allows registration.
+- **Inventory**:
+  - 12 slots, stacking rules, 2 bag slots.
+  - Role bags: Traveller's Bag (+6), Soldier's Pack (carry weight), Thief's Satchel (more slots, lighter items), Arcane Satchel (weightless, no gear).
+  - Dropping a bag keeps its contents inside. Old saves put overflow into a dropped sack.
+  - `UI/InventoryWindow` rewritten: bag row, one section per bag.
+- **Danger rule:** no stairs, portal or sleep with an awake enemy within 12 m.
+- **Relentless ghosts.**
+- **Energy bar** (renamed from fatigue). Passing out in town means robbery: 20–50 % of gold plus 1–2 items.
+- **The Orb** (`World/SkyOrb`; stages via flags orb_stage_1/2/3).
+  - **Limitation:** the iso gameplay camera can't see the sky, so the orb is only seen near the cave yard and in cutscenes.
+- **Stranger Aldric** (the Mage in disguise) at the inn. NPC `npc_aldric` appears with `stranger_arrived` and is gone with `rune_given`.
+  - Quest `q_main_stranger`: bring a glow crystal and spider silk.
+  - Leads to the **rune cutscene** (`Cinematics/StoryCutscenes`): Fennick worries at the yard, then Aldric gives the rune.
+- **Queen death + teleport incident** (`Cinematics/IncidentCutscenes`):
+  - Orbit of the burning queen, rockfall, violet circle, white-out, then town.
+  - Villagers stand in the yard, the orb crackles, lightning, shockwave; everyone vanishes, the love interest last.
+  - `q_main_queen` completes → chapter end screen "THE TELEPORTATION INCIDENT" → "Continue to Chapter II".
+
+**Batch 7**
+- The opening cutscene starts from a black veil, with no gameplay frame first.
+- **Romance:** Elin (new herbalist NPC) or Lira, chosen per game (`Cinematics.Romance`, flags love_elin / love_lira).
+  - Quests `q_love_favour1`, `q_love_favour2`, `q_love_date` (dinner).
+  - Ends with the love cutscene by the well (flag `love_scene_done`).
+- **Extra town quests:** `q_side_tobin`, `q_side_ore`, `q_side_herbs`.
+- All story data is built by **Ashvale/Build Story** (`Editor/StoryBuilder`).
+
+**Chapter II – The Sunscar** (`Scenes/Desert.unity`)
+- **Menu run order:**
+  1. **Ashvale/Build Desert Data**
+  2. **Build Desert Scene**
+  3. **Build Expeditions (Temple + Canyon)**
+  4. Build Desert Scene again if the expeditions changed the doors.
+- **World:**
+  - 640 m terrain with dunes and a chasm ring (edge > 268 m).
+  - Native-American pueblo village **Sunwell** at the centre: pool, palms, stalls, kiva, totems, braziers.
+  - The village is always comfortable, gives ×4 regen and autosaves when you walk in.
+- **Places of interest:**
+  - Discovered by walking near them (flag `poi_<id>`).
+  - Shown as icons on the bought map `item_sunscar_map` (Tab).
+  - Red Rocks, Bone Field, Far Oasis, Temple of the Sun (205,150), Weeping Canyon (−195,115).
+- **Survival** (`Survival/HeroDesertNeeds`):
+  - Body temperature −1..1 (heat and cold). At 90 % the hero slows and loses HP; at 100 % the hero dies.
+  - Water bar.
+  - Heat and cold protection from gear.
+  - Sandstorms last up to 2 days (`Desert/DesertClimate`): dust particles and fog, slow movement unless the hero carries goggles.
+  - HUD bars: Water and Heat/Cold.
+- **Enemies:** 6 desert enemies (scorpion, giant scorpion, cobra, jackal, scarab, vulture), spawned around the hero by `Desert/DesertSpawner`.
+- **Villagers:** 7 — Elder Oshane, Pell, Ahrin, Mesa, Talo, Yara, and Pip from Ashvale.
+- **Shops:** 3. Mesa sells the **advanced tomes**: Inferno Orb, Storm Chain, Glacial Burst, Radiance.
+- **Story:**
+  - The elder reveals the Mage's real name, **Vaelor Morne**, and that "Aldric" was him.
+  - Rumours say she is alive.
+- **Quests:** q_ch2_return_home (main; can't be finished in Ch II), q_ch2_land, q_ch2_tracks, q_ch2_temple, q_ch2_well, q_ch2_canyon, q_ch2_pelts, q_ch2_venom.
+
+**Expeditions** (`Editor/ExpeditionBuilder.cs`, a partial of DesertBuilder)
+- `Scenes/Temple.unity` and `Scenes/Canyon.unity` are copies of Dungeon.unity. Their DungeonManager has new fields:
+  - `dungeonId`: "hollow" = Mossfang Hollow, with unchanged behaviour.
+  - `regionName`.
+  - `floorCount` = 3.
+  - `exitScene` / `exitArrival`: Desert, with arrivals temple_exit / canyon_exit.
+  - `finalBoss`: spawned at the last floor's stairs-down cell, which has no stairs. Its death sets `<id>_cleared` and hands in `expeditionQuest`.
+  - `ambientTemperature`: +0.75 temple / −0.8 canyon, via `HeroDesertNeeds.OverrideAmbient`.
+  - `leverDoors` (temple): a `DoorLever` lever or pressure plate replaces the key and opens the floor's locked door with a grinding sound.
+  - `trapStyle`:
+    - Temple: hidden Arrows, Spikes, Statue.
+    - Canyon: hidden Rockfall, Flood.
+    - Hidden traps click and show a 0.55–0.8 s telegraph circle, then resolve where you stood; step out to dodge.
+    - Flood knocks back, slows and chills.
+  - `styleDecor`: Kenney statues and pots, or tall rocks.
+  - `puddleMaterial`: canyon puddles.
+  - `styleLight`.
+- **Layout seed** = WorldSeed ^ Fnv1a("expedition:<id>"): the same on every visit within a save, new for each new game.
+- A campfire on every floor.
+- Configs `Data/Dungeon/DungeonConfig_Temple` and `_Canyon`: sandstone, and damp glossy cave materials.
+- **Enemies:**
+  - Temple: Mummy, Cursed Skeleton, Sand Spirit; boss **The Mummy Priest** (2600 HP).
+  - Canyon: Canyon Crawler plus cobras, giant scorpions, scarabs; boss **The Giant Snake** (3400 HP).
+- **Quests** `q_ch2_mummy_priest` and `q_ch2_giant_snake`: they start when you enter and are handed in automatically on the kill.
+- Bosses use `BossBar.Expedition`; the bar shows while within 16 m.
+- The Hollow map (Tab) is disabled inside expeditions. The dungeon HUD shows the region name.
+- **Verified in play mode:**
+  - Both expeditions generate.
+  - The floor 3 boss spawns.
+  - The kill sets the flag and the quest becomes TurnedIn.
+  - Statue and flood traps fire.
+  - Desert doorways travel to the expeditions.
+
+**Known limitations / next**
+- Expedition floor state (opened doors, looted chests) is NOT saved between visits; floors regenerate fresh.
+- Dying inside an expedition loads the last save.
+- Expedition bosses are tough stat-blocks without special phases. Both are candidates for proper boss mechanics later.
+  - The Mummy Priest is a big, fire-hitting skeleton-captain model.
+  - The Giant Snake is a scaled-up cobra creature.
+- Orb visibility from the gameplay camera (see above).
+- **Chapter III gate (built):** "Coast Road Sign" by Yara at the village's south side (`Desert/TravelKitGate`).
+  - It requires heat protection ≥ 0.4 and cold protection ≥ 0.4 (worn clothes plus carried travel gear), sand goggles, a worn bag, 6 waterskins and 6 food.
+  - If anything is missing, it lists what's missing. Otherwise it sets flag `ch3_ready` and shows "CHAPTER III · The Long Road — coming soon".
+  - Verified with a full kit: robe + hat + fur-lined boots worn, veil + wool wrap + goggles carried, Traveller's Bag.
+
+## Cutscene Gallery (2026-10-18 evening, user request)
+**How to use:** open `Scenes/CutsceneGallery.unity` and press Play.
+- Rebuild the scene with **Ashvale/Build Cutscene Gallery** (`Editor/CutsceneGalleryBuilder`).
+- `Cinematics/CutsceneGallery` is a DontDestroyOnLoad controller with a Gilded Dusk menu.
+
+**Menu entries:**
+1. Opening
+2. Fennick & the stranger (rune)
+3. Falling in love — Elin/Lira toggle
+4. The Queen's death — loads the Hollow, enters floor 5, calls `SpiderQueen.PlayRuneFinaleForGallery()`
+5. Teleport incident — sets orb flags, arrives in town with "incident"
+6. Chapter I ending screen
+7. Chapter II arrival
+
+Plus "Play all in order" and "Quit to title".
+
+**How it behaves:**
+- Each entry travels to its scene with arrival "gallery", stages its flags and plays.
+- When the scene ends, the gallery travels back. The gallery calls `GameSession.Arrived` itself, because that scene has no manager.
+- While `CutsceneGallery.Active`:
+  - Saving is blocked (`SaveBlockedReason`).
+  - The Queen's death doesn't travel on to the incident.
+  - The incident doesn't hand in the quest or open the ending screen.
+- **SKIP button:** every cutscene now has one, top right (`Cutscene.Skip()`). Esc still works.
+
+**Also fixed:** the ending screen's "Continue to Chapter II" / "Quit to title" buttons overlapped. Buttons are now sized by label length and stack when they're too wide.
+
+Verified: play-all ran every entry in order and returned to the gallery; the skip button ends a scene in the final state; 95/95 tests pass.
+
+## Villagers sleep at home (2026-10-18 evening, user request)
+**What happens at night**
+- Each villager's last schedule entry sends them to their home spot.
+- When they reach the door (`NpcSpot.home`), `NpcBrain.GoInside` runs:
+  - door sound plays;
+  - child visuals and name plate are turned off with SetActive;
+  - colliders and the NavMeshAgent are turned off;
+  - `Inside` = true.
+- In the morning, the next schedule entry calls `ComeOut` at the door.
+- If the town loads at night, villagers start already inside.
+
+**Locked doors**
+- `Doorway.homeSpot` locks a house while anyone is inside. The message reads: "Locked and barred for the night. Selwyn, Odo and Elin are asleep inside."
+
+**Who lives where** (set by **Ashvale/Assign Homes**, `Editor/HomesBuilder`; re-run after Build Town Graybox; it also renames the house plates)
+
+| Home | Residents |
+|---|---|
+| House 1 | Lira |
+| House 2 | Brannoc + Hobb |
+| House 3 | Garrick + Pip |
+| House 4 | Selwyn + Odo + Elin |
+| Chapel (new spot `church_home`) | Sister Elowen |
+| Room upstairs at the inn (new spot `inn_upstairs`, 2–10h) | Old Fennick |
+
+Marta, Tobin and Aldric stay in the inn.
+
+**Unstick fallback:** a villager who makes no progress for 4 s while walking warps to their spot. Odo was trapped behind the trader's counter, on an isolated patch of NavMesh.
+
+**Bug found:** the device's `NpcSpawner.cs` was a stale copy without the region filter, so the 7 desert villagers were spawning in Ashvale. Re-committed; a full md5 sweep of Scripts/Editor/Tests now matches.
+
+**Verified:** at 00:30 everyone was inside except the inn staff and Fennick, who was in the tavern until 2h and then went upstairs. In the morning everyone came out and walked to work. 95/95 tests pass.
+
+## Save policy (user, 2026-10-18 21:00)
+**The user's play-through:** the user plays through the game on their own save while updates keep coming.
+
+**When testing:**
+- Before any play-mode test, copy `ashvale_save.json` and `.bak` aside.
+- After the test, restore them exactly.
+- Never leave a test save in place, and never rename the user's save.
+
+**When changing the game:**
+- Keep the game able to load older saves.
+- Never rename or delete item, quest, flag or NPC ids that a save might reference. Add new ones instead.
+- New fields must default sensibly.
+- Dungeon diffs depend on the generator. If floor generation changes, warn the user, because their explored and opened state on those floors may shift.
+- Story content added *behind* the user's progress should get a catch-up path (e.g. a flag check on load), or the user should be told.
+
+## Resources regrow, floors repopulate (2026-10-18 22:30)
+- **Why:** the user asked whether quest herbs and quest monsters are guaranteed in the dungeon. Before this change, gathered nodes never came back, and a 100 %-cleared floor stayed empty forever, so quests could become impossible to finish.
+- **Now:** `DungeonState.Regrow(floor, today, canRepopulate)` runs before `OnEnter` on each new visit.
+  - Gathered nodes come back after 2 game days. Day stored in `FloorDiff.gatheredDay` via `MarkGathered`.
+  - A cleared floor gets half of its creatures back after 3 days (`clearedDay` set by `MarkKilled(..., today)`).
+  - The boss floor never repopulates.
+- **Old saves:** entries without a day regrow or repopulate on the next visit.
+- **Save fields:** `FloorData.gatheredDays` (parallel to `gatheredNodes`) and `clearedDay`.
+- **Tests:** `Tests/EditMode/RegrowTests` (3). 98/98 pass. The user's save was backed up to `user_backup_20261018_2229` before the work and is unchanged.
+- **Rank note:** Chapter I gives ~300 rank points in total. F→E needs 100. The user had 90 (Bones complete but not handed in).
+
+## Batch 8 (2026-10-19, user feedback)
+101/101 EditMode tests pass; play-checked. The user's save was backed up to `user_backup_batch8` and restored after the tests.
+**Note:** playing Town.unity directly autosaves over the user's save. Prefer the Cutscene Gallery (no saving), or always restore afterwards.
+
+**Esc closes everything**
+- `GameWindow.HandleEsc()` closes all GameWindows plus registered panels (quest log, dungeon map, dialogue, desert map) in one press. Panels register with `GameWindow.RegisterPanel`.
+- The pause menu opens only when nothing was open.
+
+**Shops**
+- The sell side shows only what that shop buys (`ShopDefinition.Buys`).
+- `buysMageGear` lets the alchemist and the desert healer buy Mage weapons and armour.
+- Prices: buy ×2.5, sell 30 % (EconomyConfig asset).
+- **Ashvale/Apply Quest Rewards and Prices** (`Editor/RewardsPass`) sets these and raises Chapter I quest gold (e.g. Bones 200, Queen 750, every side quest ≥ 60). Re-run it after Build Quests / Build Story.
+
+**Dialogue**
+- `DialogueRunner.ServiceId` (set from `NpcDefinition.runsService`) adds a "Let's do business." choice to every node, so quest talk never hides the shop. Up to 4 answers.
+
+**Quest log**
+- Scrolls (`UIScroll`) and shows each quest's reward line.
+
+**Dungeon**
+- Every generated floor has ≥ 1 herb and 1 ore node, plus a crystal from floor 2 (`FloorFeatures.PlaceNodes` overrides the kinds of the first nodes; positions unchanged).
+
+**Inventory**
+- Drag & drop (`ItemSlotView` drag handlers + `HeroInventory.MoveSlot`): dropping on the same stackable item merges, otherwise the two swap.
+- Click still uses/equips; right-click still drops.
+
+**World storage** (`World/WorldStash`)
+- **Guild storage chest:** in the Adventurers' Guild corner, built by **Ashvale/Add Guild Storage** (`Editor/GuildStorageBuilder`). It also adds `StorageWindow` to the GameRoot prefab.
+  - 36 slots, 5 g per stack stored, free to take back. Saved in `SaveData.storage`.
+- **Sacks dropped in Town or the Desert:** remembered across scene changes (`SaveData.piles`, snapshot on travel). They vanish 24 game hours after the last drop, only while the hero is more than 22 m away. Dungeon drops are not kept.
+
+**Skills**
+- The Character window (C) has tabs: Character | Skills (Q W E R).
+- `UI/SkillAssignPanel` is shared with the Spellbook (K). Swapping spells is still town-only.
+
+**Orb**
+- `SkyOrb.Anchor` = (18.5, 4.8, 19), low over the dirt path to the Hollow.
+- Radii 1.2 / 1.65 / 2.1 per stage.
+- Rune and incident cutscenes checked.
+
+**Chapter II opening**
+- `Cinematics/ChapterTwoOpening`: the hero lies in the sand at `SandwormFight.WakeSpot` (6, −150), facing away from the village; rocks and cacti within 26 m are hidden.
+- Blinks awake, stands, "Where is Ashvale? {love}...!?", rumbling, the Great Sandworm bursts out, CHAPTER II title.
+- **The fight** (`Desert/Sandworm`, `Desert/SandwormFight`):
+  - Primitive-built worm, 1400 HP, armour 8; hittable only while surfaced.
+  - **I · HUNT:** a sand mound tunnels toward the hero, a warning circle appears, it bursts out (45 damage, knockback), lunges along a red strip (35).
+  - **II · SPIT:** adds 3 sand balls on telegraphed circles (22 each).
+  - **III · FRENZY:** shorter warnings, 5 balls, eruptions along its tunnel (20).
+  - Boss bar via `BossBar.Custom`.
+  - **Dying restarts the fight:** the GameSession death hook calls `SandwormFight.HandleDeath`, with a 2.5 s grace period.
+  - **Win:** flag `sandworm_dead`, +250 g, +600 XP, waterskins and pulp, then "houses to the north" + the Return Home quest.
+  - A save made mid-fight resumes the fight on load.
+  - Desert spawns pause during the fight.
+  - In the gallery the entry plays only the cutscene.
+
+## Batch 9 (2026-10-19) — daily creature refill + quest monsters guaranteed
+- `DungeonState.Regrow`: every game day since `FloorDiff.refillDay`, ceil(50 %) of the dead come back (cleared → 50 → 75 → 87 %…, never stays empty). Per-visit regrowth in `OnEnter` removed (stairs spam refills nothing). `RepopulateDays` removed. Boss floor never refills. Old saves: one top-up. Saved as `FloorData.refillDay`.
+- `Quests/QuestNeeds.cs` (new): wanted kills / missing collect items of active quests → wanted enemies (via loot tables).
+- `DungeonManager.EnsureQuestEnemies`: on non-boss floors, up to 5 of each wanted creature that lives on that floor are present (revive same kind → revive others as it → convert living others); per visit only.
+- `EnemyAI.OnDied`: corpse always gets a needed quest item if its loot table can drop it.
+- `DesertSpawner`: wanted quest creatures (jackal, scorpion) always spawn if none alive, else 60 % of packs.
+- Tests: RegrowTests rewritten, QuestNeedsTests (2), 104/104 pass.
+
+## Batch 10 (2026-10-19) — UI polish, loading card, story timing, spell icons, Chapter II start
+- `UI/StoryScreen`: card 860 wide, title measured to one line (shrinks from 40), body/stats stacked from real text heights, stats in two columns (split on '|'), HUD canvases hidden while open, overlay 0.97.
+- `UI/LoadingScreen` (added by GameSession.Awake): Gilded Dusk card for ArriveNewGame / ArriveLoad / ArriveChapter2, held 1.4 s after SceneEntered then fades. `Cutscene` no longer hides the "Loading Canvas".
+- Story timing: `Cinematics/StoryDirector` (in StoryCutscenes.cs) — on QuestUpdatedEvent TurnedIn: q_main_bones → new `OrbCutscene` (flag orb_scene_seen); q_main_deeper / q_main_stranger → `RuneCutscene` once both done. Plays when the dialogue closes (`DialogueWindow.Close` → `PlayPending`). Fennick's old rune node stays as fallback.
+- Day/night: removed forced OverrideHour from Rune, Love, Incident, ChapterTwoOpening (Opening montage keeps its own times). `StoryScene.IsNight`; lines/music/ambience adapt. Incident sets flag `incident_by_day`; `IncidentCutscene.Subtitle` used by the chapter-end card.
+- Orb relocation: `StoryScene.OrbGround/OrbToVillage/OrbView(dist, side)`; Rune and Incident staged around the orb over the Hollow path (crowd arc on village side, bolts/burst/shockwave at the orb). Over-shoulder shots pulled back for the big-headed actors. `SkyOrb.ReplayGrowth`.
+- Spell icons: `Art/Resources/SkillIcons/<skill id>.png` (game-icons.net CC BY, credited), `SkillDefinition.Icon`. HUD bar shows icons (fixed icon rect fill). `SkillAssignPanel` rewritten: Q W E R drop slots + icon list, `SkillDragIcon` (drag list→slot, slot↔slot swap, slot→out clears), hover shows description. Spellbook 580×560.
+- Chapter II start: `QuestLog.RemoveWhere`; BeginChapter2 + DesertManager.FirstArrival drop all non-q_ch2/q_ch3 quests, start `q_ch2_find_village` "Find Shelter" (Flag poi_village, auto turn-in on discovery, 120 XP), autosave before the opening (load → opening replays since ch2_arrived not yet set). Quest asset via "Ashvale/Add Chapter II First Quest" (run) + DesertBuilder.
+- `Desert/VillageTrail`: runtime cairn lines from the wake spot and 5 other directions toward Sunwell (denser/taller near the village, red-flag markers, standing stones at the edge) + village smoke plume.
+- Gallery: "The orb appears" entry; menu height grows with entries. Tests 104/104.
+
+## Batch 11 (2026-10-19) — launch loading card, far wake spot, desert components fixed
+- `LoadingScreen.Boot()` (called from TitleMenu.Start, once per launch): "ASHVALE" card over the title while it builds + Shader.WarmupAllShaders, then fades and destroys itself.
+- `SandwormFight.WakeSpot` → (30, 0, -245): ~245 m walk to Sunwell; cairn trail starts there. `DesertManager.Start` places the hero at the wake spot directly on first arrival; `ready` gate so Update doesn't discover POIs before the hero is placed; no POI discovery during cutscenes; Find Shelter auto-completes if poi_village was already known.
+- BUG FIXED: DesertPoi, WaterSource, SealedEntrance, CactusHarvest, TravelKitGate lived inside DesertManager.cs → Unity failed to load 122 scene components (village/red rocks/bone field/temple POIs, village pool drinking, all cactus harvesting). Moved each into its own file; all load again with their saved values (no scene edit needed). `Editor/DesertRepairPass.cs` ("Ashvale/Repair Desert Components") kept as a safety tool, not run. Rule: one scene-saved MonoBehaviour per file, file name = class name.
+- User save (16:28): Desert, in the village, q_ch2_find_village Active, poi_village missing → completes on load now that the POI works.
+
+## Batch 12 (2026-10-19) — Chapter II death → Sunwell, "finding Sunwell" cutscene
+- `GameSession.villageExit` (SaveData `villageExitJson`, saved/loaded): `MarkLeftVillage()` captures CaptureState when the hero walks out of Sunwell (DesertManager.Update, after the worm is dead) and right after the worm fight (so the first walk is covered); `MarkInVillage()` clears it. AfterDeath: worm fight → dungeon entry → villageExit (restore dungeon state, flags, quests, hero; Travel Desert `ArriveVillageRespawn`) → LoadGame. Clock/statistics keep going.
+- DesertManager: `ArriveVillageRespawn` → hero at `VillageWakeSpot` (-2,0,-6) with a message; `wasInVillage` initialised from the real position (a loaded save keeps its saved snapshot); temple/canyon trips keep the snapshot.
+- `Cinematics/SunwellCutscene.cs`: plays from DesertPoi when the village is first discovered — over-shoulder view of walls/palms/smoke, crane over the village, relief close-up, walk on + "SUNWELL" title. Gallery entry "Chapter II: finding Sunwell".
+- Verified in gallery: died in the dunes with +777 gold → woke at the plaza with the exit gold. Tests 104/104.
+
+## Batch 13 (2026-10-19) — harder enemies, chapter starts hard
+- `Editor/EnemyRebalancePass.cs` ("Ashvale/Rebalance Enemies (harder chapter starts)", run): absolute hp/armor/damage/xp per enemy id.
+  - Ch I: floor 1 nearly as before (rat 32/0/4, goblin 40/1/6, skeleton warrior 62/10/10, archer 40/0/9); deep floors much tougher (cave spider 60/2/8, ghost 70/0/13, captain 180/10/16, bone golem 520/16/34, Queen 920/8/19).
+  - Ch II (tuned to the level ~14 hero, real save: 308 HP, 12.5 armor, ~18 per hit): scarab 45/6/9, jackal 130/4/19, vulture 120/2/18, cobra 170/4/28, scorpion 200/10/24, sand spirit 200/0/30, cursed skeleton 240/8/32, crawler 280/12/34, mummy 360/14/38, giant scorpion 650/20/50, Mummy Priest 4200/22/65, Giant Snake 5200/26/75. XP raised with them. Sandworm (code-defined) untouched.
+  - NOTE: DesertBuilder / ExpeditionBuilder write enemy stats too — re-running them resets these; run the rebalance pass after.
+- BalanceTests still guard Ch I winnability (values sit near the limits); new `Chapter2_OpensHard_AndEasesAsTheHeroLevels` (lv14 scorpion 15–45% HP, two jackals 35–90%, lv22 scorpion <12%). Tests 105/105.
+
+## Batch 14 (2026-10-19) — Sunscar map always for sale, shows every place
+- `StockEntry.always` (ShopDefinition): placed first on every refresh, never cut by the shelf size, doesn't disturb the other random rolls. Pell's `item_sunscar_map` entry set to always (asset + DesertBuilder `Always(...)`). Test `AlwaysStockedItem_IsOnTheShelfEveryRefresh_EvenWhenTheShelfIsFull`.
+- `DesertMap`: marks every POI — visited bright, unvisited faded with "?" (quests still need you to go there).
+- SunwellCutscene end: hint that Pell sells the map if you don't have one. Tests 106/106.
+
+## Batch 15 (2026-10-19) — wool wrap on the neck, camp kit tent, both expensive
+- `Editor/CampGearPass.cs` ("Ashvale/Apply Camp Gear (wrap on the neck, camp kit tent)", run): item_wool_wrap → Armor, slot Amulet, coldProtection 0.5, not travel gear, value 160 (~400 g); item_camp_kit value 380 (~950 g), new descriptions. DesertBuilder matches.
+- `Desert/CampTent.cs` (+ FireFlicker.cs): using the camp kit from the bag in the open desert (not village, no enemy within 18 m) pitches one tent (moves an old one); ServicePoint "tent" → ServiceWindow "Camp": sleep until dawn/dusk (HeroRest.SleepInTent: safe, restores, autosaves, `MarkCampCheckpoint`), cook, pack up.
+- GameSession: `Camp` (saved hasCamp/campX..Z), `villageExitAtCamp` (saved). Death outside Sunwell: camp checkpoint → `ArriveCampRespawn` at the sleeping spot (tent stays a checkpoint); otherwise Sunwell as before. Entering the village or packing up clears the camp checkpoint.
+- TravelKitGate (coast road) now requires the camp kit. Tests 106/106; play-verified wrap 0→0.5 night protection, pitch/sleep to dawn/die → wake at tent with reset gold.
+
+## Batch 16 (2026-10-19) — Temple of the Sun climbable, creatures jump down
+- BUG: the temple's front steps were buried inside the 2 m platform (a 2 m wall, agent climb is 0.75) → nobody could climb up; scorpions on top were stranded.
+- `Editor/TempleStairsPass.cs` ("Ashvale/Fix Temple Stairs (walkable + jump-down links)", run; DesertBuilder now calls `TempleStairsPass.Build`): two flights of 8 × 25 cm solid steps (sand → platform, platform → terrace), 31 one-way NavMeshLinks (platform edges → sand, terrace sides → platform; none by the stone heads), temple_exit spawn moved to z-25, desert NavMesh re-baked (Scenes/Desert/NavMesh-Desert.asset), Desert scene saved.
+- Verified: path sand → temple doors complete; hero walked up to (205, 4.1, 148); a scorpion on the platform dropped to the sand and chased the hero. Tests 106/106.
+- Follow-up (same day): user still couldn't climb past the first flight — click-to-move raycasts only the Ground layer and the temple pieces were on Wall, so clicks fell through to the sand under the platform. Platform, Terrace and all 16 steps are now on Ground (TempleStairsPass + DesertBuilder). Verified with camera-ray clicks: sand → platform → terrace doors. Rule: anything the hero walks on must be on the Ground layer.
+
+## Batch 17 (2026-10-19)
+- Quest map page (Chapter I / II flowcharts + ledgers) published as an artifact.
+- Level up no longer refills HP/mana. Chapter II quest rank points are banked as "pending" (QuestLog.PendingRankPoints, saved) for a future guild.
+- Wearing warm gear (wool wrap) by day: heat rises fast + warning. TemperatureVignette: red/blue screen edges by body temperature (from |temp| 0.45).
+- Skills tab: Q/W/E/R buttons removed; spell list is a scroll view that grows with learned spells (drag onto the 4 slots).
+- Camp kit: using it turns the kit into the tent (kit leaves the bag); only one tent; "Pack up" returns the kit. Pell no longer sells it; Elder Oshane gives it (dialogue node camp_kit, flag ch2_kit_given) once all 9 Sunwell quests are turned in.
+- Return Home objectives now tick: ch2_outfit_ready (checked every 2 s at the coast-road sign) and ch3_departure.
+- New Face slot (WornSlot.Face / EquipSlot.Face appended): sand veil and goggles are worn there. Goggles work only worn: storm fog factor 0.3 and dust 25 %; storm fog now never hides the hero (fog starts past the camera distance).
+- Durability: desert clothes have 0 armor and low durability (robe 40, hat 30, boots 40, wrap 35, veil 30, goggles 40); all gear vanishes at 0. Mage gear (role Mage) wears by mana: each worn piece loses its full durability per 4000 mana spent (HeroConfig.magicWearManaLife).
+- WornGearVisuals: helmet/hat, face, chest/robe, gloves, boots, neck items shown on the hero (shapes fitted to measured Kenney body).
+- Temple: stronger mummies/cursed skeletons/sand spirits; Mummy Priest scale 4.6, mummy look (bandages, sun crown, halo), skills Bandage Toss (pull + stun), Sand Slam (ring stun 2.8 s), sand orbs. Giant Scorpion: tail lunge + venom pool. Cursed skeletons: volley + backstep. Tomb Warden mini-boss on temple floor 2 (flag temple_warden_dead). Sun Hall decor around the boss. EnemySkillSet framework (AI/EnemySkillSet.cs).
+- Temple spells (skill kinds Meteor, Drain, Lance appended): Fireball II, Chain Lightning II, Meteor, Life Drain, Frost Lance; tomes in 5 sun-sealed chests (floor 1: 1, floor 2: 2, floor 3: 2; flags temple_tome_0..4).
+- Icons: new restyled game-icons glyphs for desert robe, veil, Sunscar map, fur-lined boots, Frost Nova / Holy Light books, 5 tomes + 5 skill icons (credited).
+- Title screen circles Sunwell when the save is in Chapter II; subtitle and save location chapter-aware.
+- Passes: SunwellGearPass, TempleSunPass (both run). Tests 106/106. Save unchanged vs user_backup_batch17.
+
+## Batch 18 (2026-10-19)
+- Story order enforced at runtime (Quests/QuestFlow.cs + DialogueRunner.QuestGate): a quest starts only when its `requires` is turned in and `requiresFlag` set. Ch I: Trust → First Descent → Bones → Traveller's Request → Breathing Wall → Queen; romance after Bones (now side). Ch II: Find Shelter → Lay of the Land → Tracks → Temple → Mummy Priest (auto) → Well Road → Weeping Canyon → Serpent Below (auto) → Elder's camp kit → Return Home (started by the kit). Pelts/Antivenom side after Lay of the Land.
+- Flag objectives already reached count when a quest starts; Mummy Priest / Serpent / Find Shelter hand themselves in. Early-kill hand-in lines for Yara/Elder (temple) and Talo (canyon).
+- Sun-priest's Rope (item_sunpriest_rope, quest item) drops from the Mummy Priest; the canyon "Way Down" Doorway needs it once (flag canyon_rope_tied), rope stays tied there (CanyonRope).
+- Save migration (GameSession.MigrateStory): pre-batch-17 temple_cleared is reset once (flag temple_boss_v2); saves already in the canyon get canyon_rope_tied.
+- Round survival gauges (UI/RoundGauge.cs, HudIcons/hud_*.png) with % under them; HP/MP/SP stay bars.
+- Music: new synth kinds TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss (hijaz scale); title plays the saved chapter's theme.
+- Quest map artifact redrawn vertically with larger text.
+- Pass: QuestFlowPass (run). Tests 106/106. User save unchanged.
+- HOTFIX (19:55): the Sunwell title background let DesertManager autosave the fresh, empty rig while "Load game" was starting (the new hero stands in the village) — the save was overwritten with a level-1 game. Fixed: TitleScene.Active blocks saving (SaveBlockedReason) and stops DesertManager/DesertSpawner behind the title. User save restored from user_backup_batch17 (asd, Lv 14); the broken file kept as broken_level1_save_1948.json. Load from title verified: Lv 14, save untouched.
+- Fixes (20:30): Scroll of Teleportation read in the temple/canyon now lands in Sunwell (ArriveScrollSunwell), not Ashvale. User save (taken to Town by that bug, day 17) moved back to the Sunwell spot in place (scene + position edited; backups user_backup_batch18_teleport / _batch18b). Temple floor 3: a round Sun Hall of radius 10 cells is carved round the priest (TempleFeatures.CarveHall). Body temperature: recovering / crossing back toward neutral is slow outside the village (~85 s from -0.65), Sunwell itself always settles to comfortable (no more freezing at the pool at night). Mana regen halved (0.5 + 0.05/Int), Mesa always stocks 5-10 mana potions, fatigue 720 → 600 s.
+
+## Batch 19 (sandworm, spells, gear, maps, economy)
+- **Sandworm:** the opening worm gives up when the hero gets within 88 m of Sunwell (`SandwormFight.Escape`, flag `sandworm_escaped`; the chapter goes on as if it was killed). Anywhere else it keeps hunting. After the opening, `DesertManager.Worms` can send a roaming worm out in the open desert: 8% every 40 s, and 55% every 20 s after leaving the village while the escaped worm is still alive. Never near the village, a place of interest or the camp. A roaming worm turns back near Sunwell (`Sandworm.Retreat`, BossEvent "gone") or when left 140 m behind. The first worm ever killed gives the full reward (600 XP, 250 gold, water, 3 teeth). Later kills (flags `sandworm_kill_2..`) give 600/(n+2) XP, 10–25 gold and Sandworm Teeth.
+- **Spells:** a new `SpellStyle` field on SkillDefinition (appended) controls how each spell looks:
+  - Fireball II: Twin (a second flame spirals around it).
+  - Inferno: Lob (white-blue spectral fire arcs high and lands in BlueWildfire).
+  - Chain Lightning II: WhiteArc.
+  - Storm Chain: SkyStrike (bolts from the sky).
+  - Glacial Burst: ShardRing.
+  - Radiance: SunPillar.
+  - Life Drain: Shadow. `VFX/ShadowThread`, an alpha-blended black smoke thread.
+
+  Exploding projectiles now fly to the exact cursor point. Area radii are ×1.35. Heals are weaker: Holy Light 18 and Radiance 33, both on a 16 s cooldown; Life Drain heals 30% with a 5 s cooldown.
+- **Gear:**
+  - Clothes wear ×0.12 from hits (`HeroConfig.clothWearFactor`).
+  - `magicWearManaLife` is 12000.
+  - Energy (fatigue) runs out in 420 s.
+  - Non-draggable slots never start a drag (`IInitializePotentialDrag`), so a slightly shaky click on worn gear still unequips it. A drag dropped back on its own slot counts as a click.
+- **Maps:**
+  - The Map of the Sunscar and the Hollow map go in the off hand (a rolled-scroll visual).
+  - `UI/Minimap` shows a round minimap bottom-right while one is held: the Sunscar with its places, or explored cells underground. It turns with the camera.
+  - The Tab desert map also turns with the camera, with a gold N.
+- **World:**
+  - The Far Oasis has a stone-ringed pool with reeds.
+  - The Coast Road Sign moved to the north gate (6.5, 51): 4.6× scale, banners, lamps and a light.
+  - The temple name no longer sticks after a quick exit: DungeonManager hides its ScreenPrompt in OnDestroy.
+- **Quests / end:**
+  - The Return Home outfit objective shows a to-do list (`TravelKitGate.Checklist`: each clothing piece, goggles, kit, bag, water x/6, food x/6).
+  - Setting off on the coast road shows a Chapter II statistics card (`StoryScreen.ShowChapterTwoEnding`; gallery entry 9). The Chapter II baseline is saved in StatisticsData (ch2Set...).
+  - Gold earned is now actually counted (`Inventory.GoldAdded`; restores don't count).
+- **Economy (Editor/Batch19Pass, run):**
+  - Monster gold ×0.25; bosses 50–140; chests 40–110.
+  - Material drop chances ×1.35.
+  - New materials: Sandworm Tooth, Grave Linen (mummy), Crawler Chitin, Vulture Feather, Spirit Dust.
+  - Spell books 350–2200; books sell for a quarter of the usual rate.
+  - Key gear is expensive: camp kit 1200, goggles 420, wool wrap 480, bags 220–560.
+  - Weights ×1.3–2 by category (base weight remembered in the asset importer's userData).
+  - Carry limit 20 + 2/Str.
+- Tests 106/106. Gallery play-test: oasis, minimap, rotated map, roaming worm sent away at the village, later-kill reward, escape, quest to-do list, ending card, temple quick exit. Saves unchanged.
+- Pending: the user will describe the chapter ending (worms attack the village).
+
+## Batch 20 (Chapter II story beats and the finale)
+- **Director:** `Desert/Chapter2Story` is polled from DesertManager.Update.
+  - Beats play when no cutscene, dialogue or fight is running, 1.2 s after things settle. Only the newest unplayed beat plays.
+  - Land turned in → `StormRollsIn` (flag `ch2_beat_storm`). Mummy Priest → `Tremor(false)`. Serpent → `Tremor(true)`, with a worm rising in the haze.
+  - It also keeps `ch2_outfit_but_kit` set (the checklist minus the tent), which ticks the first Return Home objective.
+- **Storm season** (`DesertClimate.UpdateSeason`): from Land turned in until `chapter2_done`.
+  - Haze 0.55 all the time. Gusts last 45–90 s every 2.5–5.5 min: Storm=true, more monsters, slow without goggles, 2 dmg every 3 s without goggles.
+  - 12% chance of a calm day.
+  - In Sunwell the air is clear (fog ×0.42, no dust), and `StormWall` (a ring of huge dust billows at village radius + 34) hides the horizon.
+  - `DesertClimate.CinematicStorm` lets cutscenes force the weather; Cutscene.Restore clears it.
+- **Elder (Editor/Batch20Pass, run):**
+  - Node `camp_kit` (after the Serpent): she lists the outfit, then sets `ch2_crossing_told` and starts Return Home. No kit yet.
+  - Node `siege_start` (needs the ready flag, Return Home active, siege not done): sets `ch2_siege_go`.
+  - Return Home objectives: ready flag / `ch2_siege_done` / `ch3_departure`.
+- **Siege** (`VillageSiege` + `SandMound`):
+  - Real NPCs are hidden. The Elder is an actor at (0, 25.5) with a Chest prop; the hero stands at (0.5, 19.5). The camera zooms out to 30.
+  - Intro cutscene `SiegeOpening` the first time; `SiegeAgain` (the hero gets up: "Not yet... Again!") after every failure.
+  - 30 s and 8 waves (~12 mounds) from 21–26 m away at 3.3–4.3 m/s. HP = max(45, (AttackDamage + 6·SpellPower)·2.4).
+  - The first hit from the hero turns a mound toward the hero; it strikes with a dodgeable circle. If a mound reaches the Elder, a 1.1 s warning circle shows, then it bites. Three bites and she falls.
+  - Hero death → `VillageSiege.HandleDeath` (revive, restart the stand). Music `MusicKind.Siege` (appended, plus `Crossing`).
+  - Saving is blocked during the siege and finale and after `chapter2_done`. The last save is the village autosave from before the siege.
+- **Finale (chained by `Chapter2Story.FinaleNext`):**
+  - `SunwellFalls`: the Elder brings the tent, the farewell, the run through the north gate with worms bursting. The kit is given if missing.
+  - `CrossingMontage`: DAY ONE noon, NIGHT ONE camp, DAY TWO storm, NIGHT TWO spiders, DAY THREE dawn.
+  - `HarborReveal`: the hero climbs the north dune wall (z ≈ 313); `PortBuilder` builds a sand slope, beach, sea, 3 piers, 5 ships, 9 houses, a tavern and a lighthouse past z = 320. Title card.
+  - Then flags `chapter2_done` and `ch3_departure`, and the Chapter II statistics card (Quit to title; "Back to the gallery" in the gallery).
+- **Gallery:** "Chapter II: storm and quakes" and "Chapter II: the fall of Sunwell" (playable siege plus finale). They replaced the bare ending-screen entry.
+- **Dev:** `Editor/Dev/ShotBurst` (`Start(prefix, every, count)` for play-mode screenshot bursts; `AutoDefend(true)` kills mounds for testing).
+- Tests 106/106. The whole fall was played through in the gallery: the fail → retry intro, the win, the finale, the card. Saves unchanged.
+- **Open:** the Chapter III name.
+
+## Batch 20b (gallery by chapter, worms off the roofs)
+- **Cutscene Gallery:**
+  - Opens on a chapter page (CHAPTER I · 7 scenes, CHAPTER II · 11 scenes). Picking a chapter shows its scenes in a scrolling list (`UIScroll`), with "Play all in order" (that chapter only) and "Back to chapters". The "Girl" toggle is gone.
+  - Chapter II plays cutscenes only, never gameplay: Waking, Finding Sunwell, Storm, Tremor, Great quake, The worms come, Back on your feet, Sunwell falls, Three days of sand, The harbour, Ending screen.
+  - The siege scenes stage their own Elder actor and hide the real villagers. `Chapter2Story.FinaleNext` does nothing in the gallery, so finale scenes don't chain and no kit is given.
+- **Worms on roofs fixed:**
+  - Sand mounds keep the plaza height (no navmesh snapping) and come only from the open south, east and west side, never through the Great House.
+  - Decorative worms in the siege burst 52–62 m out, past the wall.
+  - Cutscene worms use `Chapter2Story.FlatGround` plus `Sandworm.Emerge(..., exact: true)`.
+  - The escape-run burst moved out of the Great House.
+- Tests 106/106, saves unchanged.
+
+## Batch 21 (the siege is a minute of real destruction)
+- **Siege:** 60 s (`VillageSiege.Seconds`), 4 Elder hearts, 16 waves (~27 mounds) that grow toward the end. The timer shows m:ss. Lines changed to "A minute, child".
+- **New `Desert/SiegeChaos`**, created by the siege; `Begin` at the start of each stand, `Stop` when it ends, `ResetAll` on retry or destroy. While running:
+  - **Every 1.6–2.8 s** a worm rears on open ground beside a target and smashes it. Targets are Sunwell Village children, except the Great House and plaza:
+    - Houses and Kiva shudder, throw adobe chunks (Rigidbody cubes), then cave in: sink by 55% of their height, lean 6–14°, squash to 35%, leave rubble, and their colliders are turned off.
+    - Palms snap and fall from the base.
+    - Wall segments burst.
+    - Stalls, totems, braziers and crops topple.
+  - **Villagers:** 14 panicking actors with NavMeshAgents run between random plaza points, freezing and flailing now and then. Every 2.8–4.5 s the ground boils under one and a worm swallows them (flung into the jaws). More run out every third victim.
+  - **The hero is hunted too:** every 5–7.5 s a hunter mound (`SandMound.HuntHero`) comes for the hero, mostly when they're away from the Elder. A collapsing house or falling tree near the hero hits for 18% / 10% of max HP.
+  - Screams throughout. The pool is off limits for runners and meals.
+- **Ruins after a win:** they stay for the finale cutscenes; a retry resets the village.
+- Gallery-tested a full minute with auto-defend. Tests 106/106, saves unchanged.
+
+## Batch 22 (worms hunt the villagers, boss skills sized to the bosses, snake skills)
+- **Siege intro (`SiegeOpening`):** Kesh stands beside the Elder ("Let me help you lift that, Elder—"). The sand boils, the hero turns, and a worm swallows him whole (`SunscarScene.Eaten`: flung up into the jaws, gulp, nothing left). The Elder cries "KESH!". `Taken` uses `Eaten` too.
+- **`SiegeChaos`:** the worms hunt the villagers.
+  - Up to 3 hunts at once, a new one every 1.2–2.4 s. A dark mound races (7–9 m/s) after a chosen villager, following them.
+  - Within 2.2 m a 0.45–0.65 s circle opens under where they stand. If they're still inside, they're flung into the jaws and swallowed (no corpse). If they ran out, the jaws snap on air.
+  - Villagers see the mound coming (7–13 m, depending on each one's random "wits"), break sideways and sprint; the slow-witted react late.
+  - Buildings now fall every 3.2–4.8 s.
+  - **Freeze fix:** `Panic` now always yields a frame per loop (a far threat spun forever and froze Unity during testing).
+- **Mummy Priest skills scale with `Definition.scale` (4.6):**
+  - Bandage: 20 m long, 3 m strip, catch radius matched to the strip, line thickness and hand height scaled.
+  - Slam: 10.5 m ring with a ~2 s warning; he leaps 1.6 m and three rings of sand bursts race out to the edge, with camera shake.
+  - Orbs: from his hand height, 1.5 m projectiles, 28 m range.
+- **New `SnakeSkills` (enemy_giant_snake, scale 3.4):**
+  - STRIKE: rears back, then lunges along a 14 m line with a poisoned bite; it stays stuck for 0.6 s.
+  - TAIL SWEEP: 8 m ring, 1.15 s warning, knockback plus 1 s stun.
+  - VENOM RAIN: 5–7 arcing globs that leave poison pools of 2.7 m.
+  - COIL (under half HP): three rings of venom geysers.
+  - Cooldowns get shorter when it's hurt.
+- Verified after the Unity restart: the siege runs a full minute without freezing (worms chase and swallow villagers, the village is ruined, the finale plays in the ruins); tests 106/106; saves unchanged. Boss skills compile but have not been fought.
+
+## Batch 23 (boss test scenes)
+- **Folders:** `Scenes/Tests/` holds the CutsceneGallery (moved, both chapters; Build Settings path updated), `Tests/Chapter 1/Test - Spider Queen` (level 12), and in `Tests/Chapter 2`: `Test - Mummy Priest (Temple boss)` (22), `Test - Giant Snake (Canyon boss)` (26), `Test - Siege of Sunwell (protect the Elder)` (26). Built by `Editor/TestScenesBuilder` ("Ashvale/Build Test Scenes").
+- **`Cinematics/BossTest`** (one per scene; `fight`, `heroLevel` and `godMode` set in the Inspector):
+  - On Play it creates the rig and travels to the fight: Hollow floor 5, the temple's or canyon's last floor (reset `temple_cleared` / `canyon_cleared`), or the Desert plus `VillageSiege.Begin`. The boss floor's `cleared` and `killed` are reset every try.
+  - The hero gets the level (spellsword attributes), 10 health and 10 mana potions, the Blue Flame Rune (Queen test), and Fireball II, Frost Lance, Life Drain and Meteor on Q W E R. The hero is placed 13–14 m from the boss.
+  - OnGUI panel: Restart fight, God mode, Full heal, Level ±5, Quit to title. Death → revived in place after 2 s (`BossTest.HandleDeath`, after the siege's own handler).
+- **`CutsceneGallery.Testing`** (gallery or BossTest) now guards saving, the incident travel, StoryDirector, `Chapter2Story` Tick and FinaleNext, and the finale kit.
+- **Mummy Priest sun disc:** it was a huge white bloom blob covering the screen; now 0.95 size with a warm 0.55 emission.
+- **Checked in play:** all four test scenes load and fight (Priest slam/rings, Snake sweep/geysers, Queen phases, siege timer). Tests 106/106, saves unchanged.
+- **Bridge gotcha:** `device_commit_files` can write a STALE copy when the same stagedPath is reused (BossTest, local_md5 hit this). Use a fresh staging dir per commit and verify with md5 (combined hash ee49accbb8a6 matched after this batch).
+
+## Batch 24 — temple boss combo, poison snake, siege worms eat villagers (2026-10-20)
+- **Mummy Priest:** bandage speed 30 → 75. A bandage hit (50 necrotic, 2.4 s stun) pulls the hero in and chains straight into the sand slam (telegraph 80% of normal; slam cooldown reset to 13 s). Damage up: attack 46 → 72 (`enemy_mummy_priest`), slam 38 → 70, orbs 42 (speed 15).
+- **Giant Snake:** the tail sweep now poisons too (`poisonPerSecond` from the definition, 5 s), so every canyon boss skill is poisonous.
+- **Siege:** `SandMound` gets `PreyNear/Devour/Release` hooks. Mounds still head for the Elder, but any villager within 4.5 m on the way is claimed, lunged at (1.4× speed) and eaten instantly (`SiegeChaos.VillagerNear/DevourNow/ReleaseVillager`). One life, no corpses. `ResetAll` also clears leftover worms and hunting mounds (a worm had stayed in the retry intro).
+- **Test scene sound:** checked in play. The AudioListener is on Main Camera, AudioDirector is present, music and ambience play; the volume comes from settings (0.44). If it's silent, check the Game view "Mute Audio" toggle.
+- Verified in play: bandage → pull → slam combo; villagers eaten on the way, Elder fail → retry intro. Tests 106/106; saves unchanged.
+
+## Batch 25 — Giant Snake test fought alone (2026-10-20)
+- `BossTest.Update`: in the Giant Snake test, every 0.5 s any enemy other than the boss (`BossBar.Expedition`) is removed, so canyon mobs never join the fight (also after Restart). Verified in play: only "The Giant Snake" left on the floor, no console errors.
+
+## Batch 26 — big mana pool, temperature edges only at 95% (2026-10-20)
+- **Mana:** `HeroConfig` formulas manaBase 35 → 100, manaPerIntelligence 5 → 15, manaPerLevel 3 → 8 (≈3× the pool; level 1 = 175, the boss-test level-26 hero 248 → 712). Regen unchanged (0.5 + 0.05/Int), so a long fight drains it and potions refill it. Minor Mana Potion restores 30 → 50. Code defaults in `StatFormulas` untouched (unit test keeps the old numbers).
+- **Temperature vignette:** `TemperatureVignette.ShowFrom = 0.95`: nothing below 95% heat/cold, then it fades in at 60%→100% strength and pulses.
+- Tests 106/106; saves unchanged.
+
+## Batch 27 — one poison, snake phases, temple test alone, quick slots (2026-10-20)
+- **Poison never stacks** (`StatusEffects`): there is only ever one poison; a new poisoned hit refreshes its duration (a stronger one replaces a weaker one). It now ticks once a second for its per-second amount (was a "1" every few frames, which looked like many poisons).
+- **Giant Snake phases** (`SnakeSkills.Phase`): 1 above 2/3 health — just chases and bites; 2 below 2/3 — strike + tail sweep (roar, shake, warning line); 3 below 1/3 — everything faster: coil and venom rain too.
+- **Boss tests:** the Mummy Priest test also clears every other enemy (like the snake test).
+- **Quick slots** (keys 1 / 2, rebindable: `GameAction.QuickSlot1/2` appended, defaults Digit1/Digit2): `HeroInventory` links an item kind to each slot (defaults: minor health / minor mana potion) and uses one from the bags (`UseQuick`). Only consumables (potions, food, water) can be linked. Inventory window: QUICK slots right of the bag slots (drag an item onto one, click uses it, right click clears it), showing how many are left. HUD: the same two slots beside the skill bar. Disabled while a dialogue is open (digits answer there). Saved in `InventoryData.quick` (new field; missing in old saves → defaults).
+- Verified in play: Temple and Snake tests have only the boss; quick 1/2 drank a potion each (10 → 9); poison ×3 = a single poison; phase 2 snake strikes and sweeps. Tests 106/106; saves unchanged.
+
+## Batch 28 — the crossing montage (2026-10-20)
+- `CrossingMontage`: the "DAY ONE / NIGHT ONE / ..." captions are gone (the light shows day and night); a short pause stands in for each.
+- Both night camps now have the Elder's tent (the real camp-tent look, `CampTent.BuildModel(root, withFire)`, also used by `CampTent.Spawn`) pitched beyond the fire, opening towards it. The night-one camera sits higher so the dune doesn't hide the camp.
+- Fix: each shot's walk and camera coroutines are stopped before the next shot (the day-one walk used to drag the hero away from the night-one fire; shots overlapped). Hero placed on the terrain at the camps.
+- Checked in the gallery (Three days of sand). Saves unchanged.
+
+## Batch 29 — every worm has a head, Sunwell falls for real, no cheat speed in cutscenes (2026-10-20)
+- **Headless worms:** the small worm a sand mound rears up when it bites (`SandMound.Jaws`) was four plain spheres. It now gets the great worm's maw (`Sandworm.AddMaw`: lips, throat, two rings of teeth; shared materials).
+- **Sunwell Falls cutscene** (`SunwellFalls`), using the siege's wreckage (`SiegeChaos.Current`, or its own in the gallery, destroyed after so the village stands again; `Harmless` = rubble doesn't hurt the hero):
+  - during the farewell, worms keep rearing up on the skyline behind the two of them and buildings cave in (`Horizon()`, `SiegeChaos.RampageToward`);
+  - the hero runs round the east end of the Great House, stops and turns: seven worms burst out all round it and it caves in (`SiegeChaos.FallOfTheGreatHouse(7)`; the Great House is kept out of the stand's own rampages);
+  - out of the north gate, one last look back from just outside the wall (the storm thins for it): twelve worms rampaging through Sunwell, the last buildings coming down. "...Goodbye, Sunwell."
+- **Ctrl+Shift+F / F10 explorer cheat:** the 3× speed is off whenever a cutscene runs (`Hero` checks `Cutscene.Active`).
+- Checked in play (siege test bite-worm, gallery "Sunwell falls"). Tests 106/106; saves unchanged.
+
+## Batch 30 — escape route inside the wall, a plain walk on day two (2026-10-20)
+- `SunwellFalls`: the old route (round the Great House) cut through the village wall twice (confirmed with linecasts against the wall colliders). New route: plaza → (22,24) → stop at the Great House's east end (21,36) → between house and wall (19,41.6) → (8,44.4) → the north gap (2,50) → outside (-1,58). Sphere-cast (r 0.45) clear on every leg.
+- `CrossingMontage` day two: the sand "puffs" (spell-burst sparkles and rings around the walking hero) are gone; he just walks into the storm. The night-two sword fight with the spiders stays as it was.
+- Saves unchanged.
+
+## Batch 31 — the hero wears his own clothes in cutscenes (2026-10-20)
+- `StoryScene.HeroActor` (every story cutscene's hero) now also dresses the actor in the player's worn hat/helmet, face gear, chest, gloves, boots and neck item (`WornGearVisuals.Dress`), besides weapon and off-hand.
+- `TravelOutfit` (true for Sunwell Falls, the Crossing montage and the Harbour): the full desert outfit, whatever is worn — sun hat, sand goggles (or the veil if worn), desert robe, fur-lined boots, wool wrap; gloves stay the player's.
+- Checked in the gallery (Three days of sand). Saves unchanged.
+
+## Batch 32 — the outfit goes on before the siege, and stays on (2026-10-20)
+- **Elder Oshane checks the outfit is worn:** the "Return Home" checklist (`TravelKitGate.Checklist`, which drives `Chapter2Story.ReadyFlag`) now needs the desert robe, sun hat, wool wrap and fur-lined boots actually worn plus goggles on the face (the old "or the same protection from other clothes" shortcut is gone; the veil line is dropped since the face holds the goggles). Plus bag, water and food as before. Only then does she send you for the tent and the siege starts.
+- `dlg_oshane`: new entry node `not_ready_yet` (index 1: Return Home active, not ready, siege not done): "Not yet, child. Out there you'll have no time to dress, so come to me already in it…". `siege_start` and `camp_kit` lines reworded (no veil; "put it on").
+- **Gear locked during the siege** (`HeroInventory.GearIsLocked` = `VillageSiege.Active`): Equip, Unequip, wearing / taking off / dropping a bag → "No time to change clothes now — the worms are coming! Only food, water and potions." Consumables still work.
+- Siege test scene: the hero is put in the full outfit before the stand (`BossTest.DesertOutfit`, `HeroInventory.WearNow`). `SiegeOpening` and `SiegeAgain` cutscenes also show the hero in the desert outfit.
+- Verified in play (siege test): outfit worn, unequip refused, checklist ticks. Tests 106/106; saves unchanged.
+
+## Batch 33 — Chapter I: the orb grows, every shop looks like itself (2026-10-20)
+- **New cutscene `OrbGrowsCutscene`** (`StoryCutscenes.cs`, id `orb_grows`, flag `orb_grows_seen`): handing in "Deeper" (`q_main_deeper`) → the hero steps out of the Guild door into the square, the ground trembles, he turns to the Hollow path, the orb tears with violet lightning and swells from stage-1 to stage-2 size (`SkyOrb.GrowRate` slowed for the shot; `SkyOrb.StageRadius`), close-up: "It's bigger. It's growing..." / "The deeper we dig into the Hollow, the hungrier it gets." Finish puts the hero back and then checks for the rune scene (`StoryDirector.CheckAfterCutscene`), which used to play straight off the "Deeper" hand-in. Gallery: Chapter I "The orb grows".
+- **Town interiors** — new editor pass `Editor/TownInteriorsPass.cs` (menu Ashvale / Furnish Town Interiors; runs on the saved Town.unity, idempotent). Already run; Town.unity is saved with it (backup of the old scene in `Temp/backup_b33/Town.unity`).
+  - The Blacksmith, Alchemist and General Trader are rebuilt **13 m deep** (were 9; door wall still on the market road at x = −20.5, centre x −27), facades re-tiled through `TownDresser.DressShell` (extracted from `DressBuildings`), wall/floor tiling kept, counter across the middle (shop in front, workshop/storeroom behind), keeper spots behind the counter, `smith_anvil` at the anvil. 6 trees/scatter cleared from the new footprint.
+  - Each room has its own panelling colours and a matching rug: Blacksmith soot + iron (stone forge with glowing coals, hood and flue, bellows, anvil on a stump with a hot blade, quench barrel, grindstone, tool rack, sword/spear rack, shields, armour stand, barrel of blades, crate of ingots); Alchemist violet + gold (bookshelves, enchanting table with a glowing rune circle, floating book and crystals, green bubbling cauldron, three shelves of coloured bottles, drying herbs, skull, crystals, mortar, candles); Trader green + brass (crate stacks, barrels, sacks of grain, chest, shelves of pots/jars/cloth, rolled rugs, display table with coins, chest and lantern, scales on the counter, green and red banners); Inn red-brown (bottle shelf and kegs behind the bar, mugs, chairs, a third table with benches, hearth rug, pot over the fire, real stair steps, hanging lanterns, banners, menu board); Guild navy + gold (blue runner, notices pinned on the board, banners and a crest with crossed swords, Spider Queen trophy, map table, shields and spears, ledger bookcase, candle ring, desk candles and ledger).
+  - A sign over each shop door outside (anvil and hammer / green flask / coin sack).
+  - Wall-side decor hides with its wall while the hero is inside (`BuildingInterior.walls`), so nothing blocks the camera. All keeper/guest spots reachable on the NavMesh (checked).
+- Tests 106/106; saves unchanged.
+
+## Batch 34 — shops close when you walk off, the orb grows from nothing, calmer Sunwell scenes (2026-10-20)
+- **Shop / service windows** opened by *talking* to a keeper (no counter `ServicePoint`) now close once you walk 4 m from where you opened them (`ShopWindow.openedAt`, same in `ServiceWindow`); counters work as before.
+- **Chapter I orb (`SkyOrb`)**: radius by stage 0 / 0.22 (head-sized) / 0.5 / 0.95 / **2.1 after the Spider Queen** (new `Stage4` = `queen_dead`). No lightning or violet sparks until the teleport incident: removed from "The orb appears" (now a tight shot of a small black ball) and "The orb grows" (a slow, close swell 0.22 → 0.5). The incident starts it at stage-3 size and swells it to full while it crackles. Teleport: every villager taken flashes white light where they stood; {love} gets a full-screen white flash; the hero's vanishing goes straight to white.
+- **Chapter II village scenes, no sparkles**: sand-coloured bursts used the "magic" sparkle effect (sand is saturated enough to pass as magic). `SpellVfx.Burst` now treats warm earth tones as dust — sand puffs, rubble, worm bursts are plain dust clouds everywhere.
+- **The storm rolls in / quakes**: `DesertClimate.CinematicWall` shows a dense, churning band of sand (`StormWall` close variant, radius ~53–60 m, the village wall is at 47) — a few metres past Sunwell's walls everything is lost in the storm. The big quake's worm rises at the edge of it (visible).
+- **Quakes**: stronger camera shake; one winged totem (the "cross") rocks and crashes down in the plaza shot (`Tremor.TopplesTotem`, the one in view; stood back up after the scene).
+- **Sunscroll of Return** (`item_scroll_teleport_desert`, orange, 150 g): the Chapter II teleport scroll (same rules: by a calm campfire in the temple/canyon → Sunwell). Pell's trader always has 1–2; Mesa's healer 70 %.
+- Checked in the gallery: orb appears, storm rolls in, small tremor, great quake. Tests 106/106; saves unchanged.
+
+## Batch 35 — living sandworms, the Queen's teleport circle (2026-10-20)
+- **Sandworm body (`Sandworm.cs`)**: two ways of moving, blended into each other:
+  - *path mode* — the head follows a path through the sand and every segment rides `Spacing` (1.3 m) behind the next, so the body pours out of the hole after the head and the tail follows it down. `Breach(from, to, apex, speed)`: out in a great parabola and back in (a bite at the top); `RiseAt`: up out of a hole into the reared pose; `DiveForward(dir)`: head first, forward and down in an arc, the rest following. Buried segments hide; the hit capsule wraps what's above the sand.
+  - *pose mode* (reared up, `SetRise`): a wave running up the body, a slow heave and sway, segments breathing; jaws that open, splay their teeth and snap shut every few seconds (`AnimateMouth`, `Snap`).
+  - `Emerge(at, faceTo, stay)` (cutscenes, siege rampages, swallowing villagers): rise, live, then plunge forward toward `faceTo` (onto the house / the victim).
+- **Boss fight**: burst-out and dives use the new movement (dives forward over you or off to the side). From SPIT on, 45 % / 60 % (FRENZY) of the time it **breaches over you** instead: a red strip along the arc, a circle where the head comes down (35 dmg where it breaks out, 50 where it lands); hittable while the body is out.
+- **Cutscenes / siege**: `WormBurst` now breaches in an arc (horizon worms, worms coming at Sunwell, the run through the village); new `WormRear` for rearing up (swallowing someone in the air, the shape in the storm); the last look at Sunwell is two-thirds arcs, one-third rearing; the siege's distant worms arc along the outside of the wall.
+- **The Queen's death**: the Blue Flame Rune's floor circle no longer appears when the rune is used (`SpellVfx.BlueWildfire(..., withCircle:false)`, only that play — the effect is pooled). In the death scene, after the ceiling comes down, the circle burns open under the hero seen wide from above (cyan, growing to 7.5 m), close-up line, then back out wide: it spins faster and faster and turns violet, a column of light, a full white flash.
+- Checked in play: the worms come (gallery), a phase-2 sandworm fight (no errors), the Queen's death (gallery). Tests 106/106; saves unchanged.
+
+## Batch 36 (2026-10-21): Chapter III step 1 (Saltreach: arrival, town, survival)
+
+**Flow**
+- After the crossing, `Chapter2Story.NextSoon(2)` sets the chapter-end flags and shows the Chapter II ending card. The card now has a "Continue to Chapter III" button (when Coast.unity is in the build) that calls `GameSession.BeginChapter3`. That:
+  - sets `chapter3_started`;
+  - keeps only `q_ch3*` quests;
+  - packs up a pitched tent into the bag;
+  - tops water up to 60%;
+  - travels to `Coast` with arrival `chapter3`.
+- `HarborReveal` is no longer used, and the gallery's "The harbour" entry was removed.
+- `CoastManager` (Coast/) handles the first arrival (flag `ch3_arrived`):
+  - places the hero on the dune crest;
+  - plays `Cinematics/SaltreachReveal`: hopeful lines while climbing, the music cuts at the crest, the ruined bay (wrecks, the lighthouse, the town), "...What happened here?", then the CHAPTER III / Saltreach title;
+  - starts quest `q_ch3_saltreach` "Salt and Silence" and saves.
+
+  The reveal moves the clock to 15:30 if the arrival time is between 16:30 and 9:00.
+- Other `CoastManager` jobs:
+  - loads, the `coast_respawn` arrival, and the `gallery_coast` spawn;
+  - the tent in the town hall;
+  - in the square: thirst doesn't drain, regen ×4, and walking in autosaves (90 s cooldown);
+  - flags `ch3_waterskin` / `ch3_rod` when carried, and auto-completes the quest.
+- Death in Coast loads the last save. The `villageExit` snapshot is cleared at the chapter start.
+- `GameSession.Mark(flag)` is a new helper: it sets the flag once and passes it to the quest log.
+
+**Survival**
+- `HeroDesertNeeds.ThirstOnly` (set by CoastManager): no temperature; water drains at half the desert rate (1200 s full → empty); no drain while `Sheltered` (in the square). `TemperatureMatters` hides the HUD temperature gauge.
+- New `ItemDefinition` fields:
+  - `refillable`: charges = durability; drinking costs 1; never removed; refilled by any `WaterSource` via `HeroInventory.RefillDrinks`; no repair, no repair price.
+  - `refuelLight`: lantern oil, consumed through `HeroInventory.Refuel` (the carried light, or the emptiest lantern in the bag).
+  - `cooksInto`: `HeroRest.CookAll` cooks every kind; the service label is now "Cook raw food".
+  - `rainHat`, `rainCoat`, `fishingRod`.
+- `ItemInstance.Refill(amount)`.
+- `WaterSource` in Coast only gives water and refills (flag `ch3_filled_skin`).
+- `HeroLight` burns lantern fuel at night in Coast.
+- `CampTent.Pitch` in Coast works only inside the town hall (flag `ch3_tent`); the tent texts differ there.
+- New service `ServicePoint.SquareFire` ("The Old Fire", cooking).
+
+**Fishing** (`Coast/FishingSpot`, `Coast/FishingGame`)
+- Needs a rod in the bag.
+- Sequence: cast; wait 2.5–8 s with fake nibbles (striking early scares the fish); the bobber dips (strike with click or Space within 0.6–1 s); then the reel bar. Holding pushes the green zone right and releasing lets it drift left; the fish darts about. Catch progress +0.28/s inside the zone and −0.22/s outside.
+- Right-click or Esc stops; taking damage drops the line.
+- Catch tables:
+  - Pier: herring, mackerel, eel (night or rain only), pearl.
+  - Deep (rowboat later): mackerel, cod, eel, pearl.
+- Flag `ch3_caught`.
+
+**Weather** (`Coast/CoastWeather`)
+- Rolled from the seed for every day segment (6–20) and night segment (20–6): rain 28%, overcast 30%. The first segment is always clear.
+- Rain lasts 30–75% of a segment, or the rest of the night (45% of night rains).
+- Effects:
+  - `DayNightLighting.Overcast` (new: dimmer, greyer sun, sky and ambient);
+  - `StormFog` with the new `StormColor` (grey sea rain); a rain hat cuts the fog to 30%;
+  - `RainSlow` ×0.72 unless wearing a raincoat or under a roof (`Hero` multiplies it into speed);
+  - rain streak and splash particles around the hero.
+- `CoastWeather.Downpour` (strength > 0.6) is ready for the fishmen. `Forced` is used by cutscenes.
+
+**Audio**
+- `MusicKind` CoastDay, CoastNight and TitleCoast (slow A-minor pads, lonely line with long rests).
+- `AmbienceKind` Sea (swells and gulls), SeaNight (creaks and knocks) and Rain.
+- `AudioDirector` has a Coast branch.
+- The title screen shows Saltreach (`TitleScene.SaveInChapter3`, `LoadCoast`) with TitleCoast music.
+- LoadingScreen "SALTREACH"; save line "Saltreach"; `WorldStash.KeepsPiles` covers Coast.
+
+**New items** (`Editor/CoastBuilder.cs`, "Ashvale/Build Coast Data"; icons from game-icons, credited)
+
+| Group | Items |
+|---|---|
+| Survival | `item_refill_waterskin` (5 drinks), `item_fishing_rod`, `item_lantern_oil` (+50%), `item_storm_lantern` (off-hand, 100 fuel / 420 s, range 14) |
+| Fish (raw → cooked) | herring, mackerel, cod, eel (cooked eel also restores stamina) |
+| Finds and food | `item_pearl`, `item_salted_fish`, `item_ship_biscuit`, `item_red_apple` |
+| Gear with its own looks | `item_sou_wester` (rainHat), `item_oilskin_coat` (rainCoat), `item_sea_boots` (+4% move), `item_harbourmaster_cap` (+1 Str +1 Int), `item_coral_charm` (+2 Int +20 mana), `item_pearl_ring` (+2 Dex +2% crit), `item_harpoon` (2H, 20 dmg, reach 2.6), `item_boathook` (2H, reach 2.4), `item_sailors_cutlass` (13 dmg / 0.8 s), `item_anchor_shield` (5 armour) |
+
+The gear looks are new cases in `WornGearVisuals` and `HeldGear`.
+
+**Water spells** (new `SpellStyle` values Tide, Whirlpool, Geyser, Riptide; `VFX/WaterVfx.cs` adds Splash, Geyser, Whirlpool and Wave). All four are Water element, with tomes and skill icons:
+
+| Spell | Kind | Effect |
+|---|---|---|
+| `skill_tide_bolt` | Projectile | Splash burst radius 1.8, knockback 5 |
+| `skill_whirlpool` | Nova | Pulls enemies in 1.6 m, slow 0.55 for 3 s |
+| `skill_geyser` | Meteor kind | Ground bubbles 0.9 s, then a column of water; stun 1.4 s |
+| `skill_riptide` | Lance | A wave rolls along the line; slow |
+
+`Projectile` adds splashes for Water damage.
+
+**Scene** (`Editor/CoastBuilder.Scene.cs`, "Ashvale/Build Coast Scene" → `Scenes/Coast.unity`, added to Build Settings)
+- Terrain 520×360 m: dune crest about 17 m at z −118; the town slopes up to the south; the sea is north of the quay at z 52, with a NavMeshModifierVolume so nobody walks in it.
+- Terrain layers: sand, cobble, grass, rock, dirt. Terrain layers live in `Materials/Coast`; the scene's assets are in `Scenes/Coast`.
+- Layout lives in `Coast/SaltreachMap` (square, town hall, fountain, fire, wake spot, dune, lighthouse, chapel, cove, piers, wrecks).
+- The square: walls with a south and an east gate; fountain (`WaterSource`); fire pit (SquareFire with a light); the town hall, a walk-in shell with table, benches, notice board and a tent spot.
+- Houses:
+  - About 40 houses: harbour row and two old-town rows. Roughly 60% are walk-in `BuildingInterior` shells dressed with Kenney tiles in a weathered tint; the rest are boarded up.
+  - Special buildings: Fisherman's Hut, Chandlery, Harbour Office.
+  - 2 warehouses (chained doors) and 2 cranes.
+- Quay: dead lamp posts and clutter.
+- 3 piers made of Blender pieces: west and east are full with end ladders; the middle one is broken. Each has invisible rails, a walk collider and a fishing spot, plus one fishing spot on the quay.
+- Wrecks A/B and a bow, the moored QuayShip (message for now), and a rowboat.
+- The breakwater leads to the lighthouse (door barred, with a hint).
+- Sea chapel (doors sanded shut), cemetery with open graves, west cliffs, the cove with a flooded cave and a washed-up chest.
+- `Coast/SaltStash` finds (flag `stash_<id>`), 20 in total. They include: the gate satchel (waterskin), the hut (rod and boathook), the chandlery (lantern, oil, sou'wester), the harbour office (cap, anchor shield, Tide Bolt), and houses (food, sea boots, oilskin coat, cutlass, harpoon, coral charm, pearl ring, Whirlpool/Riptide/Geyser).
+- Nights: moon 0.035, ambient 0.012; the lamps are out.
+- Verified: NavMesh paths from the dune reach every place and stash.
+
+**Blender models**: 17 `Art/Saltreach/SR_*.fbx`, modelled by script, approved by the user. Source: `Blender/Saltreach_props.blend`; previews in `Blender/previews`.
+
+**Gallery**: Chapter III page with "The last dune" (index 18). Chapter II ending is index 17.
+
+**Checks**: compiles; 106/106 EditMode tests; reveal played in the gallery; waterskin, fountain refill, cooking, tent, rain, night lantern, the fishing start and all four spells checked in play; saves unchanged.
+
+**Next**: fishmen (kinds, sleepers, night town, stronger in rain), notes and journal, the keeper (trade: rain gear, bait, oil; quests), the rowboat, two-storey interiors, the ship level.
+- **User save moved to Chapter III (2026-10-21)**: the user finished Chapter II. Backup first: `persistentDataPath/user_backup_before_ch3`. The save was then converted:
+  - scene set to `Coast`;
+  - flags added: `chapter2_done`, `ch3_departure`, `ch2_outfit_ready`, `chapter3_started`;
+  - village-exit and dungeon-entry snapshots cleared, no camp, only `q_ch3*` quests kept (none yet).
+
+  Continue now opens Saltreach and plays the last-dune reveal, then the first quest and autosave. The converted copy is in `user_ch3_converted`; it was restored after the test run.
+- **Dune moved to the town (2026-10-21)**: the user couldn't find the town from the old crest, 118 m out.
+  - The crest is now at (3, ~12, −64), right above the old town's top lane: a 20 m climb down leads straight into the streets, with the square straight ahead. A dirt track is painted down the dune.
+  - New `NavMeshModifierVolume`s mark the edge of the world: behind the crest (z < −66.5) and the far shore ends (|x| > 230).
+  - Fix: all volumes must be on the Ground layer, because the surface ignores volumes outside its layer mask. Because of this the sea had been walkable before; it isn't now.
+  - `CoastManager` puts loads from past the crest back on it, so the user's save (on the old crest) loads on the new one.
+  - All 30 places and stashes are reachable from the crest; 106/106 tests pass.
+- **Camp kit in Saltreach (2026-10-21)**:
+  - Right-clicking the camp kit in the bag no longer drops it: it pitches the tent where you stand. The kit can never be dropped.
+  - In Coast the tent can be pitched anywhere inside the walled square (`SaltreachMap.InSquare`), not just the town hall. Sleeping in it restores fatigue and saves.
+  - Texts updated. The quest objective text changed in CoastBuilder; it needs "Ashvale/Build Coast Data" to be re-run.
+  - Verified after Unity came back: compiles; 106/106 tests pass; the quest data was rebuilt. In play: right-click outside the square is refused and the kit stays; inside the square the tent is pitched and the kit is gone; sleeping restores fatigue (0.2 → 0).
+- **Pacing (2026-10-21)**:
+  - Rain is possible only after `q_ch3_saltreach` is turned in (`CoastWeather.RainUnlocked`); overcast skies are still rolled. Fishmen will follow the same rule and crawl out of the water at night (design doc updated).
+  - The square's fire pit has been removed: cooking happens at the tent. The quest text is now "Cook it at your camp fire (pitch the tent in the square)".
+  - Data and scene rebuilt; 106/106 tests pass.
+- **Saltreach houses rebuilt: big, furnished, enterable (2026-10-21)**: every building can be entered; each household has its own interior.
+  - Layout (`Editor/CoastBuilder.Houses.cs`, `PlanTown`): four streets of houses (rows z 32 / 13 / −7 / −27), two quay warehouses, the fisherman's hut. Pinned trades: office, smokehouse, chandlery, tavern ("The Drowned Gull"), baker, doctor, school, captain, carpenter, cooper, boarding house. The rest are fisher / netmaker / family / widow / poor / sailor / clerk homes.
+  - Architecture: front and back rooms with an inner doorway. 24 houses have an upstairs (1.7 m wide stairs, stairwell rail, landing, one or two bedrooms). 9 have a stone cellar (hatch with steps in the back room). Ground is levelled and dug out under each house.
+  - Furniture (`CoastBuilder.Furniture.cs`): about 40 piece types, a recipe per household and room, then a filler pass of the household's odds and ends. Every wall piece keeps a clear step in front of it. Walkways are reserved: door → inner doorway, stair foot, landing, bedroom aisles, hatch. Pieces are primitive stand-ins for now; a Blender model at `Art/Saltreach/Furniture/<name>.fbx` replaces them automatically on the next build.
+  - Searching: 440 search spots (chests, pantries, wardrobes, desks, crates…). Each opens the loot window with "Take all" (`SaltStash` is now a container `Corpse`). Taken items are remembered in flags `stash_<id>_<n>` / `_g` / `stash_<id>`. Old stash ids are kept. The special finds (cutlass, pearl ring, coral charm, 3 water tomes, harpoon, oilskin coat, sea boots…) sit in specific households.
+  - After the NavMesh bake, `PruneStashes` turns any spot the hero can't walk to into plain furniture; special finds are never pruned.
+  - `HouseLevels` (new): inside a house it hides the floors above the hero, the roof, and inner walls between the camera and the hero. Furniture, inner walls and cellars are not drawn while the hero is outside.
+  - Checks: `CoastChecks.Build()` → upper 24/24, cellar 9/9, stashes 440/440 reachable from the dune. Play-tested in the gallery: loot window and Take all (flags set); upstairs and cellar views; ~105–118 fps in the editor (about 25k renderers, mostly furniture stand-ins); compiles; 106/106 tests; saves untouched.
+  - Next: Blender furniture kit (waiting on the Blender connection), then fishmen.
+- **Saltreach fixes and the coast day (2026-10-21)**:
+  - Clicking in two-storey houses: a hidden floor's colliders switch off with it, so a click on the ground floor no longer lands on the invisible upper floor. Search spots only respond on the hero's own floor (`HouseLevels.picks`). Verified with raycasts in play.
+  - Loot cut drastically: every cabinet and chest can be searched, but about two thirds are empty. The rest hold one item (count 1) or 1–8 coins. Count: 583 spots, 371 empty.
+  - `SaltStash.Lifeline`: every first look into a chest counts. With no rod owned, the n-th has an n/10 chance of a fishing rod (certain by the 10th). The storm lantern works the same way, certain by the 8th. Lanterns are also rare finds in fisher homes, warehouses and the chandlery. Special finds boxed in by furniture move to a reachable spot in the same house.
+  - A torch or lantern now goes in the off-hand alongside a two-handed weapon (Ember Staff + torch verified). A shield still displaces it (`Equipment.Equip` / `DisplacedCount`).
+  - `CoastTime` (new): day 06:00–18:00 (fast sunrise), dusk 18:00–01:12 (dark grey-blue gloom, shapes visible), night 01:12–06:00 (pitch black). `DayNightLighting.pitchBlackNights` is on in Coast only; the hero's light comes on at dusk. Fishman hooks `FishmanTide` / `FishmanPower` are ready for later (design doc updated).
+  - Rope: the sun-priest's rope is used up at the canyon (`Doorway.PassKey`). In the user's save the rope was removed from the bag; the backup is `user_backup_batch37`. The save parses fine.
+  - 106/106 tests pass; Coast reachability 582/582 spots, 24 upstairs, 9 cellars.
+- **Fishing pull reworked (2026-10-21)**: after the strike, the old hold-to-reel bar is replaced by a fast-click pull: 5 clicks (or Space presses) within any one second, with 4 s before the fish shakes loose. Each fish can have its own count later (`Catch.taps`, default 5). Each click tugs the rod. Once landed, the fish (a stand-in model, scaled for the camera) leaps out of the water in an arc into the hero's hands, flaps there for a moment, then goes into the bag (or onto the ground if the bag is full). Verified in play: 3 clicks/s fails ("Too slow"); fast clicking catches (mackerel into the bag, `ch3_caught` set). 106/106 tests pass.
+- **Rod and lantern counters, keepsakes, save fix (2026-10-21)**:
+  - `SaltStash.Lifeline` is now fixed instead of random. Counting first looks into chests, the **10th always holds a fishing rod** and the **20th a storm lantern** (`RodAt` / `LanternAt`). If the hero doesn't own one yet, a later chest offers it again, but only while no opened chest still holds an untaken one. Verified on a fresh run: rod at 10, lantern at 20, once each.
+  - **Quest items become keepsakes after their chapter**: `ItemDefinition.IsBoundQuestItem` plus the table `questChapters`. Chapter 1: dungeon key, blue flame rune, flour sack, Garrick's token, letter of reference. Chapter 2: star chart, sun-priest's rope. `GameSession.Chapter` comes from `chapter1_done` / `chapter2_done`. Drop, storage and the bag check use the new property; the tooltip says "Keepsake (no longer needed)". Verified: the key can't be dropped in Ch1 but can in Ch2+; the rope can be dropped only in Ch3. New Ch3 story items must be added to the table.
+  - User save: the extra camp kit was removed from the bag (the tent pitched in the square stays). Backup: `user_backup_batch38`.
+  - 106/106 tests pass.
+- **Save overwritten by a direct Town play (2026-10-21 13:14) — restored and prevented**:
+  - Pressing Play in `Town.unity` spawned a fresh new-game rig (`GameSession.Bootstrap`), and its autosave replaced the user's Chapter III save with a 4.5 KB Town save.
+  - Restored from `.bak` (the 12:58 version: rod and lantern, no extra camp kit, no rope). The overwritten file is kept in `overwritten_by_town_test_1314/`; a copy of the restored save is in `user_backup_batch39`.
+  - Fix: `GameSession.StartedInScene` is set when the rig comes from `Bootstrap` (Play started in any game scene, not the title). `SaveBlockedReason` then refuses every save, autosaves included. Loading the title screen clears the flag. Verified: Play in Town gives `SaveGame()` = false and the save file is untouched.
+- **Lantern and oil rework, waterskin, fish icons (2026-10-21)**:
+  - Lantern oil stacks to 100. One flask is one minute of light. The storm lantern holds 30 minutes (`burnSeconds` 1800). Left-clicking oil pours as many flasks as the lantern has room for (`HeroInventory.Refuel`); verified 3 → 30 min using 27 flasks.
+  - `ItemDefinition.IsOilLamp` (a light that burns oil and isn't a torch). While held in the off-hand it is lit and burning day or night, anywhere (`HeroLight`). Empty, it goes dark but is never destroyed. Torches are unchanged (lit when dark).
+  - Clicking the lantern in the off-hand slot sets it down (`HeroLight.SetDownLantern`): a `GroundLantern` outside the dungeon, `PlacedLight` inside. It keeps burning its own oil there. Clicking it puts it straight back in the off-hand (`HeroInventory.HoldLantern`). Ground lanterns are saved with the scene's piles (title `@lantern`) and never expire like sacks. Verified in play.
+  - `SaltStash` lifeline: the 5th search always gives a sailor's waterskin (`item_refill_waterskin`) if the hero has none; rod at 10, lantern at 20. Verified.
+  - Icons: raw herring is now a single fish (cropped from double-fish) and smoked mackerel a single hanging fish. Script: scratchpad `ch3icons/onefish.py`.
+  - Coast data rebuilt; 106/106 tests pass; user save untouched.
+- **Clickable stairs, the new lighthouse, the keeper (2026-10-21)**:
+  - `StairWay` (new): click a staircase and you go up from below or down from above. House and cellar stairs get a click box (Interactable layer; `HouseLevels` codes 23 / 12 = clickable on either of the two floors). The NavMesh walks the hero up. Verified in the tavern, both ways.
+  - **Lighthouse** (`CoastBuilder.Lighthouse.cs`, replaces the small model and the barred door): a round white tower with a red band, about 12.4 m across, on a rock apron at the end of the breakwater. Four storeys: the hall (door to the breakwater), the oil store, the log room, and the lamp room (stone sill, glass all round, iron posts, outside gallery, red dome).
+  - A spiral staircase of 72 steps runs along the wall. Clicking it walks the hero to the foot, then climbs the whole thing in one go (scripted, about 11 s at 7 m/s) and drops him back on the NavMesh at the top. Clicking it again comes all the way down.
+  - The lamp room's floor is a NavMesh island: there is no way for anything to walk up there, which is why fishmen never reach it.
+  - `TowerLevels` (new): inside the tower, floors above the hero and the camera-side half of the wall are hidden. Floor surfaces and stair clicks only work on the hero's floor.
+  - `LighthouseLamp`: the great lamp (point light, range 42) and a slow sweeping beam (spot, range 140), lit from dusk to sunrise. (The later quest "fill it with oil and light it to light the town" is still to come; the user will say when.)
+  - **The keeper, Tobias Wren** (`npc_keeper`, `dlg_keeper`; the scene now has its own `NpcSpawner`): asleep in his bed through the day (06–18) with a floating "z Z z" over him. He doesn't talk; clicking him shows "Zzz... He doesn't stir."
+    - At 18:00 he sits up, climbs out of bed and goes to the window, then potters about all night between the window, his bookcases (reads, book in hand), the stove, the log desk, his armchair (reads) and the lamp (`NpcSpot.roam`, `reads`, `stay`, `lieAt`, `sleepMessage`; `NpcBrain` `LieDown` / `WakeUp` / `Roam`).
+    - Dialogue: first meeting, then about Saltreach (the violet night), why the fishmen never come up, and why he stays.
+  - The lamp room is furnished: bed and dresser, kitchen (stove, pantry, round table), work corner (log desk and chair), two bookcases, armchair on a rug by the west window, sea chest, coat rack. The lower floors hold oil barrels and crates in the hall and store, and a desk, bookcases and a chest in the log room.
+  - Coast rebuilt: 582/582 search spots, 24 upstairs and 9 cellars reachable; the lighthouse hall is reachable from the town; every keeper spot is connected on the lamp-room island. 106/106 tests pass.
+- **Lantern clicks, fountain choice, empty waterskin, survivor quest (2026-10-21)**:
+  - Clicking the lantern in the off-hand slot is a normal unequip again (back to the bag).
+  - Holding a lantern, a left-click on walkable ground (`GameInput.SelectPressed`, previously unused in the world) sends the hero there and sets it down (`HeroLight.HandlePlacing` / `SetDownLanternAt`). If the spot can't be reached, it goes down where the walk ends. A right-click (move or target) cancels. Right-clicking the set-down lantern picks it straight back into the off-hand. Verified by driving the same code path; simulated mouse input doesn't reach an unfocused Game view.
+  - Coast fountains and wells now open a window (`ServicePoint.Fountain` in `ServiceWindow`): **Drink** (greyed out if not thirsty) or **Fill your waterskin(s)** (greyed out if they're full or you have none). `WaterSource.DrinkHere` / `FillHere`. The desert pool is unchanged.
+  - The sailor's waterskin from the 5th chest now comes **empty** (fill it at the fountain straight away). Verified 0/5 → 5/5 through the window; `ch3_filled_skin` gets set.
+  - New main quest **"Is Anyone Left?"** (`q_ch3_survivor`, objective Flag `met_keeper`): it starts with "Salt and Silence" on arrival, or on load for saves already in Chapter III, and completes and turns in automatically when the keeper's first line sets `met_keeper` (`CoastManager`). Verified Unavailable → Active → Complete → TurnedIn.
+  - 106/106 tests pass.
+- **Fishmen, the keeper's quests, gates, death at night, regen caps (2026-10-21)**:
+  - Caps: mana regen at most 4/s, health 5/s, stamina 15/s (`StatFormulas`, clamped in `CharacterStats.Recompute`). Skill cooldowns are at least 0.5 s (`SkillCaster`). Verified with INT 75: 4/s.
+  - Autosave on arriving in the town square (20 s throttle).
+  - **Square gates** (`SquareGate`, south and east): click to close or open from inside. Closed, they carve the NavMesh. The state is saved in flag `square_<id>_closed`. Verified: fishmen pile up outside the bars and the path to the fountain becomes partial.
+  - **Fishmen** (`CoastBuilder.Fishmen.cs`, `FishmanTide`, `FishmanBrain`):
+    - `enemy_fishman` (160 hp, 16 dmg) at dusk and `enemy_fishman_deep` (340 hp, 30 dmg) in the black hours.
+    - They climb up out of the water at the quay and the cove, hunt the hero, and walk back into the sea at dawn.
+    - Count: (5 + 3 × quests turned in) × tide, ×1.6 in rain, at most 24. Stats +20% per quest, +25% in rain.
+    - Skills (lunge, brine slam) only when Blackness > 0.5.
+    - While "The Tide Comes In" is active in the black hours, at least 3 deep ones come out near the hero.
+    - Nothing spawns until the keeper's window cutscene has been seen (or the old survive quest is done).
+  - **Keeper's window cutscene** (`KeeperWindowCutscene`, "Show me what you mean." while the tide quest is Unavailable): a two-shot at the south window, then a look down to the quay. One fishman hauls itself out of the water, then three more; they shamble off and he explains. It ends by starting **"The Tide Comes In"** (`q_ch3_tide`: kill 5 fishmen and 3 deep fishmen; 80 g, 900 xp).
+  - Turning it in leads to **"Thirty Fish"** (`q_ch3_fish`: Collect `item_fish_*_raw` × 30, any mix; 120 g, 800 xp). Quest collect keys now accept `*` patterns (`ItemDefinition.IdMatches`, `GameSession.BagCount`, `HeroQuests.TurnIn`). If you say "Later." he offers it again next time (`fish_ask`).
+  - `CoastWeather.RainUnlocked` = Thirty Fish turned in.
+  - Keeper shop `shop_keeper` "The Keeper's Stores": sou'wester and oilskin coat always, plus oil, biscuit, salted fish and a torch. He buys weapons, armour, accessories, materials, consumables and misc.
+  - **Death at night**: the dusk snapshot is taken at 18:00 and cleared at dawn (`GameSession.TakeDuskSnapshot`; `CoastManager.WatchDusk`). Dying in Saltreach with a snapshot restores flags, quests, hero and clock, and the hero respawns by the fountain. Verified: a death at 21:30 came back at 18:00 and a flag set after dusk was gone.
+  - **Fatigue** always builds in Saltreach (`HeroSurvival`). **Lighthouse cot** (`ServicePoint.LighthouseCot`) sleeps until dawn or dusk, only after `met_keeper` (`HeroRest.SleepInLighthouse`).
+  - **Rod** is a two-handed Weapon. It works with a lantern in the off-hand (verified: weapon = rod, off-hand = storm lantern). `WaterFishing`: with the rod held, clicking water (not ground) while out on a pier, the breakwater or the rock (z > quay + 3) casts 3–15 m. Deep water is off the end of the breakwater or by the lighthouse. Fixed spots now require the rod too.
+  - Verified in the gallery: the cutscene leads to Active, kills at dusk and night count 5/3, the turn-in leads to Thirty Fish, 30 mixed fish turn in and are removed, rain unlocks, the shop resolves, the cot exists, fatigue rises.
+  - 106/106 tests pass; user save untouched (no gallery traces).
+- **Keeper cutscene in the gallery (2026-10-21)**: "The keeper's window" added to Chapter III in `CutsceneGallery`. Indoor shots reframed: the camera is on the outside gallery looking in through the glass at the keeper and the hero, both facing the window, with a cold moonlight fill (`Window moonlight`, destroyed in Finish). Verified from the gallery with screenshots.
+- **Fishmen roam, see, call each other and eat the dead (2026-10-21)**:
+  - `FishmanBrain` rewritten. After climbing out they shamble (speed 1.5) between random reachable street points 8–24 m away. Never onto the piers' far ends, the breakwater or the lighthouse rock (`SaltreachMap.FishmenAvoid`: x > 125, z > 42). They don't know where the hero is.
+  - **Sight**: every 0.25 s; 11 m in a ±65° cone in front, walls block it. A carried light (torch or lantern) is seen from 18 m from any side. The AI's own all-round sense is only 3.5 m (`aggroRange`). Seeing the hero calls `EnemyAI.Notice` (new) and the chase starts (relentless — they follow you to the lighthouse, but the lamp room is a NavMesh island).
+  - **Pack**: hitting one alerts every idle fishman within 14 m (`packAlertRadius`, existing `OnDamaged` → `Aggro(true)`).
+  - **Eating**: an idle fishman finds a fishman corpse within 26 m, walks to it and eats it in 5 s (the body shrinks, small dark bursts), then it's gone. A corpse is claimed by one eater at a time; it is let go if the eater sees the hero or leaves.
+  - Hunters for the keeper's job (deep ones spawned near the hero in the black hours) wander about the hero's part of town instead (still must see him).
+  - **Count** for now: at most 10 at once (13 in rain); +2 per finished quest up to that cap (was +3, cap 24). Spawn spots stop at x 125 (none by the breakwater).
+  - **Loot**: no gold. Fishman: raw herring 6%, salted fish 3%, pearl 1%. Deep: raw mackerel 6%, oil 4%, pearl 2% (about 1 in 10 drops anything).
+  - Verified in the gallery: they roam at 1.5 speed toward their own points; a corpse got walked to and eaten; hero 7 m behind a fishman without a light → not noticed, turned to face him → chase; with a torch, noticed from 15 m behind. The keeper's first conversation offers "Let's do business." (trade).
+- **The lamp, the night in town, the walk home, the ship (2026-10-21)**:
+  - Fishman XP 40 → 110, deep 95 → 240. Count: (6 + 2 × quests done) × tide, ceiling 8 + 3 × quests done (+4 in rain); the frenzied nights add 10 more, all hunting the keeper. Quest texts no longer say "pitch black".
+  - **First rain**: the dawn after Thirty Fish is handed in, lasting 15 h (`CoastWeather.ScheduleFirstRain`, stored as a number flag `ch3_first_rain_day#N`; `StoryFlags.Number/SetNumber` new). Rolled weather only after that.
+  - **Sleep**: tent and lighthouse cot offer only the next change of light (night → until dawn, day → until dusk; `HeroRest.IsNightHour`). In Saltreach the tent can't be packed up.
+  - **Statistics**: "Deepest floor" removed from the pause menu and the Chapter I card, and no longer tracked (the save field stays for old saves).
+  - **Quest 4a "Mending the Light"** (`q_ch3_lamp_parts`, after Thirty Fish, keeper node `lamp_idea`): five Chapter III quest items in five houses (new uniques, all reachable): prism (captain's house), brass burner (smokehouse), chimney (chandlery), silvered reflector (harbour office), clockwork (warehouse). Turn-in → **LampRepairCutscene** → **4b "Oil for the Lamp"** (`q_ch3_lamp_oil`, 20 lantern oil) → **LampLitCutscene** sets `ch3_lamp_lit`.
+  - **LighthouseLamp**: until mended only a dim glow; mended: from dusk to sunrise a glow, a wash of light on the sea, a visible beam cone + halo, sweeping the sea only (-100°…135° from north, never over the town).
+  - **Quest 5 "Shore Leave"** (`q_ch3_shore_leave`): agreed at night; at 06:00 Tobias (`KeeperEscort`, `NpcBrain.Direct`) walks down the spiral (`StairWay.CarryUp`) and all day to the camp by the tent (speed = path left ÷ time to 17:24, ≈0.55 m/s), opening shut square gates on his way. He has 650 HP and a health bar. **Camp night**: full moon (`DayNightLighting.FullMoon`, blue instead of black) and sea fog (`SeaFog`); `Chapter3Story.Frenzy`: +10 fishmen, all hunting him (`EnemyAI.AltTarget`, new). Shut out, they batter a closed gate open (`SquareGate`, about 22 s). **FullMoonCutscene** at 01:12: fog, a ghost ship (the same model, ghost materials, torn sails) gliding past; his hunch about full moons. Dawn → quest done.
+  - **Quest 6 "The Long Way Home"** (`q_ch3_way_home`): the next day at 15:36 (wherever the hero is) → coast checkpoint → **KeeperHomewardCutscene**; he hurries home (about 30 m short at dusk, then tired); safe the moment he sets foot on the stair. If he (or the hero) dies → `GameSession.RewindCoast` back to the checkpoint and the cutscene replays. Verified.
+  - **The ship** (`RescueShip`, the Kittiwake): the dawn after he's home → **ShipArrivesCutscene**; moored at the west quay (centre −100, 1, 62.2, bow west; old quay wreck hidden), its own NavMesh + a link from the gangway to the quay (walkable deck, cabins, quarterdeck, forecastle, all verified). Crew of ten (`npc_crew_*`, `CoastBuilder.Ship.cs`): ashore 06:36–16:30 wandering the town, the cook and the ship's girl stay aboard; from 16:30 all back aboard, the captain waits at the gangway foot. Hero aboard after 16:30 → save → **SailAwayCutscene** (Tobias waves from the gallery) → a "Chapter III · to be continued — The Kittiwake, five days across" card → title. Late: they wait another day (gangway up at night). Quest `q_ch3_passage`. Dialogue everywhere says the crossing to Port Vell takes **five days** — the voyage is still Chapter III (the user will give its story).
+  - **The ship model** (Blender, `Assets/Models/RescueShip/RescueShip.fbx`, source `..\Blender\RescueShip.blend`, ~53k tris): 84 m three-master; hull with copper, wales, ochre band, painted ports, channels; forecastle and quarterdeck; stern windows, quarter galleries, lanterns, rudder; bowsprit, jib boom, figurehead, catheads + anchors; masts with tops, yards, three sail sets (furled/set/torn), shrouds with ratlines, stays; deck gear (capstan, hatches, boat, 8+2 guns, barrels, crates, fife and pin rails, wheel, binnacle, skylight, flag, belfry, windlass); cabins: captain's (desk, bed, table, bookcases, globe, sideboard, rug, map), mate's, chart room, crew berth (bunks, hammocks), galley (stove). `ShipRig` sets colliders by name, hides the deck above (and the rig, and people on it) while the hero is in a cabin, adds lamps.
+  - All six cutscenes are in the gallery (Chapter III). 106/106 tests; user save untouched.
+- **Fishing, rain, no gold, the sketch map (2026-10-21)**:
+  - **Fished-out spots**: every catch adds load to a 10 m cell; the wait for a bite is ×(1 + 0.7 × load), recovering one catch per 45 s; at load 3 a hint ("the fish here are getting wary").
+  - **Hooked fishman**: once the fishmen are about, 20% of bites are a fishman (harder pull, 6 taps). Landed, it climbs up the line onto the pier and attacks at once — even by day it fights until dead (`FishmanBrain.Hooked`, `FishmanTide.SpawnHooked`). Lost: "the line snaps". Verified by day.
+  - **Junk**: Old Boot, Green Bottle, Rusty Tin, Tangled Net, Driftwood (~17% of normal bites; small Misc items Tobias buys). They don't count as a caught fish.
+  - **Rain**: without a rain hat the fog closes to a few metres past the hero and everything dims (`DayNightLighting.RainBlind`; fog ~13–28 m vs ~21 m to the hero); twice as many raindrops; without a raincoat you walk at 55% (was 72%).
+  - **Chapter III quests give XP only** (all `Rw(0, xp)`).
+  - **Tobias's Sketch Map** (`item_saltreach_sketch`, bound to Chapter III): given with "Mending the Light" (also handed over once to saves already on that quest). Tab in Saltreach or left-click it in the bag: `UI.SketchMap` draws the real town in pencil on old paper (coast, quay, piers, breakwater, lighthouse, the square, the town hall, chapel, every house), the five houses circled in red ink with labels; a searched one is crossed out "(got it)"; a red mark for you.
+  - 106/106 tests pass.
+- **Fishmen by day, the map turns (2026-10-21)**:
+  - **Stragglers**: at every dawn (also right after sleeping through the night, and on arriving/loading by day) some fishmen stay in the town (`FishmanTide.PlaceLurkers`): 1 + 1.7 × quests done (max 16), in cellars (40%), upstairs (35%) or in the shade just off a house wall (25%), never near the hero. Sometimes (25% + 7% per quest, max 70%) a pack of 4–6 waits in one cellar. They stand where they are by day (`FishmanBrain.Lurker`), see with the same cone and don't go back to the sea; at dusk they join the others. Inside a house they're hidden while you're on another floor of it (the floors are hidden too). Fishmen (and the AI's short all-round sense) can no longer see through floors (height difference > 2.2 / 2.6 m). Verified: a pack of 5 in the baker's cellar, attacking when the hero came down.
+  - **Nights**: (6 + 3 × quests done) at full tide, ceiling 8 + 4 × quests done (+4 rain, +10 on the frenzied nights): by the last quest about 30 at once.
+  - **Sketch map**: turns with the camera (Z / X) and is centred on you — a red arrow pointing the way you face in a pulsing ring; labels stay upright, the north arrow turns with the paper.
+  - 106/106 tests pass.
+
+## 2026-10-21 — Homeward loop fix, sleep stops for Tobias, skills in the square
+- Bug: after the camp night the player slept into dusk; the homeward trigger fired at 18:00 in the dark, the frenzy killed Tobias/hero, each rewind returned to that 18:00 checkpoint → cutscene loop.
+- Fix (Chapter3Story.DriveBeats): if the homeward beat fires later than HomewardHour+0.25 or before dawn, the clock goes back to 15:36 of that day ("Tobias shakes you awake") before the checkpoint is taken. Existing bad saves heal on the next rewind.
+- Chapter3Story.WakeForHomeward: on the stay-day, tent and lighthouse cot offer "Sleep until Tobias sets off" (wake 15:30) instead of sleeping to dusk.
+- SkillAssignPanel: skills can be assigned in the Saltreach square / town hall (counts as "in town").
+- Tests 106/106.
+
+## 2026-10-22 — Playtest fixes batch (Saltreach)
+- Interactions need the same floor (|dy| < 2.4, stairs exempt): no picking items up through a floor.
+- Enemies: melee, skills and windups need |dy| < 2.2 (EnemyAI.VerticalReach) — no hits through lighthouse floors.
+- Lighthouse (TowerLevels): NPCs, enemies, bodies, unlisted props and name plates above the hero's floor hidden; TowerLevels.HeroInside counts as a roof (no rain inside).
+- Enemy health bars only for visible enemies chasing the hero.
+- Fishmen: daytime rain brings them (35% tide); growth per quest 1/1.5 (was 3/4); lurkers 1+1.3×done max 12. A fishman killed mid-climb now dies properly (EnemyAI.OnEnable death check).
+- Full moon (camp night): fishmen spawn "Frenzied" (60% HP, 1.6× dmg, 1.3× speed, blue tint, glowing eyes); bodies sink away in 7 s. Full-moon cutscene plays as the moon rises (dusk), not at 01:12.
+- Tobias: Damageable.Friendly (click never attacks him); NpcBrain.BusyMessage while he walks (no talking); no sleep from his outbound walk through the camp night and on the way home (Chapter3Story.NoSleep), energy floor 50% then (HeroSurvival.FatigueCap); outbound walk always in rain (CoastWeather.StoryRain).
+- Death respawn: full HP/mana, food/energy/water 50% (GameSession.WakeAfterDeath).
+- Skills can be changed anywhere in Saltreach.
+- Sunset: last 20% of daylight gold→orange→red, afterglow 0.9 h into dusk (clear sky only).
+- Sketch map: static layer prewarmed over frames; open 417 ms → 34 ms first / 3 ms after.
+- Tent/cot: one-row sleep picker 2/4/6/8 h or until dawn/dusk/Tobias; naps restore energy/HP/mana by hours/8.
+- Tests 106/106.
+
+## 2026-10-22 — The crossing (Voyage scene), the ghost ship, the kraken, end of Chapter III
+- Moving sea: Shaders/Sea.shader (Ashvale/Sea: swell + chop normals, glints, fresnel, crest foam, _Flow) + World/SeaSurface (grid mesh; Flow). Coast Sea.mat switched to it; voyage sea flows past the ship.
+- Ghost galleon model (Blender, approved): Assets/Models/GhostShip/GhostShip.fbx, source ..\Blender\GhostShip.blend (text ghost_lib.py). ShipRig detects it (Deco_HullRot) → own materials, green lamps. Full-moon Coast cutscene uses it (RescueShip.ghostModel).
+- Kittiwake FBX re-exported with masts split (Deco_Masts_/Sails_*_/Deco_Rigging_ Fore/Main/Mizzen, pivot at mast foot); ShipRig groups them (Mast("Main")), sail sets are lists. Both ship FBX now Read/Write (runtime NavMesh in builds).
+- SailAway → Travel to Voyage (GameSession.VoyageScene "Voyage", ArriveVoyage). Builder: Ashvale/Build Voyage (Editor/VoyageBuilder.cs): data (items, 8 quests, 10 voyage crew NPCs npc_voy_* with dialogues), Scenes/Voyage.unity, test scenes Scenes/Tests/VoyageTest_Day1/Attack/Boss/Kraken (VoyageTestStarter + hero preset Art/Resources/TestPresets/voyage_hero.json = copy of the user's save, level 32).
+- Scripts/Voyage: VoyageMap (Blender-space spots), VoyageManager (ship spawn, crew, bunk "ship_bunk", wake/spray/gulls, day messages+autosave, VoyageDay = Clock.Day − ch3_voyage_day0, NoSleep from day 4 15:00), CrewMember (day posts, night watch with storm lanterns, helm lamp; fight mode: weapons, HP, casters), VoyageQuests (Galley Hands/Pim, A Charm for Nell/Jory, Bosun's Spyglass/Edda, Captain's Chart/Holt → world chart; rewards food/water/potions only), VoyageAttack (state machine Calm→Intro→Waves(6/10/8 frenzied, clock held 19.2)→Nightfall→BossIntro→Boss→KrakenIntro→Hold 60 s→Escape→Ending→Done; checkpoint at wave 1 → death rewinds to wave 1; save blocked while running), FishmanBoss (Moonbound 5200 HP, phases 66/33%, lunge/slam/roar reinforcements/charge, floor 10%), Kraken+Tentacle (8 procedural arms, telegraphed strikes, holes), ShipWreckage (breakables, splinters, holes, mainmast fall at 26 s, deck awash), PlankCrossing (NavMeshLink for fishmen; hero only in Escape), VoyageFog.
+- Cinematics/VoyageCutscenes: GhostShip, BossLeap, Kraken, Sinking → StoryScreen.ShowChapterThreeEnd ("CHAPTER III · COMPLETE"). Gallery entries added (The ghost ship / The Moonbound / The kraken / She goes down).
+- UI/WorldMap (Tab or the item, item_world_chart): draft world — Old Kingdom/Ashvale/Mossfang Hollow NW, the Sunscar/Sunwell S, Saltreach E coast, the Pale Sea, Port Vell/the Vellmark E; dotted course + ship by voyage day.
+- Audio: Voyage / VoyageNight / VoyageBattle / Kraken music; Sea, SeaNight, SeaVoyage (gulls), Rain ambience now synthesized (were silent).
+- GameSession.RewindCoast travels to the checkpoint's scene; AfterDeath handles Voyage too.
+- Tests 106/106. Verified in play: day 1 deck, attack intro, waves, boss leap, kraken, hold, escape, sinking, end card.
+- Audio fix: sea wash (Sea/SeaNight) scaled by AudioDirector.SeaProximity — CoastManager sets it from distance to the water (quay, west beach, breakwater; from the camera during cutscenes); gulls only in SeaVoyage (aboard).
+
+## 2026-10-22 — Voyage polish: neon fishmen, anglerfish Moonbound, giant kraken, heel & slide, final shot
+- Full-moon fishmen glow neon cyan all over: FishmanBrain.MoonGlow (shared emissive material copies per source material, strength 0.3) from Frenzied and cutscene actors.
+- Moonbound = anglerfish brute (Blender, approved): Assets/Models/Anglerfish/Anglerfish.fbx (source ..\Blender\Anglerfish.blend): big head, jutting needle-tooth jaw, glowing eyes, lure on a stalk, muscular torso/arms/legs, dorsal + forearm fins. Ashvale/Build Anglerfish Visual (VoyageBuilder.BuildAnglerVisual) makes Prefabs/Resources/Visuals/AnglerVisual.prefab = OrcVisual rig with the parts on its bones (stock head hidden, sword hidden), materials in Models/Anglerfish/Materials. CharacterVisual.Tint skips AF_* parts. Boss scale FishmanBoss.Scale 3.1 (was 1.55), lure point light, bigger slam/lunge/charge radii.
+- Kraken: arms 33–42 m, 3.1 m thick, 18 segments; never still (swing, breathing curl, waves running up); bases further out (two between the hulls, one beyond the galleon); strikes every 2→0.9 s on people, deck and rails; grabs up to 3 sailors in Hold (never the survivor, not when <3 alive) and drags them under.
+- Kraken cutscene: the Kittiwake heels gradually to 17° over 6.5 s; the boss slides by the slope (friction until ~7°), fetches up on the rail, topples over it and falls between the hulls; a 30 m arm takes him.
+- Sinking cutscene: hero (lantern-lit) and survivor at the galleon's stern rail; follow shot behind her stern, then a fixed camera as she sails off into thickening fog (DayNightLighting.StormFog/ViewDistance/Color restored after).
+- Boarding waves: fallen fishmen are inert at once (no Corpse/loot, colliders + obstacles off) and sink away.
+- Kraken follow-up: every tentacle blow makes the Kittiwake shudder (Kraken.Jolt: damped roll/pitch + dip, Hold/Escape only). Special move "Seize" every 16–24 s in Hold: an arm rears over the hero (purple ring, 1.9 s to get clear); if caught the hero is lifted, carried over the side and dragged under → drowns (normal death flow). Sinking cutscene: Kraken.Engulf — every arm crashes down across her deck and sinks exactly as far as she does, then on under; the ship starts going down 1.6 s after the crash.
+- Kraken cutscene readability: the fall is filmed down the gap between the hulls from astern; the boss flounders waist-deep facing the camera, a 30 m arm bursts up right behind him, snatches him (held at joint 11), lifts him high kicking, then drags him under.
+- Ship fix: ShipRig gives walk colliders an up-facing mesh copy (UpFacing) — the Kittiwake's forecastle stairs faced down, so the NavMesh stopped half way and a click on the forecastle sent you into the cabin below. (The bow tip past the forecastle deck gear is still its own little island.)
+- "Protect the ship" rework (Hold):
+  - 10 arms, each mortal: HP = 6.5 × the hero's best hit (weapon or strongest spell; ~2750 for the test hero). A Tentacle.Body (Damageable + sphere, Enemy layer) rides the arm: on the deck where it lies, else the part nearest the ship; small world-space HP bar while stuck/just hit.
+  - After a strike the arm lies across the deck 8.5 s (Stuck), writhing and slowly dragging back — swords, spells and the crew (CrewMember targets stuck arms when no fishman is near) hit it. Cut down → slumps into the sea for good (inactive; later cutscenes only use living arms).
+  - A blow that would kill a sailor snatches him instead (carried off and under). Never the survivor or the captain (both Spared).
+  - Goal: cut down 3 (VoyageAttack.ArmsToKill). Ship HP bar via UI.BossBar.Scripted*: "The Kittiwake · tentacles cut down n/3 · 0:ss"; runs out at 40/48/54 s with 3/2/1 still to cut; all 3 down → lasts the minute.
+  - Ship HP 0 (or time up without 3) → Capsize: she rolls over, everyone slides into the sea, you drown → death → checkpoint.
+  - New checkpoint: BossBeaten sets ch3_kraken_begun + ch3_crew_dead bitmask and takes the coast checkpoint; a fall from there replays from the kraken cutscene (the boss going over), dead crew stay dead.
+  - Minute held → AbandonCutscene (captain: she's going down, across the plank — "No. She's my ship… I'll not leave her"); captain returns to the wheel and goes down with her (seen at the helm in the sinking cutscene).
+  - Survivor = random living non-captain sailor at the kraken; crosses with you. Saved for Chapter IV: number flag ch3_buddy (crew index), flags ch3_buddy_id:<npc id>, ch3_buddy_role:mage | fighter:<weapon item id>.
+- Voyage QoL: "Passage Out" turns in on boarding (Chapter3Story.Mark(Boarded) also sets met_captain and turns it in; VoyageManager closes it for saves already at sea). Every voyage side quest pays food + water (spyglass +2 waterskins, charm +2 salted fish/+1 waterskin). No sleeping from day-4 15:00 (VoyageManager.HoursUntilNoSleep; bunk sleep is capped so you wake before it). Spells can be changed aboard. Traders: Old Pim (shop_voy_galley: water, biscuit, fish, bread, tonic) and Bosun Kell (shop_voy_bosun: potions, regen, cutlass/boathook/harpoon, lantern, torches, repairs) — "Let's do business." in talk; in the fight NpcBrain.TradesWhenBusy opens their shop straight away.
+- Boarding fight: the plank's NavMeshLink is area 2 (Jump) and the crew's agents leave it out, and they only go for fishmen aboard the Kittiwake — they hold their own deck, the fishmen come across. No talking or trading with the crew while they fight (NpcBrain.TradesWhenBusy stays off). Crew HP doubled: captain 2400, others 1400–1600, regen 4, armor 12.
+- Kraken minute v3: every sailor but the survivor (and the captain) is taken during the minute — Kraken.PlanDoomed spreads their deaths 7–52 s, an arm comes for each (purple ring, tracks him, always takes him). Strike types: smash-and-lift (55%), smash-and-lie-there (killable), grab (purple ring: takes the sailor it was sent for, else the hero if still in the ring — instant death — else lies there). Hero grabs every 13–19 s.
+- AbandonCutscene: Kraken.Rampage keeps the arms smashing the deck (harmless), ship jolts, camera shakes on each blow (Kraken.Impacted). Sinking cutscene adds "It's just the two of us now."
+- The hero's agent leaves the plank area out from SetTheStage (can't walk over before the captain says go; the scripted crossing still works); restored when the voyage scene ends.
+- Deaths always count: GameSession.RecordDeathInSave writes the death count straight into the save file on every death (only that number), so rewinds, checkpoints, unsaveable fights and reloads keep it (not in test scenes / gallery / editor-started games).
+- Ship name plates: Billboard.HiddenByShip — plates of people in a cabin show only while the hero is in that cabin (not from the deck above or the main deck).
+- Tentacle HP now (hero DPS + 60) × 17 (weapon + every damaging spell on cooldown) ≈ 5170 for the test hero — cutting three down takes about 50 s.
+- Clicks look through invisible helper surfaces: PlayerMovement.PickGround (RaycastNonAlloc on Ground, nearest first) skips colliders whose renderer is off or named *Hidden* (ship WalkHidden_Ramps, the 13 house "Stair Ramp"s in Saltreach, hidden floors) unless the hit is within 1 m of the hero's own height. A click on your own deck/floor near stairs no longer sends you upstairs.
+- Stacking fix: ItemInstance.CanStackWith treats null and "" tags alike (items loaded from a save had "" and never stacked with newly picked-up ones — oil in a separate slot). All plain consumables (food, drink, potions, tonics; not rarity/durability items) stack to 100 (GameDatabase.ConsumableStack, enforced in GameDatabase.OnEnable; 15 assets updated); weight stays per item.
+- Lighthouse floors (TowerLevels): the hero's floor changes only once standing on a floor (floorY −0.15…+0.6); on the stairs the floor you came from stays shown — up and down.
+- Lighthouse spiral (StairWay scripted climb): a click above or below the hero mid-climb (|dy| > 0.6 m, via PlayerMovement.PickGround) turns them round; the climb runs over the whole foot→top list and finishes at whichever end is reached.
+- Lighthouse spiral v2: a click on any visible step (StairWay.StepUnder: nearest step to the mouse ray, first along it, skipping steps on hidden floors via TowerLevels.Hides) sends the hero up if it's above them, down if below — from the floor (StairWay.HandleClick, called by PlayerMovement before other picks; walks to the foot/top via PlayerInteraction.Begin) and mid-climb (reverses or keeps going). Clicks elsewhere during a climb are ignored.
+- Indoors (a house or the lighthouse), a click on a lower floor seen from above does nothing: ground hits more than 2.4 m below the hero are ignored (PlayerMovement), and interactables on another floor are ignored instead of being walked to (PlayerInteraction.InsideBuilding + SameFloor). Stairs still work (house stairs use InteractRange 500, the spiral its own step clicks).
+
+### Only your own floor is visible (houses + lighthouse)
+- `World/HouseLevels.cs`: each furniture renderer (`contents`) is sorted to a floor (cellar/ground/upper) at Start; inside, only the hero's floor's furniture draws (nothing from outside). NPCs, enemies, corpses, dropped piles, salt stashes and ground lanterns inside the house on another floor are hidden (renderers + name plates) every 0.2 s; restored on leaving.
+- `World/TowerLevels.cs`: loose props now include the ground floor and show only on the hero's floor; people on any other floor (above or below) are hidden.
+- Verified in Coast: netmaker house upstairs = 0 ground-floor props shown; lighthouse top = ground props hidden. Tests 106/106.
+
+### Lighthouse: taller, quieter sea, stair clicks, walls, missing textures
+- **Taller:** `SaltreachMap.LighthouseStorey = 7` (was 4.5), `LighthouseTop = 21`. `CoastBuilder.Lighthouse` uses it (door lintel fills the taller storey, windows mid-storey, steps are solid blocks of the new rise, lamp light range 52). Cutscenes up top use `SaltreachMap.LighthouseTop`; Saltreach reveal shot aims higher. Coast scene rebuilt.
+- **Sea sound:** `CoastManager.HeightFade` — full volume up to 2 m, about 0.22 at the lamp room (hero only, not cutscenes).
+- **Stairs:** `StairWay.StepUnder` only counts steps in front of the first real surface the ray meets (`FirstSurface`: hidden camera-side walls and hidden upper floors are looked through). Clicking into the lamp room no longer sends the hero down.
+- **Walls:** `TowerLevels` hides the camera-facing wall only on the hero's own floor; the storeys below stay closed when rotating.
+- **Magenta faces fix:** `TowerLevels` no longer collects renderers that start disabled (stair blockers, walk planes with no material), which the ground-floor change had made visible.
+- Verified in Coast (lamp room rotated 180°, hall). Tests 106/106.
+
+### Chapter III ending reworked: the captain calls it, the survivor runs the plank, 20 seconds for you
+- **AbandonCutscene (rewritten):**
+  - opens on the surviving sailor where he really is, hacking at an arm;
+  - the captain, beside his wheel, calls "Abandon ship! Over the plank to the galleon — both of you, NOW!";
+  - the survivor begs him to come; he refuses ("She's my ship... GO!");
+  - the survivor runs his NavMesh route to the plank, jumps up, sprints across onto the galleon and shouts for you.
+- **After the cutscene:** the survivor waits on the galleon's deck (`CrewMember.WaitAt`, invulnerable, faces the plank). The captain stays at the helm, and the plank opens.
+- **The 20 seconds** (`VoyageAttack.EscapeSeconds`, nothing on screen):
+  - the arms keep smashing the ship (it shakes) and keep attacking you (`Kraken.BeginEscape`): blows every ~1.1 s, 45% aimed at you, a grab every 6–9 s;
+  - you can't be grabbed while on the plank.
+- **Too late** → phase `Drowned` → **DrownedCutscene**:
+  - every arm wraps the Kittiwake and drags her under with you on deck, while the survivor shouts from the galleon;
+  - then the hero dies, and the checkpoint restarts from the champion going over (kraken → hold → abandon → 20 s again).
+- **Across in time** → SinkingCutscene (the survivor is already at the galleon's rail beside you) → fog → chapter end.
+- **Fix:** `VoyageScene.HideLive(false)` now re-shows only the NPCs it hid. Sailors already lost no longer come back after a cutscene.
+- **Gallery:** "Abandon ship" and "Taken down with her"; `DebugJump(Phase.Abandon / Phase.Drowned)`.
+- **Verified** in VoyageTest_Kraken:
+  - the full abandon cutscene;
+  - a grab during the 20 s → death → restart;
+  - drown at timeout → restart;
+  - crossing → sinking → chapter end.
+- Tests 106/106.
+
+### Chapter III ending fix + Chapter IV start (the ghost galleon)
+- **Sinking cutscene:** the hero (and the survivor) stand at the galleon's port rail on the main deck, turned toward where the Kittiwake went down, while the ship sails off. `CharacterAnimator` now measures speed relative to the parent, so actors carried by a moving ship no longer run in place.
+- **Chapter III → IV:** the end card has "Continue to Chapter IV" → `GameSession.BeginChapter4()`. It drops non-`q_ch4` quests, clears the coast checkpoint, sets the clock to 08:00 the next day and travels to the new scene `GhostShip` (`ArriveChapter4`).
+- **Ghost galleon** (`Scripts/Ghost/`, built by `Editor/Chapter4Builder.cs`, menu "Ashvale/Build Chapter IV"):
+  - **Ship:** stands still at the origin while the sea flows past (3.2 m/s) and wakes foam along the hull. Her green lamps are off. Sails and rigging are drawn half see-through (sails at 0.22 opacity) so they don't hide the deck.
+  - **Fog:** `StormFog` view distance 22, grey-rust by day. Fog sheets drift along the deck (`DeckFog`).
+  - **Light:** days are like a dusk (dim, rust-coloured sun). Nights are pitch black: ambient, sun, sky, fog colour, reflections, sea colours, the ship's emissive glow and the wake foam all go to 0 (`LateUpdate`).
+  - **The hero's light:** lamps and torches the hero carries give 0.65× range and 0.85× intensity in the fog; restored on leaving.
+  - **Safe deck:** `Sheltered`, regen ×2.5; thirst only, as at sea.
+  - **Fishing:** `WaterFishing.AtSea` lets the hero cast from the rail; all the water counts as deep.
+- **Fix — decks:** `ShipRig` also draws the up-facing copy of walk meshes. The galleon's main deck was modelled facing down, so the sea showed through it.
+- **Fix — stairs:** the model's stair walk surfaces stop short of the decks above. Hidden ramps (`Hidden_Ramp`, Ground layer) now lead to the stern castle (port and starboard), the forecastle (both sides) and the poop. NavMesh paths to all three are complete.
+- **The survivor** (`npc_c4_<sailor>` from the `ch3_buddy_id:` flag, default Jory):
+  - fishes off the starboard rail with a rod, a line and a float (`BuddyFisher`);
+  - dialogue `dlg_c4_buddy` uses the new `EffectKind.Custom` and the `DialogueActions` registry:
+    - "c4_fish": 0–5 raw fish once per game day (`ch4_fish_day`);
+    - "c4_rod": a spare rod if you have none;
+  - sleeps 8 h a day at a different random hour each day: he is hidden in the tent, "z Z z" shows above it, and the tent's sleep option is greyed out with "no room for two".
+- **Camp** (`GhostProps`):
+  - **Tent** (`c4_tent`): sleep until dawn or dusk; saves (`HeroRest.SleepOnGalleon`).
+  - **Mana Roaster** (`c4_roaster`): cooks raw food for 5 mana per piece (`CookAll(limit)`), no fire.
+  - **Water Filter** (`c4_filter`): drink, or fill waterskins.
+- **Deckhouse** (starboard, local (4.3, 15.4)): an empty room using `BuildingInterior`. A black stair leads down with fog rising out of it; clicking it (`FogStairs`) only gives "not yet" lines.
+- **Intro cutscene** `GhostIntroCutscene` (first arrival):
+  - the galleon in the fog, and the hero at the rail;
+  - the survivor drags up his bundle and says he grabbed the gear while the champion came over the rail;
+  - the tent, the roaster and the filter grow up out of the deck one by one;
+  - he goes off to fish. Then the camp is up, the flag `ch4_camp` is set and the game saves.
+- **Saving:** at the end of the intro, each new morning, and in the tent.
+- **Music:** new `MusicKind.GhostShip`, made by `SynthClips.Ghost`:
+  - a slowly beating low D drone with a minor-second rub and a faint tritone;
+  - sour chords, 8 s each;
+  - an out-of-tune music box;
+  - far-off sliding wails and knocks on the hull.
+- **Tests:** `Tests/Chapter4Test_Intro|Camp|Night.unity` (`Chapter4TestStarter`); gallery Chapter IV "Adrift". EditMode tests 106/106.
+
+### Chapter IV: the survivor's own life (`Ghost/BuddyLife.cs`, `BuddyNeedsPanel.cs`)
+- **Food and energy**, run on the game clock in 10-minute steps; it catches up over sleeps and loads, at most 3 days back. Stored in flag numbers: `c4_bfood`, `c4_benergy`, `c4_bbasket`, `c4_btime`, `c4_bdown`, `c4_brecover`.
+  - Food: −4.5%/h.
+  - Energy: −6%/h awake, +12.5%/h asleep (his 8-hour sleep happens at a random hour each day).
+- **Fishing:** every waking hour he catches 0–3 fish (42/35/17/6%, halved when his energy is below 15%) into a basket that holds up to 40.
+  - Below 65% food he eats from the basket until 90% (each fish +22%).
+  - "Any fish to spare?": he eats his fill first, then hands over everything left. No more once-a-day limit.
+- **Collapse:** at 1% food he collapses at the rail (lies on his back, the rod out of the water). A warning appears and the flag `c4_buddy_down` is set.
+  - Talking to him gives "Feed him...", which opens the service `c4_feed`. It lists up to 5 kinds of food from your bag, with how much each fills him; raw fish counts at 70% of the cooked value.
+  - After feeding, he gets up an hour later and goes back to fishing.
+  - If nobody feeds him for 4 h, he dies (`c4_buddy_dead`): the body stays lying, can't be clicked, and has no name plate.
+- **His gauges:** while you talk to him (or stand near him while he's collapsed), his name, food and energy gauges show at the top of the screen, plus how many fish are in his basket.
+- **Verified in Chapter4Test_Camp:** catch and eat over 10 h; give-away; collapse; feed window; recovery; death.
+- EditMode tests 106/106.
+
+## Chapter III fail/restart polish (verified)
+- Kraken tentacles now grab more often (stick chance 0.8, was 0.55).
+- Failing the minute (capsize → drowned) restarts from the moment the fishman boss went overboard with exactly the crew who were alive then: `BossBeaten(int keepDead)` keeps the saved dead-mask instead of recomputing it from the (inactive) crew. Verified: crew 4 and 7 killed → after restart 0,1,2,3,5,6,8,9 fight in Hold.
+- Skipping the kraken cutscene leaves no boss on deck: `StoryScene.Carry(actor, parent)` records carried actors and `Complete()` destroys them (skip-safe).
+
+## Chapter III boarding + kraken tuning (verified)
+- Ghost ship arrival cutscene: the approach shot is now taken from far out to starboard (72 m) with a fixed aim on the berth beside the Kittiwake, so the 90 m galleon never passes through the camera; she glides into the held frame alongside.
+- The arrival cutscene shows plain fishmen on her deck (the first wave); the glowing frenzied ones remain the third wave (`FishActor(..., frenzied=false)` / `PlainFishActor`).
+- Tentacles about half as tough: arm HP = (hero dps + 60) × 8 s, clamped 700–9000 (was × 17, 1500–20000). Test hero: 2433 per arm.
+- The ship health bar no longer shows a countdown (label: "The Kittiwake · tentacles cut down n/3").
+
+## Chapter IV: the Hold Below + sanity (built, verified in play)
+- **Sleep limit:** at most 12 h of sleep in any 24 h of game time (rolling log in flags `sleep_end0..7` / `sleep_len0..7`); every bed/tent/inn/campfire checks `HeroRest.CanSleep`; a longer sleep wakes you early.
+- **Sanity** (`Survival/HeroSanity.cs`, only while `HeroSanity.Active` — the galleon, the hold, the tests): 0–100, saved in `SurvivalData.sanity` (old saves = 100). Drains: frights, enemy fear auras, total darkness without a light (0.5/s). Restores: tent sleep +40 (share for naps), cooked food +3, **Salt Tea** (`item_salt_tea`, +20). HUD: 4th round gauge (eye icon `hud_sanity`) pulsing while something drains it.
+- **Effects** (`VFX/SanityFx.cs` + `Shaders/SanityScreen.shader` as a URP Full Screen Pass "Sanity Screen" on PC/Mobile renderers, material `Materials/SanityScreen.mat`): <50 desaturated + sickly cast; <30 darkness closes in by distance from the hero + edges; <15 liquid warp/double image (no camera spin); 0 heavy blur + `SanityPhantoms` (up to 3 phantoms through walls, no XP/loot) until back to 10.
+- **The hold** (scene `ShipHold`, dungeonId "hold", `DungeonConfig_ShipHold`, `ShipHoldGenerator`): 3 decks 84×17 cells (168×34 m), stern ladder up / bow hatch down (floor 3's hatch nailed shut for now); bays and cabin rows off a gangway, bulkheads with doorways, crawl-ways along the hull. Dressing `ShipHoldDress` (ribs, lanterns mostly dead + flicker, gun deck cannons/hammocks/kegs, orlop crates/barrels/sacks/rope/chains, bilge black water + timbers/bones/weed), salt-circle safe corner per deck. Enter by the black stairs (`FogStairs` → fog veil → `GameSession.HoldScene`/`ArriveHoldTop`); ladder up returns to the top of the stairs (`ArriveFromHold`). Death = Mossfang style (snapshot at the stairs, wake at the top of them).
+- **Hauntings** (`HoldBuilder`): Drowned Deckhand, Bone Corsair, Bone Musketeer, Wailing Shade (through walls, wails), Rag Man (`CreatureKind.RagMan`, moves only when unwatched), Bilge Lurker (under water, bursts out), elites Drowned Bosun and Captain's Shade, Phantom. `SpookyEnemy` (auras + behaviours), `SeaDress` (bone/drowned looks, tricorns, musket, weed, chain). Loot `Loot_Hold*`.
+- **Frights** (`FrightTrap`): plank −8, corpse −12, door slam + lamp out −5, porthole face −8, ghost through you −10, hanged man −12.
+- **Tests:** `Chapter4Test_Hold`, `Chapter4Test_Sanity` (panel F9: slider, 100/50/30/15/0, spawn each haunting, fire each fright, jump decks, god mode); the hold tests give a storm lantern, oil and Salt Tea. EditMode `HoldTests` (109/109).
+- Known: hauntings and props are still primitive-built (to be replaced by proper models); the hold's enemies respawn each visit (expedition state).
+
+## Chapter IV: the Chained Hall, the Four Seals, deck water (built, verified in play, 110/110 tests)
+- **Chained Hall** = hold floor 4 (`ChainedHall.cs`, handmade 40×30): gallery at the stern end 3 m up, grand staircase (solid steps in the NavMesh root), four 2×2 pillars (solid shafts), the hall floor, three branch stairs at the far end (undead / silent / chapel — placeholders that say "opens soon"). `ChainedHallStage`: Ezra Holloway (NPC `npc_c4_ezra`, dialogue `dlg_c4_ezra`) frozen in the middle, four sagging chains to the pillars with drain motes flowing from him into the pillars, rune rings + seal lights, braziers along the walls, frost ring and breath. `SealPillar` (interactable): relic in bag → seal breaks (flag `c4_seal_<key>`, chain falls, Ezra's line); all four → `c4_seals_all`.
+- **Cutscene** `ChainedHallCutscene` on the first visit (flag `c4_hall_seen`) → main quest **The Four Seals** (`q_c4_four_seals`, Flag objectives). Relics: `item_bosun_whistle` (ask the crewmate once the hall is seen — `c4_whistle` action; or take it from his body), `item_captain_compass`, `item_chaplain_rosary`, `item_gunner_flint` (branches, not yet placed). Icons drawn.
+- Safe zone at the stairs' foot (salt circle, radius 10): spell swapping allowed there (`SkillAssignPanel.InTown`), the teleport scroll goes **up to the deck tent** (`ArriveScrollDeck`); the black stairs offer "hold" or "straight to the hall" once the hall is known (`FogStairs.ChoiceService`, `ArriveHoldHall`).
+- Hold's `floorCount` = 4; `DungeonManager.IsHallFloor`.
+- **Deck water:** rope-and-bucket at the port rail (`ServicePoint.RopeBucket`, `GhostProps.RopeBucket`): haul = `item_bucket_seawater` (needs/returns `item_bucket_empty`); the filter takes a bucket (+4 drinks, max 8 stored in flag `c4_filter_water`), drink (1) or fill a waterskin (2). The crewmate hands you one waterskin when the camp is up (`c4_skin_given`), never another.
+- Design doc updated with all decisions (Ezra Holloway, relics, branches, stealth light rule, holy bomb recipe).
+
+## Chapter IV: the three stairs below the hall (built, verified in play, 111/111 tests)
+- **Floors** (`Dungeon/HoldFloors.cs`, hold `floorCount` = 12): 1–3 decks, 4 Chained Hall, 5–7 Silent decks, 8 Still Hall (great ghost), 9–10 Dead Men's decks, 11 Captain's Hall (lich), 12 Chapel. The hall's three stairs go to 5 / 9 / 12 (`BranchStairs` → `DungeonManager.GoToFloor`); `HoldLayout` builds the handmade halls (`Dungeon/BranchHalls.cs`: `StillHall` 64×18 with cargo cover, `CaptainsHall` 70×16 with graves, `Chapel` 30×26 oval with three side rooms) and `CaveGenerator` for the generated decks with the real floor number; `DungeonConfig_ShipHold.floors` has 12 entries (packs 0 on silent floors and halls, 7–9 on the dead decks). `FloorLabel` names them on the HUD. The sanity test panel jumps to 4/5/8/9/11/12 and hands out bombs, makings, glasses, relics.
+- **Holy bombs** (`Ghost/HolyBomb.cs`): `item_holy_bomb` = sea salt + lantern oil + sailcloth, crafted by the crewmate (`c4_bomb` dialogue choice → `HolyBomb.Craft`); right-click drops one as a mine (`HeroInventory.DropAt`); a ghost over it dies / a silent ghost is banished / the great ghost takes a hit, and the blast douses other bombs within 2.5 m; pick a bomb back up by clicking it. Sea salt comes off the deck filter cloth (`c4_filter_salt`), sailcloth from hold loot and chests, a few of each in the Still Hall sea-chest.
+- **Silent stair** (`Ghost/SilentGhost.cs`, `SilentDeckStage.cs`): no packs, 5–7 ghosts per deck that can't be hurt; sight cones (4.5 m + 1.5 m per unit of the hero's light), curious → walk to light, chase → sanity drains 1.1/s per chaser, touch −6; hide in lockers (`HidingSpot`) or stand in the dark; **ghosts are drawn to light — a smaller light means less attention** (`Stealth.Visibility` from `HeroLight.LitRange`). Eye meter HUD (`SilentDeckStage.Eye`, hud_sanity sprite). No safe zone on these floors.
+- **Still Hall** (`StillHallStage.cs`, `GreatGhost.cs`): the Chaplain on his rounds between cargo stacks; being seen fills his awareness → charge = death; 5 holy-bomb hits with phases (faster, wider sight); dead → `c4_great_ghost_dead`, rosary pedestal on the dais opens (`RelicPedestal`).
+- **Dead Men's stair** (`Ghost/DeadMen.cs`): new hauntings Plank Corpse (Riser — rises from under the planks), Bone Hound (Jackal creature, packs of 3–5), Plague Sailor (Plague — necrotic cloud on death, drains 4/s), Shadow (spawned by `ShadowSpawner` on the dead decks under 30 sanity, max 2, dies when sanity ≥ 35, no loot); shelf rooms in the secrets (potions, tea, bomb makings). **Captain's Hall**: the Captain as a lich on the throne (`enemy_captain_lich`, 4200 HP, Holy ×1.6, `CaptainSkills`: 3-bolt necrotic fan 30 each, raises 2 plank corpses from the nearest graves, dread howl −12 sanity + knockback within 7 m); his hits curse (`CurseSource` 6 sanity, at most once a second); dead → `c4_captain_dead`, compass pedestal.
+- **Chapel** (`Ghost/ChapelStage.cs`): statues Lookout N / Gunner E / Helmsman S / Chaplain W (click to turn a quarter; the Chaplain shows the manuscript), braziers between carpet and statues, plates at the rose's points, three lamp-glasses (`item_glass_red/blue/gold`) in the side rooms (sea-chest, hook, behind powder crates you shove aside), three letters on tables (`ReadablePage` full-screen page, Esc/click closes, gameplay blocked). Solve: red N, blue E, gold S, Chaplain dark; all four facing the compass; walk plates N,E,S,W. Wrong plate: lights out, whisper, −5 sanity, restart. Solved → `c4_chapel_done`, white flare, flint pedestal rises in the centre. Progress in flags `c4_chapel_glass<i>` / `c4_chapel_face<i>`.
+- Verified in play: floors 5, 8, 9, 10, 11, 12 load with no errors (ghosts/lockers/eye, great ghost + pedestal, packs with hounds/plague sailors, lich + skills, chapel glasses/letters/statues; puzzle solved by script, wrong plate costs 5). The lich fight killed an undefended test hero in ~15 s → bolts 42→30, basic hit 58→40, curse throttled. EditMode `HoldTests` + branch-halls test: 111/111.
+- Still to do: Blender models (Ezra, scarecrow, ghosts, lich, great ghost, hauntings) for approval; the Chained Hall branch stairs' "opens soon" placeholders now go down for real.
+
+## Chapter IV models (approved 2026-10-23, exported, in play)
+- Source `Blender/Chapter4_Hauntings.blend` (one collection per model), exports in `Assets/_Game/Art/Chapter4/*.fbx`, textures in `Art/Chapter4/Textures`, CC0 packs kept in `Blender/packs/` (outside Assets).
+- **Rigged (KayKit CC0 skeletons/adventurers re-dressed, drowned palette):** Bone Corsair (tricorn, weed), Bone Musketeer (bandana, musket), Plank Corpse (plank nailed across the ribs, skull nail), the Captain (bicorne, coat, epaulettes, witch-light), Ezra Holloway (frost-pale rogue body, iron collar, shackles with chain links, beard, rime). Animations are KayKit's: Idle / Walking / attack / Death_A / an "Interact" clip (Spawn_Ground for the corsair, Skeletons_Awaken_Floor for the plank corpse, Spellcast_Raise for the Captain).
+- **Modelled from scratch:** Silent Ghost (hooded wraith, void face, burning eyes, reaching hand, rope, shreds), the Chaplain (3.5 m, spread arms, stole, bone rosary with cross, warm eyes), Rag Man (post + spar, oilskin coat stuffed with straw, sack head with stitched mouth, hook, gull skull), Bone Hound (block-bone dog with ribs, rope collar, weed, leg pivots Leg_L0/L1/R0/R1 + Tail for CreatureVisual's gait).
+- **Unity side:** `Editor/Chapter4VisualsBuilder.cs` (menu Ashvale/Build Chapter IV visuals): URP Lit materials by name (emission on eyes/glow/frost) remapped onto every FBX, import settings (Generic rig, looping idle/walk), an AnimatorController per rigged model with CharacterAnimator's parameters, prefabs `Prefabs/Resources/Visuals/C4_*.prefab`, creature models `Art/Resources/Creatures/{Ghost,GreatGhost,RagMan,BoneHound}.prefab` (Body pivot), definitions assigned (`HoldBuilder` calls `AssignDefinitions` so rebuilding the hold keeps them). New: `EnemyDefinition.creatureModel`, `CreatureVisual.Build(..., modelName)`, `NpcDefinition.visualPrefab` (Ezra), `GreatGhost` loads `Creatures/GreatGhost`. Wailing/Captain's shades, phantom and shadow now use the Ghost model via CreatureKind.Ghost. `SeaDress` skips C4_ visuals (they come dressed); tints are skipped for them (a tint overrides untextured colours).
+- Verified in play: lineup of all hauntings on the gun deck (walk/attack animate, musket smoke, lich bolts), Ezra in the hall, the Chaplain in the Still Hall. Tests 111/111. Credits updated (KayKit CC0).
+- Known: the hound/ghosts/rag man are static meshes animated procedurally (bob/gait), no skeletal rigs; the Ezra model is the chunky KayKit style (user approved).
+- Deck fog toned down (2026-10-23): 20 sheets at alpha 0.11 (was 34 at 0.2), fog wall at 32 m / strength 0.8 (was 22 m / 1.0), the hero's lantern dimmed less on deck (range ×0.8, intensity ×0.95).
+- Scenes reorganised (2026-10-23): `Scenes/Title.unity` stays at the root; `Chapter1 Ashvale/` (Town, Dungeon), `Chapter2 Sunscar/` (Desert + its NavMesh/Terrain folder, Canyon, Temple), `Chapter3 Saltreach/` (Coast + folder, Voyage), `Chapter4 Galleon/` (GhostShip, ShipHold), `Dev/` (Sandbox + NavMesh), `Tests/` unchanged. Moved with AssetDatabase (GUIDs kept), build settings fixed, every editor builder/pass path updated. Runtime loads by scene name, so nothing else changed. Verified: Title → new game → Town → Dungeon; tests 111/111.
+
+## Title menu follows the save's chapter (standing rule)
+- **Rule (user, 2026-10-23): the main menu always shows the chapter the save is in — its backdrop AND its background music.** Every new chapter must add: `TitleScene.SaveInChapterN()`, a `LoadX()` backdrop, the subtitle in `TitleMenu`, and the music/ambience branch in `AudioDirector` (title section).
+- Chapter IV done: `TitleScene.SaveInChapter4()` (scene GhostShip/ShipHold or flag `chapter4_started`) loads the GhostShip scene additively; `GhostShipManager.TitleBackdrop()` spawns only the galleon, camp, wake and deck fog (no hero, no survivor, no saving). Grey late morning (10:30), the camera circles her at 50 m; fog 60→124 m so she reads clearly while the horizon is a solid grey wall (camera clears to the fog colour, no sky band). Subtitle "Chapter IV · The Galleon". Music `GhostShip`, ambience `Sea`. `DayNightLighting` storm view distance clamp raised 60 → 200 m (only the title uses more than 60).
+- Testing rule: copy the user's save aside before any play test that could start a new game (a new-game test overwrote it once; restored from .bak, extra copy in `user_backup_20261023_1745/`).
+
+## Deck fixes + gear wear (2026-10-23)
+- **Buckets:** new icons — empty bucket shows a dark open inside, the full one water to the brim with splashes (the UI tints icons one colour, so the shapes had to differ).
+- **Filter:** salt clogs it at 20 (`GhostShipManager.FilterSaltMax`): pouring is blocked until the salt is scraped off (stored clean water can still be drunk). The window shows "Clean water n / 8 · Salt on the cloth n / 20".
+- **Service window** sizes itself: the description is measured and the buttons go below it, button labels wrap/shrink to fit, the window grows to fit (no more text over the buttons).
+- **Tent:** while the crewmate sleeps in it you still can't sleep, but "Wait until he wakes (n h)" skips the time awake (`HeroRest.WaitFor`: hunger/fatigue tick as if awake), then the tent is yours.
+- **Gear wear** (`HeroInventory`): *magic gear* = role Mage or any Spell power / Max mana / Mana regen / Intelligence bonus (staffs, robes, hats, amulets, rings): every spell wears each worn piece by `MaxDur × MagicPower × cost / magicWearCasts(450)` — MagicPower 0.5–3 from its magic bonuses, upgrades and rarity; cost = manaCost/40 clamped 0.5–2. *Clothes* (protection gear, rain hat/coat, or armour ≤ 1.5, not rings): wear over time (240 game hours) and every physical hit tears every worn piece by 0.8 × (1 + dmg/40). *Armour*: one random piece per hit (0.5) + slow time wear (1200 h). Jewellery 900 h, magic 1500 h of time wear on top. Measured: 20 spells → Ghostwood Staff −13 %, officer's coat −9 %; 5 hits of 30 → tricorn/goggles −14 %; 24 h → hat −10 %, armour −2 %. Tooltip says how each piece wears.
+- The staffs, rings and amulets that never wore now have durability (old saves load them full).
+- **Chapter IV gear** in the hold's loot (gear pool was empty before): Drowned Officer's Coat, Witch-Light Hood, Sea-Glass Pendant, Ghostwood Staff (mage); Drowned Man's Signet; Salt-Crusted Tricorn, Bosun's Oilcloth, Boarding Boots; Barnacled Gauntlets, Captain's Bone Ring (warrior). Drops from hauntings (6 %), shades, the Rag Man, elites (65 %) and hold chests (35 %).
+- Tests: `GearWearTests` (classification, stronger magic wears faster, old jewellery breakable + hold gear pool) — 114/114.
+
+## Chapter rule for items, crewmate trade & cooking, deck fixes (2026-10-23)
+- **Rule: each chapter's quest items and maps vanish when the next chapter starts** (`World/ChapterItems.cs`: id → chapter table for Ch I–III; `GameSession.Update` runs it once per chapter, flag `items_purged_ch<n>`, so old saves are cleaned on first load). Removes from bag, bag sections, worn slots and guild storage. New chapters must add their items to the table.
+- **Crewmate's own things** (`WorldStash.Buddy`, 12 slots, saved as `SaveData.buddyItems`; old saves = empty): he starts with his own refillable Sailor's Waterskin (flag `c4_bstash_seeded`). Dialogue (now in 3-choice tiers): "What have you got on you?" opens `UI/BuddyTradeWindow` (his things left = click to take; yours right = click to give the stack; his food/energy as round gauges, his basket count). Hidden: "There's something else..." → whistle / holy bomb / "A few questions" → rod / where / below.
+- **He eats and cooks for himself** (`BuddyLife`): hungry → cooked food from his things (what you gave him first); with fewer than 3 cooked fish and a catch in the basket, every couple of hours he cooks a few — live, he walks to the roaster, works the lid, walks back (`BuddyFisher.CookTrip`). Raw fish only if he's starving. "Any fish to spare?" keeps 2 back when he has nothing cooked.
+- The waterskin the crewmate hands you is now the refillable Sailor's Waterskin (was the one-use Waterskin).
+- **His rod stays propped at the rail while he sleeps** (`GhostShipManager.ShowRailRod`): click it and fish there (`FishingSpot.rodHere`, deep water, no rod needed).
+- **Energy drains on the galleon** like in Saltreach (the galleon was counted as "town" and recovered fatigue).
+- **Deckhouse with the black stairs was unreachable:** the door lintel (2.0 m) was below the NavMesh agent height, sealing the doorway. Door now 2.35 m high, 1.6 m wide, cabin 2.8 m, lintel without collider. Verified: path from deck to the stairs complete.
+- Verified in play (camp test): purge removed 4 stale items; trade window; giving 2 cooked fish then hunger 40 % → he ate 3 (→ 97 %); rod at the rail → fishing started without a rod. Tests 114/114.
+- Follow-ups (same day): "Any fish to spare?" removed — his catch goes straight into his things as real raw fish (old saves: the basket number is converted on load), he cooks from those raw fish, and you take whatever you like in the trade window. Dialogue: hello = What have you got on you? / There's something else... (whistle, holy bomb) / A few questions (rod, where, below). Trade window shows his food and energy as round icon gauges.
+- **Sanity on deck:** it no longer drops there except in total darkness without a light of your own; by day or with your own lamp/torch it slowly recovers (`HeroSanity.DeckCalm` 0.12/s). Fixed two things that made the night deck count as lit: moonlight (the galleon puts the sky out after the lighting runs — `GhostShipManager.Darkness` now tells sanity) and the hero's own staff glow (only a carried lamp/torch counts now).
+
+## 2026-10-23 evening — hold loot, poop hatch, holy-bomb side quest, gallery
+- **Hold loot (Ch IV):** no gold and no junk anywhere in the hold. Drops are food, potions, mana, lamp oil, torches, tea, sailcloth; skill tomes are rare (0.25–3.5 %); gear is rare (2 % common → 45 % locked chest). New `item_ships_key` "Rusted Ship's Key" drops from kills (6 % common, 25 % rag-men, 60 % elites, 10 % chests).
+- **Locked chests:** `FloorSettings.lockedChance/lockedChestLoot/chestKey`; 40 % of hold chests are locked (seeded `floor:N/chestlock:id`), show a padlock, need one key (used up), and fill from `Loot_HoldLockedChest`. Unlock is remembered by the flag `<dungeon>_unlocked_f<floor>_c<id>`.
+- **Dropped items** no longer cast real light — only the glowing ring and icon.
+- **Hold entrance moved** from the deckhouse to the poop deck (two flights up at the stern): `GhostProps.BuildPoopStairs`, spot (0, −35.6) in ship space, tilted to the deck. The NavMesh path from the deck is complete. The deckhouse stays as an empty shelter.
+- **Side quest "Salt and Sailcloth"** (`q_c4_holy_bombs`, self hand-in, 400 XP):
+  - Ezra's "How do I stand against what's down here?" hints you'll need holy bombs and starts the quest.
+  - The crewmate's "Can you make anything?" answers with the bomb recipe once you have the hint, and offers to make them.
+  - The first bomb completes the quest.
+  - Ezra's and the buddy's dialogue were regrouped to fit the 3-choice limit; Ezra's "stairs" option had been hidden by that limit.
+- **Gallery rule (user):** every new cutscene goes into the Cutscene Gallery. Added "The Chained Hall" to Chapter IV.
+- Ch IV quest items (glasses, relics, ship's key) are purged at the start of Chapter V via `ChapterItems`.
+
+## 2026-10-23 late evening — lantern, keys, ghost chests, buddy scenes, quick slots, crafting, Hold Chart
+- **Lantern in the hold:** the carried light reaches ×1.45 further and ×1.3 brighter below decks than on deck (`HeroLight.HoldRange/HoldIntensity`). Silent-ghost visibility divides the range back, so stealth is unchanged.
+- **Ship's key:** it's an ordinary item you can drop with right-click. Clicking it in the bag opens the nearest locked chest within 3.2 m.
+- **Ghost chests:**
+  - 18 % of the unlocked hold chests are traps, and they're empty.
+  - Opening one causes FEAR: the hero turns away and staggers off for 1 s, slowed and out of your control, and can't attack or cast (`StatusEffects.ApplyFear`, `CantAct`). It also costs −8 sanity.
+  - 1–3 random monsters already walking that floor rise out of the chest, so deeper floors give tougher ones.
+- **Teleport scrolls** now drop sometimes: 2.5 % common, 15 % elite, 8 % chests, 30 % locked chests.
+- **Crewmate collapse and death:**
+  - He dies after 2 game hours unfed (was 4).
+  - "He collapses" plays once per collapse, live or found later. It shows the hours left.
+  - "Alone" plays when he dies, then counts as the hero's death. The reload leaves at least 30 min to feed him (`BuddyLife.MercyAfterReload`).
+  - You can't sleep in the tent while he's lying at the rail. Saving is blocked while his death is pending.
+  - Both scenes are in the cutscene gallery.
+- **Safe-zone sleep in the hold** now restores sanity like the tent does (+40 for a full sleep).
+- **Quick slots hold the potions themselves:**
+  - Dragging a stack onto a slot moves it out of the bag; right-click puts it back.
+  - Picked-up potions of that kind go into the slot first.
+  - Saved in `inventory.quickCounts`. On old saves, the linked potions move from the bag into the slots on load.
+- **Crafting window** (`BuddyCraftWindow`, service `c4_craft`), opened with "Can you make anything?":
+  - Recipes: Holy Bomb (once Ezra has told you about them), Torch (2 sailcloth + oil), and one "Chart: <deck>" per chart leaf you carry.
+  - Each recipe lists what it needs, have/need, and Make one / Make all.
+  - The old craft and bombs dialogue nodes are gone.
+- **Hold Chart** (`item_hold_chart`, bound to Ch IV, purged at Ch V), a book:
+  - **Starting book:** found in a plain chest on the Gun Deck and covers that deck.
+  - **Leaves:** each deck below has a `Chart Leaf: <deck>`. It lies mid-deck with a glowing icon (no light), and its monsters drop it 5 % of the time while it's still wanted.
+  - **Upgrading:** the crewmate copies a leaf in, and the book gains that deck.
+  - **Reading:** Tab below decks or on the galleon, or click the book. One deck per page with Previous/Next and a page-flip.
+  - **What a page shows:** stairs up, the way on (the hall's three stairs), the safe corner, you, and only the rooms you've walked.
+  - **Persistence:** seen rooms are kept in the save as 4×4-cell blocks per deck (`c4_seen_f<n>_<k>`), because the hold is rebuilt every visit.
+  - Its tooltip shows the chart level and its decks.
+- New icons `item_hold_chart.png` and `item_chart_leaf.png` (drawn here).
+- **Storm lantern:** when its oil runs out it goes dark and stays in your hand; it isn't destroyed. An empty lantern no longer counts as a light for sanity, the Rag Man or the fishmen (`HeroLight.HasLight`). It now drops rarely in the hold: common kills 0.4 %, rag-men 2 %, elites 6 %, chests 4 %, locked chests 12 %.
+- **The hold remembers between visits:** `GameSession.Hold` is saved as `SaveData.hold` (kills, looted and sprung chests, explored cells, placed lanterns). A cleared deck stays cleared when you come back from the deck; otherwise the usual survivor regrowth applies. Dying below decks restores the hold as it was when you went down. Older saves have an empty hold.
+- **Salt Tea recipe (crewmate):** 1 Bucket of Seawater + 1 Tea Leaves → 2 Salt Tea, and the empty bucket comes back. New `item_tea_leaves` (Material, icon drawn here) drops in the hold: common 8 %, shades 5 %, rag-men 15 %, elites 30 %, chests 25 %, locked chests 40 %.
+- **Lamp oil** weighs 0.1 kg a flask (was 0.4).
+- **Crewmate's catch** is 0–5 fish a day in total (weighted toward 2–3), each landing at a seeded hour between 06 and 21; none while he's worn out. Before this it was 0–3 every waking hour.
+- **Every chest in the hold is locked** (`lockedChance = 1`). 35 % of them hold the richer locked-chest haul, the rest ordinary chest loot. Ghost chests are locked too. Ship's keys drop more often: common kills 12 %, shades 8 %.
+- **Crafting from the start:** the crewmate's window lists the Holy Bomb from the beginning; Ezra's hint is no longer needed. It now costs an Empty Bottle + salt + oil + sailcloth. The chart recipe is always listed: without the book it tells you where to find it, with the book it copies leaves in.
+- **Torch** = 2 sailcloth + 1 Ship's Pitch. Lamp oil is for the lantern only.
+- **New drops in the hold:**
+  - `item_empty_bottle`: common 10 %, shades 6 %, rag-men 20 %, elites/chests 30 %, locked 40 %.
+  - `item_ship_pitch`: common 10 %, shades 4 %, rag-men 20 %, elites/chests 30 %, locked 30 %.
+  - Both have icons drawn here.
+- **Rule (user):** every chapter has its own skill books and gear; nothing repeats from earlier chapters.
+- **Chapter IV tomes** (only in the hold, replacing the old chapters' books in its loot):
+  - Salt Lance (Holy lance, slows)
+  - Corposant (green Lightning chain, 5 jumps)
+  - Drowned Bell (Holy meteor-style toll, stun 1.6 s)
+  - Lamplight (Holy nova, stun 1.2 s)
+  - Soul Tether (Spirit drain)
+  - All are cloned from earlier spells with stronger numbers, and each has its own skill and tome icon drawn here.
+- **Chapter IV gear** is now 15 pieces, every one with its own icon: the 10 earlier ones plus Boarding Axe, Bosun's Marlinspike, Hatch-Cover Shield, Salt-Rimed Mask and Chaplain's Mitts. The hold's gear pool holds only these.
+- **Running:** hold Left Shift (rebindable, "Run (hold)") while moving to go ×1.6 speed. It drains 18 stamina/s and stops stamina regen. Run out and you're winded until stamina is back to 25 %. No running while rooted, feared or in a cutscene.
+- **Names at night** (`World/NightNames.cs`): after dark, name plates (`Billboard`: people, buildings) and enemy name/health bars only show within reach of the hero's light (light range ×1.1), or 6 m without a light. Unchanged by day. "Dark" means the clock's night, Saltreach's dusk and night, and the galleon's pitch-black. Tested on the galleon at 23:00: Jory's name hidden at 8 m, shown at 2.7 m.
+- **Bind a Hold Chart:** if you have no chart book (never found it in the Gun Deck chest, which now needs a key), the crewmate binds one from 2 sailcloth. It starts with the Gun Deck page, and the leaves you carry can then be copied in. The book in the Gun Deck chest stays until one is found or bound. The user's save: two leaves (Orlop, Bilge) and no book.
+- **Deckhouse sea-chests:** two chests against the deckhouse's outboard wall, 4×3 slots each (`DeckChestWindow`, services `c4_chest_0/1`). Click a bag stack to put it in, click a chest stack to take it out. Quest-bound items stay on you. Contents are kept for good in `WorldStash.DeckChests`, saved as `deckChestA/B` (empty in older saves).
+- **Rule (user):** after every play test, open the Title scene in the editor so the user doesn't have to switch scenes.
+- **Hold: chests keep their contents, monsters come back** (supersedes "cleared decks stay cleared"):
+  - Every new trip down clears every deck's kills, so all monsters return. Kills still hold within a trip.
+  - Each pack stands at a new random spot every trip: at least 12 cells from where you come down, 7 from the safe corner, and 8 from the other packs. The spots are fixed for the trip (`visitSeed`).
+  - Chests remember what you left in them (`FloorDiff.chestLeft`, saved as `chestLeftIds/Items` JSON), so an opened chest isn't re-rolled.
+  - The Gun Deck chart isn't added twice.
+  - Tested: 13 alive again after a trip up and back, packs moved, and the chest still held the 4 stacks left in it.
+- **The Hold Chart is never found in a chest** (user): only the crewmate's "Bind a Hold Chart" (2 sailcloth) makes it. A book already saved in a chest's remembered contents is dropped on restore. The leaves are still found on their decks.
+- **Fishing from the galleon (hero):**
+  - A day's catch is 10–20 fish, a seeded limit per game day kept in flags `c4_hero_fish_day/n`.
+  - After that: "Nothing's biting any more today."
+  - No junk and no pearls come up out here.
+  - The crewmate's 0–5 a day is unchanged and separate.
+
+## 2026-10-23 late — buddy routine, Luck, stamina, chart landmarks
+- **Buddy (Chapter IV):** walks to the tent to sleep and back at dawn; stands still while you talk; walks to the roaster to cook; strolls the deck when tired. Hungry (≤60 %) with nothing to eat: he walks over and opens the "asks" dialogue himself. While hungry he won't craft and accepts **only food** (cooked, or raw fish he cooks himself); he eats until full (100 %). Verified in Chapter4Test_Camp.
+- **Charisma → Luck** (same attribute slot; old saves keep the points). Luck lowers shop prices, repairs/upgrades and fees (inn room, meal, bread, guild deposit, dialogue payments) and tilts random gear toward rarer tiers. Cap: Luck <10 = Rare at best, 10–14 Epic, 15+ Legendary — drops, chests, and trader shelves (higher items are "snapped up": removed from stock, and not resold). `Items/Luck.cs`, `LootSettings.RollRarity`, `HeroTrading.Fee/FeeFor/SnappedUp`. New LuckTests (3).
+- **Stamina:** regen a flat 2/s (no regen multiplier); Endurance +10 max each (base 50, so 5 End still = 100). At 0 stamina: 5 s out of breath (can't walk), regen starts after. HeroConfig.asset updated.
+- **Hold Chart:** opens on the current deck's page, else the nearest deck it has. Stairs, safe corner and chests appear only after you've been within 6 m (saved per deck: `c4_mark_f<n>_<w>` bits); chests only while unopened (new `map_chest` icon, in the legend). The chart turns with the camera like the Hollow map. Chapter I map: unopened chests in explored cells shown too.
+- EditMode tests 117/117.
+
+## 2026-10-24 — whistle, one-at-a-time transfers, Chained Hall camera, seal-break scene, fog
+- **Bosun's Whistle:** once the Chained Hall is seen, the crewmate walks over by himself (once) and opens the "whistle" node ("Show me." → `c4_whistle`); the ask is also a top-level choice in his talk now (was under "There's something else..."). The whistle is a bound quest item; a second line says so. Flags `c4_whistle_offer` (entry, transient) / `c4_whistle_offered`.
+- **Transfers** (crewmate, deck sea-chests, guild storage): click moves one, Shift+click the whole stack (`UI/StackMove`, `ItemInstance.Copy`, `GameInput.ShiftHeld`). Storage fee is per deposit.
+- **Chained Hall cutscene:** during Ezra's lines the camera keeps moving (orbits, push-ins, low angle along a chain, reverse onto the hero, wide circle, crane up to the three stairs).
+- **"A Seal Breaks"** (`SealBreakCutscene`, in the gallery): runes blaze, the seal cracks, the chain snaps off the pillar (fall runs from the pillar end to Ezra, lit by a flash and a travelling glow), Ezra's line. Played by `SealPillar` instead of the instant break.
+- **Fog:** each broken seal lifts a quarter of the galleon's fog (scene fog, view distance 32→200 m, deck haze); all four = clear. `Seals.FogLifted`. A line in the hall says so after each seal.
+- EditMode 117/117.
+- **Lantern oil (2026-10-24):** a click on oil pours one flask (one minute of light), never the whole stack (`HeroInventory.Refuel`). Verified: 14 → 13 flasks.
+
+## 2026-10-24 afternoon — hall access, Ezra's briefing
+- **Zzz** over the tent only once the crewmate is actually inside (not while he walks there).
+- **Black stairs** always lead to the gun deck (the "straight to the hall" choice is gone). **Teleport scroll on the galleon's deck** → the Chained Hall (only once the hall has been seen; otherwise the scroll fizzles and isn't used). Verified.
+- **Hall cutscene** starts only when Ezra is on screen and within 18 m (`ChainedHallStage.FirstVisit`), not on arrival. Gallery entry walks the hero closer first. Verified (no scene at 39 m, starts at 12 m).
+- **Coming up from a branch** you arrive at the foot of that branch's stairway in the hall (`DungeonManager.HallArrival`), not on the gallery. Verified (floor 9 → hall cell 35,6).
+- **Ezra's dialogue:** "What's down the three stairs?" in his main menu, with one node per branch — dead men (fight through two decks to the Captain/lich, look behind shelves), silent (no fighting; hide, small light, holy bombs, the great ghost kills on sight), chapel (a puzzle: read the letters and the Chaplain's book, wrong order = whispers).
+- EditMode 117/117.
+- **Chapel fixes (2026-10-24):** the Chaplain's statue could never be turned (a click always opened his book) — the puzzle was unsolvable. Now the first click reads the book, later clicks turn him, Shift+click reads it again (`ChapelStatue.BookReadFlag` = `c4_chapel_book_read`). The Helmsman's room now hides the gold glass and the Gunner's crates the blue one, as the letters say (`ChapelStage.RoomGlass`). Verified.
+- **Black stairs choice (2026-10-24):** once the hall is known the stairs open a window: "Down the stairs (the gun deck)" or "Read a teleport scroll: to the Chained Hall (N left)" (greyed out without a scroll; uses one). Verified: deck → hall floor 4, 3 → 2 scrolls.
+
+## 2026-10-24 — items pass
+- **Esc** puts down a letter/book page (and doesn't open the pause menu): `ReadablePage.IsOpen`, `GameWindow.ConsumeEsc`.
+- **Quick slots take any consumable** (potions, food, Salt Tea, waterskin, lamp oil) and holy bombs. Plain stacks move into the slot; things with charges (waterskin, oil) stay in the bag and the slot points at them (`HeroInventory.Holdable`). A holy bomb's key sets one down in front of you. Verified.
+- **Dropped items are per floor** (they used to appear on every floor of a dungeon scene): `DungeonManager.StashPiles/RestorePiles`; gone when you leave the dungeon. Verified.
+- **Set-down lanterns:** picking one up in the hold now removes it from the hold's own state (it used to stay in the save and reappear, with fresh oil, every trip); the diff keeps the oil (`id|oil`). Back on deck, every lantern left in the hold returns to your bags (port sea-chest if full) — also tidies older saves. Verified.
+- **Icons:** drew the 8 missing (three lamp-glasses, onion sack, Jory's charm, spyglass, chart case, Captain Holt's chart); fixed 5 desert material icons that were imported as multi-sprite (worm tooth, grave linen, chitin, vulture feather, spirit dust). Every item in the database now has an icon.
+- **Items lying in the world** (lamp-glasses, relics on pedestals) show as their own glowing icon, not a cube/ball (`ChartFindMarker.Show(sprite, tint, glow)`).
+- Pending (user: later): the four chapel statues modelled in Blender — weathered grey stone sailors with spyglass / linstock / wheel / book.
+- EditMode 117/117.
+
+## 2026-10-24 evening — the end of Chapter IV (built, verified in play, 117/117 tests)
+- **Free** (`EzraFreedCutscene`, after the 4th "A Seal Breaks"): Ezra drops out of the slack chains and stands; he doesn't know the way up; he can't fight. Flags `c4_ezra_free`, `c4_ezra_escort`; quest **Up Into the Air** (`q_c4_ezra_up`, objective flag `c4_ezra_deck`).
+- **Escort** (`Ghost/ShipEscape.cs` → `EzraEscort`): he follows a few steps behind (900 HP, health bar), re-spawned beside you on every floor; enemies near him and nearer to him than to you go for him (`EnemyAI.AltTarget`). Stairs, branch stairs and teleport scrolls wait until he's within 9 m. If he falls, you both wake on the gallery of the Chained Hall, him whole (`WakeInHall`, `DungeonManager.RebuildCurrent`). Verified: follow, floor change, a Bone Corsair hitting him, death → hall, scroll from the hall's safe zone → deck.
+- **Clear Water** (`DeckClearCutscene`, on first arrival on deck with him): the fog is gone; Jory baffled; Ezra: the seals drank from him to make it; she's just a dead ship; a boat — and only under a full moon, the way she took you aboard. Quest **A Boat by Moonlight** (`q_c4_boat`). From then on every night is a full moon (`DayNightLighting.FullMoon`, `MoonDisc`, nights 55 % less black).
+- **Fog lifting** fixed: the galleon's own close fog now really clears (`DayNightLighting.ClearAir`, 25 % per seal; 0 at four).
+- **Ezra on deck** (`EzraLife`): eats like the crewmate (food runs down hourly; ≤30 % he asks; 0 → collapses; 2 h more → dies = death). Feed him by talking ("Here — eat something.", `c4_ezra_eat`): cooked food first, raw fish too; he eats till full. Verified 11 % → 99 %.
+- **Boat**: three loose-plank spots on deck (`LoosePlanks`, 12 planks, `item_ship_plank` with icon); crewmate recipe "A Boat with Oars" = 10 planks + 6 sailcloth + 3 ship's pitch → `c4_boat_built`, a boat on davits at the port rail (`ShipsBoat`). Only at night ("Not by day..."); the window saves the game, then:
+- **By Moonlight** (`LowerBoatCutscene`): the boat goes down, the three climb in, push off and row; a bird's-eye shot of the little boat (lantern in the bow) pulling away from her long black hull.
+- **The City of Adventurers** (`HarbourCutscene`, `AdventurerCityBuilder`): "Three days later" — morning, a harbour basin between two moles, lighthouse, piers, ships at anchor, warehouses on the quay, the city climbing five walled terraces of white houses with red/slate roofs, and the Guildhall with a golden dome and three spires; they row in and tie up. → `c4_escaped` → **CHAPTER IV · COMPLETE** screen (`StoryScreen.ShowEnding4`).
+- Gallery: Free, Clear Water, By Moonlight, The City of Adventurers.
+- Ezra dialogue: "escort" and "deck" entry nodes (food, the boat, why a full moon).
+
+## 2026-10-24 — Silent Decks: bombs, hiding, ghosts
+- Holy bombs: blast radius 5.5 m (was 2.6); every ghost the blast touches is banished. Buddy's recipe now makes 3 bombs per lot (`HolyBomb.PerCraft`).
+- Banished Silent ghosts are written to the floor diff (`killed`, id 5000+n) and don't come back when you change decks.
+- Hiding: getting into a locker ends every chase at once (ghost goes back to its rounds).
+- Lockers: 18+ per Silent deck (+3 per deeper deck), 16 in the Still Hall along both long walls (fixed: were looking at the map edge, placed none). Each has a floating blue closed-eye marker (`Icons/map_hide`).
+- Ghosts glow (emissive + point light + floor ring that grows in a chase), patrol their rounds and move straight through walls (`WallWalker`).
+- Fixed: "N hunt you" stuck after a chasing ghost was destroyed by a floor change.
+- Salt Tea recipe already makes 2.
+- Verified in play (Chapter4Test_Sanity): bomb at 4.3 m banished; killed ghosts stay gone after floor 6 → 5; hide stops chase; markers visible; EditMode 117/117.
+
+## 2026-10-24 17:15 — Salt and Salt Tea
+- Pouring a bucket into the filter leaves a random 1–5 salt on the cloth (was 1); the message says how much. Clog limit raised 20 → 40 to match.
+- New buddy recipe "Salt Tea (a full pot)": 1 bucket of seawater + 3 tea leaves = 6 Salt Tea (bucket returned). The old 1 bucket + 1 leaf = 2 stays.
+- Compiles clean, EditMode 117/117.
+
+## 2026-10-24 17:20 — Lantern oil from fish
+- New buddy recipe "Lantern Oil (fish oil)": 3 raw fish of any kind (herring/mackerel/cod/eel, mixed) + 1 Empty Bottle = 2 Lantern Oil.
+- BuddyCraftWindow `Need.anyOf` (any of several items count toward one need; `Take` uses them up in order).
+- Play-tested in Chapter4Test_Camp (2 herring + 1 cod + bottle → +2 oil); EditMode 117/117.
+
+## 2026-10-24 17:30 — Greasy Tallow (monster drop → lantern oil)
+- New material `item_tallow` "Greasy Tallow" (stack 20, icon `Icons/item_tallow`, a fat lump with a drop). Dropped by the hold's dead: Loot_HoldDead 22 % (1–2), Loot_RagMan 40 % (1–2), Loot_HoldElite 60 % (1–3). Ghosts (Shade) don't drop it.
+- Buddy recipe "Lantern Oil (tallow)": 2 Greasy Tallow + 1 Empty Bottle = 2 Lantern Oil.
+- HoldBuilder.BuildAll re-run; play-tested in Chapter4Test_Camp; EditMode 117/117.
+
+## 2026-10-24 evening — Chapter IV fixes, voices, skill cards; Chapter V (Vellmark) first build
+**Chapter IV (deployed, compiles, not all play-tested):**
+- Silent ghosts: a touch now hurts (12 % of max HP, min 8, Spirit) and costs 8 sanity; when you hide the chaser stops at once but *lingers* 5–8 s around the locker (State.Linger) before returning to its rounds; come out too soon and it has you again. Ghost count per Silent deck raised: `clamp(rooms/2, 6, 10) + 2 per deeper deck`.
+- Fear: `Survival/FearEffect.Strike(hero, from)` — 2 s of Fear (no attacks/spells, slowed, legs carry you away). Chest ambushes and every FrightTrap use it.
+- **Voices per chapter** (`Audio/VoiceAccent.cs`, `SynthClips.Voice(accent, vowel)`, `AudioDirector.PlayVoice`): Ashvale I (warm), Sunscar II (slow, nasal sing-song), Saltreach III (clipped, rising, breathy), Galleon IV (low, hollow, falling), Vellmark V (crisp, hard consonants). `VoiceAccent.ForSpeaker(idOrName)`: the hero is always Ashvale; NPC ids/names map to their home chapter (npc_crew_/npc_voy_/Jory… → III, npc_c4_/Ezra → IV, npc_c5_ → V); strangers speak the current chapter's tongue (`ChapterItems.Current`, now knows chapter5_started). Used by DialogueWindow and Cutscene.Say.
+- **Skill cards** (`UI/SkillTooltip.cs`): hover a skill-bar slot (HUD `SkillSlotHover`), or a skill in the spellbook/assign panel → `ItemTooltip.ShowText` card: mana, damage per target (spell power applied; chain falloff; area), range, area, chains, cooldown, cast time, stun/root/slow/knockback, heal/drain.
+**Chapter V — Vellmark, the City of Adventurers (approved mock-ups 2026-10-24: chunky KayKit people, red-brick gothic houses, stone walls/public buildings, wooden Rookery; district looks):**
+- Blender: `MJ3D/Temp/Mock/vellmark_mock.blend` (texts `helpers`, `vm_helpers`, `vm_build`, `vm_render`). 23 people = KayKit CC0 Knight/Barbarian/Mage/Rogue/Rogue_Hooded re-dressed by palette-swap textures (`Blender/vellmark/tex/*.png`, made by `/tmp/claude-0/tex/specs.py` + `recolor.py`: 8×8 swatch cells per role) + bone-parented pieces (hats, caps, scarves, aprons, chains, badges, spears, lute, lamp pole…). Exported `Art/Chapter5/V_<name>.fbx` with NLA clips (Idle, Walking_A, Running_A, Interact, Cheer, Sit_*, Hit_A, Death_A, PickUp, Use_Item + class attacks; the hero gets dodges/block/spellcasts too). Four chapel statues: posed KayKit bodies baked static (`Statue_lookout/gunner/helmsman/chaplain.fbx`, stone textures).
+- Unity: `Editor/VellmarkVisualsBuilder.cs` (menu Ashvale/Build Chapter V visuals) → `Prefabs/Resources/Visuals/V5_<name>.prefab` with Animator (Speed, Attack, Die, Revive, Interact, Cheer, Sit, Stand, Hit), materials `Art/Chapter5/Materials`.
+- `Scripts/City/VellmarkMap.cs`: the whole plan in metres (1 px = 0.25 m of the plan sketch): wall polygon, bay, breakwaters, piers, river, pond, bridges, main streets, 18 lanes, district polygons, market square, landmarks, gates, hill.
+- `Scripts/City/CityKit.cs`: buildings from primitives combined into one mesh each (planar UVs per face, textures `Art/Textures/City/Brick|Slate|Planks`): BrickHouse, Manor (turret), Shack, StoneHall, Cathedral (bell tower, rose window, memorial wall), Guild (courtyard, corner towers, dragon-skull trophy, banners), Arena, WallSegment, Tower, Gate, Lamp (+Light), Bridge, Pier, Lighthouse, Stall, Tree, Bench, Fountain, Plinth, Crate, Banner, NetFrame, Grave.
+- `Editor/VellmarkBuilder.cs` (menu Ashvale/Build Vellmark Scene): terrain (hill, river/bay/sea carved, painted per district), sea plane, NavMesh "Not Walkable" volumes over water, walls+towers+gates, shore/quay/breakwaters/sea-gate chain/lighthouse, piers (arrival on the middle one), landmarks, market (fountain + Vane statue = helmsman ×3.2, stalls, benches, lamps), Avenue of Heroes statues (one face broken, one empty plinth), lamps every 14 m on main streets, houses along lanes (tier by district) + block fill, Crown Hill trees, Guild banners, harbour crates/nets, Lantern Gardens (110 trees, pond lantern walk), graveyard + catacombs entrance, spots and 63 NPC definitions (`Data/Npcs/npc_c5_*`: guards at gates/square/Magistracy, merchants at stalls, bard, priest, clerk, lamplighter (walks the lamps 18–22h), sailors, fishers, 3 adventurer parties, smith, nobles, townsfolk per district, beggars, dealer) with schedules; scene `Scenes/Chapter5 Vellmark/Vellmark.unity`, test `Scenes/Tests/Chapter5Test_Vellmark.unity` (`Chapter5TestStarter`). `GameSession.VellmarkScene/ArriveChapter5`, `VellmarkManager` (arrival, district name on the HUD).
+- First play: works (88 fps), 80 houses in the first pass (too few → block-fill pass added), lamps dim (→ 3.6/13 m), hero spawned on the bay floor (→ water volumes + pier spawn y). Rebuilding.
+- Fixes while building: NavMeshModifierVolumes are only collected when they sit on a layer in the surface's layerMask (→ volumes on Ground); the district polygons leave slivers (→ `DistrictAt` falls back to the nearest district inside the wall); the block fill is now one 5.5 m grid over the whole walled city (manors on a checkerboard), oriented-box overlap (SAT) instead of circles; land outside the wall never dips under the sea.
+
+### Vellmark play test, round 2 (2026-10-24 late evening)
+- Walked the hero through every district (pier arrival y 0.43 ✓, market, Harbour, Guild Quarter, Crown Hill, Lantern Gardens, Lowtown, Rookery; 62 NPCs up, name plates, adventurer parties idling in the guild yard at night).
+- Fixed from the screenshots:
+  - Terrain alphamap was all-cobble (painted before `CreateAsset` → lost). Now the asset is created first, painted after, `SetDirty` — grass in the Gardens, dirt in the Rookery, flagstone on Crown Hill, sand on the shore all show.
+  - NavMesh islands on every roof / box top / the fountain basin (the bake collects the Wall layer). `BuildRoofVolumes()`: a Not Walkable volume over every Wall-layer collider taller than 2.6 m from 2.2 m above its base (872 volumes), tree crowns whole, plus one over the fountain. Warps/SamplePosition no longer land people on roofs or in the fountain.
+  - Tree crowns hid the hero in the Gardens: `CityKit.Tree` now adds a SphereCollider on the crown (kept ≥ 2.3 m up so the bake ignores it) so the camera's OcclusionFader ghosts it like a wall.
+  - Night too dark off the main streets: lamps on the lanes every 22 m (none in the Rookery, by design) and one by every landmark door → 102 lamps.
+  - Windows glowed by day: `WindowGlow` on the Vellmark Manager switches the "VM Window Lit" emission with `DayNightLighting.LampsOn` (new static).
+- Title screen rule for Chapter V done: `TitleScene.SaveInChapter5` (scene Vellmark or flag `chapter5_started`), `LoadVellmark()` backdrop (camera circles the market square at 19:36, lamps lit), subtitle "Chapter V · Vellmark", music `MusicKind.TitleVellmark` (stately G-major processional); in-city music `VellmarkDay` (brisk market tune) / `VellmarkNight` (hushed), village/night ambience.
+- Round 2 follow-ups: the terrain paint really was lost on save (painted mid-build, any order) — now `PaintTerrain()` runs last on the saved asset and persists (checked after a forced reimport: cobble 4123 / grass 35957 / dirt 1735 / flagstone 1640 / sand 22081 cells). Gardens thinned (60 smaller trees, 5 m apart, none within 9 m of the pond) so the camera sees through. `TitleScene.DebugChapter` (EditorSessionState, dev only) lets a title backdrop be checked without touching the save — Chapter V title verified: cathedral, square with the evening crowd, "Chapter V · Vellmark". 117 EditMode tests pass; editor left on Title.unity.
+- 2026-10-24 20:30 — **Piers were dead ends** (user report: can't step off the pier into town). Two causes: the 1.1 m quay parapet around the basin ran straight across every pier root, and each pier deck ended right at the basin edge, where the terrain falls into the bay over ~1.5 m — a strip with no NavMesh between deck and street. Fix in `VellmarkBuilder`: the parapet has a 7 m opening at each pier; the decks run 3.5 m onto the quay at y −0.05 (small step up from the street). All three piers now have a complete path to the market square (122–141 m), and in play the hero walked from the arrival spawn into the Harbour on his own.
+
+### 2026-10-24 night — Vellmark walkability round (user play-test reports)
+- **Piers** were dead ends: quay parapet opened 7 m at each pier, decks run 3.5 m onto the quay at y −0.05. All three piers path to the square.
+- **Bridges**: each end on the ground of its own bank (tilted on Crown Hill's slope), landings kept clear of houses; the park bridge moved upstream (its north end landed in the pond). After the bake every bridge is checked: all four cross in 21 m.
+- **City wall down to the ground**: `GroundedWall` cuts stretches into ≤ 6 m pieces, foot 1.5 m under the lowest ground, top at the high end + 7 m (a piece placed from one end's height floated over dips). Towers stand on their lowest side. Gates were turned 90° (standing across the opening, gaps both sides) — fixed. `SealWallGaps` walks the wall line after the bake and seals any inside→outside walk ≤ 25 m with a 5 m piece (found one, by the south gate).
+- **River and pond**: stone-walled channels now (`BuildEmbankments`, 213 segments, from −2.9 m up flush with the street) — the sloping banks under the water volumes looked like ground and weren't walkable. Water Not Walkable volumes kept under street level (their corners cut holes beside the river).
+- **Edge of the world**: a ring of mountains (85 m, noise ridges) on the north, east and south from 115 m in, Not Walkable above 25 m, dirt texture above 9 m; the sea plane 4 km wide with a dark seabed, open water to the horizon.
+- **Every visible ground is clickable**: `FindIslands` groups NavMesh triangles that can't reach the square; raised tops (stalls, crates) get Not Walkable volumes, cracks < 4 m² between houses too, bigger closed-in patches lose the nearest house, re-bake, repeat (0 patches left). `BuildRoofVolumes` now covers every Wall-layer box whole (foot to roof, rotated with it): the bake left a walkable layer inside boxes sunk into the terrain — that is how walks got through the city wall.
+- **See-through buildings off in the city** (`OcclusionFader.OnlyMarked`, set by `VellmarkManager`; trees carry `OcclusionFadeAlways` and still ghost). Turn the camera with Z / X.
+- **Clicks refused on a big detour** (`PlayerMovement.ClickReachable`, everywhere): route > 2× straight distance and > 15 m longer → "Too far round — find a closer way across."; no route → "You can't get there from here." `ClickWalkTests` (4). 121 EditMode tests pass.
+- **District music**: `VmHarbour` (6/8 shanty), `VmGuild` (march), `VmCrownHill` (minuet), `VmGardens` (pastoral), `VmLowtown` (folk), `VmRookery` (sparse, wary); Old Town keeps VellmarkDay/Night. `VellmarkManager.MusicDistrict` follows the hero's district after 3 s there (no flip-flop on borders); the AudioDirector's 2.5 s crossfade does the rest. Harbour has sea ambience.
+- **Character restyle (Chapters I–III)**: 31 recoloured KayKit textures (`Blender/vellmark/tex/c1_*, c2_*, c3_*`), Blender texts `c123_helpers` (beards, turbans, veils, bicorn, chef hat, beanie, straw hat, glasses, pipe, cane, staff, basket, ledger, ladle, spyglass, lantern, mug, flask, pitchfork, jar, pack, amulet, long cloak, tape, sash, hunch), `c123_build`, `c123_render`; mocks `Temp/Mock/mock15..19_*.png` sent for approval. Decisions: new chunky hero everywhere; desert = robes/head-wraps/veils; Aldric clearly sinister; Ch IV survivors = same models as Ch III.
+
+### 2026-10-24 late — Chapter I–III character restyle implemented (approved mocks)
+- **Models**: 31 KayKit-based people exported from Blender (`Art/Chapter5/V_c1_*/c2_*/c3_*.fbx`, 76 clips each; export via Blender text `c123_export`: NLA copied from the KK base rig per character, `mats_c123.json` written with every accessory material's colour/rough/metal/emission). Textures `Art/Chapter5/Textures/vm_c1_*.png…`.
+- **Builder** `CharacterRestyleBuilder` (menu "Ashvale/Build Chapter I–III visuals…", and "Rebuild … prefabs (no reimport)" for a quick redo): imports, builds `Resources/Visuals/V5_c?_*.prefab`, points NPC definitions at them (Chapter I/II by id; `npc_crew_*`, `npc_voy_*`, `npc_c4_*` all share `c3_<name>` — the crew look the same on the quay, at sea and on the wreck; Ezra keeps C4_Ezra), writes `Resources/Visuals/NpcVisualTable` (npc id + display name + model name → prefab, 237 keys), wires V5_hero into GameRoot's Hero/Visual. `VellmarkVisualsBuilder.Import` now remaps by the materials actually in the FBX (Blender's `.003`, `.003.001` suffixes): anything `V_<npc>_mat…` is the body texture, the rest by base name from the JSON; prefabs are saved over the old asset (same GUID) so references survive. **All people prefabs scaled 0.87** (`BodyScale`): KayKit bodies are 2.0 m, the world (doors, cutscene cameras, colliders) was built for 1.75 m people; Vellmark's too, for consistency.
+- **One look everywhere**: `CharacterVisuals` (Hero / Villager / ForName / ForNameOrVillager / DesertExtra) — `StoryScene.Actor` resolves "HeroVisual" → V5_hero and named villagers → their model (no tint then; "Stranger" → Aldric), nameless villagers in Sunwell scenes (`SunscarScene.DesertPeople`) → desert people in turn; OpeningCutscene (Fennick, old hero Corwin = same body untinted), CutsceneGallery elder, VillageSiege elder, SiegeChaos crowd, PortBuilder quay sailors all go through it.
+- **Gear on the KayKit body**: `KayKitRig.Ensure` plants stand-in bones (torso under spine at hip height, arm-right/left at the hands with the fist at the proxy, leg-right/left above the feet) each with a `RigProxy` (gearScale: torso 1.15×1.95×1.05, arms/legs 1.1, head 0.95) so `WornGearVisuals` and `HeldGear` keep working unchanged (Holder honours gearScale; gloves/grips sit at `fist`). Called from both Dress() paths and the cutscene actors. Verified in play: cap, tunic, boots, sword + torch on the hero in Ashvale; Brannoc/Lira textured in the guild hall; "Fennick & the stranger" runs with the new hero.
+- Open: cutscene cameras were framed for shorter actors — at 0.87 the heads sit close to the frame top in some shots; fine-tune per scene if it bothers. Chapter 2 Villager extras carry props (basket/spear) since they reuse the named models.
+- Verified after the 0.87 rescale: "A ship!" (Captain Holt in her bicorn opposite the new hero on the quay) frames well. 121 EditMode tests pass. Editor left on Title.unity.
+
+### 2026-10-25 — Cutscene fix round (user's list, chapter-number convention 1-1 … 4-9), all verified in the gallery by screenshot bursts
+- **1-1 Opening**: well crowd are the restyled models (Marta, Tobin, Odo, Garrick, Pip, Elowen, Selwyn; gatherers Elin/Hobb/Ahrin); live `NpcBrain`s hidden for the scene so no stray villager stands by the path. The south gate has two oak leaves (`BuildGate`, GateX 20.5–27.5, z −42) that swing outward 100° 1.2 s before the cart and shut behind the newcomer. The cart is the new Blender **covered wagon + one horse** (`Blender/Wagon.blend` → `Art/Props/Wagon.fbx` → `Resources/Visuals/Wagon.prefab`, horse leads +z, dark materials ×1.45). Cart camera moved over the road (the old start was inside the corner house); the "I'll do it" push-in moved beside Fennick (at 3.4 m it went through him).
+- **2-1 Waking**: shot 1 hangs over the rig's `head` bone from the feet side (face, not crown); while he sits up a new shot backs off in front of him at face height (the old one followed the head up and ended on the crown).
+- **Chapter II**: `Cutscene.Say` now turns the speaker toward the hero (`FaceTheHero`, hero = actor named `HeroActorName` else `Hero.Current`) unless `cs.SpeakersKeepFacing` — the Elder faces the player in every Sunwell scene.
+- **Fishmen**: `AnglerVisual` everywhere (window scene, tide spawns, coast builder enemies `Fishman`/`DeepFishman`), `FishmanLook.Dim` = marsh-dark, no glow; the glow is only `FishmanBrain.Frenzied` / full moon.
+- **3-7 A ship!** rewritten: before dawn (hour 5.2, `LighthouseLamp.ForceLit`) wide from the water — the dark ship, one lantern, the beam sweeping; then the three at the rail lantern-lit (Hal, Edda, Captain: "Dead lights don't turn… we go in at first light"); morning sail-in, "A ship!", mooring. No captain dialogue there: `ShipGreetingCutscene` (flag `ch3_ship_greeted`) plays when the hero comes within 7 m of the gangway (`RescueShip.Update`), crew near the quay hidden for it. The gallery entry plays both.
+- **3-8 Farewell**: Tobias at the west pane (277.5°, between the posts at 270°/285°, clear of bookcases and rocking chair), faces the ship, waves (Cheer) through the glass; camera square on from outside at r 10.
+- **3-9 Ghost ship**: `VoyageManager.DriftSpeed 0.35` when not sailing; the scene calls `SetSailing(false)` first — the water barely moves.
+- **3-14 She goes down**: the rail shot is now outboard of the galleon (her own −x: he stands at the port rail; "toward the wreck" lies astern by then), hero + survivor at the rail with the sea beyond — never inside the deckhouse/rigging.
+- **4-1 Adrift**: buddy stands beside each thing at its renderer extent + 0.9 m, camera on the pair's midpoint — visible next to tent, barrel, filter.
+- **4-4/4-6**: Ezra resolves to `C4_Ezra` by name and id in `NpcVisualTable`; restyle builder leaves `npc_c4_ezra` alone.
+- **4-9 City of Adventurers**: `LowerBoatCutscene.Finish` travels to the real **Vellmark** with arrival `harbour_arrival`; `HarbourCutscene` rows in through the sea gate across the basin to the middle pier (cathedral as the first sight), quay NPCs hidden (copy of `NpcBrain.All` — disabling removes from the list; the enumeration exception blacked the scene out) and restored in Finish. Dummy city only as a fallback.
+- Cutscene notes: a new `Cutscene` starts with its veil black — any scene launched out of gameplay must fade in itself (the greeting didn't). 121 EditMode tests pass; editor on Title.unity.
+
+### 2026-10-25 — Cutscene fix round 2 (user play-test of round 1)
+- **1-1**: the Town scene's own solid "South Gate/Gate" slab stayed in the opening behind the leaves — hidden for the scene (restored in Finish), its material used for the leaves; the open gate shows the road, trees and sky.
+- **2-1**: `StoryScene.Spin` rotated about Z (a roll) — he turned face-down into the sand after standing ("falls and dies"). Now yaw.
+- **Chapter II Elder**: `Cutscene.FaceTheHero` is now a standing lock: speakers turned toward the hero are re-faced every LateUpdate for the rest of the scene (a live NpcBrain turned back to its spot a second later).
+- **4-1**: the buddy stands at the thing's extent + 1.3 m; the camera swings 40° round to his side of the pair so he's always the nearer one (he stood behind the filter barrel).
+- **4-8 By Moonlight**: `GhostShipManager.FogCleared` (honoured by the manager's fog and `DeckFog`) + full moon for the scene — no fog at all. In the gallery the scene ends on its own; in play it still travels on to the harbour (that's the chapter's end).
+- **4-9**: the survivor was missing in the middle seat in Vellmark — `Chapter4Content.buddies` (9 npc_c4_* defs, filled by Chapter4Builder and now) and `SavedBuddyId` from the `ch3_buddy_id:` flag, so the harbour scene finds him without the ghost-ship manager.
+- **Rowing**: `RowingPose` on the boat root (4-8 and 4-9): every seated actor facing aft gets arms and back swung on the stroke in LateUpdate, the oars sweep on the same stroke; `rowing` eases to 0 for the glide to the pier.
+
+### 2026-10-25 afternoon — oars, Chapter 0 started (compiled, built and played through, see the 14:30 note)
+- **4-9 oars**: the oar is now a pivot at the gunwale with a 0.35 m handle inboard and the loom + blade outboard (`ShipEscape.MakeBoat`) — the old centred shaft went through the middle rower.
+- **Decision (user)**: Chapter 0's "skills" are the six attributes. Chapter 0 starts every attribute at 1 with 24 points, `CharacterStats.AttributeCap = 5` (`CanSpendOn`, the character window hides "+" at the cap); raising all six to 5 = exactly the Chapter I start. No spells at the start (`SkillCaster.ForgetAll`); the cellar chest holds **both** old books (Fireball + Chain Lightning) so he leaves with Chapter I's Q/E spells.
+- **Chapter 0 built so far** (needs compile + "Ashvale/Build Chapter 0" + play test):
+  - `GameSession`: `HomesteadScene`/`ArriveChapter0`, `BeginNewGame` → `BeginChapter0()` when the scene exists; `BeginChapter1()` after the departure (flag `chapter0_done`, cap off, `q_ch0*` quests dropped, Town `ArriveNewGame` → the old Chapter I opening); `ApplyChapterRules()` on load.
+  - `Homestead/HomesteadMap` (all positions), `HomesteadThing` (clickable id → manager), `HomesteadManager` (arrival, quest chain `q_ch0_wake → breakfast → cellar → spellbook → practice → chores → bedtime → departure`, each a Flag-objective quest that hands itself in and starts the next; the cellar goes pitch dark via ambient; dummy = `Damageable` with `HealthFloor 1`, hit/cast tracked by damage type; pantry gives bread, hatch/ladder teleport, chest gives the books, harness peg, apple tree, horse visit, whistle item `item_horse_whistle` used from the bag calls `HomesteadManager.Whistle`, harness `item_horse_harness`; bed = `HeroRest.SleepAtHome`).
+  - `Cinematics/Chapter0Cutscenes`: `HomesteadOpening` (0-1 pond → horse → house → bed monologue → "CHAPTER 0 · The Quiet Life") and `HomesteadDeparture` (0-3, wagon rolls down the road → `BeginChapter1`). Gallery: "CHAPTER 0" page with both (`OnHomestead`, spawn `gallery_homestead`).
+  - `Editor/HomesteadBuilder`: scene `Scenes/Chapter0 Homestead/Homestead.unity` — grass plane, 52 m clearing closed by a hidden Wall ring, ~900 Kenney trees outside it with a road corridor, box house (roof OcclusionGroup, bed/pantry/stove/table), cellar room under the yard (chest, ladder, roof hidden while inside), yard fence (Kenney fence pieces + hidden walls, gate), well, woodpile, garden beds, training dummy, parked Wagon (horse part hidden), stable with harness peg, fenced meadow with trough and a **box horse** (placeholder), pond disc + pier + Campfire service point, apple tree/berry bush things, wolf-den rocks, road + fallen log. Data: items `item_book_skill_fireball_1/_chainlightning_1`, `item_horse_harness`, `item_horse_whistle` (icons made as PNGs in Art/Resources/Icons), the 8 quests; all appended to GameDatabase.
+  - Title: `TitleScene.SaveInChapter0` + `LoadHomestead` backdrop (camera circles the house at 7:30), subtitle "Chapter 0 · The Quiet Life" (DebugChapter 10 previews it).
+- **Not done yet (next session)**: compile + build + play through Part 1; **Part 2** fishing from the pier + cooking at the fire pit (the Campfire service is there, WaterFishing isn't wired to the pond), berries as food; **Part 3 wolves at dusk** (cutscene, 2–3 wolves targeting the horse with a health bar, checkpoint/restart) — the chores quest currently goes straight to bedtime; dusk is not forced; horse model (use the wagon's horse as its own prefab) and the horse walking to the cart after hitching; a real "pitch black" cellar (only ambient is dimmed — check the sun doesn't light it through the hatch); Chapter 0 music/ambience; title music for Chapter 0 (uses Chapter I's).
+- **Chapter V logic**: nothing started (user chose Chapter 0 first). Plan in `ashvale-chapter5-story.md`.
+
+### 2026-10-25 14:30 — Chapter 0 verified in play
+- Compiled clean; scene built with "Ashvale/Build Chapter 0" (1379 objects, NavMesh reaches door/hatch/dummy/stable/horse/pier/fire/apple; the log and the cellar are cut off as meant). Played the whole loop from the Homestead scene: opening cutscene → "Itchy Feet: Up" → breakfast → hatch + torch → chest (books) → Fireball read lands on Q by itself → points capped at 5 each → dummy hit + cast → chores → bed → whistle (the horse trots over) → harness → departure cutscene → Ashvale loading → the Chapter I opening. 
+- Fixed on the way: manager references were C# properties (lost on scene save) → serialized fields; roofs are Wall-layer colliders so the OcclusionFader ghosts them (interior visible); the cellar moved out of the ground to a room in the forest at (−7, 0, 95) — the camera couldn't see into a room under the ground plane — with `DayNightLighting.Underground` fading sun + ambient to black while there (only the torch lights it); he wakes hungry (satiety 0.45, set a second after the hero's Start fills the needs); bed at night sleeps until 7:00; pond = thin Wall disc through the ground plane (not walkable), pier deck raised 0.26 m above it.
+- Not tested: New Game from the title (the save must not be touched); the Chapter 0 title backdrop. Still open as listed above (fishing/cooking, wolves at dusk, forced dusk, real horse model, music).
