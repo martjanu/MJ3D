@@ -255,8 +255,23 @@ namespace Ashvale.Cinematics
             if (speaker == null) return;
             if (heroT == null && Player.Hero.Current != null) heroT = Player.Hero.Current.transform;
             if (heroT == null) return;
-            Vector3 d = heroT.position - speaker.position; d.y = 0f;
-            if (d.sqrMagnitude > 0.05f) speaker.rotation = Quaternion.LookRotation(d);
+            facing[speaker] = heroT;   // and he keeps facing him for the rest of the scene (a live NpcBrain would turn back to its spot)
+            FaceNow(speaker, heroT);
+        }
+
+        /// <summary>Speakers turned toward the hero stay turned: re-applied after everything else has moved them.</summary>
+        readonly System.Collections.Generic.Dictionary<Transform, Transform> facing = new System.Collections.Generic.Dictionary<Transform, Transform>();
+
+        static void FaceNow(Transform who, Transform at)
+        {
+            Vector3 d = at.position - who.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.05f) who.rotation = Quaternion.LookRotation(d);
+        }
+
+        void LateUpdate()
+        {
+            if (ended || facing.Count == 0) return;
+            foreach (var kv in facing) if (kv.Key != null && kv.Value != null) FaceNow(kv.Key, kv.Value);
         }
 
         /// <summary>The name the scene gave the hero's actor (StoryScene sets it), so a speaker can find him.</summary>

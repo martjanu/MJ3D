@@ -252,7 +252,7 @@ namespace Ashvale.Cinematics
             for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
             {
                 if (t == null) yield break;
-                t.Rotate(0f, 0f, degPerSec * Time.unscaledDeltaTime, Space.Self);
+                t.Rotate(0f, degPerSec * Time.unscaledDeltaTime, 0f, Space.Self);   // turning on the spot (yaw — a roll put him face-down in the sand)
                 yield return null;
             }
         }

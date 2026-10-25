@@ -175,6 +175,8 @@ namespace Ashvale.EditorTools
             var gm = mgr.AddComponent<GhostShipManager>();
             gm.ghostModel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/GhostShip/GhostShip.fbx");
             gm.buddies = buddies;
+            var content = AssetDatabase.LoadAssetAtPath<AI.Chapter4Content>("Assets/_Game/Art/Resources/Chapter4Content.asset");
+            if (content != null) { content.buddies = buddies; EditorUtility.SetDirty(content); }   // Vellmark's harbour scene finds the buddy here
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);

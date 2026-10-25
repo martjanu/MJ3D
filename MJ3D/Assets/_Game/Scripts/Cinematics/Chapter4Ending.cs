@@ -225,6 +225,8 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             StartCoroutine(cs.Fade(Color.black, 0f, 1.4f));
             AudioDirector.MusicOverride = MusicKind.GhostShip;
+            GhostShipManager.FogCleared = true;   // every seal is broken by now: not a wisp of fog left, the moon on open water
+            DayNightLighting.FullMoon = 1f;
             var ship = m.Ship.transform;
             Vector3 rail = m.OnDeck(GhostShipManager.BoatSpot);
             Vector3 outb = m.Outboard(GhostShipManager.BoatSpot);
@@ -265,6 +267,7 @@ namespace Ashvale.Cinematics
             Sit(hero, boatRoot, new Vector3(0f, 0f, -1.15f), true);
             if (ezra != null) Sit(ezra, boatRoot, new Vector3(0f, 0f, 1.15f), false);
             if (jory != null) Sit(jory, boatRoot, new Vector3(0f, 0f, 0f), true);
+            RowingPose.Attach(boatRoot);   // and they row — arms, backs and oars on one stroke
             StartCoroutine(cs.Fade(Color.black, 0f, 0.8f));
             // push off and row: away from her black side
             Vector3 c2 = water + outb * 4f + ship.forward * 5f + Vector3.up * 2.2f;
@@ -299,8 +302,6 @@ namespace Ashvale.Cinematics
         {
             if (keepGoing) yield return null;   // (carries on from wherever the first stretch left her)
             Vector3 start = boat.position;
-            var oars = new System.Collections.Generic.List<Transform>();
-            foreach (Transform t in boat.GetComponentsInChildren<Transform>()) if (t.name == "Oar") oars.Add(t);
             Quaternion face = Quaternion.LookRotation(dir);
             Quaternion from = boat.rotation;
             for (float t = 0f; t < seconds && boat != null; t += Time.unscaledDeltaTime)
@@ -308,7 +309,6 @@ namespace Ashvale.Cinematics
                 float stroke = Mathf.Sin(t * 2.4f);
                 boat.position = start + dir * speed * t * (0.75f + 0.25f * Mathf.Max(0f, stroke)) + Vector3.up * Mathf.Sin(t * 1.3f) * 0.05f;
                 boat.rotation = Quaternion.Slerp(from, face, Mathf.Clamp01(t / 2.5f)) * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 2f, 0f, Mathf.Sin(t * 1.7f) * 2.5f);
-                foreach (var o in oars) if (o != null) o.localRotation = Quaternion.Euler(stroke * 25f, 0f, Mathf.Sign(o.localPosition.x) * 75f);
                 yield return null;
             }
         }
@@ -319,6 +319,7 @@ namespace Ashvale.Cinematics
             // city you'll walk. The buddy's identity rides along; VellmarkManager starts the scene on arrival.
             var m = GhostShipManager.Current;
             HarbourCutscene.BuddyId = m != null && m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory";
+            if (CutsceneGallery.Testing) { GhostShipManager.FogCleared = false; return; }   // in the gallery 4-8 ends here; 4-9 is its own entry
             var s = GameSession.Current;
             if (s != null && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) s.Travel(GameSession.VellmarkScene, HarbourCutscene.Arrival);
             else if (m != null) m.StartCoroutine(Next());
@@ -396,9 +397,10 @@ namespace Ashvale.Cinematics
             var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, start, start + dir);
             if (ezra != null) { ezra.SetParent(boat, false); ezra.localPosition = new Vector3(0f, Ch4End.SitDepth, 1.15f); ezra.localRotation = Quaternion.identity; }
             var gm = GhostShipManager.Current;
-            var jdef = gm != null && gm.BuddyDef != null ? gm.BuddyDef : FindBuddy(BuddyId);
+            var jdef = gm != null && gm.BuddyDef != null ? gm.BuddyDef : FindBuddy(SavedBuddyId(s) ?? BuddyId);
             var jory = jdef != null ? Ch4End.Stand(jdef, actors, start, start) : null;
             if (jory != null) { jory.SetParent(boat, false); jory.localPosition = new Vector3(0f, Ch4End.SitDepth, 0f); jory.localRotation = Quaternion.Euler(0f, 180f, 0f); }
+            var rowing = RowingPose.Attach(boat);   // the two facing aft pull the oars; Ezra rides in the bow
             string jn = jdef != null ? jdef.displayName : "Jory"; float jp = Pitch(jdef != null ? jdef.id : "npc_voy_jory"), ep = Pitch(Ch4End.EzraId);
             cs.SpeakersKeepFacing = true;   // they sit in a boat
             Vector3 right = Vector3.Cross(Vector3.up, dir);
@@ -420,10 +422,23 @@ namespace Ashvale.Cinematics
                                    () => boat.position + Vector3.up * 0.7f, () => boat.position + Vector3.up * 0.7f, 38f, 34f, 6f, 0.002f));
             if (jory != null) yield return cs.Say(jn, "Hot food. A bed that doesn't creak. Somebody else's fish.", jp, 1.0f);
             yield return cs.Say(Ch4End.Ezra, "After a hundred years in the dark... I'd almost forgotten the sun.", ep, 1.4f);
-            // tie up at the pier
+            // tie up at the pier: the oars come in and she glides the last of the way
             StartCoroutine(cs.Shot(() => quay - right * 9f + Vector3.up * 6f - dir * 6f, () => quay - right * 7f + Vector3.up * 5f - dir * 3f, () => quay + Vector3.up * 1f, () => quay + dir * 30f + Vector3.up * 6f, 44f, 48f, 8f, 0.001f));
-            yield return Cutscene.Wait(5.5f);
+            for (float t = 0f; t < 5.5f; t += Time.unscaledDeltaTime) { rowing.rowing = Mathf.Clamp01(1f - t / 2.5f); yield return null; }
             yield return cs.Fade(Color.black, 1f, 1.6f);
+        }
+
+        /// <summary>The sailor who came across, as the Chapter III flag records him (npc_voy_x → npc_c4_x), or null.</summary>
+        static string SavedBuddyId(GameSession s)
+        {
+            if (s == null) return null;
+            foreach (var f in s.Flags.ToList())
+                if (f.StartsWith(GhostShipManager.BuddyPrefix))
+                {
+                    string voy = f.Substring(GhostShipManager.BuddyPrefix.Length);
+                    return voy.StartsWith("npc_voy_") ? "npc_c4_" + voy.Substring("npc_voy_".Length) : voy;
+                }
+            return null;
         }
 
         static NpcDefinition FindBuddy(string id)
@@ -437,16 +452,12 @@ namespace Ashvale.Cinematics
 
         static IEnumerator Glide(Transform boat, Vector3 from, Vector3 to, float seconds, Vector3 dir)
         {
-            var oars = new System.Collections.Generic.List<Transform>();
-            foreach (Transform t in boat.GetComponentsInChildren<Transform>()) if (t.name == "Oar") oars.Add(t);
             for (float t = 0f; t < seconds && boat != null; t += Time.unscaledDeltaTime)
             {
                 float k = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / seconds), 2f);
                 boat.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(t * 1.3f) * 0.04f;
                 boat.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.5f, 0f, Mathf.Sin(t * 1.6f) * 2f);
-                float stroke = Mathf.Sin(t * 2.4f) * (1f - k);
-                foreach (var o in oars) if (o != null) o.localRotation = Quaternion.Euler(stroke * 25f, 0f, Mathf.Sign(o.localPosition.x) * 75f);
-                yield return null;
+                yield return null;   // (the oars and the rowers' arms: RowingPose)
             }
         }
 

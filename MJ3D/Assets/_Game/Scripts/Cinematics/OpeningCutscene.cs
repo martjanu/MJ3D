@@ -41,6 +41,7 @@ namespace Ashvale.Cinematics
         readonly List<Transform> lings = new List<Transform>();
         readonly List<GameObject> hiddenNpcs = new List<GameObject>();
         Transform gateL, gateR;   // the south gate's doors, hung for this scene (the gate stands open in play)
+        Renderer townGate;         // the town's own solid gate slab, hidden while the leaves do the work
         bool finished;
 
         public static void Play(string heroName)
@@ -192,6 +193,7 @@ namespace Ashvale.Cinematics
             if (actors != null) Destroy(actors.gameObject);
             foreach (var g in hiddenNpcs) if (g != null) g.SetActive(true);
             hiddenNpcs.Clear();
+            if (townGate != null) townGate.enabled = true;
             // the hero stands where the newcomer stopped, facing the guild steps
             Vector3 toGuild = new Vector3(0f, 0f, 22f) - HeroStop;
             GameSession.PlaceHero(HeroStop, Mathf.Atan2(toGuild.x, toGuild.z) * Mathf.Rad2Deg);
@@ -296,6 +298,11 @@ namespace Ashvale.Cinematics
         void BuildGate()
         {
             var wood = Lit(new Color(0.55f, 0.4f, 0.24f)); var iron = Lit(new Color(0.25f, 0.25f, 0.27f));
+            // the Town scene has a solid "Gate" slab in the opening (the doorway out): out of sight for the scene, so the
+            // open gate shows the road and the sky beyond, and the leaves borrow its material
+            var sg = GameObject.Find("South Gate");
+            var slab = sg != null ? sg.transform.Find("Gate") : null;
+            if (slab != null) { townGate = slab.GetComponent<Renderer>(); if (townGate != null) { if (townGate.sharedMaterial != null) wood = townGate.sharedMaterial; townGate.enabled = false; } }
             Transform Leaf(string name, float hingeX, float dir)
             {
                 var hinge = new GameObject(name).transform; hinge.SetParent(actors, false); hinge.position = new Vector3(hingeX, 0f, GateZ);

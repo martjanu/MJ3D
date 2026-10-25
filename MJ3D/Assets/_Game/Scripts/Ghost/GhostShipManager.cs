@@ -444,10 +444,13 @@ namespace Ashvale.Ghost
         // ---------------- every frame: the fog, the safe deck, the days ----------------
 
         float fogLift = -1f;
+        /// <summary>Scenes played with every seal broken (the clear-water and moonlight scenes) ask for clear air whatever the seals say.</summary>
+        public static bool FogCleared;
 
         void Update()
         {
             if (fogLift < 0f) fogLift = Seals.FogLifted;   // (as it was when you came up: no slow clearing on arrival)
+            if (FogCleared) fogLift = 1f;
             var s = S;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             float day = DayNightLighting.Daylight(hour, CoastTime.DayStart, CoastTime.DuskStart);
@@ -872,6 +875,6 @@ namespace Ashvale.Ghost
         static readonly string[] SeaColours = { "_DeepColor", "_CrestColor", "_FoamColor", "_SheenColor" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Current = null;
+        static void ResetStatics() { Current = null; FogCleared = false; }
     }
 }

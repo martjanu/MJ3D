@@ -17,6 +17,8 @@ namespace Ashvale.AI
         public Items.ItemDefinition saltTea;
         [Tooltip("The man in the chains of the Chained Hall.")]
         public Npc.NpcDefinition ezra;
+        [Tooltip("The Kittiwake's survivors as their Chapter IV selves (npc_c4_*): the harbour scene in Vellmark finds the buddy here by id.")]
+        public Npc.NpcDefinition[] buddies;
         [Tooltip("A shadow of the hero's fear (the Dead Men's decks at low sanity).")]
         public EnemyDefinition shadow;
         [Tooltip("What the Captain raises from the graves of his hall.")]

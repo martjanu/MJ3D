@@ -28,6 +28,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b7e32a65564a6b2459c0e6a58ef24812, type: 2}
   saltTea: {fileID: 11400000, guid: 9a91db82274a07647ace5242cdf06fec, type: 2}
   ezra: {fileID: 11400000, guid: 8cc8a09baf6ee184c93165fcca3aae7d, type: 2}
+  buddies:
+  - {fileID: 11400000, guid: 2cdcea2a2fbd3e84c8bad2550846cccd, type: 2}
+  - {fileID: 11400000, guid: 79cb51370c0472b47af9a56281c2cd92, type: 2}
+  - {fileID: 11400000, guid: 0f97bf316767c044ca4fb094472e2822, type: 2}
+  - {fileID: 11400000, guid: d2e68e2cfb3997f47a7a6e0b93de3827, type: 2}
+  - {fileID: 11400000, guid: 375cb6ed9f35ac64e80d8917f14b1821, type: 2}
+  - {fileID: 11400000, guid: 3870e5a813a0a784fadde1fc2f0d30ae, type: 2}
+  - {fileID: 11400000, guid: 42d2ce883e481fd4db2bd127855d7b17, type: 2}
+  - {fileID: 11400000, guid: cbcbb68b09054ec4992092ca94dc7c73, type: 2}
+  - {fileID: 11400000, guid: e63ea66f269d78041a99727642c0aed8, type: 2}
   shadow: {fileID: 11400000, guid: 912b9df93912a124bae4ae3a26b4c03f, type: 2}
   risen: {fileID: 11400000, guid: b0420839c8a189746bf5d111ac4abba3, type: 2}
   captain: {fileID: 11400000, guid: 5d22dd45e00795a4bb1ca57b6354b714, type: 2}
