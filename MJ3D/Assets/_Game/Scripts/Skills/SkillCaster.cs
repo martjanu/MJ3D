@@ -50,6 +50,13 @@ namespace Ashvale.Skills
         public bool Knows(SkillDefinition s) => s != null && learned.Contains(s);
         public void Learn(SkillDefinition s) { if (s != null && !learned.Contains(s)) learned.Add(s); }
 
+        /// <summary>Chapter 0 starts him knowing nothing: the slots and the book of known spells emptied.</summary>
+        public void ForgetAll()
+        {
+            learned.Clear();
+            for (int i = 0; i < SlotCount; i++) SetSlot(i, null);
+        }
+
         /// <summary>Loading a save: the known spells (slotted ones are always known).</summary>
         public void RestoreLearned(System.Collections.Generic.IEnumerable<SkillDefinition> skills)
         {

@@ -580,6 +580,7 @@ namespace Ashvale.Player
             else if (it.Definition.id == UI.WorldMap.ItemId) UI.WorldMap.Toggle();
             else if (it.Definition.id == Desert.CampTent.KitItemId) { if (Desert.CampTent.Pitch(hero)) { Bag.TakeAt(index); OnContentsChanged(); } }
             else if (it.Definition.id == ShipsKeyId) Interaction.Corpse.UseKeyNearby(hero, it.Definition);
+            else if (it.Definition.id == "item_horse_whistle") Homestead.HomesteadManager.Whistle(hero);
             else if (it.Definition.id == Ghost.HoldChart.ItemId) UI.HoldChartWindow.ToggleBook();
             else if (Ghost.HoldChart.LeafFloor(it.Definition.id) > 0) UIMessageEvent.Show("Your crewmate on deck can copy this leaf into the Hold Chart (ask what he can make).");
         }

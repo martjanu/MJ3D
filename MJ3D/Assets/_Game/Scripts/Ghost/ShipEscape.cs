@@ -459,9 +459,13 @@ namespace Ashvale.Ghost
             for (int t = -1; t <= 1; t++) PropFactory.Primitive(PrimitiveType.Cube, "Thwart", b, new Vector3(0f, 0.36f, t * 0.9f), new Vector3(1.15f, 0.05f, 0.22f), wood);
             for (int side = -1; side <= 1; side += 2)
             {
-                var oar = PropFactory.Primitive(PrimitiveType.Cylinder, "Oar", b, new Vector3(side * 0.9f, 0.45f, 0.1f), new Vector3(0.05f, 1.15f, 0.05f), wood);
-                oar.transform.localRotation = Quaternion.Euler(0f, 0f, side * 75f);
-                PropFactory.Primitive(PrimitiveType.Cube, "Blade", oar.transform, new Vector3(0f, -0.95f, 0f), new Vector3(2.6f, 0.2f, 0.4f), wood);
+                // the oar pivots at the gunwale: a short handle inboard (0.35 m, to the rower's hands) and the loom and
+                // blade outboard — a centred shaft swept straight through whoever sat amidships
+                var oar = new GameObject("Oar").transform; oar.SetParent(b, false);
+                oar.localPosition = new Vector3(side * 0.9f, 0.45f, 0.1f);
+                oar.localRotation = Quaternion.Euler(0f, 0f, side * 75f);
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Loom", oar, new Vector3(0f, -0.6f, 0f), new Vector3(0.05f, 0.95f, 0.05f), wood);
+                PropFactory.Primitive(PrimitiveType.Cube, "Blade", oar, new Vector3(0f, -1.45f, 0f), new Vector3(2.6f, 0.2f, 0.4f), wood);
             }
             return b;
         }

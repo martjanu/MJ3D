@@ -56,6 +56,10 @@ namespace Ashvale.World
         public const string ArriveCoastRespawn = "coast_respawn";
         public const string ArriveChapter2 = "chapter2";
         public const string ArriveNewGame = "start";
+        /// <summary>Chapter 0: the homestead in the forest, where every new game begins (the tutorial).</summary>
+        public const string HomesteadScene = "Homestead", ArriveChapter0 = "chapter0";
+        /// <summary>Chapter 0 keeps every attribute at this or below; the tutorial's points bring them exactly to Chapter I's 5.</summary>
+        public const int Chapter0AttributeCap = 5, Chapter0StartAttribute = 1;
         public const string ArriveFromDungeon = "dungeon_path";
         public const string ArriveDungeonTop = "dungeon_top";
         /// <summary>Loading a save: the hero goes to <see cref="LoadPosition"/> (and <see cref="LoadFloor"/> in the dungeon).</summary>
@@ -329,7 +333,47 @@ namespace Ashvale.World
             villageExit = null; villageExitAtCamp = false; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
+            if (Application.CanStreamedLevelBeLoaded(HomesteadScene)) { BeginChapter0(); return; }
             Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>Chapter 0 (the tutorial): a weaker hero — every attribute at 1 with the points to raise them all to 5,
+        /// no spells yet (the cellar's books teach them) — on his homestead in the forest. He leaves for Ashvale exactly as
+        /// Chapter I used to start him.</summary>
+        public void BeginChapter0()
+        {
+            Flags.Set("chapter0_started", true);
+            var hero = Hero.Current;
+            if (hero != null)
+            {
+                var st = hero.Stats;
+                var attrs = st.CopyBaseAttributes();
+                int points = 0;
+                for (int i = 0; i < attrs.Length; i++) { points += Mathf.RoundToInt(attrs[i]) - Chapter0StartAttribute; attrs[i] = Chapter0StartAttribute; }
+                st.SetState(st.Level, st.Xp, Mathf.Max(0, points), attrs);
+                st.AttributeCap = Chapter0AttributeCap;
+                var caster = hero.GetComponent<Skills.SkillCaster>();
+                if (caster != null) caster.ForgetAll();
+                hero.Damageable.Health.Fill(); hero.Mana.Fill(); hero.Stamina.Fill();
+            }
+            Travel(HomesteadScene, ArriveChapter0);
+        }
+
+        /// <summary>Chapter 0 is over: the cart has left the homestead and Chapter I opens as it always did (the newcomer on the cart).</summary>
+        public void BeginChapter1()
+        {
+            Flags.Set("chapter0_done", true);
+            var hero = Hero.Current;
+            if (hero != null) hero.Stats.AttributeCap = 0;
+            Quests.RemoveWhere(id => id.StartsWith("q_ch0"));
+            Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>The attribute cap follows the chapter (a loaded Chapter 0 save keeps it; anything later has none).</summary>
+        public void ApplyChapterRules()
+        {
+            var hero = Hero.Current;
+            if (hero != null) hero.Stats.AttributeCap = Flags.Has("chapter0_started") && !Flags.Has("chapter0_done") ? Chapter0AttributeCap : 0;
         }
 
         /// <summary>After the teleport incident: the hero wakes near a desert village far from home (Chapter II).</summary>
@@ -481,6 +525,7 @@ namespace Ashvale.World
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             ApplyHeroState(data);
+            ApplyChapterRules();
             LoadPosition = new Vector3(data.posX, data.posY, data.posZ);
             LoadYaw = data.yaw;
             LoadFloor = Mathf.Max(1, data.floor);

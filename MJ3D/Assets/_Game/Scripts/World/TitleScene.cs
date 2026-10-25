@@ -90,6 +90,20 @@ namespace Ashvale.World
 #endif
         }
 
+        /// <summary>The saved game is still in Chapter 0 (the homestead): started there and not yet left for Ashvale.</summary>
+        public static bool SaveInChapter0()
+        {
+            if (DebugChapter > 0) return DebugChapter == 10;   // (debug 10 = the homestead)
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null || d.flags == null) return false;
+                return d.flags.Contains("chapter0_started") && !d.flags.Contains("chapter0_done") && d.scene == GameSession.HomesteadScene;
+            }
+            catch (System.Exception) { return false; }
+        }
+
         /// <summary>The saved game has reached Chapter V (Vellmark).</summary>
         public static bool SaveInChapter5()
         {
@@ -108,6 +122,13 @@ namespace Ashvale.World
         {
             Loaded = false;
             yaw = startYaw;
+            if (SaveInChapter0() && Application.CanStreamedLevelBeLoaded(GameSession.HomesteadScene))
+            {
+                // Chapter 0: the homestead in the forest on a soft morning, the camera circling the house
+                DayNightLighting.PreviewHour = 7.5f;
+                yield return StartCoroutine(LoadHomestead());
+                yield break;
+            }
             if (SaveInChapter5() && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene))
             {
                 // Chapter V: Vellmark at lamp-lighting, the camera circling the market square and the cathedral
@@ -162,6 +183,19 @@ namespace Ashvale.World
         }
 
         /// <summary>Chapter V: the city behind the menu — a slow circle over the market square, the cathedral and the lamps.</summary>
+        IEnumerator LoadHomestead()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.HomesteadScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            center = Homestead.HomesteadMap.House + Vector3.up * 2f;
+            radius = 34f; height = 12f; sideOffset = 6f;
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
         IEnumerator LoadVellmark()
         {
             var op = SceneManager.LoadSceneAsync(GameSession.VellmarkScene, LoadSceneMode.Additive);

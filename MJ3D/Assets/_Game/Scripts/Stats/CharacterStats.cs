@@ -75,9 +75,15 @@ namespace Ashvale.Stats
 
         // ---------- points and XP ----------
 
+        /// <summary>No attribute may be raised past this by spending points (0 = no cap). Chapter 0 caps at 5: the
+        /// tutorial's points bring every attribute exactly to where Chapter I starts.</summary>
+        public int AttributeCap { get; set; }
+
+        public bool CanSpendOn(Stat attribute) => StatInfo.IsAttribute(attribute) && UnspentPoints > 0 && (AttributeCap <= 0 || attributes[(int)attribute] < AttributeCap);
+
         public bool SpendPoint(Stat attribute)
         {
-            if (!StatInfo.IsAttribute(attribute) || UnspentPoints <= 0) return false;
+            if (!CanSpendOn(attribute)) return false;
             UnspentPoints--;
             attributes[(int)attribute] += 1f;
             MarkDirty();

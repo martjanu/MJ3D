@@ -212,6 +212,23 @@ namespace Ashvale.Survival
             yield return End(true, nap ? NapLine(hours) : "You wake in the lighthouse, rested. Tobias is muttering over his log.");
         }
 
+        /// <summary>Chapter 0: his own bed at home (safe; saves).</summary>
+        public bool SleepAtHome(float hours)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
+            StartCoroutine(HomeSleep(hours));
+            return true;
+        }
+
+        IEnumerator HomeSleep(float hours)
+        {
+            yield return Begin("Your own bed. The forest ticks and sighs outside, same as every night...");
+            yield return SleepCore(hours, 0f);
+            yield return End(true, "Morning. The last one here, if you mean it.");
+        }
+
         /// <summary>The guest bunk aboard the Kittiwake.</summary>
         /// <summary>Chapter IV: the tent on the galleon's deck (safe; saves).</summary>
         public bool SleepOnGalleon(float hours, bool nap = false)

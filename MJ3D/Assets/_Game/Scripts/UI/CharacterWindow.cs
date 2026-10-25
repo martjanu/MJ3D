@@ -175,14 +175,14 @@ namespace Ashvale.UI
             for (int i = 0; i < gear.Length; i++) if (gear[i] != null) gear[i].Set(inv.Gear[grid[i]]);
 
             int pts = st.UnspentPoints;
-            pointsText.text = pts > 0 ? pts + (pts == 1 ? " point to spend" : " points to spend") : "";
+            pointsText.text = pts > 0 ? pts + (pts == 1 ? " point to spend" : " points to spend") + (st.AttributeCap > 0 ? "  (up to " + st.AttributeCap + " each)" : "") : "";
             for (int i = 0; i < StatInfo.AttributeCount; i++)
             {
                 var s = (Stat)i;
                 int total = st.GetInt(s), baseV = Mathf.RoundToInt(st.BaseAttribute(s));
                 attrValues[i].text = total != baseV ? $"{total} <size=13>({baseV}{(total > baseV ? "+" : "")}{total - baseV})</size>" : total.ToString();
                 attrValues[i].supportRichText = true;
-                plusButtons[i].gameObject.SetActive(pts > 0);
+                plusButtons[i].gameObject.SetActive(st.CanSpendOn(s));   // (Chapter 0 caps attributes at 5)
             }
 
             sb.Clear();

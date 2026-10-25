@@ -66,10 +66,12 @@ namespace Ashvale.World
         public static float FullMoon { get; set; }
         /// <summary>0..1: pushes the scene's own fog far out (the galleon's fog lifting as the seals break).</summary>
         public static float ClearAir { get; set; }
+        /// <summary>0..1: the hero is underground (a cellar, a cave with no daylight) — the sun and the ambient fade out to nothing.</summary>
+        public static float Underground { get; set; }
         static readonly Color MoonBlue = new Color(0.55f, 0.68f, 1f), MoonAmbient = new Color(0.16f, 0.22f, 0.38f), MoonSky = new Color(0.1f, 0.15f, 0.3f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; ClearAir = 0f; }
+        static void ResetStatics() { Underground = 0f; PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; ClearAir = 0f; }
 
         void Update()
         {
@@ -154,6 +156,12 @@ namespace Ashvale.World
                 sun.intensity = Mathf.Max(sun.intensity * Mathf.Lerp(1f, 1.15f, glow), dayIntensity * 0.5f * glow * (1f - cloud));
                 RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, Mul(RenderSettings.ambientLight, new Color(1.25f, 0.82f, 0.62f)), glow);
                 sky = Color.Lerp(sky, glowSky * Mathf.Lerp(0.35f, 1f, Mathf.Max(lit, 0.4f)), glow * 0.85f);
+            }
+            if (Underground > 0f)
+            {
+                float u = Mathf.Clamp01(Underground);
+                sun.intensity = Mathf.Lerp(sun.intensity, 0f, u);
+                RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, new Color(0.012f, 0.012f, 0.015f), u);
             }
             if (driveFog)
             {

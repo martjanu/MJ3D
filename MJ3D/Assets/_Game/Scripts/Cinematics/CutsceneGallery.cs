@@ -39,8 +39,8 @@ namespace Ashvale.Cinematics
             public System.Func<IEnumerator> play;
         }
 
-        static readonly string[] ChapterNames = { "", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV" };
-        static readonly string[] ChapterSubs = { "", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog" };
+        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV" };
+        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -100,6 +100,10 @@ namespace Ashvale.Cinematics
 
         void Define()
         {
+            chapterOf = 0;
+            Add("Nothing ever happens here", "The homestead · dawn", "The pond, the horse, the house in the clearing — and the hero waking to the same old morning", () => OnHomestead(() => HomesteadOpening.Play()));
+            Add("Departure", "The homestead · the yard gate", "The horse hitched, the cart rolls down the forest road toward Ashvale", () => OnHomestead(() => HomesteadDeparture.Play()));
+
             chapterOf = 1;
             Add("Opening", "Ashvale · new game", "Corwin Hale's last descent, the newcomer arrives", () => InTown(() => OpeningCutscene.Play(HeroName())));
             Add("The orb appears", "Ashvale · Hollow path", "Right after the bones are handed in: the orb blooms over the path", () => InTown(() =>
@@ -299,6 +303,17 @@ namespace Ashvale.Cinematics
             yield return new WaitForSecondsRealtime(0.6f);
             var h = Hero.Current;
             if (h != null) { h.Damageable.Invulnerable = true; h.RestoreAll(); }
+        }
+
+        IEnumerator OnHomestead(System.Action start)
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.HomesteadScene)) { Status("The homestead isn't built yet."); yield break; }
+            if (SceneManager.GetActiveScene().name != GameSession.HomesteadScene || s.IsTraveling) yield return Go(GameSession.HomesteadScene, "gallery_homestead");
+            yield return new WaitForSecondsRealtime(0.5f);
+            start();
+            yield return WaitForCutscene(3f);
         }
 
         IEnumerator InTown(System.Action start)
@@ -552,15 +567,15 @@ namespace Ashvale.Cinematics
             chaptersPage = new GameObject("Chapters", typeof(RectTransform));
             chaptersPage.transform.SetParent(panel.transform, false);
             Fill((RectTransform)chaptersPage.transform);
-            float y = 150f;
-            for (int c = 1; c < ChapterNames.Length; c++)
+            float y = 120f;
+            for (int c = 0; c < ChapterNames.Length; c++)
             {
                 int ch = c;
                 int count = 0; foreach (var e in entries) if (e.chapter == c) count++;
                 MenuStyle.MenuItem(chaptersPage.transform, ChapterNames[c], 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
                 var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, ChapterSubs[c] + "  ·  " + count + " scenes", MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
-                y += 96f;
+                y += 84f;
             }
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);
