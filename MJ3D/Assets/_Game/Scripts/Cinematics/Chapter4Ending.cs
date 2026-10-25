@@ -315,9 +315,13 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
-            // straight on to the harbour (the chapter's last scene)
+            // straight on to the harbour (the chapter's last scene): the real Vellmark, so the city you row into is the
+            // city you'll walk. The buddy's identity rides along; VellmarkManager starts the scene on arrival.
             var m = GhostShipManager.Current;
-            if (m != null) m.StartCoroutine(Next());
+            HarbourCutscene.BuddyId = m != null && m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory";
+            var s = GameSession.Current;
+            if (s != null && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) s.Travel(GameSession.VellmarkScene, HarbourCutscene.Arrival);
+            else if (m != null) m.StartCoroutine(Next());
         }
 
         static IEnumerator Next()
@@ -337,13 +341,16 @@ namespace Ashvale.Cinematics
     public class HarbourCutscene : StoryScene
     {
         public static void Play() => Launch<HarbourCutscene>("The City of Adventurers");
+        /// <summary>The arrival id the galleon's last scene travels to Vellmark with; the city's manager starts this scene for it.</summary>
+        public const string Arrival = "harbour_arrival";
+        public static string BuddyId = "npc_c4_jory";
 
-        GameObject city;
+        GameObject city;   // the old stand-in, only when Vellmark isn't the scene we're in
+        readonly System.Collections.Generic.List<GameObject> hiddenNpcs = new System.Collections.Generic.List<GameObject>();   // (a disabled NpcBrain leaves All)
 
         protected override IEnumerator Run()
         {
             yield return null;
-            var m = GhostShipManager.Current;
             var hero0 = Player.Hero.Current;
             if (hero0 != null) hero0.gameObject.SetActive(false);
             cs.Letterbox(true);
@@ -352,52 +359,83 @@ namespace Ashvale.Cinematics
             var s = GameSession.Current;
             if (s != null && s.Clock != null && !CutsceneGallery.Testing) s.Clock.SetTotalMinutes((System.Math.Floor(s.Clock.TotalMinutes / Survival.GameClock.MinutesPerDay) + 3) * Survival.GameClock.MinutesPerDay + 8.5 * 60.0);
             DayNightLighting.OverrideHour = 8.5f;
-            AudioDirector.MusicOverride = MusicKind.TownDay;
+            AudioDirector.MusicOverride = MusicKind.TitleVellmark;
             DayNightLighting.StormFog = 0f;
             DayNightLighting.FullMoon = 0f;
             Escape.HarbourScene = true;
-            if (m != null && m.Ship != null) m.Ship.gameObject.SetActive(false);
-            float sea = Coast.SaltreachMap.SeaLevel;
-            Vector3 origin = new Vector3(0f, sea, 2600f);
-            city = AdventurerCityBuilder.Build(origin);
-            Vector3 quay = AdventurerCityBuilder.QuayBerth(origin);
-            Vector3 start = quay + new Vector3(0f, 0f, -180f);
+            bool real = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameSession.VellmarkScene;
+            Vector3 start, quay, lookCity, lookHigh;
+            if (real)
+            {
+                // the real city: in through the sea gate, across the basin, to the middle pier
+                var m2 = City.VellmarkMap.Piers[City.VellmarkMap.ArrivalPier];
+                var gate = City.VellmarkMap.SeaGate;
+                start = new Vector3(gate.x - 70f, -0.5f, m2.y);
+                quay = new Vector3(City.VellmarkMap.Bay[2].x - 0.5f - 34f - 4.5f, -0.5f, m2.y);   // just off the pier's end
+                lookCity = new Vector3(City.VellmarkMap.Statue.x, 22f, City.VellmarkMap.Statue.y + 30f);   // the cathedral over the square
+                lookHigh = new Vector3(City.VellmarkMap.HillTop.x, 30f, City.VellmarkMap.HillTop.y);
+                // the quay is quiet this early (a copy: disabling one takes it out of All)
+                foreach (var n in Npc.NpcBrain.All.ToArray()) if (n != null && n.gameObject.activeSelf && Vector3.Distance(n.transform.position, quay) < 45f) { n.gameObject.SetActive(false); hiddenNpcs.Add(n.gameObject); }
+            }
+            else
+            {
+                var m = GhostShipManager.Current;
+                if (m != null && m.Ship != null) m.Ship.gameObject.SetActive(false);
+                float sea = Coast.SaltreachMap.SeaLevel;
+                Vector3 origin = new Vector3(0f, sea, 2600f);
+                city = AdventurerCityBuilder.Build(origin);
+                quay = AdventurerCityBuilder.QuayBerth(origin);
+                start = quay + new Vector3(0f, 0f, -180f);
+                lookCity = origin + new Vector3(0f, 40f, 120f); lookHigh = origin + new Vector3(0f, 38f, 140f);
+            }
+            Vector3 dir = (quay - start).normalized;
             var boat = new GameObject("Boat (scene)").transform; boat.SetParent(actors, false);
-            boat.position = start; boat.rotation = Quaternion.LookRotation(Vector3.forward);
+            boat.position = start; boat.rotation = Quaternion.LookRotation(dir);
             ShipsBoat.MakeBoat(boat, new Color(0.45f, 0.34f, 0.22f)).localScale = Ch4End.BoatScale;
             var hero = HeroActor(start); hero.SetParent(boat, false); hero.localPosition = new Vector3(0f, Ch4End.SitDepth, -1.15f); hero.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, start, start + Vector3.forward);
+            var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, start, start + dir);
             if (ezra != null) { ezra.SetParent(boat, false); ezra.localPosition = new Vector3(0f, Ch4End.SitDepth, 1.15f); ezra.localRotation = Quaternion.identity; }
-            var jdef = m != null ? m.BuddyDef : null;
+            var gm = GhostShipManager.Current;
+            var jdef = gm != null && gm.BuddyDef != null ? gm.BuddyDef : FindBuddy(BuddyId);
             var jory = jdef != null ? Ch4End.Stand(jdef, actors, start, start) : null;
             if (jory != null) { jory.SetParent(boat, false); jory.localPosition = new Vector3(0f, Ch4End.SitDepth, 0f); jory.localRotation = Quaternion.Euler(0f, 180f, 0f); }
             string jn = jdef != null ? jdef.displayName : "Jory"; float jp = Pitch(jdef != null ? jdef.id : "npc_voy_jory"), ep = Pitch(Ch4End.EzraId);
+            cs.SpeakersKeepFacing = true;   // they sit in a boat
+            Vector3 right = Vector3.Cross(Vector3.up, dir);
 
             yield return cs.Title("Three days later", "", 2.2f);
             StartCoroutine(cs.Fade(Color.black, 0f, 2f));
-            StartCoroutine(Glide(boat, start, quay, 30f));
+            StartCoroutine(Glide(boat, start, quay, 30f, dir));
             // the first sight of it: the city across the water, high and pale in the morning
-            Vector3 c0 = start + new Vector3(-6f, 3.5f, -12f);
-            yield return cs.Shot(() => boat.position + new Vector3(-5f, 2.6f, -9f), () => boat.position + new Vector3(-3f, 3.2f, -7f),
-                                 () => origin + new Vector3(0f, 40f, 120f), () => origin + new Vector3(0f, 30f, 100f), 46f, 40f, 4.5f, 0.002f);
+            yield return cs.Shot(() => boat.position - dir * 9f - right * 5f + Vector3.up * 2.6f, () => boat.position - dir * 7f - right * 3f + Vector3.up * 3.2f,
+                                 () => lookCity, () => lookCity + Vector3.down * 8f, 46f, 40f, 4.5f, 0.002f);
             if (jory != null) yield return cs.Say(jn, "Land... that's land! And a town — no, look at it. That's a city!", jp, 1.0f);
-            // wide: the whole harbour, walls and towers and the great hall over everything
-            StartCoroutine(cs.Shot(() => origin + new Vector3(70f, 26f, -60f), () => origin + new Vector3(40f, 20f, -40f),
-                                   () => origin + new Vector3(0f, 30f, 120f), () => origin + new Vector3(0f, 38f, 140f), 50f, 46f, 7f, 0.001f));
+            // wide: the whole harbour, walls and towers and the cathedral over everything
+            Vector3 wideFrom = real ? new Vector3(City.VellmarkMap.SeaGate.x + 10f, 34f, City.VellmarkMap.SeaGate.y - 70f) : start + new Vector3(70f, 26f, 120f);
+            StartCoroutine(cs.Shot(() => wideFrom, () => wideFrom + dir * 25f + Vector3.up * 4f, () => lookCity, () => lookHigh, 50f, 46f, 7f, 0.001f));
             yield return cs.Say(Ch4End.Ezra, "The City of Adventurers. Every sword for hire in the world ends up on these quays sooner or later.", ep, 1.4f);
             yield return cs.Say(heroName, "...We made it.", HeroPitch, 1.2f);
-            // close on the three in the boat, coming in past the mole
-            StartCoroutine(cs.Shot(() => boat.position + new Vector3(3.2f, 1.6f, 3.4f), () => boat.position + new Vector3(2.6f, 1.4f, 2.6f),
+            // close on the three in the boat, coming in past the breakwater
+            StartCoroutine(cs.Shot(() => boat.position + right * 3.2f + dir * 3.4f + Vector3.up * 1.6f, () => boat.position + right * 2.6f + dir * 2.6f + Vector3.up * 1.4f,
                                    () => boat.position + Vector3.up * 0.7f, () => boat.position + Vector3.up * 0.7f, 38f, 34f, 6f, 0.002f));
             if (jory != null) yield return cs.Say(jn, "Hot food. A bed that doesn't creak. Somebody else's fish.", jp, 1.0f);
             yield return cs.Say(Ch4End.Ezra, "After a hundred years in the dark... I'd almost forgotten the sun.", ep, 1.4f);
-            // tie up at the quay
-            StartCoroutine(cs.Shot(() => quay + new Vector3(-9f, 6f, -6f), () => quay + new Vector3(-7f, 5f, -3f), () => quay + Vector3.up * 1f, () => quay + new Vector3(0f, 6f, 30f), 44f, 48f, 8f, 0.001f));
+            // tie up at the pier
+            StartCoroutine(cs.Shot(() => quay - right * 9f + Vector3.up * 6f - dir * 6f, () => quay - right * 7f + Vector3.up * 5f - dir * 3f, () => quay + Vector3.up * 1f, () => quay + dir * 30f + Vector3.up * 6f, 44f, 48f, 8f, 0.001f));
             yield return Cutscene.Wait(5.5f);
             yield return cs.Fade(Color.black, 1f, 1.6f);
         }
 
-        static IEnumerator Glide(Transform boat, Vector3 from, Vector3 to, float seconds)
+        static NpcDefinition FindBuddy(string id)
+        {
+            var c = AI.Chapter4Content.Get();
+            if (c == null) return null;
+            foreach (var f in c.GetType().GetFields()) if (f.FieldType == typeof(NpcDefinition) && f.GetValue(c) is NpcDefinition d && d != null && d.id == id) return d;
+            foreach (var f in c.GetType().GetFields()) if (f.FieldType == typeof(NpcDefinition[]) && f.GetValue(c) is NpcDefinition[] arr) foreach (var d in arr) if (d != null && d.id == id) return d;
+            return null;
+        }
+
+        static IEnumerator Glide(Transform boat, Vector3 from, Vector3 to, float seconds, Vector3 dir)
         {
             var oars = new System.Collections.Generic.List<Transform>();
             foreach (Transform t in boat.GetComponentsInChildren<Transform>()) if (t.name == "Oar") oars.Add(t);
@@ -405,7 +443,7 @@ namespace Ashvale.Cinematics
             {
                 float k = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / seconds), 2f);
                 boat.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(t * 1.3f) * 0.04f;
-                boat.rotation = Quaternion.LookRotation(Vector3.forward) * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.5f, 0f, Mathf.Sin(t * 1.6f) * 2f);
+                boat.rotation = Quaternion.LookRotation(dir) * Quaternion.Euler(Mathf.Sin(t * 1.1f) * 1.5f, 0f, Mathf.Sin(t * 1.6f) * 2f);
                 float stroke = Mathf.Sin(t * 2.4f) * (1f - k);
                 foreach (var o in oars) if (o != null) o.localRotation = Quaternion.Euler(stroke * 25f, 0f, Mathf.Sign(o.localPosition.x) * 75f);
                 yield return null;
@@ -420,6 +458,9 @@ namespace Ashvale.Cinematics
             var m = GhostShipManager.Current;
             if (m != null && m.Ship != null && CutsceneGallery.Testing) m.Ship.gameObject.SetActive(true);
             if (city != null) Object.Destroy(city);
+            foreach (var n in hiddenNpcs) if (n != null) n.SetActive(true);
+            hiddenNpcs.Clear();
+            var h = Player.Hero.Current; if (h != null && !h.gameObject.activeSelf) h.gameObject.SetActive(true);
             var s = GameSession.Current;
             if (s != null && !CutsceneGallery.Testing) s.Flags.Set(Escape.EscapedFlag, true);
             UI.StoryScreen.ShowChapterFourEnding();

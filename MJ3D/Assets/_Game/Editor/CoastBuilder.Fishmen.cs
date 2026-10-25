@@ -40,7 +40,9 @@ namespace Ashvale.EditorTools
 
             // ---- the fishmen: hunched, sea-green, crawling up out of the harbour
             var proto = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyFolder + "/SkeletonWarrior.asset");
-            var orc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/OrcVisual.prefab");
+            // the fishman model (the anglerfish body the Moonbound wears); FishmanLook.Dim gives it its everyday marsh skin
+            var orc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/AnglerVisual.prefab")
+                   ?? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/OrcVisual.prefab");
             EnemyDefinition Enemy(string asset, string id, string name, Color tint, float hp, float armor, float speed, float dmg, float windup, float cd, int xp, float scale, LootTable loot)
             {
                 string p = EnemyFolder + "/" + asset + ".asset";
@@ -48,7 +50,7 @@ namespace Ashvale.EditorTools
                 if (d == null) { d = proto != null ? Object.Instantiate(proto) : ScriptableObject.CreateInstance<EnemyDefinition>(); AssetDatabase.CreateAsset(d, p); }
                 else if (proto != null) EditorUtility.CopySerialized(proto, d);
                 d.name = asset; d.id = id; d.displayName = name; d.tags = CreatureTag.Beast;
-                d.visualPrefab = orc; d.visualTint = tint; d.creature = CreatureKind.None; d.color = tint;
+                d.visualPrefab = orc; d.visualTint = orc != null && orc.name == "AnglerVisual" ? Color.white : tint; d.creature = CreatureKind.None; d.color = tint;
                 d.maxHealth = hp; d.armor = armor; d.moveSpeed = speed; d.attackDamage = dmg; d.attackRange = 1.4f; d.windup = windup; d.attackCooldown = cd;
                 d.poisonPerSecond = 0f; d.poisonSeconds = 0f; d.knockback = 0.8f; d.isRanged = false;
                 // they find you by sight (FishmanBrain: a view cone, walls block it, a carried light shows from afar);
@@ -57,8 +59,8 @@ namespace Ashvale.EditorTools
                 d.xp = xp; d.scale = scale; d.lootTable = loot;
                 EditorUtility.SetDirty(d); return d;
             }
-            var fishman = Enemy("Fishman", FishmanId, "Fishman", new Color(0.32f, 0.52f, 0.5f), 160f, 4f, 3.4f, 16f, 0.55f, 1.4f, 110, 1f, lFish);
-            var deep = Enemy("DeepFishman", DeepFishmanId, "Deep Fishman", new Color(0.16f, 0.3f, 0.36f), 340f, 8f, 4.1f, 30f, 0.5f, 1.2f, 240, 1.15f, lDeep);
+            var fishman = Enemy("Fishman", FishmanId, "Fishman", new Color(0.32f, 0.52f, 0.5f), 160f, 4f, 3.4f, 16f, 0.55f, 1.4f, 110, 0.9f, lFish);
+            var deep = Enemy("DeepFishman", DeepFishmanId, "Deep Fishman", new Color(0.16f, 0.3f, 0.36f), 340f, 8f, 4.1f, 30f, 0.5f, 1.2f, 240, 1.05f, lDeep);
             enemies.Add(fishman); enemies.Add(deep);
 
             // ---- the keeper's jobs

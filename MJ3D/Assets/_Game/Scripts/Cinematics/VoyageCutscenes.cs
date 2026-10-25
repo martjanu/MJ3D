@@ -152,6 +152,7 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             AudioDirector.MusicOverride = MusicKind.None;
             AudioDirector.AmbienceOverride = AmbienceKind.SeaNight;
+            if (V != null) V.SetSailing(false);   // a dead-calm night under the full moon: the water barely moves past her
             StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
             // on the quarterdeck: the captain at the wheel, the mate, Jory, and you
             var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth);
@@ -555,9 +556,19 @@ namespace Ashvale.Cinematics
             StartCoroutine(FogRolls(0.55f, 6f));
             // over the hero's shoulder at the rail: the place she went down, falling behind as the galleon gathers way
             System.Func<Vector3> wreck = () => VoyageMap.ShipPos + Vector3.up * 1.5f;
-            System.Func<Vector3> shoulder = () => { Vector3 h = Head(hero); Vector3 back = h - VoyageMap.ShipPos; back.y = 0f; back = back.normalized; return h + back * 4.2f + Vector3.Cross(Vector3.up, back) * 1.3f + Vector3.up * 1.4f; };
+            // just outboard of the rail beside him, a little above head height: inboard is the galleon's deckhouse and
+            // her yards and sails, and a camera back there ends up inside them — out here there's only air and sea
+            // (outboard is the galleon's own −x — he stands at her port rail — not "toward the wreck", which by now lies astern)
+            System.Func<Vector3> shoulder = () =>
+            {
+                Vector3 h = Head(hero);
+                Vector3 outboard = ghost != null ? -ghost.right : Vector3.Cross(Vector3.up, (VoyageMap.ShipPos - h).normalized);
+                Vector3 along = ghost != null ? ghost.forward : Vector3.forward;
+                return h + outboard * 2.8f - along * 1.6f + Vector3.up * 0.9f;
+            };
+            System.Func<Vector3> past = () => Head(hero) + (VoyageMap.ShipPos + Vector3.up * 1.5f - Head(hero)).normalized * 1.2f - Vector3.up * 0.2f;   // him at the rail, the sea she went down in beyond
             if (s2 != null) StartCoroutine(cs.Say(survivor.DisplayName, "Where is this thing taking us?", 1f, 1.4f));
-            yield return cs.Shot(shoulder, shoulder, wreck, wreck, 38f, 34f, 6f, 0f);
+            yield return cs.Shot(shoulder, shoulder, past, past, 40f, 36f, 6f, 0f);
             // then the camera stays where the Kittiwake went down, and the galleon goes on into the fog until she's gone
             Vector3 stay = ghost != null ? ghost.TransformPoint(new Vector3(-10f, 13f, -74f)) : VoyageMap.GhostPos + new Vector3(-10f, 13f, -74f);
             DayNightLighting.StormViewDistance = 60f;   // (the clamp's top: she fades out over the next hundred metres)

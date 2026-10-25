@@ -236,8 +236,35 @@ namespace Ashvale.Cinematics
         }
 
         /// <summary>Typed subtitle with voice babble; holds, then fades. Total time ≈ typing + hold.</summary>
+        /// <summary>Set by a scene that moves its own people: speakers are not turned by <see cref="Say"/> while this is on.</summary>
+        public bool SpeakersKeepFacing { get; set; }
+
+        /// <summary>The rule: whoever speaks turns to the hero — no one delivers a line to a wall. The speaker is looked up
+        /// by name among the scene's actors and the live NPCs; the hero is the scene's hero actor when there is one, else
+        /// the real one. The hero himself isn't turned.</summary>
+        void FaceTheHero(string who)
+        {
+            if (SpeakersKeepFacing || string.IsNullOrEmpty(who) || who == HeroActorName) return;
+            Transform speaker = null, heroT = null;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            {
+                if (t.GetComponent<Player.CharacterAnimator>() == null && t.GetComponent<Npc.NpcBrain>() == null) continue;   // people only
+                if (speaker == null && t.name == who) speaker = t;
+                else if (heroT == null && !string.IsNullOrEmpty(HeroActorName) && t.name == HeroActorName && t.GetComponent<Player.Hero>() == null) heroT = t;
+            }
+            if (speaker == null) return;
+            if (heroT == null && Player.Hero.Current != null) heroT = Player.Hero.Current.transform;
+            if (heroT == null) return;
+            Vector3 d = heroT.position - speaker.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.05f) speaker.rotation = Quaternion.LookRotation(d);
+        }
+
+        /// <summary>The name the scene gave the hero's actor (StoryScene sets it), so a speaker can find him.</summary>
+        public static string HeroActorName { get; set; }
+
         public IEnumerator Say(string who, string text, float voicePitch, float hold = 1.6f)
         {
+            FaceTheHero(who);
             speaker.text = string.IsNullOrEmpty(who) ? "" : MenuStyle.Spaced(who.ToUpperInvariant());
             line.text = "";
             for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = t / 0.25f; yield return null; }

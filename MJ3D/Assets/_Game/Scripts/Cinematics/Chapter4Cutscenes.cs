@@ -102,7 +102,10 @@ namespace Ashvale.Cinematics
         {
             var m = M;
             Vector3 at = m.OnDeck(spot);
-            Vector3 stand = at + (buddy.position - at).normalized * 1.3f; stand.y = at.y;
+            // he stands clear of the thing he's putting up: its own footprint (the tent is wide, the barrel isn't) plus a step
+            float reach = 0.6f;
+            if (thing != null) foreach (var r in thing.GetComponentsInChildren<Renderer>(true)) reach = Mathf.Max(reach, Mathf.Max(r.bounds.extents.x, r.bounds.extents.z));
+            Vector3 stand = at + (buddy.position - at).normalized * (reach + 0.9f); stand.y = at.y;
             float dist = Vector3.Distance(buddy.position, stand);
             StartCoroutine(Walk(buddy, buddy.position, stand, Mathf.Max(0.8f, dist / 2.4f)));
             // from the side of his approach (not over his shoulder): him and the thing going up, both in frame
@@ -110,8 +113,10 @@ namespace Ashvale.Cinematics
             Vector3 side = Vector3.Cross(Vector3.up, app);
             Vector3 toMiddle = ship.position - at; toMiddle.y = 0f;
             if (Vector3.Dot(side, toMiddle) < 0f) side = -side;   // the camera stands toward the middle of the deck, looking out at them
-            System.Func<Vector3> eye = () => at + side * 4.6f + app * 0.6f + Vector3.up * 2.6f;
-            System.Func<Vector3> look = () => at + Vector3.up * 0.8f;
+            // the camera a little toward him so he and the thing sit side by side in frame, neither hiding the other
+            Vector3 pair = (at + stand) * 0.5f;
+            System.Func<Vector3> eye = () => pair + side * (4.2f + reach) + app * -0.4f + Vector3.up * 2.6f;
+            System.Func<Vector3> look = () => pair + Vector3.up * 0.9f;
             yield return cs.Shot(eye, eye, look, look, 40f, 38f, Mathf.Max(0.8f, dist / 2.4f), 0f);
             Face(buddy, at);
             for (int i = 0; i < 2; i++) { var a = buddy.GetComponent<Player.CharacterAnimator>(); if (a != null) a.Interact(); yield return Cutscene.Wait(0.45f); }

@@ -35,10 +35,12 @@ namespace Ashvale.Cinematics
             hero.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-80f, 0f, 0f);   // flat on his back
             hero.position = spot + Vector3.up * 0.25f;
 
-            // 1 — eyes open: a blurry blink or two, the sky over his face
-            Vector3 face = spot + Vector3.up * 0.4f - fwd * 0.6f;
-            StartCoroutine(cs.Shot(() => face + Vector3.up * 2.4f + fwd * 0.6f, () => face + Vector3.up * 1.6f + fwd * 0.4f,
-                                   () => face, () => face, 50f, 44f, 6.5f, 0.05f));
+            // 1 — eyes open: a blurry blink or two, the sky over his face. The camera hangs over the head itself (found on
+            // the rig, whatever body he wears), from the feet side so it looks into the face, not at the crown
+            Transform headBone = null; foreach (var t in hero.GetComponentsInChildren<Transform>()) if (t.name == "head") { headBone = t; break; }
+            System.Func<Vector3> headAt = () => headBone != null ? headBone.position + Vector3.up * 0.2f : spot + Vector3.up * 0.4f - fwd * 1.0f;
+            StartCoroutine(cs.Shot(() => headAt() + Vector3.up * 3.6f + fwd * 1.6f, () => headAt() + Vector3.up * 2.7f + fwd * 1.1f,
+                                   headAt, headAt, 48f, 42f, 6.5f, 0.05f));
             yield return cs.Fade(Color.black, 0.55f, 0.9f);
             yield return cs.Fade(Color.black, 1f, 0.35f);
             yield return Cutscene.Wait(0.4f);
@@ -47,7 +49,10 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 0f, 1.1f);
             yield return cs.Say(heroName, "...ugh. My head...", HeroPitch, 1.2f);
 
-            // 2 — he sits up, then stands; the camera pulls out over the dunes
+            // 2 — he sits up, then stands; the camera backs off to in front of him at face height (not the crown of
+            // his head as it rises), then pulls out over the dunes
+            StartCoroutine(cs.Shot(() => spot + fwd * 2.6f + Vector3.up * 2.2f, () => spot + fwd * 3.4f + Vector3.up * 1.7f,
+                                   headAt, headAt, 44f, 42f, 1.6f, 0.05f));
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1.4f)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
@@ -57,7 +62,7 @@ namespace Ashvale.Cinematics
             }
             hero.position = spot; hero.rotation = Quaternion.Euler(0f, yaw, 0f);
             StartCoroutine(Spin(hero, 60f, 3f));
-            yield return cs.Orbit(() => spot, yaw + 160f, yaw + 300f, 4f, 11f, 1.8f, 5f, Vector3.up * 1.4f, 46f, 52f, 4.5f);
+            yield return cs.Orbit(() => spot, yaw + 160f, yaw + 300f, 5.5f, 12f, 2.2f, 5.5f, Vector3.up * 1.3f, 46f, 52f, 4.5f);
             yield return cs.Say(heroName, "Sand...? Where is this? Where is Ashvale?", HeroPitch, 1.4f);
             yield return cs.Say(heroName, N("{love}...!?"), HeroPitch, 1.1f);
 

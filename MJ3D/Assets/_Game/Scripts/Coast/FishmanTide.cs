@@ -185,6 +185,7 @@ namespace Ashvale.Coast
             var e = EnemyFactory.Spawn(enemyPrefab, Scaled(def, done, rain), spot.land, Yaw(spot.water, spot.land), root, staging);
             if (e == null) return;
             live.Add(e);
+            FishmanLook.Dim(e.transform);
             if (Chapter3Story.MoonNight) FishmanBrain.Frenzied(e);
             e.gameObject.AddComponent<FishmanBrain>().Emerge(spot.water, spot.land, close);
         }
@@ -276,6 +277,7 @@ namespace Ashvale.Coast
             var e = EnemyFactory.Spawn(enemyPrefab, Scaled(fishman, done, rain), at, Random.Range(0f, 360f), root, staging);
             if (e == null) return;
             live.Add(e);
+            FishmanLook.Dim(e.transform);
             var b = e.gameObject.AddComponent<FishmanBrain>();
             b.Lurker = true; b.House = house; b.Level = level;
         }
@@ -291,6 +293,7 @@ namespace Ashvale.Coast
             var e = EnemyFactory.Spawn(enemyPrefab, Scaled(black && deepFishman != null ? deepFishman : fishman, QuestsDone(s), rain), land, Yaw(water, land), root, staging);
             if (e == null) return;
             live.Add(e);
+            FishmanLook.Dim(e.transform);
             var b = e.gameObject.AddComponent<FishmanBrain>();
             b.Hooked = true;
             b.Emerge(water, land);

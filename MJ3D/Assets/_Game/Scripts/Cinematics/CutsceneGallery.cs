@@ -145,7 +145,7 @@ namespace Ashvale.Cinematics
             Add("The light", "Saltreach · the lighthouse", "Twenty flasks of oil, a match — the beam goes out over the sea", () => OnCoast(() => LampLitCutscene.Play()));
             Add("The full moon", "Saltreach · the camp", "The night by the tent: fog on the sea and a wreck of a ship gliding past", () => OnCoast(() => FullMoonCutscene.Play()));
             Add("Homeward", "Saltreach · the camp", "Tobias remembers his lamp and sets off home alone", () => OnCoast(() => KeeperHomewardCutscene.Play()));
-            Add("A ship!", "Saltreach · the west quay", "The morning after: a ship comes in to the quay", () => OnCoast(() => ShipArrivesCutscene.Play()));
+            Add("A ship!", "Saltreach · the west quay", "Before dawn the crew see the light turning; the morning after she comes in — and the captain meets you at the gangway", () => ShipArrivesThenGreeting());
             Add("Farewell", "Saltreach · aboard", "She casts off; Tobias waves from his window", () => OnCoast(() =>
             {
                 if (Coast.RescueShip.Current != null && Coast.RescueShip.Current.Ship == null) Coast.RescueShip.Current.Moor(true);
@@ -167,7 +167,7 @@ namespace Ashvale.Cinematics
             Add("Free", "The hold · the Chained Hall", "The last chain falls: Ezra stands up out of it — and doesn't know the way out", FreedScene);
             Add("Clear Water", "The ghost galleon · the deck", "Up on deck with Ezra: the fog is gone, and a boat is the only way off — by a full moon", () => OnDeck(() => DeckClearCutscene.Play()));
             Add("By Moonlight", "The ghost galleon · the port rail", "The boat goes down, the three of you row away from her — and on to the harbour", () => OnDeck(() => LowerBoatCutscene.Play()));
-            Add("The City of Adventurers", "At sea · the harbour", "Three days later: the city on its hills, and the end of Chapter IV", () => OnDeck(() => HarbourCutscene.Play()));
+            Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city, and the end of Chapter IV", () => OnVellmark(() => HarbourCutscene.Play()));
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
@@ -395,6 +395,27 @@ namespace Ashvale.Cinematics
         }
 
         /// <summary>To Saltreach (Chapter III), then the scene.</summary>
+        IEnumerator ShipArrivesThenGreeting()
+        {
+            yield return OnCoast(() => ShipArrivesCutscene.Play());
+            var rs = Coast.RescueShip.Current;
+            if (rs != null && rs.Ship != null && Hero.Current != null) GameSession.PlaceHero(rs.GangwayFoot + new Vector3(-1.5f, 0f, -3f), 0f);
+            yield return new WaitForSecondsRealtime(0.5f);
+            ShipGreetingCutscene.Play();
+            yield return WaitForCutscene(3f);
+        }
+
+        IEnumerator OnVellmark(System.Action start)
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) { Status("Vellmark isn't built yet."); yield break; }
+            if (SceneManager.GetActiveScene().name != GameSession.VellmarkScene || s.IsTraveling) yield return Go(GameSession.VellmarkScene, "gallery_vellmark");
+            yield return new WaitForSecondsRealtime(0.5f);
+            start();
+            yield return WaitForCutscene(3f);
+        }
+
         IEnumerator OnCoast(System.Action start)
         {
             var s = GameSession.Current;
@@ -445,6 +466,15 @@ namespace Ashvale.Cinematics
             while (!Cutscene.Active && t < startTimeout) { t += Time.unscaledDeltaTime; yield return null; }
             if (!Cutscene.Active) { Status("The cutscene didn't start."); yield break; }
             while (Cutscene.Active) yield return null;
+            // a scene that ends by travelling somewhere and going on there (the galleon's boat → Vellmark's harbour)
+            var gs = GameSession.Current;
+            if (gs != null && gs.IsTraveling)
+            {
+                while (gs.IsTraveling) yield return null;
+                float t2 = 0f;
+                while (!Cutscene.Active && t2 < 6f) { t2 += Time.unscaledDeltaTime; yield return null; }
+                while (Cutscene.Active) yield return null;
+            }
             yield return new WaitForSecondsRealtime(0.8f);
         }
 

@@ -163,7 +163,12 @@ namespace Ashvale.Coast
                     if ((a.destination - goal).sqrMagnitude > 1f) a.SetDestination(goal);
                     s.ashore = s.Captain;
                     if (s.Captain && Hero.Current != null && Flat(a.transform.position - goal) < 1.2f)
+                    {
                         Face(s.npc.transform, Hero.Current.transform.position);
+                        // the first time you come up to the gangway she comes to meet you (its own scene, once)
+                        if (!Cinematics.Cutscene.Active && S != null && !S.Flags.Has(Cinematics.ShipGreetingCutscene.Flag) && Flat(Hero.Current.transform.position - GangwayFoot) < 7f)
+                        { S.Flags.Set(Cinematics.ShipGreetingCutscene.Flag, true); Cinematics.ShipGreetingCutscene.Play(); }
+                    }
                     continue;
                 }
                 // by day: ashore, looking round the town (two stay aboard)

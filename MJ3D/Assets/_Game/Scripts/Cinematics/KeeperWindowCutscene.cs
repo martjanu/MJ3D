@@ -59,7 +59,8 @@ namespace Ashvale.Cinematics
             float[] xs = { 124f, 117f, 130f, 121f };
             for (int i = 0; i < fish.Length; i++)
             {
-                fish[i] = Actor("OrcVisual", "Fishman", Water(xs[i]), FishSkin, 1.05f);
+                fish[i] = Actor("AnglerVisual", "Fishman", Water(xs[i]), Color.white, 0.95f);   // the fishman model, in its marsh-dark everyday skin
+                Coast.FishmanLook.Dim(fish[i]);
                 Face(fish[i], Quay(xs[i]) + Vector3.back * 10f);
                 fish[i].gameObject.SetActive(false);
             }

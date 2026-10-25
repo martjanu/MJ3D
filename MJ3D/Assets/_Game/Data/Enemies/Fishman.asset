@@ -45,12 +45,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 110
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: d4945464ca3bd8142ac9c10832b894c9, type: 2}
-  visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}
-  visualTint: {r: 0.32, g: 0.52, b: 0.5, a: 1}
+  visualPrefab: {fileID: 4082137197779832184, guid: 31947967e1217e34da47e7ab40a36f56, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 0
+  creatureModel: 
   color: {r: 0.32, g: 0.52, b: 0.5, a: 1}
   bodyMaterial: {fileID: 2100000, guid: 96edf4c5537c19541b7b1fd84d3fafb2, type: 2}
-  scale: 1
+  scale: 0.9

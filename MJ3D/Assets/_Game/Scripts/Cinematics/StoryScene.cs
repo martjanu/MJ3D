@@ -52,6 +52,7 @@ namespace Ashvale.Cinematics
             scene.cs = c;
             scene.heroName = GameSession.Current != null && !string.IsNullOrEmpty(GameSession.Current.HeroName) ? GameSession.Current.HeroName : "Adventurer";
             scene.actors = new GameObject(name + " Actors").transform;
+            Cutscene.HeroActorName = scene.heroName;
             scene.actors.SetParent(c.transform, false);
             scene.StartCoroutine(scene.RunThenEnd());
             return scene;

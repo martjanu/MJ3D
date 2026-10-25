@@ -40,6 +40,13 @@ namespace Ashvale.Cinematics
         /// <summary>A small raised arm that waves (the keeper at his window).</summary>
         protected IEnumerator Wave(Transform t, float seconds)
         {
+            // a KayKit body waves with its own arms (the Cheer clip, again and again); the old mini-character got a stick arm
+            var an = t.GetComponentInChildren<Animator>();
+            if (an != null && an.runtimeAnimatorController != null && System.Array.Exists(an.parameters, pr => pr.name == "Cheer"))
+            {
+                for (float x = 0f; x < seconds; x += 1.6f) { if (t == null) yield break; an.SetTrigger("Cheer"); yield return new WaitForSecondsRealtime(1.6f); }
+                yield break;
+            }
             var arm = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Object.Destroy(arm.GetComponent<Collider>());
             arm.transform.SetParent(t, false);
@@ -259,7 +266,11 @@ namespace Ashvale.Cinematics
     }
 
     // =====================================================================================================
-    /// <summary>The morning after: a ship out in the bay, coming in to the quay. She saw the light.</summary>
+    /// <summary>
+    /// Before dawn: the Kittiwake lies off the coast and her crew see the Saltreach light turning — a light that has been
+    /// dead a year. They take her in. Then the morning: the hero sees her come round into the bay, and she moors at the
+    /// west quay. (The captain's greeting is its own scene, played when you walk up to the gangway.)
+    /// </summary>
     public class ShipArrivesCutscene : SaltreachScene
     {
         public static void Play() => Launch<ShipArrivesCutscene>("The Ship");
@@ -269,44 +280,87 @@ namespace Ashvale.Cinematics
         {
             yield return null;
             cs.Letterbox(true);
-            DayNightLighting.OverrideHour = 7.2f;
+            cs.SpeakersKeepFacing = true;   // the crew look at the shore, not at the hero asleep in his tent
             var model = ShipModel;
-            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
+            var lamp = LighthouseLamp.Current;
+            Vector3 light = lamp != null ? lamp.transform.position : L(0f, 0f, Top);
+            LighthouseLamp.ForceLit = true;
+            DayNightLighting.OverrideHour = 5.2f;   // the last of the night: the beam shows
+
+            // 1 — at anchor out in the bay, the crew at the rail: the light turns over the water
+            Vector3 anchor = new Vector3(70f, 0.6f, 190f);
+            Transform rigT = null; Transform cap = null, mate = null, hal = null;
             if (model != null)
             {
-                var rig = ShipRig.Spawn(model, actors, new Vector3(40f, 0.6f, 150f), -95f, false, false, "Arriving Ship");
-                rig.Sails(ShipRig.SailSet.Set);
-                temp = rig.gameObject;
-                StartCoroutine(Sail(temp.transform, new Vector3(40f, 0.6f, 150f), new Vector3(-60f, 0.6f, 128f), 14f));
+                var rig = ShipRig.Spawn(model, actors, anchor, -95f, false, false, "Arriving Ship");
+                rig.Sails(ShipRig.SailSet.Furled);
+                temp = rig.gameObject; rigT = temp.transform;
+                cap = Sailor("Captain Maren Holt", rigT.TransformPoint(ShipRig.B(-5.5f, 30f, 3.2f)), Color.white);
+                mate = Sailor("Edda Strand", rigT.TransformPoint(ShipRig.B(-5.5f, 33f, 3.2f)), Color.white);
+                hal = Sailor("Hal", rigT.TransformPoint(ShipRig.B(-5.5f, 27f, 3.2f)), Color.white);
+                foreach (var t in new[] { cap, mate, hal }) { t.SetParent(rigT, true); Face(t, light); }
             }
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.4f));
+            if (rigT != null)
+            {
+                StartCoroutine(Ride(rigT, anchor, 0.8f));
+                // a deck lantern by the rail so the three of them read in the dark
+                var lantern = new GameObject("Deck Lantern"); lantern.transform.SetParent(rigT, false);
+                lantern.transform.position = rigT.TransformPoint(ShipRig.B(-4.9f, 31.6f, 5.4f));   // hung above and between them, not in a face
+                var ll = lantern.AddComponent<Light>(); ll.type = LightType.Point; ll.color = new Color(1f, 0.78f, 0.5f); ll.intensity = 5.5f; ll.range = 11f;
+                // 1a — from out on the water, the light side: the three faces at the rail, lantern-lit, looking past the camera
+                Vector3 mid = rigT.TransformPoint(ShipRig.B(-5.5f, 30f, 3.2f));
+                Vector3 toLight = (light - mid); toLight.y = 0f; toLight = toLight.normalized;
+                Vector3 away = -toLight, side = Vector3.Cross(Vector3.up, toLight);
+                // 0 — wide, from the water on the far side of her: the dark ship, the one lantern, and the beam sweeping beyond
+                yield return cs.Shot(() => mid + away * 26f + side * 6f + Vector3.up * 7f, () => mid + away * 24f + side * 4f + Vector3.up * 6.5f,
+                                     () => Vector3.Lerp(mid + Vector3.up * 4f, light, 0.25f), () => Vector3.Lerp(mid + Vector3.up * 4f, light, 0.3f), 48f, 44f, 4.5f, 0.003f);
+                yield return cs.Shot(() => mid + toLight * 7f + side * 2.5f + Vector3.up * 2.4f, () => mid + toLight * 5.5f + side * 1.5f + Vector3.up * 2.1f,
+                                     () => mid + Vector3.up * 1.3f, () => mid + Vector3.up * 1.3f, 44f, 38f, 4f, 0.005f);
+                // 1b — the talk, from the same side (inboard is the bow chaser and the rigging): three-quarter faces, lantern-lit
+                StartCoroutine(cs.Shot(() => mid + toLight * 5f + side * 3f + Vector3.up * 2f, () => mid + toLight * 4.2f + side * 2.2f + Vector3.up * 1.9f,
+                                       () => Head(hal), () => Head(cap), 40f, 36f, 14f, 0.01f));
+                yield return cs.Say("Hal", "Captain — the Saltreach light. It's turning.", Pitch("npc_crew_hal"), 1.2f);
+                yield return cs.Say("Edda Strand", "That light's been dead a year. Every chart says so.", Pitch("npc_crew_mate"), 1.3f);
+                yield return cs.Say("Captain Maren Holt", "Dead lights don't turn, Edda. Someone's up there, and they want to be found.", Pitch("npc_crew_captain"), 1.5f);
+                yield return cs.Say("Captain Maren Holt", "Weigh anchor. We go in at first light.", Pitch("npc_crew_captain"), 1.1f);
+            }
+            yield return cs.Fade(Color.black, 1f, 1f);
+            LighthouseLamp.ForceLit = false;
+
+            // 2 — morning: from the shore, she comes round into the bay under sail
+            DayNightLighting.OverrideHour = 7.2f;
+            if (rigT != null)
+            {
+                foreach (var t in new[] { cap, mate, hal }) if (t != null) Destroy(t.gameObject);
+                rigT.GetComponent<ShipRig>()?.Sails(ShipRig.SailSet.Set);
+                StartCoroutine(Sail(rigT, new Vector3(40f, 0.6f, 150f), new Vector3(-60f, 0.6f, 128f), 14f));
+            }
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
             Vector3 eye = new Vector3(-30f, 6f, 46f);
             yield return cs.Shot(() => eye, () => eye + new Vector3(-8f, 1f, 0f), () => new Vector3(20f, 14f, 146f), () => new Vector3(-30f, 14f, 132f), 36f, 32f, 7f, 0.002f);
             yield return cs.Say(heroName, "A ship... A ship!", HeroPitch, 1.2f);
             yield return cs.Fade(Color.black, 1f, 1f);
-            // later: alongside the west quay, sails coming in, a gangway going down
+
+            // 3 — later: alongside the west quay, sails coming in, a gangway going down
             if (temp != null) Destroy(temp);
             if (RescueShip.Current != null) RescueShip.Current.Moor(true);
-            var ship = RescueShip.Current != null ? RescueShip.Current.Ship : null;
             Vector3 berth = RescueShip.Berth;
-            var hero = HeroActor(RescueShip.Current != null ? RescueShip.Current.GangwayFoot + new Vector3(-1.5f, 0f, -3f) : berth + new Vector3(0f, -1f, -14f));
-            Transform captain = null;
-            if (ship != null)
-            {
-                captain = Sailor("Captain Maren Holt", RescueShip.Current.GangwayFoot + new Vector3(0.5f, 0f, -1.2f), new Color(0.15f, 0.2f, 0.42f));
-                Face(captain, hero.position); Face(hero, captain.position);
-            }
             yield return cs.Fade(Color.black, 0f, 1f);
             Vector3 cam = berth + new Vector3(18f, 9f, -26f);
-            yield return cs.Shot(() => cam, () => cam + new Vector3(-6f, -1f, 2f), () => berth + Vector3.up * 8f, () => berth + Vector3.up * 5f, 42f, 38f, 4f, 0.002f);
-            if (captain != null)
-            {
-                Vector3 two = (captain.position + hero.position) * 0.5f + Vector3.up * 1.5f;
-                yield return cs.Shot(() => two + new Vector3(3.5f, 1f, -3f), () => two + new Vector3(3f, 0.8f, -2.6f), () => two, () => two, 40f, 36f, 0.1f, 0f);
-                yield return cs.Say("Captain Maren Holt", "We saw your light last night — the first light on this coast in a year. Is anyone alive here?", Pitch("npc_crew_captain"), 1.6f);
-                yield return cs.Say(heroName, "Two of us. The keeper and me. The rest... the rest of them come up out of the water at night.", HeroPitch, 1.4f);
-                yield return cs.Say("Captain Maren Holt", "Then the stories are true. We'll have a look about the town today — and we sail before dark. Five days across to Port Vell. Be aboard by then, if you're coming.", Pitch("npc_crew_captain"), 1.8f);
-            }
+            yield return cs.Shot(() => cam, () => cam + new Vector3(-6f, -1f, 2f), () => berth + Vector3.up * 8f, () => berth + Vector3.up * 5f, 42f, 38f, 4.5f, 0.002f);
             yield return cs.Fade(Color.black, 1f, 1f);
+        }
+
+        /// <summary>At anchor: a slow heave and roll.</summary>
+        IEnumerator Ride(Transform t, Vector3 at, float amount)
+        {
+            while (t != null)
+            {
+                t.position = at + Vector3.up * Mathf.Sin(Time.time * 0.6f) * 0.25f * amount;
+                t.rotation = Quaternion.Euler(Mathf.Sin(Time.time * 0.7f) * 1.2f * amount, -95f, Mathf.Sin(Time.time * 0.5f) * 1.8f * amount);
+                yield return null;
+            }
         }
 
         IEnumerator Sail(Transform t, Vector3 from, Vector3 to, float seconds)
@@ -322,9 +376,49 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             DayNightLighting.OverrideHour = -1f;
+            LighthouseLamp.ForceLit = false;
             if (temp != null) Destroy(temp);
             if (RescueShip.Current != null && RescueShip.Current.Ship == null) RescueShip.Current.Moor(true);
             Chapter3Story.ShipArrived();
+        }
+    }
+
+    // =====================================================================================================
+    /// <summary>You walk up to the gangway: the captain comes down to meet you. (Played once, by <see cref="RescueShip"/>.)</summary>
+    public class ShipGreetingCutscene : SaltreachScene
+    {
+        public static void Play() => Launch<ShipGreetingCutscene>("The Captain");
+        public const string Flag = "ch3_ship_greeted";
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            cs.Letterbox(true);
+            var rs = RescueShip.Current;
+            Vector3 foot = rs != null && rs.Ship != null ? rs.GangwayFoot : RescueShip.Berth + new Vector3(0f, -1f, -14f);
+            Vector3 heroAt = Player.Hero.Current != null ? Player.Hero.Current.transform.position : foot + new Vector3(-1.5f, 0f, -3f);
+            if (Vector3.Distance(heroAt, foot) > 5f) heroAt = foot + (heroAt - foot).normalized * 4f;
+            var hero = HeroActor(heroAt);
+            // the real captain stands aside for her actor, and the crew about the quay keep out of the shot
+            foreach (var n in Npc.NpcBrain.All.ToArray())
+                if (n != null && n.gameObject.activeSelf && (n.name == "Captain Maren Holt" || Vector3.Distance(n.transform.position, foot) < 14f)) { n.gameObject.SetActive(false); hiddenCrew.Add(n.gameObject); }
+            var captain = Sailor("Captain Maren Holt", foot + new Vector3(0.5f, 0f, -1.2f), Color.white);
+            Face(captain, hero.position); Face(hero, captain.position);
+            Vector3 two = (captain.position + hero.position) * 0.5f + Vector3.up * 1.4f;
+            StartCoroutine(cs.Shot(() => two + new Vector3(3.5f, 1f, -3f), () => two + new Vector3(3f, 0.8f, -2.6f), () => two, () => two, 40f, 36f, 12f, 0.01f));
+            StartCoroutine(cs.Fade(Color.black, 0f, 0.7f));   // the veil starts black: lift it, this plays straight out of gameplay
+            yield return cs.Say("Captain Maren Holt", "We saw your light last night — the first light on this coast in a year. Is anyone alive here?", Pitch("npc_crew_captain"), 1.6f);
+            yield return cs.Say(heroName, "Two of us. The keeper and me. The rest... the rest of them come up out of the water at night.", HeroPitch, 1.4f);
+            yield return cs.Say("Captain Maren Holt", "Then the stories are true. We'll have a look about the town today — and we sail before dark. Five days across to Port Vell. Be aboard by then, if you're coming.", Pitch("npc_crew_captain"), 1.8f);
+        }
+
+        readonly System.Collections.Generic.List<GameObject> hiddenCrew = new System.Collections.Generic.List<GameObject>();
+
+        protected override void Finish()
+        {
+            foreach (var n in hiddenCrew) if (n != null) n.SetActive(true);
+            hiddenCrew.Clear();
+            Chapter3Story.Mark(Flag);
         }
     }
 
@@ -363,15 +457,19 @@ namespace Ashvale.Cinematics
             ship.Sails(ShipRig.SailSet.Set);
             Vector3 start = ship.transform.position;
             StartCoroutine(Away(ship.transform, start, 26f));
-            // Tobias out on the lighthouse gallery, waving (seen from outside, off to one side so the great lamp isn't behind him)
-            var keeper = KeeperActor(L(7.0f, 248f, Top));
-            Face(keeper, start);
+            // Tobias at his window in the lamp room, waving through the glass (the camera outside, looking in; he faces the
+            // ship, which is the window — not the camera)
+            // (the west pane centred on 277.5° — iron posts stand at every 15°, bookcases at 240°–256°, the rocking chair at 286°)
+            var keeper = KeeperActor(L(3.4f, 277.5f, Top));
+            Face(keeper, L(30f, 278f, Top));
+            cs.SpeakersKeepFacing = true;
             var fill = new GameObject("Keeper Fill").AddComponent<Light>();
             fill.transform.SetParent(actors, false);
             fill.type = LightType.Point; fill.range = 6f; fill.intensity = 2.5f; fill.color = new Color(1f, 0.85f, 0.65f); fill.shadows = LightShadows.None;
-            fill.transform.position = L(9.0f, 244f, Top + 2.4f);
+            fill.transform.position = L(1.8f, 282f, Top + 2.4f);
             StartCoroutine(Wave(keeper, 9f));
-            yield return cs.Shot(() => L(14f, 236f, Top + 2.6f), () => L(13f, 240f, Top + 2.4f), () => Head(keeper), () => Head(keeper), 30f, 27f, 0.1f, 0f);
+            // (square on through the pane: the posts at 270° and 285° fall either side of him)
+            yield return cs.Shot(() => L(10f, 277.5f, Top + 2.0f), () => L(9.2f, 277.8f, Top + 1.9f), () => Head(keeper), () => Head(keeper), 32f, 29f, 0.1f, 0f);
             yield return cs.Say(Keeper, "Go on! Go — and don't look back! Someone has to keep the light!", KeeperPitch, 1.6f);
             // on deck, looking back at the tower
             yield return cs.Shot(() => hero.position + hero.rotation * new Vector3(-1.4f, 1.9f, -2.6f), () => hero.position + hero.rotation * new Vector3(-1.2f, 1.8f, -2.2f),

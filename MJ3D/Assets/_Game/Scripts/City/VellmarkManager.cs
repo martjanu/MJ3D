@@ -45,6 +45,8 @@ namespace Ashvale.City
                 var spawn = SpawnPoint.Find(id) ?? SpawnPoint.Find(GameSession.ArriveChapter5);
                 if (spawn != null) GameSession.PlaceHero(Ground(spawn.transform.position), spawn.transform.eulerAngles.y);
             }
+            // rowed in from the galleon: the chapter's last scene plays here, in the real city
+            if (id == Cinematics.HarbourCutscene.Arrival) { if (session != null) session.Arrived(null, null); yield return null; Cinematics.HarbourCutscene.Play(); yield break; }
             bool first = session != null && !session.Flags.Has(ArrivedFlag);
             if (session != null) session.Arrived("Vellmark", first ? "The City of Adventurers" : VellmarkMap.DistrictName(DistrictOf(Hero.Current)));
             if (session != null) session.Flags.Set(ArrivedFlag, true);

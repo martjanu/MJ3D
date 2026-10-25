@@ -253,7 +253,8 @@ namespace Ashvale.Voyage
                 if (ps != null) { var e = ps.emission; e.enabled = Sailing; }
             if (Sea != null)
             {
-                var want = new Vector2(0f, -VoyageMap.Speed * k);
+                // becalmed she still drifts a little: the sea never sits dead still
+                var want = new Vector2(0f, -(Sailing ? VoyageMap.Speed : DriftSpeed));
                 Sea.Flow = Vector2.MoveTowards(Sea.Flow, want, Time.deltaTime * 0.8f);
             }
             // gulls wheel over the masts by day (none at night, none in the fog of the attack)
@@ -279,6 +280,8 @@ namespace Ashvale.Voyage
 
         /// <summary>Heave to (the ghost ship grinds alongside) or get under way again.</summary>
         public void SetSailing(bool on) => Sailing = on;
+        /// <summary>How fast the water slides past when she lies becalmed (m/s).</summary>
+        public const float DriftSpeed = 0.35f;
 
         // ---------------- the crew ----------------
 

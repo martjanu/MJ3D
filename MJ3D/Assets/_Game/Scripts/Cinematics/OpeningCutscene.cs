@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Ashvale.AI;
 using Ashvale.Audio;
 using Ashvale.Dialogue;
+using Ashvale.Npc;
 using Ashvale.Player;
 using Ashvale.VFX;
 using Ashvale.World;
@@ -38,6 +39,8 @@ namespace Ashvale.Cinematics
         readonly List<Transform> crowd = new List<Transform>();
         readonly List<Transform> gatherers = new List<Transform>();
         readonly List<Transform> lings = new List<Transform>();
+        readonly List<GameObject> hiddenNpcs = new List<GameObject>();
+        Transform gateL, gateR;   // the south gate's doors, hung for this scene (the gate stands open in play)
         bool finished;
 
         public static void Play(string heroName)
@@ -48,6 +51,7 @@ namespace Ashvale.Cinematics
             oc.cs = c;
             c.SetVeil(Color.black, 1f);   // not a single gameplay frame before the first shot
             oc.heroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            Cutscene.HeroActorName = oc.heroName;
             oc.StartCoroutine(oc.Run());
         }
 
@@ -58,6 +62,8 @@ namespace Ashvale.Cinematics
 
         IEnumerator Run()
         {
+            // the townsfolk on their rounds would wander into the shots: off until the scene ends
+            foreach (var n in NpcBrain.All.ToArray()) if (n != null && n.gameObject.activeSelf) { n.gameObject.SetActive(false); hiddenNpcs.Add(n.gameObject); }
             BuildActors();
             DayNightLighting.OverrideHour = 7.0f;                       // early morning
             AudioDirector.MusicOverride = MusicKind.Title;
@@ -128,13 +134,16 @@ namespace Ashvale.Cinematics
 
             // 6 — a cart comes up the south road
             cart.gameObject.SetActive(true); hero.gameObject.SetActive(true);
+            StartCoroutine(SwingGate(true, 1.2f, 2.6f));
             StartCoroutine(Walk(cart, GateOutside, GateInside, 8f, false));
             StartCoroutine(Walk(hero, GateOutside + new Vector3(1.5f, 0f, -1.6f), GateInside + new Vector3(1.6f, 0f, -1.4f), 8f));
             StartCoroutine(SayAfter(0.6f, "Old Fennick", "Then, one morning, a cart came up the south road.", FennickPitch, 1.6f));
-            yield return cs.Shot(() => GateInside + new Vector3(-7.5f, 2.6f, 9f), () => GateInside + new Vector3(-5.5f, 2.2f, 6f),
+            // (over the road itself: further west the camera starts inside the corner house)
+            yield return cs.Shot(() => GateInside + new Vector3(-3f, 2.8f, 11f), () => GateInside + new Vector3(-2.2f, 2.3f, 7f),
                                  () => (cart.position + hero.position) * 0.5f + Vector3.up * 1.2f, () => hero.position + Vector3.up * 1.4f, 44f, 38f, 8f);
 
-            // 7 — the newcomer walks up to the crowd; heads turn
+            // 7 — the newcomer walks up to the crowd; heads turn (the gate swings shut behind him)
+            StartCoroutine(SwingGate(false, 0.2f, 2.4f));
             hero.position = new Vector3(12f, 0f, -14f);
             StartCoroutine(Walk(hero, hero.position, HeroStop, 4.2f));
             foreach (var c in crowd) StartCoroutine(TurnTo(c, () => hero.position, 1.4f, Random.Range(0.4f, 1.6f)));
@@ -147,9 +156,11 @@ namespace Ashvale.Cinematics
 
             // 8 — low-angle push-in: the decision
             Face(hero, fennick.position);
-            StartCoroutine(cs.Shot(() => HeroStop + (fennick.position - HeroStop).normalized * 3.6f + new Vector3(0f, 0.55f, 0f),
-                                   () => HeroStop + (fennick.position - HeroStop).normalized * 2.3f + new Vector3(0f, 0.7f, 0f),
-                                   () => HeroStop + Vector3.up * 1.6f, () => HeroStop + Vector3.up * 1.7f, 42f, 30f, 7.5f, 0.02f));
+            // (Fennick stands two metres off: the camera goes beside him, not through him)
+            Vector3 toF = (fennick.position - HeroStop).normalized, sideF = Vector3.Cross(Vector3.up, toF);
+            StartCoroutine(cs.Shot(() => HeroStop + toF * 2.9f + sideF * 1.5f + new Vector3(0f, 0.6f, 0f),
+                                   () => HeroStop + toF * 2.5f + sideF * 1.1f + new Vector3(0f, 0.8f, 0f),
+                                   () => HeroStop + Vector3.up * 1.5f, () => HeroStop + Vector3.up * 1.55f, 42f, 34f, 7.5f, 0.02f));
             yield return Cutscene.Wait(0.5f);
             yield return cs.Say(heroName, "I'll do it.", HeroPitch, 1.2f);
             yield return cs.Say("Old Fennick", "Then go up to the Adventurers' Guild, " + heroName + ". Lira keeps the ledger. Make your name there.", FennickPitch, 1.4f);
@@ -179,6 +190,8 @@ namespace Ashvale.Cinematics
             var s = GameSession.Current;
             if (s != null) s.Flags.Set(StoryFlags.Intro, true);
             if (actors != null) Destroy(actors.gameObject);
+            foreach (var g in hiddenNpcs) if (g != null) g.SetActive(true);
+            hiddenNpcs.Clear();
             // the hero stands where the newcomer stopped, facing the guild steps
             Vector3 toGuild = new Vector3(0f, 0f, 22f) - HeroStop;
             GameSession.PlaceHero(HeroStop, Mathf.Atan2(toGuild.x, toGuild.z) * Mathf.Rad2Deg);
@@ -198,11 +211,14 @@ namespace Ashvale.Cinematics
             // the crowd around the well
             Color[] cloth = { new Color(0.55f, 0.36f, 0.3f), new Color(0.35f, 0.45f, 0.6f), new Color(0.5f, 0.55f, 0.35f), new Color(0.65f, 0.55f, 0.4f),
                               new Color(0.45f, 0.35f, 0.55f), new Color(0.6f, 0.5f, 0.45f), new Color(0.4f, 0.5f, 0.5f) };
+            // the people of Ashvale themselves, the ones you'll meet in the square
+            string[] faces = { "Marta", "Tobin", "Odo", "Garrick", "Pip", "Sister Elowen", "Selwyn" };
             for (int i = 0; i < 7; i++)
             {
                 float a = (200f + i * 26f) * Mathf.Deg2Rad;
                 var p = Well + new Vector3(Mathf.Sin(a) * 3.1f, 0f, Mathf.Cos(a) * 3.1f);
-                var v = Actor(villagerPrefab, "Villager " + i, p, cloth[i]);
+                var own = CharacterVisuals.ForName(faces[i]);
+                var v = Actor(own ?? villagerPrefab, faces[i], p, own != null ? Color.white : cloth[i]);
                 Face(v, Well);
                 v.gameObject.SetActive(false);
                 crowd.Add(v);
@@ -214,15 +230,20 @@ namespace Ashvale.Cinematics
             crowd.Add(fennick);
 
             // morning gatherers with baskets
+            string[] pickers = { "Elin", "Hobb", "Ahrin" };
             for (int i = 0; i < 3; i++)
             {
-                var g = Actor(villagerPrefab, "Gatherer " + i, new Vector3(9f - i * 1.3f, 0f, 13f - i * 1.6f), cloth[(i + 2) % cloth.Length]);
-                var basket = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                Destroy(basket.GetComponent<Collider>());
-                basket.transform.SetParent(g, false);
-                basket.transform.localPosition = new Vector3(0.35f, 0.75f, 0.15f);
-                basket.transform.localScale = new Vector3(0.38f, 0.16f, 0.38f);
-                basket.GetComponent<Renderer>().material.color = new Color(0.55f, 0.4f, 0.22f);
+                var own = CharacterVisuals.ForName(pickers[i]);
+                var g = Actor(own ?? villagerPrefab, pickers[i], new Vector3(9f - i * 1.3f, 0f, 13f - i * 1.6f), own != null ? Color.white : cloth[(i + 2) % cloth.Length]);
+                if (own == null)
+                {
+                    var basket = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    Destroy(basket.GetComponent<Collider>());
+                    basket.transform.SetParent(g, false);
+                    basket.transform.localPosition = new Vector3(0.35f, 0.75f, 0.15f);
+                    basket.transform.localScale = new Vector3(0.38f, 0.16f, 0.38f);
+                    basket.GetComponent<Renderer>().material.color = new Color(0.55f, 0.4f, 0.22f);
+                }
                 gatherers.Add(g);
             }
 
@@ -239,11 +260,14 @@ namespace Ashvale.Cinematics
             hero = Actor(heroPrefab, heroName, GateOutside, Color.white);
             Player.HeldGear.Dress(hero.gameObject, "item_worn_shortsword", null);
             hero.gameObject.SetActive(false);
-            var cartGo = Dungeon.KitProps.Spawn("Cart", actors, GateOutside, 0f, 1.15f);
+            var wagon = Resources.Load<GameObject>("Visuals/Wagon");
+            GameObject cartGo = wagon != null ? Instantiate(wagon, GateOutside, Quaternion.identity) : Dungeon.KitProps.Spawn("Cart", actors, GateOutside, 0f, 1.15f);
             cart = cartGo != null ? cartGo.transform : new GameObject("Cart").transform;
+            cart.name = "Cart";
             cart.SetParent(actors, true);
             cart.gameObject.SetActive(false);
 
+            BuildGate();
             BuildNest();
         }
 
@@ -262,6 +286,44 @@ namespace Ashvale.Cinematics
                 anim.Bind(v.GetComponentInChildren<Animator>());
             }
             return root;
+        }
+
+        // ---------------- the south gate's doors ----------------
+
+        const float GateX0 = 20.5f, GateX1 = 27.5f, GateZ = -42f, GateH = 4.5f;
+
+        /// <summary>Two oak leaves hung in the gatehouse opening, closed: the town is shut for the night when the scene starts.</summary>
+        void BuildGate()
+        {
+            var wood = Lit(new Color(0.55f, 0.4f, 0.24f)); var iron = Lit(new Color(0.25f, 0.25f, 0.27f));
+            Transform Leaf(string name, float hingeX, float dir)
+            {
+                var hinge = new GameObject(name).transform; hinge.SetParent(actors, false); hinge.position = new Vector3(hingeX, 0f, GateZ);
+                float w = (GateX1 - GateX0) / 2f - 0.05f;
+                var leaf = Prim(PrimitiveType.Cube, "Leaf", hinge, new Vector3(dir * w / 2f, GateH / 2f, 0f), new Vector3(w, GateH, 0.22f), wood);
+                for (int k = 0; k < 2; k++) Prim(PrimitiveType.Cube, "Band", hinge, new Vector3(dir * w / 2f, 1.0f + k * 2.4f, 0f), new Vector3(w + 0.02f, 0.16f, 0.28f), iron);
+                for (int k = 0; k < 4; k++) Prim(PrimitiveType.Cube, "Plank seam", hinge, new Vector3(dir * (0.4f + k * (w - 0.8f) / 3f), GateH / 2f, -0.12f), new Vector3(0.04f, GateH - 0.1f, 0.02f), iron);
+                return hinge;
+            }
+            gateL = Leaf("Gate Leaf L", GateX0, 1f); gateR = Leaf("Gate Leaf R", GateX1, -1f);
+        }
+
+        /// <summary>Swings both leaves inward (open) or back (shut) over <paramref name="seconds"/>, after <paramref name="delay"/>.</summary>
+        IEnumerator SwingGate(bool open, float delay, float seconds)
+        {
+            if (gateL == null || gateR == null) yield break;
+            yield return Cutscene.Wait(delay);
+            AudioDirector.Play(open ? SfxKind.Creak : SfxKind.DoorOpen, 0.8f, open ? 0.8f : 0.7f);
+            float from = open ? 0f : 1f, to = open ? 1f : 0f;
+            for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
+            {
+                if (gateL == null) yield break;
+                float k = Mathf.Lerp(from, to, Mathf.SmoothStep(0f, 1f, e / seconds));
+                gateL.rotation = Quaternion.Euler(0f, 100f * k, 0f);    // the leaves swing outward (-z), so from inside the opening stands clear
+                gateR.rotation = Quaternion.Euler(0f, -100f * k, 0f);
+                yield return null;
+            }
+            if (!open) AudioDirector.Play(SfxKind.Thud, 0.6f, 0.7f);
         }
 
         // ---------------- the memory nest, far below the world ----------------
