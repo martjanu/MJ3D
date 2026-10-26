@@ -37,7 +37,7 @@ namespace Ashvale.Homestead
         const string BreadId = "item_bread", TorchId = "item_torch", FireballBookId = "item_book_skill_fireball_1", LightningBookId = "item_book_skill_chainlightning_1",
                      AppleId = "item_red_apple", HarnessId = "item_horse_harness", WhistleId = "item_horse_whistle";
         public const string TroutRawId = "item_fish_trout_raw", TroutCookedId = "item_fish_trout_cooked", BerriesId = "item_wild_berries";
-        const string FBerries = "ch0_berries";
+        const string FBerries = "ch0_berries", FFence = "ch0_fence", FWood = "ch0_wood";
         /// <summary>The pond's surface (the water disc's top).</summary>
         const float PondWater = 0.06f;
 
@@ -108,6 +108,7 @@ namespace Ashvale.Homestead
                 if (!s.Flags.Has(FOpening) && !Cinematics.CutsceneGallery.Testing) { s.Flags.Set(FOpening, true); Cinematics.HomesteadOpening.Play(); }
                 else if (s.Quests.StateOf(QWake) == QuestState.Unavailable && !s.Flags.Has(FHitched)) s.StartQuest(QWake);
                 CatchUpNewSteps();
+                if (s.Flags.Has(FFence)) ShowFenceMended();
             }
             ready = true;
         }
@@ -242,6 +243,23 @@ namespace Ashvale.Homestead
                     if (!s.Flags.Has(FApples)) { Give(hero, AppleId, 4); Mark(FApples); UIMessageEvent.Show("Four good apples. Food for the road."); }
                     else UIMessageEvent.Show("Nothing ripe left within reach.");
                     break;
+                case "fence":
+                    if (!s.Flags.Has(FFence))
+                    {
+                        s.Flags.Set(FFence, true); ShowFenceMended();
+                        UIMessageEvent.Show("You knock the post straight and nail the rail back on. It'll hold another winter — not that you'll see it.");
+                    }
+                    else UIMessageEvent.Show("The fence stands. Good enough.");
+                    break;
+                case "woodpile":
+                    if (!s.Flags.Has(FWood))
+                    {
+                        if (hero.Stamina.Current < 25f) { UIMessageEvent.Show("Too winded to swing an axe. Catch your breath first."); break; }
+                        hero.Stamina.Spend(25f); s.Flags.Set(FWood, true);
+                        UIMessageEvent.Show("You split the last of the logs and stack them under the eaves. Whoever comes after you won't freeze.");
+                    }
+                    else UIMessageEvent.Show("Split and stacked. Nothing left to do there.");
+                    break;
                 case "berries":
                     if (!s.Flags.Has(FBerries)) { Give(hero, BerriesId, 6); s.Flags.Set(FBerries, true); UIMessageEvent.Show("A handful of blackberries the birds missed. Eat them from your bag (I) when you're peckish."); }
                     else UIMessageEvent.Show("Picked clean. The birds will have the rest.");
@@ -282,6 +300,16 @@ namespace Ashvale.Homestead
             if (m.Horse != null) m.StartCoroutine(m.HorseComes(hero.transform.position));
             UIMessageEvent.Show("Her ears go up — and here she comes.");
             return true;
+        }
+
+        /// <summary>The mended fence section: the straight piece shows, the broken one goes.</summary>
+        void ShowFenceMended()
+        {
+            var chore = GameObject.Find("Chore Fence");
+            if (chore == null) return;
+            var mended = chore.transform.Find("Fence Mended"); var broken = chore.transform.Find("Fence Broken");
+            if (mended != null) mended.gameObject.SetActive(true);
+            if (broken != null) broken.gameObject.SetActive(false);
         }
 
         IEnumerator HorseComes(Vector3 to)

@@ -103,5 +103,15 @@ namespace Ashvale.World
             villageExit = null; villageExitAtCamp = false;
             Travel(GhostShipScene, ArriveChapter4);
         }
+
+        /// <summary>Chapter V: off the boat at the arrival pier, on foot in Vellmark (the harbour scene already set the
+        /// clock to that morning). The guild's rank points, banked or earned, go with you; the quest log starts clean.</summary>
+        public void BeginChapter5()
+        {
+            Flags.Set("chapter5_started", true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch5"));
+            villageExit = null; villageExitAtCamp = false;
+            Travel(VellmarkScene, ArriveChapter5);
+        }
     }
 }

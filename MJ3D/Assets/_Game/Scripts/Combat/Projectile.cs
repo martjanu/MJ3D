@@ -50,6 +50,11 @@ namespace Ashvale.Combat
             block = new MaterialPropertyBlock();
         }
 
+        /// <summary>The element it deals (duellists learn to dodge what they're hit by most).</summary>
+        public DamageType DamageType => spec.damage.type;
+        /// <summary>Thrown at enemies (the hero's), not by them.</summary>
+        public bool HitsEnemies => (spec.targetMask & Core.Layers.EnemyMask) != 0;
+
         public void Launch(ProjectileSpec s)
         {
             spec = s;

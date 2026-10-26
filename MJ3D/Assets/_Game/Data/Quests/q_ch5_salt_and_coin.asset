@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch5_salt_and_coin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch5_salt_and_coin
+  title: Salt and Coin
+  description: "Vellmark, the City of Adventurers. Before your boots are dry, the
+    harbour wants its fee \u2014 and the city wants its tax on top."
+  main: 1
+  giver: npc_c5_harbourmaster
+  turnInHint: Done.
+  objectives:
+  - kind: 5
+    key: ch5_harbour_paid
+    count: 1
+    text: Settle the harbour fee with the harbourmaster
+  - kind: 5
+    key: ch5_inn_night
+    count: 1
+    text: Spend a night at the Drowned Gull
+  reward:
+    gold: 0
+    xp: 60
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

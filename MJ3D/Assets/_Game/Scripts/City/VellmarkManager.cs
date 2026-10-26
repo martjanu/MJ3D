@@ -9,7 +9,7 @@ namespace Ashvale.City
     /// <summary>
     /// Runs Vellmark (Chapter V): places the hero (the arrival pier, loads, spawn points), names the district on the
     /// HUD as he walks from one to the next, and keeps the city's day going (lamps are DayNightLighting's; the
-    /// lamplighter walks them at dusk through his schedule). No story yet: the city is a place to walk and look.
+    /// lamplighter walks them at dusk through his schedule). Act 1's quests and actions: <see cref="VellmarkStory"/>.
     /// </summary>
     public class VellmarkManager : MonoBehaviour
     {
@@ -21,9 +21,25 @@ namespace Ashvale.City
         public VellmarkMap.District MusicDistrict { get; private set; } = VellmarkMap.District.OldTown;
         float enteredAt;
         float nextCheck;
+        /// <summary>Chapter V duels: the enemy body to spawn and the duellists' definitions (wired by the builder).</summary>
+        public AI.EnemyAI enemyPrefab;
+        public AI.EnemyDefinition[] duelists;
+        /// <summary>Act 2: the guild jobs' enemies (smugglers, gargoyles, river eels; wired by the builder).</summary>
+        public AI.EnemyDefinition[] jobEnemies;
 
-        void Awake() { Current = this; OcclusionFader.OnlyMarked = true; }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
-        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; } }
+        public AI.EnemyDefinition JobEnemy(string id)
+        {
+            if (jobEnemies != null) foreach (var d in jobEnemies) if (d != null && d.id == id) return d;
+            return null;
+        }
+
+        void Awake()
+        {
+            Current = this; OcclusionFader.OnlyMarked = true; VellmarkStory.Register();
+            // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
+            gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
+        }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); } }
 
         static Vector3 Ground(Vector3 p)
         {
@@ -50,8 +66,15 @@ namespace Ashvale.City
             bool first = session != null && !session.Flags.Has(ArrivedFlag);
             if (session != null) session.Arrived("Vellmark", first ? "The City of Adventurers" : VellmarkMap.DistrictName(DistrictOf(Hero.Current)));
             if (session != null) session.Flags.Set(ArrivedFlag, true);
+            VellmarkStory.OnArrived();
             HeroDistrict = DistrictOf(Hero.Current);
             if (HeroDistrict != VellmarkMap.District.None) MusicDistrict = HeroDistrict;   // arriving: the music of where you stand, no wait
+            // the chapter's first step ashore: a save here, so a load starts Chapter V at the pier (not on the galleon)
+            if (first && session.Flags.Has("chapter5_started"))
+            {
+                yield return new WaitForSeconds(0.5f);
+                if (session.SaveGame()) UIMessageEvent.Show("Chapter V — game saved", new Color(0.7f, 0.82f, 0.9f));
+            }
         }
 
         static VellmarkMap.District DistrictOf(Hero h) => h != null ? VellmarkMap.DistrictAt(new Vector2(h.transform.position.x, h.transform.position.z)) : VellmarkMap.District.None;
@@ -60,6 +83,7 @@ namespace Ashvale.City
         {
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 0.5f;
+            GuildJobs.Tick();
             if (HeroDistrict != VellmarkMap.District.None && HeroDistrict != MusicDistrict && Time.time - enteredAt >= 3f) MusicDistrict = HeroDistrict;
             var d = DistrictOf(Hero.Current);
             if (d == HeroDistrict || d == VellmarkMap.District.None) return;

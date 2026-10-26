@@ -65,21 +65,25 @@ namespace Ashvale.Survival
 
         // ---------------- inn ----------------
 
-        public bool RentRoom()
+        public int RoomPrice(int cityTax = 0) => Economy.HeroTrading.FeeFor(Cfg.innRoomPrice) + Mathf.Max(0, cityTax);
+
+        /// <summary>A night at the inn. <paramref name="cityTax"/> is added on top (Vellmark), never discounted;
+        /// <paramref name="woke"/> runs on waking, before the autosave, so what it sets is saved with the night.</summary>
+        public bool RentRoom(int cityTax = 0, System.Action woke = null)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
-            if (!inventory.Bag.SpendGold(Economy.HeroTrading.FeeFor(Cfg.innRoomPrice))) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
-            StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested."));
+            if (!inventory.Bag.SpendGold(RoomPrice(cityTax))) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
+            StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested.", woke));
             return true;
         }
 
         /// <summary>No money: work in the kitchen for a few hours, get a bowl of stew and a free night.</summary>
-        public bool WorkForRoom()
+        public bool WorkForRoom(int cityTax = 0)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
-            if (Gold >= Economy.HeroTrading.FeeFor(Cfg.innRoomPrice)) { UIMessageEvent.Show("You can afford a room."); return false; }
+            if (Gold >= RoomPrice(cityTax)) { UIMessageEvent.Show("You can afford a room."); return false; }
             StartCoroutine(WorkThenSleep());
             return true;
         }
@@ -312,7 +316,7 @@ namespace Ashvale.Survival
             yield return End(true, "Hard work, a bowl of stew and a bed. You wake up rested.");
         }
 
-        IEnumerator SleepRoutine(float hours, float ambushChance, bool autosave, string message)
+        IEnumerator SleepRoutine(float hours, float ambushChance, bool autosave, string message, System.Action woke = null)
         {
             yield return Begin(null);
             bool ambushed = Random.value < ambushChance;
@@ -327,6 +331,7 @@ namespace Ashvale.Survival
                 hero.Damageable.Health.Drain(hero.Damageable.Health.Max * Cfg.ambushDamage);   // from full HP, never lethal
                 message = "Something bit you in your sleep! You wake up hurt.";
             }
+            woke?.Invoke();
             yield return End(autosave, message);
         }
 

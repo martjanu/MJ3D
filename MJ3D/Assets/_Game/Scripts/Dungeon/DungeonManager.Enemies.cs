@@ -54,6 +54,26 @@ namespace Ashvale.Dungeon
             Survival.FearEffect.Strike(hero, from);
         }
 
+        /// <summary>The last floor's hidden find (<see cref="lastFloorFind"/>): in the dead-end chamber farthest from the boss.</summary>
+        void PlaceLastFloorFind()
+        {
+            if (lastFloorFind == null) return;
+            // a dead end if the floor has one (hidden away), else the chamber farthest from the boss; never the arrival
+            Chamber best = null; float far = -1f;
+            for (int pass = 0; pass < 2 && best == null; pass++)
+                for (int i = 0; i < Layout.chambers.Count; i++)
+                {
+                    var c = Layout.chambers[i];
+                    if (i == Layout.arrivalChamber || i == Layout.departureChamber || (pass == 0 && !c.IsDeadEnd)) continue;
+                    float d = Vector2Int.Distance(c.center, Layout.stairsDown);
+                    if (d > far) { far = d; best = c; }
+                }
+            if (best == null) { Debug.LogWarning("[Dungeon] no chamber for " + lastFloorFind.name); return; }
+            var go = Instantiate(lastFloorFind, Layout.CellToWorld(best.center), Quaternion.Euler(0f, 180f, 0f), propsRoot);
+            go.name = lastFloorFind.name;
+            AddLight(propsRoot, styleLight, 1.4f, 8f, go.transform.position + Vector3.up * 2.5f);
+        }
+
         void SpawnExpeditionBoss()
         {
             var s = GameSession.Current;

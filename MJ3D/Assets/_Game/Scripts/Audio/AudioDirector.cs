@@ -183,11 +183,11 @@ namespace Ashvale.Audio
                 }
                 a = d == City.VellmarkMap.District.Harbour ? (night ? AmbienceKind.SeaNight : AmbienceKind.Sea) : night ? AmbienceKind.Night : AmbienceKind.Village;
             }
-            else if (scene == "Temple" || scene == "Canyon")
+            else if (scene == "Temple" || scene == "Canyon" || scene == City.CatacombsJob.Scene)
             {
                 var boss = UI.BossBar.Expedition;
                 bool fight = boss != null && !boss.IsDead && boss.IsAggro;
-                m = fight ? MusicKind.DesertBoss : scene == "Temple" ? MusicKind.Temple : MusicKind.Canyon;
+                m = scene == City.CatacombsJob.Scene ? (fight ? MusicKind.Boss : MusicKind.CaveDeep) : fight ? MusicKind.DesertBoss : scene == "Temple" ? MusicKind.Temple : MusicKind.Canyon;
                 a = AmbienceKind.Cave;
             }
             else { m = MusicKind.None; a = AmbienceKind.None; }

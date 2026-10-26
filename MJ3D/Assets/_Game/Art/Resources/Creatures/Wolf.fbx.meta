@@ -3,7 +3,22 @@ guid: 65bde7724f70b4342b0d510a0a798814
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Eye_Wolf
+    second: {fileID: 2100000, guid: 6809cf4a1eac2a84fa5e68ff4f135cf0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Wolf
+    second: {fileID: 2100000, guid: dd229fe6fa46f3f4c90784876a597dae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Nose_Wolf
+    second: {fileID: 2100000, guid: 6c5bb2b9ba9d2964a819ee912eb0ac56, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_harbourmaster
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_harbourmaster
+  nodes:
+  - id: settled
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_harbour_paid
+      value: 0
+    line: "Still here? The Drowned Gull's along the quay if you want a bed. The Guild's
+      up the north road \u2014 that's where your sort ends up."
+    choices:
+    - text: Your sort?
+      next: sort
+      conditions: []
+      effects: []
+    - text: Thanks.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: sort
+    entry: 0
+    entryConditions: []
+    line: "Swords, scars, a story nobody believes. Vellmark's full of you. The city
+      loves adventurers \u2014 they pay tax like everyone else."
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: fee
+    entry: 1
+    entryConditions: []
+    line: "Hold there! Fresh off a boat? Harbour fee: 10 gold. And 5 for the city
+      \u2014 everyone pays the city."
+    choices:
+    - text: Pay (15 g).
+      next: paid
+      conditions:
+      - kind: 2
+        key: 
+        value: 15
+      effects:
+      - kind: 2
+        key: 
+        value: 15
+      - kind: 11
+        key: vm_harbour_paid
+        value: 0
+    - text: I've nothing to pay with.
+      next: broke
+      conditions:
+      - kind: 3
+        key: 
+        value: 15
+      effects:
+      - kind: 11
+        key: vm_harbour_owed
+        value: 0
+    - text: A tax? For what?
+      next: tax
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: tax
+    entry: 0
+    entryConditions: []
+    line: "The Ruler's statue. The Ruler's festival. The Ruler's roads. Mostly the
+      Ruler. Now \u2014 15 gold."
+    choices:
+    - text: Pay (15 g).
+      next: paid
+      conditions:
+      - kind: 2
+        key: 
+        value: 15
+      effects:
+      - kind: 2
+        key: 
+        value: 15
+      - kind: 11
+        key: vm_harbour_paid
+        value: 0
+    - text: I've nothing to pay with.
+      next: broke
+      conditions:
+      - kind: 3
+        key: 
+        value: 15
+      effects:
+      - kind: 11
+        key: vm_harbour_owed
+        value: 0
+    onEnter: []
+  - id: paid
+    entry: 0
+    entryConditions: []
+    line: Welcome to Vellmark, the City of Adventurers. A bed? The Drowned Gull,
+      along the quay. Work? The Guild, up the north road.
+    choices:
+    - text: Thanks.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: broke
+    entry: 0
+    entryConditions: []
+    line: "Nothing? ...Then it goes on the city's books, and the city remembers.
+      Vesna Crane will come asking. Go on \u2014 the Drowned Gull lets you wash dishes
+      for a bed."
+    choices:
+    - text: Thanks... I think.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -55,6 +55,24 @@ namespace Ashvale.Quests
             RankPoints += PendingRankPoints; PendingRankPoints = 0;
             if (CurrentRank != before) RankedUp?.Invoke(CurrentRank);
         }
+        /// <summary>The guild sets a rank by its own judgement (Vellmark: registered → E, the trial won → C): at least
+        /// <paramref name="rank"/>, never lowered.</summary>
+        public void RaiseRankTo(Rank rank)
+        {
+            int need = RankThresholds[(int)rank];
+            if (RankPoints >= need) return;
+            var before = CurrentRank;
+            RankPoints = need;
+            if (CurrentRank != before) RankedUp?.Invoke(CurrentRank);
+        }
+        /// <summary>A guild that recognises no other guild's papers (Vellmark's registration): exactly <paramref name="rank"/>,
+        /// up or down. Banked <see cref="PendingRankPoints"/> are left as they are.</summary>
+        public void SetRank(Rank rank)
+        {
+            var before = CurrentRank;
+            RankPoints = RankThresholds[(int)rank];
+            if (CurrentRank > before) RankedUp?.Invoke(CurrentRank);
+        }
         public Rank CurrentRank
         {
             get { var r = Rank.F; for (int i = 1; i < RankThresholds.Length; i++) if (RankPoints >= RankThresholds[i]) r = (Rank)i; return r; }

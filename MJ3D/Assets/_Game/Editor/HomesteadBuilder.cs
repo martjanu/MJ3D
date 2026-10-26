@@ -86,6 +86,7 @@ namespace Ashvale.EditorTools
             string navPath = SceneDir + "/NavMesh-Homestead.asset";
             AssetDatabase.DeleteAsset(navPath);
             AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+            HomesteadDressing.Apply(root);   // the Blender props over the stand-in boxes (after the bake: they carry no colliders)
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(s => s.path == ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
@@ -360,6 +361,7 @@ namespace Ashvale.EditorTools
             var roofGroup = new GameObject("Roof Group"); roofGroup.transform.SetParent(h, false); rl.transform.SetParent(roofGroup.transform, true); rr.transform.SetParent(roofGroup.transform, true);
             roofGroup.AddComponent<OcclusionGroup>();
             var chimney = Box("Chimney", h, c + new Vector3(3.2f, H + 1.2f, 0.2f), new Vector3(0.8f, 3f, 0.8f), mStone, wallLayer); chimney.transform.SetParent(roofGroup.transform, true);
+            DressHouse(h, roofGroup.transform);
             // furniture: the bed, the pantry, the stove, the table
             var bed = new GameObject("Bed"); bed.transform.SetParent(h, false); bed.transform.position = HomesteadMap.Bed;
             Box("Frame", bed.transform, HomesteadMap.Bed + new Vector3(0f, 0.25f, 0f), new Vector3(1.3f, 0.5f, 2.2f), mWood, wallLayer);
@@ -427,17 +429,24 @@ namespace Ashvale.EditorTools
             if (cart != null)
             {
                 cart.name = "Cart (parked)"; cart.transform.position = HomesteadMap.Cart; cart.transform.rotation = Quaternion.Euler(0f, 200f, 0f);
-                var horsePart = FindDeep(cart.transform, "Horse"); if (horsePart != null) horsePart.gameObject.SetActive(false);   // she's in her meadow
+                HideCartHorse(cart.transform);   // she's in her meadow
                 Box("Cart Wall", y, HomesteadMap.Cart + Vector3.up * 0.6f, new Vector3(2.2f, 1.2f, 3.6f), null, wallLayer, 200f);
                 Thing(cart, "cart", "The old cart", 3f);
             }
         }
 
-        static Transform FindDeep(Transform t, string name)
+        /// <summary>The wagon model's horse and harness parts (Blender/Wagon.blend names them horse_*, ear, leg, hoof, mane,
+        /// tail, collar, trace): hidden on the parked cart.</summary>
+        static readonly string[] CartHorseParts = { "horse_", "ear", "leg", "hoof", "mane", "tail", "collar", "trace" };
+        public static int HideCartHorse(Transform cart)
         {
-            foreach (var c in t.GetComponentsInChildren<Transform>(true)) if (c.name.Contains(name)) return c;
-            return null;
+            int n = 0;
+            foreach (var t in cart.GetComponentsInChildren<Transform>(true))
+                foreach (var p in CartHorseParts)
+                    if (t.name.StartsWith(p, System.StringComparison.OrdinalIgnoreCase)) { t.gameObject.SetActive(false); n++; break; }
+            return n;
         }
+
 
         static void StableAndMeadow()
         {
@@ -471,6 +480,28 @@ namespace Ashvale.EditorTools
 
         /// <summary>A horse out of boxes (the proper model: later — the wagon's horse, once it is its own prefab).</summary>
         public const string HorseModelPath = "Assets/_Game/Art/Props/Horse.fbx";
+        public const string HouseModelPath = "Assets/_Game/Art/Props/HomesteadHouse.fbx";
+        static readonly string[] HouseBoxes = { "Wall Back", "Wall Left", "Wall Right", "Wall Front L", "Wall Front R", "Lintel", "Doorstep", "Roof L", "Roof R", "Chimney" };
+
+        /// <summary>The Blender log house (Blender/Homestead_House.blend, approved 2026-10-26) over the box house: the boxes
+        /// keep their colliders (walls for the NavMesh, the roof for the camera's see-through fade) but stop drawing; the
+        /// model's roof sits in the roof group so it fades with it. Nothing changes if the model is missing.</summary>
+        public static void DressHouse(Transform house, Transform roofGroup)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(HouseModelPath);
+            if (model == null || house.Find("House Model") != null) return;
+            foreach (var n in HouseBoxes)
+            {
+                var t = house.Find(n) ?? roofGroup.Find(n);
+                if (t != null && t.TryGetComponent(out Renderer r)) r.enabled = false;
+            }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(model, house);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            inst.name = "House Model"; inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity;
+            var roof = inst.transform.Find("Roof");
+            if (roof != null) roof.SetParent(roofGroup, true);
+            foreach (var r in inst.GetComponentsInChildren<Renderer>()) r.gameObject.isStatic = true;
+        }
 
         static GameObject Horse(Transform parent, Vector3 at, float yaw)
         {

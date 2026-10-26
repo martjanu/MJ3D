@@ -124,7 +124,7 @@ namespace Ashvale.World
                 if (!Save.SaveSystem.Exists()) return false;
                 var d = Save.SaveSystem.Read();
                 if (d == null) return false;
-                return d.scene == GameSession.VellmarkScene || (d.flags != null && d.flags.Contains("chapter5_started"));
+                return d.scene == GameSession.VellmarkScene || d.scene == City.CatacombsJob.Scene || (d.flags != null && d.flags.Contains("chapter5_started"));
             }
             catch (System.Exception) { return false; }
         }

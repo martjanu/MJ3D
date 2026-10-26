@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch5_job_below_graves
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch5_job_below_graves
+  title: Below the Graves
+  description: 'Lowtown. Ghouls in the catacombs under the graveyard. The gravediggers
+    won''t go down any more. Clear them out. (Guild job: pay 130 g, less the guild''s
+    cut.)'
+  main: 0
+  giver: npc_c5_guild_clerk
+  turnInHint: Collect your pay at the job board in the Guild yard.
+  objectives:
+  - kind: 5
+    key: catacombs_cleared
+    count: 1
+    text: Go down into the catacombs (the graveyard gate) and end what leads the
+      ghouls
+  reward:
+    gold: 98
+    xp: 750
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch5_prove_it
+  requiresFlag: 
+  endsChapter: 0

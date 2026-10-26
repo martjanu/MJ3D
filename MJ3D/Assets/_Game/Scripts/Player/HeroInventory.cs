@@ -342,7 +342,7 @@ namespace Ashvale.Player
         public void UseOrEquip(int index)
         {
             var it = Bag[index];
-            if (it == null || !hero.IsAlive) return;
+            if (it == null || !hero.IsAlive || RefuseLocked()) return;
             if (it.Definition.IsBag) EquipBag(index);
             else if (it.Definition.IsEquippable) Equip(index);
             else if (it.Definition.teachesSkill != null) ReadBook(index);
@@ -498,7 +498,12 @@ namespace Ashvale.Player
         /// <summary>Wear without checks (starting kit, loading a save). Displaced gear goes to the bag.</summary>
         /// <summary>While the worms attack Sunwell there's no time to change: clothes, weapons and bags stay as they
         /// are (the stand needs the desert outfit on). Food, water and potions still work.</summary>
-        public static bool GearIsLocked => Desert.VillageSiege.Active;
+        public static bool GearIsLocked => Desert.VillageSiege.Active || ItemsLocked;
+        /// <summary>A duel is on (Chapter V): no potions, no food, no swapping gear — skills only.</summary>
+        public static bool ItemsLocked { get; set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLock() => ItemsLocked = false;
+        static bool RefuseLocked() { if (!ItemsLocked) return false; UIMessageEvent.Warn("Not in a duel — skills only."); return true; }
 
         bool GearLocked()
         {

@@ -124,7 +124,7 @@ namespace Ashvale.EditorTools
             for (int i = 0; i < lamps.Count; i++) lp.GetArrayElementAtIndex(i).objectReferenceValue = lamps[i];
             dso.ApplyModifiedPropertiesWithoutUndo();
 
-            var mgr = new GameObject("Vellmark Manager"); mgr.AddComponent<VellmarkManager>();
+            var mgr = new GameObject("Vellmark Manager"); WireDuels(mgr.AddComponent<VellmarkManager>());
             var wg = mgr.AddComponent<WindowGlow>(); var wso = new SerializedObject(wg); var wm = wso.FindProperty("materials"); wm.arraySize = 1;
             wm.GetArrayElementAtIndex(0).objectReferenceValue = kit.glass; wso.ApplyModifiedPropertiesWithoutUndo();
             var spawner = mgr.AddComponent<NpcSpawner>();
@@ -204,6 +204,8 @@ namespace Ashvale.EditorTools
                 }
             }
             string navPath = SceneDir + "/NavMesh-Vellmark.asset"; AssetDatabase.DeleteAsset(navPath); AssetDatabase.CreateAsset(surface.navMeshData, navPath);
+            VellmarkAct1.Apply(root, spawner);   // after the bake: its spots stand on the NavMesh
+            VellmarkAct2.Apply(root, spawner, mgr.GetComponent<VellmarkManager>());
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(s => s.path == ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
@@ -336,6 +338,25 @@ namespace Ashvale.EditorTools
             if (tm != null) terrain.materialTemplate = tm;
             terrain.heightmapPixelError = 4f; terrain.basemapDistance = 500f;
             return terrain;
+        }
+
+        const string MiraPath = "Assets/_Game/Data/Enemies/DuelMira.asset";
+
+        /// <summary>Chapter V duels: the enemy body and the duellists (Mira Vesk so far: the V5_warrior_f swordswoman,
+        /// quick and light on her feet). Health and damage are set per duel from the hero's own health.</summary>
+        public static void WireDuels(VellmarkManager vm)
+        {
+            var mira = AssetDatabase.LoadAssetAtPath<AI.EnemyDefinition>(MiraPath);
+            if (mira == null) { mira = ScriptableObject.CreateInstance<AI.EnemyDefinition>(); AssetDatabase.CreateAsset(mira, MiraPath); }
+            mira.name = "DuelMira"; mira.id = "enemy_duel_mira"; mira.displayName = "Mira Vesk"; mira.tags = Combat.CreatureTag.None;
+            mira.maxHealth = 400f; mira.armor = 3f; mira.moveSpeed = 4.6f; mira.aggroRange = 40f; mira.leashRange = 80f; mira.relentless = true;
+            mira.attackDamage = 10f; mira.attackRange = 1.6f; mira.windup = 0.4f; mira.recovery = 0.45f; mira.attackCooldown = 1.1f;
+            mira.xp = 0; mira.lootTable = null; mira.creature = AI.CreatureKind.None; mira.scale = 1f;
+            mira.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_warrior_f.prefab");
+            EditorUtility.SetDirty(mira); AssetDatabase.SaveAssets();
+            vm.enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Enemy.prefab").GetComponent<AI.EnemyAI>();
+            vm.duelists = new[] { mira };
+            EditorUtility.SetDirty(vm);
         }
 
         static Vector3 G(Vector2 p) => new Vector3(p.x, HeightAt(p.x, p.y), p.y);
@@ -1163,7 +1184,7 @@ namespace Ashvale.EditorTools
             Add("lamplighter", "Old Tobin", "Lamplighter", "lamplighter", 18f, First("vm_lane_OldTown_"), "lighting the lamps", 19f, sq, "lighting the lamps", 20f, First("vm_lane_Harbour_"), "lighting the lamps", 22f, Pick(Doors(District.Lowtown)), "at home", 6f, Pick(Doors(District.Lowtown)), "asleep");
             // the harbour
             for (int i = 0; i < 4; i++) Add("sailor_" + i, new[] { "Jax", "Tomlin", "Ruddy Kell", "Bosun Marr" }[i], "Sailor", "sailor", 6f, i % 2 == 0 ? quay : pier, "working the quay", 19f, "vm_harbour_inn_door", "at the Drowned Gull", 1f, pier, "asleep on the pier");
-            for (int i = 0; i < 3; i++) Add("fisher_" + i, new[] { "Old Nettie", "Cob Haddock", "Weylan" }[i], "Fisherman", "fisherman", 5f, i == 0 ? "vm_fishing_dock" : fm, i == 0 ? "fishing" : "at the fish market", 18f, Pick(Doors(District.Harbour)), "at home");
+            for (int i = 0; i < 3; i++) Add("fisher_" + i, new[] { "Old Nettie", "Cob Haddock", "Weylan" }[i], "Fisherman", "fisherman", 5f, i == 0 ? "vm_fishing_dock1" : fm, i == 0 ? "fishing" : "at the fish market", 18f, Pick(Doors(District.Harbour)), "at home");
             // the guild quarter: adventurers in parties, the smith
             string[][] parties = { new[] { "warrior_m", "mage_m", "rogue_m" }, new[] { "warrior_f", "mage_f", "rogue_f" }, new[] { "warrior_b", "mage_m", "rogue_f" } };
             string[][] pnames = { new[] { "Sir Aldous Ferne", "Magister Quill", "Shade" }, new[] { "Brenna Steelhand", "Ysolde Ashvane", "Nix" }, new[] { "Grom Ironjaw", "Elder Mortlake", "Wren" } };

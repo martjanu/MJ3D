@@ -133,5 +133,35 @@ namespace Ashvale.Tests
             Assert.AreEqual(QuestState.TurnedIn, copy.StateOf("floor"));
             Assert.AreEqual(QuestState.Unavailable, copy.StateOf("missing"));
         }
+
+        [Test]
+        public void RaiseRankTo_IsAFloor_NeverLowers_AndAnnouncesOnlyAChange()
+        {
+            var l = NewLog(); var ups = new List<Rank>();
+            l.RankedUp += r => ups.Add(r);
+            l.RaiseRankTo(Rank.E);
+            Assert.AreEqual(Rank.E, l.CurrentRank);
+            Assert.AreEqual(QuestLog.RankThresholds[(int)Rank.E], l.RankPoints);
+            l.RaiseRankTo(Rank.E);   // already there: nothing
+            l.RaiseRankTo(Rank.C);
+            Assert.AreEqual(Rank.C, l.CurrentRank);
+            l.RaiseRankTo(Rank.D);   // lower: kept at C
+            Assert.AreEqual(Rank.C, l.CurrentRank);
+            CollectionAssert.AreEqual(new[] { Rank.E, Rank.C }, ups);
+        }
+
+        [Test]
+        public void SetRank_IsExact_AndLeavesBankedPointsAlone()
+        {
+            // Vellmark registers everyone at E: earlier guilds' rank doesn't count, banked points stay in the save
+            var l = NewLog(); var ups = new List<Rank>();
+            l.RankedUp += r => ups.Add(r);
+            l.RaiseRankTo(Rank.C);
+            l.PendingRankPoints = 200;
+            l.SetRank(Rank.E);
+            Assert.AreEqual(Rank.E, l.CurrentRank);
+            Assert.AreEqual(200, l.PendingRankPoints);
+            CollectionAssert.AreEqual(new[] { Rank.C }, ups);   // going down is no "rank up"
+        }
     }
 }

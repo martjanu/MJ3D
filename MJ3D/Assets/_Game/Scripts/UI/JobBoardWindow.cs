@@ -1,0 +1,126 @@
+using Ashvale.City;
+using Ashvale.Quests;
+using Ashvale.World;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ashvale.UI
+{
+    /// <summary>
+    /// The Adventurers' Guild job board in Vellmark (<see cref="GuildJobs"/>): the tier's four district jobs with their
+    /// pay and the guild's cut, take one or collect its pay; your rank, how many jobs to the next, the levy owed; and the
+    /// two notices everyone reads — Lord Vaelor's bounty and the Ruler's Day tournament. Made on first use (on the HUD).
+    /// </summary>
+    public class JobBoardWindow : GameWindow
+    {
+        const float W = 600f, RowH = 92f;
+        static JobBoardWindow instance;
+        static bool openWhenReady;
+
+        Text header, notices;
+        Text[] rowText;
+        Button[] rowButton;
+        Text[] rowLabel;
+
+        protected override string WindowTitle => "Guild Job Board";
+        protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
+        protected override Vector2 Position => new Vector2(0f, 10f);
+        protected override Vector2 Size => new Vector2(W + 28f, 600f);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { instance = null; openWhenReady = false; }
+
+        public static void Show()
+        {
+            if (instance == null)
+            {
+                var hud = FindFirstObjectByType<HUD>();
+                if (hud == null) return;
+                instance = hud.gameObject.AddComponent<JobBoardWindow>();
+                openWhenReady = true;
+                return;
+            }
+            instance.Open();
+        }
+
+        protected override void Start()
+        {
+            instance = this;
+            base.Start();
+            if (openWhenReady) { openWhenReady = false; Open(); }
+        }
+
+        protected override void OnDestroy()
+        {
+            if (instance == this) instance = null;
+            base.OnDestroy();
+        }
+
+        protected override void Update()
+        {
+            base.Update();
+            if (IsOpen && Time.frameCount % 20 == 0) Refresh();
+            // walked away from the board
+            var hero = Player.Hero.Current;
+            if (IsOpen && hero != null && GuildBoard.Current != null && Interaction.PlayerInteraction.Distance(hero.transform.position, GuildBoard.Current.transform.position) > GuildBoard.Current.InteractRange + 3f) Close();
+        }
+
+        protected override void Build(RectTransform content)
+        {
+            header = UIFactory.Text("Header", content, "", 16, MenuStyle.Gold, TextAnchor.UpperLeft);
+            header.horizontalOverflow = HorizontalWrapMode.Wrap;
+            UIFactory.TopLeft(header.rectTransform, 2f, 0f, W, 44f);
+            int n = GuildJobs.TierC.Length;
+            rowText = new Text[n]; rowButton = new Button[n]; rowLabel = new Text[n];
+            for (int i = 0; i < n; i++)
+            {
+                int idx = i;
+                float y = 50f + i * (RowH + 6f);
+                var bg = UIFactory.Image("Job " + i, content, new Color(0f, 0f, 0f, 0.35f));
+                UIFactory.TopLeft(bg.rectTransform, 0f, y, W, RowH);
+                rowText[i] = UIFactory.Text("Text", bg.transform, "", 14, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+                rowText[i].horizontalOverflow = HorizontalWrapMode.Wrap; rowText[i].supportRichText = true;
+                UIFactory.TopLeft(rowText[i].rectTransform, 8f, 6f, W - 160f, RowH - 10f);
+                rowButton[i] = UIFactory.Button("Act", bg.transform, "", 15, () => Act(idx));
+                UIFactory.TopLeft((RectTransform)rowButton[i].transform, W - 144f, (RowH - 40f) / 2f, 136f, 40f);
+                rowLabel[i] = rowButton[i].GetComponentInChildren<Text>();
+            }
+            notices = UIFactory.Text("Notices", content, "", 14, new Color(0.8f, 0.76f, 0.68f), TextAnchor.UpperLeft);
+            notices.horizontalOverflow = HorizontalWrapMode.Wrap; notices.supportRichText = true;
+            UIFactory.TopLeft(notices.rectTransform, 2f, 50f + n * (RowH + 6f) + 4f, W, 110f);
+        }
+
+        void Act(int i)
+        {
+            var j = GuildJobs.TierC[i];
+            var st = GuildJobs.State(j);
+            if (st == QuestState.Unavailable) GuildJobs.Take(j);
+            else if (st == QuestState.Complete) GuildJobs.Collect(j);
+            Refresh();
+        }
+
+        protected override void Refresh()
+        {
+            if (header == null) return;
+            var s = GameSession.Current; if (s == null) return;
+            int done = GuildJobs.Done(GuildJobs.TierC);
+            string gold = UIFactory.Hex(MenuStyle.Gold);
+            header.text = "Your rank: " + s.Quests.CurrentRank +
+                          (s.Flags.Has(GuildJobs.RankBFlag) ? "   ·   rank B earned" : "   ·   jobs done " + done + " of " + GuildJobs.TierSize + " for rank B") +
+                          (GuildJobs.Debt > 0 ? "\n<color=#E8A070>Levy owed to Vesna Crane: " + GuildJobs.Debt + " gold — no new jobs until it's paid.</color>" : "\nThe guild takes its cut of every pay.");
+            header.supportRichText = true;
+            for (int i = 0; i < GuildJobs.TierC.Length; i++)
+            {
+                var j = GuildJobs.TierC[i];
+                var st = GuildJobs.State(j);
+                string why = GuildJobs.CantTake(j);
+                rowText[i].text = "<color=#" + gold + "><b>" + j.title + "</b></color>  ·  " + j.district + "\n" + j.blurb +
+                                  "\n<i>Pay " + j.pay + " g, guild cut " + j.cut + " g: you get " + j.Net + " g.</i>" + (why != null && st == QuestState.Unavailable ? "  <color=#E8A070>" + why + "</color>" : "");
+                rowLabel[i].text = st == QuestState.Unavailable ? "Take the job" : st == QuestState.Active ? "In progress" : st == QuestState.Complete ? "Collect pay" : "Done";
+                rowButton[i].interactable = (st == QuestState.Unavailable && why == null) || st == QuestState.Complete;
+            }
+            notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: 10 000 gold. By order of the Governor.\n" +
+                           "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry fee, plus tax.";
+        }
+    }
+}

@@ -59,5 +59,21 @@ namespace Ashvale.Tests
             }
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
+
+        [Test]
+        public void VellmarkJobBoard_EveryJobHasItsQuest_AfterTheTrial_AndPaysAfterTheCut()
+        {
+            var db = Db();
+            foreach (var j in City.GuildJobs.TierC)
+            {
+                var q = db.FindQuest(j.quest);
+                Assert.IsNotNull(q, "job " + j.title + ": quest " + j.quest + " is not in the GameDatabase");
+                Assert.AreEqual(City.VellmarkStory.TrialQuest, q.requires, j.quest + " must need the trial (rank C) first");
+                Assert.AreEqual(j.Net, q.reward.gold, j.quest + ": the quest's gold is the pay after the guild's cut");
+                Assert.Greater(j.Net, 0, j.quest);
+                Assert.IsNotEmpty(q.objectives, j.quest);
+            }
+            Assert.LessOrEqual(City.GuildJobs.TierSize, City.GuildJobs.TierC.Length, "a tier must offer at least as many jobs as it asks for");
+        }
     }
 }

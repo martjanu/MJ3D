@@ -49,6 +49,14 @@ namespace Ashvale.Dungeon
         public TrapStyle trapStyle = TrapStyle.Hollow;
         [Tooltip("Quest started on the first visit and handed in when the boss falls.")]
         public string expeditionQuest;
+        [Tooltip("Expedition climate: heat or cold and thirst (temple, canyon). Off = plain city weather (the catacombs).")]
+        public bool climate = true;
+        [Tooltip("Expedition arrival: the line under the region's name and the advice after it (empty = the climate's own).")]
+        public string arrivalPrompt, arrivalLine;
+        [Tooltip("The quest is a guild job (Chapter V): taken and paid at the job board, so the expedition neither starts nor hands it in — the boss's fall only completes it.")]
+        public bool guildJob;
+        [Tooltip("Placed in a dead-end chamber of the last floor, away from the boss (the catacombs' hidden shrine).")]
+        public GameObject lastFloorFind;
         [Tooltip("Expedition dressing placed against chamber walls instead of the cave kit (statues, urns, rocks).")]
         public GameObject[] styleDecor;
         [Range(0.3f, 4f)] public float styleDecorScale = 1.4f;
@@ -138,7 +146,7 @@ namespace Ashvale.Dungeon
                     EventBus.Subscribe<ItemPickedUpEvent>(OnHoldPickup);
                     EnemyAI.LootRolled = OnHoldLoot;
                 }
-                else Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
+                else if (climate) Survival.HeroDesertNeeds.OverrideAmbient = ambientTemperature;
                 if (!loading) StartCoroutine(BeginExpedition());
             }
             int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, LastFloor) : fromTown ? 1 : startFloor;
@@ -270,7 +278,7 @@ namespace Ashvale.Dungeon
                 if (!IsBossFloor) EnsureQuestEnemies(diff);
                 if (IsBossFloor) SpawnBoss(diff); else if (!Handmade(floor)) SpawnEnemies(diff);
                 if (IsHold) HoldStage(floor);
-                if (!IsHollow && floor == LastFloor) SpawnExpeditionBoss();
+                if (!IsHollow && floor == LastFloor) { SpawnExpeditionBoss(); PlaceLastFloorFind(); }
                 if (!IsHollow && miniBoss != null && floor == miniBossFloor) TempleFeatures.SpawnWarden(enemyPrefab, miniBoss, Layout, enemiesRoot, staging);
                 SpawnPlacedLights(diff);
                 RestorePiles(floor);
@@ -326,21 +334,22 @@ namespace Ashvale.Dungeon
         System.Collections.IEnumerator BeginExpedition()
         {
             yield return new WaitForSeconds(0.8f);
-            UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), IsHold ? "Black, wet timber. Somewhere ahead, something drags itself across the planks." : ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", IsHold ? new Color(0.72f, 0.8f, 0.85f) : new Color(1f, 0.82f, 0.55f));
+            UI.ScreenPrompt.Show(regionName.ToUpperInvariant(), !string.IsNullOrEmpty(arrivalPrompt) ? arrivalPrompt : IsHold ? "Black, wet timber. Somewhere ahead, something drags itself across the planks." : ambientTemperature > 0f ? "Hot, still air. Every step echoes." : "Cold, wet stone. Water drips somewhere below.", IsHold ? new Color(0.72f, 0.8f, 0.85f) : new Color(1f, 0.82f, 0.55f));
             regionPromptShown = true;
             yield return new WaitForSecondsRealtime(2.6f);
             UI.ScreenPrompt.Hide();
             regionPromptShown = false;
             var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
             var s = GameSession.Current;
-            if (hq != null && !string.IsNullOrEmpty(expeditionQuest) && s != null && !s.Flags.Has(BossClearedFlag)) hq.Accept(expeditionQuest);
-            UIMessageEvent.Show(IsHold ? "Keep a light burning. The dark down here gets into your head." : ambientTemperature > 0f ? "The heat inside is heavy. Come by night, drink often." : "The cold creeps into your bones. Warm clothes, and go by day.", new Color(1f, 0.9f, 0.7f));
+            if (hq != null && !guildJob && !string.IsNullOrEmpty(expeditionQuest) && s != null && !s.Flags.Has(BossClearedFlag)) hq.Accept(expeditionQuest);
+            UIMessageEvent.Show(!string.IsNullOrEmpty(arrivalLine) ? arrivalLine : IsHold ? "Keep a light burning. The dark down here gets into your head." : ambientTemperature > 0f ? "The heat inside is heavy. Come by night, drink often." : "The cold creeps into your bones. Warm clothes, and go by day.", new Color(1f, 0.9f, 0.7f));
         }
 
         System.Collections.IEnumerator HandInExpedition()
         {
             yield return new WaitForSeconds(2.5f);
             var hq = Hero.Current != null ? Hero.Current.GetComponent<Quests.HeroQuests>() : null;
+            if (guildJob) yield break;   // the boss flag completed the job; its pay waits at the guild's board
             if (hq != null && !string.IsNullOrEmpty(expeditionQuest))
             {
                 hq.Accept(expeditionQuest);

@@ -1,0 +1,30 @@
+using UnityEngine;
+
+namespace Ashvale.City
+{
+    /// <summary>
+    /// One of Chapter V's 1v1 fights (design: ashvale-chapter5-story.md, "1v1 fights" and "Duel AI"): who, where, how
+    /// strong, which skill set drives them, and what winning sets. Strength is relative to the hero (their max health),
+    /// so a duel is the same fight at level 30 or 45 — it's about the skills on Q/W/E/R.
+    /// </summary>
+    public class DuelSpec
+    {
+        public string id, opponentName, rank, title, place;
+        /// <summary>Shown in the preparation stage: their style, their combos, their support skill.</summary>
+        public string hint;
+        /// <summary>The enemy definition (Data/Enemies) for the body: visual, speed, attack timing.</summary>
+        public string definitionId;
+        /// <summary>Opponent health and per-hit damage as multiples of the hero's max health.</summary>
+        public float healthVsHero = 3f, damageVsHero = 0.07f;
+        /// <summary>The <see cref="AI.EnemySkillSet"/> that gives them their tactics.</summary>
+        public System.Type skills;
+        /// <summary>Chance to sidestep a projectile (before it learns the hero's habits).</summary>
+        public float dodgeChance = 0.2f;
+        public string startLine, yieldLine, winLine;
+        /// <summary>The flag set when the hero wins (never cleared: the duel is done).</summary>
+        public string winFlag;
+        /// <summary>Where it's fought: the centre of the ground and how far apart the two start.</summary>
+        public Vector3 center;
+        public float startGap = 12f;
+    }
+}

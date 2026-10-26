@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: Gargoyle
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: enemy_c5_gargoyle
+  displayName: Gargoyle
+  tags: 0
+  maxHealth: 440
+  armor: 14
+  resistances:
+  - type: 7
+    multiplier: 1.6
+  moveSpeed: 4.4
+  aggroRange: 18
+  leashRange: 40
+  relentless: 1
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 34
+  attackRange: 1.8
+  windup: 1.3
+  recovery: 0.9
+  attackCooldown: 2.6
+  knockback: 3
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 190
+  masteryKills: 5
+  lootTable: {fileID: 11400000, guid: 9a9b15d5f2fab744fa684e076e7ea42e, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 0.5, g: 0.52, b: 0.55, a: 1}
+  creature: 4
+  creatureModel: Gargoyle
+  color: {r: 0.5, g: 0.52, b: 0.55, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 1

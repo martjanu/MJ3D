@@ -323,6 +323,7 @@ namespace Ashvale.World
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";
             if (Homestead.WolvesAtDusk.InProgress) return "Not now — the wolves are at the horse!";
+            if (City.DuelController.Active) return "Not during a duel.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";

@@ -132,7 +132,7 @@ namespace Ashvale.Player
         /// <summary>Use one from the quick slot (key 1 / 2); run out, it reaches into the bags for the same kind.</summary>
         public bool UseQuick(int q)
         {
-            if (!hero.IsAlive) return false;
+            if (!hero.IsAlive || RefuseLocked()) return false;
             var d = QuickItem(q);
             if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion, food or drink onto it in the inventory."); return false; }
             var st = quickStacks[q];

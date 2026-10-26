@@ -242,6 +242,7 @@ namespace Ashvale.UI
                 case GameSession.GhostShipScene: return "The ghost galleon";
                 case GameSession.HoldScene: return "The galleon's hold, deck " + Mathf.Max(1, d.floor);
                 case GameSession.VellmarkScene: return "Vellmark";
+                case City.CatacombsJob.Scene: return "Vellmark's catacombs, level " + Mathf.Max(1, d.floor);
                 default: return "Ashvale";
             }
         }

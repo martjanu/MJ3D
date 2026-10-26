@@ -22,7 +22,7 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   schedule:
   - startHour: 5
-    spot: vm_fishing_dock
+    spot: vm_fishing_dock1
     activity: fishing
   - startHour: 18
     spot: vm_door_Harbour_355

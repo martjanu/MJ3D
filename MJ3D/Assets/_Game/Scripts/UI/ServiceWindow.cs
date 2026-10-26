@@ -90,7 +90,7 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServicePoint.Inn && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
+            if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
                 && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
@@ -131,6 +131,16 @@ namespace Ashvale.UI
                     actions.Add(new Action { label = "Buy bread (" + HeroTrading.FeeFor(cfg.breadPrice) + " g)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.breadPrice), run = () => rest.BuyBread() });
                     if (rest.Gold < HeroTrading.FeeFor(cfg.innRoomPrice))
                         actions.Add(new Action { label = "Work in the kitchen for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom()) Close(); } });
+                    break;
+                case City.VellmarkStory.InnService:
+                    Title.text = "The Drowned Gull";
+                    description.text = "A harbour inn: salt on the windows, sailors at the tables, a room upstairs.\n" +
+                                       "Vellmark adds its city tax to every bill. Sleeping here restores everything and saves the game.";
+                    int room = rest.RoomPrice(City.VellmarkStory.InnTax);
+                    actions.Add(new Action { label = "Rent a room and sleep (" + (room - City.VellmarkStory.InnTax) + " g + " + City.VellmarkStory.InnTax + " g city tax)", enabled = rest.Gold >= room, run = () => { if (rest.RentRoom(City.VellmarkStory.InnTax, City.VellmarkStory.SleptAtInn)) Close(); } });
+                    actions.Add(new Action { label = "Hot meal (" + HeroTrading.FeeFor(cfg.mealPrice) + " g, +" + Pct(cfg.mealHunger) + " food)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.mealPrice), run = () => rest.BuyMeal() });
+                    if (rest.Gold < room)
+                        actions.Add(new Action { label = "Wash dishes for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom(City.VellmarkStory.InnTax)) { City.VellmarkStory.SleptAtInn(); Close(); } } });
                     break;
                 case ServicePoint.Hearth:
                     Title.text = "Hearth";

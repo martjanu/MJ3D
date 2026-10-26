@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_ada_rook
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_ada_rook
+  nodes:
+  - id: cargo
+    entry: 1
+    entryConditions: []
+    line: "Easy \u2014 I'm not armed. Look in the crates before you call the Watch.
+      Flour. Salt fish. Lamp oil. It goes to Lowtown, where nobody can pay the tax
+      on bread any more. That's the whole crime."
+    choices:
+    - text: The Watch will hear about this.
+      next: turned
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_fog_turn_in
+        value: 0
+    - text: Go. I never saw you.
+      next: free
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_fog_let_go
+        value: 0
+    - text: Who pays you?
+      next: who
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: who
+    entry: 0
+    entryConditions: []
+    line: "Pays? Lowtown pays in thank-yous. The ones who pay in gold are the ones
+      shipping violet crates north \u2014 and nobody ever stops them at the sea gate."
+    choices:
+    - text: The Watch will hear about this.
+      next: turned
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_fog_turn_in
+        value: 0
+    - text: Go. I never saw you.
+      next: free
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_fog_let_go
+        value: 0
+    onEnter: []
+  - id: turned
+    entry: 0
+    entryConditions: []
+    line: Of course. Rank and pay. I hope the bread tastes good up on Crown Hill.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: free
+    entry: 0
+    entryConditions: []
+    line: ...Thank you. Lowtown won't forget it. Neither will I.
+    choices:
+    - text: Go, before the fog lifts.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_mira
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_mira
+  nodes:
+  - id: beaten
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_trial_won
+      value: 0
+    line: Don't look so pleased. I was going easy. ...Mostly. Go and get your card
+      stamped.
+    choices:
+    - text: Good fight.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ready
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch5_prove_it
+      value: 2
+    line: "So you're the newcomer who thinks rank E is beneath them. Fine. One on
+      one, in the arena. Nobody dies \u2014 when you hit the sand, you yield."
+    choices:
+    - text: Let's go.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_trial
+        value: 0
+    - text: Give me a moment.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Rank E? Then we've got nothing to talk about. Come back when the clerk
+      sends you.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -303,10 +303,11 @@ namespace Ashvale.UI
             Show("CHAPTER IV · COMPLETE", "THE GHOST GALLEON", "Out of the fog",
                 "Four seals broken, four chains on the planks, and the man who hung in them walking free beside you. The fog that had hidden her for a hundred years is gone; " +
                 "under a full moon you lowered a boat of her own planks and rowed away from an old dead ship. Three days later the City of Adventurers rose out of the sea. " +
-                "Chapter V — coming soon. (Your last save is on the galleon's deck, just before you left her.)",
+                "Chapter V begins on the arrival pier.",
                 lines,
-                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+                gallery ? new[] { "Back to the gallery" } : new[] { "Continue to Chapter V", "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } }
+                        : new System.Action[] { () => { Close(); GameSession.Current?.BeginChapter5(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
         static void RestoreHero()
