@@ -8,17 +8,18 @@ namespace Ashvale.Tests
     public class FloorFeatureTests
     {
         DungeonConfig cfg;
+        EnemyDefinition rat;
 
         [SetUp]
         public void Setup()
         {
             cfg = ScriptableObject.CreateInstance<DungeonConfig>();
-            var rat = ScriptableObject.CreateInstance<EnemyDefinition>(); rat.id = "rat";
+            rat = ScriptableObject.CreateInstance<EnemyDefinition>(); rat.id = "rat";
             cfg.packs = new[] { new PackTemplate { name = "rats", minFloor = 1, maxFloor = 4, weight = 3, members = new[] { new PackMember { enemy = rat, min = 3, max = 5 } } } };
             cfg.floors = new[] { new FloorSettings { packsMin = 5, packsMax = 6, chestsMin = 2, chestsMax = 3 } };
         }
 
-        [TearDown] public void TearDown() => Object.DestroyImmediate(cfg);
+        [TearDown] public void TearDown() { Object.DestroyImmediate(cfg); Object.DestroyImmediate(rat); }
 
         [Test]
         public void SeedSweep_KeysAlwaysBeforeDoors_FeaturesPlaced()

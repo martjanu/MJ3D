@@ -52,8 +52,7 @@ namespace Ashvale.VFX
 
         static Material MakeMaterial(bool additive)
         {
-            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
+            var sh = Core.ShaderLibrary.ParticlesUnlit;
             var m = new Material(sh);
             if (additive)
             {

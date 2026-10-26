@@ -27,6 +27,15 @@ namespace Ashvale.Quests
         public static readonly int[] RankThresholds = { 0, 100, 300, 700, 1500, 3000, 6000 };
 
         readonly Dictionary<string, QuestProgress> quests = new Dictionary<string, QuestProgress>();
+
+        /// <summary>The quests as they are now, for loops that raise <see cref="Changed"/>: a handler may hand a quest in
+        /// and start the next one (the Chapter 0 chain does), which would break a loop over the dictionary itself.</summary>
+        QuestProgress[] Snapshot()
+        {
+            var a = new QuestProgress[quests.Count];
+            quests.Values.CopyTo(a, 0);
+            return a;
+        }
         readonly Func<string, int> itemCount;
 
         public int RankPoints { get; private set; }
@@ -94,7 +103,7 @@ namespace Ashvale.Quests
 
         public void OnKill(string enemyId)
         {
-            foreach (var q in quests.Values)
+            foreach (var q in Snapshot())
             {
                 if (q.State != QuestState.Active) continue;
                 for (int i = 0; i < q.Counts.Length; i++)
@@ -109,7 +118,7 @@ namespace Ashvale.Quests
 
         public void OnFloorReached(int floor)
         {
-            foreach (var q in quests.Values)
+            foreach (var q in Snapshot())
             {
                 if (q.State != QuestState.Active) continue;
                 for (int i = 0; i < q.Counts.Length; i++)
@@ -124,7 +133,7 @@ namespace Ashvale.Quests
         /// <summary>Talk / Flag objectives: key matched exactly.</summary>
         public void OnKeyEvent(ObjectiveKind kind, string key)
         {
-            foreach (var q in quests.Values)
+            foreach (var q in Snapshot())
             {
                 if (q.State != QuestState.Active) continue;
                 for (int i = 0; i < q.Counts.Length; i++)
@@ -137,7 +146,7 @@ namespace Ashvale.Quests
         }
 
         /// <summary>Items changed: re-check Collect objectives.</summary>
-        public void OnInventoryChanged() { foreach (var q in quests.Values) if (q.State == QuestState.Active || q.State == QuestState.Complete) Refresh(q); }
+        public void OnInventoryChanged() { foreach (var q in Snapshot()) if (q.State == QuestState.Active || q.State == QuestState.Complete) Refresh(q); }
 
         // ---------------- progress ----------------
 
@@ -169,7 +178,7 @@ namespace Ashvale.Quests
         public bool TurnIn(string id, Action<string, int> takeItems)
         {
             var q = Get(id);
-            if (q == null || q.State != QuestState.Complete) return false;
+            if (q == null || q.State != QuestState.Complete || !AllDone(q)) return false;   // the items may have gone since
             if (q.Def.objectives != null)
                 foreach (var o in q.Def.objectives)
                     if (o.kind == ObjectiveKind.Collect && takeItems != null) takeItems(o.key, Required(o));

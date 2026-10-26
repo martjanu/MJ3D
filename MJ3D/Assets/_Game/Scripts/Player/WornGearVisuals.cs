@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Ashvale.Core;
 using Ashvale.Items;
 using UnityEngine;
@@ -99,18 +98,7 @@ namespace Ashvale.Player
             return g;
         }
 
-        static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
-        static Material Mat(Color c, float smooth = 0.25f, float metal = 0f)
-        {
-            var key = new Color(c.r, c.g, c.b, smooth + metal * 10f);
-            if (mats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", smooth);
-            m.SetFloat("_Metallic", metal);
-            mats[key] = m;
-            return m;
-        }
+        static Material Mat(Color c, float smooth = 0.25f, float metal = 0f) => Core.RuntimeMaterials.SharedLit(c, smooth, metal);
 
         static GameObject Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default(Vector3))
         {

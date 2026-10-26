@@ -27,8 +27,18 @@ namespace Ashvale.UI
                 () => GameSettings.QualityNames.Length > 0 ? GameSettings.QualityNames[Mathf.Clamp(QualityLevel, 0, GameSettings.QualityNames.Length - 1)] : "-",
                 d => GameSettings.SetQuality(Mathf.Clamp(QualityLevel + d, 0, GameSettings.QualityNames.Length - 1)));
             y += RowH;
-            Row(parent, "Display", x, y);
-            Selector(parent, cx, y, () => GameSettings.Fullscreen ? "Fullscreen" : "Windowed", d => GameSettings.SetFullscreen(!GameSettings.Fullscreen));
+            Row(parent, "Window", x, y);
+            Selector(parent, cx, y, () => WindowNames[(int)GameSettings.WindowMode],
+                d => GameSettings.SetWindowMode((GameSettings.Window)(((int)GameSettings.WindowMode + d + WindowNames.Length) % WindowNames.Length)));
+            y += RowH;
+            Row(parent, "Resolution", x, y);
+            Selector(parent, cx, y, () => { var r = GameSettings.CurrentResolution; return r.x + " x " + r.y; }, StepResolution);
+            y += RowH;
+            Row(parent, "VSync", x, y);
+            Selector(parent, cx, y, () => GameSettings.VSync ? "On" : "Off", d => GameSettings.SetVSync(!GameSettings.VSync));
+            y += RowH;
+            Row(parent, "Frame limit", x, y);
+            Selector(parent, cx, y, () => GameSettings.VSync ? "VSync" : GameSettings.FrameLimit > 0 ? GameSettings.FrameLimit + " fps" : "None", StepFrameLimit);
             y += RowH;
             Row(parent, "Screen shake", x, y);
             Selector(parent, cx, y, () => GameSettings.ScreenShake ? "On" : "Off", d => GameSettings.SetScreenShake(!GameSettings.ScreenShake));
@@ -80,6 +90,25 @@ namespace Ashvale.UI
         }
 
         static int QualityLevel => GameSettings.Quality >= 0 ? GameSettings.Quality : QualitySettings.GetQualityLevel();
+        static readonly string[] WindowNames = { "Borderless", "Fullscreen", "Windowed" };
+
+        static void StepResolution(int d)
+        {
+            var list = GameSettings.Resolutions();
+            var cur = GameSettings.CurrentResolution;
+            int i = System.Array.IndexOf(list, cur);
+            if (i < 0) i = list.Length - 1;
+            var next = list[Mathf.Clamp(i + d, 0, list.Length - 1)];
+            GameSettings.SetResolution(next.x, next.y);
+        }
+
+        static void StepFrameLimit(int d)
+        {
+            if (GameSettings.VSync) return;   // the monitor sets the pace while VSync is on
+            var limits = GameSettings.FrameLimits;
+            int i = Mathf.Max(0, System.Array.IndexOf(limits, GameSettings.FrameLimit));
+            GameSettings.SetFrameLimit(limits[(i + d + limits.Length) % limits.Length]);
+        }
 
         static void Row(Transform parent, string caption, float x, float y)
         {

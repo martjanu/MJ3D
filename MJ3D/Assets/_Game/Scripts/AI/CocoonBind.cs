@@ -37,7 +37,7 @@ namespace Ashvale.AI
             hero.Movement.Stop();
             if (silk == null)
             {
-                silk = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                silk = new Material(Core.ShaderLibrary.Lit);
                 silk.SetColor("_BaseColor", new Color(0.86f, 0.86f, 0.8f));
                 silk.SetFloat("_Smoothness", 0.4f);
             }

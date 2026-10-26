@@ -10,13 +10,14 @@ namespace Ashvale.Tests
     public class DungeonGenerationTests
     {
         DungeonConfig cfg;
+        EnemyDefinition rat, ghost;
 
         [SetUp]
         public void Setup()
         {
             cfg = ScriptableObject.CreateInstance<DungeonConfig>();
-            var rat = ScriptableObject.CreateInstance<EnemyDefinition>(); rat.id = "rat";
-            var ghost = ScriptableObject.CreateInstance<EnemyDefinition>(); ghost.id = "ghost";
+            rat = ScriptableObject.CreateInstance<EnemyDefinition>(); rat.id = "rat";
+            ghost = ScriptableObject.CreateInstance<EnemyDefinition>(); ghost.id = "ghost";
             cfg.packs = new[]
             {
                 new PackTemplate { name = "rats", minFloor = 1, maxFloor = 4, weight = 3, members = new[] { new PackMember { enemy = rat, min = 3, max = 5 } } },
@@ -30,6 +31,8 @@ namespace Ashvale.Tests
                 new FloorSettings { packsMin = 8, packsMax = 9, chestsMin = 3, chestsMax = 4 },
             };
         }
+
+        [TearDown] public void TearDown() { Object.DestroyImmediate(cfg); Object.DestroyImmediate(rat); Object.DestroyImmediate(ghost); }
 
         [Test]
         public void SameSeed_SameFloor_DifferentSeed_DifferentFloor()

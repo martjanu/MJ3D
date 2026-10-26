@@ -18,7 +18,7 @@ namespace Ashvale.Cinematics
         static Material M(Color c, float smooth = 0.15f)
         {
             if (mats.TryGetValue(c, out var m) && m != null) return m;
-            if (lit == null) lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) lit = Core.ShaderLibrary.Lit;
             m = new Material(lit);
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
             mats[c] = m;

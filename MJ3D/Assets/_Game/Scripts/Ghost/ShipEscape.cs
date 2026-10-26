@@ -242,13 +242,7 @@ namespace Ashvale.Ghost
             barFill.GetComponent<Renderer>().material.color = Color.Lerp(new Color(0.9f, 0.25f, 0.2f), new Color(0.35f, 0.85f, 0.4f), k);
         }
 
-        static Material Unlit(Color c)
-        {
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
-            var m = new Material(sh); m.color = c;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            return m;
-        }
+        static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
     }
 
     // ---------------------------------------------------------------- Ezra on deck: he eats
@@ -492,7 +486,7 @@ namespace Ashvale.Ghost
             core.transform.SetParent(q.transform, false);
             core.transform.localScale = Vector3.one * 0.42f;
             core.transform.localPosition = new Vector3(0f, 0f, -0.01f);
-            var cm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); cm.SetColor("_BaseColor", new Color(0.92f, 0.95f, 1f));
+            var cm = new Material(Core.ShaderLibrary.Unlit); cm.SetColor("_BaseColor", new Color(0.92f, 0.95f, 1f));
             core.GetComponent<Renderer>().sharedMaterial = cm;
             return q.AddComponent<MoonDisc>();
         }

@@ -184,7 +184,7 @@ namespace Ashvale.Voyage
 
         public static Material Glow(Color c)
         {
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            var sh = Core.ShaderLibrary.Unlit;
             var m = new Material(sh); m.color = c * 2f;
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c * 2f);
             return m;

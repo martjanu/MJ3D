@@ -1,0 +1,405 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.AI;
+using Ashvale.Core;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Level;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Dungeon
+{
+    /// <summary>Building a floor's things: stairs, chests, doors and keys, traps, levers, decorations and their lights.</summary>
+    public partial class DungeonManager
+    {
+        void SpawnProps()
+        {
+            // Stairs
+            var up = PropFactory.InteractableRoot(IsHold ? "Ladder Up" : "Stairs Up", propsRoot, Layout.CellToWorld(Layout.stairsUp), new Vector3(2.4f, 1.2f, 2.4f));
+            if (IsHold) HoldLadder(up.transform);
+            else if (KitProps.Spawn("Stairs", up.transform, new Vector3(0f, 0f, 0.6f), 180f, 0.85f) == null)
+                for (int i = 0; i < 3; i++)
+                    PropFactory.Primitive(PrimitiveType.Cube, "Step " + i, up.transform, new Vector3(0f, 0.2f + i * 0.3f, -0.6f + i * 0.5f),
+                        new Vector3(2f, 0.4f + i * 0.6f, 0.6f), new Color(0.62f, 0.58f, 0.5f));
+            var su = up.AddComponent<Stairs>(); su.direction = -1; su.manager = this;
+
+            bool lastExpedition = !IsHollow && CurrentFloor >= LastFloor;
+            var down = PropFactory.InteractableRoot(IsHold ? "Hatch Down" : lastExpedition ? "Boss Hall" : "Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
+            if (IsHold) HoldHatch(down.transform, lastExpedition);
+            else
+            {
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", down.transform, new Vector3(0f, 0.05f, 0f), new Vector3(2.8f, 0.05f, 2.8f), new Color(0.35f, 0.3f, 0.25f));
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
+            }
+            var sd = down.AddComponent<Stairs>(); sd.direction = 1; sd.manager = this;
+            if (!IsHold) AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
+            if (lastExpedition && !IsHold) { foreach (Transform c in down.transform) Destroy(c.gameObject); Destroy(sd); down.layer = 0; }
+            if (IsHallFloor(CurrentFloor)) { Destroy(down); up.transform.position += Vector3.up * ChainedHall.Gallery; }   // the hall: the ladder is up on the gallery, the ways on are the three stairs
+            else if (IsHold && HoldFloors.Down(CurrentFloor) < 0) Destroy(down);   // the end of a branch
+            if (IsBossFloor)
+            {
+                // The sealed gate deeper: a dark door between two pillars instead of a hole.
+                down.name = "Sealed Gate";
+                foreach (Transform c in down.transform) Destroy(c.gameObject);
+                PropFactory.Primitive(PrimitiveType.Cube, "Door", down.transform, new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 3.2f, 0.4f), new Color(0.12f, 0.1f, 0.14f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Pillar L", down.transform, new Vector3(-1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Pillar R", down.transform, new Vector3(1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
+                var webMat = Core.RuntimeAssetOwner.Own(propsRoot.gameObject, new Material(VFX.VfxAssets.Mat("vfx_web", VFX.VfxBlend.Alpha, 0.85f))); AI.BossTelegraphs.NoSoft(webMat);
+                foreach (var w in BossFloor.WebCells)
+                {
+                    var web = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Destroy(web.GetComponent<Collider>());
+                    web.name = "Web"; web.transform.SetParent(propsRoot, false);
+                    web.transform.position = Layout.CellToWorld(w) + Vector3.up * 0.05f;
+                    web.transform.rotation = Quaternion.Euler(90f, w.x * 37f, 0f);
+                    web.transform.localScale = Vector3.one * 3.2f;
+                    var wr = web.GetComponent<Renderer>(); wr.sharedMaterial = webMat; wr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    web.AddComponent<WebPatch>();
+                    web.AddComponent<BurnableWeb>();
+                }
+                BossArena.Dress(propsRoot, Layout);
+            }
+
+            // Chests (loot rolled from the seed, so a chest holds the same thing every time until looted)
+            var fs = config.Floor(CurrentFloor);
+            var diff = State.Floor(CurrentFloor);
+            var plainChests = new List<Corpse>();
+            foreach (var c in Layout.chests)
+            {
+                if (diff.lootedChests.Contains(c.id)) continue;
+                var root = PropFactory.InteractableRoot("Chest", propsRoot, Layout.CellToWorld(c.cell), new Vector3(1.2f, 1f, 0.9f));
+                if (KitProps.Spawn("Chest", root.transform, Vector3.zero, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestyaw:" + c.id).Range(0f, 360f), 1.1f) == null)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Box", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.5f, 0.32f, 0.15f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Lid", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.75f, 0.6f, 0.2f));
+                }
+                var loot = root.AddComponent<Corpse>();
+                // some chests are locked: a key opens one (and is spent), and they hold better things
+                bool locked = fs.lockedChance > 0f && fs.chestKey != null && fs.lockedChestLoot != null
+                              && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestlock:" + c.id).Float01() < fs.lockedChance;
+                // and some are traps: nothing inside, and ghosts come up out of it
+                bool trap = fs.trapChance > 0f && fs.trapEnemy != null && fs.trapCount > 0
+                            && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chesttrap:" + c.id).Float01() < fs.trapChance;
+                // every chest locked (the hold): most hold an ordinary chest's things, some the richer haul
+                bool rich = locked && (fs.lockedChance < 0.999f || fs.chestLoot == null || new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestrich:" + c.id).Float01() < RichChestShare);
+                loot.Fill(trap ? null : rich ? fs.lockedChestLoot : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (!trap) plainChests.Add(loot);
+                if (trap)
+                {
+                    int tid = c.id, tfloor = CurrentFloor;
+                    var tdef = fs.trapEnemy; int tcount = Mathf.Max(1, fs.trapCount);
+                    loot.sprung = (box, hero) => SpringTrap(box, tdef, tcount, tfloor, tid);
+                }
+                if (locked)
+                {
+                    loot.unlockFlag = dungeonId + "_unlocked_f" + CurrentFloor + "_c" + c.id;
+                    loot.lockedWithKey = fs.chestKey.id;
+                    if (loot.Locked)
+                    {
+                        var lockGo = PropFactory.Primitive(PrimitiveType.Cube, "Padlock", root.transform, new Vector3(0f, 0.5f, 0.42f), new Vector3(0.18f, 0.22f, 0.08f), new Color(0.35f, 0.3f, 0.25f));
+                        PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", lockGo.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.7f, 0.12f, 0.4f), new Color(0.3f, 0.27f, 0.24f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        loot.padlock = lockGo;
+                    }
+                }
+                int id = c.id, floor = CurrentFloor;
+                // opened before and not emptied: exactly what you left in it, not a fresh roll
+                if (!trap && diff.chestLeft.TryGetValue(id, out var left))
+                {
+                    var saved = JsonUtility.FromJson<Save.ItemList>(left);
+                    Services.TryGet(out GameDatabase cdb);
+                    var items = new List<ItemInstance>();
+                    if (saved != null && saved.items != null) foreach (var d in saved.items) { if (d.id == Ghost.HoldChart.ItemId) continue; var it = Save.GameStateMapper.FromData(d, cdb); if (it != null) items.Add(it); }   // (the book no longer lies in chests)
+                    loot.Restore(items, saved != null ? saved.gold : 0);
+                }
+                loot.Changed += () =>
+                {
+                    var fd = State.Floor(floor);
+                    if (loot.IsEmpty) { fd.lootedChests.Add(id); fd.chestLeft.Remove(id); return; }
+                    var keep = new Save.ItemList { gold = loot.Gold };
+                    foreach (var it in loot.Items) keep.items.Add(Save.GameStateMapper.ToData(it));
+                    fd.chestLeft[id] = JsonUtility.ToJson(keep);
+                };
+            }
+
+            if (IsHold) PlaceChartFinds(plainChests);
+            SpawnFeatures(diff);
+            if (Handmade(CurrentFloor)) { } else if (IsHold) DressHold(); else SpawnDecorations();
+            if (dungeonId == "temple")
+            {
+                TempleFeatures.SunChests(Layout, propsRoot, CurrentFloor);
+                if (CurrentFloor == LastFloor) TempleFeatures.BossHall(Layout, propsRoot);
+            }
+
+            // Safe zone campfire
+            if (Layout.HasSafeZone)
+            {
+                var fire = PropFactory.InteractableRoot("Safe Zone", propsRoot, Layout.CellToWorld(Layout.safeZoneCell), new Vector3(1.6f, 1.2f, 1.6f));
+                var sp = fire.AddComponent<ServicePoint>();
+                sp.serviceId = ServicePoint.Campfire;
+                sp.range = 2.2f;
+                if (IsHold) { SaltCircle(fire.transform); var hz = fire.AddComponent<SafeZone>(); hz.enemyCheckRadius = config.safeRadius; if (IsHallFloor(CurrentFloor)) hz.radius = 10f; }
+                else
+                {
+                if (KitProps.Spawn("Campfire", fire.transform, Vector3.zero, 0f, 1.6f) == null)
+                    for (int i = 0; i < 3; i++)
+                    {
+                        var log = PropFactory.Primitive(PrimitiveType.Cylinder, "Log", fire.transform, new Vector3(0f, 0.12f, 0f), new Vector3(0.18f, 0.5f, 0.18f), new Color(0.35f, 0.22f, 0.1f));
+                        log.transform.localRotation = Quaternion.Euler(90f, i * 60f, 0f);
+                    }
+                PropFactory.Primitive(PrimitiveType.Sphere, "Flame", fire.transform, new Vector3(0f, 0.35f, 0f), new Vector3(0.45f, 0.6f, 0.45f), new Color(1f, 0.55f, 0.15f));
+                AddLight(fire.transform, new Color(1f, 0.6f, 0.3f), 3f, 10f);
+                var sz = fire.AddComponent<SafeZone>();
+                sz.enemyCheckRadius = config.safeRadius;
+                }
+            }
+        }
+
+        void SpawnFeatures(FloorDiff diff)
+        {
+            int floor = CurrentFloor;
+            var stone = new Color(0.32f, 0.3f, 0.3f);
+            // Locked doors
+            foreach (var d in Layout.doors)
+            {
+                if (diff.openedDoors.Contains(d.id)) continue;
+                var cells = FloorFeatures.DoorCells(Layout, d.cell, d.along);
+                var root = new GameObject("Locked Door " + d.id);
+                root.layer = Layers.Interactable;
+                root.transform.SetParent(propsRoot, false);
+                root.transform.position = Layout.CellToWorld(d.cell);
+                var perp = new Vector3(d.along.y, 0f, d.along.x);
+                float span = cells.Count * Layout.cellSize;
+                var centre = Vector3.zero;
+                foreach (var c in cells) centre += Layout.CellToWorld(c);
+                centre /= cells.Count;
+                root.transform.position = centre;
+                root.transform.rotation = Quaternion.LookRotation(new Vector3(d.along.x, 0f, d.along.y));
+                var col = root.AddComponent<BoxCollider>();
+                col.size = new Vector3(span, 2.4f, 0.6f);
+                col.center = new Vector3(0f, 1.2f, 0f);
+                for (int i = 0; i < Mathf.CeilToInt(span / 0.5f); i++)
+                    PropFactory.Primitive(PrimitiveType.Cube, "Bar", root.transform, new Vector3(-span / 2f + 0.25f + i * 0.5f, 1.1f, 0f), new Vector3(0.16f, 2.2f, 0.16f), new Color(0.2f, 0.18f, 0.16f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, 2.25f, 0f), new Vector3(span, 0.25f, 0.3f), new Color(0.25f, 0.2f, 0.15f));
+                var lockBox = PropFactory.Primitive(PrimitiveType.Cube, "Lock", root.transform, new Vector3(0f, 1.1f, 0.2f), new Vector3(0.4f, 0.4f, 0.2f), new Color(0.85f, 0.7f, 0.3f));
+                var door = root.AddComponent<LockedDoor>();
+                door.keyId = d.keyId; door.doorId = d.id;
+                // a lantern over the gate so it can be found in the dark (canyon, deep floors)
+                AddLight(root.transform, new Color(1f, 0.72f, 0.38f), 2.2f, 8f, centre + Vector3.up * 2.8f + root.transform.forward * 0.6f);
+                var ob = root.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.size = new Vector3(span, 2.4f, 0.8f); ob.center = new Vector3(0f, 1.2f, 0f);
+                int id = d.id;
+                door.Opened += _ => State.Floor(floor).openedDoors.Add(id);
+            }
+            // Keys (or, in the temple, levers and pressure plates that open the doors from afar)
+            foreach (var k in Layout.keys)
+            {
+                if (diff.takenKeys.Contains(k.id)) continue;
+                if (leverDoors) { SpawnDoorLever(k, floor); continue; }
+                var root = PropFactory.InteractableRoot("Key " + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(0.8f, 0.8f, 0.8f));
+                if (KitProps.Spawn("Key", root.transform, new Vector3(0f, 0.3f, 0f), 0f, 1f) == null)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
+                }
+                AddLight(root.transform, new Color(1f, 0.85f, 0.4f), 2.6f, 6f);   // a clear golden glow so the key can be found in the dark
+                var kp = root.AddComponent<KeyPickup>();
+                kp.keyId = k.keyId; kp.keyIndex = k.id; kp.keyItem = config.keyItem;
+                int id = k.id;
+                kp.Taken += _ => State.Floor(floor).takenKeys.Add(id);
+            }
+            // Traps
+            if (trapStyle == TrapStyle.Ship) SpawnFrights();
+            else foreach (var t in Layout.traps)
+            {
+                var go = new GameObject("Trap " + t.id);
+                go.transform.SetParent(propsRoot, false);
+                go.transform.position = Layout.CellToWorld(t.cell);
+                if (t.kind == TrapKind.Gas || KitProps.Spawn("Trap", go.transform, Vector3.zero, 0f, 1.4f) == null)
+                    PropFactory.Primitive(PrimitiveType.Cylinder, "Plate", go.transform, new Vector3(0f, 0.02f, 0f), new Vector3(1.8f, 0.02f, 1.8f),
+                        t.kind == TrapKind.Gas ? new Color(0.3f, 0.36f, 0.28f) : new Color(0.3f, 0.29f, 0.31f));
+                var trap = go.AddComponent<Trap>();
+                trap.kind = StyledTrap(t.kind, t.id);
+                trap.hidden = trapStyle != TrapStyle.Hollow;
+                if (trap.hidden) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.enabled = false;
+                trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
+            }
+            // Resource nodes
+            var nodeRng = new SeededRandom(State.MasterSeed, "floor:" + floor + "/nodes").Raw;
+            foreach (var n in Layout.nodes)
+            {
+                if (diff.gatheredNodes.Contains(n.id)) continue;
+                var root = PropFactory.InteractableRoot("Node " + n.id, propsRoot, Layout.CellToWorld(n.cell), new Vector3(1.2f, 1.2f, 1.2f));
+                ItemDefinition item;
+                if (n.kind == NodeKind.Ore)
+                {
+                    if (KitProps.Spawn("Ore", root.transform, Vector3.zero, nodeRng.Next(0, 360), 1f) == null)
+                        PropFactory.Primitive(PrimitiveType.Cube, "Ore", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), new Color(0.45f, 0.4f, 0.38f)).transform.localRotation = Quaternion.Euler(0f, 30f, 0f);
+                    PropFactory.Primitive(PrimitiveType.Cube, "Vein", root.transform, new Vector3(0.1f, 0.55f, 0.3f), new Vector3(0.3f, 0.3f, 0.3f), new Color(0.75f, 0.55f, 0.3f));
+                    item = config.oreItem;
+                }
+                else if (n.kind == NodeKind.Herb)
+                {
+                    if (KitProps.Spawn("Herb", root.transform, Vector3.zero, nodeRng.Next(0, 360), 1f) == null)
+                        for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Capsule, "Leaf", root.transform, new Vector3((i - 1) * 0.25f, 0.3f, (i % 2) * 0.2f), new Vector3(0.18f, 0.3f, 0.18f), new Color(0.35f, 0.65f, 0.3f));
+                    item = config.herbItem;
+                }
+                else
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Crystal", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 1f, 0.3f), new Color(0.55f, 0.75f, 1f)).transform.localRotation = Quaternion.Euler(10f, 45f, 15f);
+                    PropFactory.Primitive(PrimitiveType.Cube, "Crystal 2", root.transform, new Vector3(0.25f, 0.35f, 0.1f), new Vector3(0.2f, 0.7f, 0.2f), new Color(0.6f, 0.8f, 1f)).transform.localRotation = Quaternion.Euler(-15f, 20f, -20f);
+                    AddLight(root.transform, new Color(0.5f, 0.7f, 1f), 1.5f, 5f);
+                    item = config.crystalItem;
+                }
+                var node = root.AddComponent<ResourceNode>();
+                node.kind = n.kind; node.nodeId = n.id; node.item = item; node.rng = nodeRng;
+                node.min = 1; node.max = n.kind == NodeKind.Crystal ? 2 : 3;
+                int id = n.id;
+                node.Gathered += _ => State.MarkGathered(floor, id, Today);
+            }
+            // Secret rooms
+            foreach (var sec in Layout.secrets)
+            {
+                int id = sec.id;
+                if (!diff.revealedSecrets.Contains(sec.id))
+                {
+                    var cells = FloorFeatures.DoorCells(Layout, sec.wallCell, sec.along);
+                    var centre = Vector3.zero;
+                    foreach (var c in cells) centre += Layout.CellToWorld(c);
+                    centre /= cells.Count;
+                    float span = cells.Count * Layout.cellSize;
+                    var wall = new GameObject("Secret Wall " + sec.id);
+                    wall.layer = Layers.Wall;
+                    wall.transform.SetParent(propsRoot, false);
+                    wall.transform.position = centre;
+                    wall.transform.rotation = Quaternion.LookRotation(new Vector3(sec.along.x, 0f, sec.along.y));
+                    var block = PropFactory.Primitive(PrimitiveType.Cube, "Stone", wall.transform, new Vector3(0f, config.wallHeight / 2f, 0f), new Vector3(span, config.wallHeight, 0.9f), new Color(0.36f, 0.34f, 0.33f), true);
+                    block.layer = Layers.Wall;
+                    var sw = wall.AddComponent<SecretWall>();
+                    sw.secretId = sec.id;
+                    var ob = wall.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                    ob.size = new Vector3(span, config.wallHeight, 1f); ob.center = new Vector3(0f, config.wallHeight / 2f, 0f);
+                    sw.Revealed += _ => State.Floor(floor).revealedSecrets.Add(id);
+
+                    var lever = PropFactory.InteractableRoot("Lever " + sec.id, propsRoot, Layout.CellToWorld(sec.leverCell), new Vector3(0.8f, 1.6f, 0.8f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Base", lever.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.35f, 1f, 0.35f), stone);
+                    var handle = PropFactory.Primitive(PrimitiveType.Cube, "Handle", lever.transform, new Vector3(0f, 1.1f, 0f), new Vector3(0.1f, 0.7f, 0.1f), new Color(0.7f, 0.55f, 0.3f));
+                    handle.transform.localRotation = Quaternion.Euler(40f, 0f, 0f);
+                    var lv = lever.AddComponent<Lever>();
+                    lv.target = sw;
+                }
+            }
+        }
+
+        /// <summary>Purely visual clutter in chambers: barrels, pots, columns, banners, bones (seeded, no colliders).</summary>
+        void SpawnDecorations()
+        {
+            if (!KitProps.Has("Barrel")) return;
+            var rng = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/decor");
+            string[] kinds = { "Barrel", "Pot", "Column", "Banner", "Stones", "Rocks", "Table" };
+            var used = new HashSet<Vector2Int>();
+            foreach (var e in Layout.enemies) used.Add(e.cell);
+            foreach (var c in Layout.chests) used.Add(c.cell);
+            foreach (var k in Layout.keys) used.Add(k.cell);
+            foreach (var n in Layout.nodes) used.Add(n.cell);
+            foreach (var t in Layout.traps) used.Add(t.cell);
+            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown);
+            var root = new GameObject("Decor").transform;
+            root.SetParent(propsRoot, false);
+            for (int ci = 0; ci < Layout.chambers.Count; ci++)
+            {
+                var ch = Layout.chambers[ci];
+                int count = rng.Range(0, 3);
+                for (int i = 0; i < count; i++)
+                {
+                    // against the chamber edge: walk from the centre outward until the next cell is wall
+                    float ang = rng.Range(0f, Mathf.PI * 2f);
+                    var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                    Vector2Int last = ch.center;
+                    for (int s = 1; s < 14; s++)
+                    {
+                        var c = new Vector2Int(Mathf.RoundToInt(ch.center.x + dir.x * s), Mathf.RoundToInt(ch.center.y + dir.y * s));
+                        if (!Layout.IsOpen(c)) break;
+                        last = c;
+                    }
+                    if (last == ch.center || used.Contains(last) || Layout.Distance(last) < 0) continue;
+                    used.Add(last);
+                    string kind = kinds[rng.Range(0, kinds.Length)];
+                    if (ci == Layout.arrivalChamber && (kind == "Column" || kind == "Banner")) kind = "Barrel";
+                    var pos = Layout.CellToWorld(last) + new Vector3(rng.Range(-0.4f, 0.4f), 0f, rng.Range(-0.4f, 0.4f));
+                    if (styleDecor != null && styleDecor.Length > 0)
+                    {
+                        var pf = styleDecor[rng.Range(0, styleDecor.Length)];
+                        if (pf != null)
+                        {
+                            var d = Instantiate(pf, pos, Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), root);
+                            d.transform.localScale *= styleDecorScale * rng.Range(0.85f, 1.15f);
+                            foreach (var col in d.GetComponentsInChildren<Collider>()) Destroy(col);
+                        }
+                        continue;
+                    }
+                    KitProps.Spawn(kind, root, pos, rng.Range(0f, 360f), kind == "Column" ? 1.2f : 1f);
+                }
+                if (styleDecor != null && styleDecor.Length > 0 && rng.Range(0, 2) == 0)
+                    AddLight(root, styleLight, 1.3f, 9f, Layout.CellToWorld(ch.center) + Vector3.up * 1.2f);
+                // the canyon: still black water in the low places
+                if (puddleMaterial != null)
+                    for (int i = rng.Range(1, 4); i > 0; i--)
+                    {
+                        var c = ch.center + new Vector2Int(rng.Range(-3, 4), rng.Range(-3, 4));
+                        if (!Layout.IsOpen(c) || used.Contains(c)) continue;
+                        var q = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                        q.name = "Puddle"; Destroy(q.GetComponent<Collider>());
+                        q.transform.SetParent(root, false);
+                        q.transform.position = Layout.CellToWorld(c) + new Vector3(rng.Range(-0.5f, 0.5f), 0.015f, rng.Range(-0.5f, 0.5f));
+                        float w = rng.Range(1.2f, 3.2f);
+                        q.transform.localScale = new Vector3(w, 0.01f, w * rng.Range(0.6f, 1f));
+                        q.transform.rotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+                        q.GetComponent<Renderer>().sharedMaterial = puddleMaterial;
+                    }
+            }
+        }
+
+        static void AddLight(Transform parent, Color color, float intensity, float range, Vector3 worldPos)
+        {
+            AddLight(parent, color, intensity, range);
+            parent.GetChild(parent.childCount - 1).position = worldPos;
+        }
+
+        static void AddLight(Transform parent, Color color, float intensity, float range)
+        {
+            var go = new GameObject("Light");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point; l.color = color; l.intensity = intensity; l.range = range;
+            l.shadows = LightShadows.None;
+        }
+
+        TrapKind StyledTrap(TrapKind k, int id)
+        {
+            if (trapStyle == TrapStyle.Temple) return id % 3 == 0 ? TrapKind.Arrows : id % 3 == 1 ? TrapKind.Spikes : TrapKind.Statue;
+            if (trapStyle == TrapStyle.Canyon) return id % 2 == 0 ? TrapKind.Rockfall : TrapKind.Flood;
+            return k;
+        }
+
+        void SpawnDoorLever(KeySpawn k, int floor)
+        {
+            bool plate = k.id % 2 == 0;
+            var root = PropFactory.InteractableRoot((plate ? "Pressure Plate " : "Lever ") + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(1.4f, 1f, 1.4f));
+            if (plate) PropFactory.Primitive(PrimitiveType.Cube, "Plate", root.transform, new Vector3(0f, 0.05f, 0f), new Vector3(1.2f, 0.1f, 1.2f), new Color(0.75f, 0.62f, 0.4f));
+            else
+            {
+                PropFactory.Primitive(PrimitiveType.Cube, "Base", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.5f, 0.6f, 0.4f), new Color(0.6f, 0.5f, 0.35f));
+                var h = PropFactory.Primitive(PrimitiveType.Cylinder, "Handle", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.1f, 0.4f, 0.1f), new Color(0.75f, 0.6f, 0.3f));
+                h.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
+            }
+            AddLight(root.transform, new Color(1f, 0.75f, 0.4f), 1.6f, 5f);
+            var dl = root.AddComponent<DoorLever>();
+            dl.keyId = k.keyId; dl.plate = plate;
+            int id = k.id;
+            dl.Used += () => State.Floor(floor).takenKeys.Add(id);
+        }
+    }
+}

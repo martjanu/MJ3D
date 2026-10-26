@@ -70,7 +70,7 @@ namespace Ashvale.Desert
             mound.SetParent(transform, false);
             mound.localPosition = new Vector3(0f, -0.15f, 0f);
             mound.localScale = new Vector3(2.4f, 1.1f, 2.8f);
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var mat = new Material(Core.ShaderLibrary.Lit);
             mat.SetColor("_BaseColor", new Color(0.6f, 0.43f, 0.25f)); mat.SetFloat("_Smoothness", 0.05f);   // churned, darker sand: easy to spot
             mound.GetComponent<Renderer>().sharedMaterial = mat;
             Damageable.CacheRenderers();
@@ -200,8 +200,8 @@ namespace Ashvale.Desert
         {
             var head = new GameObject("Worm Head").transform;
             head.position = at;
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")); mat.SetColor("_BaseColor", SandDark);
-            var mouth = new Material(Shader.Find("Universal Render Pipeline/Lit")); mouth.SetColor("_BaseColor", new Color(0.35f, 0.08f, 0.07f));
+            var mat = new Material(Core.ShaderLibrary.Lit); mat.SetColor("_BaseColor", SandDark);
+            var mouth = new Material(Core.ShaderLibrary.Lit); mouth.SetColor("_BaseColor", new Color(0.35f, 0.08f, 0.07f));
             Transform top = null;
             for (int i = 0; i < 4; i++)
             {

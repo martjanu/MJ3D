@@ -49,8 +49,8 @@ namespace Ashvale.EditorTools
             scenes.Add(new EditorBuildSettingsScene(newGallery, true));
             EditorBuildSettings.scenes = scenes.ToArray();
 
-            if (!string.IsNullOrEmpty(before) && System.IO.File.Exists(before)) EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
-            else EditorSceneManager.OpenScene(newGallery, OpenSceneMode.Single);
+            if (!string.IsNullOrEmpty(before) && System.IO.File.Exists(before)) BuilderUtil.OpenScene(before);
+            else BuilderUtil.OpenScene(newGallery);
             AssetDatabase.SaveAssets();
             Debug.Log("[Tests] " + string.Join(", ", made.ToArray()) + "; gallery at " + newGallery);
         }
@@ -62,7 +62,7 @@ namespace Ashvale.EditorTools
 
         static string Make(string chapter, string name, BossTest.Fight fight, int level)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var light = new GameObject("Light").AddComponent<Light>();
             light.type = LightType.Directional; light.intensity = 0.6f;
             light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);

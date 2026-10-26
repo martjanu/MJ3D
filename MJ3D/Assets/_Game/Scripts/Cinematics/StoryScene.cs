@@ -74,6 +74,9 @@ namespace Ashvale.Cinematics
         {
             if (finished) return;
             finished = true;
+            // a skip ends the Cutscene, not this scene's own Run/Shot/Say coroutines: stop them before they write back
+            // over what Restore() and Finish() put right (the caller's own code still runs to its end this frame)
+            StopAllCoroutines();
             if (actors != null) Destroy(actors.gameObject);
             // actors handed to something that moves (a ship's deck) don't go with the actors' root: they go now
             foreach (var t in carried) if (t != null) Destroy(t.gameObject);

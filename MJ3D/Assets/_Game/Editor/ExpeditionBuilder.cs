@@ -195,7 +195,7 @@ namespace Ashvale.EditorTools
             string cfgPath = "Assets/_Game/Data/Dungeon/DungeonConfig_" + sceneName + ".asset";   // the cfg reference may be unloaded by the previous scene switch
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(dst) != null) AssetDatabase.DeleteAsset(dst);
             AssetDatabase.CopyAsset(src, dst);
-            var scene = EditorSceneManager.OpenScene(dst, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(dst);
             var dm = Object.FindAnyObjectByType<DungeonManager>();
             cfg = AssetDatabase.LoadAssetAtPath<DungeonConfig>(cfgPath);
             var so = new SerializedObject(dm);

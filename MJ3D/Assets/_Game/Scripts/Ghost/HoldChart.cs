@@ -18,6 +18,14 @@ namespace Ashvale.Ghost
     /// </summary>
     public static class HoldChart
     {
+        /// <summary>The chart opens as a book; a loose leaf waits for the crewmate on deck.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse()
+        {
+            ItemUse.Register(ItemId, (inv, i) => UI.HoldChartWindow.ToggleBook());
+            ItemUse.Register(d => LeafFloor(d.id) > 0, (inv, i) => UIMessageEvent.Show("Your crewmate on deck can copy this leaf into the Hold Chart (ask what he can make)."));
+        }
+
         public const string ItemId = "item_hold_chart", LeafPrefix = "item_chart_leaf_f";
         public const string FloorsKey = "c4_chart_floors", FoundFlag = "c4_chart_found";
         const string SeenKey = "c4_seen_f";

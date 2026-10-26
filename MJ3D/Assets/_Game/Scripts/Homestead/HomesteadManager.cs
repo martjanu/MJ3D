@@ -17,30 +17,72 @@ namespace Ashvale.Homestead
     /// </summary>
     public class HomesteadManager : MonoBehaviour
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse() => ItemUse.Register(WhistleId, (inv, i) => Whistle(inv.Owner));
+
         public static HomesteadManager Current { get; private set; }
 
         // quest ids (Data/Quests, built by HomesteadBuilder) and the flags that tick their objectives
         public const string QWake = "q_ch0_wake", QBreakfast = "q_ch0_breakfast", QCellar = "q_ch0_cellar", QSpellbook = "q_ch0_spellbook", QPractice = "q_ch0_practice",
-                            QChores = "q_ch0_chores", QBedtime = "q_ch0_bedtime", QDeparture = "q_ch0_departure";
+                            QChores = "q_ch0_chores", QBedtime = "q_ch0_bedtime", QDeparture = "q_ch0_departure",
+                            QSupper = "q_ch0_supper", QWolves = "q_ch0_wolves";
         public const string FWoke = "ch0_woke", FAte = "ch0_ate", FTorch = "ch0_torch", FChest = "ch0_chest", FSlotted = "ch0_slotted", FSharp = "ch0_sharp",
                             FHit = "ch0_hit", FCast = "ch0_cast", FHarness = "ch0_harness", FApples = "ch0_apples", FHorse = "ch0_horse", FSlept = "ch0_slept",
-                            FCalled = "ch0_called", FHitched = "ch0_hitched", FArrived = "ch0_arrived", FOpening = "ch0_opening";
-        static readonly string[] Order = { QWake, QBreakfast, QCellar, QSpellbook, QPractice, QChores, QBedtime, QDeparture };
+                            FCalled = "ch0_called", FHitched = "ch0_hitched", FArrived = "ch0_arrived", FOpening = "ch0_opening",
+                            FFished = "ch0_fished", FCooked = "ch0_cooked", FWolves = "ch0_wolves";
+        /// <summary>Every step, in the order they hand in. The day's chores and the supper run side by side; dusk (the
+        /// wolves) comes once both are done. Saves from before the supper and the wolves skip them.</summary>
+        static readonly string[] Order = { QWake, QBreakfast, QCellar, QSpellbook, QPractice, QChores, QSupper, QWolves, QBedtime, QDeparture };
 
         const string BreadId = "item_bread", TorchId = "item_torch", FireballBookId = "item_book_skill_fireball_1", LightningBookId = "item_book_skill_chainlightning_1",
                      AppleId = "item_red_apple", HarnessId = "item_horse_harness", WhistleId = "item_horse_whistle";
+        public const string TroutRawId = "item_fish_trout_raw", TroutCookedId = "item_fish_trout_cooked", BerriesId = "item_wild_berries";
+        const string FBerries = "ch0_berries";
+        /// <summary>The pond's surface (the water disc's top).</summary>
+        const float PondWater = 0.06f;
 
         // wired by the builder (serialized: they must survive the scene save)
         public Damageable Dummy;
         public Transform Horse;
         public GameObject CellarRoof;
+        public AI.EnemyAI enemyPrefab;
+        public AI.EnemyDefinition wolf;
 
         GameSession S => GameSession.Current;
         bool ready, inCellar;
         int breadGiven;
+        Coast.FishingSpot pierSpot;
+        WolvesAtDusk dusk;
 
-        void Awake() => Current = this;
+        void Awake()
+        {
+            Current = this;
+            dusk = GetComponent<WolvesAtDusk>();
+            if (dusk == null) dusk = gameObject.AddComponent<WolvesAtDusk>();
+        }
         void OnDestroy() { if (Current == this) Current = null; DayNightLighting.Underground = 0f; }
+        void OnEnable() => EventBus.Subscribe<FoodCookedEvent>(OnCooked);
+        void OnDisable() => EventBus.Unsubscribe<FoodCookedEvent>(OnCooked);
+
+        void OnCooked(FoodCookedEvent e)
+        {
+            if (Active(QSupper) && S.Flags.Has(FFished)) Mark(FCooked);
+        }
+
+        /// <summary>Fishing off the end of the pier, with the old rod that lives there.</summary>
+        Coast.FishingSpot PierSpot()
+        {
+            if (pierSpot != null) return pierSpot;
+            var go = new GameObject("Fishing (pier end)");
+            go.transform.SetParent(transform, false);
+            Vector3 dir = HomesteadMap.PierEnd - HomesteadMap.PierRoot; dir.y = 0f;
+            go.transform.position = HomesteadMap.PierEnd + Vector3.up * 0.33f;
+            go.transform.rotation = Quaternion.LookRotation(dir.normalized);
+            pierSpot = go.AddComponent<Coast.FishingSpot>();
+            pierSpot.label = "the pond"; pierSpot.water = Coast.FishingSpot.Water.Pond; pierSpot.waterLevel = PondWater;
+            pierSpot.rodHere = true; pierSpot.castDistance = 5.5f; pierSpot.range = 3f;
+            return pierSpot;
+        }
 
         IEnumerator Start()
         {
@@ -65,6 +107,7 @@ namespace Ashvale.Homestead
                 }
                 if (!s.Flags.Has(FOpening) && !Cinematics.CutsceneGallery.Testing) { s.Flags.Set(FOpening, true); Cinematics.HomesteadOpening.Play(); }
                 else if (s.Quests.StateOf(QWake) == QuestState.Unavailable && !s.Flags.Has(FHitched)) s.StartQuest(QWake);
+                CatchUpNewSteps();
             }
             ready = true;
         }
@@ -83,12 +126,13 @@ namespace Ashvale.Homestead
                 if (!s.Flags.Has(FSharp) && AllAttributesAt(hero, GameSession.Chapter0AttributeCap)) Mark(FSharp);
             }
             if (Active(QChores) && !s.Flags.Has(FHorse) && HomesteadMap.InMeadow(hero.transform.position) && Horse != null && Vector3.Distance(hero.transform.position, Horse.position) < 4f) Mark(FHorse);
+            if (Active(QSupper) && !s.Flags.Has(FFished) && (Count(hero, TroutRawId) > 0 || Count(hero, TroutCookedId) > 0)) Mark(FFished);
             // ---- a finished step hands itself in and the next one starts
             for (int i = 0; i < Order.Length; i++)
             {
                 if (s.Quests.StateOf(Order[i]) != QuestState.Complete) continue;
                 s.CompleteQuest(Order[i]);
-                if (i + 1 < Order.Length && s.Quests.StateOf(Order[i + 1]) == QuestState.Unavailable) s.StartQuest(Order[i + 1]);
+                StartNext(Order[i]);
                 if (Order[i] == QDeparture) StartCoroutine(Depart());
                 break;
             }
@@ -103,6 +147,34 @@ namespace Ashvale.Homestead
         }
 
         bool Active(string quest) => S != null && S.Quests.StateOf(quest) == QuestState.Active;
+        QuestState State(string quest) => S != null ? S.Quests.StateOf(quest) : QuestState.Unavailable;
+        void StartIfNew(string quest) { if (State(quest) == QuestState.Unavailable) S.StartQuest(quest); }
+
+        /// <summary>What a handed-in step opens: the practice opens the day (chores + supper side by side), the last of
+        /// those two brings the dusk, the wolves the bedtime; the rest simply follow each other.</summary>
+        void StartNext(string done)
+        {
+            if (done == QPractice) { StartIfNew(QChores); StartIfNew(QSupper); return; }
+            if (done == QChores || done == QSupper)
+            {
+                if (State(QChores) == QuestState.TurnedIn && State(QSupper) == QuestState.TurnedIn && State(QWolves) == QuestState.Unavailable && State(QBedtime) == QuestState.Unavailable)
+                { S.StartQuest(QWolves); dusk.Begin(); }
+                return;
+            }
+            if (done == QWolves) { StartIfNew(QBedtime); return; }
+            int i = System.Array.IndexOf(Order, done);
+            if (i >= 0 && i + 1 < Order.Length) StartIfNew(Order[i + 1]);
+        }
+
+        /// <summary>A save made before the supper and the wolves existed, or in the middle of them: pick up from there.
+        /// Saves already past the chores into the old bedtime keep the old way (no supper, no wolves).</summary>
+        void CatchUpNewSteps()
+        {
+            if (State(QBedtime) != QuestState.Unavailable) return;
+            if (State(QChores) == QuestState.Active || State(QChores) == QuestState.Complete) StartIfNew(QSupper);
+            if (State(QChores) == QuestState.TurnedIn && State(QSupper) == QuestState.Unavailable) StartIfNew(QSupper);
+            if (Active(QWolves)) dusk.Begin();   // saved at dusk: the wolves come again
+        }
 
         /// <summary>A tutorial step done: the flag and the quest objective both.</summary>
         public void Mark(string flag)
@@ -170,6 +242,10 @@ namespace Ashvale.Homestead
                     if (!s.Flags.Has(FApples)) { Give(hero, AppleId, 4); Mark(FApples); UIMessageEvent.Show("Four good apples. Food for the road."); }
                     else UIMessageEvent.Show("Nothing ripe left within reach.");
                     break;
+                case "berries":
+                    if (!s.Flags.Has(FBerries)) { Give(hero, BerriesId, 6); s.Flags.Set(FBerries, true); UIMessageEvent.Show("A handful of blackberries the birds missed. Eat them from your bag (I) when you're peckish."); }
+                    else UIMessageEvent.Show("Picked clean. The birds will have the rest.");
+                    break;
                 case "horse":
                     if (Active(QDeparture) && s.Flags.Has(FCalled) && !s.Flags.Has(FHitched))
                     {
@@ -178,6 +254,10 @@ namespace Ashvale.Homestead
                         UIMessageEvent.Show("Harnessed. Lead her to the cart and climb in.");
                     }
                     else { Mark(FHorse); UIMessageEvent.Show("She noses your pocket for an apple. Same as every morning."); }
+                    break;
+                case "pier":
+                    if (Active(QSupper) || s.Flags.Has(FFished)) PierSpot().Interact(hero);
+                    else UIMessageEvent.Show("The pier. The fish are out there somewhere — later, there's the morning to get through.");
                     break;
                 case "cart":
                     UIMessageEvent.Show("The old cart. It hasn't been further than the pond in years.");

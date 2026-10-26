@@ -48,8 +48,7 @@ namespace Ashvale.VFX
 
         public static Material Create(string tex, VfxBlend blend, float intensity)
         {
-            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
+            var sh = Ashvale.Core.ShaderLibrary.ParticlesUnlit;
             var m = new Material(sh) { name = MaterialName(tex, blend, intensity) };
             m.SetFloat("_Surface", 1f);
             m.SetFloat("_Blend", blend == VfxBlend.Additive ? 2f : 0f);

@@ -278,13 +278,7 @@ namespace Ashvale.Coast
             barFill.GetComponent<Renderer>().material.color = Color.Lerp(new Color(0.9f, 0.25f, 0.2f), new Color(0.35f, 0.85f, 0.4f), k);
         }
 
-        static Material Unlit(Color c)
-        {
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
-            var m = new Material(sh); m.color = c;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            return m;
-        }
+        static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 

@@ -405,7 +405,7 @@ namespace Ashvale.Coast
             Transform head = null;
             var anim = root.GetComponentInChildren<Animator>();
             if (anim != null && anim.isHuman) head = anim.GetBoneTransform(HumanBodyBones.Head);
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color"));
+            var mat = new Material(Core.ShaderLibrary.Unlit);
             var glow = new Color(0.45f, 0.9f, 1f) * 2.2f;
             mat.color = glow; if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", glow);
             foreach (float side in new[] { -1f, 1f })

@@ -12,6 +12,10 @@ namespace Ashvale.Desert
     /// </summary>
     public class CampTent : MonoBehaviour
     {
+        /// <summary>The kit used from the bag: pitch the tent here, the kit is used up.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse() => Items.ItemUse.Register(KitItemId, (inv, i) => { if (Pitch(inv.Owner)) { inv.Bag.TakeAt(i); inv.NotifyChanged(); } });
+
         public const string KitItemId = "item_camp_kit";
         public const string ServiceId = "tent";
         public static CampTent Current { get; private set; }
@@ -110,7 +114,7 @@ namespace Ashvale.Desert
             Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(parent, false);
             go.transform.localPosition = pos; go.transform.localScale = scale; go.transform.localRotation = Quaternion.Euler(euler);
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = c };
+            var m = new Material(Core.ShaderLibrary.Lit) { color = c };
             if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); }
             go.GetComponent<Renderer>().sharedMaterial = m;
             return go.transform;

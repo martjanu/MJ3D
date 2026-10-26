@@ -88,8 +88,8 @@ namespace Ashvale.Desert
 
         void BuildBody()
         {
-            var mSand = Mat(Sand, 0.25f); var mDark = Mat(SandDark, 0.2f); var mFlesh = Mat(Flesh, 0.5f);
-            var mTooth = Mat(new Color(0.93f, 0.9f, 0.8f), 0.6f); var mMaw = Mat(new Color(0.08f, 0.02f, 0.02f), 0.3f);
+            var mSand = Own(Mat(Sand, 0.25f)); var mDark = Own(Mat(SandDark, 0.2f)); var mFlesh = Own(Mat(Flesh, 0.5f));
+            var mTooth = Own(Mat(new Color(0.93f, 0.9f, 0.8f), 0.6f)); var mMaw = Own(Mat(new Color(0.08f, 0.02f, 0.02f), 0.3f));
             for (int i = 0; i < Segments; i++)
             {
                 float t = i / (float)(Segments - 1);
@@ -137,9 +137,12 @@ namespace Ashvale.Desert
                 }
         }
 
+        /// <summary>This worm's own materials go with it (the siege spawns worms all the time).</summary>
+        Material Own(Material m) => Core.RuntimeAssetOwner.Own(gameObject, m);
+
         static Material Mat(Color c, float smooth)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var m = new Material(Core.ShaderLibrary.Lit);
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
             return m;
         }
@@ -607,7 +610,9 @@ namespace Ashvale.Desert
         {
             const float flight = 0.95f;
             BossTelegraphs.Circle(to, 1.9f, flight, new Color(0.95f, 0.8f, 0.4f));
-            var ball = Prim(PrimitiveType.Sphere, "Sand Ball", null, from, Vector3.one * 0.7f, Mat(SandDark, 0.4f)).transform;
+            var ballMat = Mat(SandDark, 0.4f);
+            var ball = Prim(PrimitiveType.Sphere, "Sand Ball", null, from, Vector3.one * 0.7f, ballMat).transform;
+            Core.RuntimeAssetOwner.Own(ball.gameObject, ballMat);
             for (float t = 0f; t < 1f; t += Time.deltaTime / flight)
             {
                 if (ball == null) yield break;

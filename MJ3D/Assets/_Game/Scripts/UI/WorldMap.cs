@@ -12,6 +12,9 @@ namespace Ashvale.UI
     /// </summary>
     public class WorldMap : MonoBehaviour
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse() => Items.ItemUse.Register(ItemId, (inv, i) => Toggle());
+
         public const string ItemId = "item_world_chart";
         const int W = 1100, H = 660;
 

@@ -44,11 +44,11 @@ namespace Ashvale.Voyage
         {
             if (skin == null)
             {
-                skin = new Material(Shader.Find("Universal Render Pipeline/Lit")); skin.SetColor("_BaseColor", new Color(0.36f, 0.1f, 0.18f)); skin.SetFloat("_Smoothness", 0.78f);
+                skin = new Material(Core.ShaderLibrary.Lit); skin.SetColor("_BaseColor", new Color(0.36f, 0.1f, 0.18f)); skin.SetFloat("_Smoothness", 0.78f);
                 skin.EnableKeyword("_EMISSION"); skin.SetColor("_EmissionColor", new Color(0.16f, 0.03f, 0.08f));
-                sucker = new Material(Shader.Find("Universal Render Pipeline/Lit")); sucker.SetColor("_BaseColor", new Color(0.85f, 0.6f, 0.6f)); sucker.SetFloat("_Smoothness", 0.5f);
+                sucker = new Material(Core.ShaderLibrary.Lit); sucker.SetColor("_BaseColor", new Color(0.85f, 0.6f, 0.6f)); sucker.SetFloat("_Smoothness", 0.5f);
                 sucker.EnableKeyword("_EMISSION"); sucker.SetColor("_EmissionColor", new Color(0.25f, 0.14f, 0.15f));
-                var unlit = Shader.Find("Universal Render Pipeline/Unlit");
+                var unlit = Core.ShaderLibrary.Unlit;
                 barBack = new Material(unlit); barBack.SetColor("_BaseColor", new Color(0.05f, 0.03f, 0.04f));
                 barFill = new Material(unlit); barFill.SetColor("_BaseColor", new Color(0.85f, 0.15f, 0.3f));
             }

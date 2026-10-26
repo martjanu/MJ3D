@@ -40,7 +40,7 @@ namespace Ashvale.Voyage
             look.transform.localScale = size.z > size.x * 2f ? new Vector3(size.x, size.z * 0.5f, size.y) : size;
             if (size.z > size.x * 2f) look.transform.localRotation = Quaternion.Euler(90f, 30f, 0f);
             var r = look.GetComponent<Renderer>();
-            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            var sh = Core.ShaderLibrary.Lit;
             var m = new Material(sh); m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.3f);
             if (item == SpyglassItem) m.SetFloat("_Metallic", 0.8f);
             r.sharedMaterial = m;

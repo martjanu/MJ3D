@@ -143,9 +143,10 @@ namespace Ashvale.Audio
             else if (scene == GameSession.TitleScene)
             {
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
-                m = TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                m = TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
+            else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.None; }
             else if (scene == GameSession.CoastScene)
             {
@@ -197,14 +198,15 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead;
+        bool TitleIsHomestead() { TitleIsDesert(); return titleHomestead; }
         bool TitleIsCoast() { TitleIsDesert(); return titleCoast; }
         bool TitleIsVellmark() { TitleIsDesert(); return titleVellmark; }
         bool TitleIsGalleon() { TitleIsDesert(); return titleGalleon; }
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); }
             return titleDesert;
         }
 

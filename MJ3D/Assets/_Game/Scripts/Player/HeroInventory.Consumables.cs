@@ -1,0 +1,225 @@
+using System.Collections.Generic;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Items;
+using Ashvale.Stats;
+using UnityEngine;
+
+namespace Ashvale.Player
+{
+    /// <summary>Using things up: potions and food, skill books, the teleport scroll, light fuel, lanterns and drinks.</summary>
+    public partial class HeroInventory
+    {
+        /// <summary>Skill book: learn the skill, the book is used up.</summary>
+        public bool ReadBook(int index)
+        {
+            var it = Bag[index];
+            var skill = it != null ? it.Definition.teachesSkill : null;
+            if (skill == null || !TryGetComponent(out Skills.SkillCaster caster)) return false;
+            if (caster.Knows(skill)) { UIMessageEvent.Show("You already know " + skill.displayName + "."); return false; }
+            if (!Bag.RemoveAt(index, 1)) return false;
+            caster.Learn(skill);
+            // straight onto the first free key, if there is one
+            int free = -1;
+            for (int s = 0; s < Skills.SkillCaster.SlotCount; s++) if (caster.GetSlot(s) == null) { free = s; break; }
+            if (free >= 0 && caster.Assign(free, skill))
+                UIMessageEvent.Show("You learned " + skill.displayName + "! It is on " + Core.KeyBindings.Label((Core.GameAction)((int)Core.GameAction.Skill1 + free)) + ".", new Color(0.75f, 0.85f, 1f));
+            else
+                UIMessageEvent.Show("You learned " + skill.displayName + "! Put it on Q/W/E/R in the spellbook (K) while in town.", new Color(0.75f, 0.85f, 1f));
+            return true;
+        }
+
+        /// <summary>Scroll of Teleportation: back to town, only by a safe-zone campfire with no enemies near.</summary>
+        public bool ReadTeleportScroll(int index)
+        {
+            var session = World.GameSession.Current;
+            // Chapter IV, on the galleon's deck: the scroll takes you straight down to the Chained Hall (once you've found it)
+            if (session != null && Ghost.GhostShipManager.Current != null && Dungeon.DungeonManager.Current == null)
+            {
+                if (!session.Flags.Has(Ghost.Seals.HallSeenFlag)) { UIMessageEvent.Show("The scroll's light flickers and dies down: it knows no place below to take you. Not yet."); return false; }
+                if (!Bag.RemoveAt(index, 1)) return false;
+                UIMessageEvent.Show("The scroll crumbles to light... and the deck drops away beneath you.", new Color(0.75f, 0.85f, 1f));
+                session.Travel(World.GameSession.HoldScene, World.GameSession.ArriveHoldHall);
+                return true;
+            }
+            if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
+            bool safe = false;
+            foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
+            if (!safe) { UIMessageEvent.Warn("Read it by a safe-zone campfire, with no enemies near."); return false; }
+            if (!Ghost.EzraEscort.Near(transform.position)) { UIMessageEvent.Warn("Ezra is too far away — the scroll would leave him behind. Bring him close first."); return false; }
+            if (!Bag.RemoveAt(index, 1)) return false;
+            UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
+            // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
+            if (Dungeon.DungeonManager.Current.IsHold) session.Travel(World.GameSession.GhostShipScene, World.GameSession.ArriveScrollDeck);   // up to the tent on the galleon's deck
+            else if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
+            else session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
+            return true;
+        }
+
+
+        public ItemInstance CarriedLight => Gear != null && Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
+
+        /// <summary>Burn fuel on the carried light. Returns true when it just burnt out.</summary>
+        public bool BurnLight(float amount)
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.Breakable) return false;
+            bool gone = it.Wear(amount);
+            if (gone && it.Definition.IsOilLamp)
+            {
+                // a lantern doesn't burn away: it just goes out until it gets oil
+                UIMessageEvent.Warn("Your " + it.Definition.displayName + " is out of oil.");
+                OnContentsChanged();
+                return true;
+            }
+            if (gone)
+            {
+                Gear.Remove(it);
+                hero.Stats.RemoveModifiersFrom(it);
+                warnedLow.Remove(it);
+                UIMessageEvent.Warn("Your " + it.Definition.displayName + " burns out.");
+                OnContentsChanged();
+            }
+            else if (it.Durability01 <= 0.2f && warnedLow.Add(it)) UIMessageEvent.Warn(it.Definition.displayName + " is almost spent");
+            return gone;
+        }
+
+        /// <summary>Take the carried placeable light off (for setting it down). Null if none.</summary>
+        public ItemInstance TakeCarriedLight()
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.placeable) return null;
+            Gear.Remove(it);
+            hero.Stats.RemoveModifiersFrom(it);
+            OnContentsChanged();
+            return it;
+        }
+
+        public bool Consume(int index)
+        {
+            var it = Bag[index];
+            if (it == null || !it.Definition.IsConsumable || !hero.IsAlive) return false;
+            var d = it.Definition;
+            if (d.refuelLight > 0f) return Refuel(index);
+            if (d.refillable)
+            {
+                var dn = GetComponent<Survival.HeroDesertNeeds>();
+                if (it.Durability < 0.999f) { UIMessageEvent.Show("Your " + d.displayName + " is empty — fill it at a fountain or well."); return false; }
+                if (dn == null || !dn.Active || dn.Water >= 0.995f) { UIMessageEvent.Show("You're not thirsty"); return false; }
+                it.Wear(1f);
+                dn.Drink(d.restoreWater);
+                Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.6f, 1.3f);
+                UIMessageEvent.Show("You drink from the " + d.displayName + " (" + Mathf.RoundToInt(it.Durability) + " left).", new Color(0.6f, 0.85f, 1f));
+                OnContentsChanged();
+                return true;
+            }
+            return ConsumeCore(it, () => Bag.RemoveAt(index, 1));
+        }
+
+        /// <summary>Eat or drink one of this stack (taken by <paramref name="takeOne"/>) if it would do anything.</summary>
+        bool ConsumeCore(ItemInstance it, System.Func<bool> takeOne)
+        {
+            var d = it.Definition;
+            bool useful = (d.restoreHealth > 0f && hero.Damageable.Health.Ratio < 1f) ||
+                          (d.restoreMana > 0f && hero.Mana.Ratio < 1f) ||
+                          (d.restoreStamina > 0f && hero.Stamina.Ratio < 1f) || d.overSeconds > 0f;
+            var survival = GetComponent<Survival.HeroSurvival>();
+            bool food = d.restoreHunger > 0f && survival != null;
+            if (food && survival.Needs.Satiety < 0.995f) useful = true;
+            var desert = GetComponent<Survival.HeroDesertNeeds>();
+            bool drink = desert != null && (d.restoreWater > 0f || Mathf.Abs(d.bodyTemperature) > 0.001f);
+            if (drink && (d.restoreWater > 0f && desert.Water < 0.995f || Mathf.Abs(d.bodyTemperature) > 0.001f)) useful = true;
+            var sanity = GetComponent<Survival.HeroSanity>();
+            float calm = sanity != null && Survival.HeroSanity.Active ? Survival.HeroSanity.Calming(d) : 0f;
+            if (calm > 0f && d.restoreSanity > 0f && sanity.Value < Survival.HeroSanity.Max - 0.5f) useful = true;
+            if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : d.restoreSanity > 0f ? "Your mind is clear enough" : "Already full"); return false; }
+            if (!takeOne()) return false;
+            if (calm > 0f) sanity.Calm(calm, d.restoreSanity > 0f);
+            if (food) survival.Eat(d.restoreHunger);
+            if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }
+            Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);
+            if (d.overSeconds > 0f)
+                overTime.Add(new OverTime { hp = d.restoreHealth, mana = d.restoreMana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
+            else
+            {
+                if (d.restoreHealth > 0f) hero.Damageable.Heal(d.restoreHealth);
+                if (d.restoreMana > 0f) hero.Mana.Restore(d.restoreMana);
+                if (d.restoreStamina > 0f) hero.Stamina.Restore(d.restoreStamina);
+            }
+            return true;
+        }
+
+        /// <summary>Lantern oil (left-click): one flask into the held lantern (or the emptiest one in the bag) — a minute of
+        /// light per click; click again for more.</summary>
+        bool Refuel(int index)
+        {
+            var oil = Bag[index];
+            ItemInstance target = null;
+            var held = CarriedLight;
+            if (held != null && held.Definition.IsOilLamp && held.Durability01 < 0.999f) target = held;
+            if (target == null)
+                for (int i = 0; i < Bag.Capacity; i++)
+                {
+                    var b = Bag[i];
+                    if (b == null || !b.Definition.IsOilLamp || b.Durability01 >= 0.999f) continue;
+                    if (target == null || b.Durability01 < target.Durability01) target = b;
+                }
+            if (target == null) { UIMessageEvent.Show(held != null && held.Definition.IsOilLamp ? "Your lantern is full." : "No lantern that needs oil."); return false; }
+            float perFlask = target.MaxDurability * ItemDefinition.OilSeconds / target.Definition.burnSeconds;
+            float room = target.MaxDurability - target.Durability;
+            const int flasks = 1;   // one at a time, never the whole stack
+            if (!Bag.RemoveAt(index, flasks)) return false;
+            target.Refill(perFlask * flasks);
+            warnedLow.Remove(target);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.7f);
+            float minutes = target.Durability / target.MaxDurability * target.Definition.burnSeconds / 60f;
+            UIMessageEvent.Show("You pour a flask of oil into the " + target.Definition.displayName + " (" + Mathf.RoundToInt(minutes) + " min of light" + (room <= perFlask ? ", full" : "") + ").", new Color(1f, 0.85f, 0.5f));
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Take the held lantern off to set it on the ground (any scene). Null if not holding an oil lamp.</summary>
+        public ItemInstance TakeHeldLantern()
+        {
+            var it = CarriedLight;
+            if (it == null || !it.Definition.IsOilLamp) return null;
+            Gear.Remove(it);
+            hero.Stats.RemoveModifiersFrom(it);
+            OnContentsChanged();
+            return it;
+        }
+
+        /// <summary>Pick a lantern straight back into the off-hand (whatever was there goes to the bag). False if no room.</summary>
+        public bool HoldLantern(ItemInstance it)
+        {
+            if (it == null) return false;
+            var off = Gear[WornSlot.OffHand];
+            if (off != null && Bag.FreeSlotsFor(off) < 1) { UIMessageEvent.Warn("Inventory full"); return false; }
+            EquipDirect(it);   // whatever was in the off-hand goes back to the bag
+            OnContentsChanged();
+            return true;
+        }
+
+        /// <summary>Refill every refillable drink the hero carries (fountains, wells). Returns how many were topped up.</summary>
+        public int RefillDrinks()
+        {
+            int n = 0;
+            foreach (var it in AllItems())
+                if (it.Definition.refillable && it.Durability01 < 0.999f) { it.Repair(); n++; }
+            if (n > 0) OnContentsChanged();
+            return n;
+        }
+
+        /// <summary>The rod is in the hero's hands (fishing needs it equipped).</summary>
+        public bool HoldingFishingRod => Gear != null && Gear.Weapon != null && Gear.Weapon.Definition.fishingRod;
+
+        public bool HasFishingRod()
+        {
+            foreach (var it in AllItems()) if (it.Definition.fishingRod) return true;
+            return false;
+        }
+
+        public bool HasRainHat() { for (int i = 0; i < Equipment.SlotCount; i++) { var g = Gear[(WornSlot)i]; if (g != null && g.Definition.rainHat) return true; } return false; }
+        public bool HasRainCoat() { for (int i = 0; i < Equipment.SlotCount; i++) { var g = Gear[(WornSlot)i]; if (g != null && g.Definition.rainCoat) return true; } return false; }
+    }
+}

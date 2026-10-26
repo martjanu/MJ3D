@@ -1,0 +1,107 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Dialogue;
+using Ashvale.Economy;
+using Ashvale.Quests;
+using Ashvale.CameraSystem;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Dungeon;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Save;
+using Ashvale.Survival;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.World
+{
+    /// <summary>Starting a new game and each chapter, and the rules a chapter sets (attribute cap, spells) — also re-applied on load.</summary>
+    public partial class GameSession
+    {
+        /// <summary>New game from the title screen: name the hero and walk out in front of the guild.</summary>
+        public void BeginNewGame(string heroName)
+        {
+            HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            WorldStash.Clear();
+            villageExit = null; villageExitAtCamp = false; Camp = null;
+            Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
+            Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
+            if (Application.CanStreamedLevelBeLoaded(HomesteadScene)) { BeginChapter0(); return; }
+            Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>Chapter 0 (the tutorial): a weaker hero — every attribute at 1 with the points to raise them all to 5,
+        /// no spells yet (the cellar's books teach them) — on his homestead in the forest. He leaves for Ashvale exactly as
+        /// Chapter I used to start him.</summary>
+        public void BeginChapter0()
+        {
+            Flags.Set("chapter0_started", true);
+            var hero = Hero.Current;
+            if (hero != null)
+            {
+                var st = hero.Stats;
+                var attrs = st.CopyBaseAttributes();
+                int points = 0;
+                for (int i = 0; i < attrs.Length; i++) { points += Mathf.RoundToInt(attrs[i]) - Chapter0StartAttribute; attrs[i] = Chapter0StartAttribute; }
+                st.SetState(st.Level, st.Xp, Mathf.Max(0, points), attrs);
+                st.AttributeCap = Chapter0AttributeCap;
+                var caster = hero.GetComponent<Skills.SkillCaster>();
+                if (caster != null) caster.ForgetAll();
+                hero.Damageable.Health.Fill(); hero.Mana.Fill(); hero.Stamina.Fill();
+            }
+            Travel(HomesteadScene, ArriveChapter0);
+        }
+
+        /// <summary>Chapter 0 is over: the cart has left the homestead and Chapter I opens as it always did (the newcomer on the cart).</summary>
+        public void BeginChapter1()
+        {
+            Flags.Set("chapter0_done", true);
+            var hero = Hero.Current;
+            if (hero != null) hero.Stats.AttributeCap = 0;
+            Quests.RemoveWhere(id => id.StartsWith("q_ch0"));
+            Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>The attribute cap follows the chapter (a loaded Chapter 0 save keeps it; anything later has none).</summary>
+        public void ApplyChapterRules()
+        {
+            var hero = Hero.Current;
+            if (hero != null) hero.Stats.AttributeCap = Flags.Has("chapter0_started") && !Flags.Has("chapter0_done") ? Chapter0AttributeCap : 0;
+        }
+
+        /// <summary>After the teleport incident: the hero wakes near a desert village far from home (Chapter II).</summary>
+        public void BeginChapter2()
+        {
+            Flags.Set("chapter2_started", true);
+            // a new chapter starts with a clean quest log: everything from Ashvale is behind you
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch2") && !id.StartsWith("q_ch3"));
+            Travel(DesertScene, ArriveChapter2);
+        }
+
+        /// <summary>The crossing is over: the hero comes over the last dune above Saltreach (Chapter III).</summary>
+        public void BeginChapter3()
+        {
+            Flags.Set("chapter3_started", true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch3"));
+            if (HasCamp) Desert.CampTent.PackUp();   // the kit back in the bag: in Saltreach it goes up in the town hall
+            if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
+            villageExit = null; villageExitAtCamp = false;
+            Travel(CoastScene, ArriveChapter3);
+        }
+
+        /// <summary>Chapter IV: the morning after the Kittiwake went down, aboard the ghost galleon.</summary>
+        public void BeginChapter4()
+        {
+            Flags.Set("chapter4_started", true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch4"));
+            ClearCoastCheckpoint();
+            // the night goes by in the fog: wake at eight the next morning
+            double day0 = System.Math.Floor(Clock.TotalMinutes / Survival.GameClock.MinutesPerDay);
+            Clock.SetTotalMinutes((day0 + 1) * Survival.GameClock.MinutesPerDay + 8.0 * 60.0);
+            villageExit = null; villageExitAtCamp = false;
+            Travel(GhostShipScene, ArriveChapter4);
+        }
+    }
+}

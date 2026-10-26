@@ -70,7 +70,7 @@ namespace Ashvale.World
             go.transform.position = pos;
             go.layer = Layers.Interactable;
             var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0f, 0.4f, 0f); col.size = new Vector3(0.9f, 0.8f, 0.9f);
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var mat = new Material(Core.ShaderLibrary.Lit);
             mat.SetColor("_BaseColor", new Color(0.88f, 0.84f, 0.72f));
             var body = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(body.GetComponent<Collider>());

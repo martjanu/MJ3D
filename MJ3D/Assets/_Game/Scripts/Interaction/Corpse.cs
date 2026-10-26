@@ -26,6 +26,10 @@ namespace Ashvale.Interaction
     /// </summary>
     public class Corpse : MonoBehaviour, IInteractable
     {
+        /// <summary>The hold's chest key used from the bag: opens a locked chest nearby.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse() => ItemUse.Register(HeroInventory.ShipsKeyId, (inv, i) => UseKeyNearby(inv.Owner, inv.Bag[i].Definition));
+
         readonly List<ItemInstance> items = new List<ItemInstance>();
 
         public IReadOnlyList<ItemInstance> Items => items;

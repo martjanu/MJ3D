@@ -751,7 +751,7 @@ namespace Ashvale.EditorTools
             string src = ScenesDir + "/Chapter1 Ashvale/Dungeon.unity", dst = ScenesDir + "/Chapter4 Galleon/" + GameSession.HoldScene + ".unity";
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(dst) != null) AssetDatabase.DeleteAsset(dst);
             AssetDatabase.CopyAsset(src, dst);
-            var scene = EditorSceneManager.OpenScene(dst, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(dst);
             var dm = Object.FindAnyObjectByType<DungeonManager>();
             cfg = AssetDatabase.LoadAssetAtPath<DungeonConfig>(CfgPath);
             look = AssetDatabase.LoadAssetAtPath<ShipHoldLook>("Assets/_Game/Data/Dungeon/ShipHoldLook.asset");
@@ -780,7 +780,7 @@ namespace Ashvale.EditorTools
 
         static void Test(string name, bool panel)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var go = new GameObject("Chapter IV Test Starter");
             var st = go.AddComponent<Chapter4TestStarter>(); st.campUp = true; st.hour = 10f; st.hold = true; st.sanityPanel = panel;
             var camGo = new GameObject("Placeholder Camera");

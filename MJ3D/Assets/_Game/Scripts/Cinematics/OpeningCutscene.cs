@@ -423,12 +423,7 @@ namespace Ashvale.Cinematics
             nest.gameObject.SetActive(false);
         }
 
-        static Material Lit(Color c)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.15f);
-            return m;
-        }
+        static Material Lit(Color c) => Core.RuntimeMaterials.Lit(c, 0.15f);
 
         static GameObject Prim(PrimitiveType type, string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
         {

@@ -98,8 +98,8 @@ namespace Ashvale.Desert
                 foreach (var r in rends) b.Encapsulate(r.bounds);
                 targets.Add(new Target { t = t, kind = kind, pos = t.position, rot = t.rotation, scale = t.localScale, bounds = b, cols = t.GetComponentsInChildren<Collider>() });
             }
-            debrisMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); debrisMat.SetColor("_BaseColor", Adobe);
-            debrisDark = new Material(Shader.Find("Universal Render Pipeline/Lit")); debrisDark.SetColor("_BaseColor", AdobeDark);
+            debrisMat = new Material(Core.ShaderLibrary.Lit); debrisMat.SetColor("_BaseColor", Adobe);
+            debrisDark = new Material(Core.ShaderLibrary.Lit); debrisDark.SetColor("_BaseColor", AdobeDark);
         }
 
         // ---------------- control ----------------
@@ -169,7 +169,8 @@ namespace Ashvale.Desert
             }
             if (t >= nextScream && villagers.Count > 0)
             {
-                Vector3 at = villagers[Random.Range(0, villagers.Count)] != null ? villagers[Random.Range(0, villagers.Count)].position : center;
+                var who = villagers[Random.Range(0, villagers.Count)];
+                Vector3 at = who != null ? who.position : center;
                 Audio.AudioDirector.Play(Audio.SfxKind.VoiceE, 0.35f, Random.Range(1.5f, 1.9f), at);
                 nextScream = t + Random.Range(0.6f, 1.4f);
             }

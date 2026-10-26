@@ -448,7 +448,7 @@ namespace Ashvale.EditorTools
 
         public static void BuildScene(NpcDefinition[] crew)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional; sun.intensity = 1.4f; sun.shadows = LightShadows.Soft;
@@ -517,7 +517,7 @@ namespace Ashvale.EditorTools
 
         static void Test(string name, VoyageTestStarter.Begin begin)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var go = new GameObject("Voyage Test Starter");
             go.AddComponent<VoyageTestStarter>().start = begin;
             var camGo = new GameObject("Placeholder Camera");

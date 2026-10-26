@@ -139,7 +139,7 @@ namespace Ashvale.Desert
                       new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.5f, 0.1f), new GradientAlphaKey(0.3f, 0.6f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            var sh2 = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var sh2 = Core.ShaderLibrary.ParticlesUnlit;
             if (sh2 != null)
             {
                 var m = new Material(sh2);
@@ -173,13 +173,7 @@ namespace Ashvale.Desert
             return t;
         }
 
-        static Material MakeMat(Color c)
-        {
-            var sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
-            var m = new Material(sh) { color = c };
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.1f);
-            return m;
-        }
+        static Material MakeMat(Color c) => Core.RuntimeMaterials.Lit(c, 0.1f);
 
         static float R(System.Random rng, float a, float b) => a + (float)rng.NextDouble() * (b - a);
     }

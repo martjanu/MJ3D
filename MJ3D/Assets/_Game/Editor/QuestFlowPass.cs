@@ -107,7 +107,7 @@ namespace Ashvale.EditorTools
 
             // ---- the way down needs the rope
             string before = EditorSceneManager.GetActiveScene().path;
-            var scene = EditorSceneManager.OpenScene(DesertScene, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(DesertScene);
             var way = GameObject.Find("Way Down");
             var door = way != null ? way.GetComponent<Doorway>() : null;
             if (door != null)
@@ -120,7 +120,7 @@ namespace Ashvale.EditorTools
                 EditorSceneManager.SaveScene(scene);
                 log.Add("canyon door");
             }
-            if (!string.IsNullOrEmpty(before) && before != DesertScene) EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
+            if (!string.IsNullOrEmpty(before) && before != DesertScene) BuilderUtil.OpenScene(before);
             Debug.Log("[QuestFlow] " + string.Join(", ", log.ToArray()));
         }
 

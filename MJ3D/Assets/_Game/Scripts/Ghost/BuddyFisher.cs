@@ -35,14 +35,14 @@ namespace Ashvale.Ghost
                 Destroy(b.GetComponent<Collider>());
                 b.name = "Float";
                 b.transform.localScale = Vector3.one * 0.16f;
-                var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.85f, 0.2f, 0.15f) };
+                var m = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.85f, 0.2f, 0.15f) };
                 b.GetComponent<Renderer>().sharedMaterial = m;
                 bobber = b.transform;
                 bobber.SetParent(transform.parent, true);
                 var lg = new GameObject("Line"); lg.transform.SetParent(transform, false);
                 line = lg.AddComponent<LineRenderer>();
                 line.positionCount = 2; line.widthMultiplier = 0.012f; line.useWorldSpace = true;
-                line.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(0.8f, 0.8f, 0.75f) };
+                line.sharedMaterial = new Material(Core.ShaderLibrary.Unlit) { color = new Color(0.8f, 0.8f, 0.75f) };
                 line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             nextCast = Time.time + Random.Range(2f, 5f);

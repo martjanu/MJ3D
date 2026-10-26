@@ -25,11 +25,10 @@ namespace Ashvale
             public Material[] original;
             public Material[] ghost;
             public float alpha = 1f;
-            public bool wanted;
+            public bool wanted, ghosted;
         }
 
         readonly Dictionary<Renderer, Entry> entries = new Dictionary<Renderer, Entry>();
-        readonly Dictionary<Material, Material> ghostCache = new Dictionary<Material, Material>();
         readonly List<Renderer> toRemove = new List<Renderer>();
         RaycastHit[] hits = new RaycastHit[32];
         Camera cam;
@@ -63,16 +62,17 @@ namespace Ashvale
             toRemove.Clear();
             foreach (var e in entries.Values)
             {
-                if (e.renderer == null) { toRemove.Add(e.renderer); continue; }
+                if (e.renderer == null) { DestroyGhosts(e); toRemove.Add(e.renderer); continue; }
                 float goal = e.wanted ? fadedAlpha : 1f;
                 e.alpha = Mathf.MoveTowards(e.alpha, goal, dt);
                 if (!e.wanted && e.alpha >= 0.999f)
                 {
                     e.renderer.sharedMaterials = e.original;
+                    DestroyGhosts(e);
                     toRemove.Add(e.renderer);
                     continue;
                 }
-                if (e.renderer.sharedMaterials != e.ghost) e.renderer.sharedMaterials = e.ghost;
+                if (!e.ghosted) { e.renderer.sharedMaterials = e.ghost; e.ghosted = true; }
                 for (int m = 0; m < e.ghost.Length; m++)
                 {
                     var g = e.ghost[m];
@@ -108,12 +108,12 @@ namespace Ashvale
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static readonly int ColorId = Shader.PropertyToID("_Color");
 
-        /// <summary>Transparent copy of a URP Lit/Unlit material (cached per source material).</summary>
-        Material Ghost(Material src)
+        /// <summary>Transparent copy of a URP Lit/Unlit material. One per faded renderer (not shared): two walls with the
+        /// same material fade in and out on their own.</summary>
+        static Material Ghost(Material src)
         {
             if (src == null) return null;
-            if (ghostCache.TryGetValue(src, out var g)) return g;
-            g = new Material(src) { name = src.name + " (ghost)" };
+            var g = new Material(src) { name = src.name + " (ghost)" };
             g.SetFloat("_Surface", 1f);
             g.SetFloat("_Blend", 0f);
             g.SetOverrideTag("RenderType", "Transparent");
@@ -128,14 +128,21 @@ namespace Ashvale
             g.SetShaderPassEnabled("ShadowCaster", false);
             g.renderQueue = (int)RenderQueue.Transparent;
             if (!g.HasProperty(BaseColorId) && g.HasProperty(ColorId)) g.SetColor(BaseColorId, g.GetColor(ColorId));
-            ghostCache[src] = g;
             return g;
+        }
+
+        static void DestroyGhosts(Entry e)
+        {
+            foreach (var g in e.ghost) if (g != null) Destroy(g);
         }
 
         void OnDestroy()
         {
-            foreach (var e in entries.Values) if (e.renderer != null) e.renderer.sharedMaterials = e.original;
-            foreach (var g in ghostCache.Values) if (g != null) Destroy(g);
+            foreach (var e in entries.Values)
+            {
+                if (e.renderer != null) e.renderer.sharedMaterials = e.original;
+                DestroyGhosts(e);
+            }
         }
     }
 }

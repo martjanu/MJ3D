@@ -65,3 +65,6 @@ TestResults/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Steamworks.NET writes this for running in the editor
+steam_appid.txt

@@ -72,7 +72,7 @@ namespace Ashvale.Ghost
                 PropFactory.Primitive(PrimitiveType.Cylinder, "Crozier", transform, new Vector3(1.4f, 2.6f, 0.6f), new Vector3(0.12f, 2.6f, 0.12f), new Color(0.85f, 0.82f, 0.7f));
                 PropFactory.Primitive(PrimitiveType.Sphere, "Crook", transform, new Vector3(1.4f, 5.3f, 0.6f), Vector3.one * 0.5f, new Color(0.85f, 0.82f, 0.7f));
                 var lanternGlass = PropFactory.Primitive(PrimitiveType.Cube, "Cold Lantern", transform, new Vector3(-1.5f, 3.2f, 0.9f), new Vector3(0.5f, 0.7f, 0.5f), Color.white);
-                var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetColor("_BaseColor", new Color(0.55f, 0.85f, 1f));
+                var m = new Material(Core.ShaderLibrary.Unlit); m.SetColor("_BaseColor", new Color(0.55f, 0.85f, 1f));
                 var lr = lanternGlass.GetComponent<Renderer>(); lr.SetPropertyBlock(null); lr.sharedMaterial = m;
             }
             lamp = new GameObject("Cold Light").AddComponent<Light>();

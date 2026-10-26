@@ -46,7 +46,7 @@ namespace Ashvale.Dialogue
         public int ItemCount(string itemId)
         {
             var def = Item(itemId);
-            return def != null && inventory != null ? inventory.Bag.CountOf(def) : 0;
+            return def != null && inventory != null ? inventory.CountOf(def) : 0;
         }
 
         public bool GiveItem(string itemId, int count)

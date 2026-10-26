@@ -21,7 +21,7 @@ namespace Ashvale.EditorTools
         [MenuItem("Ashvale/Fix Temple Stairs (walkable + jump-down links)")]
         public static void Run()
         {
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(ScenePath);
             var temple = GameObject.Find("Temple of the Sun");
             if (temple == null) { Debug.LogError("[TempleStairs] no temple in the desert scene"); return; }
             var t = temple.transform;

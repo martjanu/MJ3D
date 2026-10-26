@@ -31,7 +31,7 @@ namespace Ashvale.Dungeon
 
         static Material Glow(Color c)
         {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            var m = new Material(Core.ShaderLibrary.Unlit);
             m.SetColor("_BaseColor", c);
             return m;
         }

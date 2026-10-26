@@ -241,28 +241,9 @@ namespace Ashvale.Dungeon
 
         // ------------------------------------------------------------ helpers
 
-        static readonly Dictionary<string, Material> mats = new Dictionary<string, Material>();
+        static Material Mat(Color c, float smooth = 0.2f, float metal = 0f) => Core.RuntimeMaterials.SharedLit(c, smooth, metal);
 
-        static Material Mat(Color c, float smooth = 0.2f, float metal = 0f)
-        {
-            string key = ColorUtility.ToHtmlStringRGB(c) + smooth + metal;
-            if (mats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal);
-            mats[key] = m;
-            return m;
-        }
-
-        static Material Glow(Color c, float strength)
-        {
-            string key = "glow" + ColorUtility.ToHtmlStringRGB(c) + strength;
-            if (mats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * strength);
-            mats[key] = m;
-            return m;
-        }
+        static Material Glow(Color c, float strength) => Core.RuntimeMaterials.SharedLit(c, 0.5f, 0f, strength);
 
         /// <summary>A collider-free primitive (world position when <paramref name="local"/> is false).</summary>
         static GameObject Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m, bool local = false)

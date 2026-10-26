@@ -54,7 +54,7 @@ namespace Ashvale.EditorTools
 
         public static void Run()
         {
-            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(ScenePath);
             wallLayer = LayerMask.NameToLayer("Wall");
             groundLayer = LayerMask.NameToLayer("Ground");
             mats.Clear();

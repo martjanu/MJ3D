@@ -124,8 +124,7 @@ namespace Ashvale.Cinematics
             if (dm == null) { status = "The dungeon didn't load."; yield break; }
             if (floor < 0) floor = dm.LastFloor;
             if (dm.State != null) { var diff = dm.State.Floor(floor); diff.cleared = false; diff.killed.Clear(); }   // the boss is back for every try
-            var enter = typeof(DungeonManager).GetMethod("EnterFloor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
-            yield return dm.StartCoroutine((IEnumerator)enter.Invoke(dm, new object[] { floor, true, true }));
+            yield return dm.StartCoroutine(dm.EnterFloorForTest(floor));
             yield return new WaitForSecondsRealtime(0.5f);
         }
 

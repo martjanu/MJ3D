@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Ashvale.Core;
 using Ashvale.Items;
 using UnityEngine;
@@ -140,18 +139,7 @@ namespace Ashvale.Player
             return g;
         }
 
-        static readonly Dictionary<Color, Material> mats = new Dictionary<Color, Material>();
-        static Material Mat(Color c, float emission = 0f)
-        {
-            Color key = new Color(c.r, c.g, c.b, emission);
-            if (mats.TryGetValue(key, out var m) && m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", 0.35f);
-            if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); }
-            mats[key] = m;
-            return m;
-        }
+        static Material Mat(Color c, float emission = 0f) => Core.RuntimeMaterials.SharedLit(c, 0.35f, 0f, emission);
 
         static readonly Color Wood = new Color(0.45f, 0.3f, 0.17f), DarkWood = new Color(0.26f, 0.17f, 0.1f);
         static readonly Color Iron = new Color(0.62f, 0.64f, 0.68f), Steel = new Color(0.78f, 0.8f, 0.84f), Leather = new Color(0.36f, 0.22f, 0.13f);

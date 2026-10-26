@@ -59,6 +59,13 @@ namespace Ashvale.Coast
             new Catch { id = "item_junk_net", weight = 4f, fight = 0.2f, taps = 4, junk = true },
             new Catch { id = "item_junk_driftwood", weight = 4f, fight = 0.1f, taps = 3, junk = true },
         };
+        /// <summary>Chapter 0's pond in the forest: trout, and now and then somebody's old boot.</summary>
+        static readonly Catch[] PondCatch =
+        {
+            new Catch { id = "item_fish_trout_raw", weight = 85f, fight = 0.2f },
+            new Catch { id = "item_junk_boot", weight = 8f, fight = 0.1f, taps = 3, junk = true },
+        };
+
         static readonly Catch[] DeepCatch =
         {
             new Catch { id = "item_fish_mackerel_raw", weight = 30f, fight = 0.4f },
@@ -225,7 +232,7 @@ namespace Ashvale.Coast
         Catch Roll()
         {
             if (FishmanTide.Unlocked(World.GameSession.Current) && FishmanTide.Current != null && Random.value < FishmanChance) return FishmanCatch;
-            var table = spot.water == FishingSpot.Water.Deep ? DeepCatch : PierCatch;
+            var table = spot.water == FishingSpot.Water.Deep ? DeepCatch : spot.water == FishingSpot.Water.Pond ? PondCatch : PierCatch;
             var s = World.GameSession.Current;
             bool night = s != null && s.Clock != null && s.Clock.IsNight;
             bool rain = CoastWeather.Current != null && CoastWeather.Current.Raining;
@@ -462,12 +469,7 @@ namespace Ashvale.Coast
             line.useWorldSpace = true;
         }
 
-        static Material Mat(Color c, float glow)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = c };
-            if (glow > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * glow); }
-            return m;
-        }
+        static Material Mat(Color c, float glow) => Core.RuntimeMaterials.Lit(c, 0.5f, 0f, glow);
 
         Vector3 RodTip() => rod != null ? rod.transform.position + rod.transform.up * 1.1f : hero.transform.position + Vector3.up * 2f;
 

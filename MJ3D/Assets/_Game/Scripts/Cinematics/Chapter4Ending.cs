@@ -212,13 +212,15 @@ namespace Ashvale.Cinematics
     {
         public static void Play() => Launch<LowerBoatCutscene>("By Moonlight");
 
+        Player.Hero hidden;
+
         protected override IEnumerator Run()
         {
             yield return null;
             var m = GhostShipManager.Current;
             if (m == null || m.Ship == null) yield break;
-            var hero0 = Player.Hero.Current;
-            if (hero0 != null) hero0.gameObject.SetActive(false);
+            hidden = Player.Hero.Current;   // kept: a disabled hero clears Hero.Current
+            if (hidden != null) hidden.gameObject.SetActive(false);
             if (m.Buddy != null) m.Buddy.gameObject.SetActive(false);
             if (m.Ezra != null) m.Ezra.gameObject.SetActive(false);
             foreach (var b in Object.FindObjectsByType<ShipsBoat>(FindObjectsSortMode.None)) b.gameObject.SetActive(false);
@@ -243,7 +245,7 @@ namespace Ashvale.Cinematics
             bl.color = new Color(1f, 0.75f, 0.4f); bl.shadows = LightShadows.None;
             var glow = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.Destroy(glow.GetComponent<Collider>());
             glow.transform.SetParent(boatRoot, false); glow.transform.localPosition = new Vector3(0f, 0.75f, 1.3f); glow.transform.localScale = Vector3.one * 0.22f;
-            var gm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); gm.SetColor("_BaseColor", new Color(1f, 0.85f, 0.55f)); glow.GetComponent<Renderer>().sharedMaterial = gm;
+            var gm = new Material(Core.ShaderLibrary.Unlit); gm.SetColor("_BaseColor", new Color(1f, 0.85f, 0.55f)); glow.GetComponent<Renderer>().sharedMaterial = gm;
             // the three on deck by the rail
             var hero = HeroActor(rail - outb * 1.2f);
             var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, rail - outb * 1.0f + ship.forward * 1.3f, hang);
@@ -319,7 +321,12 @@ namespace Ashvale.Cinematics
             // city you'll walk. The buddy's identity rides along; VellmarkManager starts the scene on arrival.
             var m = GhostShipManager.Current;
             HarbourCutscene.BuddyId = m != null && m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory";
-            if (CutsceneGallery.Testing) { GhostShipManager.FogCleared = false; return; }   // in the gallery 4-8 ends here; 4-9 is its own entry
+            if (CutsceneGallery.Testing)   // in the gallery 4-8 ends here; 4-9 is its own entry
+            {
+                GhostShipManager.FogCleared = false;
+                if (hidden != null) hidden.gameObject.SetActive(true);
+                return;
+            }
             var s = GameSession.Current;
             if (s != null && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) s.Travel(GameSession.VellmarkScene, HarbourCutscene.Arrival);
             else if (m != null) m.StartCoroutine(Next());
@@ -347,13 +354,14 @@ namespace Ashvale.Cinematics
         public static string BuddyId = "npc_c4_jory";
 
         GameObject city;   // the old stand-in, only when Vellmark isn't the scene we're in
+        Player.Hero hidden;   // may arrive already hidden by "By Moonlight", so found inactive too
         readonly System.Collections.Generic.List<GameObject> hiddenNpcs = new System.Collections.Generic.List<GameObject>();   // (a disabled NpcBrain leaves All)
 
         protected override IEnumerator Run()
         {
             yield return null;
-            var hero0 = Player.Hero.Current;
-            if (hero0 != null) hero0.gameObject.SetActive(false);
+            hidden = Player.Hero.Current != null ? Player.Hero.Current : Object.FindFirstObjectByType<Player.Hero>(FindObjectsInactive.Include);
+            if (hidden != null) hidden.gameObject.SetActive(false);
             cs.Letterbox(true);
             cs.SetVeil(Color.black, 1f);
             // a few days later, a bright morning: no fog, no ghost ship in sight
@@ -471,7 +479,7 @@ namespace Ashvale.Cinematics
             if (city != null) Object.Destroy(city);
             foreach (var n in hiddenNpcs) if (n != null) n.SetActive(true);
             hiddenNpcs.Clear();
-            var h = Player.Hero.Current; if (h != null && !h.gameObject.activeSelf) h.gameObject.SetActive(true);
+            if (hidden != null && !hidden.gameObject.activeSelf) hidden.gameObject.SetActive(true);
             var s = GameSession.Current;
             if (s != null && !CutsceneGallery.Testing) s.Flags.Set(Escape.EscapedFlag, true);
             UI.StoryScreen.ShowChapterFourEnding();

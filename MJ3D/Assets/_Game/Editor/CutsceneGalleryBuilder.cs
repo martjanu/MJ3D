@@ -20,7 +20,7 @@ namespace Ashvale.EditorTools
         public static void Build()
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             var light = new GameObject("Light").AddComponent<Light>();
             light.type = LightType.Directional; light.intensity = 0.6f; light.color = new Color(1f, 0.9f, 0.75f);

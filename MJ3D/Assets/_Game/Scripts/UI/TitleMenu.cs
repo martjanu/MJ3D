@@ -130,6 +130,10 @@ namespace Ashvale.UI
             }
             mainGroup.Add(MenuStyle.MenuItem(mainView, "New Game", 0f, y, ColW, () => Show(newView, newGroup))); y += ItemH + 2f;
             mainGroup.Add(MenuStyle.MenuItem(mainView, "Settings", 0f, y, ColW, () => Show(settingsView, settingsGroup))); y += ItemH + 2f;
+            if (save != null || Cinematics.SeenCutscenes.Count > 0 || Cinematics.CutsceneGallery.ShowsEverything)
+            {
+                mainGroup.Add(MenuStyle.MenuItem(mainView, "Extras", 0f, y, ColW, () => StartCoroutine(OpenGallery()))); y += ItemH + 2f;
+            }
             mainGroup.Add(MenuStyle.MenuItem(mainView, "Credits", 0f, y, ColW, () => Show(creditsView, creditsGroup))); y += ItemH + 2f;
             mainGroup.Add(MenuStyle.MenuItem(mainView, "Quit", 0f, y, ColW, Quit));
         }
@@ -219,10 +223,27 @@ namespace Ashvale.UI
         {
             int minutes = (int)d.clockMinutes;
             int day = minutes / 1440 + 1, m = minutes % 1440;
-            string where = d.scene == GameSession.DungeonScene ? "Mossfang Hollow, floor " + Mathf.Max(1, d.floor)
-                         : d.scene == GameSession.DesertScene ? "The Sunscar" : d.scene == GameSession.CoastScene ? "Saltreach" : d.scene == "Temple" ? "Temple of the Sun, floor " + Mathf.Max(1, d.floor)
-                         : d.scene == "Canyon" ? "Weeping Canyon, level " + Mathf.Max(1, d.floor) : "Ashvale";
+            string where = PlaceName(d);
             return "Day " + day + ", " + (m / 60).ToString("00") + ":" + (m % 60).ToString("00") + " · " + where;
+        }
+
+        /// <summary>Where the save stands, as the title's save line names it (every scene a save can be made in).</summary>
+        public static string PlaceName(SaveData d)
+        {
+            switch (d.scene)
+            {
+                case GameSession.HomesteadScene: return "The homestead";
+                case GameSession.DungeonScene: return "Mossfang Hollow, floor " + Mathf.Max(1, d.floor);
+                case GameSession.DesertScene: return "The Sunscar";
+                case "Temple": return "Temple of the Sun, floor " + Mathf.Max(1, d.floor);
+                case "Canyon": return "Weeping Canyon, level " + Mathf.Max(1, d.floor);
+                case GameSession.CoastScene: return "Saltreach";
+                case GameSession.VoyageScene: return "At sea";
+                case GameSession.GhostShipScene: return "The ghost galleon";
+                case GameSession.HoldScene: return "The galleon's hold, deck " + Mathf.Max(1, d.floor);
+                case GameSession.VellmarkScene: return "Vellmark";
+                default: return "Ashvale";
+            }
         }
 
         // ---------------- flow ----------------
@@ -269,6 +290,17 @@ namespace Ashvale.UI
 #else
             Application.Quit();
 #endif
+        }
+
+        /// <summary>Extras: the cutscene gallery (the scenes this player has seen). It brings up the game rig itself.</summary>
+        IEnumerator OpenGallery()
+        {
+            if (starting) yield break;
+            starting = true;
+            fadeTarget = 1f;
+            fade.raycastTarget = true;
+            while (fadeAlpha < 0.999f) yield return null;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Cinematics.CutsceneGallery.SceneName);
         }
 
         IEnumerator StartGame(bool load, string heroName)

@@ -106,7 +106,7 @@ namespace Ashvale.Interaction
             // a leather sack, tied at the neck
             if (sackMaterial == null)
             {
-                sackMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                sackMaterial = new Material(Core.ShaderLibrary.Lit);
                 sackMaterial.SetColor("_BaseColor", new Color(0.66f, 0.47f, 0.27f));
                 sackMaterial.SetFloat("_Smoothness", 0.25f);
             }

@@ -13,7 +13,52 @@ namespace Ashvale.Save
     {
         public const string FileName = "ashvale_save.json";
 
-        public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
+        public static string DefaultPath
+        {
+            get
+            {
+                if (!legacyChecked) { legacyChecked = true; CopyLegacySave(LegacyFolder, Application.persistentDataPath); }
+                return Path.Combine(Application.persistentDataPath, FileName);
+            }
+        }
+
+        static bool legacyChecked;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => legacyChecked = false;
+
+        /// <summary>Where saves lived before the game had its studio and product name ("DefaultCompany/MJ3D", next to
+        /// "MJStudio/Ashvale" under LocalLow). Null when it can't be worked out.</summary>
+        static string LegacyFolder
+        {
+            get
+            {
+                var root = Directory.GetParent(Application.persistentDataPath)?.Parent;
+                return root != null ? Path.Combine(root.FullName, "DefaultCompany", "MJ3D") : null;
+            }
+        }
+
+        /// <summary>First start under a new folder: copy the old save (and its .bak) across. Copies only — the old
+        /// files stay where they were — and only when the new folder has no save of its own. True if it copied.</summary>
+        public static bool CopyLegacySave(string fromFolder, string toFolder)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(fromFolder) || string.IsNullOrEmpty(toFolder)) return false;
+                if (string.Equals(Path.GetFullPath(fromFolder).TrimEnd('/', '\\'), Path.GetFullPath(toFolder).TrimEnd('/', '\\'), StringComparison.OrdinalIgnoreCase)) return false;
+                string from = Path.Combine(fromFolder, FileName), to = Path.Combine(toFolder, FileName);
+                if (Exists(to) || !Exists(from)) return false;
+                Directory.CreateDirectory(toFolder);
+                if (File.Exists(from)) File.Copy(from, to);
+                if (File.Exists(from + ".bak")) File.Copy(from + ".bak", to + ".bak");
+                Debug.Log("[Save] Copied the save from " + fromFolder + " to " + toFolder + ".");
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Save] Could not copy the old save from " + fromFolder + ": " + e.Message);
+                return false;
+            }
+        }
 
         public static bool Exists(string path = null)
         {

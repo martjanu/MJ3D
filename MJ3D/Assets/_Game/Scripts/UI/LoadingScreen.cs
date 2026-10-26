@@ -86,7 +86,10 @@ namespace Ashvale.UI
             showing = true; entered = false; IsShowing = true;
             // let the title scene build its menu, load fonts and warm the shaders behind the card
             for (int i = 0; i < 10; i++) yield return null;
-            Shader.WarmupAllShaders();
+            // only where it is supported: on DX12 / Vulkan / Metal it trips "incompatible keyword space" errors and
+            // corrupted the D3D12 constant buffers (editor crash, 2026-10-26)
+            var api = SystemInfo.graphicsDeviceType;
+            if (api == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 || api == UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore) Shader.WarmupAllShaders();
             yield return new WaitForSecondsRealtime(0.6f);
             entered = true;
             enteredAt = Time.unscaledTime;

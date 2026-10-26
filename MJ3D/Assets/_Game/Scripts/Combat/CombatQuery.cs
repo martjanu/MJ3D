@@ -7,14 +7,19 @@ namespace Ashvale.Combat
     public static class CombatQuery
     {
         static readonly Collider[] buffer = new Collider[64];
-        static readonly List<Damageable> results = new List<Damageable>(32);
+        // a few result lists used in turn: a caller loops over its list and deals damage, a death or hit handler may
+        // query again — that call gets the next list instead of clearing the one still being walked
+        static readonly List<Damageable>[] ring = { new List<Damageable>(32), new List<Damageable>(32), new List<Damageable>(32), new List<Damageable>(32) };
+        static int next;
         static readonly HashSet<Damageable> seen = new HashSet<Damageable>();
 
         /// <summary>
-        /// Living damageables inside a sphere. The returned list is reused: copy it if you need to keep it.
+        /// Living damageables inside a sphere. The returned list is reused a few calls later: copy it to keep it.
         /// </summary>
         public static List<Damageable> InSphere(Vector3 center, float radius, int layerMask, Damageable exclude = null)
         {
+            var results = ring[next];
+            next = (next + 1) % ring.Length;
             results.Clear(); seen.Clear();
             int count = Physics.OverlapSphereNonAlloc(center, radius, buffer, layerMask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)

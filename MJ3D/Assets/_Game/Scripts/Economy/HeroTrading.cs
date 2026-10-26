@@ -130,7 +130,7 @@ namespace Ashvale.Economy
             if (inventory.Bag.Gold < gold) return "Not enough gold.";
             if (tier.materials != null)
                 foreach (var m in tier.materials)
-                    if (m.item != null && inventory.Bag.CountOf(m.item) < m.count) return "Needs " + m.count + " " + m.item.displayName + ".";
+                    if (m.item != null && inventory.CountOf(m.item) < m.count) return "Needs " + m.count + " " + m.item.displayName + ".";
             return null;
         }
 

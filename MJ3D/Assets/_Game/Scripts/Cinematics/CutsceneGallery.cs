@@ -39,6 +39,40 @@ namespace Ashvale.Cinematics
             public System.Func<IEnumerator> play;
         }
 
+        /// <summary>Gallery entry → the name its cutscene starts with (<see cref="SeenCutscenes"/>). An ending screen
+        /// opens with the chapter's last scene.</summary>
+        static readonly Dictionary<string, string> SeenAs = new Dictionary<string, string>
+        {
+            { "Nothing ever happens here", "Nothing Ever Happens Here" }, { "Wolves at dusk", "Wolves at Dusk" }, { "Departure", "Departure" },
+            { "Opening", "Opening" }, { "The orb appears", "Orb" }, { "The orb grows", "Orb Grows" }, { "Fennick & the stranger", "Rune" },
+            { "Falling in love", "Love" }, { "The Queen's death", "Queen Death" }, { "The teleport incident", "Incident" }, { "Chapter I ending screen", "Incident" },
+            { "Waking in the sand", "Chapter II Opening" }, { "Finding Sunwell", "Sunwell" }, { "The storm rolls in", "Storm Rolls In" },
+            { "A tremor", "Tremor" }, { "The great quake", "Great Quake" }, { "The worms come", "Siege" }, { "Back on your feet", "Siege Again" },
+            { "Sunwell falls", "Sunwell Falls" }, { "Three days of sand", "The Crossing" }, { "Chapter II ending screen", "The Crossing" },
+            { "The last dune", "Saltreach" }, { "The keeper's window", "The Tide" }, { "Mending the lamp", "The Lamp" }, { "The light", "The Light" },
+            { "The full moon", "The Full Moon" }, { "Homeward", "Homeward" }, { "A ship!", "The Ship" }, { "Farewell", "Farewell" },
+            { "The ghost ship", "The Ghost Ship" }, { "The Moonbound", "The Moonbound" }, { "The kraken", "The Kraken" }, { "Abandon ship", "Abandon Ship" },
+            { "Taken down with her", "Taken Down With Her" }, { "She goes down", "The Kittiwake Goes Down" },
+            { "Adrift", "Adrift" }, { "He collapses", "He Collapses" }, { "Alone", "Alone" }, { "The Chained Hall", "The Chained Hall" },
+            { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
+            { "The City of Adventurers", "The City of Adventurers" },
+        };
+
+        /// <summary>Editor and development builds show every scene; a player sees the ones watched, plus every scene of
+        /// a chapter the save has already left behind.</summary>
+        public static bool ShowsEverything => Application.isEditor || Debug.isDebugBuild;
+        int savedChapter = -1;
+
+        bool Unlocked(Entry e)
+        {
+            if (ShowsEverything || e.chapter < savedChapter) return true;
+            return SeenAs.TryGetValue(e.title, out var key) && SeenCutscenes.Has(key);
+        }
+
+        /// <summary>Gallery entries without a <see cref="SeenAs"/> key (tests: every entry can be unlocked).</summary>
+        public static IEnumerable<string> TitlesWithoutKey(IEnumerable<string> titles) { foreach (var t in titles) if (!SeenAs.ContainsKey(t)) yield return t; }
+        public static IEnumerable<string> Keys => SeenAs.Values;
+
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog" };
 
@@ -65,6 +99,7 @@ namespace Ashvale.Cinematics
             Active = true;
             transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
+            savedChapter = World.TitleScene.SavedChapter();
             Define();
             BuildMenu();
         }
@@ -102,6 +137,7 @@ namespace Ashvale.Cinematics
         {
             chapterOf = 0;
             Add("Nothing ever happens here", "The homestead · dawn", "The pond, the horse, the house in the clearing — and the hero waking to the same old morning", () => OnHomestead(() => HomesteadOpening.Play()));
+            Add("Wolves at dusk", "The homestead · the meadow", "The chores done, the light going: howling, eyes in the trees, the wolves come for the horse", () => OnHomestead(() => WolvesAtDuskCutscene.Play()));
             Add("Departure", "The homestead · the yard gate", "The horse hitched, the cart rolls down the forest road toward Ashvale", () => OnHomestead(() => HomesteadDeparture.Play()));
 
             chapterOf = 1;
@@ -329,9 +365,7 @@ namespace Ashvale.Cinematics
             var dm = DungeonManager.Current;
             for (float t = 0f; t < 10f && (dm == null || dm.IsLoading || dm.CurrentFloor < 1); t += Time.unscaledDeltaTime) { dm = DungeonManager.Current; yield return null; }
             if (dm == null) { Status("The dungeon didn't load."); yield break; }
-            var enter = typeof(DungeonManager).GetMethod("EnterFloor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
-            if (enter == null) { Status("Can't reach floor 5."); yield break; }
-            yield return dm.StartCoroutine((IEnumerator)enter.Invoke(dm, new object[] { DungeonManager.BossFloorNumber, true, true }));
+            yield return dm.StartCoroutine(dm.EnterFloorForTest(DungeonManager.BossFloorNumber));
             yield return new WaitForSecondsRealtime(0.5f);
             var q = SpiderQueen.Current;
             if (q == null) { Status("The Queen didn't spawn."); yield break; }
@@ -500,8 +534,9 @@ namespace Ashvale.Cinematics
         {
             if (busy) return;
             queue.Clear();
-            if (all) { for (int i = 0; i < entries.Count; i++) if (entries[i].chapter == chapter) queue.Add(i); }
-            else queue.Add(index);
+            if (all) { for (int i = 0; i < entries.Count; i++) if (entries[i].chapter == chapter && Unlocked(entries[i])) queue.Add(i); }
+            else if (Unlocked(entries[index])) queue.Add(index);
+            if (queue.Count == 0) return;
             StartCoroutine(Run());
         }
 
@@ -559,7 +594,7 @@ namespace Ashvale.Cinematics
 
             var title = MenuStyle.Label("Title", panel.transform, MenuStyle.Spaced("CUTSCENE GALLERY"), MenuStyle.Display, 26, MenuStyle.Gold, TextAnchor.MiddleCenter);
             MenuStyle.At(title, 0f, 22f, PanelW, 40f);
-            var sub = MenuStyle.Label("Sub", panel.transform, "Every story scene, for checking how it looks. SKIP or Esc ends a scene early.", MenuStyle.BodyItalic, 16, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
+            var sub = MenuStyle.Label("Sub", panel.transform, "Every story scene you have seen, to watch again. SKIP or Esc ends a scene early.", MenuStyle.BodyItalic, 16, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
             MenuStyle.At(sub, 0f, 62f, PanelW, 24f);
             MenuStyle.Ornament(panel.transform, PanelW / 2f - 120f, 94f, 240f, MenuStyle.GoldLine);
 
@@ -571,9 +606,11 @@ namespace Ashvale.Cinematics
             for (int c = 0; c < ChapterNames.Length; c++)
             {
                 int ch = c;
-                int count = 0; foreach (var e in entries) if (e.chapter == c) count++;
-                MenuStyle.MenuItem(chaptersPage.transform, ChapterNames[c], 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
-                var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, ChapterSubs[c] + "  ·  " + count + " scenes", MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                int count = 0, open = 0; foreach (var e in entries) if (e.chapter == c) { count++; if (Unlocked(e)) open++; }
+                var item = MenuStyle.MenuItem(chaptersPage.transform, open > 0 ? ChapterNames[c] : "? ? ?", 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
+                item.Interactable = open > 0;
+                string seenText = open == count ? count + " scenes" : open + " of " + count + " scenes seen";
+                var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, (open > 0 ? ChapterSubs[c] : "Not reached yet") + "  ·  " + seenText, MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
                 y += 84f;
             }
@@ -619,8 +656,10 @@ namespace Ashvale.Cinematics
                 if (e.chapter != c) continue;
                 int idx = i;
                 n++;
-                MenuStyle.MenuItem(listContent, n + ".  " + e.title, 0f, y, PanelW - 110f, () => Play(idx, false), 19, 34f);
-                var note = MenuStyle.Label("Note " + i, listContent, e.where + "  ·  " + e.note, MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                bool open = Unlocked(e);
+                var item = MenuStyle.MenuItem(listContent, n + ".  " + (open ? e.title : "? ? ?"), 0f, y, PanelW - 110f, () => Play(idx, false), 19, 34f);
+                item.Interactable = open;
+                var note = MenuStyle.Label("Note " + i, listContent, open ? e.where + "  ·  " + e.note : "Not seen yet", MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(note, 34f, y + 31f, PanelW - 150f, 20f);
                 y += 58f;
             }

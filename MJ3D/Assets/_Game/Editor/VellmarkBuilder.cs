@@ -75,7 +75,7 @@ namespace Ashvale.EditorTools
             lamps.Clear(); taken.Clear(); boxes.Clear(); spots.Clear(); bridgeEnds.Clear(); rng = new System.Random(11);
             if (!AssetDatabase.IsValidFolder("Assets/_Game/Scenes/Chapter5 Vellmark")) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Chapter5 Vellmark");
             if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Materials", "City");
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             // the mesh bank: every combined building mesh is a sub-asset of one file (keeps the scene file small)
             AssetDatabase.DeleteAsset(SceneDir + "/Vellmark-Meshes.asset");
@@ -216,7 +216,7 @@ namespace Ashvale.EditorTools
 
         static void BuildTestScene()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var go = new GameObject("Chapter V Test Starter"); go.AddComponent<Chapter5TestStarter>().hour = 10f;
             var camGo = new GameObject("Placeholder Camera"); var cam = camGo.AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
             EditorSceneManager.SaveScene(scene, TestDir + "/Chapter5Test_Vellmark.unity");

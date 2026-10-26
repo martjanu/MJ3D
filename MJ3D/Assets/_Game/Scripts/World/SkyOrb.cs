@@ -58,7 +58,7 @@ namespace Ashvale.World
         {
             Current = this;
             transform.position = Anchor;
-            coreMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            coreMat = new Material(Core.ShaderLibrary.Lit);
             coreMat.SetColor("_BaseColor", new Color(0.02f, 0.01f, 0.03f));
             coreMat.SetFloat("_Smoothness", 0.85f);
             coreMat.EnableKeyword("_EMISSION");

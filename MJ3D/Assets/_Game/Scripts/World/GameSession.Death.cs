@@ -1,0 +1,144 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Dialogue;
+using Ashvale.Economy;
+using Ashvale.Quests;
+using Ashvale.CameraSystem;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Dungeon;
+using Ashvale.Interaction;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.Save;
+using Ashvale.Survival;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ashvale.World
+{
+    /// <summary>Dying: recording it, then where and how the hero wakes for each place and chapter.</summary>
+    public partial class GameSession
+    {
+        // ---------------- death ----------------
+
+        void OnPlayerDied(PlayerDiedEvent e)
+        {
+            Statistics.Deaths++;
+            RecordDeathInSave();
+            if (!handlingDeath) StartCoroutine(AfterDeath());
+        }
+
+        /// <summary>
+        /// Every death counts, wherever it happens (a boss fight, a test of nerve at sea, a rewind to a checkpoint):
+        /// the count is written straight into the save file, so neither a reload nor a fight that can't be saved
+        /// mid-way loses it. Only the death count changes in the file — nothing else of the save is touched.
+        /// </summary>
+        void RecordDeathInSave()
+        {
+            if (Cinematics.CutsceneGallery.Testing || StartedInScene || !SaveSystem.Exists()) return;
+            var data = SaveSystem.Read();
+            if (data == null || data.statistics == null || data.statistics.deaths >= Statistics.Deaths) return;
+            data.statistics.deaths = Statistics.Deaths;
+            SaveSystem.Write(data);
+        }
+
+        /// <summary>
+        /// Died in the dungeon: back to the moment you entered it (XP, loot, gold, used potions, floor
+        /// progress all revert; time and statistics keep going) and wake up at the cave in town.
+        /// Chapter II, died outside Sunwell: back to the moment you left the village, waking in Sunwell.
+        /// Died elsewhere: load the last save, or (no save yet) wake at the guild.
+        /// </summary>
+        IEnumerator AfterDeath()
+        {
+            handlingDeath = true;
+            yield return new WaitForSeconds(deathScreenSeconds);
+            handlingDeath = false;
+            refreshAfterDeath = true;   // however it comes back, you wake half-fed, half-rested, healed
+            var hero = Hero.Current;
+            if (hero == null || hero.IsAlive) yield break;
+
+            if (Desert.SandwormFight.HandleDeath()) yield break;   // the Chapter II opening fight just restarts
+            if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
+            if (Cinematics.BossTest.HandleDeath()) yield break;    // a boss test scene: just back on your feet
+            if (Homestead.WolvesAtDusk.HandleDeath()) yield break; // Chapter 0: the wolves at dusk start over
+
+            // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
+            if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)
+            {
+                var snap = dungeonEntry;
+                dungeonEntry = null;
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Hold = GameStateMapper.RestoreDungeon(snap.hold);   // the hold as it was when you went down
+                RewindReason = "You wake at the top of the black stairs, gasping, as if you'd never gone down.";
+                Travel(GhostShipScene, ArriveFromHold);
+                yield break;
+            }
+            if (DungeonManager.Current != null && dungeonEntry != null)
+            {
+                var snap = dungeonEntry;
+                dungeonEntry = null;
+                Dungeon = snap.dungeon.exists ? GameStateMapper.RestoreDungeon(snap.dungeon) : (Dungeon != null ? Dungeon.Fresh() : null);
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Travel(TownScene, ArriveFromDungeon);
+                yield break;
+            }
+            // Chapter II: died out in the Sunscar (dunes, temple, canyon) — wake in Sunwell, as you were when you left it
+            if (villageExit != null)   // only ever set in Chapter II, by leaving Sunwell
+            {
+                var snap = villageExit;
+                bool atCamp = villageExitAtCamp && snap.hasCamp;
+                if (!atCamp) villageExit = null;   // the tent stays a checkpoint until you sleep elsewhere or pack it up
+                villageExitAtCamp = atCamp;
+                if (snap.dungeon != null && snap.dungeon.exists) Dungeon = GameStateMapper.RestoreDungeon(snap.dungeon);
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Camp = snap.hasCamp ? new Vector3(snap.campX, snap.campY, snap.campZ) : (Vector3?)null;
+                RespawnPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
+                Travel(DesertScene, atCamp ? ArriveCampRespawn : ArriveVillageRespawn);
+                yield break;
+            }
+            // Chapter III: died in the night in Saltreach — back to the start of this dusk, waking by the fountain
+            string here = SceneManager.GetActiveScene().name;
+            if ((here == CoastScene || here == VoyageScene) && coastCheckpoint != null && RewindCoast(here == VoyageScene ? "Again. Hold the deck." : "You fall... and wake where it began.")) yield break;
+            if (SceneManager.GetActiveScene().name == CoastScene && duskSnapshot != null)
+            {
+                var snap = duskSnapshot;
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                Clock.SetTotalMinutes(snap.clockMinutes);
+                Travel(CoastScene, ArriveCoastRespawn);
+                yield break;
+            }
+            if (LoadGame()) yield break;
+
+            // Nothing to go back to (test scenes, or starving before the first save).
+            var dm = DungeonManager.Current;
+            var spawn = SpawnPoint.Find(ArriveNewGame);
+            hero.Revive(dm != null ? dm.RespawnPosition : spawn != null ? spawn.transform.position : hero.transform.position);
+            WakeAfterDeath();
+        }
+
+        bool refreshAfterDeath;
+        /// <summary>Waking from a death (back at the last save or checkpoint): full health and mana, and food,
+        /// energy and water all at half, whatever they were when that save was made.</summary>
+        void WakeAfterDeath()
+        {
+            refreshAfterDeath = false;
+            var hero = Hero.Current;
+            if (hero == null) return;
+            if (hero.TryGetComponent(out Survival.HeroSurvival sv)) sv.Restore(DeathNeeds, 1f - DeathNeeds);
+            if (hero.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(dn.BodyTemp, DeathNeeds);
+            hero.Damageable.Health.Fill();
+            hero.Mana.Fill();
+            hero.Stamina.Fill();
+        }
+        public const float DeathNeeds = 0.5f;
+    }
+}

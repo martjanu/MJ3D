@@ -75,12 +75,7 @@ namespace Ashvale.Voyage
             }
         }
 
-        static Material Lit(Color c)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.15f);
-            return m;
-        }
+        static Material Lit(Color c) => Core.RuntimeMaterials.Lit(c, 0.15f);
 
         static GameObject Part(Transform parent, PrimitiveType t, Vector3 local, Vector3 scale, Material m)
         {

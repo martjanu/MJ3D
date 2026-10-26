@@ -5,6 +5,10 @@
 - Group related questions (up to 4 per call, 2–4 options each); put the recommended option first and mark it "(Recommended)".
 - The user can still type their own answer via "Other".
 
+## Double-check before acting (2026-10-26)
+- **If you have any question, observation or suggestion about the user's prompt, ask first** (AskUserQuestion) and wait for the answer. Never interpret or guess what the user meant and then act on that guess.
+- When a prompt could be read more than one way, or you would add, change or skip something the user didn't name, confirm it before doing the work.
+
 ## Art (see ashvale-art-rules.md)
 - All new models are made in Blender in the game's style and approved by the user from preview renders before export. No primitive / block stand-ins in finished content.
 

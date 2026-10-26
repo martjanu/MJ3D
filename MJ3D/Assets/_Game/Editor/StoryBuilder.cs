@@ -399,7 +399,7 @@ namespace Ashvale.EditorTools
         static void PatchTownScene(GameDatabase db)
         {
             const string path = "Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity";
-            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(path);
             Spot("elin_herbs", new Vector3(21.2f, 0f, 22.5f), false);
             Spot("inn_corner", new Vector3(22.6f, 0f, 5.4f), true);
             var spawner = Object.FindFirstObjectByType<NpcSpawner>();

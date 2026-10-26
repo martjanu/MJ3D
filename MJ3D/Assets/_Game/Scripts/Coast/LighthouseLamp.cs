@@ -118,8 +118,7 @@ namespace Ashvale.Coast
         /// <summary>Additive, double-sided, unlit, tinted by vertex colour (the cone) or a soft round texture (the halo).</summary>
         static Material AdditiveMaterial(bool round = false)
         {
-            var sh = Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default");
-            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? sh);
+            var m = new Material(Core.ShaderLibrary.ParticlesUnlit);
             var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             for (int y = 0; y < 64; y++)
                 for (int x = 0; x < 64; x++)

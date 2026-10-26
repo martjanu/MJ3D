@@ -75,7 +75,7 @@ namespace Ashvale.EditorTools
             }
             AssetDatabase.SaveAssets();
             // per-object tiling in the Town scene
-            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity");
             int added = 0;
             foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {

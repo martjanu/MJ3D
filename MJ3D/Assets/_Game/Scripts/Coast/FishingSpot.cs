@@ -8,7 +8,7 @@ namespace Ashvale.Coast
     /// <summary>A place to fish from (a pier end, the quay, later the rowboat). Needs a fishing rod in the bag.</summary>
     public class FishingSpot : MonoBehaviour, IInteractable
     {
-        public enum Water { Pier, Deep }
+        public enum Water { Pier, Deep, Pond }
 
         public string label = "the pier";
         public Water water = Water.Pier;
@@ -17,6 +17,8 @@ namespace Ashvale.Coast
         public float range = 3.2f;
         [Tooltip("Somebody's rod is already here (the crewmate's, propped at the rail): no rod of your own needed.")]
         public bool rodHere;
+        [Tooltip("The water surface here; NaN = the Saltreach sea level.")]
+        public float waterLevel = float.NaN;
 
         public float InteractRange => range;
         public Vector3 InteractPoint => transform.position;
@@ -28,7 +30,7 @@ namespace Ashvale.Coast
             get
             {
                 var p = transform.position + transform.forward * castDistance;
-                p.y = SaltreachMap.SeaLevel + 0.05f;
+                p.y = (float.IsNaN(waterLevel) ? SaltreachMap.SeaLevel : waterLevel) + 0.05f;
                 return p;
             }
         }

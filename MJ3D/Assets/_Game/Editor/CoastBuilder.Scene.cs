@@ -36,7 +36,7 @@ namespace Ashvale.EditorTools
             groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
             lamps.Clear(); weathered.Clear();
             MakeMaterials();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             // light: pretty days, very dark nights
             var sunGo = new GameObject("Sun");

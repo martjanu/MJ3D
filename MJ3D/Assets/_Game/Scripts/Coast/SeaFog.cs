@@ -70,7 +70,7 @@ namespace Ashvale.Coast
         /// <summary>A soft round puff, see-through (URP Unlit, transparent).</summary>
         public static Material FogMaterial()
         {
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            var sh = Core.ShaderLibrary.Unlit;
             var m = new Material(sh);
             var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
             for (int y = 0; y < 64; y++)

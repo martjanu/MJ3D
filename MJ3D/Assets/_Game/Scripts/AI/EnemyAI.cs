@@ -172,7 +172,8 @@ namespace Ashvale.AI
             }
             float speedMul = status.SpeedMultiplier * (IsRallied ? 1f + rallySpeed : 1f) * (state == State.Flee ? definition.fleeSpeedMultiplier : 1f);
             agent.speed = definition.moveSpeed * speedMul;
-            if (definition.role == EnemyRole.Captain && Time.time >= nextThink - ThinkInterval * 0.5f) Rally();
+            // its own clock: nextThink stands still while winding up or recovering, which made this run every frame
+            if (definition.role == EnemyRole.Captain && Time.time >= nextRally) { nextRally = Time.time + ThinkInterval; Rally(); }
 
             if (AltTarget != null && !AltTarget.IsAlive) AltTarget = null;
             bool alt = AltTarget != null;
@@ -361,6 +362,8 @@ namespace Ashvale.AI
         }
 
         /// <summary>Skeleton Captain: nearby allies hit harder and move faster while it lives.</summary>
+        float nextRally;
+
         void Rally()
         {
             float r2 = definition.auraRadius * definition.auraRadius;

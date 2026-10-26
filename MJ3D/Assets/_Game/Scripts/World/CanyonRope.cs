@@ -21,12 +21,7 @@ namespace Ashvale.World
                 Part(PrimitiveType.Cylinder, root, new Vector3(0f, 0.2f - i * 0.45f, 2.6f), new Vector3(0.06f, 0.24f, 0.06f), rope, Vector3.zero);
         }
 
-        static Material Mat(Color c)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            m.SetColor("_BaseColor", c);
-            return m;
-        }
+        static Material Mat(Color c) => Core.RuntimeMaterials.Lit(c, 0.5f);
 
         static void Part(PrimitiveType t, Transform p, Vector3 pos, Vector3 scale, Material m, Vector3 euler)
         {

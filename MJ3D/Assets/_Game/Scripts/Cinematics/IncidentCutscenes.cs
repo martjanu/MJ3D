@@ -113,7 +113,7 @@ namespace Ashvale.Cinematics
 
         IEnumerator RockFall(Vector3 hp, Vector3 qp)
         {
-            var rock = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var rock = new Material(Core.ShaderLibrary.Lit);
             rock.SetColor("_BaseColor", new Color(0.3f, 0.28f, 0.26f));
             for (int i = 0; i < 26; i++)
             {

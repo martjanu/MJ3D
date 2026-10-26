@@ -62,6 +62,7 @@ namespace Ashvale.AI
         float arenaRadius = 18f;
         float biteReach;
         bool inNest, nestDone, finaleStarted;
+        float slowFixedDelta;   // the physics step before the finale's slow motion (0 = not slowed)
         readonly List<Damageable> eggSacs = new List<Damageable>();
         readonly List<GameObject> patches = new List<GameObject>();
         LineRenderer thread;
@@ -76,6 +77,9 @@ namespace Ashvale.AI
             status = GetComponent<StatusEffects>();
             if (telegraph != null) telegraph.enabled = false;
         }
+
+        /// <summary>The red lunge line, taken over from the enemy prefab the Queen is built on.</summary>
+        public void SetTelegraph(Renderer line) => telegraph = line;
 
         public void Configure(EnemyDefinition def, EnemyDefinition ling, EnemyAI prefab, Vector3[] spawnNooks, Transform parent, Transform inactiveStaging)
         {
@@ -112,6 +116,7 @@ namespace Ashvale.AI
             status.Interrupted -= OnInterrupted;
             Logic.PhaseChanged -= OnPhase;
             if (finaleStarted && Time.timeScale < 1f) Time.timeScale = 1f;
+            if (slowFixedDelta > 0f) { Time.fixedDeltaTime = slowFixedDelta; slowFixedDelta = 0f; }   // left mid slow-motion (quit, unload)
             ScreenPrompt.Hide();
         }
 
@@ -459,7 +464,7 @@ namespace Ashvale.AI
         {
             nestBusy = true;
             Vector3 mark = hero.transform.position;
-            float wind = Logic.Phase >= 2 ? 1.5f : 1.5f;
+            float wind = 1.5f;
             activeTelegraph = BossTelegraphs.Circle(mark, 2.7f, wind, new Color(1f, 0.15f, 0.08f));
             Vector3 hang = new Vector3(mark.x, arenaCenter.y + NestHeight, mark.z), start = transform.position;
             for (float t = 0f; t < wind; t += Time.deltaTime)
@@ -574,8 +579,9 @@ namespace Ashvale.AI
             SpellVfx.Burst(transform.position + Vector3.up * 2f, 4f, new Color(0.95f, 0.95f, 0.9f));
             // slow motion
             float prevScale = Time.timeScale;
+            slowFixedDelta = Time.fixedDeltaTime;   // the project's physics step, put back after
             Time.timeScale = 0.18f;
-            Time.fixedDeltaTime = 0.02f * Time.timeScale;
+            Time.fixedDeltaTime = slowFixedDelta * Time.timeScale;
             bool used = false;
             float window = hasRune ? 5f : 2.6f;
             float end = Time.unscaledTime + window;
@@ -588,7 +594,8 @@ namespace Ashvale.AI
             }
             ScreenPrompt.Hide();
             Time.timeScale = prevScale > 0f ? prevScale : 1f;
-            Time.fixedDeltaTime = 0.02f;
+            Time.fixedDeltaTime = slowFixedDelta;
+            slowFixedDelta = 0f;
             ClearTelegraph();
             if (used) { yield return RuneWin(inv); yield break; }
             // the web blast: certain death

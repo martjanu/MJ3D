@@ -34,6 +34,11 @@ namespace Ashvale.Coast
             Survival.HeroDesertNeeds.ThirstOnly = true;
         }
 
+        void OnEnable() => EventBus.Subscribe<FoodCookedEvent>(OnCooked);
+        void OnDisable() => EventBus.Unsubscribe<FoodCookedEvent>(OnCooked);
+        /// <summary>The Saltreach quest's "cook it at your camp fire" (was set by any fire, in any chapter).</summary>
+        static void OnCooked(FoodCookedEvent e) => GameSession.Mark("ch3_cooked");
+
         void OnDestroy()
         {
             if (Current != this) return;

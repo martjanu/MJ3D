@@ -53,7 +53,7 @@ namespace Ashvale.Ghost
 
         void OnDestroy() { if (Current == this) Current = null; Dialogue.DialogueActions.Unregister("c4_ezra_relics"); }
 
-        static Material Unlit(Color c) { var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetColor("_BaseColor", c); return m; }
+        static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
 
         void Setup()
         {

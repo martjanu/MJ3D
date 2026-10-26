@@ -198,7 +198,7 @@ namespace Ashvale.Skills
             Object.Destroy(rock.GetComponent<Collider>());
             rock.name = "Meteor";
             rock.transform.localScale = Vector3.one * Mathf.Max(0.8f, s.radius * 0.35f);
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var m = new Material(Core.ShaderLibrary.Lit);
             m.SetColor("_BaseColor", new Color(0.25f, 0.12f, 0.06f));
             m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", s.color * 3f);
             rock.GetComponent<Renderer>().sharedMaterial = m;

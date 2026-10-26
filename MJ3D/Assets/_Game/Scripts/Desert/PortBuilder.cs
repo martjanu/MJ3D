@@ -14,7 +14,7 @@ namespace Ashvale.Desert
 
         static Material M(Color c, float smooth = 0.2f, Color? emission = null)
         {
-            if (lit == null) lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit == null) lit = Core.ShaderLibrary.Lit;
             var m = new Material(lit);
             m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
             if (emission.HasValue) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission.Value); }

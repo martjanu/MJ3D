@@ -301,7 +301,7 @@ namespace Ashvale.Coast
         /// <summary>The ghost ship: everything a dead sea-green, faintly glowing, the sails in rags.</summary>
         void MakeGhost()
         {
-            var sh = Shader.Find("Universal Render Pipeline/Lit");
+            var sh = Core.ShaderLibrary.Lit;
             var cache = new Dictionary<Material, Material>();
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {

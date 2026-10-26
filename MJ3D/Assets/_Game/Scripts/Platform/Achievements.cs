@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using Ashvale.Core;
+using UnityEngine;
+
+namespace Ashvale.Platform
+{
+    /// <summary>
+    /// Steam achievements, earned from the story's own flags (and hero levels), so no gameplay code has to know about
+    /// Steam. A flag turning on unlocks its achievement; loading a save grants everything that save has already earned
+    /// (players from before achievements existed get theirs). The API names must match the achievements created on the
+    /// Steamworks site. Nothing is awarded in the cutscene gallery or test scenes.
+    /// </summary>
+    public static class Achievements
+    {
+        public struct Entry
+        {
+            public string id, name, description, flag;
+            public int level;   // > 0: reached this hero level (instead of a flag)
+            public bool hidden; // story spoilers: hidden on Steam until earned
+        }
+
+        public static readonly Entry[] All =
+        {
+            new Entry { id = "ACH_QUIET_LIFE", name = "The Quiet Life", description = "Leave the homestead for Ashvale.", flag = "chapter0_done" },
+            new Entry { id = "ACH_REGISTERED", name = "Adventurer, Registered", description = "Join the Adventurers' Guild.", flag = "guild_registered" },
+            new Entry { id = "ACH_QUEEN", name = "Mossfang No More", description = "Defeat the Giant Spider Queen.", flag = "queen_dead" },
+            new Entry { id = "ACH_CHAPTER_1", name = "Swallowed by Light", description = "Finish Chapter I.", flag = "chapter1_done", hidden = true },
+            new Entry { id = "ACH_SANDWORM", name = "Wormbane", description = "Kill the great sandworm.", flag = "sandworm_dead" },
+            new Entry { id = "ACH_TEMPLE_WARDEN", name = "Warden of Nothing", description = "Defeat the temple's warden.", flag = "temple_warden_dead" },
+            new Entry { id = "ACH_CHAPTER_2", name = "Out of the Sunscar", description = "Finish Chapter II.", flag = "chapter2_done", hidden = true },
+            new Entry { id = "ACH_LIGHTHOUSE", name = "Keeper of the Light", description = "Light the Saltreach lamp again.", flag = "ch3_lamp_lit" },
+            new Entry { id = "ACH_ADRIFT", name = "Adrift", description = "Survive the Kittiwake going down.", flag = "ch4_arrived", hidden = true },
+            new Entry { id = "ACH_GHOST_CAPTAIN", name = "Relieved of Command", description = "Put the galleon's captain to rest.", flag = "c4_captain_dead", hidden = true },
+            new Entry { id = "ACH_GREAT_GHOST", name = "Lights Out", description = "Defeat the great ghost.", flag = "c4_great_ghost_dead", hidden = true },
+            new Entry { id = "ACH_ESCAPED", name = "By Moonlight", description = "Escape the ghost galleon.", flag = "c4_escaped", hidden = true },
+            new Entry { id = "ACH_VELLMARK", name = "City of Adventurers", description = "Reach Vellmark.", flag = "ch5_arrived", hidden = true },
+            new Entry { id = "ACH_LEVEL_10", name = "Seasoned", description = "Reach level 10.", level = 10 },
+            new Entry { id = "ACH_LEVEL_25", name = "Veteran", description = "Reach level 25.", level = 25 },
+            new Entry { id = "ACH_LEVEL_40", name = "Legend of the Guild", description = "Reach level 40.", level = 40 },
+        };
+
+        static readonly Dictionary<string, string> byFlag = new Dictionary<string, string>();
+
+        static bool Counting => !Cinematics.CutsceneGallery.Testing;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void Hook()
+        {
+            byFlag.Clear();
+            foreach (var e in All) if (!string.IsNullOrEmpty(e.flag)) byFlag[e.flag] = e.id;
+            Dialogue.StoryFlags.Raised -= OnFlag;
+            Dialogue.StoryFlags.Raised += OnFlag;
+            EventBus.Subscribe<LevelUpEvent>(OnLevel);
+        }
+
+        static void OnFlag(string flag)
+        {
+            if (Counting && byFlag.TryGetValue(flag, out var id)) SteamService.Unlock(id);
+        }
+
+        static void OnLevel(LevelUpEvent e)
+        {
+            if (!Counting) return;
+            foreach (var a in All) if (a.level > 0 && e.level >= a.level) SteamService.Unlock(a.id);
+        }
+
+        /// <summary>A save was loaded: grant what it has already earned (Unlock skips the ones Steam already has).</summary>
+        public static void Sync(Dialogue.StoryFlags flags, int level)
+        {
+            if (!Counting || !SteamService.Ready) return;
+            foreach (var a in All)
+                if ((a.level > 0 && level >= a.level) || (!string.IsNullOrEmpty(a.flag) && flags != null && flags.Has(a.flag)))
+                    SteamService.Unlock(a.id);
+        }
+    }
+}

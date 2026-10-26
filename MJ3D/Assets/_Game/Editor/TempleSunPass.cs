@@ -100,7 +100,7 @@ namespace Ashvale.EditorTools
             if (warden != null)
             {
                 string before = EditorSceneManager.GetActiveScene().path;
-                var scene = EditorSceneManager.OpenScene(TempleScene, OpenSceneMode.Single);
+                var scene = BuilderUtil.OpenScene(TempleScene);
                 var dm = Object.FindAnyObjectByType<DungeonManager>();
                 if (dm != null)
                 {
@@ -110,7 +110,7 @@ namespace Ashvale.EditorTools
                     EditorSceneManager.SaveScene(scene);
                     log.Add("scene");
                 }
-                if (!string.IsNullOrEmpty(before) && before != TempleScene) EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
+                if (!string.IsNullOrEmpty(before) && before != TempleScene) BuilderUtil.OpenScene(before);
             }
             Debug.Log("[TempleSun] " + string.Join(", ", log.ToArray()));
         }

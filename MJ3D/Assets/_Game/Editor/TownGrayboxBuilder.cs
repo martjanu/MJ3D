@@ -46,7 +46,7 @@ namespace Ashvale.EditorTools
             lamps.Clear();
             mats.Clear();
 
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             // Light
             var sunGo = new GameObject("Sun");

@@ -67,6 +67,74 @@ namespace Ashvale.Cinematics
     }
 
     /// <summary>
+    /// 0-2 "Wolves at Dusk": the chores done, the light going; a howl, eyes at the forest edge, three wolves slinking out
+    /// toward the meadow, the horse rearing at the fence. Then the fight (<see cref="WolvesAtDusk"/>): protect your horse.
+    /// It plays again whenever the fight restarts.
+    /// </summary>
+    public class WolvesAtDuskCutscene : StoryScene
+    {
+        public static void Play() => Launch<WolvesAtDuskCutscene>("Wolves at Dusk");
+        Hero hidden;
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            cs.Letterbox(true);
+            hidden = Hero.Current; if (hidden != null) hidden.gameObject.SetActive(false);
+            DayNightLighting.OverrideHour = WolvesAtDusk.DuskHour + 0.3f;
+            var m = HomesteadManager.Current;
+            Vector3 horse = m != null && m.Horse != null ? m.Horse.position : HomesteadMap.Horse;
+            // the cameras stand in the clearing and look out at the trees where the den is (the den itself is in the forest)
+            Vector3 outward = new Vector3(HomesteadMap.WolfDen.x, 0f, HomesteadMap.WolfDen.z).normalized;
+            Vector3 den = outward * (HomesteadMap.ClearingRadius - 6f);
+
+            // the light going over the clearing; a howl somewhere in the trees
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
+            AudioDirector.Play(SfxKind.BossRoar, 0.55f, 2.3f);
+            yield return cs.Shot(() => den - outward * 30f + Vector3.up * 8f, () => den - outward * 24f + Vector3.up * 6f, () => den + Vector3.up, () => den + Vector3.up, 46f, 42f, 3.6f, 0.004f);
+
+            // eyes at the forest edge, then the wolves come out of the trees
+            var wolves = new Transform[WolvesAtDusk.WolfCount];
+            for (int i = 0; i < wolves.Length; i++)
+            {
+                var w = new GameObject("Wolf " + i).transform;
+                w.SetParent(actors, false);
+                AI.CreatureVisual.Build(AI.CreatureKind.Jackal, w, WolvesAtDusk.WolfGrey, 1.15f, WolvesAtDusk.WolfModel);
+                wolves[i] = w;
+            }
+            Vector3 toHorse = (horse - den); toHorse.y = 0f; toHorse.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toHorse);
+            for (int i = 0; i < wolves.Length; i++)
+            {
+                Vector3 from = den + outward * 5f + side * (i - 1) * 2.4f;
+                StartCoroutine(Walk(wolves[i], from, from + toHorse * 9f, 4.2f + i * 0.3f));
+            }
+            AudioDirector.Play(SfxKind.BossRoar, 0.45f, 2.6f);
+            yield return cs.Shot(() => den - outward * 13f + side * 3f + Vector3.up * 1.6f, () => den - outward * 11f + side * 3f + Vector3.up * 1.2f, () => den + Vector3.up * 0.6f, () => den + toHorse * 5f + Vector3.up * 0.6f, 40f, 34f, 4.4f, 0.006f);
+
+            // the horse: up on her hind legs at the fence
+            var h = m != null ? m.Horse : null;
+            Quaternion rest = h != null ? h.rotation : Quaternion.identity;
+            yield return cs.Shot(() => horse + new Vector3(-6f, 2f, -5f), () => horse + new Vector3(-5f, 1.7f, -4f), () => horse + Vector3.up * 1.3f, () => horse + Vector3.up * 1.6f, 42f, 38f, 0.1f, 0f);
+            for (float t = 0f; t < 1.6f && h != null; t += Time.unscaledDeltaTime)
+            {
+                h.rotation = rest * Quaternion.Euler(-28f * Mathf.Sin(Mathf.Clamp01(t / 1.6f) * Mathf.PI), 0f, 0f);
+                yield return null;
+            }
+            if (h != null) h.rotation = rest;
+            yield return cs.Say(heroName, "Wolves — and they're going for her. Not tonight.", HeroPitch, 1.2f);
+            yield return cs.Fade(Color.black, 1f, 0.6f);
+        }
+
+        protected override void Finish()
+        {
+            DayNightLighting.OverrideHour = -1f;
+            if (hidden != null) hidden.gameObject.SetActive(true);
+            if (!CutsceneGallery.Testing && WolvesAtDusk.Current != null) WolvesAtDusk.Current.StartFight();
+        }
+    }
+
+    /// <summary>
     /// 0-3 "Departure": the horse hitched, the hero climbs onto the cart, and it rolls out of the yard and down the
     /// forest road toward Ashvale. Then Chapter I opens as it always did — the newcomer arriving on a cart.
     /// </summary>

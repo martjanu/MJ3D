@@ -11,21 +11,9 @@ namespace Ashvale.Ghost
     /// </summary>
     public static class GhostProps
     {
-        static Material Lit(Color c, float emission = 0f)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = c };
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", 0.15f);
-            if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); }
-            return m;
-        }
+        static Material Lit(Color c, float emission = 0f) => Core.RuntimeMaterials.Lit(c, 0.15f, 0f, emission);
 
-        static Material Unlit(Color c)
-        {
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color"));
-            m.color = c; if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
-            return m;
-        }
+        static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
 
         static Transform Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Material m, Vector3 euler = default)
         {

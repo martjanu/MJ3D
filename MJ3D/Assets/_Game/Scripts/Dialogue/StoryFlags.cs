@@ -12,12 +12,19 @@ namespace Ashvale.Dialogue
 
         readonly HashSet<string> flags = new HashSet<string>();
 
+        /// <summary>A flag was just turned on in play (not by loading a save): achievements listen.</summary>
+        public static event System.Action<string> Raised;
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Raised = null;
+
         public bool Has(string flag) => !string.IsNullOrEmpty(flag) && flags.Contains(flag);
 
         public void Set(string flag, bool on)
         {
             if (string.IsNullOrEmpty(flag)) return;
-            if (on) flags.Add(flag); else flags.Remove(flag);
+            if (on) { if (flags.Add(flag)) Raised?.Invoke(flag); }
+            else flags.Remove(flag);
         }
 
         /// <summary>A small whole number kept with the flags (saved with them as "key#value").</summary>

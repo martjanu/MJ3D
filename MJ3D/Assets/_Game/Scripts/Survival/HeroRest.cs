@@ -33,6 +33,17 @@ namespace Ashvale.Survival
             survival = GetComponent<HeroSurvival>();
         }
 
+        /// <summary>A rest cut off half-way (the hero hidden for a cutscene, a scene change) stops its coroutine before
+        /// End runs: don't leave needs frozen, saving blocked and the screen dark.</summary>
+        void OnDisable()
+        {
+            if (!IsBusy) return;
+            IsBusy = false;
+            if (survival != null) survival.Paused = false;
+            if (hero != null && hero.Movement != null) hero.Movement.AcceptInput = hero.IsAlive;
+            EventBus.Publish(new FadeRequestEvent { dark = false });
+        }
+
         public int Gold => inventory.Bag.Gold;
         public int RawMeatCount
         {
@@ -144,7 +155,7 @@ namespace Ashvale.Survival
             }
             if (burned > 0) UIMessageEvent.Warn("Inventory full: " + burned + " cooked food burned.");
             UIMessageEvent.Show(counts.Count == 1 && Cfg.rawMeat != null && counts.ContainsKey(Cfg.rawMeat) ? "You cook " + n + " raw meat." : "You cook " + n + " pieces of raw food.");
-            if (done > 0) World.GameSession.Mark("ch3_cooked");
+            if (done > 0) EventBus.Publish(new FoodCookedEvent { count = done });
             return done;
         }
 

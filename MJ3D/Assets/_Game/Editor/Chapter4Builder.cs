@@ -133,7 +133,7 @@ namespace Ashvale.EditorTools
 
         public static void BuildScene(NpcDefinition[] buddies)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional; sun.intensity = 0.6f; sun.shadows = LightShadows.Soft;
@@ -194,7 +194,7 @@ namespace Ashvale.EditorTools
 
         static void Test(string name, bool camp, float hour)
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
             var go = new GameObject("Chapter IV Test Starter");
             var st = go.AddComponent<Chapter4TestStarter>(); st.campUp = camp; st.hour = hour;
             var camGo = new GameObject("Placeholder Camera");

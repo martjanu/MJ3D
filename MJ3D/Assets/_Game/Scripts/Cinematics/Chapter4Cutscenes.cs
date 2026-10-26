@@ -49,7 +49,7 @@ namespace Ashvale.Cinematics
             var bundle = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(bundle.GetComponent<Collider>());
             bundle.transform.SetParent(buddy, false); bundle.transform.localPosition = new Vector3(0f, 1.25f, -0.35f); bundle.transform.localScale = new Vector3(0.9f, 0.7f, 0.5f);
-            bundle.GetComponent<Renderer>().sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.62f, 0.55f, 0.42f) };
+            bundle.GetComponent<Renderer>().sharedMaterial = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.62f, 0.55f, 0.42f) };
 
             // 1 — the galleon in the fog: nothing past her rails, and she sails on
             Vector3 wideFrom = ship.TransformPoint(new Vector3(-26f, 9f, -38f)), wideTo = ship.TransformPoint(new Vector3(-22f, 8f, -22f));

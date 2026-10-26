@@ -36,7 +36,7 @@ namespace Ashvale.EditorTools
             groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable"); enemyLayer = LayerMask.NameToLayer("Enemy");
             BuildData();
             Materials();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();
@@ -112,6 +112,22 @@ namespace Ashvale.EditorTools
             harness.value = 40; harness.weight = 3f; harness.iconColor = new Color(0.5f, 0.32f, 0.18f); harness.maxStack = 1; harness.shortLabel = "HA"; harness.slot = EquipSlot.None; harness.icon = Icon("item_horse_harness"); items.Add(harness);
             var whistle = Item("item_horse_whistle"); whistle.displayName = "Horse Whistle"; whistle.category = ItemCategory.Misc; whistle.description = "A bone whistle on a thong. One note and she comes — if she can hear it, and if she feels like it. Use it from the bag in the meadow.";
             whistle.value = 5; whistle.weight = 0.1f; whistle.iconColor = new Color(0.9f, 0.85f, 0.7f); whistle.maxStack = 1; whistle.shortLabel = "WH"; whistle.slot = EquipSlot.None; whistle.icon = Icon("item_horse_whistle"); items.Add(whistle);
+            // new items made from an existing one's numbers and icon; the pond's trout from the herring, cooked at the fire pit for supper
+            ItemDefinition CopyOf(string id, string fromId, string name, string desc)
+            {
+                var src = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ItemDir + "/" + fromId + ".asset");
+                var d = Item(id);
+                if (src != null) EditorUtility.CopySerialized(src, d);
+                d.name = id; d.id = id; d.displayName = name; d.description = desc; d.iconColor = new Color(0.62f, 0.66f, 0.5f);
+                items.Add(d); return d;
+            }
+            var troutCooked = CopyOf(HomesteadManager.TroutCookedId, "item_fish_herring_cooked", "Cooked Trout", "Pond trout, crisp skin, done over the fire pit the way you've done it a hundred evenings.");
+            var troutRaw = CopyOf(HomesteadManager.TroutRawId, "item_fish_herring_raw", "Raw Trout", "A speckled pond trout. Cook it at the fire pit before you eat it.");
+            troutRaw.cooksInto = troutCooked; troutCooked.cooksInto = null;
+            // the berry bush by the garden: a handful of food, smaller than an apple
+            var berries = CopyOf(HomesteadManager.BerriesId, "item_red_apple", "Wild Berries", "Blackberries from the bush by the garden, the ones the birds missed. A small handful of food.");
+            berries.iconColor = new Color(0.45f, 0.25f, 0.55f); berries.restoreHunger *= 0.5f; berries.value = Mathf.Max(1, berries.value / 2);
+            BuildWolf();
 
             var quests = new List<QuestDefinition>
             {
@@ -132,6 +148,11 @@ namespace Ashvale.EditorTools
                       Obj(ObjectiveKind.Flag, HomesteadManager.FHarness, 1, "Take the harness from the stable"),
                       Obj(ObjectiveKind.Flag, HomesteadManager.FApples, 1, "Pick apples"),
                       Obj(ObjectiveKind.Flag, HomesteadManager.FHorse, 1, "Visit the horse in the meadow")),
+                Quest(HomesteadManager.QSupper, "Itchy Feet: Supper From the Pond", "Supper won't catch itself. Grandfather's old rod lives at the end of the pier: click the pier end to fish, then cook the catch at the fire pit on the shore.", "",
+                      Obj(ObjectiveKind.Flag, HomesteadManager.FFished, 1, "Catch a fish from the pier"),
+                      Obj(ObjectiveKind.Flag, HomesteadManager.FCooked, 1, "Cook it at the fire pit")),
+                Quest(HomesteadManager.QWolves, "Itchy Feet: Wolves at Dusk", "Wolves out of the forest, and they want the horse. Drive them off — if she goes down, it all starts again.", "",
+                      Obj(ObjectiveKind.Flag, HomesteadManager.FWolves, 1, "Protect your horse from the wolves")),
                 Quest(HomesteadManager.QBedtime, "Itchy Feet: One Last Night", "Dusk. One more night in your own bed.", "",
                       Obj(ObjectiveKind.Flag, HomesteadManager.FSlept, 1, "Sleep in your bed")),
                 Quest(HomesteadManager.QDeparture, "Itchy Feet: Hitch and Go", "The whistle is by the door. Call her from the meadow, harness her, and that's the quiet life over.", "",
@@ -145,6 +166,28 @@ namespace Ashvale.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(db);
             AssetDatabase.SaveAssets();
+        }
+
+        const string WolfPath = "Assets/_Game/Data/Enemies/Wolf.asset";
+
+        /// <summary>Chapter 0's wolves: a Jackal's body in grey (until the Blender wolf exists at Resources/Creatures/Wolf),
+        /// weak enough for a level-1 hero with a sword and a Fireball, no XP (the hero stays level 1 in Chapter 0).</summary>
+        static AI.EnemyDefinition BuildWolf()
+        {
+            var w = AssetDatabase.LoadAssetAtPath<AI.EnemyDefinition>(WolfPath);
+            if (w == null)
+            {
+                w = ScriptableObject.CreateInstance<AI.EnemyDefinition>();
+                var jackal = AssetDatabase.LoadAssetAtPath<AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Jackal.asset");
+                if (jackal != null) EditorUtility.CopySerialized(jackal, w);
+                AssetDatabase.CreateAsset(w, WolfPath);
+            }
+            w.name = "Wolf"; w.id = "enemy_wolf"; w.displayName = "Grey Wolf"; w.tags = CreatureTag.Beast;
+            w.maxHealth = 60f; w.armor = 1f; w.attackDamage = 7f; w.moveSpeed = 5.2f; w.aggroRange = 16f; w.leashRange = 80f; w.relentless = true;
+            w.packAlertRadius = 12f; w.xp = 0; w.lootTable = null;
+            w.creature = AI.CreatureKind.Jackal; w.creatureModel = WolvesAtDusk.WolfModel; w.color = WolvesAtDusk.WolfGrey; w.scale = 1.15f;
+            EditorUtility.SetDirty(w);
+            return w;
         }
 
         static Skills.SkillDefinition FindSkill(string id)
@@ -421,14 +464,27 @@ namespace Ashvale.EditorTools
             Box("Trough Water", m, HomesteadMap.Trough + Vector3.up * 0.5f, new Vector3(1.8f, 0.05f, 0.6f), mWater, 0, 0f, false);
             var horse = Horse(m, HomesteadMap.Horse, 250f);
             mgr.Horse = horse.transform;
+            mgr.enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Enemy.prefab").GetComponent<AI.EnemyAI>();
+            mgr.wolf = AssetDatabase.LoadAssetAtPath<AI.EnemyDefinition>(WolfPath);
             Thing(horse, "horse", "Your horse", 3f);
         }
 
         /// <summary>A horse out of boxes (the proper model: later — the wagon's horse, once it is its own prefab).</summary>
+        public const string HorseModelPath = "Assets/_Game/Art/Props/Horse.fbx";
+
         static GameObject Horse(Transform parent, Vector3 at, float yaw)
         {
             var h = new GameObject("Horse"); h.transform.SetParent(parent, false); h.transform.position = at; h.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             Quaternion q = h.transform.rotation;
+            // the Blender horse (Blender/Horse.blend, approved 2026-10-26); the old box horse only if the model is missing
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(HorseModelPath);
+            if (model != null)
+            {
+                var m = (GameObject)PrefabUtility.InstantiatePrefab(model, h.transform);
+                m.name = "Horse Model"; m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity;
+                var col = h.AddComponent<CapsuleCollider>(); col.direction = 2; col.center = new Vector3(0f, 1.2f, 0f); col.radius = 0.55f; col.height = 2.6f;
+                h.isStatic = false; return h;
+            }
             GameObject P(string n, Vector3 local, Vector3 size, Material m) { var g = Box(n, h.transform, at + q * local, size, m, 0, yaw, false); g.isStatic = false; return g; }
             P("Body", new Vector3(0f, 1.25f, 0f), new Vector3(0.8f, 0.9f, 1.9f), mHorse);
             P("Neck", new Vector3(0f, 1.85f, 1.05f), new Vector3(0.4f, 0.9f, 0.5f), mHorse).transform.rotation = q * Quaternion.Euler(-30f, 0f, 0f);

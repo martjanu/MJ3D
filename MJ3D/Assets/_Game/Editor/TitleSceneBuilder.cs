@@ -26,7 +26,7 @@ namespace Ashvale.EditorTools
 
         public static void Build()
         {
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";

@@ -244,7 +244,7 @@ namespace Ashvale.Voyage
             board.name = "Board";
             board.transform.SetParent(go.transform, false);
             board.transform.localScale = new Vector3(2.0f, 0.14f, d.magnitude + 2.6f);
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", new Color(0.2f, 0.19f, 0.16f)); m.SetFloat("_Smoothness", 0.1f);
+            var m = new Material(Core.ShaderLibrary.Lit); m.SetColor("_BaseColor", new Color(0.2f, 0.19f, 0.16f)); m.SetFloat("_Smoothness", 0.1f);
             board.GetComponent<Renderer>().sharedMaterial = m;
             for (int i = -1; i <= 1; i += 2)
             {
@@ -467,7 +467,7 @@ namespace Ashvale.Voyage
             core.transform.SetParent(q.transform, false);
             core.transform.localScale = Vector3.one * 0.42f;
             core.transform.localPosition = new Vector3(0f, 0f, -0.01f);
-            var cm = new Material(Shader.Find("Universal Render Pipeline/Unlit")); cm.SetColor("_BaseColor", new Color(0.92f, 0.95f, 1f));
+            var cm = new Material(Core.ShaderLibrary.Unlit); cm.SetColor("_BaseColor", new Color(0.92f, 0.95f, 1f));
             core.GetComponent<Renderer>().sharedMaterial = cm;
             moon = q.transform;
         }

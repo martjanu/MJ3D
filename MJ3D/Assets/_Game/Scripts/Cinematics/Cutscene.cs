@@ -53,6 +53,7 @@ namespace Ashvale.Cinematics
         public static Cutscene Begin(string name, System.Action onSkip)
         {
             if (Current != null) Current.End();
+            if (!CutsceneGallery.Testing) SeenCutscenes.Mark(name);   // unlocks it in the Extras gallery
             var go = new GameObject("Cutscene " + name);
             var c = go.AddComponent<Cutscene>();
             c.onSkip = onSkip;
@@ -307,18 +308,6 @@ namespace Ashvale.Cinematics
             subtitleGroup.alpha = 0f;
         }
 
-        static SfxKind Vowel(char c)
-        {
-            switch (char.ToLowerInvariant(c))
-            {
-                case 'a': return SfxKind.VoiceA;
-                case 'e': return SfxKind.VoiceE;
-                case 'i': case 'y': return SfxKind.VoiceI;
-                case 'o': return SfxKind.VoiceO;
-                case 'u': case 'w': return SfxKind.VoiceU;
-                default: return (SfxKind)((int)SfxKind.VoiceA + (c % 5));
-            }
-        }
 
         /// <summary>Stable per-character voice pitch (same formula as the dialogue window).</summary>
         public static float VoicePitch(string id)

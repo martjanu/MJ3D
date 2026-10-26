@@ -23,7 +23,7 @@ namespace Ashvale.AI
         {
             if (!flats.TryGetValue(c, out var m) || m == null)
             {
-                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                m = new Material(Core.ShaderLibrary.Lit);
                 m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", 0.12f);
                 flats[c] = m;
             }

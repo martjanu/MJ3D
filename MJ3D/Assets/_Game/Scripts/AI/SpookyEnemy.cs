@@ -283,7 +283,7 @@ namespace Ashvale.AI
         void Start()
         {
             until = Time.time + 6f;
-            var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetColor("_BaseColor", new Color(0.4f, 0.65f, 0.3f, 0.35f));
+            var m = new Material(Core.ShaderLibrary.Unlit); m.SetColor("_BaseColor", new Color(0.4f, 0.65f, 0.3f, 0.35f));
             m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetInt("_SrcBlend", 5); m.SetInt("_DstBlend", 10); m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = 3000;
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(g.GetComponent<Collider>()); g.transform.SetParent(transform, false); g.transform.localPosition = Vector3.up * 0.9f; g.transform.localScale = Vector3.one * 4.5f;
             g.GetComponent<Renderer>().sharedMaterial = m; g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

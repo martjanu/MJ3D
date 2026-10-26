@@ -60,7 +60,7 @@ namespace Ashvale.Ghost
             return st;
         }
 
-        static Material Unlit(Color c) { var m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); m.SetColor("_BaseColor", c); return m; }
+        static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
 
         void Setup(ShipHoldLook look)
         {

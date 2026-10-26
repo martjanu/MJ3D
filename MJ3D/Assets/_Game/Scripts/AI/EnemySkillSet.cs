@@ -61,6 +61,9 @@ namespace Ashvale.AI
         /// <summary>The move to start now at this distance from the hero, or null (also sets the next cooldown).</summary>
         protected abstract IEnumerator Pick(float distance);
 
+        /// <summary>The boss is dead (or gone): pools, globs and geysers it left behind stop hurting.</summary>
+        protected bool OwnerGone => ai == null || ai.IsDead;
+
         IEnumerator Run(IEnumerator move)
         {
             ai.SkillBusy = true;
@@ -184,8 +187,8 @@ namespace Ashvale.AI
         /// <summary>Bandage bands round the body and limbs, a sun crown and a glowing sun disc behind the head.</summary>
         static void Wrap(Transform visual)
         {
-            var band = new Material(Shader.Find("Universal Render Pipeline/Lit")); band.SetColor("_BaseColor", new Color(0.62f, 0.55f, 0.4f));
-            var gold = new Material(Shader.Find("Universal Render Pipeline/Lit")); gold.SetColor("_BaseColor", new Color(1f, 0.78f, 0.3f)); gold.SetFloat("_Metallic", 0.4f); gold.SetFloat("_Smoothness", 0.6f);
+            var band = new Material(Core.ShaderLibrary.Lit); band.SetColor("_BaseColor", new Color(0.62f, 0.55f, 0.4f));
+            var gold = new Material(Core.ShaderLibrary.Lit); gold.SetColor("_BaseColor", new Color(1f, 0.78f, 0.3f)); gold.SetFloat("_Metallic", 0.4f); gold.SetFloat("_Smoothness", 0.6f);
             var glow = new Material(gold); glow.EnableKeyword("_EMISSION"); glow.SetColor("_EmissionColor", new Color(1f, 0.62f, 0.2f) * 0.55f);   // a warm glow, not a white blaze over the whole screen
             foreach (var t in visual.GetComponentsInChildren<Transform>(true))
             {
@@ -339,7 +342,6 @@ namespace Ashvale.AI
             }
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.6f);
             Audio.AudioDirector.Play(Audio.SfxKind.TrapSpikes, 1f, 0.5f);
-            if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SendMessage("Shake", 0.5f, SendMessageOptions.DontRequireReceiver);
             if (HeroWithin(c, SlamRadius))
             {
                 var info = Hit(70f, DamageType.Physical);
@@ -369,7 +371,7 @@ namespace Ashvale.AI
             var lr = go.AddComponent<LineRenderer>();
             lr.positionCount = 2;
             lr.startWidth = 0.32f; lr.endWidth = 0.22f;
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            var sh = Core.ShaderLibrary.Unlit;
             lr.material = new Material(sh) { color = c };
             lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return lr;
@@ -519,7 +521,7 @@ namespace Ashvale.AI
         IEnumerator Pool(Vector3 at, float r, float seconds)
         {
             float end = Time.time + seconds, tick = 0f;
-            while (Time.time < end && hero != null)
+            while (Time.time < end && hero != null && !OwnerGone)
             {
                 tick -= Time.deltaTime;
                 if (tick <= 0f && HeroWithin(at, r))
@@ -671,7 +673,7 @@ namespace Ashvale.AI
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(ball.GetComponent<Collider>());
             ball.transform.localScale = Vector3.one * 0.25f * Size;
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", Venom); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Venom * 1.5f);
+            var m = new Material(Core.ShaderLibrary.Lit); m.SetColor("_BaseColor", Venom); m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Venom * 1.5f);
             ball.GetComponent<Renderer>().sharedMaterial = m;
             for (float t = 0f; t < flight; t += Time.deltaTime)
             {
@@ -682,14 +684,14 @@ namespace Ashvale.AI
             Destroy(ball); Destroy(m);
             VFX.SpellVfx.Burst(to + Vector3.up * 0.3f, PoolRadius, Venom);
             BossTelegraphs.Patch(to, PoolRadius, Venom, 5f);
-            if (hero != null && HeroWithin(to, PoolRadius))
+            if (hero != null && !OwnerGone && HeroWithin(to, PoolRadius))
             {
                 var info = Hit(ai.Definition.attackDamage * 0.5f, DamageType.Physical);
                 info.poisonPerSecond = ai.Definition.poisonPerSecond; info.poisonSeconds = 4f;
                 hero.Damageable.ApplyDamage(info);
             }
             float end = Time.time + 5f, tick = 0.5f;
-            while (Time.time < end && hero != null)
+            while (Time.time < end && hero != null && !OwnerGone)
             {
                 tick -= Time.deltaTime;
                 if (tick <= 0f && HeroWithin(to, PoolRadius))
@@ -730,7 +732,7 @@ namespace Ashvale.AI
             BossTelegraphs.Circle(at, r, 0.9f, Venom);
             yield return Wait(0.9f);
             VFX.SpellVfx.Burst(at + Vector3.up * 0.5f, r * 1.4f, Venom);
-            if (hero != null && HeroWithin(at, r))
+            if (hero != null && !OwnerGone && HeroWithin(at, r))
             {
                 var info = Hit(ai.Definition.attackDamage * 0.6f, DamageType.Physical);
                 info.poisonPerSecond = ai.Definition.poisonPerSecond; info.poisonSeconds = 4f; info.knockback = 3f;

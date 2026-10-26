@@ -174,12 +174,12 @@ namespace Ashvale.EditorTools
 
             // ---------------- the Sunscar: oasis pool, coast-road sign ----------------
             string before = EditorSceneManager.GetActiveScene().path;
-            var scene = EditorSceneManager.OpenScene(DesertScene, OpenSceneMode.Single);
+            var scene = BuilderUtil.OpenScene(DesertScene);
             log.Add(OasisPool());
             log.Add(CoastSign());
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            if (!string.IsNullOrEmpty(before) && before != DesertScene) EditorSceneManager.OpenScene(before, OpenSceneMode.Single);
+            if (!string.IsNullOrEmpty(before) && before != DesertScene) BuilderUtil.OpenScene(before);
             Debug.Log("[Batch19] " + string.Join(", ", log.ToArray()));
         }
 

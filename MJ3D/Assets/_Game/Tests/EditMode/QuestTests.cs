@@ -50,6 +50,21 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void TurnIn_RefusedWhenTheItemsWentSinceItCompleted()
+        {
+            var l = NewLog();
+            l.Start(bones);
+            bag["item_bones"] = 2;
+            l.OnInventoryChanged();
+            Assert.AreEqual(QuestState.Complete, l.StateOf("bones"));
+            bag["item_bones"] = 1;   // sold or dropped, and no inventory event reached the log yet
+            int taken = 0;
+            Assert.IsFalse(l.TurnIn("bones", (id, n) => taken += n));
+            Assert.AreEqual(0, taken, "nothing is taken from a refused turn-in");
+            Assert.AreEqual(0, l.RankPoints, "no reward for a refused turn-in");
+        }
+
+        [Test]
         public void CollectObjective_ReadsTheBag_AndTurnInTakesItems()
         {
             var l = NewLog();

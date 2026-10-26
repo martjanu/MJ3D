@@ -16,6 +16,9 @@ namespace Ashvale.UI
     /// </summary>
     public class SketchMap : MonoBehaviour
     {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+        static void RegisterUse() => Items.ItemUse.Register(ItemId, (inv, i) => Toggle());
+
         public const string ItemId = "item_saltreach_sketch";
         const float X0 = -215f, X1 = 165f, Z0 = -95f, Z1 = 120f;
         const int W = 1140, H = 645;

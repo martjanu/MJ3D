@@ -135,7 +135,7 @@ namespace Ashvale.Cinematics
             b.transform.localPosition = new Vector3(0f, 1.05f, 0.32f);
             b.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             b.transform.localScale = new Vector3(0.32f, 0.45f, 0.32f);
-            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", new Color(0.55f, 0.38f, 0.22f));
+            var m = new Material(Core.ShaderLibrary.Lit); m.SetColor("_BaseColor", new Color(0.55f, 0.38f, 0.22f));
             b.GetComponent<Renderer>().sharedMaterial = m;
             return b.transform;
         }

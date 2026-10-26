@@ -364,7 +364,7 @@ namespace Ashvale.EditorTools
         {
             groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
             MakeMaterials();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var scene = BuilderUtil.NewEmptyScene();
 
             var sunGo = new GameObject("Sun");
             var sun = sunGo.AddComponent<Light>();

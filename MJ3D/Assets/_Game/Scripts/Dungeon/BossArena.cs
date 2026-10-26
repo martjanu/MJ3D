@@ -38,13 +38,13 @@ namespace Ashvale.Dungeon
 
         static Material Silk()
         {
-            if (silk == null) { silk = new Material(Shader.Find("Universal Render Pipeline/Lit")); silk.SetColor("_BaseColor", new Color(0.82f, 0.82f, 0.76f)); silk.SetFloat("_Smoothness", 0.35f); }
+            if (silk == null) { silk = new Material(Core.ShaderLibrary.Lit); silk.SetColor("_BaseColor", new Color(0.82f, 0.82f, 0.76f)); silk.SetFloat("_Smoothness", 0.35f); }
             return silk;
         }
 
         static Material Bone()
         {
-            if (bone == null) { bone = new Material(Shader.Find("Universal Render Pipeline/Lit")); bone.SetColor("_BaseColor", new Color(0.78f, 0.74f, 0.62f)); }
+            if (bone == null) { bone = new Material(Core.ShaderLibrary.Lit); bone.SetColor("_BaseColor", new Color(0.78f, 0.74f, 0.62f)); }
             return bone;
         }
 
@@ -149,7 +149,7 @@ namespace Ashvale.Dungeon
             go.transform.position = position;
             go.layer = Layers.Enemy;
             var col = go.AddComponent<CapsuleCollider>(); col.center = new Vector3(0f, 0.9f, 0f); col.height = 1.9f; col.radius = 0.75f;
-            var eggMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var eggMat = new Material(Core.ShaderLibrary.Lit);
             eggMat.SetColor("_BaseColor", new Color(0.78f, 0.86f, 0.62f));
             eggMat.EnableKeyword("_EMISSION"); eggMat.SetColor("_EmissionColor", new Color(0.25f, 0.6f, 0.15f) * 1.4f);
             var body = Prim(PrimitiveType.Sphere, "Sac", go.transform, position + Vector3.up * 0.9f, new Vector3(1.3f, 1.8f, 1.3f), eggMat);

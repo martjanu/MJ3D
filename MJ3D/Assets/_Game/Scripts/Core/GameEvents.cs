@@ -25,6 +25,9 @@ namespace Ashvale.Core
     /// <summary>The chapter's final quest was turned in.</summary>
     public struct ChapterEndedEvent { public int chapter; }
 
+    /// <summary>Raw food went over a fire (any fire, any chapter); each chapter's story decides what that ticks.</summary>
+    public struct FoodCookedEvent { public int count; }
+
     /// <summary>Ask the screen fade to go dark or clear (collapsing, sleeping).</summary>
     public struct FadeRequestEvent { public bool dark; }
 }

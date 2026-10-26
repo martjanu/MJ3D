@@ -27,7 +27,7 @@ namespace Ashvale.UI
         HeroSurvival survival;
         int shownMinute = -1;
         bool showingCold;
-        static string Pct(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f) + "%";
+        static string Pct(float v) => UIFormat.Percent(v);
 
         void Start()
         {

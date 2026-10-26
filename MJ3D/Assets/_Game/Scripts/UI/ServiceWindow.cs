@@ -434,6 +434,6 @@ namespace Ashvale.UI
             if (IsOpen) Refresh();
         }
 
-        static string Pct(float v) => Mathf.RoundToInt(v * 100f) + "%";
+        static string Pct(float v) => UIFormat.Percent(v);
     }
 }

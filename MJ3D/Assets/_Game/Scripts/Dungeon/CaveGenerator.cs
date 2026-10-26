@@ -45,7 +45,9 @@ namespace Ashvale.Dungeon
                 if (Validate(cfg, layout, hasSafeZone, out _) && FloorFeatures.ValidateKeys(layout, out _)) return layout;
                 last = layout;
             }
-            return last;   // should not happen; tests sweep many seeds to make sure
+            // should not happen (tests sweep many seeds); if it does, say so — the floor may lack stairs or a key path
+            Debug.LogError($"[Dungeon] Floor {floor} (seed {masterSeed}) failed validation {MaxAttempts} times; using the last attempt.");
+            return last;
         }
 
         // ------------------------------------------------------------------ layout

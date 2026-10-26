@@ -29,7 +29,7 @@ namespace Ashvale.World
     /// between Town and Dungeon. Created once by <see cref="Bootstrap"/> from Resources/GameRoot.
     /// </summary>
     [DefaultExecutionOrder(-100)]
-    public class GameSession : MonoBehaviour
+    public partial class GameSession : MonoBehaviour
     {
         public const string TitleScene = "Title";
         public const string TownScene = "Town";
@@ -105,14 +105,9 @@ namespace Ashvale.World
         {
             var hero = Hero.Current;
             if (hero == null || !hero.TryGetComponent(out HeroInventory inv) || !Services.TryGet(out GameDatabase db)) return 0;
-            if (itemId != null && itemId.Contains("*"))
-            {
-                int n = 0;   // a pattern ("item_fish_*_raw"): any matching item in the bag
-                for (int i = 0; i < inv.Bag.Capacity; i++) { var it = inv.Bag[i]; if (it != null && ItemDefinition.IdMatches(itemId, it.Definition.id)) n += it.Count; }
-                return n;
-            }
+            if (itemId != null && itemId.Contains("*")) return inv.CountMatching(itemId);   // a pattern ("item_fish_*_raw")
             var def = db.FindItem(itemId);
-            return def != null ? inv.Bag.CountOf(def) : 0;
+            return def != null ? inv.CountOf(def) : 0;   // bags and quick slots: TurnIn takes from both
         }
         /// <summary>In-game time; runs everywhere (town, dungeon, menus) unless the game is paused.</summary>
         public GameClock Clock { get; private set; }
@@ -123,69 +118,6 @@ namespace Ashvale.World
         public Vector3 LoadPosition { get; private set; }
         public float LoadYaw { get; private set; }
         public int LoadFloor { get; private set; }
-        /// <summary>The hero as they were when they last walked into the dungeon (null in town).</summary>
-        public bool HasDungeonEntrySnapshot => dungeonEntry != null;
-
-        SaveData dungeonEntry;
-        SaveData villageExit;
-        /// <summary>Chapter III: everything as it was when tonight's dusk began. Dying before dawn puts it all back.</summary>
-        SaveData duskSnapshot;
-        public bool HasDuskSnapshot => duskSnapshot != null;
-        public void TakeDuskSnapshot() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath) duskSnapshot = CaptureState(); }
-        public void ClearDuskSnapshot() => duskSnapshot = null;
-
-        /// <summary>
-        /// A story checkpoint in Saltreach (the keeper sets off home): if the hero or the one being escorted dies,
-        /// everything goes back to this moment and the hero stands where they stood. Wins over the dusk snapshot.
-        /// </summary>
-        SaveData coastCheckpoint;
-        public bool HasCoastCheckpoint => coastCheckpoint != null;
-        public void TakeCoastCheckpoint() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath) coastCheckpoint = CaptureState(); }
-        public void ClearCoastCheckpoint() => coastCheckpoint = null;
-
-        /// <summary>Back to the coast checkpoint (or, without one, to the start of this dusk). False if there is neither.</summary>
-        public bool RewindCoast(string why)
-        {
-            var snap = coastCheckpoint ?? duskSnapshot;
-            if (snap == null) return false;
-            Flags.Restore(snap.flags);
-            RestoreQuests(snap);
-            ApplyHeroState(snap);
-            Clock.SetTotalMinutes(snap.clockMinutes);
-            if (coastCheckpoint != null)
-            {
-                LoadPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
-                LoadYaw = snap.yaw;
-                RewindReason = why;
-                Travel(string.IsNullOrEmpty(snap.scene) ? CoastScene : snap.scene, ArriveLoad);   // Saltreach, or the ship at sea
-            }
-            else { RewindReason = why; Travel(CoastScene, ArriveCoastRespawn); }
-            return true;
-        }
-
-        /// <summary>Shown once after a rewind (what went wrong).</summary>
-        public string RewindReason { get; set; }
-        bool handlingDeath;
-
-        /// <summary>
-        /// Chapter II: remember the hero exactly as they leave Sunwell. Dying anywhere outside (dunes, temple,
-        /// canyon) puts everything back to this moment and wakes them in the village. Null while inside.
-        /// </summary>
-        public void MarkLeftVillage() { if (Hero.Current != null && Hero.Current.IsAlive) { villageExit = CaptureState(); villageExitAtCamp = false; } }
-        public void MarkInVillage() { villageExit = null; villageExitAtCamp = false; }
-        /// <summary>Slept in the camp tent: dying out in the desert now returns here (as you were after the night).</summary>
-        public void MarkCampCheckpoint() { if (SceneManager.GetActiveScene().name == CoastScene) return; if (Hero.Current != null && Hero.Current.IsAlive && HasCamp) { villageExitAtCamp = true; villageExit = CaptureState(); } }
-        bool villageExitAtCamp;
-
-        /// <summary>Chapter II camp tent (saved). Null = not pitched.</summary>
-        public Vector3? Camp { get; private set; }
-        public bool HasCamp => Camp.HasValue;
-        public void SetCamp(Vector3 at) => Camp = at;
-        public void ClearCamp() { Camp = null; if (villageExitAtCamp) { villageExit = null; villageExitAtCamp = false; } }
-        /// <summary>Where the hero wakes after a camp respawn.</summary>
-        public Vector3 RespawnPosition { get; private set; }
-        public bool HasVillageExitSnapshot => villageExit != null;
-
         void Awake()
         {
             if (Current != null && Current != this) { Destroy(gameObject); return; }
@@ -325,90 +257,6 @@ namespace Ashvale.World
             return go.GetComponent<GameSession>();
         }
 
-        /// <summary>New game from the title screen: name the hero and walk out in front of the guild.</summary>
-        public void BeginNewGame(string heroName)
-        {
-            HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
-            WorldStash.Clear();
-            villageExit = null; villageExitAtCamp = false; Camp = null;
-            Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
-            Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
-            if (Application.CanStreamedLevelBeLoaded(HomesteadScene)) { BeginChapter0(); return; }
-            Travel(TownScene, ArriveNewGame);
-        }
-
-        /// <summary>Chapter 0 (the tutorial): a weaker hero — every attribute at 1 with the points to raise them all to 5,
-        /// no spells yet (the cellar's books teach them) — on his homestead in the forest. He leaves for Ashvale exactly as
-        /// Chapter I used to start him.</summary>
-        public void BeginChapter0()
-        {
-            Flags.Set("chapter0_started", true);
-            var hero = Hero.Current;
-            if (hero != null)
-            {
-                var st = hero.Stats;
-                var attrs = st.CopyBaseAttributes();
-                int points = 0;
-                for (int i = 0; i < attrs.Length; i++) { points += Mathf.RoundToInt(attrs[i]) - Chapter0StartAttribute; attrs[i] = Chapter0StartAttribute; }
-                st.SetState(st.Level, st.Xp, Mathf.Max(0, points), attrs);
-                st.AttributeCap = Chapter0AttributeCap;
-                var caster = hero.GetComponent<Skills.SkillCaster>();
-                if (caster != null) caster.ForgetAll();
-                hero.Damageable.Health.Fill(); hero.Mana.Fill(); hero.Stamina.Fill();
-            }
-            Travel(HomesteadScene, ArriveChapter0);
-        }
-
-        /// <summary>Chapter 0 is over: the cart has left the homestead and Chapter I opens as it always did (the newcomer on the cart).</summary>
-        public void BeginChapter1()
-        {
-            Flags.Set("chapter0_done", true);
-            var hero = Hero.Current;
-            if (hero != null) hero.Stats.AttributeCap = 0;
-            Quests.RemoveWhere(id => id.StartsWith("q_ch0"));
-            Travel(TownScene, ArriveNewGame);
-        }
-
-        /// <summary>The attribute cap follows the chapter (a loaded Chapter 0 save keeps it; anything later has none).</summary>
-        public void ApplyChapterRules()
-        {
-            var hero = Hero.Current;
-            if (hero != null) hero.Stats.AttributeCap = Flags.Has("chapter0_started") && !Flags.Has("chapter0_done") ? Chapter0AttributeCap : 0;
-        }
-
-        /// <summary>After the teleport incident: the hero wakes near a desert village far from home (Chapter II).</summary>
-        public void BeginChapter2()
-        {
-            Flags.Set("chapter2_started", true);
-            // a new chapter starts with a clean quest log: everything from Ashvale is behind you
-            Quests.RemoveWhere(id => !id.StartsWith("q_ch2") && !id.StartsWith("q_ch3"));
-            Travel(DesertScene, ArriveChapter2);
-        }
-
-        /// <summary>The crossing is over: the hero comes over the last dune above Saltreach (Chapter III).</summary>
-        public void BeginChapter3()
-        {
-            Flags.Set("chapter3_started", true);
-            Quests.RemoveWhere(id => !id.StartsWith("q_ch3"));
-            if (HasCamp) Desert.CampTent.PackUp();   // the kit back in the bag: in Saltreach it goes up in the town hall
-            if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
-            villageExit = null; villageExitAtCamp = false;
-            Travel(CoastScene, ArriveChapter3);
-        }
-
-        /// <summary>Chapter IV: the morning after the Kittiwake went down, aboard the ghost galleon.</summary>
-        public void BeginChapter4()
-        {
-            Flags.Set("chapter4_started", true);
-            Quests.RemoveWhere(id => !id.StartsWith("q_ch4"));
-            ClearCoastCheckpoint();
-            // the night goes by in the fog: wake at eight the next morning
-            double day0 = System.Math.Floor(Clock.TotalMinutes / Survival.GameClock.MinutesPerDay);
-            Clock.SetTotalMinutes((day0 + 1) * Survival.GameClock.MinutesPerDay + 8.0 * 60.0);
-            villageExit = null; villageExitAtCamp = false;
-            Travel(GhostShipScene, ArriveChapter4);
-        }
-
         /// <summary>Back to the title screen: fade, drop the whole game rig, load the title scene.</summary>
         public void QuitToTitle()
         {
@@ -474,6 +322,7 @@ namespace Ashvale.World
             if (StartedInScene) return "Saving is off: this game was started straight from a scene in the editor, not from the title screen.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";
+            if (Homestead.WolvesAtDusk.InProgress) return "Not now — the wolves are at the horse!";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -526,6 +375,7 @@ namespace Ashvale.World
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             ApplyHeroState(data);
             ApplyChapterRules();
+            Platform.Achievements.Sync(Flags, Hero.Current != null ? Hero.Current.Stats.Level : 1);
             LoadPosition = new Vector3(data.posX, data.posY, data.posZ);
             LoadYaw = data.yaw;
             LoadFloor = Mathf.Max(1, data.floor);
@@ -564,126 +414,6 @@ namespace Ashvale.World
             Services.TryGet(out GameDatabase db);
             GameStateMapper.ApplyHero(data, Hero.Current, db);
         }
-
-        // ---------------- death ----------------
-
-        void OnPlayerDied(PlayerDiedEvent e)
-        {
-            Statistics.Deaths++;
-            RecordDeathInSave();
-            if (!handlingDeath) StartCoroutine(AfterDeath());
-        }
-
-        /// <summary>
-        /// Every death counts, wherever it happens (a boss fight, a test of nerve at sea, a rewind to a checkpoint):
-        /// the count is written straight into the save file, so neither a reload nor a fight that can't be saved
-        /// mid-way loses it. Only the death count changes in the file — nothing else of the save is touched.
-        /// </summary>
-        void RecordDeathInSave()
-        {
-            if (Cinematics.CutsceneGallery.Testing || StartedInScene || !SaveSystem.Exists()) return;
-            var data = SaveSystem.Read();
-            if (data == null || data.statistics == null || data.statistics.deaths >= Statistics.Deaths) return;
-            data.statistics.deaths = Statistics.Deaths;
-            SaveSystem.Write(data);
-        }
-
-        /// <summary>
-        /// Died in the dungeon: back to the moment you entered it (XP, loot, gold, used potions, floor
-        /// progress all revert; time and statistics keep going) and wake up at the cave in town.
-        /// Chapter II, died outside Sunwell: back to the moment you left the village, waking in Sunwell.
-        /// Died elsewhere: load the last save, or (no save yet) wake at the guild.
-        /// </summary>
-        IEnumerator AfterDeath()
-        {
-            handlingDeath = true;
-            yield return new WaitForSeconds(deathScreenSeconds);
-            handlingDeath = false;
-            refreshAfterDeath = true;   // however it comes back, you wake half-fed, half-rested, healed
-            var hero = Hero.Current;
-            if (hero == null || hero.IsAlive) yield break;
-
-            if (Desert.SandwormFight.HandleDeath()) yield break;   // the Chapter II opening fight just restarts
-            if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
-            if (Cinematics.BossTest.HandleDeath()) yield break;    // a boss test scene: just back on your feet
-
-            // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
-            if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)
-            {
-                var snap = dungeonEntry;
-                dungeonEntry = null;
-                Flags.Restore(snap.flags);
-                RestoreQuests(snap);
-                ApplyHeroState(snap);
-                Hold = GameStateMapper.RestoreDungeon(snap.hold);   // the hold as it was when you went down
-                RewindReason = "You wake at the top of the black stairs, gasping, as if you'd never gone down.";
-                Travel(GhostShipScene, ArriveFromHold);
-                yield break;
-            }
-            if (DungeonManager.Current != null && dungeonEntry != null)
-            {
-                var snap = dungeonEntry;
-                dungeonEntry = null;
-                Dungeon = snap.dungeon.exists ? GameStateMapper.RestoreDungeon(snap.dungeon) : (Dungeon != null ? Dungeon.Fresh() : null);
-                Flags.Restore(snap.flags);
-                RestoreQuests(snap);
-                ApplyHeroState(snap);
-                Travel(TownScene, ArriveFromDungeon);
-                yield break;
-            }
-            // Chapter II: died out in the Sunscar (dunes, temple, canyon) — wake in Sunwell, as you were when you left it
-            if (villageExit != null)   // only ever set in Chapter II, by leaving Sunwell
-            {
-                var snap = villageExit;
-                bool atCamp = villageExitAtCamp && snap.hasCamp;
-                if (!atCamp) villageExit = null;   // the tent stays a checkpoint until you sleep elsewhere or pack it up
-                villageExitAtCamp = atCamp;
-                if (snap.dungeon != null && snap.dungeon.exists) Dungeon = GameStateMapper.RestoreDungeon(snap.dungeon);
-                Flags.Restore(snap.flags);
-                RestoreQuests(snap);
-                ApplyHeroState(snap);
-                Camp = snap.hasCamp ? new Vector3(snap.campX, snap.campY, snap.campZ) : (Vector3?)null;
-                RespawnPosition = new Vector3(snap.posX, snap.posY, snap.posZ);
-                Travel(DesertScene, atCamp ? ArriveCampRespawn : ArriveVillageRespawn);
-                yield break;
-            }
-            // Chapter III: died in the night in Saltreach — back to the start of this dusk, waking by the fountain
-            string here = SceneManager.GetActiveScene().name;
-            if ((here == CoastScene || here == VoyageScene) && coastCheckpoint != null && RewindCoast(here == VoyageScene ? "Again. Hold the deck." : "You fall... and wake where it began.")) yield break;
-            if (SceneManager.GetActiveScene().name == CoastScene && duskSnapshot != null)
-            {
-                var snap = duskSnapshot;
-                Flags.Restore(snap.flags);
-                RestoreQuests(snap);
-                ApplyHeroState(snap);
-                Clock.SetTotalMinutes(snap.clockMinutes);
-                Travel(CoastScene, ArriveCoastRespawn);
-                yield break;
-            }
-            if (LoadGame()) yield break;
-
-            // Nothing to go back to (test scenes, or starving before the first save).
-            var dm = DungeonManager.Current;
-            var spawn = SpawnPoint.Find(ArriveNewGame);
-            hero.Revive(dm != null ? dm.RespawnPosition : spawn != null ? spawn.transform.position : hero.transform.position);
-            WakeAfterDeath();
-        }
-
-        bool refreshAfterDeath;
-        /// <summary>Waking from a death (back at the last save or checkpoint): full health and mana, and food,
-        /// energy and water all at half, whatever they were when that save was made.</summary>
-        void WakeAfterDeath()
-        {
-            refreshAfterDeath = false;
-            var hero = Hero.Current;
-            if (hero == null) return;
-            if (hero.TryGetComponent(out Survival.HeroSurvival sv)) sv.Restore(DeathNeeds, 1f - DeathNeeds);
-            if (hero.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(dn.BodyTemp, DeathNeeds);
-            hero.Damageable.Health.Fill();
-            hero.Mana.Fill();
-            hero.Stamina.Fill();
-        }
-        public const float DeathNeeds = 0.5f;
 
         /// <summary>
         /// Spawns the persistent rig once, after the first scene loaded. Scenes that bring their own hero

@@ -24,6 +24,25 @@ namespace Ashvale.Tests
         [TearDown]
         public void TearDown() { try { Directory.Delete(dir, true); } catch { } }
 
+        [Test]
+        public void LegacyFolder_SaveIsCopied_NeverMoved_AndNeverOverwrites()
+        {
+            string old = Path.Combine(dir, "DefaultCompany", "MJ3D"), now = Path.Combine(dir, "MJStudio", "Ashvale");
+            Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, SaveSystem.FileName), "old");
+            File.WriteAllText(Path.Combine(old, SaveSystem.FileName + ".bak"), "older");
+            Assert.IsTrue(SaveSystem.CopyLegacySave(old, now));
+            Assert.AreEqual("old", File.ReadAllText(Path.Combine(now, SaveSystem.FileName)));
+            Assert.AreEqual("older", File.ReadAllText(Path.Combine(now, SaveSystem.FileName + ".bak")));
+            Assert.IsTrue(File.Exists(Path.Combine(old, SaveSystem.FileName)), "the old save stays where it was");
+            File.WriteAllText(Path.Combine(now, SaveSystem.FileName), "new");
+            File.WriteAllText(Path.Combine(old, SaveSystem.FileName), "changed");
+            Assert.IsFalse(SaveSystem.CopyLegacySave(old, now), "a save in the new folder is never replaced");
+            Assert.AreEqual("new", File.ReadAllText(Path.Combine(now, SaveSystem.FileName)));
+            Assert.IsFalse(SaveSystem.CopyLegacySave(now, now));
+            Assert.IsFalse(SaveSystem.CopyLegacySave(Path.Combine(dir, "nothing"), Path.Combine(dir, "empty")));
+        }
+
         static SaveData Sample()
         {
             var d = new SaveData { scene = "Town", posX = 1.5f, posZ = -3f, yaw = 90f, clockMinutes = 1234.5, floor = 0 };

@@ -35,6 +35,17 @@ namespace Ashvale.World
 
         void Awake() => Active = true;
 
+        /// <summary>The chapter the save is in (0 = the homestead … 5 = Vellmark); -1 with no save.</summary>
+        public static int SavedChapter()
+        {
+            if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter5()) return 5;
+            if (SaveInChapter4()) return 4;
+            if (SaveInChapter3()) return 3;
+            if (SaveInChapter2()) return 2;
+            return SaveInChapter0() ? 0 : 1;
+        }
+
         /// <summary>The saved game has reached Chapter II (the Sunscar), so the title shows Sunwell.</summary>
         public static bool SaveInChapter2()
         {
@@ -297,7 +308,7 @@ namespace Ashvale.World
                 tree.transform.localScale = new Vector3(h * 0.32f, h, h * 0.32f);
                 tree.AddComponent<MeshFilter>().sharedMesh = cone;
                 var r = tree.AddComponent<MeshRenderer>();
-                r.sharedMaterial = treeMaterial != null ? treeMaterial : (treeMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit")));
+                r.sharedMaterial = treeMaterial != null ? treeMaterial : (treeMaterial = new Material(Core.ShaderLibrary.Unlit));
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 block.SetColor("_BaseColor", treeColor);
                 r.SetPropertyBlock(block);

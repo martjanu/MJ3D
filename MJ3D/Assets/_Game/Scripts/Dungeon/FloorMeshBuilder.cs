@@ -39,6 +39,7 @@ namespace Ashvale.Dungeon
             r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             go.AddComponent<MeshCollider>().sharedMesh = mesh;
             go.isStatic = true;
+            Core.RuntimeAssetOwner.Own(go, mesh);   // freed with the chunk when the floor is cleared
         }
 
         static Mesh BuildGround(FloorLayout L, int cx, int cy)

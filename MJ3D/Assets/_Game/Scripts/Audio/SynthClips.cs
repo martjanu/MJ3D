@@ -14,7 +14,8 @@ namespace Ashvale.Audio
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
-    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery }
+    public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery,
+        HomesteadDay, HomesteadNight, TitleHomestead }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
 
     /// <summary>
@@ -313,6 +314,14 @@ namespace Ashvale.Audio
                     "69:1,73:1,76:2,76:0.5,78:0.5,76:1,73:2,74:1,78:1,81:2,80:1,78:1,76:4,0:1,76:1,78:1,80:1,81:2,83:1,81:1,80:1,78:1,76:2,73:2,69:4,0:2", 3);
                 case MusicKind.VmCrownHill: return Pad("music_vm_crownhill", new[] { "41,48,53,57", "46,53,58,62", "48,55,60,64", "41,48,53,57", "38,45,50,57", "46,53,58,62", "48,52,55,60", "41,48,53,57" }, 3.6f, 0.2f, 0.05f, 1,
                     "77:2,76:1,74:1,72:2,74:1,76:1,77:2,79:2,81:4,0:2,79:1,77:1,76:2,74:1,72:1,70:2,72:2,69:4,0:4", 1);
+                // Chapter 0, the homestead: a slow folk air in G over open chords (the quiet life), a hushed night, and the
+                // title's version of it when the save is still at home
+                case MusicKind.HomesteadDay: return Pad("music_homestead_day", new[] { "43,50,55,59", "40,47,52,55", "36,43,48,52", "38,45,50,54" }, 5f, 0.17f, 0.05f, 0,
+                    "67:2,71:1,74:1,72:2,71:2,69:4,0:2,67:2,69:1,71:1,72:2,74:2,71:4,0:6", 0);
+                case MusicKind.HomesteadNight: return Pad("music_homestead_night", new[] { "40,47,52,55", "36,43,48,52", "43,50,55,59", "38,45,50,54" }, 6.5f, 0.14f, 0f, 0,
+                    "64:3,0:3,67:2,66:2,64:6,0:8", 0);
+                case MusicKind.TitleHomestead: return Pad("music_title_homestead", new[] { "43,50,55,59", "40,47,52,55", "36,43,48,52", "38,45,50,54" }, 6f, 0.2f, 0f, 1,
+                    "74:3,72:1,71:2,67:2,69:4,0:4,71:2,72:2,74:4,0:8", 0);
                 case MusicKind.VmGardens: return Pad("music_vm_gardens", new[] { "48,55,60,64", "45,52,57,60", "41,48,53,57", "43,50,55,59" }, 5.5f, 0.18f, 0f, 0,
                     "79:3,76:1,77:2,79:2,0:2,81:2,79:2,76:4,0:6,72:2,74:2,76:3,74:1,72:4,0:8", 0);
                 case MusicKind.VmLowtown: return Pad("music_vm_lowtown", new[] { "45,52,57,60", "41,48,53,57", "43,50,55,59", "40,47,52,56", "45,52,57,60", "38,45,50,53", "40,47,52,56", "45,52,57,60" }, 3.4f, 0.21f, 0.08f, 1,
