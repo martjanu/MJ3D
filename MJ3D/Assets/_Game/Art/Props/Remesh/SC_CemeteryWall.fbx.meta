@@ -3,11 +3,26 @@ guid: 6ceb253c45efbf24e9d4ae9fa7b7656a
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Main_SC_CemeteryWall
+    second: {fileID: 2100000, guid: 5ff9f89c64474b449989c6c00ded1710, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Mortar
+    second: {fileID: 2100000, guid: b9b3e229dc9c6ef498b71a9c1af911f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Stone
+    second: {fileID: 2100000, guid: 8e35b0b0ffa32fe4b8abe9844ce43f07, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
-    materialSearch: 1
+    materialImportMode: 1
+    materialName: 1
+    materialSearch: 0
     materialLocation: 1
   animations:
     legacyGenerateAnimations: 4

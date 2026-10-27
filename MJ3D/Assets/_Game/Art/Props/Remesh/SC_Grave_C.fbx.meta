@@ -3,11 +3,26 @@ guid: f418b78a098c77a4187654dfa980a9a6
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Carve
+    second: {fileID: 2100000, guid: fbd99b6a2539fb54c9697b08f0c48819, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Lichen
+    second: {fileID: 2100000, guid: 5a1431c5dfceeaa40ba5eb3af0ffb802, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Main_SC_Grave_C
+    second: {fileID: 2100000, guid: 31b63b14ccd72804c8353b9c2a616119, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
-    materialSearch: 1
+    materialImportMode: 1
+    materialName: 1
+    materialSearch: 0
     materialLocation: 1
   animations:
     legacyGenerateAnimations: 4

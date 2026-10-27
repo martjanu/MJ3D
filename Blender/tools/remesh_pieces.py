@@ -316,9 +316,9 @@ def carve(u, X, marks):
 
 def moss(u, X, rng, n):
     for _ in range(n):
-        x = rng.uniform(-0.42, 0.3); y = rng.uniform(-0.45, -0.05); w = rng.uniform(0.08, 0.2); h = rng.uniform(0.04, 0.1)
-        z = 0.5 if rng.random() < 0.5 else -0.56
-        u.box(X["moss"], x, x + w, y, y + h, z, z + 0.06)
+        x = rng.uniform(-0.45, 0.35); y = rng.uniform(-0.38, -0.12); w = rng.uniform(0.05, 0.12); h = rng.uniform(0.03, 0.06)
+        z = 0.5 if rng.random() < 0.5 else -0.53
+        u.box(X["moss"], x, x + w, y, y + h, z, z + 0.03)
 
 def arc(cx, cy, rx, ry, a0, a1, n):
     return [(cx + math.cos(math.radians(a0 + (a1 - a0) * k / n)) * rx, cy + math.sin(math.radians(a0 + (a1 - a0) * k / n)) * ry) for k in range(n + 1)]
@@ -359,7 +359,7 @@ def sc_open_grave(c, X):    # box (0.9, 0.05, 1.9) on the ground: the dark pit (
     u = U("SC_OpenGrave", (0.05, 0.04, 0.04)); earth = X["earth"]
     u.box(None, -0.42, 0.42, -0.5, 0.5, -0.46, 0.46)
     for (x0, x1, z0, z1) in [(-0.56, -0.42, -0.56, 0.56), (0.42, 0.56, -0.56, 0.56), (-0.42, 0.42, -0.56, -0.46), (-0.42, 0.42, 0.46, 0.56)]:
-        u.box(earth, x0, x1, -0.5, 1.4, z0, z1)
+        u.box(earth, x0, x1, -0.5, 0.8, z0, z1)
     u.sphere(earth, 1.0, 0.0, 0.0, 0.45, 7.0, 0.42, seg=(10, 6), smooth=False, cut_below=0.0)
     u.sphere(earth, 0.85, 0.0, 0.32, 0.22, 3.5, 0.14, seg=(8, 5), smooth=False, cut_below=0.0)
     u.sphere(earth, 1.15, 0.0, -0.35, 0.18, 2.5, 0.12, seg=(8, 5), smooth=False, cut_below=0.0)
@@ -395,8 +395,8 @@ def build_all(builders=None, coll="Remesh"):
     if c.name not in bpy.context.scene.collection.children: bpy.context.scene.collection.children.link(c)
     for o in list(c.objects): bpy.data.objects.remove(o, do_unlink=True)
     X = mats()
-    X.update({"carve": mat("RMX_Carve", (0.27, 0.27, 0.26)), "moss": mat("RMX_Lichen", (0.42, 0.47, 0.30)),
-              "earth": mat("RMX_Earth", (0.30, 0.22, 0.15)), "wood": mat("RMX_Wood", (0.42, 0.30, 0.19))})
+    X.update({"carve": mat("RMX_Carve", (0.27, 0.27, 0.26)), "moss": mat("RMX_Lichen", (0.33, 0.37, 0.29)),
+              "earth": mat("RMX_Earth", (0.19, 0.13, 0.08)), "wood": mat("RMX_Wood", (0.42, 0.30, 0.19))})
     out = []
     for i, fn in enumerate(builders or BUILDERS):
         ob = fn(c, X); ob.location = ((i % 8) * 2.5, (i // 8) * 2.5, 0); out.append(ob.name)

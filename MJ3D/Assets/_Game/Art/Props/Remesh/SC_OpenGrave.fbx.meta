@@ -3,11 +3,26 @@ guid: da8673ba37d0f204b81ff9e3d8b0a9ba
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Earth
+    second: {fileID: 2100000, guid: 2d13743d3b5970044b904316d0a99acf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Main_SC_OpenGrave
+    second: {fileID: 2100000, guid: 6f0d841e84a330947a8846f9c12cf0b1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: RMX_Wood
+    second: {fileID: 2100000, guid: 95c0e6a0fe6cd1d4c8d2efe610ad3aae, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
-    materialSearch: 1
+    materialImportMode: 1
+    materialName: 1
+    materialSearch: 0
     materialLocation: 1
   animations:
     legacyGenerateAnimations: 4

@@ -53,6 +53,7 @@ namespace Ashvale.EditorTools
                 var scene = BuilderUtil.OpenScene(path);
                 var r = GameObject.Find(root);
                 int n = r != null ? Apply(r.transform, map) : 0;
+                if (r != null && map == Cemetery) SettleOnTerrain(r.transform);
                 EditorSceneManager.MarkSceneDirty(scene);
                 EditorSceneManager.SaveScene(scene);
                 Debug.Log("[Remesh] " + scene.name + " / " + root + ": " + n);
@@ -94,6 +95,26 @@ namespace Ashvale.EditorTools
                 n++;
             }
             return n;
+        }
+
+        /// <summary>The cemetery was laid out before the hill was reshaped: some graves sank under it, some float. Gravestones
+        /// stand with their foot a little in the ground; open graves lie on the slope.</summary>
+        public static void SettleOnTerrain(Transform root)
+        {
+            var ter = Terrain.activeTerrain; if (ter == null) return;
+            foreach (Transform t in root)
+            {
+                var p = t.position;
+                float h = ter.SampleHeight(p) + ter.transform.position.y;
+                if (t.name == "Gravestone") t.position = new Vector3(p.x, h + t.lossyScale.y / 2f - 0.08f, p.z);
+                else if (t.name == "Open Grave")
+                {
+                    var tp = p - ter.transform.position;
+                    var normal = ter.terrainData.GetInterpolatedNormal(tp.x / ter.terrainData.size.x, tp.z / ter.terrainData.size.z);
+                    float yaw = t.eulerAngles.y;
+                    t.SetPositionAndRotation(new Vector3(p.x, h + 0.02f, p.z), Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0f, yaw, 0f));
+                }
+            }
         }
 
         /// <summary>A textured (world-tiled) material as a flat one in its texture's average colour: the models carry their
