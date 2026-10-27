@@ -75,6 +75,7 @@ namespace Ashvale.City
                 l.transform.SetParent(transform, false);
                 l.transform.position = new Vector3(c.x + Mathf.Cos(aa) * Radius * 0.8f, y + 4f, c.z + Mathf.Sin(aa) * Radius * 0.8f);
                 l.type = LightType.Point; l.range = 16f; l.intensity = 2.2f; l.color = new Color(1f, 0.72f, 0.42f); l.shadows = LightShadows.None;
+                Audio.FireSound.Add(l.gameObject, Audio.FireSound.Size.Torch);
             }
         }
 

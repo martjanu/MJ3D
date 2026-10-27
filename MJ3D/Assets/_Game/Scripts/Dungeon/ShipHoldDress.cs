@@ -84,6 +84,7 @@ namespace Ashvale.Dungeon
                     int yc = Mathf.FloorToInt(L.height * 0.5f), y = -1;
                     for (int yy = side < 0 ? 0 : L.height - 1; side < 0 ? yy < yc : yy > yc; yy -= side) if (L.IsOpen(x, yy)) { y = yy; break; }
                     if (y < 0 || x % 2 != 0) continue;
+                    if (L.IsNiche(x, side < 0 ? y - 1 : y + 1)) continue;   // a stairway is set into the hull here: no rib across its mouth
                     float z = side < 0 ? y * cs : (y + 1) * cs;
                     var basePos = new Vector3((x + 0.5f) * cs, 0f, z);
                     var rot = Quaternion.LookRotation(new Vector3(0f, 0f, -side));
@@ -107,6 +108,8 @@ namespace Ashvale.Dungeon
                 Vector2Int c = ch.center; int dir = rng.Chance(0.5f) ? 1 : -1;
                 int steps = 0;
                 while (L.IsOpen(c.x, c.y + dir) && steps++ < 12) c.y += dir;
+                // not in a stairway's mouth: hang it on the plain hull beside it
+                if (L.IsNiche(c.x, c.y + dir)) c.x += L.IsOpen(c.x + 1, c.y) && !L.IsOpen(c.x + 1, c.y + dir) ? 1 : -1;
                 Vector3 wall = new Vector3(0f, 0f, dir);
                 Vector3 p = L.CellToWorld(c) + wall * (cs * 0.5f - 0.18f) + Vector3.up * (h * 0.72f);
                 bool lit = n == 0 || rng.Chance(0.45f);   // the one by the ladder always burns, a few others still do

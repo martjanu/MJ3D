@@ -35,7 +35,7 @@ namespace Ashvale.Audio
         bool bossFight;
         float musicTarget = 1f, musicFade = 1f;
         AudioSource musicFront, musicBack;
-        float nextCheck;
+        float nextCheck, nextFires;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Spawn()
@@ -134,6 +134,14 @@ namespace Ashvale.Audio
             bool sea = amb == AmbienceKind.Sea || amb == AmbienceKind.SeaNight;
             seaGain = Mathf.MoveTowards(seaGain, sea ? Mathf.Clamp01(SeaProximity) : 1f, Time.unscaledDeltaTime * 0.6f);
             ambience.volume = GameSettings.MasterVolume * GameSettings.EffectsVolume * 0.8f * seaGain;
+            // the fires near the hero crackle
+            if (Time.unscaledTime >= nextFires)
+            {
+                nextFires = Time.unscaledTime + 0.2f;
+                var hero = Player.Hero.Current;
+                FireSound.UpdateAll(hero != null ? hero.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero),
+                                    GameSettings.MasterVolume * GameSettings.EffectsVolume);
+            }
         }
 
         void Decide()

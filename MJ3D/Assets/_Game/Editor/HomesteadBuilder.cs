@@ -559,7 +559,7 @@ namespace Ashvale.EditorTools
             var fire = Dungeon.KitProps.Spawn("Campfire", p, HomesteadMap.FirePit, 0f, 1f);
             if (fire == null) Cyl("Fire Pit", p, HomesteadMap.FirePit + Vector3.up * 0.15f, new Vector3(1.4f, 0.3f, 1.4f), mStone, wallLayer, true);
             var sp = new GameObject("Fire Pit (cook)").AddComponent<ServicePoint>(); sp.transform.SetParent(p, false); sp.transform.position = HomesteadMap.FirePit;
-            sp.serviceId = ServicePoint.Campfire; sp.range = 2.6f; sp.gameObject.layer = interactLayer; var sc = sp.gameObject.AddComponent<SphereCollider>(); sc.radius = 0.9f; sc.center = Vector3.up * 0.4f;
+            Audio.FireSound.Add(sp.gameObject, Audio.FireSound.Size.Hearth); sp.serviceId = ServicePoint.Campfire; sp.range = 2.6f; sp.gameObject.layer = interactLayer; var sc = sp.gameObject.AddComponent<SphereCollider>(); sc.radius = 0.9f; sc.center = Vector3.up * 0.4f;
             foreach (var l in new[] { 0f, 1f, 2f }) Place("rock_largeA", p, c + new Vector3(Mathf.Sin((l * 120f + 40f) * Mathf.Deg2Rad) * (r + 1.5f), 0f, Mathf.Cos((l * 120f + 40f) * Mathf.Deg2Rad) * (r + 1.5f)), l * 50f, 1.2f);
         }
 

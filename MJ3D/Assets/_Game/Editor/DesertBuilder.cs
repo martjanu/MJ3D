@@ -796,6 +796,7 @@ namespace Ashvale.EditorTools
                 var lg = new GameObject("Fire Light"); lg.transform.SetParent(b, false); lg.transform.position = p + Vector3.up * 1.6f;
                 var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.3f); l.range = 12f; l.intensity = 2.4f; l.shadows = LightShadows.None;
                 lamps.Add(l);
+                Audio.FireSound.Add(lg, Audio.FireSound.Size.Brazier);
                 var fire = KitFire(b, p + Vector3.up * 1.1f);
             }
             return lamps;

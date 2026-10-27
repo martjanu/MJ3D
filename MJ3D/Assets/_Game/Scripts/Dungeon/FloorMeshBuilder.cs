@@ -49,7 +49,7 @@ namespace Ashvale.Dungeon
             for (int y = cy; y < Mathf.Min(cy + Chunk, L.height); y++)
                 for (int x = cx; x < Mathf.Min(cx + Chunk, L.width); x++)
                 {
-                    if (!L.IsOpen(x, y)) continue;
+                    if (!L.IsOpen(x, y)) continue;   // a stairway niche has no ground: its model carries its own steps
                     Quad(v, t, uv, new Vector3(x * s, 0f, y * s), new Vector3(0f, 0f, s), new Vector3(s, 0f, 0f));
                 }
             return Make("Ground", v, t, uv);
@@ -66,14 +66,19 @@ namespace Ashvale.Dungeon
                     float x0 = x * s, x1 = x0 + s, z0 = y * s, z1 = z0 + s;
                     // top
                     Quad(v, t, uv, new Vector3(x0, h, z0), new Vector3(0f, 0f, s), new Vector3(s, 0f, 0f));
-                    // sides facing open cells (normals point into the open cell)
-                    if (L.IsOpen(x, y - 1)) Quad(v, t, uv, new Vector3(x0, 0f, z0), new Vector3(0f, h, 0f), new Vector3(s, 0f, 0f));
-                    if (L.IsOpen(x, y + 1)) Quad(v, t, uv, new Vector3(x1, 0f, z1), new Vector3(0f, h, 0f), new Vector3(-s, 0f, 0f));
-                    if (L.IsOpen(x - 1, y)) Quad(v, t, uv, new Vector3(x0, 0f, z1), new Vector3(0f, h, 0f), new Vector3(0f, 0f, -s));
-                    if (L.IsOpen(x + 1, y)) Quad(v, t, uv, new Vector3(x1, 0f, z0), new Vector3(0f, h, 0f), new Vector3(0f, 0f, s));
+                    // sides facing open cells (normals point into the open cell); a stairway's niche is open on its room side
+                    var room = Landing(L, x, y);
+                    if (L.IsOpen(x, y - 1) && room != new Vector2Int(x, y - 1)) Quad(v, t, uv, new Vector3(x0, 0f, z0), new Vector3(0f, h, 0f), new Vector3(s, 0f, 0f));
+                    if (L.IsOpen(x, y + 1) && room != new Vector2Int(x, y + 1)) Quad(v, t, uv, new Vector3(x1, 0f, z1), new Vector3(0f, h, 0f), new Vector3(-s, 0f, 0f));
+                    if (L.IsOpen(x - 1, y) && room != new Vector2Int(x - 1, y)) Quad(v, t, uv, new Vector3(x0, 0f, z1), new Vector3(0f, h, 0f), new Vector3(0f, 0f, -s));
+                    if (L.IsOpen(x + 1, y) && room != new Vector2Int(x + 1, y)) Quad(v, t, uv, new Vector3(x1, 0f, z0), new Vector3(0f, h, 0f), new Vector3(0f, 0f, s));
                 }
             return Make("Walls", v, t, uv);
         }
+
+        /// <summary>The open cell a stairway niche at (x, y) opens onto; <see cref="FloorLayout.NoCell"/> for any other wall.</summary>
+        static Vector2Int Landing(FloorLayout L, int x, int y)
+            => L.upNiche.x == x && L.upNiche.y == y ? L.upLanding : L.downNiche.x == x && L.downNiche.y == y ? L.downLanding : FloorLayout.NoCell;
 
         static bool NearOpen(FloorLayout L, int x, int y)
         {

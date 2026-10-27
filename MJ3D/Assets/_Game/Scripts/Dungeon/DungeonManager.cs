@@ -80,7 +80,14 @@ namespace Ashvale.Dungeon
         public FloorLayout Layout { get; private set; }
         public bool IsLoading { get; private set; }
         /// <summary>Where the placeholder death screen revives the hero (next to this floor's up stairs).</summary>
-        public Vector3 RespawnPosition => Layout != null ? Layout.CellToWorld(ArrivalCell(Layout.stairsUp)) : transform.position;
+        public Vector3 RespawnPosition => Layout != null ? Layout.CellToWorld(StandCell(true)) : transform.position;
+
+        /// <summary>The wall height this floor was built with (the stairways scale to it).</summary>
+        public float FloorWallHeight { get; private set; } = 2.2f;
+
+        /// <summary>Where you arrive by the stairs up / down: in front of the stairway in the wall, or beside loose stairs.</summary>
+        Vector2Int StandCell(bool up) => up ? (Layout.HasUpNiche ? Layout.upLanding : ArrivalCell(Layout.stairsUp))
+                                            : (Layout.HasDownNiche ? Layout.downLanding : ArrivalCell(Layout.stairsDown));
         public float ClearedPercent => State != null && CurrentFloor > 0 ? State.ClearedPercent(CurrentFloor) : 0f;
 
         Transform propsRoot, enemiesRoot, staging;
@@ -265,7 +272,13 @@ namespace Ashvale.Dungeon
                 queen = null;
                 long genMs = sw.ElapsedMilliseconds;
                 if (dungeonId == "temple" && floor == LastFloor) TempleFeatures.CarveHall(Layout);   // a hall big enough for the giant priest
-                FloorMeshBuilder.Build(Layout, config, floorRoot.transform, IsHallFloor(floor) ? ChainedHall.WallHeight : Handmade(floor) ? 4.5f : config.wallHeight);
+                FloorWallHeight = IsHallFloor(floor) ? ChainedHall.WallHeight : Handmade(floor) ? 4.5f : config.wallHeight;
+                // the stairs go into a wall near where they'd stand (not on the Chained Hall, whose ways are its own stairs;
+                // no way down at a branch's end, the boss floor's sealed gate or an expedition's last floor)
+                bool lastExp = !IsHollow && floor >= LastFloor;
+                StairNiche.Assign(Layout, !IsHallFloor(floor),
+                    !IsHallFloor(floor) && !IsBossFloor && !(lastExp && !IsHold) && !(IsHold && HoldFloors.Down(floor) < 0));
+                FloorMeshBuilder.Build(Layout, config, floorRoot.transform, FloorWallHeight);
                 if (IsHallFloor(floor)) ChainedHall.Geometry(Layout, holdLook, floorRoot.transform, propsRoot);
                 Physics.SyncTransforms();
                 floorRoot.Build();
@@ -288,7 +301,7 @@ namespace Ashvale.Dungeon
 
                 if (hero != null)
                 {
-                    var arrive = IsHallFloor(floor) ? HallArrival(prevFloor) : Layout.CellToWorld(ArrivalCell(fromAbove ? Layout.stairsUp : Layout.stairsDown));
+                    var arrive = IsHallFloor(floor) ? HallArrival(prevFloor) : Layout.CellToWorld(fromAbove ? StandCell(true) : StandCell(false));
                     if (UnityEngine.AI.NavMesh.SamplePosition(arrive, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) arrive = hit.position;
                     hero.transform.position = arrive;   // move first so the agent attaches to the new NavMesh
                     hero.Movement.Agent.enabled = true;

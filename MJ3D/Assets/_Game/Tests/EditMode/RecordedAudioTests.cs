@@ -19,6 +19,19 @@ namespace Ashvale.Tests
                 Assert.IsTrue(RecordedClips.Count(k) > 0 || SynthClips.Sfx(k) != null, k + " would be silent");
         }
 
+        /// <summary>Every track has its real-instrument render: the melodic ones from Tools/render_music.py, the dark
+        /// ones (caves, temple, canyon, the ghost ship) from Tools/render_dark_music.py. The synth stays the fallback.</summary>
+        [Test]
+        public void EveryMusic_IsRendered_AndKeepsItsSynth()
+        {
+            foreach (MusicKind k in System.Enum.GetValues(typeof(MusicKind)))
+            {
+                if (k == MusicKind.None) continue;
+                Assert.IsNotNull(RecordedClips.Music(k), k + " has no rendered track");
+                Assert.IsNotNull(SynthClips.Music(k), k + " lost its synth fallback");
+            }
+        }
+
         [Test]
         public void EveryAmbience_HasARecordingOrASynth()
         {
@@ -64,6 +77,9 @@ namespace Ashvale.Tests
         [TestCase("HS_Grass", SfxKind.StepGrass)]
         [TestCase("HS_Dirt", SfxKind.StepDirt)]
         [TestCase("Pier Walk", SfxKind.StepWood)]
+        [TestCase("Temple Floor", SfxKind.StepStone)]   // the Temple of the Sun's generated floors
+        [TestCase("Hold Planks", SfxKind.StepWood)]
+        [TestCase("Cave_Ground", SfxKind.StepDirt)]
         public void Surface_FromName(string name, SfxKind expected) => Assert.AreEqual(expected, Footsteps.ByName(name));
 
         [Test]

@@ -20,11 +20,13 @@ The Silent Ghost, the Chaplain (great ghost), the Rag Man scarecrow and the Bone
   - *RPG Audio* (https://kenney.nl/assets/rpg-audio): footstep00–09 (StepDirt), cloth1–4 + handleSmallLeather 1–2 (Pickup), handleCoins 1–2 (Coin), bookOpen / bookFlip1–2 (UiOpen), bookClose / bookPlace1 (UiClose), doorOpen_1–2 (DoorOpen), metalLatch / metalClick (Lever), creak1–3 (Creak).
   - *Impact Sounds* (https://kenney.nl/assets/impact-sounds): impactPunch_medium (HitPhysical), impactPunch_heavy (HitCrit), impactPlate_light (HurtHero), impactSoft_heavy (EnemyDie), impactSoft_medium (Gather), impactWood_heavy (Thud), footstep_grass / _concrete / _wood / _snow (StepGrass / StepStone / StepWood / StepSand).
   - *Interface Sounds* (https://kenney.nl/assets/interface-sounds): tick_001/002/004 (UiTick), select_001–004 (UiConfirm).
+- Music (`Resources/Audio/Music/`, 2026-10-27): the game's own tunes (composed for Ashvale in Scripts/Audio/SynthClips.cs), rendered with real instruments by `Tools/render_music.py` using FluidSynth and the **FluidR3Mono** soundfont (MIT licence), as distributed with MuseScore (https://github.com/musescore/MuseScore/tree/main/share/sound). FluidR3 (original version) by Frank Wen, Copyright © 2000-2002; mono conversion (FluidR3Mono) by Michael Cowgill, Copyright © 2014-17. The dark pieces (the caves, the deep floors, the Temple of the Sun, the canyon, the ghost galleon) were written anew in the spirit of their synth versions and rendered the same way by `Tools/render_dark_music.py`.
 - More CC0 recordings from OpenGameArt.org (2026-10-27), files unchanged:
   - *80 CC0 creature SFX* by rubberduck (https://opengameart.org/content/80-cc0-creature-sfx): roar_01–03 (BossRoar), scream_01–02 (HeroDie), eat_01–04 (Eat).
   - *100 CC0 SFX* by rubberduck (https://opengameart.org/content/100-cc0-sfx): splash_01–02 (Splash).
   - *Swishes Sound Pack* by artisticdude (https://opengameart.org/content/swishes-sound-pack): swish-5 to swish-9 (Swing).
   - *Ghost Monster Voice Moaning & Growling* by qubodup (https://opengameart.org/content/ghost-monster-voice-moaning-growling): GhostMoan01–05 (Wail).
+  - *Fireplace Sound loop* by PagDev (https://opengameart.org/content/fireplace-sound-loop): fire.wav, made mono and into a seamless 24 s loop (`Resources/Audio/Sfx/Fire/fire_loop.ogg`, the fires' crackle).
   - *wind1* by Luke.RUSTLTD (https://opengameart.org/content/wind1): wind1.wav (`Resources/Audio/Ambience/DesertWind`, the Sunscar by day).
 
 ## Creature models

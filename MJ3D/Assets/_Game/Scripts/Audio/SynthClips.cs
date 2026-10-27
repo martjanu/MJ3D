@@ -12,7 +12,9 @@ namespace Ashvale.Audio
         // Chapter IV (append only)
         Sting, Wail, Creak, Thud, Splash, Musket, Whisper,
         // 2026-10-27 (append only): a weapon's swing, the hero's footsteps by surface
-        Swing, StepGrass, StepStone, StepWood, StepSand, StepDirt
+        Swing, StepGrass, StepStone, StepWood, StepSand, StepDirt,
+        // a fire's crackling loop (FireSound)
+        Fire
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -196,6 +198,8 @@ namespace Ashvale.Audio
                 case SfxKind.StepWood: return Make("sfx_step_wood", 0.18f, (d, r, rng) => { Tone(d, r, 0f, 0.14f, 140f, 0.45f, 0.002f, 0.04f, 0, -2f); NoiseBurst(d, r, rng, 0f, 0.06f, 0.35f, 0.001f, 0.015f, 0.25f); return d; });
                 case SfxKind.StepSand: return Make("sfx_step_sand", 0.2f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.3f, 0.02f, 0.06f, 0.4f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.35f, 0.004f, 0.025f, 0.05f); return d; });
                 case SfxKind.StepDirt: return Make("sfx_step_dirt", 0.15f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.3f, 0.004f, 0.03f, 0.2f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.45f, 0.002f, 0.025f, 0.06f); return d; });
+                // a fire: a low roar of filtered noise, pops and crackles scattered over it (loops: 6 s)
+                case SfxKind.Fire: return Make("sfx_fire", 6f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.03f; d[i] += y * (0.5f + 0.15f * Mathf.Sin(t * 2.3f)); } for (int k = 0; k < 70; k++) { float t = (float)rng.NextDouble() * 5.9f; NoiseBurst(d, r, rng, t, 0.03f, 0.25f + (float)rng.NextDouble() * 0.5f, 0.0005f, 0.006f, 0.7f); } return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }

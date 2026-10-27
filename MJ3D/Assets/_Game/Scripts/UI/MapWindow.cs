@@ -232,13 +232,15 @@ namespace Ashvale.UI
             // a landmark is marked once the hero has been near it (its cell is in the explored set)
             bool Known(Vector2Int c) => L.InBounds(c.x, c.y) && diff.explored.Contains(c.y * L.width + c.x);
             int floor = index + 1;
-            if (L.InBounds(L.stairsUp.x, L.stairsUp.y) && Known(L.stairsUp))
+            // the stairs are marked where you use them: in front of a stairway set into the wall, or on loose stairs
+            var up = L.UpStand; var dn = L.DownStand;
+            if (L.InBounds(up.x, up.y) && Known(up))
             {
-                if (floor == 1) AddIcon(index, L, L.stairsUp, Icon(ref sPortal, "map_portal"), new Color(0.78f, 0.62f, 1f));   // the way out to Ashvale
-                else AddIcon(index, L, L.stairsUp, Icon(ref sStairsUp, "map_stairs_up"), new Color(0.55f, 0.75f, 1f));
+                if (floor == 1) AddIcon(index, L, up, Icon(ref sPortal, "map_portal"), new Color(0.78f, 0.62f, 1f));   // the way out to Ashvale
+                else AddIcon(index, L, up, Icon(ref sStairsUp, "map_stairs_up"), new Color(0.55f, 0.75f, 1f));
             }
-            if (floor < FloorCount && L.InBounds(L.stairsDown.x, L.stairsDown.y) && L.stairsDown != L.stairsUp && Known(L.stairsDown))
-                AddIcon(index, L, L.stairsDown, Icon(ref sStairsDown, "map_stairs_down"), new Color(0.5f, 0.95f, 0.6f));
+            if (floor < FloorCount && L.InBounds(dn.x, dn.y) && L.stairsDown != L.stairsUp && Known(dn))
+                AddIcon(index, L, dn, Icon(ref sStairsDown, "map_stairs_down"), new Color(0.5f, 0.95f, 0.6f));
             foreach (var d in L.doors)
                 if (!diff.openedDoors.Contains(d.id) && Known(d.cell))
                     AddIcon(index, L, d.cell, Icon(ref sDoor, "map_door"), new Color(1f, 0.8f, 0.4f));

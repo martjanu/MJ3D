@@ -72,3 +72,6 @@ steam_appid.txt
 # Unity MCP / editor test screenshots (keep them out of Assets: use Temp/Screenshots)
 /MJ3D/Assets/Screenshots/
 /MJ3D/Assets/Screenshots.meta
+
+# listening pages made by Tools/ scripts (point at local files)
+/Tools/listen_*.html

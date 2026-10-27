@@ -48478,6 +48478,7 @@ GameObject:
   - component: {fileID: 550717213}
   - component: {fileID: 550717214}
   - component: {fileID: 550717215}
+  - component: {fileID: 550717216}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -48594,6 +48595,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &550717216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 550717212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1001 &552091245
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -101173,6 +101187,7 @@ GameObject:
   - component: {fileID: 1175149558}
   - component: {fileID: 1175149559}
   - component: {fileID: 1175149560}
+  - component: {fileID: 1175149561}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -101289,6 +101304,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &1175149561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1175149557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1 &1177049660
 GameObject:
   m_ObjectHideFlags: 0
@@ -146456,6 +146484,7 @@ GameObject:
   - component: {fileID: 1771874219}
   - component: {fileID: 1771874220}
   - component: {fileID: 1771874221}
+  - component: {fileID: 1771874222}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -146572,6 +146601,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &1771874222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771874218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1001 &1772095204
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -151679,6 +151721,7 @@ GameObject:
   - component: {fileID: 1833735981}
   - component: {fileID: 1833735982}
   - component: {fileID: 1833735983}
+  - component: {fileID: 1833735984}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -151795,6 +151838,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &1833735984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1833735980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1 &1835814484
 GameObject:
   m_ObjectHideFlags: 0
@@ -163349,6 +163405,7 @@ GameObject:
   - component: {fileID: 1985034598}
   - component: {fileID: 1985034599}
   - component: {fileID: 1985034600}
+  - component: {fileID: 1985034601}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -163465,6 +163522,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &1985034601
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1985034597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1001 &1985128685
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -171025,6 +171095,7 @@ GameObject:
   - component: {fileID: 2077720183}
   - component: {fileID: 2077720184}
   - component: {fileID: 2077720185}
+  - component: {fileID: 2077720186}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -171141,6 +171212,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &2077720186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2077720182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1 &2078918901
 GameObject:
   m_ObjectHideFlags: 0
@@ -184751,6 +184835,7 @@ GameObject:
   - component: {fileID: 2133749670}
   - component: {fileID: 2133749671}
   - component: {fileID: 2133749672}
+  - component: {fileID: 2133749673}
   m_Layer: 0
   m_Name: Fire Light
   m_TagString: Untagged
@@ -184867,6 +184952,19 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &2133749673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2133749669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 1
 --- !u!1001 &2136005575
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -146,10 +146,10 @@ namespace Ashvale.Ghost
         {
             var l = new List<Landmark>();
             if (L == null) return l;
-            l.Add(new Landmark { slot = SlotUp, kind = Mark.StairsUp, cell = L.stairsUp });
+            l.Add(new Landmark { slot = SlotUp, kind = Mark.StairsUp, cell = L.UpStand });
             var extra = ExtraStairs(floor);
             if (extra.Length > 0) for (int i = 0; i < extra.Length && i < 3; i++) l.Add(new Landmark { slot = SlotDown + i, kind = Mark.StairsDown, cell = extra[i] });
-            else if (HoldFloors.Down(floor) > 0 && L.stairsDown != L.stairsUp) l.Add(new Landmark { slot = SlotDown, kind = Mark.StairsDown, cell = L.stairsDown });
+            else if (HoldFloors.Down(floor) > 0 && L.stairsDown != L.stairsUp) l.Add(new Landmark { slot = SlotDown, kind = Mark.StairsDown, cell = L.DownStand });
             if (L.HasSafeZone) l.Add(new Landmark { slot = SlotSafe, kind = Mark.Safe, cell = L.safeZoneCell });
             foreach (var c in L.chests) l.Add(new Landmark { slot = SlotChest + c.id, kind = Mark.Chest, cell = c.cell, chestId = c.id });
             return l;

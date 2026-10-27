@@ -171,7 +171,7 @@ namespace Ashvale.EditorTools
             Spot(inn, "tavern_4", new Vector3(2.4f, 0f, -3f), -90f, true);
             Spot(inn, "tavern_5", new Vector3(-0.4f, 0f, -3f), 90f, true);
             Box("Hearth", inn, new Vector3(5.2f, 1.1f, 1.5f), new Vector3(1f, 2.2f, 3f), dark, wallLayer);
-            Box("Fire", inn, new Vector3(4.6f, 0.45f, 1.5f), new Vector3(0.3f, 0.5f, 1.4f), Mat("Lantern Glass", 1f, 0.8f, 0.45f), 0, 0f, false);
+            Audio.FireSound.Add(Box("Fire", inn, new Vector3(4.6f, 0.45f, 1.5f), new Vector3(0.3f, 0.5f, 1.4f), Mat("Lantern Glass", 1f, 0.8f, 0.45f), 0, 0f, false), Audio.FireSound.Size.Hearth);
             PointLight(inn, new Vector3(4.2f, 1f, 1.5f), new Color(1f, 0.55f, 0.25f), 2.5f, 7f);
             Counter(inn, "Hearth Use", new Vector3(3.9f, 0f, 1.5f), 2.5f, ServicePointIds.Hearth, null);
             Box("Table 1", inn, new Vector3(-2.5f, 0.4f, -1.5f), new Vector3(1.6f, 0.8f, 1.6f), wood, wallLayer);

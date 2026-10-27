@@ -156,7 +156,7 @@ namespace Ashvale.Dungeon
             foreach (var t in Layout.traps) used.Add(t.cell);
             foreach (var d in Layout.doors) foreach (var c in FloorFeatures.DoorCells(Layout, d.cell, d.along)) used.Add(c);
             foreach (var sec in Layout.secrets) { used.Add(sec.leverCell); used.Add(sec.wallCell); }
-            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown);
+            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown); used.Add(Layout.UpStand); used.Add(Layout.DownStand);
             ShipHoldDress.Build(Layout, holdLook, propsRoot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/dress"), used, config.wallHeight);
         }
 

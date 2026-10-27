@@ -7,7 +7,7 @@ namespace Ashvale.Desert
     {
         public Light fireLight;
         Vector3 baseScale;
-        void Start() => baseScale = transform.localScale;
+        void Start() { baseScale = transform.localScale; Audio.FireSound.Add(gameObject, Audio.FireSound.Size.Brazier); }   // and you can hear it
         void Update()
         {
             float n = Mathf.PerlinNoise(Time.time * 4f, 0.37f);

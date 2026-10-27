@@ -16,9 +16,14 @@ namespace Ashvale.Dungeon
     {
         void SpawnProps()
         {
-            // Stairs
+            // Stairs: set into a wall where StairNiche found one (a stairway / the hold's ladder), else loose as before
             var up = PropFactory.InteractableRoot(IsHold ? "Ladder Up" : "Stairs Up", propsRoot, Layout.CellToWorld(Layout.stairsUp), new Vector3(2.4f, 1.2f, 2.4f));
-            if (IsHold) HoldLadder(up.transform);
+            if (Layout.HasUpNiche && InNiche(up.transform, Layout.upNiche, Layout.upLanding, IsHold ? "DG_HoldLadderUp" : "DG_StairwayUp"))
+            {
+                if (IsHold) AddLight(up.transform, new Color(0.62f, 0.68f, 0.75f), 1.1f, 6f, NichePoint(Layout.upNiche, Layout.upLanding, 0f, 2.7f, -0.4f));   // grey light from the hatch above
+                else { var torch = NichePoint(Layout.upNiche, Layout.upLanding, -0.85f, 1.85f, 1.35f); AddLight(up.transform, new Color(1f, 0.66f, 0.36f), 1.3f, 6f, torch); TorchSound(up.transform, torch); }   // the torch at the arch
+            }
+            else if (IsHold) HoldLadder(up.transform);
             else if (KitProps.Spawn("Stairs", up.transform, new Vector3(0f, 0f, 0.6f), 180f, 0.85f) == null)
                 for (int i = 0; i < 3; i++)
                     PropFactory.Primitive(PrimitiveType.Cube, "Step " + i, up.transform, new Vector3(0f, 0.2f + i * 0.3f, -0.6f + i * 0.5f),
@@ -27,14 +32,22 @@ namespace Ashvale.Dungeon
 
             bool lastExpedition = !IsHollow && CurrentFloor >= LastFloor;
             var down = PropFactory.InteractableRoot(IsHold ? "Hatch Down" : lastExpedition ? "Boss Hall" : "Stairs Down", propsRoot, Layout.CellToWorld(Layout.stairsDown), new Vector3(2.6f, 0.6f, 2.6f));
-            if (IsHold) HoldHatch(down.transform, lastExpedition);
+            bool downInWall = Layout.HasDownNiche && InNiche(down.transform, Layout.downNiche, Layout.downLanding, IsHold ? "DG_HoldStairsDown" : "DG_StairwayDown");
+            if (downInWall)
+            {
+                if (IsHold && lastExpedition) NailShut(down.transform);   // the last deck's way down: planked over
+                else if (IsHold) AddLight(down.transform, new Color(0.35f, 0.45f, 0.5f), 0.7f, 4f, NichePoint(Layout.downNiche, Layout.downLanding, 0f, -0.8f, 0f));   // a cold glimmer from below
+                else { var torch = NichePoint(Layout.downNiche, Layout.downLanding, -0.85f, 1.85f, 1.35f); AddLight(down.transform, new Color(1f, 0.66f, 0.36f), 1.3f, 6f, torch); TorchSound(down.transform, torch); }
+            }
+            else if (IsHold) HoldHatch(down.transform, lastExpedition);
             else
             {
                 PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", down.transform, new Vector3(0f, 0.05f, 0f), new Vector3(2.8f, 0.05f, 2.8f), new Color(0.35f, 0.3f, 0.25f));
                 PropFactory.Primitive(PrimitiveType.Cylinder, "Hole", down.transform, new Vector3(0f, 0.08f, 0f), new Vector3(2.2f, 0.05f, 2.2f), new Color(0.02f, 0.02f, 0.02f));
             }
             var sd = down.AddComponent<Stairs>(); sd.direction = 1; sd.manager = this;
-            if (!IsHold) AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
+            if (!IsHold && downInWall) AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f, NichePoint(Layout.downNiche, Layout.downLanding, 0f, -0.6f, 0f));   // the cold glow from below
+            else if (!IsHold) AddLight(down.transform, new Color(0.5f, 0.6f, 1f), 1.5f, 6f);
             if (lastExpedition && !IsHold) { foreach (Transform c in down.transform) Destroy(c.gameObject); Destroy(sd); down.layer = 0; }
             if (IsHallFloor(CurrentFloor)) { Destroy(down); up.transform.position += Vector3.up * ChainedHall.Gallery; }   // the hall: the ladder is up on the gallery, the ways on are the three stairs
             else if (IsHold && HoldFloors.Down(CurrentFloor) < 0) Destroy(down);   // the end of a branch
@@ -304,7 +317,7 @@ namespace Ashvale.Dungeon
             foreach (var k in Layout.keys) used.Add(k.cell);
             foreach (var n in Layout.nodes) used.Add(n.cell);
             foreach (var t in Layout.traps) used.Add(t.cell);
-            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown);
+            used.Add(Layout.stairsUp); used.Add(Layout.stairsDown); used.Add(Layout.UpStand); used.Add(Layout.DownStand);
             var root = new GameObject("Decor").transform;
             root.SetParent(propsRoot, false);
             for (int ci = 0; ci < Layout.chambers.Count; ci++)
@@ -358,6 +371,74 @@ namespace Ashvale.Dungeon
                         q.transform.rotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
                         q.GetComponent<Renderer>().sharedMaterial = puddleMaterial;
                     }
+            }
+        }
+
+        /// <summary>A stairway set into the wall cell <paramref name="niche"/>, opening onto <paramref name="landing"/>: the model
+        /// fills the cell (scaled to this floor's walls, its "DG_Main" faces in the dungeon's own wall material); the click
+        /// target <paramref name="root"/> moves into the arch's mouth. False if the model is missing (loose stairs then).</summary>
+        bool InNiche(Transform root, Vector2Int niche, Vector2Int landing, string model)
+        {
+            var prefab = Resources.Load<GameObject>("Stairways/" + model);
+            if (prefab == null) { Debug.LogWarning("[Dungeon] missing stairway " + model); return false; }
+            Vector3 at = Layout.CellToWorld(niche), dir = Layout.CellToWorld(landing) - at; dir.y = 0f; dir.Normalize();
+            var face = Quaternion.LookRotation(dir);
+            root.SetPositionAndRotation(at + dir * (Layout.cellSize * 0.5f + 0.2f), face);
+            var go = Instantiate(prefab, root);
+            go.name = model;
+            go.transform.SetPositionAndRotation(at, face);
+            go.transform.localScale = new Vector3(1f, NicheScale, 1f);   // authored for a 3 m wall: lower walls squeeze it, a hair under the wall top
+            if (FloorWallHeight > NicheHeight + 0.05f)
+            {
+                // taller walls (the canyon's 5 m) keep the stairway at its own size: rock fills the wall above it
+                float top = FloorWallHeight - 0.03f;
+                var fill = PropFactory.Primitive(PrimitiveType.Cube, "Wall Above", go.transform, Vector3.zero, Vector3.one, Color.gray);
+                fill.transform.SetPositionAndRotation(at + Vector3.up * ((NicheHeight + top) * 0.5f), face);
+                fill.transform.localScale = new Vector3(Layout.cellSize, top - NicheHeight, Layout.cellSize);   // the model's scale is 1 here
+                var fr = fill.GetComponent<Renderer>(); fr.SetPropertyBlock(null); if (config.wallMaterial != null) fr.sharedMaterial = config.wallMaterial;
+            }
+            // it fades like the wall it's set into when it hides the hero: a Wall-layer box over the cell (added after
+            // the NavMesh bake, so walking is unchanged) and the whole stairway as one fade group
+            go.layer = Layers.Wall;
+            var box = go.AddComponent<BoxCollider>();
+            float localTop = FloorWallHeight / NicheScale;
+            box.size = new Vector3(Layout.cellSize, localTop, Layout.cellSize * 0.9f); box.center = new Vector3(0f, localTop * 0.5f, 0f);
+            go.AddComponent<OcclusionGroup>();
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) if (mats[i] != null && mats[i].name.StartsWith("DG_Main") && config.wallMaterial != null) mats[i] = config.wallMaterial;
+                r.sharedMaterials = mats;
+            }
+            return true;
+        }
+
+        /// <summary>The stairway models' own height (Blender/tools/stairways.py).</summary>
+        const float NicheHeight = 3f;
+        /// <summary>Their height scale on this floor: squeezed under a lower wall, their own size under a taller one.</summary>
+        float NicheScale => Mathf.Min(FloorWallHeight - 0.03f, NicheHeight) / NicheHeight;
+
+        /// <summary>A point in a niche's own frame: x across (+ = its left as you face it), y up (authored for a 3 m wall), z toward the room.</summary>
+        Vector3 NichePoint(Vector2Int niche, Vector2Int landing, float x, float y, float z)
+        {
+            Vector3 at = Layout.CellToWorld(niche), dir = Layout.CellToWorld(landing) - at; dir.y = 0f; dir.Normalize();
+            return at + Quaternion.LookRotation(dir) * new Vector3(x, y * NicheScale, z);
+        }
+
+        /// <summary>The crackle of a stairway's torch (heard when you come near).</summary>
+        static void TorchSound(Transform parent, Vector3 at)
+        {
+            var go = new GameObject("Torch Sound"); go.transform.SetParent(parent, false); go.transform.position = at;
+            Audio.FireSound.Add(go, Audio.FireSound.Size.Torch);
+        }
+
+        /// <summary>Planks nailed across a stairway's mouth (the hold's last deck: the way down is shut).</summary>
+        static void NailShut(Transform root)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var p = PropFactory.Primitive(PrimitiveType.Cube, "Plank", root, new Vector3(0f, 0.45f + i * 0.5f, -0.25f), new Vector3(1.7f, 0.2f, 0.06f), new Color(0.33f, 0.25f, 0.17f));
+                p.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 1f : -1f) * (6f + i * 2f));
             }
         }
 

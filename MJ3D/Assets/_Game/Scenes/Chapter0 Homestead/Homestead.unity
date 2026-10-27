@@ -80691,6 +80691,7 @@ GameObject:
   - component: {fileID: 958014301}
   - component: {fileID: 958014303}
   - component: {fileID: 958014302}
+  - component: {fileID: 958014304}
   m_Layer: 12
   m_Name: Fire Pit (cook)
   m_TagString: Untagged
@@ -80750,6 +80751,19 @@ MonoBehaviour:
   message: 
   range: 2.6
   needsKeeper: 0
+--- !u!114 &958014304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 958014300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e0939d4432f2e04091d804315731c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Audio.FireSound
+  size: 2
 --- !u!1001 &960497084
 PrefabInstance:
   m_ObjectHideFlags: 0

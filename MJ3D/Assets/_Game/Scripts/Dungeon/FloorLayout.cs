@@ -48,6 +48,18 @@ namespace Ashvale.Dungeon
         public readonly List<NodeSpawn> nodes = new List<NodeSpawn>();
         public readonly List<SecretSpawn> secrets = new List<SecretSpawn>();
 
+        /// <summary>The stairs set into a wall (<see cref="StairNiche"/>): the wall cell that holds the stairway and the open
+        /// cell in front of it where you stand. <see cref="NoCell"/> = none (the stairs stand at <see cref="stairsUp"/> /
+        /// <see cref="stairsDown"/> as before).</summary>
+        public Vector2Int upNiche = NoCell, upLanding = NoCell, downNiche = NoCell, downLanding = NoCell;
+        public static readonly Vector2Int NoCell = new Vector2Int(-1, -1);
+        public bool HasUpNiche => upNiche.x >= 0;
+        public bool HasDownNiche => downNiche.x >= 0;
+        public bool IsNiche(int x, int y) => (upNiche.x == x && upNiche.y == y) || (downNiche.x == x && downNiche.y == y);
+        /// <summary>Where you stand to use the stairs up / down (in front of the niche, or the stairs cell itself).</summary>
+        public Vector2Int UpStand => HasUpNiche ? upLanding : stairsUp;
+        public Vector2Int DownStand => HasDownNiche ? downLanding : stairsDown;
+
         public bool HasSafeZone => safeZoneChamber >= 0;
         public int PackCount { get { int n = 0; foreach (var e in enemies) n = Mathf.Max(n, e.pack + 1); return n; } }
 
