@@ -45,12 +45,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 28
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 0f632bf967029594f88a013d3a094d67, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 8
+  creatureModel: Jackal
   color: {r: 0.75, g: 0.55, b: 0.32, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 1.1

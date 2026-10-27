@@ -448,6 +448,47 @@ def wall_fill(coll, kit, M, name, mat, top_plate=None):
     inner_face(p, M, -1, 1, 0, 3.0)
     return p.build(coll, bevel=0.0)
 
+def door_closed(coll, kit, M):
+    """A shut door for the houses you can't enter: frame, a planked leaf with iron straps, the wall above."""
+    p = Piece(kit, "WallDoorClosed")
+    fr = M["Timber"] if kit == "SRK" else M["Oak"]
+    p.box(fr, -1.0, -0.86, -0.06, TH, 0.0, 2.6)
+    p.box(fr, 0.86, 1.0, -0.06, TH, 0.0, 2.6)
+    p.box(fr, -1.12, 1.12, -0.08, TH, 2.6, 2.84)
+    p.box(M["Plaster"], -1, 1, 0.04, TH, 2.84, 3.0)
+    for i in range(6):                                                                  # the planks
+        x0 = -0.86 + i * (1.72 / 6)
+        p.box(M["Door"], x0 + 0.008, x0 + 1.72 / 6 - 0.008, 0.06, 0.16, 0.0, 2.6)
+    for z in (0.5, 2.0):
+        p.box(M["Iron"], -0.8, 0.6, 0.02, 0.06, z, z + 0.08)
+    p.box(M["Iron"], 0.55, 0.65, 0.0, 0.06, 1.15, 1.3)                                  # the latch
+    p.box(M["Stone"], -1.0, 1.0, -0.10, 0.10, -0.6, 0.0)
+    inner_face(p, M, -1, 1, 0, 3.0)
+    return p.build(coll)
+
+def block(coll, kit, M, name, mat, band=None):
+    """A unit block (2 x 1 x 1 m, centred) to stand in for a plain box: a foundation, a beam, a step. The dresser
+    stretches it to the box it replaces."""
+    p = Piece(kit, name)
+    p.box(mat, -1.0, 1.0, -0.5, 0.5, -0.5, 0.5)
+    if band is not None:                     # coursing lines on the two long faces and the top
+        for z in (-0.17, 0.17):
+            p.box(band, -1.0, 1.0, -0.52, 0.52, z - 0.015, z + 0.015)
+        for x in (-0.5, 0.5):
+            p.box(band, x - 0.015, x + 0.015, -0.52, 0.52, -0.5, 0.5)
+    return p.build(coll, bevel=0.02)
+
+def flagstones(coll, kit, M):
+    """2 x 2 m of flagstone floor (cellars, the guild, the forge): irregular slabs with dark joints."""
+    p = Piece(kit, "FloorStone")
+    p.box(M["StoneDark"], -1.0, 1.0, -1.0, 1.0, -0.12, -0.02)
+    rows = [(-1.0, -0.35), (-0.35, 0.3), (0.3, 1.0)]
+    cuts = [[-1.0, -0.2, 0.55, 1.0], [-1.0, -0.6, 0.2, 1.0], [-1.0, 0.0, 1.0]]
+    for (y0, y1), xs in zip(rows, cuts):
+        for i in range(len(xs) - 1):
+            p.box(M["Stone"], xs[i] + 0.02, xs[i + 1] - 0.02, y0 + 0.02, y1 - 0.02, -0.12, 0.0)
+    return p.build(coll, bevel=0.01)
+
 def avk_corner(coll, M, storey):
     p = Piece("AVK", "Corner" + ("" if storey == "ground" else "Upper"))
     O = M["Oak"]
@@ -479,6 +520,10 @@ def build_saltreach():
         out.append(srk_corner(c, M, storey))
     out.append(srk_wall(c, M, "door", "ground"))
     out.append(wall_fill(c, "SRK", M, "WallFill", M["Plaster"]))
+    out.append(door_closed(c, "SRK", M))
+    out.append(block(c, "SRK", M, "Foundation", M["Stone"], M["StoneDark"]))
+    out.append(block(c, "SRK", M, "Beam", M["Timber"]))
+    out.append(flagstones(c, "SRK", M))
     out.append(roof_course(c, "SRK", M, "RoofSlate", M["Slate"], M["SlateLight"], rows=3))
     out.append(ridge(c, "SRK", M, M["StoneDark"]))
     out.append(gable(c, "SRK", M, "Gable", M["Boards"], boards=True))
@@ -500,6 +545,10 @@ def build_ashvale():
     out.append(avk_wall(c, M, "door", "ground"))
     out.append(wall_fill(c, "AVK", M, "WallFill", M["Plaster"], M["Oak"]))
     out.append(wall_fill(c, "AVK", M, "StoneWallFill", M["ChurchStone"]))
+    out.append(door_closed(c, "AVK", M))
+    out.append(block(c, "AVK", M, "Foundation", M["Stone"], M["StoneDark"]))
+    out.append(block(c, "AVK", M, "Beam", M["Oak"]))
+    out.append(flagstones(c, "AVK", M))
     out.append(avk_wall(c, M, "plain", "ground", stone=True))
     out.append(avk_wall(c, M, "window", "ground", stone=True))
     out.append(roof_course(c, "AVK", M, "RoofTile", M["Tile"], M["TileDark"], rows=4))
@@ -618,3 +667,24 @@ def assemble(kit, name, origin, w, d, storey_h, door_col=None, roof="RoofSlate",
         cx = w / 2 - 1.6
         _place(kit + "_Chimney", coll, (ox + cx, oy + 0.8, oz + zr - 0.8 * PITCH - 0.6), 0, (1, 1, 1))
     return coll
+
+
+def export_all(root):
+    """Each kit piece to <root>/<Saltreach|Ashvale>/Kit/<name>.fbx at the origin (Unity axes: -Z forward, Y up)."""
+    import os
+    done = []
+    for cname, town in (("SaltreachKit", "Saltreach"), ("AshvaleKit", "Ashvale")):
+        folder = os.path.join(root, town, "Kit")
+        os.makedirs(folder, exist_ok=True)
+        for ob in bpy.data.collections[cname].objects:
+            keep = ob.location.copy()
+            ob.location = (0, 0, 0)
+            bpy.ops.object.select_all(action='DESELECT')
+            ob.select_set(True)
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.export_scene.fbx(filepath=os.path.join(folder, ob.name + ".fbx"), use_selection=True, object_types={'MESH'},
+                                     apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True,
+                                     use_mesh_modifiers=True, mesh_smooth_type='FACE', add_leaf_bones=False)
+            ob.location = keep
+            done.append(ob.name)
+    return done

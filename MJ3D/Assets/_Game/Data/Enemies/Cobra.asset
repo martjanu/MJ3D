@@ -45,12 +45,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 42
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 7e93a18d5c842ec488c4d822f99239ad, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 7
+  creatureModel: Cobra
   color: {r: 0.62, g: 0.55, b: 0.25, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 1.2

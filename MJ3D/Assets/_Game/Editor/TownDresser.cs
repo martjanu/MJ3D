@@ -54,6 +54,7 @@ namespace Ashvale.EditorTools
             }
             int facades = DressBuildings(rng);
             DressSquare();
+            TownKitDresser.DressTown();   // the Blender building kit over the shells (replaces the facades above)
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[TownDresser] trees " + trees + ", lamps " + lamps + ", scatter " + scatter + ", facades " + facades);

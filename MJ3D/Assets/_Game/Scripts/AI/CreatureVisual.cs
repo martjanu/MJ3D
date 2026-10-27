@@ -431,7 +431,10 @@ namespace Ashvale.AI
                 case CreatureKind.Snake: to = restRot * Quaternion.Euler(0f, 0f, 80f * side); break;
                 case CreatureKind.Vulture: to = restRot * Quaternion.Euler(8f, 0f, 14f * side); legSplay = 0f; break;   // down, wings spread
                 case CreatureKind.Ghost: break;
-                default: to = restRot * Quaternion.Euler(6f, 0f, 0f); break;   // Queen, Scorpion, Scarab: splay flat
+                default:   // Queen, Scorpion, Scarab: splay flat (a model's legs hang down and out: a smaller lift lays them flat)
+                    to = restRot * Quaternion.Euler(6f, 0f, 0f);
+                    if (fromModel) legSplay = 30f;
+                    break;
             }
             // the visual's own size, from its meshes in their rest pose (exact, whatever the root is turned to)
             var b = LocalBounds();
@@ -451,7 +454,8 @@ namespace Ashvale.AI
             for (int i = 0; i < legsL.Count; i++) { var l = legsL[i]; legsFromL.Add(l != null ? l.localRotation : Quaternion.identity); legsToL.Add(LegTo(baseL, i, legSplay)); }
             for (int i = 0; i < legsR.Count; i++) { var l = legsR[i]; legsFromR.Add(l != null ? l.localRotation : Quaternion.identity); legsToR.Add(LegTo(baseR, i, -legSplay)); }
             bodyFrom = body != null ? body.localPosition : Vector3.zero;
-            bodyTo = bodyBase + (kind == CreatureKind.Queen || kind == CreatureKind.Scorpion || kind == CreatureKind.Scarab ? Vector3.down * 0.25f : Vector3.zero);
+            // a built body sinks between its splayed legs; a model's legs hang from the body, so it stays with them
+            bodyTo = bodyBase + (!fromModel && (kind == CreatureKind.Queen || kind == CreatureKind.Scorpion || kind == CreatureKind.Scarab) ? Vector3.down * 0.25f : Vector3.zero);
             deathT = 0f;
         }
 

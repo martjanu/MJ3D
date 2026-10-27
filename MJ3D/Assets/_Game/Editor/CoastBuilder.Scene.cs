@@ -111,6 +111,7 @@ namespace Ashvale.EditorTools
             Spawn("gallery_coast", SaltreachMap.WakeSpot, 0f);
             Spawn(GameSession.ArriveCoastRespawn, SaltreachMap.WakeSpot, 0f);
 
+            TownKitDresser.DressCoast();   // the Blender building kit over the shells (colliders kept)
             Physics.SyncTransforms();
             surface.BuildNavMesh();
             if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes/Chapter3 Saltreach", "Coast");

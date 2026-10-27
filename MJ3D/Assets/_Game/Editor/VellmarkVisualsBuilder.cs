@@ -17,13 +17,13 @@ namespace Ashvale.EditorTools
         const string ArtDir = "Assets/_Game/Art/Chapter5", MatDir = ArtDir + "/Materials", TexDir = ArtDir + "/Textures";
         public const float BodyScale = 0.87f;
         const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
-        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira", "mummy_priest", "skeleton_warrior", "skeleton_archer", "goblin" };
+        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira", "mummy_priest", "skeleton_warrior", "skeleton_archer", "goblin", "mummy", "tomb_warden" };
         static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
         {
             ["hero"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_m"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_f"] = "1H_Melee_Attack_Chop", ["warrior_b"] = "2H_Melee_Attack_Chop",
             ["mage_m"] = "Spellcast_Shoot", ["mage_f"] = "Spellcast_Shoot", ["rogue_m"] = "Dualwield_Melee_Attack_Slice", ["rogue_f"] = "Dualwield_Melee_Attack_Stab",
             ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw", ["kael"] = "Dualwield_Melee_Attack_Slice", ["mira"] = "1H_Melee_Attack_Chop",
-            ["mummy_priest"] = "Spellcast_Shoot", ["skeleton_warrior"] = "1H_Melee_Attack_Slice_Diagonal", ["skeleton_archer"] = "1H_Ranged_Shoot", ["goblin"] = "1H_Melee_Attack_Stab",
+            ["mummy_priest"] = "Spellcast_Shoot", ["skeleton_warrior"] = "1H_Melee_Attack_Slice_Diagonal", ["skeleton_archer"] = "1H_Ranged_Shoot", ["goblin"] = "1H_Melee_Attack_Stab", ["mummy"] = "1H_Melee_Attack_Slice_Diagonal", ["tomb_warden"] = "1H_Ranged_Shoot",
         };
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>

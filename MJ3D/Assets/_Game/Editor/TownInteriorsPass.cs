@@ -73,6 +73,7 @@ namespace Ashvale.EditorTools
             Furnish(trader, Trader);
             Furnish(b.Find("Inn"), Inn);
             Furnish(b.Find("Adventurers' Guild"), Guild);
+            TownKitDresser.DressTown();   // the rebuilt shops get the building kit again
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

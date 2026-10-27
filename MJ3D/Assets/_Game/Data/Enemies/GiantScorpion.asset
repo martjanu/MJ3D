@@ -45,12 +45,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 140
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 1e2d233d6ee34064f9fad6265c23b3dd, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 6
+  creatureModel: GiantScorpion
   color: {r: 0.45, g: 0.22, b: 0.15, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 2
