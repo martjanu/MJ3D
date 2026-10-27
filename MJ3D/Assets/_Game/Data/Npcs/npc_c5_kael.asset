@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_kael
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_kael
+  displayName: Kael Draven
+  title: "Rank A \xB7 the Unbeaten"
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 202884595879825537, guid: 65db5fce8d7c3f1438d461e49753d2b4, type: 3}
+  dialogue: {fileID: 11400000, guid: fdb6a4d400ac09e4d9113eb5faa0859e, type: 2}
+  schedule:
+  - startHour: 2
+    spot: vm_guild_inn_door
+    activity: off duty
+  - startHour: 9
+    spot: vm_kael_yard
+    activity: holding court
+  - startHour: 17
+    spot: vm_kael_gate
+    activity: warming up the crowd
+  runsService: 
+  appearsWithFlag: ch5_rank_b
+  goneWithFlag: 

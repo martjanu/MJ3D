@@ -30,6 +30,7 @@ namespace Ashvale.City
         bool over, heroYielded, opponentYielded;
         Combat.Damageable heroBody;
         bool fadeWasOnlyMarked;
+        ArenaCrowd crowd;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
@@ -43,6 +44,7 @@ namespace Ashvale.City
             var d = go.AddComponent<DuelController>();
             d.spec = spec; d.done = onDone;
             Current = d;
+            if (!string.IsNullOrEmpty(spec.crowdFavourite)) d.crowd = ArenaCrowd.Create(go.transform, spec);
             d.ShowPreparation(null);
         }
 
@@ -59,6 +61,7 @@ namespace Ashvale.City
             var hero = Hero.Current;
             PlaceFighters(hero, null);
             hero.RestoreAll();
+            if (hero.Status != null) hero.Status.ClearAll();   // no poison carried back from the last try
             HeroInventory.ItemsLocked = false;   // gear and skills can change here
             hero.Damageable.HealthFloor = 1f;
             GameInput.GameplayBlocked = true;
@@ -118,6 +121,7 @@ namespace Ashvale.City
             PlaceFighters(hero, null);
             hero.RestoreAll();
             HeroInventory.ItemsLocked = true;
+            if (crowd != null) crowd.Watch(heroBody, opponent.Damageable);
             GameInput.GameplayBlocked = false;
             UI.BossBar.ScriptedOn = true; UI.BossBar.ScriptedLabel = spec.opponentName; UI.BossBar.ScriptedValue = 1f;
             // the city keeps its walls solid; in a duel the arena's walls must ghost or they hide the opponent at the edge
@@ -185,7 +189,7 @@ namespace Ashvale.City
         {
             ClearOpponent();
             var hero = Hero.Current;
-            if (hero != null) { hero.Damageable.HealthFloor = 0f; if (won) hero.RestoreAll(); }
+            if (hero != null) { hero.Damageable.HealthFloor = 0f; if (hero.Status != null) hero.Status.ClearAll(); if (won) hero.RestoreAll(); }
             HeroInventory.ItemsLocked = false;
             GameInput.GameplayBlocked = false;
             var cb = done; done = null;

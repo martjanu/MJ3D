@@ -26,5 +26,9 @@ namespace Ashvale.City
         /// <summary>Where it's fought: the centre of the ground and how far apart the two start.</summary>
         public Vector3 center;
         public float startGap = 12f;
+        /// <summary>A crowd in the arena's stands for the fight (<see cref="ArenaCrowd"/>); null = empty stands.</summary>
+        public string crowdFavourite;
+        /// <summary>The crowd's chants and gasps: who they're for (the opponent's name when <see cref="crowdFavourite"/> is set).</summary>
+        public string[] crowdCheers, crowdGasps;
     }
 }

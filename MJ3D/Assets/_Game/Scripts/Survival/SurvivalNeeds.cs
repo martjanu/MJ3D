@@ -31,9 +31,21 @@ namespace Ashvale.Survival
         public void Tick(float realSeconds, float hungerRate = 1f, float fatigueRate = 1f)
         {
             if (realSeconds <= 0f) return;
-            Satiety = CheatNoHunger ? 1f : Mathf.Clamp01(Satiety - realSeconds * hungerRate / cfg.secondsFullToStarved);
+            Satiety = SatietyAfter(Satiety, realSeconds, hungerRate);
             Fatigue = Mathf.Clamp01(Fatigue + realSeconds * fatigueRate / cfg.secondsRestedToCollapse);
         }
+
+        /// <summary>What <paramref name="satiety"/> becomes after this many real seconds at <paramref name="hungerRate"/>
+        /// (nothing changes: the bed asks this before a night's sleep).</summary>
+        public float SatietyAfter(float satiety, float realSeconds, float hungerRate = 1f)
+            => CheatNoHunger ? 1f : Mathf.Clamp01(satiety - Mathf.Max(0f, realSeconds) * hungerRate / cfg.secondsFullToStarved);
+
+        /// <summary>Waking with no more food than this counts as starving in your sleep.</summary>
+        public const float SleepFoodMargin = 0.01f;
+
+        /// <summary>A sleep of this many real seconds, starting at <paramref name="satiety"/>, would empty the food bar.</summary>
+        public bool StarvesInSleep(float satiety, float realSeconds, float sleepHungerRate)
+            => SatietyAfter(satiety, realSeconds, sleepHungerRate) <= SleepFoodMargin;
 
         /// <summary>Food restores satiety (0.35 = 35% of the bar). Returns the amount actually restored.</summary>
         public float Eat(float amount)

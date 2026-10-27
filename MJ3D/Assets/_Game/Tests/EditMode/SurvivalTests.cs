@@ -128,6 +128,29 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void SatietyAfter_PredictsTick_WithoutChangingAnything()
+        {
+            var n = new SurvivalNeeds(cfg);
+            float predicted = n.SatietyAfter(n.Satiety, 300f, 0.5f);
+            Assert.AreEqual(1f, n.Satiety);
+            n.Tick(300f, 0.5f, 0f);
+            Assert.AreEqual(predicted, n.Satiety, 0.0001f);
+            Assert.AreEqual(0f, n.SatietyAfter(0.1f, cfg.secondsFullToStarved, 1f));   // clamps at empty
+        }
+
+        [Test]
+        public void StarvesInSleep_OnlyWhenTheNightEmptiesTheBar()
+        {
+            var n = new SurvivalNeeds(cfg);
+            float night = cfg.secondsFullToStarved * 0.6f;   // burns 0.3 of the bar at half rate
+            Assert.IsTrue(n.StarvesInSleep(0.3f, night, 0.5f));
+            Assert.IsTrue(n.StarvesInSleep(0.305f, night, 0.5f));   // waking with crumbs counts as starving
+            Assert.IsFalse(n.StarvesInSleep(0.35f, night, 0.5f));
+            SurvivalNeeds.CheatNoHunger = true;
+            Assert.IsFalse(n.StarvesInSleep(0f, night, 0.5f));
+        }
+
+        [Test]
         public void Vitality_SlowsNeeds_WithFloor()
         {
             Assert.AreEqual(1f, SurvivalNeeds.VitalityRate(cfg, 5f, 5f), 0.0001f);

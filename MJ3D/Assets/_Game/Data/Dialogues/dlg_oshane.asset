@@ -42,14 +42,14 @@ MonoBehaviour:
   - id: not_ready_yet
     entry: 1
     entryConditions:
+    - kind: 5
+      key: q_ch2_return_home
+      value: 2
     - kind: 1
-      key: q_ch2_giant_snake
-      value: 4
-    - kind: 1
-      key: ch2_crossing_told
+      key: ch2_outfit_but_kit
       value: 0
     - kind: 1
-      key: ch2_kit_given
+      key: ch2_siege_done
       value: 0
     line: 'Not yet, child. Out there you''ll have no time to dress, so come to me
       already in it: the robe and the hat, the wool wrap round your neck, the fur-lined

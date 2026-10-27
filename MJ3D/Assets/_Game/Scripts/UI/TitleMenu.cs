@@ -10,7 +10,8 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// Title screen (design A, "Gilded Dusk"): ink panel on the left with the crest, logo and menu
-    /// (Continue with save summary, New Game with hero name, Settings, Credits, Quit), key hints and the
+    /// (Continue the newest save with its summary, Load Game — the four save slots, each can be deleted after a
+    /// confirmation — New Game into a chosen slot with hero name, Settings, Extras, Credits, Quit), key hints and the
     /// version in the corners, the live village at dusk behind it. Starts or loads the game through the
     /// persistent GameRoot rig.
     /// </summary>
@@ -21,9 +22,15 @@ namespace Ashvale.UI
 
         [SerializeField] Camera titleCamera;
 
-        RectTransform panel, mainView, newView, settingsView, creditsView;
+        RectTransform panel, mainView, newView, settingsView, creditsView, slotsView, confirmView;
         RectTransform current;
-        MenuGroup mainGroup, newGroup, settingsGroup, creditsGroup, activeGroup;
+        MenuGroup mainGroup, newGroup, settingsGroup, creditsGroup, slotsGroup, confirmGroup, activeGroup;
+        /// <summary>The slot list is open to start a new game (else to load one); the slot the new game goes in.</summary>
+        bool slotsForNew;
+        int newSlot = 1;
+        Text confirmText;
+        MenuItemView confirmYes;
+        System.Action confirmed;
         MenuItemView continueItem;
         RectTransform saveDetail;
         Text saveLine1, saveLine2, nameError, saveWarning;
@@ -106,7 +113,7 @@ namespace Ashvale.UI
             mainView = View("Main View");
             mainGroup = new MenuGroup();
             float y = 0f;
-            continueItem = mainGroup.Add(MenuStyle.MenuItem(mainView, "Load Game", 0f, y, ColW, OnContinue, 21));
+            continueItem = mainGroup.Add(MenuStyle.MenuItem(mainView, "Continue", 0f, y, ColW, OnContinue, 21));
             y += ItemH;
             if (save == null)
             {
@@ -128,7 +135,8 @@ namespace Ashvale.UI
                 MenuStyle.Line("Rule", saveDetail, 0f, 54f, ColW - 28f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.5f));
                 y += 66f;
             }
-            mainGroup.Add(MenuStyle.MenuItem(mainView, "New Game", 0f, y, ColW, () => Show(newView, newGroup))); y += ItemH + 2f;
+            if (save != null) { mainGroup.Add(MenuStyle.MenuItem(mainView, "Load Game", 0f, y, ColW, () => ShowSlots(false))); y += ItemH + 2f; }
+            mainGroup.Add(MenuStyle.MenuItem(mainView, "New Game", 0f, y, ColW, () => ShowSlots(true))); y += ItemH + 2f;
             mainGroup.Add(MenuStyle.MenuItem(mainView, "Settings", 0f, y, ColW, () => Show(settingsView, settingsGroup))); y += ItemH + 2f;
             if (save != null || Cinematics.SeenCutscenes.Count > 0 || Cinematics.CutsceneGallery.ShowsEverything)
             {
@@ -172,10 +180,118 @@ namespace Ashvale.UI
             saveWarning = MenuStyle.Label("Warning", newView, "", MenuStyle.BodyItalic, 16, MenuStyle.TextMuted);
             saveWarning.horizontalOverflow = HorizontalWrapMode.Wrap;
             MenuStyle.At(saveWarning, 0f, 160f, ColW, 44f);
-            saveWarning.text = save != null ? "There is one save slot: your current saved game is replaced when you first save this new one." : "";
+            saveWarning.text = "";
 
             newGroup.Add(MenuStyle.MenuItem(newView, "Begin", 0f, 214f, ColW, OnBegin));
-            newGroup.Add(MenuStyle.MenuItem(newView, "Back", 0f, 260f, ColW, Back));
+            newGroup.Add(MenuStyle.MenuItem(newView, "Back", 0f, 260f, ColW, () => ShowSlots(true)));
+        }
+
+        // ---------------- save slots ----------------
+
+        const float SlotRowH = 70f, DeleteW = 92f;
+
+        /// <summary>The four slots: load one, or pick one for a new game; delete a saved one (asks first).
+        /// Rebuilt every time it opens, so it always shows what is on disk.</summary>
+        void ShowSlots(bool forNew)
+        {
+            if (starting) return;
+            slotsForNew = forNew;
+            if (slotsView != null) Destroy(slotsView.gameObject);
+            slotsView = View("Slots View");
+            slotsGroup = new MenuGroup();
+            Heading(slotsView, forNew ? "New Game · Choose a Slot" : "Load Game");
+            float y = 46f;
+            for (int s = 1; s <= SaveSystem.SlotCount; s++)
+            {
+                int slot = s;
+                var d = SaveSystem.Exists(SaveSystem.SlotPath(slot)) ? SaveSystem.Read(SaveSystem.SlotPath(slot)) : null;
+                bool full = d != null;
+                var item = slotsGroup.Add(MenuStyle.MenuItem(slotsView, "", 0f, y, full ? ColW - DeleteW - 6f : ColW, () => PickSlot(slot), 17, 38f));
+                item.SetPlainText("Slot " + slot + "  ·  " + (full ? (string.IsNullOrEmpty(d.heroName) ? "Adventurer" : d.heroName) : "empty"));
+                item.Interactable = full || forNew;
+                var info = MenuStyle.Label("Slot Info", slotsView, full ? "Level " + Mathf.Max(1, d.hero.level) + "  ·  " + ChapterName(d) + " · " + PlaceName(d) : forNew ? "A new adventure starts here." : "", MenuStyle.BodyItalic, 14, MenuStyle.TextMuted);
+                info.horizontalOverflow = HorizontalWrapMode.Overflow;
+                MenuStyle.At(info, 28f, y + 38f, ColW - 28f, 22f);
+                if (full) slotsGroup.Add(MenuStyle.MenuItem(slotsView, "Delete", ColW - DeleteW, y, DeleteW, () => AskDelete(slot, d), 15, 38f));
+                y += SlotRowH;
+            }
+            slotsGroup.Add(MenuStyle.MenuItem(slotsView, "Back", 0f, y + 4f, ColW, () => Show(mainView, mainGroup)));
+            Show(slotsView, slotsGroup);
+        }
+
+        void PickSlot(int slot)
+        {
+            string path = SaveSystem.SlotPath(slot);
+            if (!slotsForNew)
+            {
+                var d = SaveSystem.Read(path); if (d == null) return;
+                SaveSystem.ActiveSlot = slot;
+                StartCoroutine(StartGame(true, d.heroName));
+                return;
+            }
+            newSlot = slot;
+            if (!SaveSystem.Exists(path)) { ShowNewGame(); return; }
+            var old = SaveSystem.Read(path);
+            Ask("Slot " + slot + " holds " + (old != null ? SaveLine1(old) : "a saved game") + ".\nA new game here replaces it the first time it saves.", "Use this slot", ShowNewGame, () => ShowSlots(true));
+        }
+
+        void ShowNewGame()
+        {
+            saveWarning.text = "Slot " + newSlot + (SaveSystem.Exists(SaveSystem.SlotPath(newSlot)) ? ": the saved game there is replaced when this one first saves." : ".");
+            Show(newView, newGroup);
+        }
+
+        void AskDelete(int slot, SaveData d)
+        {
+            Ask("Delete slot " + slot + " — " + SaveLine1(d) + ", " + SaveLine2(d) + "?\nThis can't be undone. Cutscenes you have seen stay unlocked.", "Yes, delete it", () =>
+            {
+                SaveSystem.Delete(slot);
+                // the title's backdrop and Continue follow the newest save that is left
+                int newest = SaveSystem.NewestSlot();
+                if (newest > 0) SaveSystem.ActiveSlot = newest;
+                ReloadTitle();
+            }, () => ShowSlots(slotsForNew));
+        }
+
+        /// <summary>A yes / no question in the panel (deleting a slot, starting over a saved game).</summary>
+        void Ask(string question, string yes, System.Action onYes, System.Action onNo)
+        {
+            if (confirmView == null)
+            {
+                confirmView = View("Confirm View");
+                confirmGroup = new MenuGroup();
+                Heading(confirmView, "Are you sure?");
+                confirmText = MenuStyle.Label("Question", confirmView, "", MenuStyle.BodyItalic, 19, MenuStyle.TextBody);
+                confirmText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                MenuStyle.At(confirmText, 0f, 50f, ColW, 120f);
+                confirmYes = confirmGroup.Add(MenuStyle.MenuItem(confirmView, "Yes", 0f, 180f, ColW, () => confirmed?.Invoke()));
+                confirmGroup.Add(MenuStyle.MenuItem(confirmView, "No", 0f, 226f, ColW, () => declined?.Invoke()));
+            }
+            confirmText.text = question;
+            confirmYes.SetText(yes);
+            confirmed = onYes; declined = onNo;
+            Show(confirmView, confirmGroup);
+            confirmGroup.Select(1);   // "No" first: a stray Enter never deletes anything
+        }
+
+        System.Action declined;
+
+        /// <summary>After a delete: the title starts over, so its backdrop, music and save summary match what is left.</summary>
+        void ReloadTitle()
+        {
+            starting = true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        }
+
+        static string ChapterName(SaveData d)
+        {
+            bool F(string f) => d.flags != null && d.flags.Contains(f);
+            if (d.scene == GameSession.VellmarkScene || d.scene == City.CatacombsJob.Scene || F("chapter5_started")) return "Chapter V";
+            if (d.scene == GameSession.GhostShipScene || d.scene == GameSession.HoldScene || F("chapter4_started")) return "Chapter IV";
+            if (d.scene == GameSession.CoastScene || F("chapter3_started")) return "Chapter III";
+            if (d.scene == GameSession.DesertScene || d.scene == "Temple" || d.scene == "Canyon" || F("chapter2_started") || F("ch2_arrived")) return "Chapter II";
+            if (F("chapter0_started") && !F("chapter0_done") && d.scene == GameSession.HomesteadScene) return "Chapter 0";
+            return "Chapter I";
         }
 
         void BuildSettings()
@@ -252,7 +368,7 @@ namespace Ashvale.UI
         void Show(RectTransform view, MenuGroup group)
         {
             if (starting) return;
-            foreach (var v in new[] { mainView, newView, settingsView, creditsView })
+            foreach (var v in new[] { mainView, newView, settingsView, creditsView, slotsView, confirmView })
                 if (v != null) v.gameObject.SetActive(v == view);
             current = view;
             activeGroup = group;
@@ -281,6 +397,7 @@ namespace Ashvale.UI
         {
             string n = nameField.text != null ? nameField.text.Trim() : "";
             if (n.Length == 0) { nameError.text = "Enter a name first."; nameField.ActivateInputField(); return; }
+            SaveSystem.ActiveSlot = newSlot;   // the new game saves into the slot picked for it
             StartCoroutine(StartGame(false, n));
         }
 

@@ -21,15 +21,15 @@ MonoBehaviour:
   visualPrefab: {fileID: 4520611478958013383, guid: ad59c4d3aadaff84a81990145542368c, type: 3}
   dialogue: {fileID: 0}
   schedule:
+  - startHour: 1
+    spot: vm_pier_1
+    activity: asleep on the pier
   - startHour: 6
     spot: vm_pier_1
     activity: working the quay
   - startHour: 19
     spot: vm_harbour_inn_door
     activity: at the Drowned Gull
-  - startHour: 1
-    spot: vm_pier_1
-    activity: asleep on the pier
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

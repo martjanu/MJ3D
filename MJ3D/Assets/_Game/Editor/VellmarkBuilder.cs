@@ -206,6 +206,7 @@ namespace Ashvale.EditorTools
             string navPath = SceneDir + "/NavMesh-Vellmark.asset"; AssetDatabase.DeleteAsset(navPath); AssetDatabase.CreateAsset(surface.navMeshData, navPath);
             VellmarkAct1.Apply(root, spawner);   // after the bake: its spots stand on the NavMesh
             VellmarkAct2.Apply(root, spawner, mgr.GetComponent<VellmarkManager>());
+            VellmarkAct2B.Apply(root, spawner, mgr.GetComponent<VellmarkManager>());
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(s => s.path == ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
@@ -342,7 +343,7 @@ namespace Ashvale.EditorTools
 
         const string MiraPath = "Assets/_Game/Data/Enemies/DuelMira.asset";
 
-        /// <summary>Chapter V duels: the enemy body and the duellists (Mira Vesk so far: the V5_warrior_f swordswoman,
+        /// <summary>Chapter V duels: the enemy body and the duellists (Mira Vesk here: her V5_mira swordswoman,
         /// quick and light on her feet). Health and damage are set per duel from the hero's own health.</summary>
         public static void WireDuels(VellmarkManager vm)
         {
@@ -352,7 +353,9 @@ namespace Ashvale.EditorTools
             mira.maxHealth = 400f; mira.armor = 3f; mira.moveSpeed = 4.6f; mira.aggroRange = 40f; mira.leashRange = 80f; mira.relentless = true;
             mira.attackDamage = 10f; mira.attackRange = 1.6f; mira.windup = 0.4f; mira.recovery = 0.45f; mira.attackCooldown = 1.1f;
             mira.xp = 0; mira.lootTable = null; mira.creature = AI.CreatureKind.None; mira.scale = 1f;
-            mira.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_warrior_f.prefab");
+            // her own look (Blender, approved 2026-10-27); the swordswoman she borrowed before, if it isn't built
+            mira.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_mira.prefab");
+            if (mira.visualPrefab == null) mira.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_warrior_f.prefab");
             EditorUtility.SetDirty(mira); AssetDatabase.SaveAssets();
             vm.enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Enemy.prefab").GetComponent<AI.EnemyAI>();
             vm.duelists = new[] { mira };
@@ -1164,6 +1167,7 @@ namespace Ashvale.EditorTools
                 def.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_" + visual + ".prefab");
                 var list = new List<ScheduleEntry>();
                 for (int i = 0; i + 2 < sched.Length; i += 3) { var sp = (string)sched[i + 1]; if (sp == null) continue; list.Add(new ScheduleEntry { startHour = System.Convert.ToSingle(sched[i]), spot = sp, activity = (string)sched[i + 2] }); }
+                list.Sort((a, b) => a.startHour.CompareTo(b.startHour));   // NpcDefinition.Current needs them in order (the last wraps past midnight)
                 def.schedule = list.ToArray(); EditorUtility.SetDirty(def); people.Add(def); n++;
                 return def;
             }

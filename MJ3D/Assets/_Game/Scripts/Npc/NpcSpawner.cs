@@ -66,13 +66,31 @@ namespace Ashvale.Npc
             return null;
         }
 
-        public static NpcBrain Spawn(NpcDefinition def, Transform parent)
+        public static NpcBrain Spawn(NpcDefinition def, Transform parent) => Spawn(def, parent, null, true);
+
+        /// <summary>
+        /// Spawn a person at <paramref name="at"/> (else their schedule spot). The position is settled before the
+        /// NavMeshAgent exists: snapped onto the NavMesh within 5 m when <paramref name="walks"/>; a stand-in that never
+        /// walks (a cutscene actor, a man in chains) gets its agent switched off from the start. Spawning first and
+        /// warping after made Unity create the agent wherever the object stood — "Failed to create agent because it is
+        /// not close enough to the NavMesh" (Ezra in the hold, on deck, the harbour actors: they have no spot there).
+        /// </summary>
+        public static NpcBrain Spawn(NpcDefinition def, Transform parent, Vector3? at, bool walks = true)
         {
             var go = new GameObject(def.displayName);
             go.layer = Layers.Interactable;
             go.transform.SetParent(parent, false);
-            var spot = NpcSpot.Find(def.Current(12f).spot);
-            go.transform.position = spot != null ? spot.transform.position : Vector3.zero;
+            var spot = at.HasValue ? null : NpcSpot.Find(def.Current(12f).spot);
+            Vector3 pos = at ?? (spot != null ? spot.transform.position : Vector3.zero);
+            bool onMesh = false;
+            // (5 m: Vellmark's door and lane spots stand up to ~4 m off the walkable ground — inside a house's footprint,
+            // under a pier deck — and people spawned exactly there got an agent off the NavMesh)
+            if (walks && NavMesh.SamplePosition(pos, out var hit, 5f, NavMesh.AllAreas)) { pos = hit.position; onMesh = true; }
+            go.transform.position = pos;
+            // nowhere to stand on the NavMesh (or not meant to walk): the agent is made while the object is inactive and
+            // left off, so Unity never tries to place it
+            bool agentOff = !walks || (at.HasValue && !onMesh);
+            if (agentOff) go.SetActive(false);
 
             float h = 1.8f * def.height;
             var visualPrefab = def.visualPrefab != null ? def.visualPrefab : Resources.Load<GameObject>("Visuals/VillagerVisual");
@@ -99,6 +117,7 @@ namespace Ashvale.Npc
             var agent = go.AddComponent<NavMeshAgent>();
             agent.radius = 0.35f;
             agent.height = h;
+            if (agentOff) { agent.enabled = false; go.SetActive(true); }
 
             var plate = new GameObject("Name Plate");
             plate.transform.SetParent(go.transform, false);

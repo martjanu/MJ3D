@@ -23,9 +23,9 @@ namespace Ashvale.Cinematics
         {
             if (def == null) return null;
             var root = new GameObject(def.displayName + " (actor)").transform; root.SetParent(actors, false);
-            var npc = NpcSpawner.Spawn(def, root);
+            var npc = NpcSpawner.Spawn(def, root, pos, walks: false);   // an actor: never walks, no agent to place
             if (npc == null) return null;
-            npc.Direct(true);
+            npc.Direct(true, walk: false);   // (Direct used to switch the agent on wherever he stood — in the boat, at sea)
             if (npc.Agent != null) npc.Agent.enabled = false;
             var t = npc.transform;
             t.position = pos;
@@ -111,7 +111,14 @@ namespace Ashvale.Cinematics
                 var vis = st.Ezra.transform.Find("Visual");
                 if (vis != null) vis.localRotation = Quaternion.identity;
                 var a = st.Ezra.Agent;
-                if (a != null) { a.enabled = true; if (UnityEngine.AI.NavMesh.SamplePosition(st.EzraPos, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) a.Warp(hit.position); }
+                // onto the floor first, then the agent: switched on where he hung in the chains (off the NavMesh) Unity
+                // logged "Failed to create agent because it is not close enough to the NavMesh"
+                if (a != null && UnityEngine.AI.NavMesh.SamplePosition(st.EzraPos, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    st.Ezra.transform.position = hit.position;
+                    a.enabled = true;
+                    a.Warp(hit.position);
+                }
             }
             var s = GameSession.Current;
             if (record && s != null)
@@ -355,6 +362,7 @@ namespace Ashvale.Cinematics
 
         GameObject city;   // the old stand-in, only when Vellmark isn't the scene we're in
         Player.Hero hidden;   // may arrive already hidden by "By Moonlight", so found inactive too
+        Vector3 berth; bool hasBerth;   // where the boat ties up: the hero steps out onto the pier there
         readonly System.Collections.Generic.List<GameObject> hiddenNpcs = new System.Collections.Generic.List<GameObject>();   // (a disabled NpcBrain leaves All)
 
         protected override IEnumerator Run()
@@ -398,6 +406,7 @@ namespace Ashvale.Cinematics
                 lookCity = origin + new Vector3(0f, 40f, 120f); lookHigh = origin + new Vector3(0f, 38f, 140f);
             }
             Vector3 dir = (quay - start).normalized;
+            berth = quay; hasBerth = real;
             var boat = new GameObject("Boat (scene)").transform; boat.SetParent(actors, false);
             boat.position = start; boat.rotation = Quaternion.LookRotation(dir);
             ShipsBoat.MakeBoat(boat, new Color(0.45f, 0.34f, 0.22f)).localScale = Ch4End.BoatScale;
@@ -479,7 +488,16 @@ namespace Ashvale.Cinematics
             if (city != null) Object.Destroy(city);
             foreach (var n in hiddenNpcs) if (n != null) n.SetActive(true);
             hiddenNpcs.Clear();
-            if (hidden != null && !hidden.gameObject.activeSelf) hidden.gameObject.SetActive(true);
+            if (hidden != null && !hidden.gameObject.activeSelf)
+            {
+                // out of the boat and onto the pier before he's switched back on: he was still where the galleon left
+                // him (off Vellmark's NavMesh — "Failed to create agent because it is not close enough to the NavMesh")
+                Vector3 at = hidden.transform.position; float yaw = hidden.transform.eulerAngles.y;
+                if (hasBerth && UnityEngine.AI.NavMesh.SamplePosition(berth, out var pier, 12f, UnityEngine.AI.NavMesh.AllAreas)) { at = pier.position; yaw = 90f; }   // facing the city (east)
+                hidden.transform.position = at;
+                hidden.gameObject.SetActive(true);
+                GameSession.PlaceHero(at, yaw);
+            }
             var s = GameSession.Current;
             if (s != null && !CutsceneGallery.Testing) s.Flags.Set(Escape.EscapedFlag, true);
             UI.StoryScreen.ShowChapterFourEnding();

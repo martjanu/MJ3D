@@ -153,6 +153,7 @@ namespace Ashvale.World
             EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Subscribe<EnemyKilledEvent>(OnEnemyKilled);
             Items.Inventory.GoldAdded += OnGoldAdded;
+            Dialogue.StoryFlags.Raised += OnFlagRaised;
         }
 
         void OnDisable()
@@ -160,7 +161,12 @@ namespace Ashvale.World
             EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Unsubscribe<EnemyKilledEvent>(OnEnemyKilled);
             Items.Inventory.GoldAdded -= OnGoldAdded;
+            Dialogue.StoryFlags.Raised -= OnFlagRaised;
         }
+
+        /// <summary>Any flag turned on in play reaches the quests' Flag objectives — not only the ones whose setter
+        /// remembered to call OnKeyEvent (Chapter IV's "Bring Ezra Up" never completed). A second report is harmless.</summary>
+        void OnFlagRaised(string flag) { if (Quests != null && Current == this) Quests.OnKeyEvent(ObjectiveKind.Flag, flag); }
 
         void OnEnemyKilled(EnemyKilledEvent e) => Statistics.EnemiesKilled++;
 
@@ -376,12 +382,32 @@ namespace Ashvale.World
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             ApplyHeroState(data);
             ApplyChapterRules();
+            HandInSelfHandIns();
             Platform.Achievements.Sync(Flags, Hero.Current != null ? Hero.Current.Stats.Level : 1);
             LoadPosition = new Vector3(data.posX, data.posY, data.posZ);
             LoadYaw = data.yaw;
             LoadFloor = Mathf.Max(1, data.floor);
             Travel(string.IsNullOrEmpty(data.scene) ? TownScene : data.scene, ArriveLoad);
             return true;
+        }
+
+        /// <summary>On load: flag objectives whose flag is already set are counted, then a no-one-to-report-to quest that
+        /// sits complete (Chapter IV's, before they handed themselves in) is handed in, rewards and all — once, since it
+        /// is then turned in.</summary>
+        void HandInSelfHandIns()
+        {
+            // a Flag objective whose flag was set without telling the quest (Chapter IV's "Bring Ezra Up" before
+            // 2026-10-27) counts now
+            var already = new List<string>();
+            foreach (var q in Quests.All)
+            {
+                if (q.Def == null || q.State != QuestState.Active || q.Def.objectives == null) continue;
+                foreach (var o in q.Def.objectives) if (o.kind == ObjectiveKind.Flag && !string.IsNullOrEmpty(o.key) && Flags.Has(o.key)) already.Add(o.key);
+            }
+            foreach (var key in already) Quests.OnKeyEvent(ObjectiveKind.Flag, key);   // (after the loop: a hand-in may start the next quest)
+            var hero = Hero.Current;
+            if (hero == null || !hero.TryGetComponent(out HeroQuests hq)) return;
+            foreach (var id in QuestFlow.SelfHandIn) if (Quests.StateOf(id) == QuestState.Complete) hq.TurnIn(id);
         }
 
         void RestoreQuests(SaveData data)

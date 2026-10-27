@@ -12,7 +12,8 @@ namespace Ashvale.Platform
     /// Steam for the whole session: started before the first scene, kept across scene loads, shut down on quit.
     /// The game runs without it (editor without Steam running, a DRM-free copy): <see cref="Ready"/> is then false and
     /// every call here does nothing. Saves go to Steam Cloud through Auto-Cloud (set up on the Steamworks site, path
-    /// WinAppDataLocalLow/MJStudio/Ashvale, files ashvale_save.json*, seen_cutscenes.json), so no save code depends on Steam.
+    /// WinAppDataLocalLow/MJStudio/Ashvale, files ashvale_save*.json* — all four slots and their .bak — and
+    /// seen_cutscenes.json), so no save code depends on Steam.
     /// </summary>
     public class SteamService : MonoBehaviour
     {

@@ -669,6 +669,10 @@ namespace Ashvale.AI
             if (hero == null) hero = Hero.Current;
             if (!IsAwake) Wake();
             StopAllCoroutines();
+            // as in the fight, the rune burns her down inside the finale: without it, Update saw her drop under 10 %
+            // and started a second "last web" (rune already spent) whose blast killed the hero mid-cutscene
+            finaleStarted = true;
+            state = State.Finale;
             StartCoroutine(RuneWin(hero != null ? hero.GetComponent<HeroInventory>() : null));
         }
 

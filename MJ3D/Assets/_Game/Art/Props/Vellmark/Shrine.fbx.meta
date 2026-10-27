@@ -37,6 +37,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Prop_KrakenSkin
+    second: {fileID: 2100000, guid: f58fd652f504cab418ba5d0cc834a4f8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Prop_KrakenSucker
+    second: {fileID: 2100000, guid: eadf075f7ea93de4798e9120ee981a42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Prop_Leaf
     second: {fileID: 2100000, guid: b46a194d61de00c40aff89428cc2c824, type: 2}
   - first:

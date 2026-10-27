@@ -60,11 +60,30 @@ namespace Ashvale.Tests
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
+        /// <summary>NpcDefinition.Current takes the last entry that has started: an unsorted schedule keeps a person at
+        /// its last entry all day (Kael Draven sat at the inn door until this test).</summary>
+        [Test]
+        public void NpcSchedules_AreSortedByStartHour()
+        {
+            var problems = new List<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:NpcDefinition", new[] { "Assets/_Game/Data" }))
+            {
+                var def = AssetDatabase.LoadAssetAtPath<Npc.NpcDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                if (def == null || def.schedule == null) continue;
+                for (int i = 1; i < def.schedule.Length; i++)
+                    if (def.schedule[i].startHour < def.schedule[i - 1].startHour) { problems.Add(def.id + ": " + def.schedule[i - 1].startHour + " before " + def.schedule[i].startHour); break; }
+            }
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
         [Test]
         public void VellmarkJobBoard_EveryJobHasItsQuest_AfterTheTrial_AndPaysAfterTheCut()
         {
             var db = Db();
-            foreach (var j in City.GuildJobs.TierC)
+            var all = new System.Collections.Generic.List<City.GuildJobs.Job>(City.GuildJobs.TierC);
+            all.AddRange(City.GuildJobs.TierB);
+            Assert.IsTrue(System.Array.Exists(City.GuildJobs.TierB, j => j.quest == City.GuildJobs.RequiredB), "the required B → A job must be in its tier");
+            foreach (var j in all)
             {
                 var q = db.FindQuest(j.quest);
                 Assert.IsNotNull(q, "job " + j.title + ": quest " + j.quest + " is not in the GameDatabase");
@@ -74,6 +93,7 @@ namespace Ashvale.Tests
                 Assert.IsNotEmpty(q.objectives, j.quest);
             }
             Assert.LessOrEqual(City.GuildJobs.TierSize, City.GuildJobs.TierC.Length, "a tier must offer at least as many jobs as it asks for");
+            Assert.LessOrEqual(City.GuildJobs.TierSize, City.GuildJobs.TierB.Length, "a tier must offer at least as many jobs as it asks for");
         }
     }
 }

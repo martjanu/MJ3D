@@ -43,6 +43,30 @@ namespace Ashvale.Tests
             Assert.IsFalse(SaveSystem.CopyLegacySave(Path.Combine(dir, "nothing"), Path.Combine(dir, "empty")));
         }
 
+        [Test]
+        public void Slots_SlotOneIsTheOriginalFile_OthersAreNumbered()
+        {
+            Assert.AreEqual(SaveSystem.FileName, SaveSystem.SlotFileName(1), "older saves must load as slot 1");
+            Assert.AreEqual("ashvale_save_2.json", SaveSystem.SlotFileName(2));
+            Assert.AreEqual("ashvale_save_4.json", SaveSystem.SlotFileName(SaveSystem.SlotCount));
+            var names = new HashSet<string>();
+            for (int s = 1; s <= SaveSystem.SlotCount; s++) Assert.IsTrue(names.Add(SaveSystem.SlotFileName(s)), "every slot has its own file");
+        }
+
+        [Test]
+        public void DeleteSlot_RemovesSaveBackupAndTemp_AndReportsNothingToDelete()
+        {
+            Assert.IsTrue(SaveSystem.Write(Sample(), path));
+            Assert.IsTrue(SaveSystem.Write(Sample(), path));   // now there is a .bak too
+            File.WriteAllText(path + ".tmp", "half-written");
+            Assert.IsNotNull(SaveSystem.SavedAtPath(path));
+            Assert.IsTrue(SaveSystem.DeletePath(path));
+            Assert.IsFalse(File.Exists(path) || File.Exists(path + ".bak") || File.Exists(path + ".tmp"));
+            Assert.IsFalse(SaveSystem.Exists(path));
+            Assert.IsNull(SaveSystem.SavedAtPath(path));
+            Assert.IsFalse(SaveSystem.DeletePath(path));
+        }
+
         static SaveData Sample()
         {
             var d = new SaveData { scene = "Town", posX = 1.5f, posZ = -3f, yaw = 90f, clockMinutes = 1234.5, floor = 0 };

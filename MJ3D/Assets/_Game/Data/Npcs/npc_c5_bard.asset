@@ -21,15 +21,15 @@ MonoBehaviour:
   visualPrefab: {fileID: 4736602502824083356, guid: e773db4136d140a41af6191d152273de, type: 3}
   dialogue: {fileID: 0}
   schedule:
+  - startHour: 2
+    spot: vm_door_Lowtown_60
+    activity: asleep
   - startHour: 9
     spot: vm_bard_spot
     activity: singing on the square
   - startHour: 21
     spot: vm_market_inn_door
     activity: at the inn
-  - startHour: 2
-    spot: vm_door_Lowtown_60
-    activity: asleep
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

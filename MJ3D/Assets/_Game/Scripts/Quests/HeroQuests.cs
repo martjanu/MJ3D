@@ -32,6 +32,7 @@ namespace Ashvale.Quests
         {
             EventBus.Subscribe<EnemyKilledEvent>(OnKill);
             EventBus.Subscribe<FloorEnteredEvent>(OnFloor);
+            EventBus.Subscribe<QuestUpdatedEvent>(OnQuest);
             if (inventory != null) inventory.Changed += OnInventory;
         }
 
@@ -39,7 +40,16 @@ namespace Ashvale.Quests
         {
             EventBus.Unsubscribe<EnemyKilledEvent>(OnKill);
             EventBus.Unsubscribe<FloorEnteredEvent>(OnFloor);
+            EventBus.Unsubscribe<QuestUpdatedEvent>(OnQuest);
             if (inventory != null) inventory.Changed -= OnInventory;
+        }
+
+        /// <summary>A quest with no one to report to is handed in the moment it completes (<see cref="QuestFlow.SelfHandIn"/>).</summary>
+        void OnQuest(QuestUpdatedEvent e)
+        {
+            var q = e.quest;
+            if (q == null || q.Def == null || q.State != QuestState.Complete || !QuestFlow.SelfHandIn.Contains(q.Def.id)) return;
+            TurnIn(q.Def.id);
         }
 
         void OnKill(EnemyKilledEvent e) { var l = Log; if (l != null) l.OnKill(e.enemyId); }

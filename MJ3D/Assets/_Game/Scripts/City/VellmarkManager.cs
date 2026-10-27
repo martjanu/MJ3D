@@ -38,6 +38,7 @@ namespace Ashvale.City
             Current = this; OcclusionFader.OnlyMarked = true; VellmarkStory.Register();
             // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
             gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
+            gameObject.AddComponent<LedgerJob>(); gameObject.AddComponent<MissingJob>(); gameObject.AddComponent<GreyWagonsJob>(); gameObject.AddComponent<UnbeatenJob>();
         }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
         void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); } }
 

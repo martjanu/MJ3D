@@ -21,6 +21,9 @@ MonoBehaviour:
   visualPrefab: {fileID: 6064083400195233127, guid: 570b54b689ef0ce4eb686b6d154df5ed, type: 3}
   dialogue: {fileID: 0}
   schedule:
+  - startHour: 6
+    spot: vm_door_Lowtown_120
+    activity: asleep
   - startHour: 19
     spot: vm_square_1
     activity: lighting the lamps
@@ -30,9 +33,6 @@ MonoBehaviour:
   - startHour: 22
     spot: vm_door_Lowtown_327
     activity: at home
-  - startHour: 6
-    spot: vm_door_Lowtown_120
-    activity: asleep
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

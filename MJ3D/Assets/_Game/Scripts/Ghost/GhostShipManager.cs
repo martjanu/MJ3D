@@ -648,6 +648,7 @@ namespace Ashvale.Ghost
             {
                 s.Flags.Set(Escape.EscortFlag, false);
                 s.Flags.Set(Escape.OnDeckFlag, true);   // (the escort quest's objective)
+                s.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, Escape.OnDeckFlag);   // (setting the flag alone never told the quest: "Bring Ezra Up" stayed open)
                 EzraLife.Begin();
             }
             if (Escape.EzraOnDeck) SpawnEzraOnDeck();
@@ -677,9 +678,9 @@ namespace Ashvale.Ghost
             var c = AI.Chapter4Content.Get();
             if (c == null || c.ezra == null) return;
             var parent = new GameObject("Ezra").transform; parent.SetParent(transform, false);
-            Ezra = NpcSpawner.Spawn(c.ezra, parent);
-            Ezra.Direct(true);
             Vector3 p = OnDeck(EzraDeckSpot);
+            Ezra = NpcSpawner.Spawn(c.ezra, parent, p);   // made where he stands (he has no schedule spot on deck)
+            Ezra.Direct(true);
             var a = Ezra.Agent;
             if (a != null && a.enabled && a.isOnNavMesh) a.Warp(p); else Ezra.transform.position = p;
             Ezra.transform.rotation = Quaternion.LookRotation(Outboard(EzraDeckSpot));

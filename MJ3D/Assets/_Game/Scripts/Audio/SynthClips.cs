@@ -21,28 +21,82 @@ namespace Ashvale.Audio
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
     /// chord-pad music loops and ambience beds. Clips are cached after the first request.
+    /// The sample maths is pure C# (seeded System.Random, Mathf): <see cref="BakeAll"/> runs it on a worker thread
+    /// first, and the main thread then only wraps the finished samples in AudioClips (Unity's part). A clip asked for
+    /// before its samples are baked is still made at once, as before.
     /// </summary>
     public static class SynthClips
     {
         const int Rate = 22050;
         static readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
+        /// <summary>Samples baked off the main thread, waiting to become clips (guarded by <see cref="gate"/>).</summary>
+        static readonly Dictionary<string, float[]> baked = new Dictionary<string, float[]>();
+        static readonly object gate = new object();
+        /// <summary>Bumped when play stops: a bake still running from the last session writes nothing.</summary>
+        static volatile int generation;
+        [ThreadStatic] static bool bakeOnly;
+        [ThreadStatic] static int bakeGeneration;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => cache.Clear();
+        static void ResetStatics() { cache.Clear(); lock (gate) baked.Clear(); generation++; }
 
         static AudioClip Make(string name, float seconds, Func<float[], int, System.Random, float[]> fill)
         {
+            if (bakeOnly)
+            {
+                // worker thread: samples only — the clip cache and every Unity call stay on the main thread
+                lock (gate) if (baked.ContainsKey(name)) return null;
+                var samples = Synthesize(name, seconds, fill);
+                lock (gate) if (bakeGeneration == generation) baked[name] = samples;
+                return null;
+            }
+            float[] data;
+            lock (gate) { if (baked.TryGetValue(name, out data)) baked.Remove(name); }
             if (cache.TryGetValue(name, out var c) && c != null) return c;
+            if (data == null) data = Synthesize(name, seconds, fill);
+            var clip = AudioClip.Create(name, data.Length, 1, Rate, false);
+            clip.SetData(data, 0);
+            cache[name] = clip;
+            return clip;
+        }
+
+        static float[] Synthesize(string name, float seconds, Func<float[], int, System.Random, float[]> fill)
+        {
             int n = Mathf.CeilToInt(seconds * Rate);
             var data = new float[n];
             fill(data, Rate, new System.Random(name.GetHashCode()));
             float peak = 0f;
             for (int i = 0; i < n; i++) peak = Mathf.Max(peak, Mathf.Abs(data[i]));
             if (peak > 1f) for (int i = 0; i < n; i++) data[i] /= peak;
-            var clip = AudioClip.Create(name, n, 1, Rate, false);
-            clip.SetData(data, 0);
-            cache[name] = clip;
-            return clip;
+            return data;
+        }
+
+        /// <summary>Worker thread: synthesize the samples of every music track, ambience bed and sound effect (no Unity
+        /// API is touched). The main thread then makes the clips quickly with <see cref="Music"/> / <see cref="Ambience"/> /
+        /// <see cref="Sfx"/> as usual.</summary>
+        public static void BakeAll() => Bake(true);
+
+        /// <summary><see cref="BakeAll"/>; without the music tracks (the slow part) when <paramref name="music"/> is false (tests).</summary>
+        public static void Bake(bool music)
+        {
+            bakeOnly = true; bakeGeneration = generation;
+            try
+            {
+                if (music) foreach (MusicKind k in Enum.GetValues(typeof(MusicKind))) { if (bakeGeneration != generation) return; Music(k); }
+                foreach (AmbienceKind k in Enum.GetValues(typeof(AmbienceKind))) Ambience(k);
+                foreach (SfxKind k in Enum.GetValues(typeof(SfxKind))) Sfx(k);
+            }
+            finally { bakeOnly = false; }
+        }
+
+        /// <summary>Samples baked and not yet made into a clip (tests).</summary>
+        public static int BakedWaiting { get { lock (gate) return baked.Count; } }
+
+        /// <summary>Tests: forget every clip and baked sample (the clips themselves are destroyed).</summary>
+        public static void ResetForTests()
+        {
+            foreach (var c in cache.Values) if (c != null) UnityEngine.Object.DestroyImmediate(c);
+            ResetStatics();
         }
 
         // ---------------- helpers ----------------

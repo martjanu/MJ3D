@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_corra_flint
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_corra_flint
+  nodes:
+  - id: look
+    entry: 1
+    entryConditions: []
+    line: "Easy. Nobody's dead \u2014 we don't kill guild hands. Look in the wagon
+      before you decide what you are."
+    choices:
+    - text: (Look inside.)
+      next: inside
+      conditions: []
+      effects: []
+    - text: Back off. The wagon goes on.
+      next: defended
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_wagons_defend
+        value: 0
+    onEnter: []
+  - id: inside
+    entry: 0
+    entryConditions: []
+    line: (Eight people in chains on the boards, gagged. Behind them, sealed crates
+      seep a violet light.) "Labour for the Pit, and the stone they'll dig. Every
+      week. Your guild escorts it."
+    choices:
+    - text: Take them. Go.
+      next: freed
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_wagons_free
+        value: 0
+    - text: The wagon goes on. That's the job.
+      next: defended
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_wagons_defend
+        value: 0
+    onEnter: []
+  - id: freed
+    entry: 0
+    entryConditions: []
+    line: ...Remember the grey cloaks, friend. We'll remember you.
+    choices:
+    - text: Go, quickly.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: defended
+    entry: 0
+    entryConditions: []
+    line: Then you're the Ruler's dog after all. Pity. You fought like someone better.
+    choices:
+    - text: ...
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

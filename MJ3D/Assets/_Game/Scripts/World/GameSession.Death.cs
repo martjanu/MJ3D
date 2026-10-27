@@ -116,7 +116,10 @@ namespace Ashvale.World
                 Travel(CoastScene, ArriveCoastRespawn);
                 yield break;
             }
-            if (LoadGame()) yield break;
+            // (a game started straight from a scene in the editor is a throwaway: it never loads the real save slot —
+            // a death in the homestead test run used to drop it into the player's own Chapter IV game; nor do the
+            // Cutscene Gallery and the boss tests, which a player opens from the title screen)
+            if (!StartedInScene && !Cinematics.CutsceneGallery.Testing && LoadGame()) yield break;
 
             // Nothing to go back to (test scenes, or starving before the first save).
             var dm = DungeonManager.Current;

@@ -30,10 +30,19 @@ namespace Ashvale.Desert
                 m.startColor = new ParticleSystem.MinMaxGradient(new Color(0.8f, 0.62f, 0.4f, 0.85f), new Color(0.66f, 0.5f, 0.3f, 0.95f));
                 var sh = w.ps.shape; sh.radiusThickness = 0.12f;   // a band just outside the wall (radius 47), never inside the village
                 var vel = w.ps.velocityOverLifetime; vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.08f, 0.16f); vel.z = new ParticleSystem.MinMaxCurve(-1.5f, 1.5f);
+                SameMode(ref vel);
                 var rot = w.ps.rotationOverLifetime; rot.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
                 w.rate = 75f;
             }
             return w;
+        }
+
+        /// <summary>Unity needs the three velocity curves (and the three orbital ones) in one mode: only Z is a range
+        /// here, so X and Y become zero ranges too ("Particle Velocity curves must all be in the same mode").</summary>
+        static void SameMode(ref ParticleSystem.VelocityOverLifetimeModule vel)
+        {
+            vel.x = new ParticleSystem.MinMaxCurve(0f, 0f); vel.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+            vel.orbitalX = new ParticleSystem.MinMaxCurve(0f, 0f); vel.orbitalY = new ParticleSystem.MinMaxCurve(0f, 0f);
         }
 
         void Build(float radius)
@@ -53,6 +62,7 @@ namespace Ashvale.Desert
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.Local;
             vel.orbitalZ = new ParticleSystem.MinMaxCurve(0.02f, 0.05f);   // the wall slowly turns around the village
             vel.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
+            SameMode(ref vel);
             var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
             var col = ps.colorOverLifetime; col.enabled = true;
             var g = new Gradient();

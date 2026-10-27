@@ -21,6 +21,9 @@ MonoBehaviour:
   visualPrefab: {fileID: 3257196400788656024, guid: 7bb9851292c34164dbba129d92a0a35e, type: 3}
   dialogue: {fileID: 0}
   schedule:
+  - startHour: 1
+    spot: vm_guild_yard1
+    activity: asleep at the guild
   - startHour: 10
     spot: vm_guild_yard1
     activity: at the guild
@@ -30,9 +33,6 @@ MonoBehaviour:
   - startHour: 19
     spot: vm_guild_inn_door
     activity: at the Broken Blade
-  - startHour: 1
-    spot: vm_guild_yard1
-    activity: asleep at the guild
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

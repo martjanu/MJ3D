@@ -234,6 +234,34 @@ namespace Ashvale.EditorTools
             Place(Town + "stall-green.fbx", root, new Vector3(-10f, 0f, 2f), -70f, 2.6f, true);
             Place(Town + "cart.fbx", root, new Vector3(9f, 0f, -7f), 110f, 1.6f, true);
             for (int i = 0; i < 8; i++) Place(Nature + "fence_simple.fbx", root, new Vector3(-39f + i * 2f, 0f, -33.5f), 0f, 1.0f, false);
+            DressWell();
+        }
+
+        /// <summary>The square's well: the graybox cylinder (and its water disc) stop drawing but keep their collider; the
+        /// approved Blender well from the homestead (stone ring, plank roof, windlass, bucket) stands in their place.</summary>
+        [MenuItem("Ashvale/Dress Town Well")]
+        static void DressWellMenu()
+        {
+            var scene = BuilderUtil.OpenScene("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity");
+            DressWell();
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        static void DressWell()
+        {
+            var well = GameObject.Find("Well");
+            if (well == null) { Debug.LogWarning("[TownDresser] no Well on the square"); return; }
+            var old = well.transform.parent != null ? well.transform.parent.Find("Well (model)") : null;
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var model = Place("Assets/_Game/Art/Props/Homestead/Well.fbx", well.transform.parent, new Vector3(well.transform.position.x, 0f, well.transform.position.z), 0f, 3.0f, false);
+            if (model == null) return;   // keep the graybox when the model is missing
+            model.name = "Well (model)";
+            foreach (var n in new[] { "Well", "Well Water" })
+            {
+                var t = well.transform.parent != null ? well.transform.parent.Find(n) : null;
+                if (t != null && t.TryGetComponent(out Renderer r)) r.enabled = false;
+            }
         }
 
         // ---------------- helpers ----------------

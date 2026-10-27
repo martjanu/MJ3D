@@ -102,9 +102,14 @@ namespace Ashvale.Audio
 
         void Start() => StartCoroutine(Prewarm());
 
-        /// <summary>Synthesize every clip early, one per frame, so no scene change or first hit stalls.</summary>
+        /// <summary>Synthesize every clip early so no scene change or first hit stalls: the sample maths runs on a worker
+        /// thread (it used to cost the title screen ~0.7–1.3 s per track on the main thread), then the clips are made
+        /// from the finished samples one per frame. Whatever is asked for sooner (the title's own music) is made at once.</summary>
         System.Collections.IEnumerator Prewarm()
         {
+            var bake = System.Threading.Tasks.Task.Run(SynthClips.BakeAll);
+            while (!bake.IsCompleted) yield return null;
+            if (bake.IsFaulted) Debug.LogWarning("[Audio] Background synthesis failed, clips are made when first needed: " + bake.Exception?.GetBaseException().Message);
             foreach (MusicKind k in System.Enum.GetValues(typeof(MusicKind))) { SynthClips.Music(k); yield return null; }
             foreach (AmbienceKind k in System.Enum.GetValues(typeof(AmbienceKind))) { SynthClips.Ambience(k); yield return null; }
             foreach (SfxKind k in System.Enum.GetValues(typeof(SfxKind))) { SynthClips.Sfx(k); yield return null; }

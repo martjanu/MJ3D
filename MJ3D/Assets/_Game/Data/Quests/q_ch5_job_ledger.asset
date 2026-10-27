@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch5_job_ledger
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch5_job_ledger
+  title: The Ledger
+  description: 'Crown Hill (the High Ward). Lord Edric Varne''s tax ledger was stolen
+    from the Magistracy. He wants it back, unread, and quietly. (Guild job: pay 170
+    g, less the guild''s cut.)'
+  main: 0
+  giver: npc_c5_guild_clerk
+  turnInHint: Collect your pay at the job board in the Guild yard.
+  objectives:
+  - kind: 5
+    key: ch5_ledger_briefed
+    count: 1
+    text: Ask Lord Edric Varne on the Magistracy steps what was taken
+  - kind: 5
+    key: ch5_ledger_thieves
+    count: 1
+    text: Find the cutpurses' den behind the Harbour Warehouses
+  - kind: 5
+    key: ch5_ledger_found
+    count: 1
+    text: Open their strongbox
+  - kind: 5
+    key: ch5_ledger_resolved
+    count: 1
+    text: Take the ledger back to Lord Varne
+  reward:
+    gold: 128
+    xp: 900
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch5_prove_it
+  requiresFlag: 
+  endsChapter: 0

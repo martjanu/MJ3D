@@ -18,7 +18,7 @@ MonoBehaviour:
   personality: 
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
   height: 1
-  visualPrefab: {fileID: 1413075802201579157, guid: f7e01e03f02cd0e4ba0fca9cf9f04bea, type: 3}
+  visualPrefab: {fileID: 1143781358910655325, guid: 6f00b2cfda359e84594de9e96b2fb714, type: 3}
   dialogue: {fileID: 11400000, guid: fd3e184a24d175a4da9ab6eb36b71eb2, type: 2}
   schedule:
   - startHour: 0

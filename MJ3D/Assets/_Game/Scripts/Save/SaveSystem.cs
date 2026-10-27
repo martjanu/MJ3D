@@ -5,26 +5,83 @@ using UnityEngine;
 namespace Ashvale.Save
 {
     /// <summary>
-    /// The single save slot on disk: JSON in Application.persistentDataPath, written atomically
-    /// (temp file, then replace, keeping the previous save as .bak). Reading falls back to the .bak
-    /// if the main file is missing or broken.
+    /// The save slots on disk: JSON in Application.persistentDataPath, written atomically (temp file, then replace,
+    /// keeping the previous save as .bak). Reading falls back to the .bak if the main file is missing or broken.
+    /// Four slots: slot 1 is the original "ashvale_save.json" (so older saves are simply slot 1), slots 2–4 are
+    /// "ashvale_save_2.json" … The game reads and writes the <see cref="ActiveSlot"/>; the title picks it.
     /// </summary>
     public static class SaveSystem
     {
         public const string FileName = "ashvale_save.json";
+        public const int SlotCount = 4;
+        const string SlotPref = "ashvale.saveSlot";
 
-        public static string DefaultPath
+        public static string DefaultPath => SlotPath(ActiveSlot);
+
+        /// <summary>The file of a slot (1–<see cref="SlotCount"/>).</summary>
+        public static string SlotPath(int slot)
         {
-            get
-            {
-                if (!legacyChecked) { legacyChecked = true; CopyLegacySave(LegacyFolder, Application.persistentDataPath); }
-                return Path.Combine(Application.persistentDataPath, FileName);
-            }
+            if (!legacyChecked) { legacyChecked = true; CopyLegacySave(LegacyFolder, Application.persistentDataPath); }
+            return Path.Combine(Application.persistentDataPath, SlotFileName(slot));
         }
 
+        public static string SlotFileName(int slot) => slot <= 1 ? FileName : "ashvale_save_" + Mathf.Clamp(slot, 2, SlotCount) + ".json";
+
+        /// <summary>The slot the game saves to and loads from (remembered between sessions).</summary>
+        public static int ActiveSlot
+        {
+            get { if (activeSlot < 1) activeSlot = Mathf.Clamp(PlayerPrefs.GetInt(SlotPref, 1), 1, SlotCount); return activeSlot; }
+            set { activeSlot = Mathf.Clamp(value, 1, SlotCount); PlayerPrefs.SetInt(SlotPref, activeSlot); PlayerPrefs.Save(); }
+        }
+
+        static int activeSlot;
         static bool legacyChecked;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => legacyChecked = false;
+        static void ResetStatics() { legacyChecked = false; activeSlot = 0; }
+
+        /// <summary>When a slot was last saved (UTC); null when it is empty. The time the file was written, so no read is needed.</summary>
+        public static DateTime? SavedAt(int slot) => SavedAtPath(SlotPath(slot));
+
+        public static DateTime? SavedAtPath(string path)
+        {
+            try
+            {
+                if (File.Exists(path)) return File.GetLastWriteTimeUtc(path);
+                if (File.Exists(path + ".bak")) return File.GetLastWriteTimeUtc(path + ".bak");
+            }
+            catch (Exception e) { Debug.LogWarning("[Save] Could not stat " + path + ": " + e.Message); }
+            return null;
+        }
+
+        /// <summary>The slot saved most recently (0 when every slot is empty): the title shows its chapter.</summary>
+        public static int NewestSlot()
+        {
+            int best = 0; DateTime bestAt = DateTime.MinValue;
+            for (int s = 1; s <= SlotCount; s++)
+            {
+                var at = SavedAt(s);
+                if (at.HasValue && at.Value > bestAt) { best = s; bestAt = at.Value; }
+            }
+            return best;
+        }
+
+        /// <summary>The first slot with no save in it (0 when all are taken).</summary>
+        public static int FirstEmptySlot() { for (int s = 1; s <= SlotCount; s++) if (!Exists(SlotPath(s))) return s; return 0; }
+
+        /// <summary>Delete a slot's save for good (the file, its .bak and any leftover .tmp). Cutscenes seen stay unlocked:
+        /// they live in their own file. True if anything was deleted.</summary>
+        public static bool Delete(int slot) => DeletePath(SlotPath(slot));
+
+        public static bool DeletePath(string path)
+        {
+            bool any = false;
+            foreach (var p in new[] { path, path + ".bak", path + ".tmp" })
+            {
+                try { if (File.Exists(p)) { File.Delete(p); any = true; } }
+                catch (Exception e) { Debug.LogError("[Save] Could not delete " + p + ": " + e.Message); }
+            }
+            return any;
+        }
 
         /// <summary>Where saves lived before the game had its studio and product name ("DefaultCompany/MJ3D", next to
         /// "MJStudio/Ashvale" under LocalLow). Null when it can't be worked out.</summary>

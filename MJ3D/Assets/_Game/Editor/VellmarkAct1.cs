@@ -41,7 +41,7 @@ namespace Ashvale.EditorTools
                 Person("harbourmaster", "Harbourmaster Quint", "Harbourmaster", "official", HarbourMaster(), null, 0f, spots[0], "collecting fees", 21f, spots[0], "on the night watch"),
                 Person("innkeeper", "Hettie Brine", "Keeper of the Drowned Gull", "commoner_f", Innkeeper(), VellmarkStory.InnService, 0f, spots[1], "keeping the Drowned Gull"),
                 Person("guild_clerk", "Odile Sparrow", "Clerk of the Adventurers' Guild", "official", Clerk(), null, 0f, spots[2], "at the Guild gate"),
-                Person("mira", "Mira Vesk", "B-rank Examiner", "warrior_f", Mira(), null, 0f, spots[3], "waiting at the arena"),
+                Person("mira", "Mira Vesk", "B-rank Examiner", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_mira.prefab") != null ? "mira" : "warrior_f", Mira(), null, 0f, spots[3], "waiting at the arena"),
             };
             AddResidents(spawner, people);
             AssetDatabase.SaveAssets();
@@ -220,6 +220,7 @@ namespace Ashvale.EditorTools
             def.dialogue = dialogue; def.runsService = service ?? "";
             var list = new List<ScheduleEntry>();
             for (int i = 0; i + 2 < sched.Length; i += 3) list.Add(new ScheduleEntry { startHour = System.Convert.ToSingle(sched[i]), spot = (string)sched[i + 1], activity = (string)sched[i + 2] });
+            list.Sort((a, b) => a.startHour.CompareTo(b.startHour));   // NpcDefinition.Current needs them in order
             def.schedule = list.ToArray();
             EditorUtility.SetDirty(def);
             return def;

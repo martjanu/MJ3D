@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Ashvale.UI
 {
     /// <summary>
-    /// The Adventurers' Guild job board in Vellmark (<see cref="GuildJobs"/>): the tier's four district jobs with their
+    /// The Adventurers' Guild job board in Vellmark (<see cref="GuildJobs"/>): the current tier's four district jobs with their
     /// pay and the guild's cut, take one or collect its pay; your rank, how many jobs to the next, the levy owed; and the
     /// two notices everyone reads — Lord Vaelor's bounty and the Ruler's Day tournament. Made on first use (on the HUD).
     /// </summary>
@@ -21,11 +21,16 @@ namespace Ashvale.UI
         Text[] rowText;
         Button[] rowButton;
         Text[] rowLabel;
+        /// <summary>A C-tier job still in hand after the board moved on to B → A.</summary>
+        GameObject leftoverRow;
+        Text leftoverText, leftoverLabel;
+        Button leftoverButton;
+        const float LeftoverH = 46f;
 
         protected override string WindowTitle => "Guild Job Board";
         protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
         protected override Vector2 Position => new Vector2(0f, 10f);
-        protected override Vector2 Size => new Vector2(W + 28f, 600f);
+        protected override Vector2 Size => new Vector2(W + 28f, 652f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { instance = null; openWhenReady = false; }
@@ -70,7 +75,7 @@ namespace Ashvale.UI
             header = UIFactory.Text("Header", content, "", 16, MenuStyle.Gold, TextAnchor.UpperLeft);
             header.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(header.rectTransform, 2f, 0f, W, 44f);
-            int n = GuildJobs.TierC.Length;
+            int n = Mathf.Max(GuildJobs.TierC.Length, GuildJobs.TierB.Length);
             rowText = new Text[n]; rowButton = new Button[n]; rowLabel = new Text[n];
             for (int i = 0; i < n; i++)
             {
@@ -85,14 +90,33 @@ namespace Ashvale.UI
                 UIFactory.TopLeft((RectTransform)rowButton[i].transform, W - 144f, (RowH - 40f) / 2f, 136f, 40f);
                 rowLabel[i] = rowButton[i].GetComponentInChildren<Text>();
             }
+            float ly = 50f + n * (RowH + 6f);
+            var lbg = UIFactory.Image("Leftover Job", content, new Color(0f, 0f, 0f, 0.25f));
+            UIFactory.TopLeft(lbg.rectTransform, 0f, ly, W, LeftoverH);
+            leftoverRow = lbg.gameObject;
+            leftoverText = UIFactory.Text("Text", lbg.transform, "", 14, new Color(0.85f, 0.8f, 0.72f), TextAnchor.MiddleLeft);
+            leftoverText.horizontalOverflow = HorizontalWrapMode.Wrap; leftoverText.supportRichText = true;
+            UIFactory.TopLeft(leftoverText.rectTransform, 8f, 2f, W - 160f, LeftoverH - 4f);
+            leftoverButton = UIFactory.Button("Act", lbg.transform, "", 15, ActLeftover);
+            UIFactory.TopLeft((RectTransform)leftoverButton.transform, W - 144f, (LeftoverH - 36f) / 2f, 136f, 36f);
+            leftoverLabel = leftoverButton.GetComponentInChildren<Text>();
             notices = UIFactory.Text("Notices", content, "", 14, new Color(0.8f, 0.76f, 0.68f), TextAnchor.UpperLeft);
             notices.horizontalOverflow = HorizontalWrapMode.Wrap; notices.supportRichText = true;
-            UIFactory.TopLeft(notices.rectTransform, 2f, 50f + n * (RowH + 6f) + 4f, W, 110f);
+            UIFactory.TopLeft(notices.rectTransform, 2f, ly + LeftoverH + 6f, W, 110f);
+        }
+
+        void ActLeftover()
+        {
+            var j = GuildJobs.Leftover();
+            if (j.HasValue && GuildJobs.State(j.Value) == QuestState.Complete) GuildJobs.Collect(j.Value);
+            Refresh();
         }
 
         void Act(int i)
         {
-            var j = GuildJobs.TierC[i];
+            var tier = GuildJobs.CurrentTier;
+            if (i >= tier.Length) return;
+            var j = tier[i];
             var st = GuildJobs.State(j);
             if (st == QuestState.Unavailable) GuildJobs.Take(j);
             else if (st == QuestState.Complete) GuildJobs.Collect(j);
@@ -103,21 +127,40 @@ namespace Ashvale.UI
         {
             if (header == null) return;
             var s = GameSession.Current; if (s == null) return;
-            int done = GuildJobs.Done(GuildJobs.TierC);
+            var tier = GuildJobs.CurrentTier;
+            bool tierB = tier == GuildJobs.TierB;
+            int done = GuildJobs.Done(tier);
             string gold = UIFactory.Hex(MenuStyle.Gold);
-            header.text = "Your rank: " + s.Quests.CurrentRank +
-                          (s.Flags.Has(GuildJobs.RankBFlag) ? "   ·   rank B earned" : "   ·   jobs done " + done + " of " + GuildJobs.TierSize + " for rank B") +
+            string progress = !tierB ? (s.Flags.Has(GuildJobs.RankBFlag) ? "   ·   rank B earned" : "   ·   jobs done " + done + " of " + GuildJobs.TierSize + " for rank B")
+                            : s.Flags.Has(GuildJobs.RankAFlag) ? "   ·   rank A earned: the tournament is open to you"
+                            : "   ·   jobs done " + done + " of " + GuildJobs.TierSize + " for rank A (The Unbeaten must be one)";
+            header.text = "Your rank: " + s.Quests.CurrentRank + progress +
                           (GuildJobs.Debt > 0 ? "\n<color=#E8A070>Levy owed to Vesna Crane: " + GuildJobs.Debt + " gold — no new jobs until it's paid.</color>" : "\nThe guild takes its cut of every pay.");
             header.supportRichText = true;
-            for (int i = 0; i < GuildJobs.TierC.Length; i++)
+            for (int i = 0; i < rowText.Length; i++)
             {
-                var j = GuildJobs.TierC[i];
+                bool shown = i < tier.Length;
+                rowText[i].transform.parent.gameObject.SetActive(shown);
+                if (!shown) continue;
+                var j = tier[i];
                 var st = GuildJobs.State(j);
                 string why = GuildJobs.CantTake(j);
                 rowText[i].text = "<color=#" + gold + "><b>" + j.title + "</b></color>  ·  " + j.district + "\n" + j.blurb +
                                   "\n<i>Pay " + j.pay + " g, guild cut " + j.cut + " g: you get " + j.Net + " g.</i>" + (why != null && st == QuestState.Unavailable ? "  <color=#E8A070>" + why + "</color>" : "");
                 rowLabel[i].text = st == QuestState.Unavailable ? "Take the job" : st == QuestState.Active ? "In progress" : st == QuestState.Complete ? "Collect pay" : "Done";
                 rowButton[i].interactable = (st == QuestState.Unavailable && why == null) || st == QuestState.Complete;
+            }
+            var left = GuildJobs.Leftover();
+            if (leftoverRow != null)
+            {
+                leftoverRow.SetActive(left.HasValue);
+                if (left.HasValue)
+                {
+                    var lst = GuildJobs.State(left.Value);
+                    leftoverText.text = "<i>Still in hand from rank C:</i> <b>" + left.Value.title + "</b> · " + left.Value.district + " · you get " + left.Value.Net + " g";
+                    leftoverLabel.text = lst == QuestState.Complete ? "Collect pay" : "In progress";
+                    leftoverButton.interactable = lst == QuestState.Complete;
+                }
             }
             notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: 10 000 gold. By order of the Governor.\n" +
                            "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry fee, plus tax.";

@@ -270,8 +270,28 @@ namespace Ashvale.EditorTools
         static HomesteadThing Thing(GameObject go, string id, string label, float range = 2.4f)
         {
             go.layer = interactLayer;
-            if (go.GetComponent<Collider>() == null) { var bc = go.AddComponent<BoxCollider>(); var rs = go.GetComponentsInChildren<Renderer>(); if (rs.Length > 0) { var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); bc.center = go.transform.InverseTransformPoint(b.center); bc.size = go.transform.InverseTransformVector(b.size); } }
+            if (go.GetComponent<Collider>() == null) { var bc = go.AddComponent<BoxCollider>(); if (LocalBounds(go, out var b)) { bc.center = b.center; bc.size = b.size; } }
             var t = go.AddComponent<HomesteadThing>(); t.id = id; t.label = label; t.range = range; return t;
+        }
+
+        /// <summary>The renderers' bounds in the object's own space (its rotation and scale taken out). World bounds run
+        /// back through InverseTransformVector gave turned objects negative or zero box sizes (the parked cart, the
+        /// harness peg, the cellar chest: "BoxCollider does not support negative scale or size").</summary>
+        static bool LocalBounds(GameObject go, out Bounds local)
+        {
+            local = default; bool any = false;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = go.transform.InverseTransformPoint(mf.transform.TransformPoint(corner));
+                    if (!any) { local = new Bounds(p, Vector3.zero); any = true; } else local.Encapsulate(p);
+                }
+            }
+            return any;
         }
         static void Spawn(string id, Vector3 at, float yaw)
         {

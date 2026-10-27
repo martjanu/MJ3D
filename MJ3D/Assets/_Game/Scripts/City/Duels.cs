@@ -32,6 +32,33 @@ namespace Ashvale.City
             yieldLine = "Enough! ...Enough. You'll do, newcomer. Rank C — don't make me regret it.",
             winLine = "Down already? Get up. Again.",
             winFlag = MiraWonFlag, center = ArenaCenter, startGap = 10f,
+            // the guild's adventurers came to watch the newcomer get thrown out
+            crowdFavourite = "Mira Vesk",
+            crowdCheers = new[] { "Laughter from the stands.", "\"Two coppers says he doesn't last a minute!\"", "\"Go on, Mira — teach the newcomer!\"", "\"Rank E! Rank E!\"" },
+            crowdGasps = new[] { "The laughing stops.", "\"Did the newcomer just hit Mira?\"", "Someone in the stands whistles.", "\"Huh. Not bad.\"" },
+        };
+
+        public const string KaelWonFlag = "ch5_kael_beaten";
+
+        /// <summary>Act 2, "The Unbeaten": Kael Draven, rank A, at night in front of a crowd that's all his. Win → the
+        /// job is done (rank A needs it).</summary>
+        public static DuelSpec KaelDuel() => new DuelSpec
+        {
+            id = "duel_kael_unbeaten", opponentName = "Kael Draven", rank = "A", title = "The Unbeaten", place = "the Arena, by night",
+            hint = "A rogue who has never lost, and the crowd's darling. He circles and waits for an opening.\n" +
+                   "• Smoke: a grey puff and he's gone — he comes out behind you and stabs. Move when the smoke bursts.\n" +
+                   "• Dagger fan: a green glint, then five poisoned knives. While you're poisoned he dashes in.\n" +
+                   "• Smoke Veil: hurt, he vanishes and comes back from far away to start over.\n" +
+                   "He dodges half your spells, and more of the one you repeat.",
+            definitionId = "enemy_duel_kael", skills = typeof(KaelSkills),
+            healthVsHero = 3f, damageVsHero = 0.075f, dodgeChance = 0.5f,
+            startLine = "They came to watch me win. Let's not keep them waiting.",
+            yieldLine = "...Alright! Alright. I yield. Enjoy it — next time they'll be cheering when I take it back.",
+            winLine = "Stay down. The crowd paid for a show, not a funeral.",
+            winFlag = KaelWonFlag, center = ArenaCenter, startGap = 12f,
+            crowdFavourite = "Kael Draven",
+            crowdCheers = new[] { "KAEL! KAEL! KAEL!", "Gut the newcomer, Kael!", "Unbeaten! Unbeaten!", "Show-off! ...We love you, Kael!" },
+            crowdGasps = new[] { "The crowd gasps.", "A hush over the stands.", "Boos — for you. Then, here and there, someone claps.", "\"He's bleeding! Kael's bleeding!\"" },
         };
     }
 }

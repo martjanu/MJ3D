@@ -73,6 +73,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(Cfg.sleepHours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (!inventory.Bag.SpendGold(RoomPrice(cityTax))) { UIMessageEvent.Warn("Not enough gold for a room."); return false; }
             StartCoroutine(SleepRoutine(Cfg.sleepHours, 0f, true, "You wake up rested.", woke));
             return true;
@@ -84,6 +85,9 @@ namespace Ashvale.Survival
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Gold >= RoomPrice(cityTax)) { UIMessageEvent.Show("You can afford a room."); return false; }
+            // the shift burns food at the normal rate, then the stew
+            float fed = Mathf.Clamp01(survival.Needs.SatietyAfter(survival.Needs.Satiety, RealSeconds(Cfg.workHours)) + Cfg.workMealHunger);
+            if (!FedForSleep(Cfg.sleepHours, out why, fed)) { UIMessageEvent.Warn(why); return false; }
             StartCoroutine(WorkThenSleep());
             return true;
         }
@@ -177,6 +181,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(Cfg.campfireSleepHours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position) || EnemyAI.AwakeEnemyNear(firePosition)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(SleepRoutine(Cfg.campfireSleepHours, Cfg.campfireAmbushChance, false, "You wake up by the embers."));
             return true;
@@ -196,6 +201,7 @@ namespace Ashvale.Survival
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f) || EnemyAI.AwakeEnemyNear(tentPosition, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(TentSleep(hours, nap));
             return true;
@@ -215,6 +221,7 @@ namespace Ashvale.Survival
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Coast.Chapter3Story.NoSleep) { UIMessageEvent.Warn(Coast.Chapter3Story.NoSleepLine); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(LighthouseSleep(hours, nap));
             return true;
@@ -232,6 +239,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(HomeSleep(hours));
             return true;
@@ -250,6 +258,7 @@ namespace Ashvale.Survival
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(GalleonSleep(hours, nap));
             return true;
@@ -292,6 +301,7 @@ namespace Ashvale.Survival
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (Voyage.VoyageManager.NoSleep) { UIMessageEvent.Warn(Voyage.VoyageManager.NoSleepLine); return false; }
             hours = Mathf.Min(hours, Voyage.VoyageManager.HoursUntilNoSleep);   // you wake before the fourth afternoon
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(AboardSleep(hours, nap));
             return true;
@@ -410,6 +420,23 @@ namespace Ashvale.Survival
             return reason == null;
         }
 
+        public const string TooHungryLine = "You're too hungry to sleep that long. Eat something first.";
+
+        /// <summary>
+        /// Nobody starves in bed (2026-10-27): a sleep that would empty the food bar is refused before it starts.
+        /// Counts only the hours the daily limit still allows; <paramref name="satiety"/> is the food at lying down
+        /// (default: now; the kitchen work passes what's left after the shift and the stew).
+        /// </summary>
+        public bool FedForSleep(float hours, out string reason, float satiety = -1f)
+        {
+            reason = null;
+            if (satiety < 0f) satiety = survival.Needs.Satiety;
+            if (survival.Needs.StarvesInSleep(satiety, RealSeconds(Mathf.Min(hours, SleepLeft)), Cfg.sleepHungerRate)) reason = TooHungryLine;
+            return reason == null;
+        }
+
+        static float RealSeconds(float hours) => GameSession.Current != null ? GameSession.Current.Clock.RealSecondsFor(hours) : hours * 37.5f;
+
         /// <summary>Clamps a sleep to what's still allowed and writes it into the log (the oldest entry goes).</summary>
         float TakeSleep(float hours)
         {
@@ -450,9 +477,8 @@ namespace Ashvale.Survival
         /// <summary>Jump the clock; hunger keeps dropping at <paramref name="hungerRate"/> of normal.</summary>
         void SkipHours(float hours, float hungerRate)
         {
-            var session = GameSession.Current;
-            float seconds = session != null ? session.Clock.RealSecondsFor(hours) : hours * 37.5f;
-            if (session != null) session.SkipHours(hours);
+            float seconds = RealSeconds(hours);
+            if (GameSession.Current != null) GameSession.Current.SkipHours(hours);
             survival.Needs.Tick(seconds, hungerRate, 0f);
         }
 

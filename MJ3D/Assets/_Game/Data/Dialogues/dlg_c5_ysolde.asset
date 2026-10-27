@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_ysolde
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_ysolde
+  nodes:
+  - id: known
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_ysolde_heard
+      value: 0
+    line: Sit, if you like. The old don't sleep much. Ask, and I'll tell you what
+      the young won't.
+    choices:
+    - text: Tell me about the three.
+      next: three
+      conditions: []
+      effects: []
+    - text: What's in the Pit?
+      next: pit
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: sent
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_missing_ysolde
+      value: 0
+    line: Bettany's boy. ...Yes. I heard the cart that night. Sit down, guild. You'll
+      want to.
+    choices:
+    - text: Where do they take them?
+      next: north
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: north
+    entry: 0
+    entryConditions: []
+    line: North, to the Pit. Ten thousand steps down into the ground. They dig the
+      violet stone, and they dig until they drop. Most never come back up.
+    choices:
+    - text: Most?
+      next: wrong
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: wrong
+    entry: 0
+    entryConditions: []
+    line: Some do. Months later. They walk like people and talk like people... but
+      they come back wrong. Empty behind the eyes. Don't let Bettany see him, if
+      he does.
+    choices:
+    - text: Who are you, grandmother?
+      next: who
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: who
+    entry: 0
+    entryConditions: []
+    line: Once? A girl who carried messages for the three. When the Ruler's men couldn't
+      find them, they burned the villages that hid them. Mine was one. I'm blind
+      now. I still remember the smell.
+    choices:
+    - text: Thank you for telling me.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_ysolde_heard
+        value: 0
+    onEnter: []
+  - id: three
+    entry: 0
+    entryConditions: []
+    line: Murderers, the criers say. They stood between Lowtown and the taxmen, and
+      they lost. The last one still free... we pray every night they never catch
+      him.
+    choices:
+    - text: And the Pit?
+      next: pit
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: pit
+    entry: 0
+    entryConditions: []
+    line: A hole in the world, north of the wall. The violet stone comes up, and
+      people go down. That's all an old woman knows. That's enough.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: (She turns her clouded eyes toward you.) A stranger who walks like a soldier.
+      Come back when you have a real question, guild.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

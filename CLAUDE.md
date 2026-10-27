@@ -25,7 +25,7 @@ These docs are copies of the claude.ai Project **MJ3D**. After you finish a piec
 - Free assets only (Kenney, Quaternius, Poly Haven, KayKit, Mixamo, Google Fonts OFL). Never paid ones.
 - New models are made in Blender in the game's style. The user approves preview renders before export. No primitive stand-ins in finished content.
 - **Git: the user commits with GitHub Desktop.** Never `git push` (and never run git from inside Unity). When a phase is done, suggest a commit summary.
-- Back up the user's save (`%USERPROFILE%/AppData/LocalLow/MJStudio/Ashvale/ashvale_save.json` (before 2026-10-26: `DefaultCompany/MJ3D`, kept as an archive) + `.bak`) before any play test and restore it after. Never overwrite, rename or delete it.
+- Back up the user's saves (`%USERPROFILE%/AppData/LocalLow/MJStudio/Ashvale/ashvale_save*.json` — slot 1 is `ashvale_save.json`, slots 2–4 `ashvale_save_2.json`… since 2026-10-27 — each with its `.bak`; before 2026-10-26 `DefaultCompany/MJ3D`, kept as an archive) before any play test and restore them after. Never overwrite, rename or delete them. Play tests leave the remembered slot in PlayerPrefs (`ashvale.saveSlot`) pointing at a real slot.
 - Keep old saves loading: never rename or delete item, quest, flag or NPC ids; add new ones.
 - Every new cutscene goes into the Cutscene Gallery.
 - The title menu shows the save's chapter (backdrop + music).

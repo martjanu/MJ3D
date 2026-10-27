@@ -105,9 +105,9 @@ namespace Ashvale.Ghost
             var c = Chapter4Content.Get();
             if (c == null || c.ezra == null) return null;
             var root = new GameObject("Ezra (escort)").transform; root.SetParent(parent, false);
-            var npc = NpcSpawner.Spawn(c.ezra, root);
             Vector3 p = heroPos - heroForward * 1.6f + Vector3.Cross(Vector3.up, heroForward) * 0.8f;
             if (NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) p = hit.position; else p = heroPos;
+            var npc = NpcSpawner.Spawn(c.ezra, root, p);   // made beside the hero, on the NavMesh
             npc.Direct(true);
             var a = npc.Agent;
             if (a != null) { if (!a.enabled) a.enabled = true; if (a.isOnNavMesh) a.Warp(p); else npc.transform.position = p; }

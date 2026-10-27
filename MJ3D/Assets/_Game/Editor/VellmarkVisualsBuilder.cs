@@ -17,13 +17,23 @@ namespace Ashvale.EditorTools
         const string ArtDir = "Assets/_Game/Art/Chapter5", MatDir = ArtDir + "/Materials", TexDir = ArtDir + "/Textures";
         public const float BodyScale = 0.87f;
         const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
-        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer" };
+        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira" };
         static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
         {
             ["hero"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_m"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_f"] = "1H_Melee_Attack_Chop", ["warrior_b"] = "2H_Melee_Attack_Chop",
             ["mage_m"] = "Spellcast_Shoot", ["mage_f"] = "Spellcast_Shoot", ["rogue_m"] = "Dualwield_Melee_Attack_Slice", ["rogue_f"] = "Dualwield_Melee_Attack_Stab",
-            ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw",
+            ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw", ["kael"] = "Dualwield_Melee_Attack_Slice", ["mira"] = "1H_Melee_Attack_Chop",
         };
+
+        /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>
+        public static void BuildSome(params string[] names)
+        {
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder(ArtDir, "Materials");
+            foreach (var n in names) Import(ArtDir + "/V_" + n + ".fbx", n, rigged: true);
+            AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
+            foreach (var n in names) Rigged(n);
+            AssetDatabase.SaveAssets();
+        }
 
         [MenuItem("Ashvale/Build Chapter V visuals (Vellmark people → prefabs)")]
         public static void BuildAll()
@@ -92,6 +102,7 @@ namespace Ashvale.EditorTools
                 ["hat_purple"] = (new Color(0.3f, 0.12f, 0.4f), 0.2f, 0f, null), ["hat_green"] = (new Color(0.2f, 0.35f, 0.2f), 0.2f, 0f, null), ["hat_navy"] = (new Color(0.08f, 0.15f, 0.3f), 0.2f, 0f, null),
                 ["cape_darkred"] = (new Color(0.35f, 0.06f, 0.08f), 0.15f, 0f, null), ["cape_char"] = (new Color(0.16f, 0.16f, 0.18f), 0.15f, 0f, null), ["mask_red"] = (new Color(0.3f, 0.06f, 0.08f), 0.2f, 0f, null),
                 ["patch"] = (new Color(0.3f, 0.33f, 0.25f), 0.1f, 0f, null), ["cap_brown"] = (new Color(0.3f, 0.22f, 0.15f), 0.15f, 0f, null), ["cap_grey"] = (new Color(0.25f, 0.25f, 0.27f), 0.15f, 0f, null),
+                ["cape_teal"] = (new Color(0.08f, 0.35f, 0.38f), 0.15f, 0f, null), ["hair_black"] = (new Color(0.05f, 0.055f, 0.08f), 0.35f, 0f, null),
                 ["scarf_rust"] = (new Color(0.6f, 0.3f, 0.2f), 0.1f, 0f, null), ["apron_cream"] = (new Color(0.85f, 0.8f, 0.7f), 0.1f, 0f, null), ["bandana_red"] = (new Color(0.6f, 0.12f, 0.1f), 0.1f, 0f, null), ["oilskin"] = (new Color(0.75f, 0.6f, 0.2f), 0.45f, 0f, null),
                 ["flame"] = (new Color(1f, 0.6f, 0.2f), 0.5f, 0f, new Color(1f, 0.6f, 0.2f) * 4f), ["lantern_glass"] = (new Color(1f, 0.75f, 0.4f), 0.6f, 0f, new Color(1f, 0.75f, 0.4f) * 2f),
             };

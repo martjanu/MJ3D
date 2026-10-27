@@ -20945,6 +20945,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &177226935
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25081,6 +25086,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &209574107
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33597,6 +33607,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &287774881
 GameObject:
   m_ObjectHideFlags: 0
@@ -41577,6 +41592,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &346407873
 GameObject:
   m_ObjectHideFlags: 0
@@ -56357,6 +56377,88 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a0a5a3d0ddd0a164b99e0e25c52500bc, type: 3}
   m_PrefabInstance: {fileID: 481722814}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &482464978
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1362979373}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1320755
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1320755
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1320755
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_Name
+      value: Well (model)
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    - target: {fileID: 3589351998720925024, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+--- !u!4 &482464979 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: dabc45cd8493fb5468090ce54d36b77f, type: 3}
+  m_PrefabInstance: {fileID: 482464978}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &482679674
 GameObject:
   m_ObjectHideFlags: 0
@@ -57322,6 +57424,7 @@ MonoBehaviour:
   - {x: -1, y: 0, z: 0}
   hideWhenInside:
   - {fileID: 334888345}
+  below: 1
 --- !u!1 &486872805
 GameObject:
   m_ObjectHideFlags: 0
@@ -58391,6 +58494,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &495765779
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64075,6 +64183,9 @@ MonoBehaviour:
   driveFog: 1
   fogStart: 45
   fogEnd: 140
+  pitchBlackNights: 0
+  duskAmbient: {r: 0.15, g: 0.17, b: 0.24, a: 1}
+  duskMoon: 0.3
   lampsOnBelow: 0.4
 --- !u!108 &540965404
 Light:
@@ -71853,6 +71964,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &605656146
 GameObject:
   m_ObjectHideFlags: 0
@@ -77209,6 +77325,7 @@ MonoBehaviour:
   - {x: 1, y: 0, z: 0}
   hideWhenInside:
   - {fileID: 1129372579}
+  below: 1
 --- !u!1 &648522442
 GameObject:
   m_ObjectHideFlags: 0
@@ -92531,6 +92648,11 @@ MonoBehaviour:
   indoors: 0
   home: 1
   houseName: Lira's house
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &784612031
 GameObject:
   m_ObjectHideFlags: 0
@@ -92919,6 +93041,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &790224005
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -101476,7 +101603,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 870830598}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -108731,6 +108858,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &935486837
 GameObject:
   m_ObjectHideFlags: 0
@@ -118962,6 +119094,11 @@ MonoBehaviour:
   indoors: 0
   home: 1
   houseName: the smith's house
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &1011049014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -120360,6 +120497,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!4 &1020663182
 Transform:
   m_ObjectHideFlags: 0
@@ -124158,6 +124300,11 @@ MonoBehaviour:
   indoors: 1
   home: 1
   houseName: the inn
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &1056748020
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -129927,6 +130074,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1110218809
 GameObject:
   m_ObjectHideFlags: 0
@@ -131645,6 +131797,11 @@ MonoBehaviour:
   indoors: 0
   home: 1
   houseName: Brannoc and Hobb's house
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &1119394507
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -135342,6 +135499,7 @@ MonoBehaviour:
   - {x: 1, y: 0, z: 0}
   hideWhenInside:
   - {fileID: 68513452}
+  below: 1
 --- !u!1 &1146720305
 GameObject:
   m_ObjectHideFlags: 0
@@ -143955,6 +144113,7 @@ MonoBehaviour:
   - {x: 0, y: 0, z: 1}
   hideWhenInside:
   - {fileID: 378808475}
+  below: 1
 --- !u!1 &1214851398
 GameObject:
   m_ObjectHideFlags: 0
@@ -144568,7 +144727,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1219519293}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -157363,6 +157522,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1318819485
 GameObject:
   m_ObjectHideFlags: 0
@@ -162370,6 +162534,7 @@ Transform:
   - {fileID: 1000096182}
   - {fileID: 870830599}
   - {fileID: 1219519294}
+  - {fileID: 482464979}
   m_Father: {fileID: 1412684011}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1363284493
@@ -165602,6 +165767,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1394649054
 GameObject:
   m_ObjectHideFlags: 0
@@ -167659,6 +167829,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!4 &1410429521
 Transform:
   m_ObjectHideFlags: 0
@@ -168958,6 +169133,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1425526821
 GameObject:
   m_ObjectHideFlags: 0
@@ -176434,6 +176614,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1488510987
 GameObject:
   m_ObjectHideFlags: 0
@@ -179974,6 +180159,11 @@ MonoBehaviour:
   indoors: 0
   home: 1
   houseName: Selwyn's house
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1516066088
 GameObject:
   m_ObjectHideFlags: 0
@@ -186739,6 +186929,11 @@ MonoBehaviour:
   indoors: 0
   home: 1
   houseName: the chapel
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1582669238
 GameObject:
   m_ObjectHideFlags: 0
@@ -193976,6 +194171,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &1643582149
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -197071,6 +197271,7 @@ MonoBehaviour:
   - {x: 1, y: 0, z: 0}
   hideWhenInside:
   - {fileID: 94653402}
+  below: 1
 --- !u!1 &1663630857
 GameObject:
   m_ObjectHideFlags: 0
@@ -198257,6 +198458,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1676475061
 GameObject:
   m_ObjectHideFlags: 0
@@ -208882,6 +209088,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1767247566
 GameObject:
   m_ObjectHideFlags: 0
@@ -211062,6 +211273,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1791081231
 GameObject:
   m_ObjectHideFlags: 0
@@ -212964,6 +213180,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1807167681
 GameObject:
   m_ObjectHideFlags: 0
@@ -213150,6 +213371,11 @@ MonoBehaviour:
   indoors: 0
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &1808106151
 GameObject:
   m_ObjectHideFlags: 0
@@ -239073,6 +239299,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1 &2030743411
 GameObject:
   m_ObjectHideFlags: 0
@@ -242169,6 +242400,11 @@ MonoBehaviour:
   indoors: 1
   home: 0
   houseName: 
+  lieAt: {fileID: 0}
+  sleepMessage: 
+  roam: []
+  reads: 0
+  stay: {x: 10, y: 22}
 --- !u!1001 &2061647894
 PrefabInstance:
   m_ObjectHideFlags: 0

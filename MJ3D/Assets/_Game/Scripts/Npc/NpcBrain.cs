@@ -55,8 +55,10 @@ namespace Ashvale.Npc
         public bool Directed { get; private set; }
         public NavMeshAgent Agent => agent;
 
-        /// <summary>Hand the NPC to a story script (or give it back to its schedule).</summary>
-        public void Direct(bool on)
+        /// <summary>Hand the NPC to a story script (or give it back to its schedule). <paramref name="walk"/> false: a
+        /// stand-in that won't walk (a cutscene actor in a boat, a man in chains) — its agent is left as it is, so Unity
+        /// never tries to place it where there is no NavMesh ("Failed to create agent…").</summary>
+        public void Direct(bool on, bool walk = true)
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
             Directed = on;
@@ -67,8 +69,10 @@ namespace Ashvale.Npc
                 if (Asleep) { Asleep = false; if (zzz != null) Destroy(zzz); transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); }
                 if (Inside) { Inside = false; SetVisible(true); }
                 Hold(false); roamUntil = 0f; spot = null; spotId = null; AtSpot = false;
-                agent.enabled = true;
-                if (NavMesh.SamplePosition(transform.position, out var hit, 4f, NavMesh.AllAreas)) agent.Warp(hit.position);
+                if (!walk) return;
+                // onto the NavMesh first, then the agent (switched on off the mesh, Unity logs a warning)
+                if (NavMesh.SamplePosition(transform.position, out var hit, 4f, NavMesh.AllAreas)) { transform.position = hit.position; agent.enabled = true; agent.Warp(hit.position); }
+                else agent.enabled = true;   // (as before: callers that walk him expect an enabled agent)
             }
             else { spot = null; spotId = null; AtSpot = false; nextCheck = 0f; }
         }

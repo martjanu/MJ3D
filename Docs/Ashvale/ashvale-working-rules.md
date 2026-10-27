@@ -20,3 +20,4 @@
 - Every new cutscene goes into the Cutscene Gallery.
 - The title menu shows the save's chapter (backdrop + music).
 - After every play test, open the Title scene in the editor.
+- **Chapter VI and later: don't start anything on your own.** The user defines the storyline base and the key elements first (2026-10-26). Designing details inside Chapter V is fine.

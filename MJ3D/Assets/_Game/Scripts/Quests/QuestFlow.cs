@@ -21,8 +21,14 @@ namespace Ashvale.Quests
             { "q_ch2_canyon", "q_ch2_giant_snake" },
         };
 
-        /// <summary>No one to report to: done means handed in.</summary>
-        public static readonly HashSet<string> SelfHandIn = new HashSet<string> { "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village", Ghost.HolyBomb.QuestId };
+        /// <summary>No one to report to: done means handed in (<see cref="HeroQuests"/> hands them in the moment they
+        /// complete). Chapter IV's three main quests are here too — Ezra has no hand-in talk, and before 2026-10-27 they
+        /// stayed "complete" for good and paid nothing.</summary>
+        public static readonly HashSet<string> SelfHandIn = new HashSet<string>
+        {
+            "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village", Ghost.HolyBomb.QuestId,
+            Ghost.Seals.QuestId, Ghost.Escape.EscortQuest, Ghost.Escape.BoatQuest,
+        };
 
         public static bool CanStart(QuestDefinition d)
         {

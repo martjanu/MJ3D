@@ -8,7 +8,7 @@ namespace Ashvale.World
     /// Title screen background: loads the village additively, freezes the light at dusk (lamps lit),
     /// hides the name plates, adds evening haze and slowly circles the camera around Ashvale, keeping the
     /// village to the right of the menu panel. When the saved game is in Chapter II, the camera circles
-    /// Sunwell in the Sunscar instead.
+    /// Sunwell in the Sunscar instead. With several save slots, "the saved game" is the one saved most recently.
     /// </summary>
     public class TitleScene : MonoBehaviour
     {
@@ -33,7 +33,13 @@ namespace Ashvale.World
         /// <summary>The title screen is up: whatever scene is loaded behind it is scenery only (no saving, no gameplay).</summary>
         public static bool Active { get; private set; }
 
-        void Awake() => Active = true;
+        void Awake()
+        {
+            Active = true;
+            // several save slots: the backdrop, music and "Continue" follow the one saved most recently
+            int newest = Save.SaveSystem.NewestSlot();
+            if (newest > 0) Save.SaveSystem.ActiveSlot = newest;
+        }
 
         /// <summary>The chapter the save is in (0 = the homestead … 5 = Vellmark); -1 with no save.</summary>
         public static int SavedChapter()

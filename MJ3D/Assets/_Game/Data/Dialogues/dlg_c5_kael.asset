@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_kael
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_kael
+  nodes:
+  - id: beaten
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_kael_beaten
+      value: 0
+    line: "Enjoy it while it lasts. Ruler's Day, the tournament \u2014 I'll be there.
+      They'll be chanting my name again, and you'll be on your back."
+    choices:
+    - text: We'll see.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ready
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch5_job_unbeaten
+      value: 2
+    line: "So the guild sent me a challenger. Cute. I fight at night, rookie \u2014
+      when the stands are full and the lamps are lit."
+    choices:
+    - text: Let's give them a show.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_kael_duel
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "Kael Draven. You've heard of me \u2014 everybody has. Rank B now, are
+      you? Then take my job off the board, if you dare. The Unbeaten. I'll be at
+      the arena gate after dark."
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -75,6 +75,18 @@ namespace Ashvale.Ghost
             cold.transform.SetParent(transform, false); cold.transform.position = EzraPos + Vector3.up * 3f;
             cold.type = LightType.Point; cold.color = new Color(0.6f, 0.75f, 1f); cold.intensity = 1.6f; cold.range = 9f; cold.shadows = LightShadows.None;
             StartCoroutine(FirstVisit());
+            StartCoroutine(UnfinishedRelease());
+        }
+
+        /// <summary>All four seals broken but Ezra still in chains (the game ended between the last seal's scene and his
+        /// release): nothing else would ever free him, so his release plays as soon as the hall has loaded.</summary>
+        IEnumerator UnfinishedRelease()
+        {
+            var s = GameSession.Current;
+            if (s == null || s.Flags.Has(Escape.FreeFlag) || Seals.Broken() < Seals.All.Length || Cinematics.CutsceneGallery.Active) yield break;
+            yield return new WaitForSeconds(0.8f);
+            while (Cinematics.Cutscene.Active || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) yield return null;
+            if (Ezra != null && !s.Flags.Has(Escape.FreeFlag)) Cinematics.EzraFreedCutscene.Play(true);
         }
 
         /// <summary>Iron fire-baskets along the hall's long walls and at the foot of the stairs: the hall is dim, not black.</summary>
@@ -109,10 +121,10 @@ namespace Ashvale.Ghost
             var ss = GameSession.Current;
             if (ss != null && ss.Flags.Has(Escape.FreeFlag)) return;   // out of his chains: he walks with you (EzraEscort), or he's gone up
             var parent = new GameObject("Ezra").transform; parent.SetParent(transform, false);
-            Ezra = NpcSpawner.Spawn(c.ezra, parent);
-            Ezra.Direct(true);
+            Ezra = NpcSpawner.Spawn(c.ezra, parent, EzraPos, walks: false);   // in chains: no walking, so no agent to place
+            Ezra.Direct(true, walk: false);
             var a = Ezra.Agent;
-            if (a != null && a.enabled && a.isOnNavMesh) a.Warp(EzraPos); else Ezra.transform.position = EzraPos;
+            Ezra.transform.position = EzraPos;
             Ezra.transform.rotation = Quaternion.LookRotation(Vector3.left);   // facing the stairs you come down
             if (a != null) a.enabled = false;   // he isn't going anywhere
             // frost on him: hair and clothes gone pale, head hanging

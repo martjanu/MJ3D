@@ -21,12 +21,12 @@ MonoBehaviour:
   visualPrefab: {fileID: 2215420528898509619, guid: 3dc305b3429a4b845ba4a5cb8a0d42f9, type: 3}
   dialogue: {fileID: 0}
   schedule:
-  - startHour: 10
-    spot: vm_blackmarket_door
-    activity: dealing
   - startHour: 3
     spot: vm_door_Rookery_182
     activity: gone to ground
+  - startHour: 10
+    spot: vm_blackmarket_door
+    activity: dealing
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

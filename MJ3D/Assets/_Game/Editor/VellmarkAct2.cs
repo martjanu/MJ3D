@@ -108,7 +108,7 @@ namespace Ashvale.EditorTools
             EditorUtility.SetDirty(g); return g;
         }
 
-        static EnemyDefinition Clone(string proto, string asset, string id, string name, Color tint, float hp, float armor, float speed, float dmg, float scale, int xp, CreatureTag tags)
+        internal static EnemyDefinition Clone(string proto, string asset, string id, string name, Color tint, float hp, float armor, float speed, float dmg, float scale, int xp, CreatureTag tags)
         {
             var src = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDir + "/" + proto + ".asset");
             string p = EnemyDir + "/" + asset + ".asset";
@@ -137,7 +137,7 @@ namespace Ashvale.EditorTools
             };
         }
 
-        static QuestDefinition Quest(GuildJobs.Job job, int xp, params QuestObjective[] objectives)
+        internal static QuestDefinition Quest(GuildJobs.Job job, int xp, params QuestObjective[] objectives)
         {
             string path = QuestDir + "/" + job.quest + ".asset";
             var q = AssetDatabase.LoadAssetAtPath<QuestDefinition>(path);
@@ -152,9 +152,9 @@ namespace Ashvale.EditorTools
             return q;
         }
 
-        static QuestObjective Obj(string flag, string text) => new QuestObjective { kind = ObjectiveKind.Flag, key = flag, count = 1, text = text };
+        internal static QuestObjective Obj(string flag, string text) => new QuestObjective { kind = ObjectiveKind.Flag, key = flag, count = 1, text = text };
 
-        static void RegisterQuest(QuestDefinition q)
+        internal static void RegisterQuest(QuestDefinition q)
         {
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
             if (db == null) return;
@@ -202,7 +202,7 @@ namespace Ashvale.EditorTools
                     Choice("Go, before the fog lifts.", "")));
         }
 
-        static DialogueGraph Graph(string id, params DialogueNode[] nodes)
+        internal static DialogueGraph Graph(string id, params DialogueNode[] nodes)
         {
             string path = DlgDir + "/dlg_" + id + ".asset";
             var g = AssetDatabase.LoadAssetAtPath<DialogueGraph>(path);
@@ -212,15 +212,15 @@ namespace Ashvale.EditorTools
             return g;
         }
 
-        static DialogueNode Node(string id, bool entry, DialogueCondition[] conds, string line, params DialogueChoice[] choices)
+        internal static DialogueNode Node(string id, bool entry, DialogueCondition[] conds, string line, params DialogueChoice[] choices)
             => new DialogueNode { id = id, entry = entry, entryConditions = conds, line = line, choices = choices };
-        static DialogueChoice Choice(string text, string next, DialogueCondition[] conditions = null, params DialogueEffect[] effects)
+        internal static DialogueChoice Choice(string text, string next, DialogueCondition[] conditions = null, params DialogueEffect[] effects)
             => new DialogueChoice { text = text, next = next, conditions = conditions, effects = effects };
-        static DialogueEffect Custom(string action) => new DialogueEffect { kind = EffectKind.Custom, key = action };
+        internal static DialogueEffect Custom(string action) => new DialogueEffect { kind = EffectKind.Custom, key = action };
 
         // ---------------------------------------------------------------- people
 
-        static NpcDefinition Person(string id, string name, string title, string visual, DialogueGraph dialogue, string service, params object[] sched)
+        internal static NpcDefinition Person(string id, string name, string title, string visual, DialogueGraph dialogue, string service, params object[] sched)
         {
             string path = NpcDir + "/npc_c5_" + id + ".asset";
             var def = AssetDatabase.LoadAssetAtPath<NpcDefinition>(path);
@@ -230,12 +230,13 @@ namespace Ashvale.EditorTools
             def.dialogue = dialogue; def.runsService = service ?? "";
             var list = new List<ScheduleEntry>();
             for (int i = 0; i + 2 < sched.Length; i += 3) list.Add(new ScheduleEntry { startHour = System.Convert.ToSingle(sched[i]), spot = (string)sched[i + 1], activity = (string)sched[i + 2] });
+            list.Sort((a, b) => a.startHour.CompareTo(b.startHour));   // NpcDefinition.Current needs them in order (the last wraps past midnight)
             def.schedule = list.ToArray();
             EditorUtility.SetDirty(def);
             return def;
         }
 
-        static void AddResidents(NpcSpawner spawner, List<NpcDefinition> people)
+        internal static void AddResidents(NpcSpawner spawner, List<NpcDefinition> people)
         {
             var so = new SerializedObject(spawner);
             var arr = so.FindProperty("residents");
@@ -247,16 +248,16 @@ namespace Ashvale.EditorTools
 
         // ---------------------------------------------------------------- places
 
-        static Transform Child(Transform parent, string name)
+        internal static Transform Child(Transform parent, string name)
         {
             var t = parent.Find(name);
             if (t == null) { t = new GameObject(name).transform; t.SetParent(parent, false); }
             return t;
         }
 
-        static Vector3 Nav(Vector3 p, float radius = 6f) => UnityEngine.AI.NavMesh.SamplePosition(p + Vector3.up * 2f, out var hit, radius, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : p;
+        internal static Vector3 Nav(Vector3 p, float radius = 6f) => UnityEngine.AI.NavMesh.SamplePosition(p + Vector3.up * 2f, out var hit, radius, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : p;
 
-        static string Spot(Transform spots, string id, Vector3 at, Vector3 face)
+        internal static string Spot(Transform spots, string id, Vector3 at, Vector3 face)
         {
             at = Nav(at);
             var t = spots.Find("Spot " + id);
@@ -268,9 +269,9 @@ namespace Ashvale.EditorTools
             return id;
         }
 
-        static GameObject Model(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "/" + name + ".fbx");
+        internal static GameObject Model(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "/" + name + ".fbx");
 
-        static void PlaceModel(Transform parent, string model, string name)
+        internal static void PlaceModel(Transform parent, string model, string name)
         {
             var old = parent.Find(name); if (old != null) Object.DestroyImmediate(old.gameObject);
             var m = Model(model);
@@ -391,7 +392,7 @@ namespace Ashvale.EditorTools
             var t = new GameObject(name).transform; t.SetParent(parent, false); t.localPosition = local; t.localRotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        static JobSite Site(Transform parent, string id, string idle, float range)
+        internal static JobSite Site(Transform parent, string id, string idle, float range)
         {
             var go = new GameObject("Site " + id); go.layer = Layers.Interactable; go.transform.SetParent(parent, false);
             var col = go.AddComponent<BoxCollider>(); col.size = new Vector3(1.6f, 2f, 1.6f); col.center = new Vector3(0f, 1f, 0f);
@@ -444,21 +445,22 @@ namespace Ashvale.EditorTools
             ("Prop_Paper", new Color(0.86f, 0.80f, 0.64f), 0f), ("Prop_Wax", new Color(0.92f, 0.88f, 0.74f), 0f), ("Prop_Flower", new Color(0.78f, 0.18f, 0.22f), 0f),
             ("Prop_Leaf", new Color(0.24f, 0.42f, 0.18f), 0f), ("Prop_Silt", new Color(0.30f, 0.24f, 0.34f), 0f), ("Prop_Crystal", new Color(0.50f, 0.22f, 0.90f), 1.6f),
             ("Prop_Seal", new Color(0.62f, 0.10f, 0.08f), 0f),
+            ("Prop_KrakenSkin", new Color(0.36f, 0.10f, 0.18f), 0f), ("Prop_KrakenSucker", new Color(0.85f, 0.60f, 0.60f), 0f),   // the Chapter III kraken's colours
         };
 
-        static Material MakeMat(string folder, string name, Color c, float emit)
+        internal static Material MakeMat(string folder, string name, Color c, float emit)
         {
             string p = folder + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(p);
             if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
             m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", name.StartsWith("Prop_Crystal") || name.StartsWith("Mark_") ? 0.75f : name.StartsWith("Hide_Eel") ? 0.55f : 0.12f);
+            m.SetFloat("_Smoothness", name.StartsWith("Prop_Crystal") || name.StartsWith("Mark_") || name == "Prop_KrakenSkin" ? 0.75f : name.StartsWith("Hide_Eel") ? 0.55f : 0.12f);
             if (emit > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emit); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
             EditorUtility.SetDirty(m);
             return m;
         }
 
-        static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             if (AssetDatabase.IsValidFolder(folder)) return;
             int i = folder.LastIndexOf('/');
@@ -466,7 +468,7 @@ namespace Ashvale.EditorTools
             AssetDatabase.CreateFolder(folder.Substring(0, i), folder.Substring(i + 1));
         }
 
-        static void Remap(string modelPath, Dictionary<string, Material> mats)
+        internal static void Remap(string modelPath, Dictionary<string, Material> mats)
         {
             if (!(AssetImporter.GetAtPath(modelPath) is ModelImporter imp)) return;
             foreach (var kv in mats) imp.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), kv.Key), kv.Value);
@@ -487,7 +489,7 @@ namespace Ashvale.EditorTools
             string pf = PropDir + "/Materials"; EnsureFolder(pf);
             var pm = new Dictionary<string, Material>();
             foreach (var (n, c, e) in PropPalette) pm[n] = MakeMat(pf, n, c, e);
-            foreach (var m in new[] { "JobBoard", "Shrine", "VioletSilt" }) if (Model(m) != null) Remap(PropDir + "/" + m + ".fbx", pm);
+            foreach (var m in new[] { "JobBoard", "Shrine", "VioletSilt", "PrisonWagon", "KrakenTrophy" }) if (Model(m) != null) Remap(PropDir + "/" + m + ".fbx", pm);
             AssetDatabase.SaveAssets();
         }
 
