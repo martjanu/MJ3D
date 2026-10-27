@@ -12,6 +12,8 @@ namespace Ashvale.Player
     {
         /// <summary>Scale of the gear built under this proxy (non-uniform allowed).</summary>
         public Vector3 gearScale = Vector3.one;
+        /// <summary>Where the gear's origin sits from the proxy (bone units): the KayKit head is centred further forward than Kenney's.</summary>
+        public Vector3 gearOffset = Vector3.zero;
         /// <summary>Where the fist is, in gear metres from the proxy (the Kenney arm has it 0.6 m out along +x; here it is the proxy itself).</summary>
         public Vector3 fist = Vector3.zero;
         public bool hasFist;
@@ -61,9 +63,12 @@ namespace Ashvale.Player
             // the legs: Kenney boots sit 0.31 m under the leg bone; the proxy stands that much above the foot
             if (footR != null) Make("leg-right", footR, footR.position + root.transform.up * (0.31f * 1.1f - 0.05f) * up, rot, Vector3.one * 1.1f, Vector3.zero);
             if (footL != null) Make("leg-left", footL, footL.position + root.transform.up * (0.31f * 1.1f - 0.05f) * up, rot, Vector3.one * 1.1f, Vector3.zero);
-            // the head: the KayKit head is about the Kenney head's size, the bone at its base like Kenney's
+            // the head (measured on the hero, hair included, from the bone: 0.98 wide, 0.91 deep, top 0.82 up, centre
+            // 1 cm forward) is wider, deeper and further forward than the Kenney head the hats were made for — with one
+            // uniform 0.95 every hat sat ~6 cm back and too narrow, on the back of the head. In bone units (×0.87):
             var hp = head.GetComponent<RigProxy>(); if (hp == null) hp = head.gameObject.AddComponent<RigProxy>();
-            hp.gearScale = Vector3.one * 0.95f;
+            hp.gearScale = new Vector3(1.06f, 0.94f, 1.1f);
+            hp.gearOffset = new Vector3(0f, 0f, 0.055f);
         }
 
         static void Make(string name, Transform parent, Vector3 pos, Quaternion rot, Vector3 gearScale, Vector3 fist, bool fist_ = false)

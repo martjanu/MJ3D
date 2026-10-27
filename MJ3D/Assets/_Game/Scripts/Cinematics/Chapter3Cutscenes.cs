@@ -22,10 +22,22 @@ namespace Ashvale.Cinematics
             return c + new Vector3(Mathf.Sin(deg * Mathf.Deg2Rad) * r, y, Mathf.Cos(deg * Mathf.Deg2Rad) * r);
         }
 
-        protected static void ShowNpcs(bool on)
+        /// <summary>The live people the scene hid, to bring back after it. Switching on every NpcBrain in the scene also
+        /// woke ones that were off on purpose — the Kittiwake's crew on her deck after "Farewell" sailed her out, with
+        /// no NavMesh under them ("Failed to create agent").</summary>
+        static readonly System.Collections.Generic.List<GameObject> hiddenNpcs = new System.Collections.Generic.List<GameObject>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => hiddenNpcs.Clear();
+
+        /// <param name="leaveOff">People under this stay off (the crew of a ship that has sailed away with her deck).</param>
+        protected static void ShowNpcs(bool on, Transform leaveOff = null)
         {
-            if (!on) { foreach (var n in Npc.NpcBrain.All.ToArray()) if (n != null) n.gameObject.SetActive(false); return; }
-            foreach (var n in Object.FindObjectsByType<Npc.NpcBrain>(FindObjectsInactive.Include, FindObjectsSortMode.None)) n.gameObject.SetActive(true);
+            if (!on)
+            {
+                foreach (var n in Npc.NpcBrain.All.ToArray()) if (n != null && n.gameObject.activeSelf) { hiddenNpcs.Add(n.gameObject); n.gameObject.SetActive(false); }
+                return;
+            }
+            foreach (var g in hiddenNpcs) if (g != null && (leaveOff == null || !g.transform.IsChildOf(leaveOff))) g.SetActive(true);
+            hiddenNpcs.Clear();
         }
 
         protected Transform KeeperActor(Vector3 at) => Villager(Keeper, at, KeeperCloth, 0.95f);
@@ -500,7 +512,7 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             DayNightLighting.OverrideHour = -1f;
-            ShowNpcs(true);
+            ShowNpcs(true, RescueShip.Current != null ? RescueShip.Current.transform : null);   // her crew left with her
             var s = GameSession.Current;
             // out to sea: the crossing (the Voyage scene), or — in builds without it — the old "to be continued" card
             if (s != null && !CutsceneGallery.Active && Application.CanStreamedLevelBeLoaded(GameSession.VoyageScene))

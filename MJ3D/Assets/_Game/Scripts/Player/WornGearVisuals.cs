@@ -92,7 +92,7 @@ namespace Ashvale.Player
             var g = new GameObject(Tag + what).transform;
             g.SetParent(bone, false);
             var proxy = bone.GetComponent<RigProxy>();
-            if (proxy != null) { g.localScale = proxy.gearScale; return g; }   // a KayKit stand-in: gear in its own scale
+            if (proxy != null) { g.localScale = proxy.gearScale; g.localPosition = proxy.gearOffset; return g; }   // a KayKit stand-in: gear in its own scale and place
             float s = bone.lossyScale.x > 0.0001f ? 1f / bone.lossyScale.x : 1f;
             g.localScale = Vector3.one * s;
             return g;

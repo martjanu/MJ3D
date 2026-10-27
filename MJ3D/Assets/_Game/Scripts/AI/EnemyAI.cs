@@ -35,6 +35,8 @@ namespace Ashvale.AI
         public bool IsWindingUp => state == State.WindUp;
         /// <summary>Raised when an attack wind-up starts (animation hook).</summary>
         public event System.Action WindUpStarted;
+        /// <summary>Raised when the wound-up attack is let go (animation hook: the lunge).</summary>
+        public event System.Action Struck;
         /// <summary>Scavengers: the item snatched from the hero (returned through the corpse).</summary>
         public ItemInstance Stolen { get; private set; }
         /// <summary>True while a living captain's aura covers this enemy.</summary>
@@ -290,6 +292,7 @@ namespace Ashvale.AI
 
         void Strike(Vector3 heroPos, float dist)
         {
+            Struck?.Invoke();
             float dmg = definition.attackDamage * GlobalDamageMultiplier * (IsRallied ? 1f + rallyDamage : 1f);
             var info = DamageInfo.Simple(dmg, definition.attackType, gameObject);
             info.knockback = definition.knockback;

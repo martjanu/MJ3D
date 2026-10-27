@@ -47,12 +47,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 18
   masteryKills: 25
   lootTable: {fileID: 11400000, guid: d0b29d6129d64594bbd6e2d1eaf03395, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 3
+  creatureModel: ChainedGhost
   color: {r: 0.6, g: 0.9, b: 0.95, a: 1}
   bodyMaterial: {fileID: 2100000, guid: 7ece5bcd10819f0408413705b1843235, type: 2}
   scale: 1

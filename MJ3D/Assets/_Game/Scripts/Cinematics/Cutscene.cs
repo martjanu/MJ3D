@@ -53,7 +53,9 @@ namespace Ashvale.Cinematics
         public static Cutscene Begin(string name, System.Action onSkip)
         {
             if (Current != null) Current.End();
-            if (!CutsceneGallery.Testing) SeenCutscenes.Mark(name);   // unlocks it in the Extras gallery
+            // unlocks it in the Extras gallery — not from a throwaway game started straight from a scene in the editor
+            // (test runs unlocked scenes in the player's own gallery: seen_cutscenes.json is shared with the build)
+            if (!CutsceneGallery.Testing && !World.GameSession.StartedInScene) SeenCutscenes.Mark(name);
             var go = new GameObject("Cutscene " + name);
             var c = go.AddComponent<Cutscene>();
             c.onSkip = onSkip;

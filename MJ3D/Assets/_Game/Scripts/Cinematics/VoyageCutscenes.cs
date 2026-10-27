@@ -46,6 +46,9 @@ namespace Ashvale.Cinematics
         protected Vector3 Deck(Vector3 blender) => V != null ? V.OnDeck(blender) : Vector3.zero;
         protected Vector3 GhostDeck(Vector3 blender) => A != null && A.Ghost != null ? A.Ghost.transform.TransformPoint(ShipRig.B(blender.x, blender.y, blender.z)) : Vector3.zero;
 
+        /// <summary>Where the hero stands on the Kittiwake's quarterdeck in the night scenes (Blender coordinates).</summary>
+        protected static readonly Vector3 HeroStand = new Vector3(-0.4f, 34.0f, 3f);
+
         protected void HideLive(bool hide)
         {
             if (hide)
@@ -59,12 +62,30 @@ namespace Ashvale.Cinematics
             else
             {
                 // only the ones this scene hid (the sailors already lost stay gone)
-                foreach (var g in hiddenNpcs) if (g != null) g.SetActive(true);
+                // (anyone with no deck left under them went down with her: they stay gone, not woken off the NavMesh)
+                foreach (var g in hiddenNpcs) if (g != null && UnityEngine.AI.NavMesh.SamplePosition(g.transform.position, out _, 3f, UnityEngine.AI.NavMesh.AllAreas)) g.SetActive(true);
                 hiddenNpcs.Clear();
-                if (hidden != null) hidden.gameObject.SetActive(true);
-                foreach (var h in Object.FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);
+                if (hidden != null) WakeHero(hidden);
+                foreach (var h in Object.FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (!h.gameObject.activeSelf) WakeHero(h);
                 if (A != null) A.ShowBoarders(true);
             }
+        }
+
+        /// <summary>
+        /// Switch the hidden hero back on standing somewhere: a hero who stood nowhere on her deck (the gallery's
+        /// arrival, out at sea) comes back on the quarterdeck; with no deck left at all (taken down with her) his agent
+        /// stays off until PlaceHero. Switched on where he was, the agent woke off the NavMesh ("Failed to create agent").
+        /// </summary>
+        void WakeHero(Player.Hero h)
+        {
+            if (!UnityEngine.AI.NavMesh.SamplePosition(h.transform.position, out _, 3f, UnityEngine.AI.NavMesh.AllAreas))
+            {
+                if (V != null && UnityEngine.AI.NavMesh.SamplePosition(Deck(HeroStand), out var deck, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                    h.transform.position = deck.position;
+                else if (h.Movement != null && h.Movement.Agent != null)
+                    h.Movement.Agent.enabled = false;
+            }
+            h.gameObject.SetActive(true);
         }
 
         /// <summary>A fishman as an actor (the frenzied look: blue, glowing all over), optionally bigger.</summary>
@@ -158,7 +179,7 @@ namespace Ashvale.Cinematics
             var cap = Sailor(Captain, Deck(VoyageMap.Helm), CaptainCloth);
             var mate = Sailor(Mate, Deck(new Vector3(2.4f, 35.0f, 3f)), MateCloth);
             var jory = Sailor(Jory, Deck(new Vector3(-2.6f, 34.4f, 3f)), JoryCloth);
-            var hero = HeroActor(Deck(new Vector3(-0.4f, 34.0f, 3f)));
+            var hero = HeroActor(Deck(HeroStand));
             Vector3 moon = A != null ? A.MoonPosition : new Vector3(-180f, 120f, 300f);
             foreach (var t in new[] { cap, mate, jory, hero }) Face(t, moon);
             Vector3 qd = Head(hero);

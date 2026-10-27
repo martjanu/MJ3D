@@ -45,12 +45,16 @@ MonoBehaviour:
   auraSpeedBonus: 0.15
   fleeSpeedMultiplier: 1.6
   fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
   xp: 1600
   masteryKills: 30
   lootTable: {fileID: 11400000, guid: 3dd8ecca63a5116438eebfce98b6b1bd, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 0.32, g: 0.42, b: 0.3, a: 1}
   creature: 7
+  creatureModel: GiantSnake
   color: {r: 0.32, g: 0.42, b: 0.3, a: 1}
   bodyMaterial: {fileID: 0}
   scale: 3.4

@@ -189,6 +189,7 @@ namespace Ashvale.EditorTools
                 Physics.SyncTransforms(); BuildRoofVolumes(); surface.BuildNavMesh();
             }
             Debug.Log("[Vellmark] cut-off patches left: " + FindIslands().Count);
+            SnapSpotsToNavMesh();
             {
                 ScanGround(out var holes, out var islands);
                 var sbH = new System.Text.StringBuilder(); for (int i = 0; i < Mathf.Min(12, holes.Count); i++) sbH.Append(holes[i].ToString("F0") + " ");
@@ -1113,6 +1114,30 @@ namespace Ashvale.EditorTools
         {
             Spawn("gallery_vellmark", VellmarkMap.Statue + new Vector2(0, -16f), 0f);
             Spawn(GameSession.ArriveLoad, VellmarkMap.Quay, 90f);
+        }
+
+        /// <summary>
+        /// Every schedule spot in the open scene onto the walkable ground (within 5 m), after the bake: door spots were
+        /// planned inside a house's footprint, the pier spot under the deck, lane spots on cut-off patches — 45 of them
+        /// 1.3–4.1 m off the NavMesh, so people were snapped at spawn and never stood where the plan put them.
+        /// Returns how many moved.
+        /// </summary>
+        [MenuItem("Ashvale/Chapter 5/Snap Vellmark spots onto the NavMesh")]
+        public static int SnapSpotsToNavMesh()
+        {
+            int moved = 0, lost = 0;
+            foreach (var s in Object.FindObjectsByType<NpcSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                Vector3 p = s.transform.position;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 5f, UnityEngine.AI.NavMesh.AllAreas)) { lost++; Debug.LogWarning("[Vellmark] spot " + s.id + " has no NavMesh within 5 m at " + p.ToString("F1")); continue; }
+                if (Vector3.Distance(hit.position, p) < 0.3f) continue;
+                Undo.RecordObject(s.transform, "Snap spot");
+                s.transform.position = hit.position + Vector3.up * 0.05f;
+                moved++;
+            }
+            if (moved > 0) UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+            Debug.Log("[Vellmark] spots snapped onto the NavMesh: " + moved + (lost > 0 ? ", " + lost + " with none near" : ""));
+            return moved;
         }
 
         /// <summary>A named spot (or a cluster of n spots around it, named id1..idn, roaming between each other).</summary>

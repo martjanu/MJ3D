@@ -280,6 +280,8 @@ namespace Ashvale.Survival
         public bool WaitFor(float hours, string startLine, string endLine)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            // awake, the hours burn food at the full rate: never wait into starvation either
+            if (survival.Needs.SatietyAfter(survival.Needs.Satiety, RealSeconds(hours)) <= SurvivalNeeds.SleepFoodMargin) { UIMessageEvent.Warn(TooHungryToWaitLine); return false; }
             if (EnemyAI.AwakeEnemyNear(transform.position, 18f)) { UIMessageEvent.Warn("Enemies are too close!"); return false; }
             StartCoroutine(Waiting(hours, startLine, endLine));
             return true;
@@ -421,6 +423,7 @@ namespace Ashvale.Survival
         }
 
         public const string TooHungryLine = "You're too hungry to sleep that long. Eat something first.";
+        public const string TooHungryToWaitLine = "You're too hungry to wait that long. Eat something first.";
 
         /// <summary>
         /// Nobody starves in bed (2026-10-27): a sleep that would empty the food bar is refused before it starts.

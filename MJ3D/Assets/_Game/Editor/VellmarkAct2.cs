@@ -39,6 +39,7 @@ namespace Ashvale.EditorTools
             var vm = Object.FindFirstObjectByType<VellmarkManager>();
             if (root == null || spawner == null || vm == null) { Debug.LogError("[Vellmark] Open the Vellmark scene first."); return; }
             Apply(root.transform, spawner, vm);
+            VellmarkBuilder.SnapSpotsToNavMesh();
             EditorSceneManager.MarkSceneDirty(root.scene);
             EditorSceneManager.SaveScene(root.scene);
         }

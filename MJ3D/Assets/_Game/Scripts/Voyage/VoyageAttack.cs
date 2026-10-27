@@ -638,6 +638,7 @@ namespace Ashvale.Voyage
         {
             var hero = Hero.Current;
             if (hero == null) return;
+            if (Cinematics.CutsceneGallery.Active) return;   // the gallery only shows it: the hero isn't killed for real
             hero.Damageable.Invulnerable = false;
             hero.Damageable.Kill();
         }
@@ -787,7 +788,14 @@ namespace Ashvale.Voyage
                     foreach (var n in V.Crew) { var cm = n != null ? n.GetComponent<CrewMember>() : null; if (cm != null && cm.gameObject.activeSelf) cm.Fight(true, 2400f); }
                     if (Survivor != null) Survivor.Spared = true;
                     if (to == Phase.Abandon) { phase = Phase.Abandon; Cinematics.VoyageCutscenes.PlayAbandon(); }
-                    else { phase = Phase.Escape; escapeEnd = Time.time; if (Plank != null) Plank.GetComponent<PlankCrossing>().Open = true; }
+                    else
+                    {
+                        // straight into it, as EscapeUpdate does when the twenty seconds run out: an "escape" with no time
+                        // left never fired while the scene's own kraken scene was still playing (the gallery showed that instead)
+                        phase = Phase.Drowned;
+                        if (Plank != null) Plank.GetComponent<PlankCrossing>().Open = false;
+                        Cinematics.VoyageCutscenes.PlayDrowned();
+                    }
                     break;
                 case Phase.Ending:
                     SetTheStage(false); HoldClock(NightHour); PrepareKraken(); Wreck.StartSinking(60f);

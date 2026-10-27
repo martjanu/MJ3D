@@ -28,6 +28,7 @@ namespace Ashvale.EditorTools
             var spawner = Object.FindFirstObjectByType<NpcSpawner>();
             if (root == null || spawner == null) { Debug.LogError("[Vellmark] Open the Vellmark scene first."); return; }
             Apply(root.transform, spawner);
+            VellmarkBuilder.SnapSpotsToNavMesh();
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(root.scene);
         }
 

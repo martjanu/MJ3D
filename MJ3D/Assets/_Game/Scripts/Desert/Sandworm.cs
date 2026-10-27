@@ -82,32 +82,48 @@ namespace Ashvale.Desert
         void OnDisable() { if (Current == this) Current = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Current = null;
+        static void ResetStatics() { Current = null; modelsLoaded = false; segModel = null; headModel = null; }
 
         // ---------------- body ----------------
 
+        /// <summary>The approved Blender worm (2026-10-27): a plated body segment and a head whose "Lips", "Throat" and
+        /// "Tooth" children the mouth animation drives. Missing models: the old sphere build.</summary>
+        static GameObject segModel, headModel;
+        static bool modelsLoaded;
+
         void BuildBody()
         {
+            if (!modelsLoaded) { modelsLoaded = true; segModel = Resources.Load<GameObject>("Creatures/SandwormSegment"); headModel = Resources.Load<GameObject>("Creatures/SandwormHead"); }
             var mSand = Own(Mat(Sand, 0.25f)); var mDark = Own(Mat(SandDark, 0.2f)); var mFlesh = Own(Mat(Flesh, 0.5f));
             var mTooth = Own(Mat(new Color(0.93f, 0.9f, 0.8f), 0.6f)); var mMaw = Own(Mat(new Color(0.08f, 0.02f, 0.02f), 0.3f));
+            bool model = segModel != null && headModel != null;
             for (int i = 0; i < Segments; i++)
             {
                 float t = i / (float)(Segments - 1);
                 float r = Mathf.Lerp(3.1f, 2.3f, t);
                 // long overlapping ovals make one smooth, ringed body
                 var sc = new Vector3(r, r * 1.45f, r);
-                var s = Prim(PrimitiveType.Sphere, "Segment " + i, transform, Vector3.zero, sc, i % 2 == 0 ? mSand : mDark);
-                // a thin plated ring where the segments meet
-                Prim(PrimitiveType.Cylinder, "Ridge", s.transform, new Vector3(0f, -0.3f, 0f), new Vector3(1.04f, 0.035f, 1.04f), mDark);
+                GameObject s;
+                if (model)
+                {
+                    s = Instantiate(i == Segments - 1 ? headModel : segModel, transform);
+                    s.name = "Segment " + i; s.transform.localPosition = Vector3.zero; s.transform.localScale = sc;
+                }
+                else
+                {
+                    s = Prim(PrimitiveType.Sphere, "Segment " + i, transform, Vector3.zero, sc, i % 2 == 0 ? mSand : mDark);
+                    // a thin plated ring where the segments meet
+                    Prim(PrimitiveType.Cylinder, "Ridge", s.transform, new Vector3(0f, -0.3f, 0f), new Vector3(1.04f, 0.035f, 1.04f), mDark);
+                }
                 segs.Add(s.transform); segScale.Add(sc); segRadius.Add(r * 0.5f);
             }
             head = segs[segs.Count - 1];
-            AddMaw(head, mFlesh, mMaw, mTooth);
+            if (!model) AddMaw(head, mFlesh, mMaw, mTooth);
             foreach (Transform c in head)
             {
                 if (c.name == "Lips") { lips = c; lipsScale = c.localScale; }
                 else if (c.name == "Throat") { throat = c; throatScale = c.localScale; }
-                else if (c.name == "Tooth")
+                else if (c.name.StartsWith("Tooth"))   // the model's are Tooth, Tooth.001…
                 {
                     teeth.Add(c);
                     var lp = c.localPosition;

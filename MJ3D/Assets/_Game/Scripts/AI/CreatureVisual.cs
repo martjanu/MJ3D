@@ -8,9 +8,9 @@ namespace Ashvale.AI
     public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture, RagMan }
 
     /// <summary>
-    /// Low-poly creatures assembled from primitives at spawn (no external models): rat, spider,
-    /// ghost, bone golem and the spider queen. The component animates them: legs/tail wiggle while
-    /// moving, idle breathing, a lunge on attack and a collapse on death.
+    /// Creatures: an authored model from Resources/Creatures when there is one, else assembled from primitives at
+    /// spawn. The component animates them in code: legs/tail wiggle while moving, idle breathing, a rear-back while
+    /// the attack winds up and a lunge on the strike, a flinch when hit, and a fall on death that suits the kind.
     /// </summary>
     public class CreatureVisual : MonoBehaviour
     {
@@ -64,6 +64,7 @@ namespace Ashvale.AI
             inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity; inst.transform.localScale = Vector3.one;
             body = Find(inst.transform, "Body");
             if (body == null) { Destroy(inst); return false; }
+            fromModel = true;
             for (int i = 0; i < 6; i++)
             {
                 var l = Find(inst.transform, "Leg_L" + i); if (l != null) legsL.Add(l);
@@ -338,6 +339,23 @@ namespace Ashvale.AI
             bodyBase = body.localPosition;
         }
 
+        // ---------------------------------------------------------------- animation
+
+        const float RearTime = 0.35f, FallTime = 0.5f, BounceTime = 0.22f;
+        Combat.Damageable hooked;
+        bool winding, struckSeen, squashed, fromModel;
+        float rear, flinch;
+        Vector3 restScale;
+        Quaternion restRot;
+
+        // the death fall: the visual turns about its middle and lands with that middle at the right height
+        float deathT;
+        Vector3 fallFromPos, fallCentre, fallCentreTo;
+        Quaternion fallFromRot, fallToRot;
+        readonly List<Quaternion> legsFromL = new List<Quaternion>(), legsFromR = new List<Quaternion>();
+        readonly List<Quaternion> legsToL = new List<Quaternion>(), legsToR = new List<Quaternion>();
+        Vector3 bodyFrom, bodyTo;
+
         void Awake()
         {
             agent = GetComponentInParent<NavMeshAgent>();
@@ -345,6 +363,8 @@ namespace Ashvale.AI
             queen = GetComponentInParent<SpiderQueen>();
             prev = transform.position;
             phase = Random.value * 10f;
+            restScale = transform.localScale;
+            restRot = transform.localRotation;
         }
 
         void Start()
@@ -357,37 +377,134 @@ namespace Ashvale.AI
 
         void OnEnable()
         {
-            if (ai != null) { ai.WindUpStarted += OnWindUp; ai.Damageable.Died += OnDied; }
-            else if (queen != null) queen.Damageable.Died += OnDied;
+            if (ai != null) { ai.WindUpStarted += OnWindUp; ai.Struck += OnStruck; Hook(ai.Damageable); }
+            else if (queen != null) Hook(queen.Damageable);
         }
 
         void OnDisable()
         {
-            if (ai != null) { ai.WindUpStarted -= OnWindUp; ai.Damageable.Died -= OnDied; }
-            else if (queen != null) queen.Damageable.Died -= OnDied;
+            if (ai != null) { ai.WindUpStarted -= OnWindUp; ai.Struck -= OnStruck; }
+            Hook(null);
         }
 
-        void OnWindUp() => lunge = 1f;
+        void Hook(Combat.Damageable d)
+        {
+            if (hooked != null) { hooked.Died -= OnDied; hooked.Damaged -= OnDamaged; }
+            hooked = d;
+            if (hooked != null) { hooked.Died += OnDied; hooked.Damaged += OnDamaged; }
+        }
+
+        void OnWindUp() { winding = true; struckSeen = false; }
+
+        void OnStruck() { winding = false; struckSeen = true; lunge = 1f; }
+
+        void OnDamaged(Combat.DamageResult r, Combat.DamageInfo info)
+        {
+            if (dead || r.immune || r.killed || r.final <= 0f) return;
+            flinch = 1f;
+        }
 
         void OnDied()
         {
+            if (dead) return;
             dead = true;
-            // collapse: legs splay, body sinks
-            foreach (var l in legsL) if (l != null) l.localRotation = Quaternion.Euler(0f, 0f, 85f);
-            foreach (var l in legsR) if (l != null) l.localRotation = Quaternion.Euler(0f, 0f, -85f);
-            if (body != null) body.localPosition = bodyBase + Vector3.down * 0.25f;
-            if (kind == CreatureKind.Golem) transform.localRotation = Quaternion.Euler(80f, 0f, 0f);
+            if (squashed) transform.localScale = restScale;
+            BeginFall();
         }
 
-        bool queenHooked;
+        /// <summary>How each kind goes down: a turn of the whole visual (local axes: +Z forward, +X right) and where
+        /// its legs end up. Rats and jackals drop on their side, spiders roll onto their back with the legs curled, the
+        /// queen, scorpions and beetles splay flat, the golem topples on its face, the rag man falls back, snakes flop
+        /// sideways, vultures drop with the wings spread, ghosts slump into a low wisp.</summary>
+        void BeginFall()
+        {
+            float side = Random.value < 0.5f ? -1f : 1f;
+            Quaternion to = restRot;
+            float legSplay = 85f;   // a model's legs hang down and out: + folds them under the body; a built leg (a Y-up
+                                    // stick) is laid out flat to that angle (as before)
+            switch (kind)
+            {
+                case CreatureKind.Rat: case CreatureKind.Jackal: to = restRot * Quaternion.Euler(0f, 0f, 88f * side); legSplay = 25f; break;
+                case CreatureKind.Spider: to = restRot * Quaternion.Euler(0f, 0f, 178f * side); legSplay = 60f; break;
+                case CreatureKind.Golem: to = restRot * Quaternion.Euler(84f, 0f, 0f); legSplay = 20f; break;
+                case CreatureKind.RagMan: to = restRot * Quaternion.Euler(-80f, 0f, 0f); legSplay = 30f; break;
+                case CreatureKind.Snake: to = restRot * Quaternion.Euler(0f, 0f, 80f * side); break;
+                case CreatureKind.Vulture: to = restRot * Quaternion.Euler(8f, 0f, 14f * side); legSplay = 0f; break;   // down, wings spread
+                case CreatureKind.Ghost: break;
+                default: to = restRot * Quaternion.Euler(6f, 0f, 0f); break;   // Queen, Scorpion, Scarab: splay flat
+            }
+            // the visual's own size, from its meshes in their rest pose (exact, whatever the root is turned to)
+            var b = LocalBounds();
+            var s = transform.localScale;
+            fallCentre = Vector3.Scale(b.center, s);   // the middle, in the visual's own (unscaled) frame
+            var size = Vector3.Scale(b.size, s);
+            fallFromPos = transform.localPosition;
+            fallFromRot = transform.localRotation;
+            fallToRot = to;
+            var centreFrom = fallFromPos + fallFromRot * fallCentre;
+            // once turned, the middle sits half the new height above the ground (a little lower: the bounds are boxy)
+            var m = Matrix4x4.Rotate(to);
+            float half = 0.5f * (Mathf.Abs(m.m10) * size.x + Mathf.Abs(m.m11) * size.y + Mathf.Abs(m.m12) * size.z);
+            fallCentreTo = new Vector3(centreFrom.x, kind == CreatureKind.Ghost ? half * 0.35f : half * 0.88f, centreFrom.z);
+
+            legsFromL.Clear(); legsFromR.Clear(); legsToL.Clear(); legsToR.Clear();
+            for (int i = 0; i < legsL.Count; i++) { var l = legsL[i]; legsFromL.Add(l != null ? l.localRotation : Quaternion.identity); legsToL.Add(LegTo(baseL, i, legSplay)); }
+            for (int i = 0; i < legsR.Count; i++) { var l = legsR[i]; legsFromR.Add(l != null ? l.localRotation : Quaternion.identity); legsToR.Add(LegTo(baseR, i, -legSplay)); }
+            bodyFrom = body != null ? body.localPosition : Vector3.zero;
+            bodyTo = bodyBase + (kind == CreatureKind.Queen || kind == CreatureKind.Scorpion || kind == CreatureKind.Scarab ? Vector3.down * 0.25f : Vector3.zero);
+            deathT = 0f;
+        }
+
+        Quaternion LegTo(List<Quaternion> bases, int i, float angle) => fromModel && i < bases.Count ? bases[i] * Quaternion.Euler(0f, 0f, angle) : Quaternion.Euler(0f, 0f, angle);
+
+        /// <summary>The bounds of every mesh under the visual, in the visual's local space.</summary>
+        Bounds LocalBounds()
+        {
+            var toLocal = transform.worldToLocalMatrix;
+            bool any = false;
+            var b = new Bounds();
+            foreach (var mf in GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                var mat = toLocal * mf.transform.localToWorldMatrix;
+                for (int c = 0; c < 8; c++)
+                {
+                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) == 0 ? -1f : 1f, (c & 2) == 0 ? -1f : 1f, (c & 4) == 0 ? -1f : 1f));
+                    var p = mat.MultiplyPoint3x4(corner);
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            return any ? b : new Bounds(Vector3.up * 0.5f, Vector3.one);
+        }
+
+        void Fall()
+        {
+            if (deathT >= FallTime + BounceTime) return;
+            deathT += Time.deltaTime;
+            float t = Mathf.Clamp01(deathT / FallTime);
+            float e = t * t;   // gravity: slow to tip, fast to land
+            float bounce = deathT > FallTime ? Mathf.Sin(Mathf.Clamp01((deathT - FallTime) / BounceTime) * Mathf.PI) * 0.06f : 0f;
+            var rot = Quaternion.Slerp(fallFromRot, fallToRot, e);
+            var centreFrom = fallFromPos + fallFromRot * fallCentre;
+            var centre = Vector3.Lerp(centreFrom, fallCentreTo, e) + Vector3.up * (bounce * fallCentreTo.y);
+            transform.localRotation = rot;
+            transform.localPosition = centre - rot * fallCentre;
+            if (kind == CreatureKind.Ghost) transform.localScale = new Vector3(restScale.x * (1f + 0.25f * e), restScale.y * Mathf.Lerp(1f, 0.4f, e), restScale.z * (1f + 0.25f * e));
+            float le = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(deathT / (FallTime * 0.8f)));
+            for (int i = 0; i < legsL.Count; i++) if (legsL[i] != null) legsL[i].localRotation = Quaternion.Slerp(legsFromL[i], legsToL[i], le);
+            for (int i = 0; i < legsR.Count; i++) if (legsR[i] != null) legsR[i].localRotation = Quaternion.Slerp(legsFromR[i], legsToR[i], le);
+            if (body != null) body.localPosition = Vector3.Lerp(bodyFrom, bodyTo, le);
+        }
 
         void Update()
         {
-            if (dead || body == null) return;
-            if (!queenHooked && ai == null)
+            if (body == null) return;
+            if (dead) { Fall(); return; }
+            if (hooked == null && ai == null)
             {
                 queen = GetComponentInParent<SpiderQueen>();
-                if (queen != null) { queen.Damageable.Died += OnDied; queenHooked = true; }
+                if (queen != null) Hook(queen.Damageable);
             }
             float speed = agent != null && agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : (transform.position - prev).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             prev = transform.position;
@@ -405,16 +522,36 @@ namespace Ashvale.AI
                 if (legsR.Count > 0 && legsR[0] != null) legsR[0].localRotation = Quaternion.Euler(0f, 0f, -flap);
             }
             if (tail != null && kind == CreatureKind.Snake) tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.8f) * 30f, 0f);
-            if (tail != null && kind == CreatureKind.Scorpion) tail.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.5f) * 8f - lunge * 35f, 0f, 0f);
-            float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
+
+            // the attack: rear back while winding up (the front lifts, the body draws back), then lunge on the strike
+            if (winding && ai != null && !ai.IsWindingUp && !struckSeen) winding = false;   // cancelled (stunned)
+            rear = Mathf.MoveTowards(rear, winding ? 1f : 0f, Time.deltaTime / (winding ? RearTime : 0.12f));
+            float rearE = Mathf.SmoothStep(0f, 1f, rear);
             lunge = Mathf.MoveTowards(lunge, 0f, Time.deltaTime * 3f);
-            body.localPosition = bodyBase + Vector3.up * bob + Vector3.forward * (lunge * 0.25f);
-            if (kind == CreatureKind.Ghost) transform.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
+            float lungeE = lunge * lunge * (3f - 2f * lunge);
+            flinch = Mathf.MoveTowards(flinch, 0f, Time.deltaTime * 4.5f);
+            float fl = Mathf.Sin(flinch * Mathf.PI * 0.5f);   // snaps in, eases out
+
+            if (tail != null && kind == CreatureKind.Scorpion) tail.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.5f) * 8f + rearE * 25f - lungeE * 50f, 0f, 0f);
+            float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
+            body.localPosition = bodyBase + Vector3.up * (bob + rearE * 0.08f) + Vector3.forward * (lungeE * 0.32f - rearE * 0.18f - fl * 0.12f);
+
+            // the whole visual: nose up while rearing, nose down in the lunge, knocked back by a hit
+            float pitch = -rearE * 12f + lungeE * 10f - fl * 9f;
+            var sway = Quaternion.identity;
+            if (kind == CreatureKind.Ghost) sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
             // the rag man lurches rather than walks: a tilt from side to side, the arm-rags flapping
             if (kind == CreatureKind.RagMan)
             {
-                transform.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.9f) * 4f * stride, 0f, Mathf.Sin(phase * 1.7f) * 9f * stride);
+                sway = Quaternion.Euler(Mathf.Sin(phase * 0.9f) * 4f * stride, 0f, Mathf.Sin(phase * 1.7f) * 9f * stride);
                 for (int i = 0; i < tailParts.Count; i++) tailParts[i].localRotation = Quaternion.Euler(Mathf.Sin(phase * 2f + i) * 18f * stride, 0f, ((i * 37) % 21) - 10f);
+            }
+            transform.localRotation = restRot * sway * Quaternion.Euler(pitch, 0f, 0f);
+            // a hit squashes the body for a moment (scale left alone otherwise: the ghosts' own scripts grow and fade it)
+            if (fl > 0f || squashed)
+            {
+                transform.localScale = new Vector3(restScale.x * (1f + 0.1f * fl), restScale.y * (1f - 0.13f * fl), restScale.z * (1f + 0.1f * fl));
+                squashed = fl > 0f;
             }
         }
     }

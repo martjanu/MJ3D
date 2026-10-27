@@ -765,6 +765,7 @@ namespace Ashvale.EditorTools
             Pueblo(v, "Weaver's House", new Vector3(-12f, 0f, -30f), 0f, 13f, 9f, 1, terrain);
             Pueblo(v, "Trader's House", new Vector3(16f, 0f, -29f), 0f, 13f, 9f, 2, terrain);
             Pueblo(v, "Southeast House", new Vector3(29f, 0f, -16f), -45f, 11f, 8f, 1, terrain, mAdobeDark);
+            SunwellDresser.DressAll();   // the approved Blender adobe kit over the tiers (they stay as colliders)
             Kiva(v, new Vector3(-15f, 0f, 22f));
             Totem(v, new Vector3(-13f, 0f, -12f), 1); Totem(v, new Vector3(13f, 0f, -12f), 2); Totem(v, new Vector3(17f, 0f, 20f), 3);
 
