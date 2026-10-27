@@ -546,19 +546,8 @@ namespace Ashvale.EditorTools
         static Material Mat(string name, Color c, string tex = null, float smooth = 0.15f)
         {
             if (!AssetDatabase.IsValidFolder(MatDir)) { AssetDatabase.CreateFolder("Assets/_Game/Materials", "Desert"); }
-            string p = MatDir + "/" + name + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", smooth);
-            if (tex != null)
-            {
-                var a = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/Desert/" + tex + "_Albedo.png");
-                var n = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/Desert/" + tex + "_Normal.png");
-                if (a != null) m.SetTexture("_BaseMap", a);
-                if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
-            }
-            EditorUtility.SetDirty(m);
+            var m = BuilderUtil.LitMaterial(MatDir + "/" + name + ".mat", c, smooth);
+            if (tex != null) BuilderUtil.ApplyTextures(m, "Assets/_Game/Art/Textures/Desert/" + tex);
             return m;
         }
 
@@ -589,23 +578,16 @@ namespace Ashvale.EditorTools
 
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material m, int layer, float yaw = 0f, bool collide = true)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            g.name = name; g.transform.SetParent(parent, false);
-            g.transform.position = pos; g.transform.rotation = Quaternion.Euler(0f, yaw, 0f); g.transform.localScale = size;
-            g.GetComponent<Renderer>().sharedMaterial = m;
-            if (!collide) Object.DestroyImmediate(g.GetComponent<Collider>()); else g.layer = layer;
+            var g = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, pos, size, m, collide, Quaternion.Euler(0f, yaw, 0f));
+            if (collide) g.layer = layer;
             if (m != null && m.GetTexture("_BaseMap") != null) g.AddComponent<WorldTiling>();
             return g;
         }
 
         static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 size, Material m, int layer, bool collide = true, Vector3? euler = null)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            g.name = name; g.transform.SetParent(parent, false);
-            g.transform.position = pos; g.transform.localScale = size;
-            if (euler.HasValue) g.transform.rotation = Quaternion.Euler(euler.Value);
-            g.GetComponent<Renderer>().sharedMaterial = m;
-            if (!collide) Object.DestroyImmediate(g.GetComponent<Collider>()); else g.layer = layer;
+            var g = BuilderUtil.Shape(PrimitiveType.Cylinder, name, parent, pos, size, m, collide, euler.HasValue ? Quaternion.Euler(euler.Value) : (Quaternion?)null);
+            if (collide) g.layer = layer;
             return g;
         }
 

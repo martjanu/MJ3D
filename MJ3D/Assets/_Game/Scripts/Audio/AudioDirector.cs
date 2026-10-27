@@ -152,7 +152,7 @@ namespace Ashvale.Audio
                 a = TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
-            else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.None; }
+            else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
             else if (scene == GameSession.CoastScene)
             {
                 bool rain = Coast.CoastWeather.Current != null && Coast.CoastWeather.Current.Raining;
@@ -219,7 +219,7 @@ namespace Ashvale.Audio
         {
             if (kind == music) return;
             music = kind;
-            var clip = SynthClips.Music(kind);
+            var clip = RecordedClips.Music(kind) ?? SynthClips.Music(kind);
             var tmp = musicFront; musicFront = musicBack; musicBack = tmp;
             musicFade = 0f;
             musicFront.clip = clip;
@@ -230,7 +230,7 @@ namespace Ashvale.Audio
         {
             if (kind == amb) return;
             amb = kind;
-            var clip = SynthClips.Ambience(kind);
+            var clip = RecordedClips.Ambience(kind) ?? SynthClips.Ambience(kind);
             ambience.clip = clip;
             if (clip != null) ambience.Play(); else ambience.Stop();
         }
@@ -252,7 +252,13 @@ namespace Ashvale.Audio
             Current.PlayClip(SynthClips.Voice(accent, VoiceAccent.VowelIndex(letter)), volume, pitch, null);
         }
 
-        void PlayInternal(SfxKind kind, float volume, float pitch, Vector3? position) => PlayClip(SynthClips.Sfx(kind), volume, pitch, position);
+        /// <summary>A recording when the sound has some (<see cref="RecordedClips"/>), the synthesised one otherwise.</summary>
+        void PlayInternal(SfxKind kind, float volume, float pitch, Vector3? position)
+        {
+            var rec = RecordedClips.Sfx(kind);
+            if (rec != null) PlayClip(rec, volume * RecordedClips.Gain(kind), pitch, position);
+            else PlayClip(SynthClips.Sfx(kind), volume, pitch, position);
+        }
 
         void PlayClip(AudioClip clip, float volume, float pitch, Vector3? position)
         {

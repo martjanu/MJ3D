@@ -234,27 +234,21 @@ namespace Ashvale.EditorTools
 
         static Material Mat(string name, Color c, float smooth = 0.15f, bool transparent = false)
         {
-            string p = MatDir + "/" + name.Replace(' ', '_') + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth);
-            if (transparent) { m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = 3000; m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); }
-            EditorUtility.SetDirty(m); return m;
+            var m = BuilderUtil.LitMaterial(MatDir + "/" + name.Replace(' ', '_') + ".mat", c, smooth);
+            return transparent ? BuilderUtil.MakeTransparent(m) : m;
         }
 
+        /// <summary>No material = an invisible blocker (the renderer is switched off).</summary>
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material m, int layer, float yaw = 0f, bool collide = true)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = name; g.transform.SetParent(parent, false);
-            g.transform.position = pos; g.transform.localScale = size; g.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
-            if (m != null) g.GetComponent<Renderer>().sharedMaterial = m; else g.GetComponent<Renderer>().enabled = false;
-            if (!collide) Object.DestroyImmediate(g.GetComponent<Collider>());
+            var g = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, pos, size, m, collide, Quaternion.Euler(0f, yaw, 0f));
+            if (m == null) g.GetComponent<Renderer>().enabled = false;
             g.layer = layer; g.isStatic = true; return g;
         }
+        /// <summary>Size is the real height (a Unity cylinder is 2 units tall).</summary>
         static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 size, Material m, int layer, bool collide = false)
         {
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder); g.name = name; g.transform.SetParent(parent, false);
-            g.transform.position = pos; g.transform.localScale = new Vector3(size.x, size.y / 2f, size.z);
-            g.GetComponent<Renderer>().sharedMaterial = m; if (!collide) Object.DestroyImmediate(g.GetComponent<Collider>());
+            var g = BuilderUtil.Shape(PrimitiveType.Cylinder, name, parent, pos, new Vector3(size.x, size.y / 2f, size.z), m, collide);
             g.layer = layer; g.isStatic = true; return g;
         }
         static GameObject Place(string fbx, Transform parent, Vector3 pos, float yaw, float height, bool isStatic = true)

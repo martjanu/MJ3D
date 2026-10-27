@@ -183,10 +183,7 @@ namespace Ashvale.EditorTools
 
         static GameObject Box(Transform parent, string name, Vector3 worldCentre, Vector3 size, Material m, bool collider)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name; go.transform.SetParent(parent, false);
-            go.transform.position = worldCentre; go.transform.localScale = size;
-            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            var go = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, worldCentre, size, m, collider);
             Finish(go, m, 2f, collider);
             return go;
         }

@@ -230,31 +230,19 @@ namespace Ashvale.EditorTools
 
         static Material Mat(string name, Color c, float smooth = 0.15f, string tex = null, float metal = 0f, Color? emission = null, float tile = 1f)
         {
-            string p = MatDir + "/" + name + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", smooth); m.SetFloat("_Metallic", metal);
+            var m = BuilderUtil.LitMaterial(MatDir + "/" + name + ".mat", c, smooth);
+            m.SetFloat("_Metallic", metal);
             if (tex != null)
             {
-                var a = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/" + tex + "_Albedo.png");
-                var n = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Game/Art/Textures/" + tex + "_Normal.png");
-                if (a != null) m.SetTexture("_BaseMap", a);
-                if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
+                BuilderUtil.ApplyTextures(m, "Assets/_Game/Art/Textures/" + tex);
                 m.SetTextureScale("_BaseMap", new Vector2(tile, tile));
             }
             if (emission.HasValue) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission.Value); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; } else m.DisableKeyword("_EMISSION");
-            m.enableInstancing = true; EditorUtility.SetDirty(m);
+            m.enableInstancing = true;
             return m;
         }
 
-        static Material Transparent(string name, Color c, float smooth)
-        {
-            var m = Mat(name, c, smooth);
-            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
-            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha); m.SetInt("_ZWrite", 0);
-            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent");
-            return m;
-        }
+        static Material Transparent(string name, Color c, float smooth) => BuilderUtil.MakeTransparent(Mat(name, c, smooth));
 
         static CityKit MakeKit()
         {

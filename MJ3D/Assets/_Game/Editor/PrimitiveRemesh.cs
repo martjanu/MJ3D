@@ -40,15 +40,72 @@ namespace Ashvale.EditorTools
             { "Gravestone", "SC_Grave_A|SC_Grave_B|SC_Grave_C|SC_Grave_D" }, { "Open Grave", "SC_OpenGrave" }, { "Cemetery Wall", "SC_CemeteryWall" },
         };
 
-        [MenuItem("Ashvale/Remesh Shapes (lighthouse, gate, cemetery)")]
+        /// <summary>Chapter II: the Far Oasis, Sunwell village, the Temple of the Sun (Blender/tools/sunwell_pieces.py).</summary>
+        public static readonly Dictionary<string, string> FarOasis = new Dictionary<string, string>
+        {
+            { "Rim Stone", "DS_RimRock_A|DS_RimRock_B|DS_RimRock_C" }, { "Reed", "DS_Reeds" },
+        };
+
+        public static readonly Dictionary<string, string> SunwellVillage = new Dictionary<string, string>
+        {
+            { "Wall", "DS_AdobeWall" }, { "Counter", "DS_Counter" }, { "Awning", "DS_Awning" }, { "Post", "DS_Pole" }, { "Ladder", "DS_Pole" },
+            { "Banner Pole", "DS_Pole" }, { "Rung", "DS_Rung" }, { "Kiva Wall", "DS_KivaWall" }, { "Kiva Roof", "DS_KivaRoof" },
+            { "Carving", "DS_Drum_A|DS_Drum_B|DS_Drum_C" }, { "Eyes", "DS_Eyes" }, { "Wings", "DS_Wings" }, { "Bowl", "DS_BrazierBowl" },
+            { "Stand", "DS_BrazierStand" }, { "Banner", "DS_Banner" }, { "Lamp", "DS_Lamp" },
+        };
+
+        public static readonly Dictionary<string, string> Temple = MakeTemple();
+
+        static Dictionary<string, string> MakeTemple()
+        {
+            var d = new Dictionary<string, string>
+            {
+                { "Platform", "DS_TempleBase" }, { "Terrace", "DS_TempleBase" }, { "Hall", "DS_TempleHall" }, { "Roof", "DS_TempleRoof" },
+                { "Column", "DS_Column" }, { "Door", "DS_TempleDoor" }, { "Sun Disc", "DS_SunDisc" },
+            };
+            for (int i = 1; i <= 8; i++) { d["Lower Step " + i] = "DS_Step"; d["Upper Step " + i] = "DS_Step"; }
+            return d;
+        }
+
+        /// <summary>Chapter V: the Bell Tower's belfry walk and the sea-gate chain (Blender/tools/leftover_pieces.py).</summary>
+        public static readonly Dictionary<string, string> Belfry = new Dictionary<string, string>
+        {
+            { "Walk N", "VM_WalkX" }, { "Walk S", "VM_WalkX" }, { "Walk E", "VM_WalkZ" }, { "Walk W", "VM_WalkZ" },
+            { "Parapet N", "VM_ParapetX" }, { "Parapet S", "VM_ParapetX" }, { "Parapet E", "VM_ParapetZ" }, { "Parapet W", "VM_ParapetZ" },
+            { "Corbel", "VM_Corbel" }, { "Trapdoor", "VM_Trapdoor" },
+        };
+
+        public static readonly Dictionary<string, string> SeaGateChain = new Dictionary<string, string> { { "Link", "VM_ChainLink" } };
+
+        /// <summary>Chapter 0: the Homestead's cellar, house floor, garden beds, harness peg and den mouth.</summary>
+        public static readonly Dictionary<string, string> Cellar = new Dictionary<string, string>
+        {
+            { "Cellar Floor", "HS_CellarFloor" }, { "Cellar Wall N", "HS_CellarWallX" }, { "Cellar Wall S", "HS_CellarWallX" },
+            { "Cellar Wall E", "HS_CellarWallZ" }, { "Cellar Wall W", "HS_CellarWallZ" }, { "Cellar Roof", "HS_CellarRoof" },
+            { "Ladder", "HS_LadderRails" }, { "Rung", "HS_Rung" }, { "Barrels", "HS_Barrel" }, { "Sacks", "HS_Sacks" },
+        };
+
+        public static readonly Dictionary<string, string> HomesteadOdds = new Dictionary<string, string>
+        {
+            { "Harness Peg", "HS_HarnessPeg" }, { "Den Mouth", "HS_DenMouth" }, { "Garden Bed", "HS_GardenBed" }, { "Floor", "HS_Floor" },
+        };
+
+        [MenuItem("Ashvale/Remesh Shapes (lighthouse, gate, cemetery, Sunwell, belfry, Homestead)")]
         static void Menu()
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
             SetUpMaterials();
+            const string desert = "Assets/_Game/Scenes/Chapter2 Sunscar/Desert.unity";
+            const string vellmark = "Assets/_Game/Scenes/Chapter5 Vellmark/Vellmark.unity";
+            const string homestead = "Assets/_Game/Scenes/Chapter0 Homestead/Homestead.unity";
             foreach (var (path, root, map) in new[] {
                 ("Assets/_Game/Scenes/Chapter3 Saltreach/Coast.unity", "Lighthouse", Lighthouse),
                 ("Assets/_Game/Scenes/Chapter3 Saltreach/Coast.unity", "Sea Chapel", Cemetery),
-                ("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", "South Gate", SouthGate) })
+                ("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", "South Gate", SouthGate),
+                (desert, "Far Oasis", FarOasis), (desert, "Sunwell Village", SunwellVillage), (desert, "Temple of the Sun", Temple),
+                (vellmark, "Belfry", Belfry), (vellmark, "Sea Gate Chain", SeaGateChain),
+                (homestead, "Cellar", Cellar), (homestead, "Stable", HomesteadOdds), (homestead, "Odds", HomesteadOdds),
+                (homestead, "Yard", HomesteadOdds), (homestead, "House", HomesteadOdds) })
             {
                 var scene = BuilderUtil.OpenScene(path);
                 var r = GameObject.Find(root);
@@ -64,7 +121,7 @@ namespace Ashvale.EditorTools
         public static int Apply(Transform root, Dictionary<string, string> map)
         {
             int n = 0;
-            var cache = new Dictionary<string, (Mesh mesh, Material[] extra)>();
+            var cache = new Dictionary<string, (Mesh mesh, Material[] mats)>();
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
                 if (!map.TryGetValue(mf.name, out var pieces)) continue;
@@ -72,24 +129,29 @@ namespace Ashvale.EditorTools
                 if (r == null || !r.enabled) continue;                         // invisible walk / blocker boxes stay as they are
                 var options = pieces.Split('|');
                 var at = mf.transform.position;
-                string piece = options[Mathf.Abs(Mathf.RoundToInt(at.x * 7f) * 31 + Mathf.RoundToInt(at.z * 7f)) % options.Length];
+                string piece = options[Mathf.Abs(Mathf.RoundToInt(at.x * 7f) * 31 + Mathf.RoundToInt(at.y * 7f) * 17 + Mathf.RoundToInt(at.z * 7f)) % options.Length];
                 bool shape = mf.sharedMesh != null && System.Array.IndexOf(Builtin, mf.sharedMesh.name) >= 0 && AssetDatabase.GetAssetPath(mf.sharedMesh) == "Library/unity default resources";
                 bool ours = mf.sharedMesh != null && System.Array.IndexOf(options, mf.sharedMesh.name) >= 0;
+                if (ours) piece = mf.sharedMesh.name;                          // a second run keeps the design it already has
                 if (!shape && !ours) continue;
                 if (!cache.TryGetValue(piece, out var m))
                 {
                     var src = AssetDatabase.LoadAssetAtPath<GameObject>(Dir + piece + ".fbx");
                     if (src == null) { Debug.LogWarning("[Remesh] missing " + piece); continue; }
                     var smf = src.GetComponentInChildren<MeshFilter>(); var sr = src.GetComponentInChildren<MeshRenderer>();
-                    var extra = new List<Material>();
-                    for (int i = 1; i < sr.sharedMaterials.Length; i++) extra.Add(sr.sharedMaterials[i]);
-                    m = (smf.sharedMesh, extra.ToArray());
+                    m = (smf.sharedMesh, sr.sharedMaterials);
                     cache[piece] = m;
                 }
-                var own = Flat(r.sharedMaterials.Length > 0 ? r.sharedMaterials[0] : null);
+                // the object's own colour goes where the model has its "RMX_Main_…" slot (not always the first submesh)
+                var cur = r.sharedMaterials;
+                Material own0 = null;
+                if (ours) { foreach (var c in cur) if (c != null && System.Array.IndexOf(m.mats, c) < 0) { own0 = c; break; } }   // the one that isn't the model's
+                else if (cur.Length > 0) own0 = cur[0];
+                var own = Flat(own0);
                 mf.sharedMesh = m.mesh;
-                var mats = new List<Material> { own }; mats.AddRange(m.extra);
-                r.sharedMaterials = mats.ToArray();
+                var mats = new Material[m.mats.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = m.mats[i] != null && m.mats[i].name.StartsWith("RMX_Main") ? own : m.mats[i];
+                r.sharedMaterials = mats;
                 // a world-tiled texture would sample the model's (unwrapped) faces oddly: the tiling helper goes
                 foreach (var c in mf.GetComponents<Component>()) if (c != null && c.GetType().Name == "WorldTiling") Object.DestroyImmediate(c);
                 n++;
@@ -158,9 +220,14 @@ namespace Ashvale.EditorTools
                     var nm = new Material(shader) { name = mm.name };
                     var col = mm.HasProperty("_BaseColor") ? mm.GetColor("_BaseColor") : mm.color;
                     nm.SetColor("_BaseColor", col);
-                    bool metal = mm.name.Contains("Iron") || mm.name.Contains("Brass");
+                    bool metal = mm.name.Contains("Iron") || mm.name.Contains("Brass") || mm.name.Contains("Bronze") || mm.name.Contains("Gold");
                     nm.SetFloat("_Smoothness", metal ? 0.45f : 0.12f);
                     if (metal) nm.SetFloat("_Metallic", 0.55f);
+                    if (mm.name.Contains("Ember"))
+                    {
+                        nm.EnableKeyword("_EMISSION"); nm.SetColor("_EmissionColor", col * 2.5f);
+                        nm.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                    }
                     nm.enableInstancing = true;
                     AssetDatabase.CreateAsset(nm, mp);
                 }

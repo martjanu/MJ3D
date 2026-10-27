@@ -122,6 +122,7 @@ namespace Ashvale.Player
                 winding = true;
                 windupEnd = Time.time + cfg.attackWindup / Mathf.Max(0.5f, hero.Stats.Get(Stat.AttackSpeed));
                 Swung?.Invoke();
+                Audio.AudioDirector.Play(Audio.SfxKind.Swing, 0.5f, Random.Range(0.92f, 1.08f), transform.position);
             }
         }
 

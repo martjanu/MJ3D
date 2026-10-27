@@ -15,7 +15,17 @@ Only free assets are used. Licences are kept next to the files.
 The Silent Ghost, the Chaplain (great ghost), the Rag Man scarecrow and the Bone Hound were modelled in Blender 5.2 by script for this project (`Blender/Chapter4_Hauntings.blend`). Original work, no third-party assets.
 
 ## Audio
-- All music, ambience and sound effects are synthesized at runtime by the game (Scripts/Audio/SynthClips.cs); no third-party audio.
+- Music, ambience and most sound effects are synthesized at runtime by the game (Scripts/Audio/SynthClips.cs).
+- Recorded sound effects in `Resources/Audio/Sfx/` (2026-10-27), all Creative Commons CC0 by Kenney (https://kenney.nl), files unchanged:
+  - *RPG Audio* (https://kenney.nl/assets/rpg-audio): footstep00–09 (StepDirt), cloth1–4 + handleSmallLeather 1–2 (Pickup), handleCoins 1–2 (Coin), bookOpen / bookFlip1–2 (UiOpen), bookClose / bookPlace1 (UiClose), doorOpen_1–2 (DoorOpen), metalLatch / metalClick (Lever), creak1–3 (Creak).
+  - *Impact Sounds* (https://kenney.nl/assets/impact-sounds): impactPunch_medium (HitPhysical), impactPunch_heavy (HitCrit), impactPlate_light (HurtHero), impactSoft_heavy (EnemyDie), impactSoft_medium (Gather), impactWood_heavy (Thud), footstep_grass / _concrete / _wood / _snow (StepGrass / StepStone / StepWood / StepSand).
+  - *Interface Sounds* (https://kenney.nl/assets/interface-sounds): tick_001/002/004 (UiTick), select_001–004 (UiConfirm).
+- More CC0 recordings from OpenGameArt.org (2026-10-27), files unchanged:
+  - *80 CC0 creature SFX* by rubberduck (https://opengameart.org/content/80-cc0-creature-sfx): roar_01–03 (BossRoar), scream_01–02 (HeroDie), eat_01–04 (Eat).
+  - *100 CC0 SFX* by rubberduck (https://opengameart.org/content/100-cc0-sfx): splash_01–02 (Splash).
+  - *Swishes Sound Pack* by artisticdude (https://opengameart.org/content/swishes-sound-pack): swish-5 to swish-9 (Swing).
+  - *Ghost Monster Voice Moaning & Growling* by qubodup (https://opengameart.org/content/ghost-monster-voice-moaning-growling): GhostMoan01–05 (Wail).
+  - *wind1* by Luke.RUSTLTD (https://opengameart.org/content/wind1): wind1.wav (`Resources/Audio/Ambience/DesertWind`, the Sunscar by day).
 
 ## Creature models
 Rat, Cave Spider, Spider Queen, Ghost and Bone Golem meshes (`Art/Resources/Creatures/*.fbx`) were modelled in Blender 5.2 by script (metaball bodies, skin-modifier limbs) for this project. Original work, no third-party assets.

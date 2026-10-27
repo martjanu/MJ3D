@@ -817,34 +817,22 @@ namespace Ashvale.EditorTools
 
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material m, bool collider, int layer = 0, float yaw = 0f)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos; go.transform.localScale = size; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            go.GetComponent<Renderer>().sharedMaterial = m;
-            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>()); else go.layer = layer;
+            var go = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, pos, size, m, collider, Quaternion.Euler(0f, yaw, 0f), local: true);
+            if (collider) go.layer = layer;
             go.isStatic = true;
             return go;
         }
 
         static GameObject Cyl(string name, Transform parent, Vector3 pos, Vector3 size, Material m)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = name; go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos; go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = m;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
+            var go = BuilderUtil.Shape(PrimitiveType.Cylinder, name, parent, pos, size, m, false, local: true);
             go.isStatic = true;
             return go;
         }
 
         static GameObject Sphere(string name, Transform parent, Vector3 pos, Vector3 size, Material m)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            go.name = name; go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos; go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = m;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
+            var go = BuilderUtil.Shape(PrimitiveType.Sphere, name, parent, pos, size, m, false, local: true);
             go.isStatic = true;
             return go;
         }
@@ -864,14 +852,9 @@ namespace Ashvale.EditorTools
             string key = Safe(name);
             if (mats.TryGetValue(key, out var cached)) return cached;
             if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Materials/Town", "Interiors");
-            string path = MatDir + "/" + key + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", smooth);
+            var m = BuilderUtil.LitMaterial(MatDir + "/" + key + ".mat", c, smooth);
             if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
             m.enableInstancing = true;
-            EditorUtility.SetDirty(m);
             mats[key] = m;
             return m;
         }

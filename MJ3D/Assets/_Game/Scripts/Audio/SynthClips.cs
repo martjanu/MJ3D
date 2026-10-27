@@ -10,13 +10,15 @@ namespace Ashvale.Audio
         UiTick, UiConfirm, UiOpen, UiClose, DoorOpen, Lever, TrapSpikes, TrapGas, Stairs, BossRoar, Victory, Gather, Eat,
         VoiceA, VoiceE, VoiceI, VoiceO, VoiceU,
         // Chapter IV (append only)
-        Sting, Wail, Creak, Thud, Splash, Musket, Whisper
+        Sting, Wail, Creak, Thud, Splash, Musket, Whisper,
+        // 2026-10-27 (append only): a weapon's swing, the hero's footsteps by surface
+        Swing, StepGrass, StepStone, StepWood, StepSand, StepDirt
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
     public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery,
         HomesteadDay, HomesteadNight, TitleHomestead }
-    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage }
+    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -186,6 +188,14 @@ namespace Ashvale.Audio
                 case SfxKind.Musket: return Make("sfx_musket", 0.9f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.08f, 1f, 0.0005f, 0.02f, 0.9f); NoiseBurst(d, r, rng, 0f, 0.8f, 0.8f, 0.002f, 0.2f, 0.07f); Tone(d, r, 0f, 0.5f, 70f, 0.6f, 0.002f, 0.12f, 0, -1.5f); return d; });
                 // whispering at the edge of hearing: breathy, filtered, pulsing like words
                 case SfxKind.Whisper: return Make("sfx_whisper", 2.4f, (d, r, rng) => { int n = d.Length; float y = 0f, y2 = 0f; for (int i = 0; i < n; i++) { float t = i / (float)r; float x = Noise(rng); y += (x - y) * 0.35f; y2 += (y - y2) * 0.5f; float hp = y - y2; float syll = Mathf.Max(0f, Mathf.Sin(t * 13f + Mathf.Sin(t * 3.1f) * 2f)); float env = Mathf.Clamp01(t / 0.3f) * Mathf.Clamp01((2.4f - t) / 0.5f); d[i] += hp * syll * env * 1.4f; } return d; });
+                // a blade cutting the air: noise swelling to a peak at 0.12 s (when the chop lands) with its brightness following
+                case SfxKind.Swing: return Make("sfx_swing", 0.32f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float k = Mathf.Exp(-(t - 0.12f) * (t - 0.12f) / 0.0025f); y += (Noise(rng) - y) * (0.04f + 0.3f * k); d[i] += y * k * 1.6f; } return d; });
+                // footsteps: a soft low tap, then a short texture on top (grass swish, stone tick, hollow wood, sand crunch)
+                case SfxKind.StepGrass: return Make("sfx_step_grass", 0.16f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.14f, 0.35f, 0.01f, 0.05f, 0.25f); NoiseBurst(d, r, rng, 0f, 0.06f, 0.4f, 0.003f, 0.02f, 0.06f); return d; });
+                case SfxKind.StepStone: return Make("sfx_step_stone", 0.14f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.05f, 0.45f, 0.001f, 0.012f, 0.5f); NoiseBurst(d, r, rng, 0f, 0.08f, 0.45f, 0.002f, 0.025f, 0.08f); return d; });
+                case SfxKind.StepWood: return Make("sfx_step_wood", 0.18f, (d, r, rng) => { Tone(d, r, 0f, 0.14f, 140f, 0.45f, 0.002f, 0.04f, 0, -2f); NoiseBurst(d, r, rng, 0f, 0.06f, 0.35f, 0.001f, 0.015f, 0.25f); return d; });
+                case SfxKind.StepSand: return Make("sfx_step_sand", 0.2f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.3f, 0.02f, 0.06f, 0.4f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.35f, 0.004f, 0.025f, 0.05f); return d; });
+                case SfxKind.StepDirt: return Make("sfx_step_dirt", 0.15f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.3f, 0.004f, 0.03f, 0.2f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.45f, 0.002f, 0.025f, 0.06f); return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }
@@ -573,6 +583,21 @@ namespace Ashvale.Audio
                                     Tone(d, r, t + j * 0.42f + 0.1f, 0.32f, hz, 0.07f, 0.02f, 0.18f, 3, -1.4f);
                                 }
                             }
+                        return d;
+                    });
+                case AmbienceKind.DesertWind:
+                    return Make("amb_desert_wind", 20f, (d, r, rng) =>
+                    {
+                        // open-desert wind: a low rushing bed that swells in slow gusts, a thin hiss of blown sand on each
+                        float lo = 0f, hi = 0f;
+                        for (int i = 0; i < d.Length; i++)
+                        {
+                            float t = i / (float)r;
+                            float gust = 0.55f + 0.45f * Mathf.Sin(t * 0.7f) * Mathf.Sin(t * 0.23f + 1f);
+                            float n = Noise(rng);
+                            lo += (n - lo) * (0.01f + 0.015f * gust); hi += (n - hi) * 0.3f;
+                            d[i] = lo * 1.4f * gust + hi * 0.035f * gust * gust;
+                        }
                         return d;
                     });
                 case AmbienceKind.Rain:

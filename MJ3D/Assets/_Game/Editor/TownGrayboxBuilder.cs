@@ -548,16 +548,9 @@ namespace Ashvale.EditorTools
 
         static GameObject Box(string name, Transform parent, Vector3 pos, Vector3 size, Material m, int layer, float yaw = 0f, bool collider = true)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = name;
+            var go = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, pos, size, m, collider, Quaternion.Euler(0f, yaw, 0f), local: true);
             go.layer = layer;
             go.isStatic = true;
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
-            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = m;
-            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
             return go;
         }
 
@@ -578,17 +571,8 @@ namespace Ashvale.EditorTools
         {
             if (mats.TryGetValue(name, out var cached)) return cached;
             if (!AssetDatabase.IsValidFolder(MaterialDir)) AssetDatabase.CreateFolder("Assets/_Game/Materials", "Town");
-            string path = MaterialDir + "/" + name + ".mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null)
-            {
-                m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                AssetDatabase.CreateAsset(m, path);
-            }
-            m.SetColor("_BaseColor", new Color(r, g, b));
-            m.SetFloat("_Smoothness", 0.1f);
+            var m = BuilderUtil.LitMaterial(MaterialDir + "/" + name + ".mat", new Color(r, g, b), 0.1f);
             m.enableInstancing = true;
-            EditorUtility.SetDirty(m);
             mats[name] = m;
             return m;
         }

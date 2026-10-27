@@ -56,6 +56,7 @@ class U:
         return vs
     def build(s, coll):
         for v in s.bm.verts: v.co = M @ v.co
+        bmesh.ops.triangulate(s.bm, faces=[f for f in s.bm.faces if len(f.verts) > 4])   # concave outlines (crosses, wings)
         bmesh.ops.recalc_face_normals(s.bm, faces=s.bm.faces)
         me = bpy.data.meshes.new(s.name); s.bm.to_mesh(me); s.bm.free()
         for m in s.mats: me.materials.append(m)

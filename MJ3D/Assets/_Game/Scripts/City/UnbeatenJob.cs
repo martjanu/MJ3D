@@ -28,7 +28,9 @@ namespace Ashvale.City
             float h = s.Clock != null ? s.Clock.Hour : 20f;
             if (h < NightFrom && h >= NightTo)
             {
-                UIMessageEvent.Show("Kael Draven: \"In daylight? To empty stands? Come back when the lamps are lit, rookie.\"", new Color(1f, 0.85f, 0.6f));
+                // after the stands empty (2–6) it's still dark: "daylight" would be wrong
+                UIMessageEvent.Show(h < 6f ? "Kael Draven: \"At this hour? The crowd's gone home to bed. Come back after dusk, rookie.\""
+                                           : "Kael Draven: \"In daylight? To empty stands? Come back when the lamps are lit, rookie.\"", new Color(1f, 0.85f, 0.6f));
                 return;
             }
             Npc.NpcBrain npc = null;

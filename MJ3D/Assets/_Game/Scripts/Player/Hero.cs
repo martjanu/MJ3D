@@ -68,6 +68,7 @@ namespace Ashvale.Player
             Stats.Changed += ApplyStats;
             if (GetComponent<Survival.HeroDesertNeeds>() == null) gameObject.AddComponent<Survival.HeroDesertNeeds>();
             if (GetComponent<Survival.HeroSanity>() == null) gameObject.AddComponent<Survival.HeroSanity>();
+            if (GetComponent<Audio.Footsteps>() == null) gameObject.AddComponent<Audio.Footsteps>();
         }
 
         void OnDestroy() { if (Stats != null) Stats.Changed -= ApplyStats; }

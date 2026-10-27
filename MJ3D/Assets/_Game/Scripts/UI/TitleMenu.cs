@@ -79,7 +79,7 @@ namespace Ashvale.UI
             var sub = MenuStyle.Label("Subtitle", panel, World.TitleScene.SaveInChapter0() ? "Chapter 0 · The Quiet Life" : World.TitleScene.SaveInChapter5() ? "Chapter V · Vellmark" : World.TitleScene.SaveInChapter4() ? "Chapter IV · The Galleon" : World.TitleScene.SaveInChapter3() ? "Chapter III · Saltreach" : World.TitleScene.SaveInChapter2() ? "Chapter II · The Sunscar" : "Chapter I · The Mossfang Hollow", MenuStyle.BodyItalic, 22, MenuStyle.TextBody);
             MenuStyle.At(sub, X, 210f, ColW, 34f);
 
-            var version = MenuStyle.Label("Version", panel, "Version " + Application.version + " · graybox build", MenuStyle.Body, 15, MenuStyle.TextMuted);
+            var version = MenuStyle.Label("Version", panel, "Version " + Application.version, MenuStyle.Body, 15, MenuStyle.TextMuted);
             var vr = version.rectTransform; vr.anchorMin = vr.anchorMax = new Vector2(0f, 0f); vr.pivot = new Vector2(0f, 0f);
             vr.anchoredPosition = new Vector2(X, 28f); vr.sizeDelta = new Vector2(ColW, 22f);
 
