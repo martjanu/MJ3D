@@ -122,6 +122,7 @@ namespace Ashvale.City
                 s.Flags.Set(RankAFlag, true);
                 s.Quests.RaiseRankTo(Rank.A);
                 UIMessageEvent.Show("Rank A. Odile stamps your card twice, to be sure. The tournament will have you now.", new Color(0.95f, 0.85f, 0.55f));
+                RulersDay.Announce();
             }
             return true;
         }

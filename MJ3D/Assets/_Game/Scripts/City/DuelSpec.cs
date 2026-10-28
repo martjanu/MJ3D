@@ -30,5 +30,12 @@ namespace Ashvale.City
         public string crowdFavourite;
         /// <summary>The crowd's chants and gasps: who they're for (the opponent's name when <see cref="crowdFavourite"/> is set).</summary>
         public string[] crowdCheers, crowdGasps;
+        /// <summary>Above 0: the fight stops when the opponent's health falls to this share (Ruler's Day's final is cut
+        /// short at half health) and counts as reached, not won: the opponent doesn't yield.</summary>
+        public float stopAtRatio;
+        /// <summary>Ruler's Day: before the first try the herald calls them in (<see cref="Cinematics.OpponentIntroCutscene"/>):
+        /// the subtitle on their name card, what they do as they walk in, and their line to the hero.</summary>
+        public bool intro;
+        public string introTitle, introBeat, introLine;
     }
 }

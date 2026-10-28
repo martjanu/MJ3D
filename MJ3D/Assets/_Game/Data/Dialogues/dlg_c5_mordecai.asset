@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_mordecai
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_mordecai
+  nodes:
+  - id: beaten
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_round2_won
+      value: 0
+    line: Forty Ruler's Days, and the first time out before the semi-final. My knees
+      thank you. My pride doesn't.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Mordecai Venn. I have fought in forty of these tournaments and won none
+      of them. Do you know why I keep coming back? ...Neither do I. The fish here
+      are terrible, by the way. Something in the water.
+    choices:
+    - text: Something in the water?
+      next: water
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: water
+    entry: 0
+    entryConditions: []
+    line: "A violet sheen, upstream, some mornings. Nobody asks. Nobody asks anything,
+      in Vellmark. Try it \u2014 it's very restful."
+    choices:
+    - text: ...Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

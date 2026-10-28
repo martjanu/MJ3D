@@ -185,7 +185,7 @@ namespace Ashvale.Ghost
                 made++;
             }
             if (made == 0) { UIMessageEvent.Warn("Your bag is full."); return; }
-            AudioDirector.Play(SfxKind.Gather, 0.7f, 1f, hero.transform.position);
+            AudioDirector.Play(SfxKind.Pickup, 0.8f, 1f, hero.transform.position);   // cloth wrapped, a cork pushed in
             OnMade();
             UIMessageEvent.Show(who + " packs the salt into the cloth, soaks it in oil and corks it into a bottle of brine. \"Don't shake it. Set it down where they walk, and get clear.\" (" + made * PerCraft + " holy bombs)", col);
         }

@@ -138,12 +138,20 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(delay);
             if (ship == null) yield break;
             Vector3 p0 = ship.position;
+            AudioDirector.Play(SfxKind.Creak, 1f, 0.55f, p0);    // her back breaking
+            AudioDirector.Play(SfxKind.Rumble, 0.8f, 1.1f, p0);  // the sea rushing in
+            float nextSplash = 0f;
             for (float x = 0f; x < 1f && ship != null; x += Time.deltaTime / seconds)
             {
                 float k = Mathf.SmoothStep(0f, 1f, x);
                 ship.position = p0 + Vector3.down * (22f * k);
                 ship.rotation = Quaternion.Euler(-24f * k, VoyageMap.ShipYaw, 20f * k);
-                if (Random.value < 0.08f) VFX.SpellVfx.Burst(new Vector3(p0.x + Random.Range(-8f, 8f), VoyageMap.SeaLevel + 0.2f, p0.z + Random.Range(-30f, 30f)), 1.6f, new Color(0.8f, 0.9f, 0.95f));
+                if (Random.value < 0.08f)
+                {
+                    Vector3 sp = new Vector3(p0.x + Random.Range(-8f, 8f), VoyageMap.SeaLevel + 0.2f, p0.z + Random.Range(-30f, 30f));
+                    VFX.SpellVfx.Burst(sp, 1.6f, new Color(0.8f, 0.9f, 0.95f));
+                    if (x >= nextSplash) { AudioDirector.Play(SfxKind.Splash, 0.6f, Random.Range(0.7f, 1f), sp); nextSplash = x + 0.08f; }
+                }
                 yield return null;
             }
         }
@@ -195,6 +203,15 @@ namespace Ashvale.Cinematics
             yield return cs.Say(Mate, "Fog. Out of nowhere... and the wind's gone. The sails are hanging like washing.", Pitch("npc_crew_mate"), 1.4f);
             // something in the fog, astern — sliding up alongside
             var ghost = A != null && A.Ghost != null ? A.Ghost.transform : null;
+            // her deck is crewed the whole way in: fishmen (the first wave — plain ones; the glowing frenzied come last)
+            // stand at her rail as she comes out of the fog, riding with her, one ready to heave the plank across
+            var f = new Transform[6];
+            if (ghost != null) ghost.SetPositionAndRotation(VoyageMap.GhostPos, Quaternion.Euler(0f, VoyageMap.ShipYaw, 0f));
+            for (int i = 0; i < f.Length; i++)
+            {
+                f[i] = PlainFishActor(GhostDeck(VoyageMap.GhostDeck[i])); Face(f[i], VoyageMap.ShipPos);
+                if (ghost != null) { f[i].SetParent(ghost, true); onGhost.Add(f[i].gameObject); }
+            }
             if (ghost != null) StartCoroutine(Glide(ghost, VoyageMap.GhostFar, VoyageMap.GhostPos, 11f));
             // far out to starboard, well clear of both hulls (she is ~90 m long and swings as she comes): she slides up
             // out of the fog and lays herself alongside the Kittiwake, both in the frame
@@ -208,9 +225,9 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.35f, VoyageMap.GhostPos);
             if (ghost != null) ghost.SetPositionAndRotation(VoyageMap.GhostPos, Quaternion.Euler(0f, VoyageMap.ShipYaw, 0f));
             Vector3 between = VoyageMap.ShipPos + new Vector3(-1f, 7.5f, -10f);   // from the Kittiwake's deck, across to her
-            // her deck: fishmen (the first wave — plain ones; the glowing frenzied come last); one heaves a plank across
-            var f = new Transform[6];
-            for (int i = 0; i < f.Length; i++) { f[i] = PlainFishActor(GhostDeck(VoyageMap.GhostDeck[i])); Face(f[i], VoyageMap.ShipPos); }
+            AudioDirector.Play(SfxKind.Creak, 1f, 0.7f, VoyageMap.GhostPos);   // two hulls grinding together
+            AudioDirector.Play(SfxKind.Thud, 1f, 0.55f, VoyageMap.GhostPos);
+            // one of them heaves a plank across
             var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
             Destroy(plank.GetComponent<Collider>());
             plank.transform.SetParent(actors, false);
@@ -252,10 +269,16 @@ namespace Ashvale.Cinematics
             }
             if (plank != null) { plank.position = mid; plank.rotation = flat; }
             cs.Shake(0.3f);
+            AudioDirector.Play(SfxKind.Plank, 1f, 0.85f, a);   // the plank slamming down on the Kittiwake's rail
+            AudioDirector.Play(SfxKind.Thud, 0.7f, 0.9f, a);
         }
+
+        readonly System.Collections.Generic.List<GameObject> onGhost = new System.Collections.Generic.List<GameObject>();
 
         protected override void Finish()
         {
+            foreach (var g in onGhost) if (g != null) Destroy(g);   // they rode in on her deck, not under the scene's actors
+            onGhost.Clear();
             HideLive(false);
             AudioDirector.MusicOverride = null;
             AudioDirector.AmbienceOverride = null;
@@ -293,10 +316,14 @@ namespace Ashvale.Cinematics
             yield return cs.Say(Mate, "What in the drowned hells is that—", Pitch("npc_crew_mate"), 0.9f);
             // the leap
             StartCoroutine(Arc(boss, top, landing, 9f, 1.4f));
+            AudioDirector.Play(SfxKind.Creak, 0.8f, 1.2f, top);    // the galleon's rail as he kicks off it
+            AudioDirector.Play(SfxKind.Swing, 1f, 0.45f, top);     // a huge body through the air
             Vector3 side = VoyageMap.ShipPos + new Vector3(-14f, 10f, -14f);
             yield return cs.Shot(() => side, () => side + new Vector3(1f, 0f, 2f), () => boss.position + Vector3.up * 1.5f, () => landing + Vector3.up * 1.5f, 46f, 42f, 1.4f, 0f);
             cs.Shake(1f);
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.3f, landing);
+            AudioDirector.Play(SfxKind.Thud, 1f, 0.5f, landing);    // he lands on her deck
+            AudioDirector.Play(SfxKind.Plank, 1f, 0.6f, landing);   // the boards splintering under him
             VFX.SpellVfx.Burst(landing + Vector3.up * 0.3f, 3f, new Color(0.45f, 0.85f, 1f));
             if (A != null && A.Wreck != null) A.Wreck.Splinters(landing + Vector3.up * 0.3f, 10);
             yield return cs.Shot(() => landing + new Vector3(9f, 4.2f, -10f), () => landing + new Vector3(8f, 3.8f, -9f), () => Head(boss, 3.6f), () => Head(boss, 3.6f), 40f, 36f, 1.6f, 0.004f);
@@ -338,6 +365,8 @@ namespace Ashvale.Cinematics
             // BOOM from below — and she starts, slowly, to heel over toward the galleon
             cs.Shake(1f);
             AudioDirector.Play(SfxKind.BossRoar, 1f, 0.3f, VoyageMap.ShipPos);
+            AudioDirector.Play(SfxKind.Thud, 1f, 0.45f, VoyageMap.ShipPos);    // the blow on her keel
+            AudioDirector.Play(SfxKind.Creak, 1f, 0.6f, VoyageMap.ShipPos);    // her timbers groaning as she heels
             var ship = V != null && V.Ship != null ? V.Ship.transform : null;
             if (ship != null)
             {
@@ -442,6 +471,7 @@ namespace Ashvale.Cinematics
                 yield return null;
             }
             VFX.SpellVfx.Burst(new Vector3(water.x, VoyageMap.SeaLevel + 0.2f, water.z), 4f, new Color(0.8f, 0.9f, 0.95f));
+            AudioDirector.Play(SfxKind.Splash, 1f, 0.6f, water);   // a huge body into the sea
             cs.Shake(0.5f);
             overboard = true;
         }
@@ -461,6 +491,8 @@ namespace Ashvale.Cinematics
             arm.Striking = true; arm.Hold = 0.2f;
             Vector3 b = arm.transform.position;
             VFX.SpellVfx.Burst(new Vector3(b.x, VoyageMap.SeaLevel + 0.2f, b.z), 6f, new Color(0.8f, 0.9f, 0.95f));
+            AudioDirector.Play(SfxKind.Splash, 1f, 0.5f, b);       // the arm bursting out of the water
+            AudioDirector.Play(SfxKind.Rumble, 0.7f, 1.2f, b);
             cs.Shake(0.6f);
             for (float x = 0f; x < 1f; x += Time.deltaTime / 0.6f)
             {
@@ -499,6 +531,7 @@ namespace Ashvale.Cinematics
                 yield return null;
             }
             VFX.SpellVfx.Burst(new Vector3(b.x, VoyageMap.SeaLevel + 0.2f, b.z), 6f, new Color(0.8f, 0.9f, 0.95f));
+            AudioDirector.Play(SfxKind.Splash, 1f, 0.55f, b);      // dragged under
             cs.Shake(0.4f);
             if (boss != null) boss.gameObject.SetActive(false);
             arm.gameObject.SetActive(false);
@@ -752,7 +785,14 @@ namespace Ashvale.Cinematics
 
         IEnumerator Hack(Transform t, float seconds)
         {
-            for (float e = 0f; e < seconds && t != null; e += 0.75f) { Attack(t); yield return Cutscene.Wait(0.75f); }
+            for (float e = 0f; e < seconds && t != null; e += 0.75f)
+            {
+                Attack(t);
+                AudioDirector.Play(SfxKind.Swing, 0.8f, Random.Range(0.95f, 1.1f), t.position);
+                yield return Cutscene.Wait(0.3f);
+                if (t != null) AudioDirector.Play(SfxKind.HitPhysical, 0.9f, Random.Range(0.7f, 0.85f), t.position + t.forward * 1.5f);   // steel into the arm
+                yield return Cutscene.Wait(0.45f);
+            }
         }
 
         IEnumerator RunAcross(Transform t, System.Collections.Generic.List<Vector3> path, Vector3 onKitt, Vector3 onGhost, Vector3 wait, System.Action done)

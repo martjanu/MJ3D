@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_fest_guard_0
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_fest_guard_0
+  displayName: Festival Guard
+  title: City Watch
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 9175622646089240835, guid: 86131e242e181f24aa8d90e32a04c1bf, type: 3}
+  dialogue: {fileID: 11400000, guid: 17d2acdaba861984e895913a2b938523, type: 2}
+  schedule:
+  - startHour: 0
+    spot: vm_fest_guard_0
+    activity: keeping order
+  runsService: 
+  appearsWithFlag: ch5_festival_eve
+  goneWithFlag: 

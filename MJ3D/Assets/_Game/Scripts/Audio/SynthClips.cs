@@ -14,7 +14,12 @@ namespace Ashvale.Audio
         // 2026-10-27 (append only): a weapon's swing, the hero's footsteps by surface
         Swing, StepGrass, StepStone, StepWood, StepSand, StepDirt,
         // a fire's crackling loop (FireSound)
-        Fire
+        Fire,
+        // 2026-10-28 (append only): the ground heaving (a worm under the sand, a quake), a building coming down, tools at
+        // work, a plank or gangway slamming onto a hull, a chain snapping, something set down on boards
+        Rumble, Collapse, Repair, Plank, ChainSnap, Place,
+        // 2026-10-28 (append only): a hand bell rung (the Ruler's Day herald)
+        Bell
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -199,6 +204,20 @@ namespace Ashvale.Audio
                 case SfxKind.StepSand: return Make("sfx_step_sand", 0.2f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.3f, 0.02f, 0.06f, 0.4f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.35f, 0.004f, 0.025f, 0.05f); return d; });
                 case SfxKind.StepDirt: return Make("sfx_step_dirt", 0.15f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.3f, 0.004f, 0.03f, 0.2f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.45f, 0.002f, 0.025f, 0.06f); return d; });
                 // a fire: a low roar of filtered noise, pops and crackles scattered over it (loops: 6 s)
+                // a deep heave: sub-bass and dark noise swelling and dying, with grit trickling through it
+                case SfxKind.Rumble: return Make("sfx_rumble", 2.8f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 2.8f, 1.6f, 0.5f, 1.1f, 0.018f); Tone(d, r, 0f, 2.7f, 36f, 0.55f, 0.45f, 1.1f, 0, -0.2f); Tone(d, r, 0.1f, 2.5f, 52f, 0.3f, 0.5f, 0.9f, 1); for (int k = 0; k < 26; k++) NoiseBurst(d, r, rng, 0.3f + (float)rng.NextDouble() * 2.1f, 0.06f, 0.08f + (float)rng.NextDouble() * 0.12f, 0.002f, 0.02f, 0.3f); return d; });
+                // a building going down: the boom, a long crumbling roar, timbers cracking and stones landing
+                case SfxKind.Collapse: return Make("sfx_collapse", 3.4f, (d, r, rng) => { Tone(d, r, 0f, 1.2f, 48f, 1f, 0.003f, 0.45f, 0, -1f); NoiseBurst(d, r, rng, 0f, 3.3f, 1.1f, 0.01f, 1.1f, 0.05f); NoiseBurst(d, r, rng, 0f, 0.4f, 0.7f, 0.002f, 0.12f, 0.3f); for (int k = 0; k < 40; k++) { float t = 0.1f + (float)rng.NextDouble() * 2.8f; NoiseBurst(d, r, rng, t, 0.08f, 0.15f + (float)rng.NextDouble() * 0.35f, 0.002f, 0.03f, 0.25f); } for (int k = 0; k < 6; k++) { float t = (float)rng.NextDouble() * 1.8f; Tone(d, r, t, 0.12f, 700f + (float)rng.NextDouble() * 500f, 0.25f, 0.001f, 0.025f, 2, -3f); Tone(d, r, t, 0.25f, 90f, 0.4f, 0.002f, 0.08f, 0, -1f); } return d; });
+                // a hammer or wrench on metal: a tap with a short ring
+                case SfxKind.Repair: return Make("sfx_repair", 0.5f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.04f, 0.7f, 0.0005f, 0.01f, 0.8f); Tone(d, r, 0f, 0.45f, 1850f, 0.3f, 0.001f, 0.12f); Tone(d, r, 0f, 0.35f, 2730f, 0.2f, 0.001f, 0.08f); Tone(d, r, 0f, 0.1f, 260f, 0.4f, 0.001f, 0.03f); return d; });
+                // a heavy plank landing on a hull: a hollow wooden knock and a rattle
+                case SfxKind.Plank: return Make("sfx_plank", 0.7f, (d, r, rng) => { Tone(d, r, 0f, 0.5f, 105f, 0.9f, 0.002f, 0.13f, 0, -1.5f); Tone(d, r, 0f, 0.25f, 310f, 0.4f, 0.001f, 0.05f, 1); NoiseBurst(d, r, rng, 0f, 0.2f, 0.7f, 0.001f, 0.05f, 0.2f); NoiseBurst(d, r, rng, 0.12f, 0.1f, 0.25f, 0.002f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.22f, 0.08f, 0.15f, 0.002f, 0.02f, 0.3f); return d; });
+                // an iron link giving way: a sharp crack, a ringing clang and the loose end rattling down
+                case SfxKind.ChainSnap: return Make("sfx_chainsnap", 1.1f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.05f, 1f, 0.0003f, 0.008f, 0.95f); Tone(d, r, 0f, 1f, 1480f, 0.35f, 0.001f, 0.3f); Tone(d, r, 0f, 0.8f, 2210f, 0.25f, 0.001f, 0.2f); Tone(d, r, 0f, 0.3f, 420f, 0.5f, 0.001f, 0.06f, 1); for (int k = 0; k < 7; k++) { float t = 0.18f + k * 0.07f + (float)rng.NextDouble() * 0.03f; Tone(d, r, t, 0.08f, 2600f + (float)rng.NextDouble() * 900f, 0.18f * (1f - k / 8f), 0.001f, 0.02f); NoiseBurst(d, r, rng, t, 0.03f, 0.2f * (1f - k / 8f), 0.001f, 0.008f, 0.7f); } return d; });
+                // something set down on boards: a soft wooden knock
+                case SfxKind.Place: return Make("sfx_place", 0.25f, (d, r, rng) => { Tone(d, r, 0f, 0.18f, 170f, 0.6f, 0.002f, 0.04f, 0, -1.5f); NoiseBurst(d, r, rng, 0f, 0.08f, 0.45f, 0.001f, 0.018f, 0.25f); return d; });
+                // a hand bell: a bright struck tone with its inharmonic partials, ringing out
+                case SfxKind.Bell: return Make("sfx_bell", 1.6f, (d, r, rng) => { Tone(d, r, 0f, 1.6f, 880f, 0.45f, 0.002f, 0.6f); Tone(d, r, 0f, 1.4f, 880f * 2.76f, 0.2f, 0.002f, 0.35f); Tone(d, r, 0f, 1.0f, 880f * 5.4f, 0.1f, 0.002f, 0.2f); Tone(d, r, 0f, 1.6f, 440f, 0.12f, 0.004f, 0.8f); return d; });
                 case SfxKind.Fire: return Make("sfx_fire", 6f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.03f; d[i] += y * (0.5f + 0.15f * Mathf.Sin(t * 2.3f)); } for (int k = 0; k < 70; k++) { float t = (float)rng.NextDouble() * 5.9f; NoiseBurst(d, r, rng, t, 0.03f, 0.25f + (float)rng.NextDouble() * 0.5f, 0.0005f, 0.006f, 0.7f); } return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
@@ -262,6 +281,10 @@ namespace Ashvale.Audio
                     float click = t < 0.008f ? a.click * Noise(rng) * (1f - t / 0.008f) : 0f;
                     d[i] = (v * 0.35f + breath + click) * env;
                 }
+                // every accent and vowel to the same peak: the babble sits about 6 dB higher than it did (2026-10-28)
+                float peak = 0f;
+                for (int i = 0; i < d.Length; i++) peak = Mathf.Max(peak, Mathf.Abs(d[i]));
+                if (peak > 0f) for (int i = 0; i < d.Length; i++) d[i] *= 0.9f / peak;
                 return d;
             });
         }

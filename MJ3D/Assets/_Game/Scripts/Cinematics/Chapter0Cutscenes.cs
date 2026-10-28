@@ -159,6 +159,7 @@ namespace Ashvale.Cinematics
             var w = Resources.Load<GameObject>("Visuals/Wagon");
             wagon = (w != null ? Instantiate(w, start, Quaternion.identity) : Dungeon.KitProps.Spawn("Cart", actors, start, 0f, 1.15f)).transform;
             wagon.SetParent(actors, true);
+            WagonGait.On(wagon.gameObject);   // the horse walks, the wheels turn
             Vector3 a = start, b = HomesteadMap.RoadOut, c = HomesteadMap.RoadBend, d = HomesteadMap.RoadForest;
             wagon.rotation = Quaternion.LookRotation(b - a);
             var hero = HeroActor(start + Vector3.left * 1.6f);

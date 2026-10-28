@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_mordecai
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_mordecai
+  displayName: Old Mordecai Venn
+  title: "Rank A \xB7 forty Ruler's Days"
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 7845818147056530948, guid: 3daffc816144cdd459b6c01de8e22430, type: 3}
+  dialogue: {fileID: 11400000, guid: 6a3214900b106d748a8d02f28c6b62dd, type: 2}
+  schedule:
+  - startHour: 0
+    spot: vm_mordecai_dock
+    activity: watching the water
+  runsService: 
+  appearsWithFlag: ch5_festival_announced
+  goneWithFlag: 

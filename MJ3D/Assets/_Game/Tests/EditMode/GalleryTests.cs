@@ -39,6 +39,9 @@ namespace Ashvale.Tests
             var code = string.Join("\n", Directory.GetFiles(Scripts, "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
             var names = Regex.Matches(code, @"(?:Launch<\w+>|Cutscene\.Begin)\(\s*(?:[^;]*?\?\s*)?""([^""]+)""").Cast<Match>().Select(m => m.Groups[1].Value).ToList();
             names.AddRange(Regex.Matches(code, @"Launch<Tremor>\([^;]*?""([^""]+)""\s*:\s*""([^""]+)""").Cast<Match>().SelectMany(m => new[] { m.Groups[1].Value, m.Groups[2].Value }));
+            // the opponent intros (Ruler's Day) start with their bout's title (Launch<OpponentIntroCutscene>(spec.title))
+            var duels = File.ReadAllText(Path.Combine(Scripts, "City", "Duels.cs"));
+            names.AddRange(Regex.Matches(duels, @"\btitle\s*=\s*""([^""]+)""").Cast<Match>().Select(m => m.Groups[1].Value));
             var unknown = CutsceneGallery.Keys.Distinct().Where(k => !names.Contains(k)).ToList();
             Assert.IsEmpty(unknown, "SeenAs keys no cutscene starts with: " + string.Join(", ", unknown));
         }

@@ -29,11 +29,24 @@ namespace Ashvale.World
         /// <summary>Chapter IV: the two sea-chests in the galleon's deckhouse, 4×3 slots each — safe for good.</summary>
         public static readonly List<ItemInstance>[] DeckChests = { new List<ItemInstance>(), new List<ItemInstance>() };
         public const int DeckChestSlots = 12;
+        /// <summary>Chapter V's end: what the city took from the hero (<see cref="Confiscate"/>), saved for Chapter VI.</summary>
+        public static readonly List<ItemInstance> Confiscated = new List<ItemInstance>();
+        public static int ConfiscatedGold { get; private set; }
+
+        /// <summary>Take everything the hero has into the confiscated store (gone for the player, kept in the save).</summary>
+        public static int Confiscate(Player.Hero hero)
+        {
+            if (hero == null || !hero.TryGetComponent(out Player.HeroInventory inv)) return 0;
+            var taken = inv.TakeEverything(out int gold);
+            Confiscated.AddRange(taken);
+            ConfiscatedGold += gold;
+            return taken.Count;
+        }
         static readonly List<PileData> piles = new List<PileData>();
         static bool skipSnapshot;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
+        static void Reset() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); Confiscated.Clear(); ConfiscatedGold = 0; piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded -= OnSceneLoaded; SceneManager.sceneLoaded += OnSceneLoaded; }
@@ -120,6 +133,10 @@ namespace Ashvale.World
             data.deckChestA.Clear(); data.deckChestB.Clear();
             foreach (var it in DeckChests[0]) data.deckChestA.Add(GameStateMapper.ToData(it));
             foreach (var it in DeckChests[1]) data.deckChestB.Add(GameStateMapper.ToData(it));
+            if (data.confiscated == null) data.confiscated = new List<ItemData>();
+            data.confiscated.Clear();
+            foreach (var it in Confiscated) data.confiscated.Add(GameStateMapper.ToData(it));
+            data.confiscatedGold = ConfiscatedGold;
             data.piles.Clear();
             data.piles.AddRange(piles);
             string scene = SceneManager.GetActiveScene().name;
@@ -147,6 +164,9 @@ namespace Ashvale.World
                 var src = c == 0 ? data.deckChestA : data.deckChestB;
                 if (src != null) foreach (var d in src) { var it = GameStateMapper.FromData(d, db); if (it != null) DeckChests[c].Add(it); }
             }
+            Confiscated.Clear();
+            if (data.confiscated != null) foreach (var d in data.confiscated) { var it = GameStateMapper.FromData(d, db); if (it != null) Confiscated.Add(it); }
+            ConfiscatedGold = data.confiscatedGold;
             piles.Clear();
             if (data.piles != null) piles.AddRange(data.piles);
             skipSnapshot = true;

@@ -64,6 +64,8 @@ namespace Ashvale.World
         public static float RainBlind { get; set; }
         /// <summary>0..1 a full moon: the black hours become a bright, cold blue night instead.</summary>
         public static float FullMoon { get; set; }
+        /// <summary>How bright a full moon is (1 = as usual): a cutscene that must read clearly at night turns it up.</summary>
+        public static float MoonBright { get; set; } = 1f;
         /// <summary>0..1: pushes the scene's own fog far out (the galleon's fog lifting as the seals break).</summary>
         public static float ClearAir { get; set; }
         /// <summary>0..1: the hero is underground (a cellar, a cave with no daylight) — the sun and the ambient fade out to nothing.</summary>
@@ -71,7 +73,7 @@ namespace Ashvale.World
         static readonly Color MoonBlue = new Color(0.55f, 0.68f, 1f), MoonAmbient = new Color(0.16f, 0.22f, 0.38f), MoonSky = new Color(0.1f, 0.15f, 0.3f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Underground = 0f; PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; RainBlind = 0f; ClearAir = 0f; }
+        static void ResetStatics() { Underground = 0f; PreviewHour = -1f; OverrideHour = -1f; StormFog = 0f; Overcast = 0f; StormColor = new Color(0.72f, 0.56f, 0.36f); FullMoon = 0f; MoonBright = 1f; RainBlind = 0f; ClearAir = 0f; }
 
         void Update()
         {
@@ -136,12 +138,12 @@ namespace Ashvale.World
             float black = pitchBlackNights ? Coast.CoastTime.Blackness(hour) : 0f;   // 0 in the dusk gloom, 1 in the dead of night
             float fm = Mathf.Clamp01(FullMoon) * (1f - day);
             black *= 1f - fm;   // a full moon: no black hours
-            float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f, fm);
+            float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f * MoonBright, fm);
             sun.intensity = Mathf.Lerp(Mathf.Max(0.001f, moon * (1f - black)), dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
             if (cloud > 0f) sun.color = Color.Lerp(sun.color, new Color(0.75f, 0.8f, 0.85f) * sun.color.maxColorComponent, cloud * 0.7f);
             if (fm > 0f) sun.color = Color.Lerp(sun.color, MoonBlue, fm);
             float lit = day;
-            var amb = Color.Lerp(Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, MoonAmbient, fm), Black, black), ambientDay, lit);
+            var amb = Color.Lerp(Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, MoonAmbient * MoonBright, fm), Black, black), ambientDay, lit);
             if (pitchBlackNights) RenderSettings.reflectionIntensity = Mathf.Lerp(Mathf.Max(0.01f, 0.35f * (1f - black)), 1f, lit);   // no sky sheen in the black hours
             RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f * (1f - black), 0.85f, lit), cloud * 0.6f) : amb;
 

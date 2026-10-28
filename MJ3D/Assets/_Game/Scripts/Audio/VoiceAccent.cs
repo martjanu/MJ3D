@@ -37,9 +37,9 @@ namespace Ashvale.Audio
             if (sess != null && !string.IsNullOrEmpty(sess.HeroName) && (s == sess.HeroName.ToLowerInvariant() || s == "hero" || s.StartsWith("hero_"))) return Ashvale;
             if (s.StartsWith("npc_c5_") || s.StartsWith("npc_vm_") || s.Contains("vellmark")) return Vellmark;
             if (s.StartsWith("npc_c4_") || s == "ezra" || s.Contains("holloway") || s.Contains("chaplain") || s.Contains("captain's shade") || s.Contains("drowned")) return Galleon;
-            if (s.StartsWith("npc_crew_") || s.StartsWith("npc_voy_") || s.StartsWith("npc_sr_") || s.Contains("saltreach") || s == "jory" || s == "nell" || s == "pim" || s == "tamsin" || s == "wick" || s == "hal" || s == "bram" || s.Contains("maren holt") || s.Contains("bosun") || s.Contains("edda") || s == "mate") return Saltreach;
+            if (s.StartsWith("npc_crew_") || s.StartsWith("npc_voy_") || s.StartsWith("npc_sr_") || s.Contains("saltreach") || s == "jory" || s == "nell" || s == "pim" || s == "tamsin" || s == "wick" || s == "hal" || s == "bram" || s.Contains("maren holt") || s.Contains("bosun") || s.Contains("edda") || s == "mate" || s == "npc_keeper" || s.Contains("tobias")) return Saltreach;   // Tobias Wren, Saltreach's lighthouse keeper
             if (s.StartsWith("npc_ss_") || s.StartsWith("npc_c2_") || s.Contains("sunscar") || s == "elder" || s == "keeper" || s == "kesh" || s == "goatherd" || s.Contains("moonbound") || s.Contains("sun-priest") || s.Contains("sunpriest")) return Sunscar;
-            if (s.StartsWith("npc_") || s == "villager" || s.Contains("fennick") || s.Contains("aldric") || s.Contains("elowen") || s.Contains("tobias") || s == "marta" || s == "lira" || s == "pell" || s == "talo" || s == "yara" || s == "elin" || s == "oshane") return Ashvale;
+            if (s.StartsWith("npc_") || s == "villager" || s.Contains("fennick") || s.Contains("aldric") || s.Contains("elowen") || s == "marta" || s == "lira" || s == "pell" || s == "talo" || s == "yara" || s == "elin" || s == "oshane") return Ashvale;
             return Current();
         }
 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c5_rennick
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c5_rennick
+  displayName: Rennick Hale
+  title: The city's champion
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 184264904231083210, guid: 0333f1161c5c4284f85f456e7e0957ad, type: 3}
+  dialogue: {fileID: 11400000, guid: 02e17f40c9cc7a649b2876148ef60af9, type: 2}
+  schedule:
+  - startHour: 0
+    spot: vm_rennick_statue
+    activity: standing before a statue
+  runsService: 
+  appearsWithFlag: ch5_festival_announced
+  goneWithFlag: 

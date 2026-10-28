@@ -94,8 +94,9 @@ namespace Ashvale.Cinematics
             f.gameObject.SetActive(true);
             Vector3 from = Water(x), edge = new Vector3(x, -0.4f, SaltreachMap.QuayZ + 0.2f), to = Quay(x);
             VFX.SpellVfx.Burst(new Vector3(x, SaltreachMap.SeaLevel + 0.05f, from.z), 0.9f, new Color(0.7f, 0.85f, 0.9f));
-            AudioDirector.Play(SfxKind.Gather, 0.6f, 0.55f, from);
+            AudioDirector.Play(SfxKind.Splash, 0.85f, Random.Range(0.9f, 1.15f), from);   // breaking the surface
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.2f) { f.position = Vector3.Lerp(from, edge, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            AudioDirector.Play(SfxKind.Place, 1f, Random.Range(0.7f, 0.85f), edge);         // a wet hand slapping onto the quay stones
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { f.position = Vector3.Lerp(edge, to, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
         }
 

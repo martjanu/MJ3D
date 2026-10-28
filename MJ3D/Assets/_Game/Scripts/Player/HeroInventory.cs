@@ -535,6 +535,34 @@ namespace Ashvale.Player
             if (preferredIndex < 0 || !Bag.PlaceAt(preferredIndex, it)) Bag.Add(it);
         }
 
+        /// <summary>Everything the hero has, taken away (Chapter V's capture): worn gear, worn bags and what's in them,
+        /// the bag, the quick slots and the gold. Returns the items; <paramref name="gold"/> gets the gold.</summary>
+        public System.Collections.Generic.List<ItemInstance> TakeEverything(out int gold)
+        {
+            var list = new System.Collections.Generic.List<ItemInstance>();
+            for (int b = BagSlotCount - 1; b >= 0; b--)
+            {
+                var worn = bags[b]; if (worn == null) continue;
+                foreach (var c in Bag.RemoveSlots(SectionStart(b), SectionSize(b))) if (c != null) list.Add(c);
+                bags[b] = null;
+                hero.Stats.RemoveModifiersFrom(worn);
+                list.Add(worn);
+            }
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null) list.Add(Bag[i]);
+            gold = Bag.Gold;
+            Bag.Clear();
+            for (int q = 0; q < QuickSlotCount; q++) if (quickStacks[q] != null) { list.Add(quickStacks[q]); quickStacks[q] = null; }
+            for (int i = 0; i < Equipment.SlotCount; i++)
+            {
+                var it = Gear.Unequip((WornSlot)i);
+                if (it == null) continue;
+                hero.Stats.RemoveModifiersFrom(it);
+                list.Add(it);
+            }
+            OnContentsChanged();
+            return list;
+        }
+
         public bool Unequip(WornSlot slot)
         {
             var it = Gear[slot];

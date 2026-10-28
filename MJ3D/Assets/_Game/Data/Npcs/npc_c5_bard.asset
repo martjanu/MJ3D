@@ -19,7 +19,7 @@ MonoBehaviour:
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
   height: 1
   visualPrefab: {fileID: 4736602502824083356, guid: e773db4136d140a41af6191d152273de, type: 3}
-  dialogue: {fileID: 0}
+  dialogue: {fileID: 11400000, guid: 38fb7ef3d50014048ab93ebecd4393e3, type: 2}
   schedule:
   - startHour: 2
     spot: vm_door_Lowtown_60

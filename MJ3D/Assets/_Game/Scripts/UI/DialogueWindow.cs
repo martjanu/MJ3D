@@ -183,7 +183,7 @@ namespace Ashvale.UI
                 if (char.IsLetter(c) && ++sinceVoice >= Audio.VoiceAccent.Of(accent).lettersPerSyllable)
                 {
                     sinceVoice = 0;
-                    Audio.AudioDirector.PlayVoice(accent, c, 0.45f, voicePitch * Random.Range(0.92f, 1.1f));
+                    Audio.AudioDirector.PlayVoice(accent, c, 0.54f, voicePitch * Random.Range(0.92f, 1.1f));
                 }
                 else if (!char.IsLetter(c)) sinceVoice = 1;
             }

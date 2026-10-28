@@ -26,6 +26,8 @@ namespace Ashvale.UI
         Text leftoverText, leftoverLabel;
         Button leftoverButton;
         const float LeftoverH = 46f;
+        /// <summary>Ruler's Day: put your name on the tournament's lists (rank A).</summary>
+        Button entryButton;
 
         protected override string WindowTitle => "Guild Job Board";
         protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
@@ -102,7 +104,16 @@ namespace Ashvale.UI
             leftoverLabel = leftoverButton.GetComponentInChildren<Text>();
             notices = UIFactory.Text("Notices", content, "", 14, new Color(0.8f, 0.76f, 0.68f), TextAnchor.UpperLeft);
             notices.horizontalOverflow = HorizontalWrapMode.Wrap; notices.supportRichText = true;
-            UIFactory.TopLeft(notices.rectTransform, 2f, ly + LeftoverH + 6f, W, 110f);
+            UIFactory.TopLeft(notices.rectTransform, 2f, ly + LeftoverH + 6f, W - 210f, 110f);
+            entryButton = UIFactory.Button("Enter the tournament", content, "Enter the tournament", 15, EnterTournament);
+            UIFactory.TopLeft((RectTransform)entryButton.transform, W - 200f, ly + LeftoverH + 40f, 196f, 40f);
+        }
+
+        void EnterTournament()
+        {
+            string why = RulersDay.Enter();
+            if (!string.IsNullOrEmpty(why)) Core.UIMessageEvent.Warn(why);
+            Refresh();
         }
 
         void ActLeftover()
@@ -121,6 +132,20 @@ namespace Ashvale.UI
             if (st == QuestState.Unavailable) GuildJobs.Take(j);
             else if (st == QuestState.Complete) GuildJobs.Collect(j);
             Refresh();
+        }
+
+        /// <summary>When Ruler's Day is, and whether you're on the lists.</summary>
+        static string FestivalLine(GameSession s)
+        {
+            var phase = RulersDay.Current;
+            if (phase == RulersDay.Phase.None) return "";
+            int day1 = s.Flags.HasNumber(RulersDay.Day1Key) ? s.Flags.Number(RulersDay.Day1Key) : 0;
+            int left = s.Clock != null ? day1 - s.Clock.Day : 0;
+            string when = phase == RulersDay.Phase.Waiting ? (left == 1 ? "\n<i>Ruler's Day is tomorrow.</i>" : "\n<i>Ruler's Day in " + left + " days.</i>")
+                        : phase == RulersDay.Phase.Day1 ? "\n<i>Ruler's Day: the festival is on. The Governor speaks in the Market Square at noon.</i>"
+                        : phase == RulersDay.Phase.Day2 ? "\n<i>The tournament: rounds at 9, 13 and 19 bells. Report to the herald at the arena gate.</i>"
+                        : "\n<i>The final: 15 bells, before the Governor's box.</i>";
+            return when + (RulersDay.Entered ? "  <color=#B8D890>Your name is on the lists.</color>" : "");
         }
 
         protected override void Refresh()
@@ -162,8 +187,10 @@ namespace Ashvale.UI
                     leftoverButton.interactable = lst == QuestState.Complete;
                 }
             }
-            notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: 10 000 gold. By order of the Governor.\n" +
-                           "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry fee, plus tax.";
+            notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: " + (s.Flags.Has(RulersDay.SpeechFlag) ? "20 000 gold (doubled by the Governor)" : "10 000 gold") + ". By order of the Governor.\n" +
+                           "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry " + RulersDay.EntryFee + " gold, plus " + RulersDay.EntryTax + " city tax." + FestivalLine(s);
+            bool canEnter = s.Flags.Has(GuildJobs.RankAFlag) && !RulersDay.Entered;
+            entryButton.gameObject.SetActive(canEnter);
         }
     }
 }

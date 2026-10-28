@@ -39,6 +39,8 @@ namespace Ashvale.Ghost
             public readonly List<Transform> motes = new List<Transform>();
             public float t;
             public Light rune;
+            public readonly List<Vector3> rest = new List<Vector3>();   // every link where it hangs, for putting one back up
+            public bool down;
         }
 
         public static ChainedHallStage Build(FloorLayout layout, ShipHoldLook look, Transform parent)
@@ -138,9 +140,19 @@ namespace Ashvale.Ghost
 
         Vector3 Wrist(int i)
         {
-            // throat, both wrists, waist — one for each pillar, on the side it comes from
+            // fixed to his body, not hanging off his head (2026-10-28): two chains round his chest, two round his waist,
+            // each on the side its pillar stands — found on his own skeleton, so it fits whatever size he's drawn at
             Vector3 toPillar = ChainedHall.PillarCentre(L, i) - EzraPos; toPillar.y = 0f; toPillar.Normalize();
-            return EzraPos + toPillar * 0.35f + Vector3.up * (i < 2 ? 1.55f : 1.05f);
+            var bone = Bone(i < 2 ? "chest" : "spine");
+            if (bone != null) return bone.position + toPillar * 0.12f;
+            return EzraPos + toPillar * 0.3f + Vector3.up * (i < 2 ? 1.2f : 0.95f);
+        }
+
+        Transform Bone(string name)
+        {
+            if (Ezra == null) return null;
+            foreach (var t in Ezra.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            return null;
         }
 
         void BuildPillar(int i)
@@ -197,6 +209,7 @@ namespace Ashvale.Ghost
                 ch.motes.Add(mote.transform);
             }
             ch.t = i * 0.37f;
+            foreach (Transform t in ch.root) if (t.name == "Link" || t.name == "Shackle") ch.rest.Add(t.position);
             chains.Add(ch);
             if (s != null && s.Flags.Has(seal.Flag)) Drop(ch, true);
         }
@@ -274,6 +287,38 @@ namespace Ashvale.Ghost
 
         public bool IsBroken(int i) => brokenNow.Contains(i) || (GameSession.Current != null && GameSession.Current.Flags.Has(Seals.All[i].Flag));
         readonly HashSet<int> brokenNow = new HashSet<int>();
+        /// <summary>The seal broken most recently here (-1: none yet this visit).</summary>
+        public int LastBroken { get; private set; } = -1;
+
+        /// <summary>For his release (4,6): every chain lies on the planks but <paramref name="keep"/>, which hangs taut
+        /// from its pillar to him again — the last one holding him, to snap on screen (<see cref="SnapChain"/>).</summary>
+        public void OnlyChainLeft(int keep)
+        {
+            foreach (var ch in chains)
+            {
+                if (ch.seal == keep)
+                {
+                    var links = new List<Transform>();
+                    foreach (Transform t in ch.root) if (t.name == "Link" || t.name == "Shackle") links.Add(t);
+                    for (int k = 0; k < links.Count && k < ch.rest.Count; k++) links[k].position = ch.rest[k];
+                    ch.down = false;
+                }
+                else if (!ch.down) Drop(ch, true);
+            }
+        }
+
+        /// <summary>The last chain gives way: the crack at the pillar, the iron falling the length of the hall.</summary>
+        public void SnapChain(int i)
+        {
+            foreach (var ch in chains)
+                if (ch.seal == i)
+                {
+                    Vector3 top = ChainedHall.PillarCentre(L, i) + Vector3.up * 3.2f;
+                    AudioDirector.Play(SfxKind.ChainSnap, 1f, 0.85f, top);
+                    AudioDirector.Play(SfxKind.HitCrit, 0.8f, 0.6f, top);
+                    Drop(ch, false);
+                }
+        }
 
         /// <summary>Ezra's word after the n-th seal goes.</summary>
         public static string EzraLine(int n) => n == 1 ? "Ahh... One less. I can feel my hands again." : n == 2 ? "Two. The cold's going out of me. Keep going." : n == 3 ? "Three... One more, and I'll stand on my own feet for the first time in a hundred years." : "Free. Free...! Thank you. You don't know what you've done for me.";
@@ -283,10 +328,12 @@ namespace Ashvale.Ghost
         public void Break(int i, bool record = true, bool quiet = false)
         {
             if (!brokenNow.Add(i)) return;
+            LastBroken = i;
             var seal = Seals.All[i];
             if (record) GameSession.Mark(seal.Flag);
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.6f, ChainedHall.PillarCentre(L, i));
             AudioDirector.Play(SfxKind.Thud, 1f, 0.8f, ChainedHall.PillarCentre(L, i));
+            AudioDirector.Play(SfxKind.ChainSnap, 1f, 0.85f, ChainedHall.PillarCentre(L, i) + Vector3.up * 3.2f);   // the link giving way at the pillar
             VFX.SpellVfx.Burst(ChainedHall.PillarCentre(L, i) + Vector3.up * 3.3f, 2.5f, seal.glow);
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.4f);
             foreach (var ch in chains) if (ch.seal == i) Drop(ch, false);
@@ -307,11 +354,13 @@ namespace Ashvale.Ghost
 
         void Drop(Chain ch, bool instant)
         {
+            ch.down = true;
             if (ch.rune != null) ch.rune.enabled = false;
             foreach (var m in ch.motes) if (m != null) m.gameObject.SetActive(false);
             var ring = ch.root.Find("Rune Ring");
             if (ring != null) { var r = ring.GetComponent<Renderer>(); r.sharedMaterial = Unlit(new Color(0.08f, 0.08f, 0.09f)); }
             StartCoroutine(Fall(ch, instant));
+            if (!instant) StartCoroutine(Clatter(ch));
         }
 
         IEnumerator Fall(Chain ch, bool instant)
@@ -335,6 +384,19 @@ namespace Ashvale.Ghost
                 yield return null;
             }
             for (int i = 0; i < links.Count; i++) { var p = start[i]; links[i].position = new Vector3(p.x, 0.05f, p.z); }
+        }
+
+        /// <summary>The iron landing on the planks, from the pillar end to his wrist.</summary>
+        IEnumerator Clatter(Chain ch)
+        {
+            yield return new WaitForSeconds(0.45f);
+            for (int k = 0; k < 4; k++)
+            {
+                Vector3 at = Vector3.Lerp(ch.a, ch.b, k / 3f);
+                AudioDirector.Play(SfxKind.Repair, 0.8f, Random.Range(0.55f, 0.7f), at);
+                if (k % 2 == 0) AudioDirector.Play(SfxKind.Place, 0.9f, 0.7f, at);
+                yield return new WaitForSeconds(0.13f);
+            }
         }
 
         // ---------------- the first visit ----------------

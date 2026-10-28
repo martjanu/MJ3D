@@ -244,7 +244,7 @@ namespace Ashvale.EditorTools
 
         static Material Transparent(string name, Color c, float smooth) => BuilderUtil.MakeTransparent(Mat(name, c, smooth));
 
-        static CityKit MakeKit()
+        internal static CityKit MakeKit()
         {
             var k = new CityKit { rng = new System.Random(7) };
             k.brick = Mat("VM Brick", new Color(0.95f, 0.9f, 0.88f), 0.1f, "City/Brick"); k.brick2 = Mat("VM Brick 2", new Color(0.85f, 0.78f, 0.74f), 0.1f, "City/Brick"); k.brickDark = Mat("VM Brick Dark", new Color(0.62f, 0.55f, 0.52f), 0.1f, "City/Brick");
@@ -791,7 +791,7 @@ namespace Ashvale.EditorTools
             for (int i = 0; i < 6; i++) { float ang = i * 60f + 30f; var dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); kit.Bench(parent, G(c + dir * 11f), -ang - 90f); }
             // the guild rank board and the wanted board on the square's north side
             var board = kit.Plinth(parent, G(c + new Vector2(14f, 18f)), 0f, 0.6f, 2.6f, "Rank Board");
-            Spot("vm_square_", G(c + new Vector2(0, -12f)), 0f, 6);
+            Spot("vm_square_", G(c + new Vector2(0, -19.5f)), 0f, 6);   // south of the fountain (its basin is 14 m round the statue), short of the stalls
             Spot("vm_bard_spot", G(c + new Vector2(-9f, -6f)), 60f, 1);
         }
 
@@ -1117,6 +1117,7 @@ namespace Ashvale.EditorTools
             foreach (var s in Object.FindObjectsByType<NpcSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 Vector3 p = s.transform.position;
+                if (s.id != null && s.id.StartsWith("vm_chase_")) continue;   // Act 4's route: some are up on the roofs (VellmarkAct4 places them)
                 if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 5f, UnityEngine.AI.NavMesh.AllAreas)) { lost++; Debug.LogWarning("[Vellmark] spot " + s.id + " has no NavMesh within 5 m at " + p.ToString("F1")); continue; }
                 if (Vector3.Distance(hit.position, p) < 0.3f) continue;
                 Undo.RecordObject(s.transform, "Snap spot");

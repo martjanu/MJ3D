@@ -105,7 +105,7 @@ namespace Ashvale.Cinematics
             // he stands clear of the thing he's putting up: its own footprint (the tent is wide, the barrel isn't) plus a step
             float reach = 0.6f;
             if (thing != null) foreach (var r in thing.GetComponentsInChildren<Renderer>(true)) reach = Mathf.Max(reach, Mathf.Max(r.bounds.extents.x, r.bounds.extents.z));
-            Vector3 stand = at + (buddy.position - at).normalized * (reach + 1.3f); stand.y = at.y;
+            Vector3 stand = at + (buddy.position - at).normalized * (reach + 2.0f); stand.y = at.y;   // a good step back: the thing never hides him
             float dist = Vector3.Distance(buddy.position, stand);
             StartCoroutine(Walk(buddy, buddy.position, stand, Mathf.Max(0.8f, dist / 2.4f)));
             // from the side of his approach (not over his shoulder): him and the thing going up, both in frame
@@ -113,16 +113,25 @@ namespace Ashvale.Cinematics
             Vector3 side = Vector3.Cross(Vector3.up, app);
             Vector3 toMiddle = ship.position - at; toMiddle.y = 0f;
             if (Vector3.Dot(side, toMiddle) < 0f) side = -side;   // the camera stands toward the middle of the deck, looking out at them
-            // the camera swung 40° round to his side of the pair, so he is the nearer of the two and never behind the thing
+            // the camera off to the side of the pair, swung 20° toward him: both side by side in frame, the thing never between
             Vector3 pair = (at + stand) * 0.5f;
-            Vector3 camDir = (side * 0.77f - app * 0.64f).normalized;
+            Vector3 camDir = (side * 0.94f - app * 0.34f).normalized;
             System.Func<Vector3> eye = () => pair + camDir * (4.4f + reach) + Vector3.up * 2.4f;
             System.Func<Vector3> look = () => pair + Vector3.up * 0.9f;
             yield return cs.Shot(eye, eye, look, look, 40f, 38f, Mathf.Max(0.8f, dist / 2.4f), 0f);
+            // he works facing the thing, and keeps facing it while he talks about it
+            cs.StopFacing(buddy);
+            cs.SpeakersKeepFacing = true;
             Face(buddy, at);
-            for (int i = 0; i < 2; i++) { var a = buddy.GetComponent<Player.CharacterAnimator>(); if (a != null) a.Interact(); yield return Cutscene.Wait(0.45f); }
+            for (int i = 0; i < 2; i++)
+            {
+                var a = buddy.GetComponent<Player.CharacterAnimator>(); if (a != null) a.Interact();
+                AudioDirector.Play(i == 0 ? SfxKind.Pickup : SfxKind.Place, 0.9f, Random.Range(0.9f, 1.05f), at);   // unlashing it, setting it on the deck
+                yield return Cutscene.Wait(0.45f);
+            }
             if (thing != null) StartCoroutine(Grow(thing, 0.7f));
             yield return cs.Say(name, line, pitch, 1.1f);
+            cs.SpeakersKeepFacing = false;
         }
 
         IEnumerator Grow(GameObject thing, float seconds)
@@ -138,6 +147,8 @@ namespace Ashvale.Cinematics
             }
             t.localScale = full;
             VFX.SpellVfx.Burst(t.position + Vector3.up * 0.2f, 1.2f, new Color(0.7f, 0.7f, 0.68f));
+            AudioDirector.Play(SfxKind.Thud, 0.7f, 1.1f, t.position);   // it stands, its weight on the boards
+            AudioDirector.Play(SfxKind.Place, 1f, 0.85f, t.position);
         }
 
         protected override void Finish()
@@ -194,8 +205,11 @@ namespace Ashvale.Cinematics
                 if (fisher != null) fisher.Lying = false;
                 yield return cs.Shot(() => head + side, () => head + side * 0.85f, () => head, () => head, 38f, 34f, 1.4f, 0.003f);
                 yield return cs.Say(name, "Ugh... the deck's tilting. Is the deck tilting? I'm all right. I just need to sit a—", pitch, 1.0f);
-                if (fisher != null) fisher.Lying = true;
-                AudioDirector.Play(SfxKind.Thud, 0.8f, 0.8f, b.position);
+                // he goes down in front of us: sways, the knees go, back onto the deck (the camera pulls back to see all of him)
+                Vector3 body = b.position + Vector3.up * 0.8f;
+                StartCoroutine(cs.Shot(() => head + side, () => body + side * 1.25f + Vector3.up * 0.6f, () => head, () => body, 34f, 40f, 1.9f, 0.003f));
+                if (fisher != null) yield return fisher.Faint();
+                else AudioDirector.Play(SfxKind.Thud, 0.8f, 0.8f, b.position);
                 Vector3 low = b.position + Vector3.up * 0.3f;
                 yield return cs.Shot(() => low + side * 0.9f + Vector3.up * 1.6f, () => low + side * 0.7f + Vector3.up * 1.2f, () => low, () => low, 40f, 36f, 2.2f, 0.004f);
             }
@@ -217,6 +231,18 @@ namespace Ashvale.Cinematics
             if (fisher != null) fisher.Lying = true;
             if (hidden != null) hidden.gameObject.SetActive(true);
             UIMessageEvent.Warn((M != null ? M.BuddyName : "He") + " has collapsed by the rail. Feed him — talk to him with food in your bag.");
+            // an autosave right here (2026-10-28): if he dies unfed, his death sends you back to the last save — this
+            // moment, with the whole two hours to feed him again (the gallery saves nothing)
+            if (!CutsceneGallery.Testing && hidden != null) hidden.StartCoroutine(SaveHere());
+        }
+
+        static IEnumerator SaveHere()
+        {
+            yield return null;   // the hero back in play and the scene closed
+            var s = World.GameSession.Current;
+            if (s == null) yield break;
+            if (s.SaveGame()) UIMessageEvent.Show("Game saved.", new Color(0.8f, 0.85f, 0.9f));
+            else Debug.LogWarning("[Ashvale] The autosave after the collapse didn't happen: " + s.SaveBlockedReason());
         }
     }
 

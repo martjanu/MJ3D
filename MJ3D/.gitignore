@@ -12,6 +12,11 @@
 # Never ignore meta files
 !/[Aa]ssets/**/*.meta
 
+# Unity's crash-recovery copies of unsaved scenes (written after an editor crash; not part of the game).
+# After the "never ignore meta files" rule, so its .meta is ignored too.
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
+
 # Auto-generated / tools
 /[Aa]ssets/AssetStoreTools*
 /[Aa]ssets/Plugins/Editor/JetBrains*

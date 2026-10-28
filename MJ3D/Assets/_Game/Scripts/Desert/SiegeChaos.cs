@@ -58,6 +58,13 @@ namespace Ashvale.Desert
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCurrent() => Current = null;
 
+        /// <summary>The children of "Sunwell Village" the worms can bring down (the Great House too, in the finale). They
+        /// must not be static-batched: a batched mesh stays where it was baked however its transform moves, so the
+        /// house would sink and fall in while you still saw it standing (SunwellDresser clears the flag).</summary>
+        public static bool Breakable(string n) =>
+            n.EndsWith("House") || n == "Kiva" || n.StartsWith("tree_palm") || n == "Wall"
+            || n.Contains("Stall") || n.Contains("Table") || n == "Totem" || n == "Brazier" || n.StartsWith("crops");
+
         public static SiegeChaos Create(Transform elder)
         {
             var go = new GameObject("Siege Chaos");
@@ -86,12 +93,12 @@ namespace Ashvale.Desert
                     great = new Target { t = t, kind = Kind.House, pos = t.position, rot = t.rotation, scale = t.localScale, bounds = gb, cols = t.GetComponentsInChildren<Collider>() };
                     continue;
                 }
+                if (!Breakable(n)) continue;
                 if (n.EndsWith("House")) kind = Kind.House;
                 else if (n == "Kiva") kind = Kind.House;
                 else if (n.StartsWith("tree_palm")) kind = Kind.Palm;
                 else if (n == "Wall") kind = Kind.Wall;
-                else if (n.Contains("Stall") || n.Contains("Table") || n == "Totem" || n == "Brazier" || n.StartsWith("crops")) kind = Kind.Small;
-                else continue;
+                else kind = Kind.Small;
                 var rends = t.GetComponentsInChildren<Renderer>();
                 if (rends.Length == 0) continue;
                 var b = rends[0].bounds;
@@ -240,6 +247,7 @@ namespace Ashvale.Desert
             Shake(0.45f, g.bounds.center);
             Audio.AudioDirector.Play(Audio.SfxKind.TrapSpikes, 0.9f, 0.45f, g.bounds.center);
             Audio.AudioDirector.Play(Audio.SfxKind.BossRoar, 0.6f, 0.3f, g.bounds.center);
+            Audio.AudioDirector.Play(Audio.SfxKind.Collapse, 1f, Mathf.Lerp(1.05f, 0.75f, Mathf.Clamp01(h / 10f)), g.bounds.center);   // bigger houses fall deeper
             HurtNear(g.bounds, 2.5f, 0.18f);
             Chunks(g.bounds, 14, 9f);
             // 2 — it caves in: sinks, leans, squashes into a heap
@@ -258,6 +266,7 @@ namespace Ashvale.Desert
                 yield return null;
             }
             foreach (var col in g.cols) if (col != null) col.enabled = false;   // rubble: you can walk over the heap
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 1f, 0.6f, g.bounds.center);   // the heap settling
             Rubble(g.bounds, 9);
             SpellVfx.Burst(Flat(g.bounds.center) + Vector3.up, Mathf.Max(g.bounds.extents.x, g.bounds.extents.z) * 1.2f, Sand);
         }
@@ -281,6 +290,7 @@ namespace Ashvale.Desert
                 yield return null;
             }
             SpellVfx.Burst(pivot + dir * g.bounds.size.y * 0.7f, 2f, Sand);
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, g.kind == Kind.Palm ? 1f : 0.7f, g.kind == Kind.Palm ? 0.7f : 0.95f, pivot + dir * g.bounds.size.y * 0.7f);   // it hits the ground
             Shake(0.15f, pivot);
             HurtNear(new Bounds(pivot + dir * g.bounds.size.y * 0.5f, new Vector3(2f, 2f, 2f)), 1.5f, 0.1f);
             foreach (var col in g.cols) if (col != null) col.enabled = false;
@@ -292,6 +302,7 @@ namespace Ashvale.Desert
             Chunks(g.bounds, 8, 8f);
             SpellVfx.Burst(g.bounds.center, 2.6f, Sand);
             Audio.AudioDirector.Play(Audio.SfxKind.TrapSpikes, 0.7f, 0.55f, g.bounds.center);
+            Audio.AudioDirector.Play(Audio.SfxKind.Collapse, 0.7f, 1.25f, g.bounds.center);   // a stretch of wall bursting apart
             Vector3 s0 = g.scale;
             for (float e = 0f; e < 0.6f; e += Time.deltaTime)
             {

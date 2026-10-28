@@ -154,8 +154,8 @@ namespace Ashvale.Cinematics
         protected override IEnumerator Run()
         {
             Vector3 well = Vector3.zero;
-            hero = HeroActor(Bench + new Vector3(0.45f, 0f, 0f));
-            love = Villager(Romance.Name, Bench + new Vector3(-0.45f, 0f, 0f), Romance.Cloth, 0.95f);
+            hero = HeroActor(Bench + new Vector3(0.75f, 0f, 0f));   // a little apart: not pressed into each other
+            love = Villager(Romance.Name, Bench + new Vector3(-0.75f, 0f, 0f), Romance.Cloth, 0.95f);
             Face(hero, well + new Vector3(0f, 0f, -6f)); Face(love, well + new Vector3(0f, 0f, -6f));
             AudioDirector.MusicOverride = IsNight ? MusicKind.TownNight : MusicKind.TownDay2;
             cs.Letterbox(true);
@@ -165,22 +165,23 @@ namespace Ashvale.Cinematics
             yield return cs.Shot(() => Bench + new Vector3(-2f, 1.3f, -6.5f), () => Bench + new Vector3(-0.6f, 1.2f, -4.2f),
                                  () => Bench + Vector3.up * 1.1f, () => Bench + Vector3.up * 1.15f, 42f, 36f, 4.5f);
             string lp = Romance.NpcId;
-            StartCoroutine(cs.Shot(() => Bench + new Vector3(2.8f, 1.35f, -2.2f), () => Bench + new Vector3(2.2f, 1.3f, -1.6f),
-                                   () => love.position + Vector3.up * 1.3f, () => love.position + Vector3.up * 1.35f, 34f, 30f, 14f, 0.012f));
+            // (the camera kept back far enough to see both of them, not one face filling the frame)
+            StartCoroutine(cs.Shot(() => Bench + new Vector3(4.4f, 1.55f, -3.6f), () => Bench + new Vector3(3.8f, 1.5f, -3.0f),
+                                   () => love.position + Vector3.up * 1.2f, () => love.position + Vector3.up * 1.25f, 40f, 36f, 14f, 0.012f));
             StartCoroutine(TurnTo(love, hero.position, 0.7f, 0.3f));
             yield return cs.Say(Romance.Name, "You know, when you first came off that cart, I thought you'd last a day.", Pitch(lp), 1.1f);
             StartCoroutine(TurnTo(hero, love.position, 0.6f));
             yield return cs.Say(heroName, "A day? That's generous.", HeroPitch, 0.7f);
             yield return cs.Say(Romance.Name, "I'm a generous person. Ask anyone. ...Don't ask Odo.", Pitch(lp), 1.2f);
             yield return cs.Say(Romance.Name, (IsNight ? "Thank you. For tonight." : "Thank you. For today.") + " I haven't laughed like that since before the Hollow woke up.", Pitch(lp), 1.4f);
-            yield return cs.Shot(() => hero.position + new Vector3(-1.4f, 1.45f, -1.6f), () => hero.position + new Vector3(-1.1f, 1.45f, -1.2f),
-                                 () => hero.position + Vector3.up * 1.4f, () => hero.position + Vector3.up * 1.45f, 30f, 26f, 2.8f, 0.01f);
+            yield return cs.Shot(() => hero.position + new Vector3(-2.4f, 1.55f, -2.8f), () => hero.position + new Vector3(-2.0f, 1.55f, -2.3f),
+                                 () => hero.position + Vector3.up * 1.3f, () => hero.position + Vector3.up * 1.35f, 36f, 32f, 2.8f, 0.01f);
             // she gets up and goes, with a wave over her shoulder
             Vector3 away = Bench + new Vector3(-7f, 0f, 6f);
             StartCoroutine(Walk(love, love.position, away, 6f));
             StartCoroutine(TurnTo(hero, away, 2.5f, 0.5f));
             StartCoroutine(SayAfter(1.4f, Romance.Name, "Come back in one piece, {name}. That's an order.".Replace("{name}", heroName), Pitch(lp), 1.2f));
-            yield return cs.Shot(() => hero.position + new Vector3(1.2f, 1.2f, -2.2f), () => hero.position + new Vector3(0.9f, 1.25f, -1.8f),
+            yield return cs.Shot(() => hero.position + new Vector3(2.2f, 1.4f, -3.4f), () => hero.position + new Vector3(1.8f, 1.4f, -2.9f),
                                  () => love.position + Vector3.up * 1.2f, () => love.position + Vector3.up * 1.2f, 40f, 36f, 6f, 0.01f);
             yield return cs.Title("", "He didn't hear a word Fennick said all " + (IsNight ? "evening." : "day."), 1.6f);
             yield return cs.Fade(Color.black, 1f, 1.2f);

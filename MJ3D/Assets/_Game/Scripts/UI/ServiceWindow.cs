@@ -136,11 +136,11 @@ namespace Ashvale.UI
                     Title.text = "The Drowned Gull";
                     description.text = "A harbour inn: salt on the windows, sailors at the tables, a room upstairs.\n" +
                                        "Vellmark adds its city tax to every bill. Sleeping here restores everything and saves the game.";
-                    int room = rest.RoomPrice(City.VellmarkStory.InnTax);
-                    actions.Add(new Action { label = "Rent a room and sleep (" + (room - City.VellmarkStory.InnTax) + " g + " + City.VellmarkStory.InnTax + " g city tax)", enabled = rest.Gold >= room, run = () => { if (rest.RentRoom(City.VellmarkStory.InnTax, City.VellmarkStory.SleptAtInn)) Close(); } });
+                    int room = rest.RoomPrice(City.RulersDay.InnTax);
+                    actions.Add(new Action { label = "Rent a room and sleep (" + (room - City.RulersDay.InnTax) + " g + " + City.RulersDay.InnTax + " g city tax)", enabled = rest.Gold >= room, run = () => { if (rest.RentRoom(City.RulersDay.InnTax, City.VellmarkStory.SleptAtInn)) Close(); } });
                     actions.Add(new Action { label = "Hot meal (" + HeroTrading.FeeFor(cfg.mealPrice) + " g, +" + Pct(cfg.mealHunger) + " food)", enabled = rest.Gold >= HeroTrading.FeeFor(cfg.mealPrice), run = () => rest.BuyMeal() });
                     if (rest.Gold < room)
-                        actions.Add(new Action { label = "Wash dishes for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom(City.VellmarkStory.InnTax)) { City.VellmarkStory.SleptAtInn(); Close(); } } });
+                        actions.Add(new Action { label = "Wash dishes for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom(City.RulersDay.InnTax)) { City.VellmarkStory.SleptAtInn(); Close(); } } });
                     break;
                 case ServicePoint.Hearth:
                     Title.text = "Hearth";

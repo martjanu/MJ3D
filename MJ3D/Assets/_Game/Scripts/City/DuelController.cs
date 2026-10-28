@@ -95,7 +95,24 @@ namespace Ashvale.City
 
         // ---------------------------------------------------------------- the fight
 
+        bool introShown;
+
+        /// <summary>"Enter the arena": the herald's intro first (Ruler's Day, the first try only), then the fight.</summary>
         void Fight()
+        {
+            if (spec.intro && !introShown && Definition() != null)
+            {
+                introShown = true;
+                prep.SetActive(false);
+                var look = Definition().visualPrefab;
+                Spots(out var heroAt, out var oppAt);
+                Cinematics.OpponentIntroCutscene.Play(spec, look != null ? look.name : "V5_warrior_m", heroAt, oppAt, spec.center, () => { if (this != null) FightNow(); });
+                return;
+            }
+            FightNow();
+        }
+
+        void FightNow()
         {
             var hero = Hero.Current; if (hero == null) { End(false); return; }
             var def = Definition(); var prefab = EnemyPrefab();
@@ -136,7 +153,7 @@ namespace Ashvale.City
             var hero = Hero.Current;
             UI.BossBar.ScriptedValue = opponent.Damageable.Health.Ratio;
             if (heroYielded || (hero != null && AtFloor(hero.Damageable))) StartCoroutine(Lost());
-            else if (opponentYielded || AtFloor(opponent.Damageable)) StartCoroutine(Won());
+            else if (opponentYielded || AtFloor(opponent.Damageable) || (spec.stopAtRatio > 0f && opponent.Damageable.Health.Ratio <= spec.stopAtRatio)) StartCoroutine(Won());
         }
 
         static bool AtFloor(Combat.Damageable d) => d.Health.Current <= d.HealthFloor + 0.01f;

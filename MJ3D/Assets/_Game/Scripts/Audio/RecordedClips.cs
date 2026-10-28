@@ -34,7 +34,8 @@ namespace Ashvale.Audio
                 case SfxKind.HeroDie: case SfxKind.Splash: return 1.2f;
                 case SfxKind.Eat: return 0.4f;
                 case SfxKind.Wail: return 1.3f;
-                case SfxKind.Thud: return 1.4f;
+                case SfxKind.Thud: case SfxKind.Plank: return 1.4f;
+                case SfxKind.ChainSnap: return 1.3f;
                 case SfxKind.Coin: return 1.5f;
                 case SfxKind.Pickup: return 1.3f;
                 case SfxKind.UiTick: case SfxKind.UiClose: return 0.5f;

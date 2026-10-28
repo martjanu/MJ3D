@@ -36,11 +36,13 @@ namespace Ashvale.City
         void Awake()
         {
             Current = this; OcclusionFader.OnlyMarked = true; VellmarkStory.Register();
+            Dialogue.DialogueActions.Register(RulersDay.NextFightAction, RulersDay.NextFight);
+            FestivalGames.Register();
             // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
             gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
             gameObject.AddComponent<LedgerJob>(); gameObject.AddComponent<MissingJob>(); gameObject.AddComponent<GreyWagonsJob>(); gameObject.AddComponent<UnbeatenJob>();
         }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
-        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); } }
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); } }
 
         static Vector3 Ground(Vector3 p)
         {
@@ -85,6 +87,7 @@ namespace Ashvale.City
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 0.5f;
             GuildJobs.Tick();
+            RulersDay.Tick();
             if (HeroDistrict != VellmarkMap.District.None && HeroDistrict != MusicDistrict && Time.time - enteredAt >= 3f) MusicDistrict = HeroDistrict;
             var d = DistrictOf(Hero.Current);
             if (d == HeroDistrict || d == VellmarkMap.District.None) return;

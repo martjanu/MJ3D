@@ -457,9 +457,10 @@ namespace Ashvale.Coast
             transform.position = water;
             transform.rotation = Quaternion.LookRotation(Flat(land - water));
             VFX.SpellVfx.Burst(new Vector3(water.x, SaltreachMap.SeaLevel + 0.05f, water.z), 0.9f, new Color(0.7f, 0.85f, 0.9f));
-            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.5f, 0.6f, water);
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.8f, Random.Range(0.9f, 1.15f), water);   // breaking the surface
             // up the quay wall, a heave over the edge, then onto the stones
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.1f) { transform.position = Vector3.Lerp(water, edge, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
+            Audio.AudioDirector.Play(Audio.SfxKind.Place, 1f, Random.Range(0.7f, 0.85f), edge);   // a wet hand slapping onto the stones
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.6f) { transform.position = Vector3.Lerp(edge, land, Mathf.SmoothStep(0f, 1f, t)); yield return null; }
             if (agent != null) { agent.enabled = true; agent.Warp(land); }
             if (ai != null) ai.enabled = true;
@@ -672,7 +673,7 @@ namespace Ashvale.Coast
                 if (Mathf.Repeat(t, 1.1f) < Time.deltaTime)
                 {
                     VFX.SpellVfx.Burst(body.transform.position + Vector3.up * 0.3f, 0.35f, new Color(0.35f, 0.08f, 0.08f));
-                    Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.35f, 0.45f, body.transform.position);
+                    Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.7f, 0.7f, body.transform.position);
                 }
                 yield return null;
             }

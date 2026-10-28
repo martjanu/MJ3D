@@ -593,7 +593,7 @@ namespace Ashvale.Voyage
                         fallT[i] += Time.deltaTime;
                         Vector3 f = fallFrom[i] + Vector3.right * fallT[i] * 3f;
                         f.y = Mathf.Max(VoyageMap.SeaLevel - 2.2f, fallFrom[i].y - 4.9f * fallT[i] * fallT[i]);
-                        if (p.position.y > VoyageMap.SeaLevel && f.y <= VoyageMap.SeaLevel) VFX.SpellVfx.Burst(new Vector3(f.x, VoyageMap.SeaLevel + 0.2f, f.z), 2f, new Color(0.8f, 0.9f, 0.95f));
+                        if (p.position.y > VoyageMap.SeaLevel && f.y <= VoyageMap.SeaLevel) Kraken.SeaBurst(new Vector3(f.x, VoyageMap.SeaLevel + 0.2f, f.z), 2f, new Color(0.8f, 0.9f, 0.95f));
                         p.position = f;
                     }
                 }

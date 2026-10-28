@@ -100,10 +100,25 @@ namespace Ashvale.Ghost
 
         // ---------------- the room ----------------
 
+        /// <summary>The statue models in Resources/ChapelStatues, in <c>Chapel.StatueNames</c> order.</summary>
+        static readonly string[] StatueModels = { "CS_Lookout", "CS_Gunner", "CS_Helmsman", "CS_Chaplain" };
+
         void Statue(int i, ShipHoldLook look)
         {
             Vector3 p = L.CellToWorld(Chapel.Statues[i]);
             var root = PropFactory.InteractableRoot(Chapel.StatueNames[i], transform, p, new Vector3(1.4f, 3f, 1.4f));
+            // the stone statue on its plinth (Blender, approved 2026-10-28); the old primitive figure only if it's missing
+            var model = Resources.Load<GameObject>("ChapelStatues/" + StatueModels[i]);
+            if (model != null)
+            {
+                var m = Instantiate(model, root.transform, false);
+                m.name = "Statue"; m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity;
+                foreach (var c in m.GetComponentsInChildren<Collider>()) Destroy(c);   // the root's own box is the click target
+                root.transform.rotation = Quaternion.Euler(0f, Facing(i) * 90f, 0f);
+                statues[i] = root.transform;
+                var ms = root.AddComponent<ChapelStatue>(); ms.stage = this; ms.index = i;
+                return;
+            }
             var stone = new Color(0.55f, 0.53f, 0.5f);
             PropFactory.Primitive(PrimitiveType.Cube, "Plinth", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(1.3f, 0.6f, 1.3f), new Color(0.35f, 0.33f, 0.3f));
             var fig = new GameObject("Figure").transform; fig.SetParent(root.transform, false); fig.localPosition = Vector3.up * 0.6f;

@@ -17,13 +17,16 @@ namespace Ashvale.EditorTools
         const string ArtDir = "Assets/_Game/Art/Chapter5", MatDir = ArtDir + "/Materials", TexDir = ArtDir + "/Textures";
         public const float BodyScale = 0.87f;
         const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
-        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira", "mummy_priest", "skeleton_warrior", "skeleton_archer", "goblin", "mummy", "tomb_warden" };
+        public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira", "mummy_priest", "skeleton_warrior", "skeleton_archer", "goblin", "mummy", "tomb_warden",
+            "governor", "herald", "otto", "mordecai", "rennick",   // Chapter V, Act 3 (Ruler's Day), 2026-10-28
+            "hask" };   // Chapter V, Act 4 (the captain of the Watch), 2026-10-28
         static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
         {
             ["hero"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_m"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_f"] = "1H_Melee_Attack_Chop", ["warrior_b"] = "2H_Melee_Attack_Chop",
             ["mage_m"] = "Spellcast_Shoot", ["mage_f"] = "Spellcast_Shoot", ["rogue_m"] = "Dualwield_Melee_Attack_Slice", ["rogue_f"] = "Dualwield_Melee_Attack_Stab",
             ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw", ["kael"] = "Dualwield_Melee_Attack_Slice", ["mira"] = "1H_Melee_Attack_Chop",
             ["mummy_priest"] = "Spellcast_Shoot", ["skeleton_warrior"] = "1H_Melee_Attack_Slice_Diagonal", ["skeleton_archer"] = "1H_Ranged_Shoot", ["goblin"] = "1H_Melee_Attack_Stab", ["mummy"] = "1H_Melee_Attack_Slice_Diagonal", ["tomb_warden"] = "1H_Ranged_Shoot",
+            ["otto"] = "1H_Melee_Attack_Slice_Diagonal", ["mordecai"] = "Spellcast_Shoot", ["rennick"] = "1H_Melee_Attack_Chop",
         };
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>
@@ -110,6 +113,8 @@ namespace Ashvale.EditorTools
                 // the Goblin Scavenger (Chapter I): ears in his skin colour, a burlap sack
                 ["goblin_skin"] = (new Color(0.37f, 0.49f, 0.24f), 0.15f, 0f, null), ["sack_burlap"] = (new Color(0.64f, 0.54f, 0.38f), 0.05f, 0f, null),
                 ["scarf_rust"] = (new Color(0.6f, 0.3f, 0.2f), 0.1f, 0f, null), ["apron_cream"] = (new Color(0.85f, 0.8f, 0.7f), 0.1f, 0f, null), ["bandana_red"] = (new Color(0.6f, 0.12f, 0.1f), 0.1f, 0f, null), ["oilskin"] = (new Color(0.75f, 0.6f, 0.2f), 0.45f, 0f, null),
+                // Old Mordecai Venn's staff (Ruler's Day): a crystal of ice with a cold glow
+                ["ice_crystal"] = (new Color(0.65f, 0.88f, 1f), 0.8f, 0f, new Color(0.4f, 0.75f, 1f) * 1.5f),
                 ["flame"] = (new Color(1f, 0.6f, 0.2f), 0.5f, 0f, new Color(1f, 0.6f, 0.2f) * 4f), ["lantern_glass"] = (new Color(1f, 0.75f, 0.4f), 0.6f, 0f, new Color(1f, 0.75f, 0.4f) * 2f),
             };
             foreach (var kv in acc) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);

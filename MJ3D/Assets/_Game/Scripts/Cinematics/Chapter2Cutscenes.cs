@@ -46,8 +46,10 @@ namespace Ashvale.Cinematics
         protected IEnumerator Rumble(float seconds, float strength, float pitch = 0.3f)
         {
             AudioDirector.Play(SfxKind.BossRoar, Mathf.Clamp01(0.35f + strength * 0.5f), pitch);
+            float nextHeave = 0f;
             for (float t = 0f; t < seconds; t += 0.25f)
             {
+                if (t >= nextHeave) { AudioDirector.Play(SfxKind.Rumble, Mathf.Clamp01(0.55f + strength * 0.35f), Random.Range(0.8f, 1f)); nextHeave = t + 2.2f; }   // the ground itself
                 cs.Shake(strength * 0.35f);
                 yield return Cutscene.Wait(0.25f);
             }
@@ -335,6 +337,7 @@ namespace Ashvale.Cinematics
             pick.rotation = target;
             cs.Shake(0.6f);
             AudioDirector.Play(SfxKind.TrapSpikes, 0.9f, 0.5f, pick.position);
+            AudioDirector.Play(SfxKind.Thud, 1f, 0.75f, pick.position);   // the carved stone landing
             Vector3 head = pick.position + (target * Vector3.up) * 4f;
             for (int i = 0; i < 4; i++) VFX.SpellVfx.Burst(Vector3.Lerp(pick.position, head, i / 3f) + Vector3.up * 0.3f, 1.6f, SandColor);
         }
@@ -751,9 +754,11 @@ namespace Ashvale.Cinematics
             {
                 Face(hero, spiders[i].position);
                 Attack(hero);
+                AudioDirector.Play(SfxKind.Swing, 0.9f, Random.Range(0.95f, 1.1f));
                 yield return Cutscene.Wait(0.35f);
                 VFX.SpellVfx.Burst(spiders[i].position + Vector3.up * 0.5f, 1.4f, new Color(0.4f, 0.8f, 0.3f));
-                AudioDirector.Play(SfxKind.EnemyDie, 0.7f, 1.1f);
+                AudioDirector.Play(i == spiders.Count - 1 ? SfxKind.HitCrit : SfxKind.HitPhysical, 1f, Random.Range(0.9f, 1.05f));   // the blade going in
+                AudioDirector.Play(SfxKind.EnemyDie, 0.8f, 1.1f);
                 spiders[i].gameObject.SetActive(false);
                 yield return Cutscene.Wait(0.35f);
             }

@@ -64,6 +64,9 @@ namespace Ashvale.Cinematics
             Vector3 side = Vector3.Cross(Vector3.up, toHero);
             float pitch = Pitch(Ch4End.EzraId);
             var vis = ez.Find("Visual");
+            // one chain still holds him: in the game the seal just broken, in the gallery any one
+            int last = st.LastBroken >= 0 ? st.LastBroken : Random.Range(0, Seals.All.Length);
+            st.OnlyChainLeft(last);
             // a cold light on him so the hall's gloom doesn't swallow the scene
             var key = new GameObject("Key Light").AddComponent<Light>(); key.transform.SetParent(actors, false);
             key.transform.position = e + toHero * 2.5f + Vector3.up * 3f; key.type = LightType.Point; key.range = 10f; key.intensity = 2.2f;
@@ -75,7 +78,9 @@ namespace Ashvale.Cinematics
             // he hangs there, head down; the frost is going
             Vector3 c1 = e + toHero * 4.6f + side * 1.8f + Vector3.up * 1.9f;
             yield return cs.Shot(() => c1, () => c1 - toHero * 1.2f, () => e + Vector3.up * 1.4f, () => e + Vector3.up * 1.4f, 38f, 32f, 1.8f, 0.002f);
-            // the chains slacken: he drops to his knees...
+            // the last chain snaps and falls: he drops to his knees...
+            st.SnapChain(last);
+            yield return Cutscene.Wait(0.35f);
             AudioDirector.Play(SfxKind.Thud, 0.8f, 0.7f, e);
             for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime) { ez.position = e + Vector3.down * Mathf.Lerp(0f, 0.55f, t / 0.5f); yield return null; }
             yield return Cutscene.Wait(0.6f);
@@ -154,6 +159,7 @@ namespace Ashvale.Cinematics
             hidden = Player.Hero.Current;
             if (hidden != null) hidden.gameObject.SetActive(false);
             cs.Letterbox(true);
+            DayNightLighting.OverrideHour = 10.5f;   // the fog gone in broad daylight: the clear sea must be seen (the black hours showed nothing)
             StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
             var ship = m.Ship.transform;
             Vector3 mid = m.OnDeck(new Vector2(0.5f, 4.5f));
@@ -195,6 +201,7 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
+            DayNightLighting.OverrideHour = -1f;
             if (hidden != null) hidden.gameObject.SetActive(true);
             var m = GhostShipManager.Current;
             if (m != null) { if (m.Buddy != null) m.Buddy.gameObject.SetActive(!(m.BuddyAsleep)); if (m.Ezra != null) m.Ezra.gameObject.SetActive(true); }
@@ -236,6 +243,7 @@ namespace Ashvale.Cinematics
             AudioDirector.MusicOverride = MusicKind.GhostShip;
             GhostShipManager.FogCleared = true;   // every seal is broken by now: not a wisp of fog left, the moon on open water
             DayNightLighting.FullMoon = 1f;
+            DayNightLighting.MoonBright = 1.9f;   // a bright moonlit night: the boat, the faces and the black hull all read
             var ship = m.Ship.transform;
             Vector3 rail = m.OnDeck(GhostShipManager.BoatSpot);
             Vector3 outb = m.Outboard(GhostShipManager.BoatSpot);
@@ -326,6 +334,7 @@ namespace Ashvale.Cinematics
         {
             // straight on to the harbour (the chapter's last scene): the real Vellmark, so the city you row into is the
             // city you'll walk. The buddy's identity rides along; VellmarkManager starts the scene on arrival.
+            DayNightLighting.MoonBright = 1f;
             var m = GhostShipManager.Current;
             HarbourCutscene.BuddyId = m != null && m.BuddyDef != null ? m.BuddyDef.id : "npc_c4_jory";
             if (CutsceneGallery.Testing)   // in the gallery 4-8 ends here; 4-9 is its own entry

@@ -27,6 +27,9 @@ The Silent Ghost, the Chaplain (great ghost), the Rag Man scarecrow and the Bone
   - *Swishes Sound Pack* by artisticdude (https://opengameart.org/content/swishes-sound-pack): swish-5 to swish-9 (Swing).
   - *Ghost Monster Voice Moaning & Growling* by qubodup (https://opengameart.org/content/ghost-monster-voice-moaning-growling): GhostMoan01–05 (Wail).
   - *Fireplace Sound loop* by PagDev (https://opengameart.org/content/fireplace-sound-loop): fire.wav, made mono and into a seamless 24 s loop (`Resources/Audio/Sfx/Fire/fire_loop.ogg`, the fires' crackle).
+  - *100 CC0 SFX* by rubberduck: tools_01–05 (Repair, 2026-10-28).
+  - *100 CC0 SFX* by rubberduck: bell_01, bell_03 (Bell: the Ruler's Day herald's hand bell, 2026-10-28).
+  - Kenney *Impact Sounds* (CC0, 2026-10-28): impactPlank_medium (Plank), impactMetal_heavy (ChainSnap), impactWood_light (Place).
   - *wind1* by Luke.RUSTLTD (https://opengameart.org/content/wind1): wind1.wav (`Resources/Audio/Ambience/DesertWind`, the Sunscar by day).
 
 ## Creature models
@@ -58,3 +61,6 @@ Item and spell glyphs from game-icons.net (CC BY 3.0), restyled like the rest: w
 
 ## Saltreach models (Art/Saltreach)
 Lighthouse, wrecks, the quay ship, rowboat, pier pieces, fountain, fire pit, crates, barrels, fishing net, lobster pot and lantern post were modelled in Blender 5 by script for this project (source: Blender/Saltreach_props.blend). Original work, no third-party assets.
+
+## Blender models, 2026-10-28
+The Mossfang Hollow entrance (`Art/Props/Hollow`), the Sea Chapel statues (`Art/Resources/ChapelStatues`) and the Ruler's Day festival props (`Art/Props/Vellmark/Festival`: archery target, wrestling table, bunting, wanted poster, odds board) were modelled in Blender by script for this project (`Blender/tools/hollow_entrance.py`, `chapel_statues.py`, `festival_props.py`). Original work, no third-party assets.

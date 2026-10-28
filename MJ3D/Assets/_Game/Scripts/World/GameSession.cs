@@ -330,6 +330,8 @@ namespace Ashvale.World
             if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";
             if (Homestead.WolvesAtDusk.InProgress) return "Not now — the wolves are at the horse!";
             if (City.DuelController.Active) return "Not during a duel.";
+            if (City.CityChase.Active) return "Not now — the whole city is after you!";
+            if (Flags.Has(City.RulersDay.CaughtFlag)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -346,6 +348,14 @@ namespace Ashvale.World
             if (DungeonManager.Current != null && dungeonEntry != null) data.dungeonEntryJson = SaveSystem.ToJson(dungeonEntry);
             if (villageExit != null) { data.villageExitJson = SaveSystem.ToJson(villageExit); data.villageExitAtCamp = villageExitAtCamp; }
             return SaveSystem.Write(data);
+        }
+
+        /// <summary>Chapter V's end: write the slot past <see cref="SaveBlockedReason"/> (which turns every other save
+        /// away from here on). Never in the gallery, the test scenes or a game started from a scene.</summary>
+        public bool SaveAtChapterEnd()
+        {
+            if (Hero.Current == null || Cinematics.CutsceneGallery.Testing || StartedInScene) return false;
+            return SaveSystem.Write(CaptureState());
         }
 
         /// <summary>Replace the current game with the save file. False if there is no readable save.</summary>

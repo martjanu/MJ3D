@@ -37,6 +37,23 @@ namespace Ashvale.Cinematics
         Transform actors;
         Transform hero, fennick, corwin, cart, queen;
         readonly List<Transform> crowd = new List<Transform>();
+        readonly List<(Transform who, Vector3 seat, Vector3 facing)> seated = new List<(Transform, Vector3, Vector3)>();
+        // the meeting table: two tables end to end, east–west, south-west of the well, a bench along each side
+        static readonly Vector3 TableMid = new Vector3(-1.0f, 0f, -3.4f), TableEnd = new Vector3(-2.6f, 0f, -3.4f);
+        const float BenchOff = 0.78f;
+
+        void Furniture()
+        {
+            var ca = CinematicAssets.Get();
+            if (ca == null || ca.table == null || ca.bench == null) return;
+            for (int k = 0; k < 2; k++)
+            {
+                Vector3 x = Vector3.right * (k == 0 ? -0.8f : 0.8f);
+                Instantiate(ca.table, TableMid + x, Quaternion.identity, actors).name = "Meeting Table";
+                Instantiate(ca.bench, TableMid + x + Vector3.forward * BenchOff, Quaternion.identity, actors).name = "Meeting Bench";
+                Instantiate(ca.bench, TableMid + x + Vector3.back * BenchOff, Quaternion.identity, actors).name = "Meeting Bench";
+            }
+        }
         readonly List<Transform> gatherers = new List<Transform>();
         readonly List<Transform> lings = new List<Transform>();
         readonly List<GameObject> hiddenNpcs = new List<GameObject>();
@@ -129,9 +146,10 @@ namespace Ashvale.Cinematics
             AudioDirector.MusicOverride = MusicKind.Title;
             AudioDirector.AmbienceOverride = AmbienceKind.Village;
             foreach (var c in crowd) c.gameObject.SetActive(true);
+            foreach (var st in seated) SitPose.Sit(st.who, st.seat, st.facing);   // on the benches, leaning in over the table
             StartCoroutine(cs.Fade(Color.black, 0f, 1.4f));
             StartCoroutine(SayAfter(0.8f, "Old Fennick", "If she climbs out of the Hollow, Ashvale falls. And there is no one left here who can hold a sword.", FennickPitch, 1.6f));
-            yield return cs.Orbit(() => Well, 150f, 205f, 11f, 8.5f, 5.5f, 3.6f, new Vector3(0f, 1.3f, 0f), 46f, 42f, 9f);
+            yield return cs.Orbit(() => TableMid + new Vector3(1.0f, 0f, 0.4f), 150f, 205f, 11f, 8.5f, 5.5f, 3.6f, new Vector3(0f, 1.0f, 0f), 46f, 42f, 9f);   // round the table, Fennick at its head
 
             // 6 — a cart comes up the south road
             cart.gameObject.SetActive(true); hero.gameObject.SetActive(true);
@@ -147,7 +165,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(SwingGate(false, 0.2f, 2.4f));
             hero.position = new Vector3(12f, 0f, -14f);
             StartCoroutine(Walk(hero, hero.position, HeroStop, 4.2f));
-            foreach (var c in crowd) StartCoroutine(TurnTo(c, () => hero.position, 1.4f, Random.Range(0.4f, 1.6f)));
+            foreach (var c in crowd) { bool sits = false; foreach (var st in seated) if (st.who == c) sits = true; if (!sits) StartCoroutine(TurnTo(c, () => hero.position, 1.4f, Random.Range(0.4f, 1.6f))); }   // the seated stay at the table
             StartCoroutine(cs.Shot(() => fennick.position + new Vector3(-1.1f, 2.0f, -1.6f) + (fennick.position - HeroStop).normalized * 1.4f,
                                    () => fennick.position + new Vector3(-0.9f, 1.9f, -1.1f) + (fennick.position - HeroStop).normalized * 1.2f,
                                    () => hero.position + Vector3.up * 1.3f, () => HeroStop + Vector3.up * 1.4f, 40f, 34f, 10f));
@@ -213,17 +231,26 @@ namespace Ashvale.Cinematics
             // the crowd around the well
             Color[] cloth = { new Color(0.55f, 0.36f, 0.3f), new Color(0.35f, 0.45f, 0.6f), new Color(0.5f, 0.55f, 0.35f), new Color(0.65f, 0.55f, 0.4f),
                               new Color(0.45f, 0.35f, 0.55f), new Color(0.6f, 0.5f, 0.45f), new Color(0.4f, 0.5f, 0.5f) };
-            // the people of Ashvale themselves, the ones you'll meet in the square
+            // the people of Ashvale themselves, the ones you'll meet in the square — round a long table set out beside
+            // the well (2026-10-28: a meeting at a table, not stood round the well), six on the benches, one at the far end
             string[] faces = { "Marta", "Tobin", "Odo", "Garrick", "Pip", "Sister Elowen", "Selwyn" };
+            Furniture();
             for (int i = 0; i < 7; i++)
             {
-                float a = (200f + i * 26f) * Mathf.Deg2Rad;
-                var p = Well + new Vector3(Mathf.Sin(a) * 3.1f, 0f, Mathf.Cos(a) * 3.1f);
+                Vector3 p = TableEnd + Vector3.left * 0.9f;   // the seventh stands at the far end
+                Vector3 face = TableMid;
+                if (i < 6)
+                {
+                    bool north = i % 2 == 0;
+                    p = TableMid + new Vector3(-1.1f + (i / 2) * 1.1f, 0f, north ? BenchOff : -BenchOff);
+                    face = p + (north ? Vector3.back : Vector3.forward);
+                }
                 var own = CharacterVisuals.ForName(faces[i]);
                 var v = Actor(own ?? villagerPrefab, faces[i], p, own != null ? Color.white : cloth[i]);
-                Face(v, Well);
+                Face(v, face);
                 v.gameObject.SetActive(false);
                 crowd.Add(v);
+                if (i < 6) seated.Add((v, p, face - p));
             }
             fennick = Actor(CharacterVisuals.ForName("Old Fennick") ?? villagerPrefab, "Old Fennick", Well + new Vector3(2.2f, 0f, -2.0f), CharacterVisuals.ForName("Old Fennick") != null ? Color.white : new Color(0.55f, 0.5f, 0.45f));
             fennick.localScale = Vector3.one * 0.94f;
@@ -267,6 +294,7 @@ namespace Ashvale.Cinematics
             cart = cartGo != null ? cartGo.transform : new GameObject("Cart").transform;
             cart.name = "Cart";
             cart.SetParent(actors, true);
+            if (wagon != null) WagonGait.On(cart.gameObject);   // the horse walks, the wheels turn
             cart.gameObject.SetActive(false);
 
             BuildGate();

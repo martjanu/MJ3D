@@ -8,6 +8,9 @@ namespace Ashvale.Cinematics
     {
         public Material caveWall;
         public Material caveGround;
+        /// <summary>The KayKit rig's chair-sitting loop (<see cref="SitPose"/>), and the furniture a meeting sits at.</summary>
+        public AnimationClip sitChair;
+        public GameObject table, bench;
 
         static CinematicAssets cached;
         public static CinematicAssets Get() => cached != null ? cached : (cached = Resources.Load<CinematicAssets>("Cinematics/CinematicAssets"));

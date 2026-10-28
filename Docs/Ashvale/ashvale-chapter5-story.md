@@ -107,12 +107,60 @@ Guild jobs come from the districts. Each tier: a pool of 4, the player does any 
 - **Day 2 – The tournament**: round 1 vs **Sir Otto Grell** (Warrior), quarter-final vs **Old Mordecai Venn** (Mage), semi-final vs **Kael Draven** (Rogue, rematch).
 - **Day 3 – The final**: against **Rennick Hale**, Corwin Hale's son (Warrior), in front of the Governor's box — fought until he's at half HP.
 
+### Act 3 details (decided with the user, 2026-10-28)
+- **Start**: reaching rank A makes the guild announce Ruler's Day; the festival begins **a few in-game days later** (2–3), so there is time to finish jobs and buy gear. Day 1 begins the morning after sleeping at the inn once that wait is over.
+- **Free time**: each day has its story event at a set hour (Day 1 the parade and the Governor's speech, Day 2 the three rounds, Day 3 the final). Before it the city stays open: district jobs, the Rookery, shops.
+- **Entry fee**: **500 g + city tax** (750 g in all), paid at the guild.
+- **Day 1 side activities**: an **archery contest** (click the moving targets within a time limit) and a **strength test / arm wrestling** (press in rhythm with a moving bar). Both are short timing mini-games with a small entry fee and a prize for a good score. **Food and drink stalls** sell festival food with small buffs (taxed), and the bard plays.
+- **Betting booth**: only **between the hero's rounds on Day 2**, on the other fighters' bouts (taxed). No betting on Day 1.
+- **Prizes**: **gold after each won round** (round 1 < quarter-final < semi-final; the guild's cut and tax come off), plus **one good item after the semi-final**. The final is never finished.
+- **Rennick scene (Day 2, after the semi-final)**: in the fighters' room Rennick talks about his father, who went into the Mossfang Hollow and never came back. The hero can tell him what they know from Chapter I.
+
+- **More details (2026-10-28)**:
+  - **Prizes per round**, before the guild's cut and tax: **150 / 300 / 500 g** (round 1 / quarter-final / semi-final). The **semi-final item** is a strong weapon for the hero's own class.
+  - **Day 2 schedule**: rounds in the **morning, at noon and in the evening**, at set hours, with free time in between (the city, betting, rest).
+  - **Losing a round**: back to the preparation stage with full HP to try again, **no extra fee**.
+  - **Bracket**: **16 fighters** (the user, 2026-10-28; 8 gave only three rounds): the hero, Otto, Mordecai, Kael, Rennick and eleven unnamed A-rank adventurers who go out early. Round 1 has 8 bouts, the quarter-finals 4, the semi-finals 2, then the final. A bracket board hangs in the guild, and the betting bouts come from it.
+  - **The bard** sings the Ruler's glory: Aurelian Vane and the victory over the Three (propaganda).
+  - **The festival is safe**: no pickpockets and no brawls. The Day 1 games pay **gold only** (minus tax).
+
+  - **The waiting days after rank A**: banners, garlands and stalls go up day by day; the streets fill with more visitors and inn prices rise; extra guard patrols, with Vaelor's posters everywhere; and **Otto, Mordecai and Rennick** can be met and talked to around the city.
+  - **Kael** finds the hero at the festival on Day 1 and taunts him: "See you in the semi. This time I won't hold back."
+  - **Lira / Elin** don't appear in Chapter V; they're kept for Chapter IX.
+
+### Act 3 cutscenes (the user, 2026-10-28)
+Every new cutscene goes into the Cutscene Gallery.
+1. **"Ruler's Day" (the festival opens, Day 1 morning)**: a crane shot over banners and garlands, visitors pouring in through the sea gate and the north gate, the Market Square full, the stalls (food, drink, trinkets), the archery butts and the arm-wrestling tent, the bard playing, children running. A herald rings a bell: the parade at noon, the Governor speaks under Aurelian Vane's statue. Ends on the arena flags going up.
+2. **"The Governor's Speech" (Day 1, noon)**: the parade reaches the Market Square, Lady Seraphine Dorr steps out under the statue and gives the whole speech (below), with crowd shots between lines: the High Ward cheering, Lowtown faces silent. The hero is in the crowd.
+3. **An opponent intro before every tournament fight** (round 1, quarter-final, semi-final, final): after the preparation stage, before the fight starts. The herald announces the fighter from the arena floor, the opponent walks in through their gate doing their own thing (Otto beats his shield, Mordecai traces frost runes in the sand, Kael waves to his fans, Rennick raises his father's sword), a name card comes up (name · class · rank · one line), and the opponent has one line for the hero. The crowd fills more with each round. The final's intro also shows the Governor taking her seat in the box.
+
+**The Governor's speech (agreed with the user, 2026-10-28).** The hero listens from the crowd. The Warrior is never named, only "the Sword". The Mage is "the Traveller", for his teleport circles (the catacomb shrine keeps its flame sign).
+> People of Vellmark — and every guest who has crossed the sea to stand with us — welcome to Ruler's Day!
+> Look around you. Full stalls. Safe streets. A guild that answers to the law. This is what order built.
+> Some of you are old enough to remember the years of the Three. The Sword, the Traveller and the Dagger. Murderers who called themselves liberators — who burned villages and blamed us for the smoke.
+> Today I can promise you this: the Sword lies sealed in iron at the bottom of the sea, and he will never see daylight again.
+> The Dagger — the one they called the Shadow — is in chains, where every traitor belongs.
+> Only the Traveller still runs. Vaelor Morne — who steps from one city to the next in the flash of a circle. As of this morning, the reward for him is doubled.
+> Your taxes keep these walls manned and these roads safe. Order has a price — and Vellmark pays it gladly.
+> Long live the Ruler! Long live Vellmark!
+- Crowd reactions: cheers from the High Ward and the guild. One quiet voice in Lowtown mutters "...and who pays it?" and a guard turns to look; nothing more happens. The Sword line hits the player hardest: the hero freed him.
+
 ## Act 4 — The fall
 - Mid-final the arena gate bursts: **Ezra** breaks in, chains on his wrists, smashing everything. Chaos in the arena.
 - He reaches the Governor's box and **kills Lady Seraphine Dorr**.
 - Before escaping, he turns to the hero in front of the whole arena: **"Thank you for freeing me, friend."**
 - The crowd and guards turn on the hero. **Playable chase** through the festival streets and over the rooftops; the net closes, **Captain Brannick Hask** catches you.
 - **Ending**: the hero in chains, wanted posters with his face go up over the festival banners, the prison cart rolls out of the north gate toward **the Pit of Ten Thousand Steps**.
+
+### Act 4 details (decided with the user, 2026-10-28)
+- **Rennick**: Ezra throws him into the arena wall on his way through. He lives, dazed, and watches the crowd turn on the hero.
+- **Ezra's exit**: after "Thank you for freeing me, friend", a **teleport circle** flashes open and he steps through. It hints that Vaelor (the Traveller) is helping him, and echoes the "flash of a circle" in the Governor's speech.
+- **The chase**: **run only**. Skills are locked; the hero escapes by running, climbing, jumping and hiding, and hitting a guard makes it worse. About **2–3 minutes**: the festival streets → a market roof → a few rooftops → a dead end where **Captain Brannick Hask** is waiting.
+- **The ending**: no cell night and no visitor. Straight into the closing cutscene: the hero in chains, wanted posters with his face pasted over the festival banners, the prison cart rolling out of the north gate toward the Pit. Then the **Chapter V statistics card**, like the other chapters.
+- **Belongings**: **everything is lost**: gear, inventory and gold are taken when Hask catches him. Nothing comes back automatically; Chapter VI is the user's to define.
+
+- **More Act 4 decisions (2026-10-28):** the hero's gear, bag and gold go into a hidden **confiscated store in the save** (gone for the player; Chapter VI decides what comes back). After the statistics card: **save, a "To be continued" card, then the title**; loading that save waits at the chapter's end. The chasers are **city guards**, with **Captain Hask** waiting at the dead end. The rooftops are a **real roof route**: a ladder up from a market lane, flat roofs joined by planks and gaps to jump, then down to the dead end (new walkable pieces, Blender, for approval).
+- **Build order:** (A) Ezra's attack at the final's half-health mark; (B) the chase (checkpoints, guards cutting in from side streets, caught → back to the last checkpoint, skills and items locked); (C) the roof route; (D) the capture and ending cutscene, the confiscation, the save, the card, the title; (E) Cutscene Gallery entries.
 
 ## Who knows what (information spread)
 | Source | What they say |

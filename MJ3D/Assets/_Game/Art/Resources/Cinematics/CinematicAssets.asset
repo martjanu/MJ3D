@@ -14,3 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Cinematics.CinematicAssets
   caveWall: {fileID: 2100000, guid: 1c64c9b2ed89b22488df42f5793ffe9b, type: 2}
   caveGround: {fileID: 2100000, guid: 69bc89760e6e29648a7ec3a1a1b3751a, type: 2}
+  sitChair: {fileID: 7779023693546330386, guid: b895aa7ba46b2f34d94a897e01cfa604, type: 3}
+  table: {fileID: 919132149155446097, guid: 5f6d32c16fba9b041a10fb08848c7022, type: 3}
+  bench: {fileID: 919132149155446097, guid: 02f141552cb27e04882a5aa1138a1181, type: 3}

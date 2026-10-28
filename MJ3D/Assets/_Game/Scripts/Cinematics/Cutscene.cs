@@ -262,6 +262,9 @@ namespace Ashvale.Cinematics
             FaceNow(speaker, heroT);
         }
 
+        /// <summary>Lets a speaker turned toward the hero look elsewhere again (to the work in his hands, say).</summary>
+        public void StopFacing(Transform who) { if (who != null) facing.Remove(who); }
+
         /// <summary>Speakers turned toward the hero stay turned: re-applied after everything else has moved them.</summary>
         readonly System.Collections.Generic.Dictionary<Transform, Transform> facing = new System.Collections.Generic.Dictionary<Transform, Transform>();
 
@@ -299,7 +302,7 @@ namespace Ashvale.Cinematics
                     if (char.IsLetter(ch) && voicePitch > 0f && ++since >= per)
                     {
                         since = 0;
-                        AudioDirector.PlayVoice(accent, ch, 0.55f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
+                        AudioDirector.PlayVoice(accent, ch, 0.66f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
                     }
                 }
                 line.text = text.Substring(0, shown);
@@ -378,11 +381,13 @@ namespace Ashvale.Cinematics
         void Pose(Vector3 pos, Vector3 look, float fov, float sway, float seed, float t)
         {
             shake = Mathf.Max(0f, shake - Time.unscaledDeltaTime * 1.4f);
-            float s = shake * shake;
+            // linear, and the camera rocks as well as jolts: a quarter-strength tremor now reads on screen (2026-10-28)
+            float s = shake;
             Vector3 jitter = new Vector3(Mathf.PerlinNoise(seed, t * 0.35f) - 0.5f, Mathf.PerlinNoise(seed + 3f, t * 0.3f) - 0.5f, 0f) * sway * 2f
-                           + new Vector3(Mathf.PerlinNoise(seed, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 7f, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 9f, t * 22f) - 0.5f) * s * 0.9f;
+                           + new Vector3(Mathf.PerlinNoise(seed, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 7f, t * 22f) - 0.5f, Mathf.PerlinNoise(seed + 9f, t * 22f) - 0.5f) * s * 0.7f;
+            Vector3 rock = new Vector3(Mathf.PerlinNoise(seed + 11f, t * 18f) - 0.5f, Mathf.PerlinNoise(seed + 13f, t * 18f) - 0.5f, Mathf.PerlinNoise(seed + 17f, t * 18f) - 0.5f) * s * 5f;
             Cam.transform.position = pos + jitter;
-            Cam.transform.rotation = Quaternion.LookRotation((look - pos).normalized, Vector3.up);
+            Cam.transform.rotation = Quaternion.LookRotation((look - pos).normalized, Vector3.up) * Quaternion.Euler(rock);
             Cam.fieldOfView = fov;
         }
 

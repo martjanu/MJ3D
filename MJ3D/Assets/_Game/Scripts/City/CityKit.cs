@@ -195,6 +195,56 @@ namespace Ashvale.City
             return Finish(name, parent, pos, yaw, Layers.Wall);
         }
 
+        /// <summary>A red-brick town house with a flat tarred roof you can walk on (Chapter V's roof route): a stone
+        /// parapet round it, a roof hatch and a chimney stack. Front faces -z. The roof's top is at <see cref="FlatRoofTop"/>
+        /// above the ground (the parapet's colliders keep walkers on it).</summary>
+        public GameObject FlatHouse(Transform parent, Vector3 pos, float yaw, float w, float d, int floors, string name = "House")
+        {
+            doors.Clear();
+            const float fh = 2.6f; float H = floors * fh, top = H + 0.21f;
+            var body = Chance(0.5f) ? brick : (Chance(0.5f) ? brick2 : brickDark);
+            Box(new Vector3(0, H / 2f, 0), new Vector3(w, H, d), body);
+            Box(new Vector3(0, 0.3f, 0), new Vector3(w + 0.16f, 0.6f, d + 0.16f), stoneDark);
+            for (int f = 1; f < floors; f++) Box(new Vector3(0, f * fh, 0), new Vector3(w + 0.12f, 0.14f, d + 0.12f), trim);
+            for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) Box(new Vector3(sx * (w / 2f - 0.1f), H / 2f, sz * (d / 2f - 0.1f)), new Vector3(0.3f, H, 0.3f), stone);
+            PointedDoor(new Vector3(0, 0, -d / 2f - 0.06f), 1.0f, 2.2f, trim);
+            int nw = Mathf.Max(1, Mathf.RoundToInt(w / 1.9f));
+            for (int f = 0; f < floors; f++)
+                for (int i = 0; i < nw; i++)
+                {
+                    float lx = (i - (nw - 1) / 2f) * (w / nw);
+                    if (f == 0 && Mathf.Abs(lx) < 1.0f) continue;
+                    GothicWindow(new Vector3(lx, f * fh + fh * 0.55f, -d / 2f - 0.08f), 0.7f, f > 0 ? 1.4f : 1.1f, Chance(0.7f) ? glass : glassDark);
+                }
+            for (int f = 0; f < floors; f++) { GothicWindow(new Vector3(w / 2f + 0.08f, f * fh + fh * 0.55f, 0.1f * d), 0.6f, 1.2f, glassDark, -90f, false); GothicWindow(new Vector3(-w / 2f - 0.08f, f * fh + fh * 0.55f, -0.1f * d), 0.6f, 1.2f, glassDark, 90f, false); }
+            // the roof: a tarred deck on a stone cornice, a parapet with coping, a hatch and a chimney
+            Box(new Vector3(0, H + 0.105f, 0), new Vector3(w, 0.21f, d), tar);   // its top just above the cornice
+            Box(new Vector3(0, H + 0.02f, 0), new Vector3(w + 0.3f, 0.32f, d + 0.3f), trim);   // the cornice, up over the deck's edge
+            const float ph = 0.55f, pt = 0.3f;
+            for (int sz = -1; sz <= 1; sz += 2)
+            {
+                Box(new Vector3(0, top + ph / 2f, sz * (d / 2f - pt / 2f)), new Vector3(w, ph, pt), stone);
+                Box(new Vector3(0, top + ph + 0.05f, sz * (d / 2f - pt / 2f)), new Vector3(w + 0.1f, 0.1f, pt + 0.1f), trim);
+                colliders.Add((new Vector3(0, top + ph / 2f, sz * (d / 2f - pt / 2f)), new Vector3(w, ph, pt)));
+            }
+            for (int sx = -1; sx <= 1; sx += 2)
+            {
+                Box(new Vector3(sx * (w / 2f - pt / 2f), top + ph / 2f, 0), new Vector3(pt, ph, d - 2f * pt), stone);
+                Box(new Vector3(sx * (w / 2f - pt / 2f), top + ph + 0.05f, 0), new Vector3(pt + 0.1f, 0.1f, d), trim);
+                colliders.Add((new Vector3(sx * (w / 2f - pt / 2f), top + ph / 2f, 0), new Vector3(pt, ph, d - 2f * pt)));
+            }
+            Box(new Vector3(w * 0.22f, top + 0.12f, d * 0.22f), new Vector3(0.9f, 0.24f, 0.9f), planksDark);   // the hatch down into the house
+            Box(new Vector3(w * 0.22f, top + 0.26f, d * 0.22f), new Vector3(0.8f, 0.05f, 0.8f), planks);
+            Box(new Vector3(-w / 2f + 0.55f, top + 0.8f, d / 2f - 0.55f), new Vector3(0.7f, 1.6f, 0.7f), brickDark);
+            Box(new Vector3(-w / 2f + 0.55f, top + 1.65f, d / 2f - 0.55f), new Vector3(0.85f, 0.14f, 0.85f), trim);
+            colliders.Add((new Vector3(-w / 2f + 0.55f, top + 0.8f, d / 2f - 0.55f), new Vector3(0.75f, 1.6f, 0.75f)));
+            colliders.Add((new Vector3(0, top / 2f, 0), new Vector3(w + 0.3f, top, d + 0.3f)));
+            return Finish(name, parent, pos, yaw, Layers.Wall);
+        }
+
+        /// <summary>The walking height of <see cref="FlatHouse"/>'s roof.</summary>
+        public static float FlatRoofTop(int floors) => floors * 2.6f + 0.21f;
+
         /// <summary>A High Ward manor: bigger, finer, with a corner turret and a walled front garden rail.</summary>
         public GameObject Manor(Transform parent, Vector3 pos, float yaw, float w, float d, int floors, bool turret, string name = "Manor")
         {

@@ -15,16 +15,16 @@ namespace Ashvale.City
     /// </summary>
     public class KaelSkills : EnemySkillSet
     {
-        static readonly Color Smoke = new Color(0.6f, 0.6f, 0.66f), Venom = new Color(0.45f, 1f, 0.35f), Steel = new Color(0.85f, 0.9f, 1f);
+        protected static readonly Color Smoke = new Color(0.6f, 0.6f, 0.66f), Venom = new Color(0.45f, 1f, 0.35f), Steel = new Color(0.85f, 0.9f, 1f);
         const float ArenaReach = 7.5f;
         protected override float FirstDelay => 1.8f;
-        float veilReadyAt;
-        int phase = 1;
+        protected float veilReadyAt;
+        protected int phase = 1;
         bool hidden;
         Renderer[] bodies;
 
-        float Pace => phase == 1 ? 1f : phase == 2 ? 0.82f : 0.68f;
-        float HealthRatio => ai.Damageable.Health.Ratio;
+        protected float Pace => phase == 1 ? 1f : phase == 2 ? 0.82f : 0.68f;
+        protected float HealthRatio => ai.Damageable.Health.Ratio;
 
         protected override IEnumerator Pick(float distance)
         {
@@ -36,7 +36,7 @@ namespace Ashvale.City
             return null;
         }
 
-        void UpdatePhase()
+        protected virtual void UpdatePhase()
         {
             int p = HealthRatio <= 0.33f ? 3 : HealthRatio <= 0.66f ? 2 : 1;
             if (p == phase) return;
@@ -45,7 +45,7 @@ namespace Ashvale.City
         }
 
         /// <summary>He circles the hero, sideways, and waits.</summary>
-        IEnumerator Circle()
+        protected IEnumerator Circle()
         {
             float side = Random.value < 0.5f ? -1f : 1f;
             for (float t = 0f; t < 0.9f; t += Time.deltaTime)
@@ -57,7 +57,7 @@ namespace Ashvale.City
         }
 
         /// <summary>Smoke → gone → out behind the hero → a backstab. The tell: a grey burst and a ring where he stood.</summary>
-        IEnumerator Backstab()
+        protected IEnumerator Backstab()
         {
             VFX.SpellVfx.Burst(transform.position + Vector3.up, 1.4f, Smoke);
             BossTelegraphs.Circle(transform.position, 1.4f, 0.45f, Smoke);
@@ -75,7 +75,7 @@ namespace Ashvale.City
         }
 
         /// <summary>Five poisoned knives in a fan. The tell: a green glint and five lines on the ground.</summary>
-        IEnumerator DaggerFan()
+        protected IEnumerator DaggerFan()
         {
             Vector3 dir = ToHero.normalized; Face(dir);
             float tell = 0.5f * Pace + 0.2f;
@@ -96,7 +96,7 @@ namespace Ashvale.City
         }
 
         /// <summary>The hero is poisoned: he dashes straight in. The tell: a line to the hero.</summary>
-        IEnumerator Dash()
+        protected IEnumerator Dash()
         {
             Vector3 dir = ToHero.normalized; Face(dir);
             float length = Mathf.Min(10f, ToHero.magnitude + 1f);
@@ -114,7 +114,7 @@ namespace Ashvale.City
         }
 
         /// <summary>Smoke Veil: he vanishes and comes back far from the hero, to start the fight over.</summary>
-        IEnumerator SmokeVeil()
+        protected IEnumerator SmokeVeil()
         {
             DuelController.Say("Now you see me —");
             VFX.SpellVfx.Burst(transform.position + Vector3.up, 2f, Smoke);
@@ -128,7 +128,7 @@ namespace Ashvale.City
             DuelController.Say("— and now you don't. Where were we?");
         }
 
-        void Hide()
+        protected void Hide()
         {
             if (hidden) return;
             // only what shows now: the stand-in body and helpers stay as they were
@@ -140,7 +140,7 @@ namespace Ashvale.City
         }
 
         /// <summary>Back into sight at a point (kept on the arena sand and on the NavMesh).</summary>
-        void Appear(Vector3 at)
+        protected void Appear(Vector3 at)
         {
             Vector3 c = Duels.ArenaCenter; Vector3 off = at - c; off.y = 0f;
             if (off.magnitude > ArenaReach) at = c + off.normalized * ArenaReach;
@@ -149,7 +149,7 @@ namespace Ashvale.City
             Show();
         }
 
-        void Show()
+        protected void Show()
         {
             if (!hidden) return;
             if (bodies != null) foreach (var r in bodies) if (r != null) r.enabled = true;

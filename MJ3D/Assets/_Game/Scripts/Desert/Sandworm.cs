@@ -676,6 +676,10 @@ namespace Ashvale.Desert
             SpellVfx.Burst(at + Vector3.up * 0.3f, radius, Sand);
             SpellVfx.Burst(at + Vector3.up * 1.2f, radius * 0.7f, SandDark);
             CameraShake(0.25f);
+            // the ground heaving and the sand thrown up, every time it breaks the surface (out or back in)
+            float k = Mathf.Clamp01(radius / 4.5f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Rumble, 0.6f + 0.4f * k, Random.Range(0.85f, 1.05f), at);
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.5f + 0.4f * k, Random.Range(0.55f, 0.7f), at);
         }
 
         public static Vector3 Ground(Vector3 p)

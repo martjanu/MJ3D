@@ -56,6 +56,8 @@ namespace Ashvale.Cinematics
             { "Adrift", "Adrift" }, { "He collapses", "He Collapses" }, { "Alone", "Alone" }, { "The Chained Hall", "The Chained Hall" },
             { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
             { "The City of Adventurers", "The City of Adventurers" },
+            { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
+            { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
         };
 
         /// <summary>Editor and development builds show every scene; a player sees the ones watched, plus every scene of
@@ -73,8 +75,8 @@ namespace Ashvale.Cinematics
         public static IEnumerable<string> TitlesWithoutKey(IEnumerable<string> titles) { foreach (var t in titles) if (!SeenAs.ContainsKey(t)) yield return t; }
         public static IEnumerable<string> Keys => SeenAs.Values;
 
-        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV" };
-        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog" };
+        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V" };
+        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -102,6 +104,55 @@ namespace Ashvale.Cinematics
             savedChapter = World.TitleScene.SavedChapter();
             Define();
             BuildMenu();
+            BuildCurtain();
+        }
+
+        // ================================================================= the curtain
+
+        Canvas curtainCanvas;
+        Image curtain;
+        Text curtainText;
+        float sceneSince = -1f;
+
+        /// <summary>A black curtain over everything while scenes play (2026-10-28): from the moment one ends until the
+        /// next has opened, so not a frame of the next scene, the game camera or the hero standing about shows between
+        /// them — and a "Loading…" line while the gallery travels to the next scene's place.</summary>
+        void BuildCurtain()
+        {
+            curtainCanvas = MenuStyle.CreateCanvas("Gallery Curtain", 32000, transform);
+            curtain = UIFactory.Image("Curtain", curtainCanvas.transform, Color.black, false);
+            Fill(curtain.rectTransform);
+            curtainText = MenuStyle.Label("Loading", curtainCanvas.transform, "", MenuStyle.BodyItalic, 18, MenuStyle.TextMuted, TextAnchor.LowerRight);
+            var rt = curtainText.rectTransform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-40f, 30f); rt.sizeDelta = new Vector2(400f, 30f);
+            SetCurtain(0f);
+        }
+
+        void SetCurtain(float a)
+        {
+            curtain.color = new Color(0f, 0f, 0f, a);
+            curtainCanvas.enabled = a > 0.001f;
+        }
+
+        void LateUpdate()
+        {
+            if (curtain == null) return;
+            bool playing = busy || (menu != null && !menu.activeSelf);   // a scene running, or on the way to or from one
+            float target = 0f;
+            if (playing)
+            {
+                if (!Cutscene.Active) { target = 1f; sceneSince = -1f; }
+                else
+                {
+                    if (sceneSince < 0f) sceneSince = Time.unscaledTime;
+                    target = Time.unscaledTime - sceneSince < 0.5f ? 1f : 0f;   // its own first frames stay hidden
+                }
+            }
+            float a = curtain.color.a;
+            a = target >= a ? target : Mathf.MoveTowards(a, target, Time.unscaledDeltaTime / 0.4f);   // black at once, lifts gently
+            SetCurtain(a);
+            curtainText.text = a > 0.99f && playing && !Cutscene.Active ? "Loading…" : "";
         }
 
         IEnumerator Start()
@@ -208,6 +259,16 @@ namespace Ashvale.Cinematics
             Add("Clear Water", "The ghost galleon · the deck", "Up on deck with Ezra: the fog is gone, and a boat is the only way off — by a full moon", () => OnDeck(() => DeckClearCutscene.Play()));
             Add("By Moonlight", "The ghost galleon · the port rail", "The boat goes down, the three of you row away from her — and on to the harbour", () => OnDeck(() => LowerBoatCutscene.Play()));
             Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city, and the end of Chapter IV", () => OnVellmark(() => HarbourCutscene.Play()));
+
+            chapterOf = 5;
+            Add("Ruler's Day", "Vellmark · Lantern Way and the square", "The first morning: bunting, stalls, and the herald calling the lists", () => OnVellmark(() => FestivalOpeningCutscene.Play()));
+            Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(() => GovernorSpeechCutscene.Play()));
+            Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(() => KaelTauntCutscene.Play()));
+            Add("Rennick", "Vellmark · Lantern Way", "The champion at his father's statue, before the final", () => OnVellmark(() => RennickTalkCutscene.Play()));
+            Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(FinalIntro));
+            Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(() => EzraAttackCutscene.Play()));
+            Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(() => CaptureCutscene.Play()));
+            Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
@@ -487,6 +548,28 @@ namespace Ashvale.Cinematics
             while (StoryScreen.IsOpen) yield return null;
         }
 
+        /// <summary>The final's intro on the arena sand: the hero and Rennick on either side of the middle.</summary>
+        static void FinalIntro()
+        {
+            var spec = City.Duels.RennickFinal();
+            Vector3 c = spec.center;
+            var gate = GameObject.Find("Spot vm_arena_gate");
+            Vector3 d = gate != null ? gate.transform.position - c : Vector3.left; d.y = 0f; d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.left;
+            OpponentIntroCutscene.Play(spec, "V5_rennick", c - d * 3f, c + d * 3f, c, null);
+        }
+
+        /// <summary>The Chapter V card, in Vellmark (the gallery's version: no confiscation, no save, back to the gallery).</summary>
+        IEnumerator EndingScreen5()
+        {
+            var gs = GameSession.Current;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) { Status("Vellmark isn't built yet."); yield break; }
+            if (gs != null && (SceneManager.GetActiveScene().name != GameSession.VellmarkScene || gs.IsTraveling)) yield return Go(GameSession.VellmarkScene, "gallery_vellmark");
+            StoryScreen.ShowChapterFiveEnding();
+            yield return null;
+            Status("Close the screen to come back.");
+            while (StoryScreen.IsOpen) yield return null;
+        }
+
         IEnumerator FindSunwell()
         {
             var s = GameSession.Current;
@@ -612,7 +695,7 @@ namespace Ashvale.Cinematics
                 string seenText = open == count ? count + " scenes" : open + " of " + count + " scenes seen";
                 var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, (open > 0 ? ChapterSubs[c] : "Not reached yet") + "  ·  " + seenText, MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
-                y += 84f;
+                y += 74f;   // six chapters fit above the rule
             }
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);

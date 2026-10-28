@@ -310,6 +310,49 @@ namespace Ashvale.UI
                         : new System.Action[] { () => { Close(); GameSession.Current?.BeginChapter5(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
+        /// <summary>The end of Chapter V: taken in a dead-end street, everything gone, the cart to the Pit.</summary>
+        public static void ShowChapterFiveEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding5();
+        }
+
+        public void ShowEnding5()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            int turnedIn = 0, total = 0;
+            foreach (var q in s.Quests.All)
+            {
+                if (q.Def == null || !q.Def.id.StartsWith("q_ch5")) continue;
+                total++; if (q.State == QuestState.TurnedIn || q.State == QuestState.Complete) turnedIn++;
+            }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Days in Vellmark", s.Clock.Day.ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Quests finished", turnedIn + " of " + total, soft, gold) +
+                Row("Gold taken by the Watch", WorldStash.ConfiscatedGold + " g", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            Show("CHAPTER V · COMPLETE", "THE FALL", "Ruler's Day ends in blood",
+                "You fought your way to the last bout of the lists, and the man you set free walked in through the great gate. The Lady Governor is dead; " +
+                "the whole city saw him thank you for it. They ran you down in a dead-end street, took your gear, your bag and every coin, " +
+                "and at dawn the prison cart carried you out of the north gate — to the Pit.",
+                lines,
+                gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued(); } });
+        }
+
+        void ShowToBeContinued()
+        {
+            Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter VI — coming soon",
+                "Your game is saved at the end of Chapter V. Loading it brings you back here, to wait for the next chapter.",
+                null, new[] { "Quit to title" }, new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
         static void RestoreHero()
         {
             foreach (var h in FindObjectsByType<Player.Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None)) h.gameObject.SetActive(true);

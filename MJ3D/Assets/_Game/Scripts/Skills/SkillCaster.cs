@@ -109,11 +109,18 @@ namespace Ashvale.Skills
                 if (GameInput.SkillPressed(i)) { TryCast(i); break; }
         }
 
+        /// <summary>When set, no skill can be cast and this is why (Chapter V's chase: run, don't fight). Null = free.</summary>
+        public static string LockedReason { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLock() => LockedReason = null;
+
         public bool TryCast(int i) => TryCast(i, AimPoint());
 
         /// <summary>Cast slot <paramref name="i"/> at a world point (also used by tests).</summary>
         public bool TryCast(int i, Vector3 aim)
         {
+            if (!string.IsNullOrEmpty(LockedReason)) { Core.UIMessageEvent.Warn(LockedReason); return false; }
             var s = slots[i];
             if (s == null || castingSlot >= 0 || hero.Status.CantAct) return false;
             if (Time.time < cooldownUntil[i]) { CastFailed?.Invoke(i, "cooldown"); return false; }

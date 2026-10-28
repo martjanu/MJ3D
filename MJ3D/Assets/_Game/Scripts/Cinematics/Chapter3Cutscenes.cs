@@ -101,7 +101,7 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 1f, 0.8f);
             yield return Cutscene.Wait(0.4f);
             yield return cs.Fade(Color.black, 0f, 0.8f);
-            AudioDirector.Play(SfxKind.Gather, 0.7f, 0.5f, lamp);
+            StartCoroutine(Winding(lamp));   // the clockwork wound up, click by click, and the lens turning
             yield return cs.Shot(() => L(5.2f, 100f, Top + 2.8f), () => L(5.0f, 80f, Top + 2.6f), () => lamp, () => lamp, 44f, 40f, 4f, 0.004f);
             yield return cs.Say(Keeper, "Wind it — listen to that. Hear her? She turns! Forty years, and she turns again!", KeeperPitch, 1.4f);
             yield return cs.Say(heroName, "Will it light?", HeroPitch, 1.0f);
@@ -114,9 +114,15 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < seconds; t += 0.35f)
             {
                 VFX.SpellVfx.Burst(at + Random.insideUnitSphere * 0.4f, 0.25f, new Color(1f, 0.8f, 0.4f));
-                AudioDirector.Play(SfxKind.Gather, 0.4f, 1.4f, at);
+                AudioDirector.Play(SfxKind.Repair, 0.75f, Random.Range(0.9f, 1.2f), at);   // tools on brass and iron
                 yield return Cutscene.Wait(0.35f);
             }
+        }
+
+        IEnumerator Winding(Vector3 at)
+        {
+            for (int i = 0; i < 7; i++) { AudioDirector.Play(SfxKind.Lever, 0.6f, 1.35f + i * 0.03f, at); yield return Cutscene.Wait(0.22f); }
+            AudioDirector.Play(SfxKind.Creak, 0.5f, 1.6f, at);   // the heavy lens starting to turn
         }
 
         protected override void Finish()
@@ -149,9 +155,11 @@ namespace Ashvale.Cinematics
             Vector3 lamp = L(0f, 0f, Top + 1.3f);
             Face(keeper, lamp); Face(hero, lamp);
             StartCoroutine(cs.Fade(Color.black, 0f, 1f));
-            yield return cs.Shot(() => L(3.6f, 190f, Top + 2.0f), () => L(3.4f, 200f, Top + 1.9f), () => lamp, () => lamp, 40f, 36f, 3f, 0.004f);
+            // from round the far side of the lamp (Tobias at 200°, you at 150°): both of them and the lamp, nobody in front of it
+            yield return cs.Shot(() => L(3.6f, 285f, Top + 2.1f), () => L(3.4f, 275f, Top + 2.0f), () => lamp, () => lamp, 44f, 40f, 3f, 0.004f);
             yield return cs.Say(Keeper, "Twenty flasks. Every last drop. Now — the match.", KeeperPitch, 1.2f);
-            AudioDirector.Play(SfxKind.Gather, 0.8f, 0.6f, lamp);
+            AudioDirector.Play(SfxKind.Swing, 0.5f, 1.8f, lamp);      // the match struck
+            AudioDirector.Play(SfxKind.TrapGas, 0.8f, 1.3f, lamp);    // the oil catching: a soft whoomph
             VFX.SpellVfx.Burst(lamp, 0.8f, new Color(1f, 0.85f, 0.5f));
             LighthouseLamp.ForceLit = true;
             yield return Cutscene.Wait(1.2f);
@@ -192,7 +200,11 @@ namespace Ashvale.Cinematics
             AudioDirector.MusicOverride = MusicKind.None;
             AudioDirector.AmbienceOverride = AmbienceKind.SeaNight;
             DayNightLighting.FullMoon = 1f;
+            DayNightLighting.OverrideHour = 23.5f;   // night, whenever it's played (the gallery included)
             SeaFog.Forced = 1f;
+            // and the moon itself, big and pale above the sea where she passes
+            moon = Ghost.MoonDisc.Make(actors);
+            StartCoroutine(KeepMoon(moon.transform));
             Vector3 camp = Coast.KeeperEscort.CampSpot();
             var keeper = KeeperActor(camp);
             var hero = HeroActor(camp + new Vector3(-1.6f, 0f, 0.4f));
@@ -229,9 +241,26 @@ namespace Ashvale.Cinematics
             }
         }
 
+        Ghost.MoonDisc moon;
+
+        /// <summary>High over the sea to the north, in the frame of the shot out over the water, always facing the lens.</summary>
+        IEnumerator KeepMoon(Transform m)
+        {
+            while (m != null)
+            {
+                m.position = new Vector3(-12f, 88f, 450f);
+                var cam = Camera.main;
+                if (cam != null) m.rotation = Quaternion.LookRotation(m.position - cam.transform.position);
+                yield return null;
+            }
+        }
+
         protected override void Finish()
         {
             ShowNpcs(true);
+            DayNightLighting.FullMoon = 0f;          // (it was left on: every Saltreach night after this one was moonlit)
+            DayNightLighting.OverrideHour = -1f;
+            if (moon != null) Destroy(moon.gameObject);
             SeaFog.Forced = -1f;
             if (ghost != null) Destroy(ghost);
             Chapter3Story.Mark(Chapter3Story.MoonSeen);

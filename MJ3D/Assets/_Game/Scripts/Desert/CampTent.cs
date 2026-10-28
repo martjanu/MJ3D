@@ -47,7 +47,8 @@ namespace Ashvale.Desert
             Spawn(at, 0f);
             UIMessageEvent.Show(coast != null ? "You pitch the tent inside the square's walls. A home, of sorts. Right-click it to sleep." : "You pitch the tent and light a small fire. Right-click it to rest, or to pack it up again.", new Color(1f, 0.9f, 0.7f));
             if (coast != null) GameSession.Mark("ch3_tent");
-            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 0.8f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.9f, 0.85f);   // canvas shaken out
+            Audio.AudioDirector.Play(Audio.SfxKind.Place, 0.9f, 0.9f);    // a stake knocked in
             return true;
         }
 

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_herald
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_herald
+  nodes:
+  - id: done
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_final_reached
+      value: 0
+    line: What a final. What a day. ...Whatever happens now, nobody in Vellmark will
+      forget it.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: listed
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_tournament_entered
+      value: 0
+    line: "Ah \u2014 one of my sixteen! Barnaby Quill, Master of the Lists. When
+      it's your hour, you come to me and I call your name to the stands."
+    choices:
+    - text: I'm ready for my next fight.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_tournament_next
+        value: 0
+    - text: When do I fight?
+      next: when
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: when
+    entry: 0
+    entryConditions: []
+    line: "Day two of the festival: round one at nine bells, the quarter-final at
+      thirteen, the semi-final at nineteen. The final is on day three, fifteen bells,
+      before the Governor's box. Miss your hour and I'll still have you \u2014 later.
+      The crowd will grumble."
+    choices:
+    - text: I'm ready for my next fight.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: vm_tournament_next
+        value: 0
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: "Barnaby Quill, Master of the Lists. Ruler's Day: sixteen fighters, rank
+      A only, and the winner is the city's only rank S. Entries at the guild board
+      \u2014 500 gold, and the city's share on top. Naturally."
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

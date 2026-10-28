@@ -360,7 +360,7 @@ namespace Ashvale.UI
             }
             if (made <= 0) return;
             inv.NotifyChanged();
-            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.7f, 1f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1f);
             r.after?.Invoke(made);
             Say(Who + " gets to work. " + (made > 1 ? made + "× " : "") + r.title + (made > 1 ? ", done." : " — done."), false);
             Refresh();

@@ -68,6 +68,56 @@ namespace Ashvale.Ghost
         }
         bool lying;
 
+        /// <summary>He goes down where he stands (the 4,2 cutscene): sways, his knees go, and he falls back onto the
+        /// deck with a thump — then he lies as <see cref="Lying"/> leaves him. Real time, so it plays in a cutscene.</summary>
+        public System.Collections.IEnumerator Faint()
+        {
+            if (lying) yield break;
+            fainting = true;   // the rod's line and the turning-to-the-sea stop now, not when he's down
+            var vis = Visual();
+            if (bobber != null) bobber.gameObject.SetActive(false);
+            if (line != null) line.enabled = false;
+            Audio.AudioDirector.Play(Audio.SfxKind.Place, 0.9f, 1.15f, transform.position);   // the rod slipping out of his hands onto the boards
+            if (vis != null)
+            {
+                // a slow, drunken sway
+                for (float t = 0f; t < 0.9f; t += Time.unscaledDeltaTime)
+                {
+                    float k = t / 0.9f;
+                    vis.localRotation = Quaternion.Euler(Mathf.Sin(t * 5f) * 6f * k - 4f * k, 0f, Mathf.Sin(t * 3.7f) * 9f * k);
+                    yield return null;
+                }
+                // the knees go: he sinks
+                Quaternion q0 = vis.localRotation;
+                for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+                {
+                    float k = Mathf.SmoothStep(0f, 1f, t / 0.35f);
+                    vis.localPosition = new Vector3(0f, -0.35f * k, 0f);
+                    vis.localRotation = Quaternion.Slerp(q0, Quaternion.Euler(8f, 0f, 4f), k);
+                    yield return null;
+                }
+                // and over backwards, faster and faster, onto the deck
+                Quaternion q1 = vis.localRotation, flat = Quaternion.Euler(-90f, 0f, 0f);
+                for (float t = 0f; t < 0.55f; t += Time.unscaledDeltaTime)
+                {
+                    float k = t / 0.55f; k *= k;
+                    vis.localRotation = Quaternion.Slerp(q1, flat, k);
+                    vis.localPosition = Vector3.Lerp(new Vector3(0f, -0.35f, 0f), new Vector3(0f, 0.22f, 0f), k);
+                    yield return null;
+                }
+                Audio.AudioDirector.Play(Audio.SfxKind.Thud, 1f, 0.8f, transform.position);   // he hits the deck
+                // a little bounce, then still
+                for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime)
+                {
+                    vis.localRotation = flat * Quaternion.Euler(Mathf.Sin(t / 0.25f * Mathf.PI) * 5f, 0f, 0f);
+                    yield return null;
+                }
+            }
+            Lying = true;
+            fainting = false;
+        }
+        bool fainting;
+
         Transform Visual()
         {
             var a = GetComponentInChildren<Animator>(true);
@@ -198,7 +248,7 @@ namespace Ashvale.Ghost
 
         void Update()
         {
-            if (!fishing || npc == null || lying || away) return;
+            if (!fishing || npc == null || lying || away || fainting) return;
             bool talking = npc.Talking;
             if (!talking)
             {

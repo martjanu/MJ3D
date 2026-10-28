@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_rennick
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_rennick
+  nodes:
+  - id: told
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_rennick_told
+      value: 0
+    line: I keep looking up at him and seeing something different. ...Thank you.
+      Whatever happens tomorrow, I owe you that.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ask
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_rennick_talk_seen
+      value: 0
+    line: You came. ...Go on, then. Whatever it is, I'd rather hear it from you than
+      wonder for another ten years.
+    choices:
+    - text: "The Queen is dead. I killed her, on the fifth floor of the Hollow \u2014
+        the thing he went down to stop."
+      next: avenged
+      conditions:
+      - kind: 0
+        key: queen_dead
+        value: 0
+      effects:
+      - kind: 0
+        key: ch5_rennick_told
+        value: 0
+    - text: The village is Ashvale. The cave was the Mossfang Hollow. He went down
+        alone, to stop a Spider Queen, and never came up.
+      next: alone
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch5_rennick_told
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: avenged
+    entry: 0
+    entryConditions: []
+    line: ...Dead. After all this time. He went down there to end her and someone
+      finally did. ...I'd like to think he'd have laughed at it being a stranger
+      from nowhere.
+    choices:
+    - text: He'd be proud of you.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: alone
+    entry: 0
+    entryConditions: []
+    line: Alone. Of course he went alone. ...Ashvale. The Mossfang Hollow. At least
+      now I have names to put on it.
+    choices:
+    - text: I'm sorry.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Rennick Hale. ...That's my father up there. Corwin Hale. They put him on
+      the Avenue of Heroes the year he didn't come back. I come here before every
+      tournament. Habit.
+    choices:
+    - text: I'm sorry.
+      next: sorry
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: sorry
+    entry: 0
+    entryConditions: []
+    line: Don't be. He chose it. Some hole in the ground in the west, in a village
+      nobody here has heard of. ...I'll see you in the lists, I expect. Everyone
+      says you'll make the final.
+    choices:
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

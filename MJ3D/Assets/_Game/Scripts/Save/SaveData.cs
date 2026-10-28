@@ -30,6 +30,10 @@ namespace Ashvale.Save
         public List<ItemData> buddyItems = new List<ItemData>();
         /// <summary>Chapter IV: the two sea-chests in the galleon's deckhouse (12 slots each). Empty in older saves.</summary>
         public List<ItemData> deckChestA = new List<ItemData>(), deckChestB = new List<ItemData>();
+        /// <summary>Chapter V's end: everything taken from the hero when he was caught (gear, bag, gold), kept for
+        /// Chapter VI to decide about. Empty in older saves.</summary>
+        public List<ItemData> confiscated = new List<ItemData>();
+        public int confiscatedGold;
         /// <summary>Sacks lying around in town / the desert (gone after a day: someone takes them).</summary>
         public List<PileData> piles = new List<PileData>();
         public List<string> flags = new List<string>();

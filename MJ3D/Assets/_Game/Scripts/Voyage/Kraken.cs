@@ -220,10 +220,10 @@ namespace Ashvale.Voyage
                 Retarget(Mathf.Lerp(l0, l0 * 0.9f, x));
                 yield return null;
             }
-            VFX.SpellVfx.Burst(new Vector3(transform.position.x, VoyageMap.SeaLevel + 0.2f, transform.position.z), 6f, new Color(0.8f, 0.9f, 0.95f));
+            Kraken.SeaBurst(new Vector3(transform.position.x, VoyageMap.SeaLevel + 0.2f, transform.position.z), 6f, new Color(0.8f, 0.9f, 0.95f));
             for (float x = 0f; x < 1f; x += Time.deltaTime / 1.6f) { rise = Mathf.Lerp(r0, 0f, x * x); curl = Mathf.Lerp(c0 * 0.4f, 0.1f, x); yield return null; }
             rise = 0f;
-            VFX.SpellVfx.Burst(new Vector3(transform.position.x, VoyageMap.SeaLevel + 0.2f, transform.position.z), 4f, new Color(0.8f, 0.9f, 0.95f));
+            Kraken.SeaBurst(new Vector3(transform.position.x, VoyageMap.SeaLevel + 0.2f, transform.position.z), 4f, new Color(0.8f, 0.9f, 0.95f));
             gameObject.SetActive(false);
         }
 
@@ -250,6 +250,14 @@ namespace Ashvale.Voyage
     /// </summary>
     public class Kraken : MonoBehaviour
     {
+        /// <summary>Spray where an arm breaks the surface or goes back under, and the sound of it: the bigger the
+        /// spray, the deeper the splash.</summary>
+        public static void SeaBurst(Vector3 at, float size, Color color)
+        {
+            VFX.SpellVfx.Burst(at, size, color);
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, Mathf.Clamp01(0.55f + size * 0.08f), Mathf.Lerp(0.85f, 0.5f, Mathf.InverseLerp(3f, 6f, size)), at);
+        }
+
         public static Kraken Current { get; private set; }
         readonly List<Tentacle> arms = new List<Tentacle>();
         VoyageManager v;
@@ -372,7 +380,7 @@ namespace Ashvale.Voyage
         IEnumerator Emerge(Tentacle a, float delay)
         {
             yield return new WaitForSeconds(delay);
-            VFX.SpellVfx.Burst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 5f, new Color(0.75f, 0.85f, 0.9f));
+            Kraken.SeaBurst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 5f, new Color(0.75f, 0.85f, 0.9f));
             for (float t = 0f; t < 1f; t += Time.deltaTime / 2.4f) { a.rise = Mathf.SmoothStep(0f, 1f, t); yield return null; }
             a.rise = 1f;
         }
@@ -549,6 +557,8 @@ namespace Ashvale.Voyage
             Impacted?.Invoke();
             if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.55f);
             Audio.AudioDirector.Play(Audio.SfxKind.HitCrit, 1f, 0.4f, c);
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 1f, 0.55f, c);     // the arm slamming down on her deck
+            Audio.AudioDirector.Play(Audio.SfxKind.Plank, 0.9f, 0.7f, c);   // planks giving under it
             VFX.SpellVfx.Burst(c + Vector3.up * 0.3f, 2.4f, new Color(0.8f, 0.75f, 0.65f));
             CrewMember taken = null;
             if (!harmless)
@@ -590,7 +600,7 @@ namespace Ashvale.Voyage
                 if (victim != null) victim.position = tip.position;
                 yield return null;
             }
-            VFX.SpellVfx.Burst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 4f, new Color(0.75f, 0.85f, 0.9f));
+            Kraken.SeaBurst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 4f, new Color(0.75f, 0.85f, 0.9f));
             if (victim != null) victim.gameObject.SetActive(false);
             if (a.Dead) yield break;
             yield return new WaitForSeconds(1.5f);
@@ -729,7 +739,7 @@ namespace Ashvale.Voyage
                     hero.transform.position = tip.position;
                     yield return null;
                 }
-                VFX.SpellVfx.Burst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 4f, new Color(0.75f, 0.85f, 0.9f));
+                Kraken.SeaBurst(new Vector3(a.transform.position.x, VoyageMap.SeaLevel + 0.2f, a.transform.position.z), 4f, new Color(0.75f, 0.85f, 0.9f));
                 yield return new WaitForSeconds(0.8f);
                 hero.Damageable.Invulnerable = false;
                 UIMessageEvent.Warn("Dragged down into the black water, you drown.");
@@ -787,6 +797,8 @@ namespace Ashvale.Voyage
             if (wreck != null) wreck.Splinters(target + Vector3.up * 0.3f, 10);
             VFX.SpellVfx.Burst(target + Vector3.up * 0.3f, 2.4f, new Color(0.8f, 0.75f, 0.65f));
             Audio.AudioDirector.Play(Audio.SfxKind.HitCrit, 0.9f, 0.3f, target);
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 1f, 0.5f, target);
+            Audio.AudioDirector.Play(Audio.SfxKind.Plank, 1f, 0.6f, target);
             // down with her
             float t0 = Time.time;
             while (a.rise > 0.01f)

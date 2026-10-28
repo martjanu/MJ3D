@@ -142,7 +142,36 @@ namespace Ashvale.EditorTools
                 Place(cloths[rng.Next(cloths.Length)], root, new Vector3(doorX, tr.y, tr.z - tr.d / 2f), Quaternion.Euler(0f, 180f, 0f), Vector3.one);
             }
             foreach (var r in root.GetComponentsInChildren<Transform>()) r.gameObject.isStatic = true;
+            Unbatch(house);
             return true;
+        }
+
+        /// <summary>Everything static except batching, on a building the worms can bring down: a static-batched mesh
+        /// never moves, so the house would sink and cave in while you still saw it standing (2026-10-28).</summary>
+        static void Unbatch(Transform t)
+        {
+            foreach (var c in t.GetComponentsInChildren<Transform>(true))
+            {
+                var f = GameObjectUtility.GetStaticEditorFlags(c.gameObject);
+                if ((f & StaticEditorFlags.BatchingStatic) != 0) GameObjectUtility.SetStaticEditorFlags(c.gameObject, f & ~StaticEditorFlags.BatchingStatic);
+            }
+        }
+
+        /// <summary>Clears static batching on every breakable thing in Sunwell (<see cref="Desert.SiegeChaos.Breakable"/>)
+        /// in the saved Desert scene: houses, kivas, palms, walls, stalls, totems, braziers, crops. Safe to run again.</summary>
+        [MenuItem("Ashvale/Chapter 2/Unbatch Sunwell's breakable buildings")]
+        public static void UnbatchBreakables()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            var scene = BuilderUtil.OpenScene(DesertScene);
+            var village = GameObject.Find("Sunwell Village");
+            int n = 0;
+            if (village != null)
+                foreach (Transform c in village.transform)
+                    if (Desert.SiegeChaos.Breakable(c.name)) { Unbatch(c); n++; }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Sunwell] " + n + " breakable buildings no longer static-batched");
         }
 
         /// <summary>One terrace: walls round all four sides, corners, parapet, roof, beam ends, spouts.</summary>

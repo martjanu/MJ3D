@@ -164,6 +164,7 @@ namespace Ashvale.Coast
                 // the bite: the bobber goes under — strike now
                 Prompt("BITE!  Click!");
                 Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.6f, 1.4f);
+                Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.35f, 1.7f, spot.BobberPoint);   // pulled under
                 VFX.SpellVfx.Burst(spot.BobberPoint + Vector3.up * 0.1f, 0.6f, new Color(0.75f, 0.88f, 1f));
                 float window = Mathf.Lerp(1.0f, 0.6f, c.fight), bt = 0f;
                 bool struck = false;
@@ -253,7 +254,7 @@ namespace Ashvale.Coast
         IEnumerator Cast()
         {
             Prompt("Casting...");
-            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.4f, 1.6f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Swing, 0.6f, 1.3f);   // the rod whipping the line out
             Vector3 from = RodTip(), to = spot.BobberPoint;
             bobber.SetActive(true);
             for (float t = 0f; t < 0.7f; t += Time.deltaTime)
@@ -265,6 +266,7 @@ namespace Ashvale.Coast
             }
             bobber.transform.position = to;
             VFX.SpellVfx.Burst(to + Vector3.up * 0.05f, 0.4f, new Color(0.8f, 0.9f, 1f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.3f, 1.9f, to);   // the bobber's plop
             panel.gameObject.SetActive(false);
         }
 
@@ -343,7 +345,7 @@ namespace Ashvale.Coast
             Prompt(c.id == "item_pearl" ? "Something in the shell..." : c.junk ? "...Oh. That's not a fish." : "Got it!");
             Vector3 from = spot.BobberPoint;
             VFX.SpellVfx.Burst(from + Vector3.up * 0.1f, 0.9f, new Color(0.8f, 0.92f, 1f));
-            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 1.2f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.6f, 1.35f, from);   // the catch out of the water
             bobber.SetActive(false);
             const float flight = 0.65f;
             for (float t = 0f; t < flight; t += Time.deltaTime)
