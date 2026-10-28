@@ -140,7 +140,7 @@ namespace Ashvale.Cinematics
             if (curtain == null) return;
             bool playing = busy || (menu != null && !menu.activeSelf);   // a scene running, or on the way to or from one
             float target = 0f;
-            if (playing)
+            if (playing && !StoryScreen.IsOpen)   // (a chapter's card at a scene's end is shown, not curtained)
             {
                 if (!Cutscene.Active) { target = 1f; sceneSince = -1f; }
                 else
@@ -635,6 +635,9 @@ namespace Ashvale.Cinematics
                 if (GameSession.Current == null) break;
                 Status("");
                 yield return entries[i].play();
+                // a scene that ends on a chapter's card (the harbour, Chapter IV's last): wait until it's closed, or the
+                // menu comes up over a card that still takes every click
+                while (StoryScreen.IsOpen) yield return null;
             }
             busy = false;
             var s = GameSession.Current;

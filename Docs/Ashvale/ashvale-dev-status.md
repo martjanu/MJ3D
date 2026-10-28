@@ -1973,3 +1973,18 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   3. **`CutsceneGallery.Play`** is also ignored while the gallery is still travelling back to its scene. Started then, the scene's trip waited for a scene change that never came and the gallery stayed "Loading…". A player can't hit this (the menu is hidden while it travels), but the guard is cheap.
 - Not covered: actual play in each chapter (combat, quests); this pass was the cutscenes and their scenes.
 - Saves, `.bak` and `seen_cutscenes.json` unchanged; slot 1; editor on Title.
+
+## 2026-10-28 — Release build check (1 fix)
+- `Ashvale/Build/Windows Release` → `Builds/Windows/Ashvale.exe`: 14 scenes, 882 MB, 1.5 min (0.9 min the second time), no build errors.
+- **Played in the build** (computer use, fullscreen):
+  - The title shows the save's chapter (Chapter IV · The Galleon, the galleon backdrop).
+  - Extras → gallery: release builds list only the scenes this player has seen. Chapter V shows "? ? ?" (0 of 8), Chapter IV "5 of 9". Six chapters fit on the page.
+  - "The City of Adventurers": Vellmark loads and the scene plays.
+  - `Player.log`: no errors or exceptions (only "[Steam] Not running through Steam").
+- **Found in the build, fixed**: after "The City of Adventurers" the gallery menu took no clicks. The harbour scene ends Chapter IV by opening its card (with "Back to the gallery"), but `CutsceneGallery.Run` brought its menu up straight away, over a card that was still open and took every click (and kept `GameplayBlocked` on). `Run` now waits after each entry while `StoryScreen.IsOpen`. Checked in the editor with real click events: harbour scene → the card shows → "Back to the gallery" → the menu responds (Chapter II opens).
+- **Rechecked in the build after the user minimised Unity**:
+  - Waiting for the card exposed a second problem: the gallery's black curtain stayed down (a run with no scene playing) and hid the card behind "Loading…". The curtain now lifts while `StoryScreen.IsOpen`.
+  - Rebuilt again and played in the `.exe`: "The City of Adventurers" → the Chapter IV card shows → "Back to the gallery" → "Back to chapters" and "Quit to title" respond.
+  - Continue on slot 1 loads the galleon (day 52, night, HUD, skills), and right-click moves the hero.
+  - `Player.log` has no errors.
+- The build was closed by killing its process (no save on quit). Saves, `.bak` and `seen_cutscenes.json` unchanged.
