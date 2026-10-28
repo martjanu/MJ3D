@@ -47,6 +47,18 @@ namespace Ashvale.EditorTools
             if (n != null) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }
         }
 
+        /// <summary>A glow of this colour (lamps, embers), not baked into GI; null switches the glow off.</summary>
+        public static Material SetEmission(Material m, Color? glow)
+        {
+            if (glow.HasValue)
+            {
+                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", glow.Value);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+            else m.DisableKeyword("_EMISSION");
+            return m;
+        }
+
         /// <summary>Alpha-blended transparent surface.</summary>
         public static Material MakeTransparent(Material m)
         {

@@ -127,7 +127,9 @@ namespace Ashvale.EditorTools
                     if (imp == null || !float.TryParse(imp.userData, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out baseW))
                     {
                         baseW = d.weight;
-                        if (imp != null) { imp.userData = baseW.ToString(System.Globalization.CultureInfo.InvariantCulture); imp.SaveAndReimport(); }
+                        // only the .meta is written: a reimport would reload the asset from disk and drop the price
+                        // set above before it is saved
+                        if (imp != null) { imp.userData = baseW.ToString(System.Globalization.CultureInfo.InvariantCulture); AssetDatabase.WriteImportSettingsIfDirty(path); }
                     }
                     d.weight = Mathf.Round(baseW * k * 100f) / 100f;
                     weighed++;

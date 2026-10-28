@@ -853,7 +853,7 @@ namespace Ashvale.EditorTools
             if (mats.TryGetValue(key, out var cached)) return cached;
             if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Materials/Town", "Interiors");
             var m = BuilderUtil.LitMaterial(MatDir + "/" + key + ".mat", c, smooth);
-            if (emission > 0f) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * emission); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; }
+            if (emission > 0f) BuilderUtil.SetEmission(m, c * emission);
             m.enableInstancing = true;
             mats[key] = m;
             return m;

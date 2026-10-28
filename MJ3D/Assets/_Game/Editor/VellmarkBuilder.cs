@@ -237,7 +237,7 @@ namespace Ashvale.EditorTools
                 BuilderUtil.ApplyTextures(m, "Assets/_Game/Art/Textures/" + tex);
                 m.SetTextureScale("_BaseMap", new Vector2(tile, tile));
             }
-            if (emission.HasValue) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emission.Value); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; } else m.DisableKeyword("_EMISSION");
+            BuilderUtil.SetEmission(m, emission);
             m.enableInstancing = true;
             return m;
         }
