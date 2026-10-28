@@ -124,6 +124,8 @@ namespace Ashvale.Skills
             var s = slots[i];
             if (s == null || castingSlot >= 0 || hero.Status.CantAct) return false;
             if (Time.time < cooldownUntil[i]) { CastFailed?.Invoke(i, "cooldown"); return false; }
+            string why = SkillEffects.CantCast(s, hero, aim);
+            if (why != null) { Core.UIMessageEvent.Warn(why); return false; }
             if (!hero.Mana.Spend(s.manaCost)) { CastFailed?.Invoke(i, "mana"); return false; }
             var inv = hero.GetComponent<HeroInventory>();
             if (inv != null) inv.OnManaSpent(s.manaCost);

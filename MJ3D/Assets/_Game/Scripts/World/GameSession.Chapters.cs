@@ -20,11 +20,16 @@ namespace Ashvale.World
     /// <summary>Starting a new game and each chapter, and the rules a chapter sets (attribute cap, spells) — also re-applied on load.</summary>
     public partial class GameSession
     {
+        /// <summary>Chapter VI: the Pit (floors, prisoners, the platform), saved with the game; null until the hero is
+        /// thrown in (<see cref="Pit.PitWorld"/> runs its rules).</summary>
+        public Pit.PitData PitState { get; set; }
+
         /// <summary>New game from the title screen: name the hero and walk out in front of the guild.</summary>
         public void BeginNewGame(string heroName)
         {
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
             WorldStash.Clear();
+            PitState = null;
             villageExit = null; villageExitAtCamp = false; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
@@ -112,6 +117,17 @@ namespace Ashvale.World
             Quests.RemoveWhere(id => !id.StartsWith("q_ch5"));
             villageExit = null; villageExitAtCamp = false;
             Travel(VellmarkScene, ArriveChapter5);
+        }
+
+        /// <summary>Chapter VI: thrown into the Pit (right after Chapter V's card, or Continue on a save made there). A fresh
+        /// Pit; the quest log starts clean; the Pit itself takes his spells and puts him in the rags.</summary>
+        public void BeginChapter6()
+        {
+            Flags.Set(Pit.PitStory.Started, true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch6"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Travel(PitScene, ArriveChapter6);
         }
     }
 }

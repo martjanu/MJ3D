@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_pit_purge
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_pit_purge
+  displayName: Purge
+  description: Sweat the poison out of your blood. It takes a tenth of the poison,
+    and a good part of what's in your stomach.
+  shortLabel: PU
+  color: {r: 0.5, g: 0.85, b: 0.35, a: 1}
+  kind: 9
+  element: 1
+  manaCost: 30
+  cooldown: 20
+  castTime: 0.6
+  baseDamage: 0
+  range: 0
+  radius: 0
+  critChance: 0.05
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 0
+  manaPerSecond: 0
+  poisonCure: 0.1
+  hungerCost: 0.15
+  duration: 0

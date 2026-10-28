@@ -17,7 +17,9 @@ namespace Ashvale.UI
         static readonly Color FatigueColor = new Color(0.55f, 0.5f, 0.78f);
         static readonly Color DangerColor = new Color(0.9f, 0.15f, 0.1f);
 
-        RoundGauge food, fatigue, water, temp, sanity;
+        RoundGauge food, fatigue, water, temp, sanity, poison;
+        HeroPoison venom;
+        static readonly Color PoisonColor = new Color(0.45f, 0.72f, 0.25f);
         HeroSanity mind;
         static readonly Color SanityColor = new Color(0.62f, 0.78f, 0.74f);
         HeroDesertNeeds desert;
@@ -41,7 +43,9 @@ namespace Ashvale.UI
             temp = new RoundGauge("Body", root, new Vector2(28f + step * 3f, y), FineColor, "hud_heat");
             // Chapter IV: in the temperature gauge's place (no heat or cold out on the galleon)
             sanity = new RoundGauge("Sanity", root, new Vector2(28f + step * 3f, y), SanityColor, "hud_sanity");
-            water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false);
+            // Chapter VI: in the same place (no sanity in the Pit)
+            poison = new RoundGauge("Poison", root, new Vector2(28f + step * 3f, y), PoisonColor, "hud_poison");
+            water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false); poison.SetVisible(false);
 
             clock = UIFactory.Text("Clock", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.UpperRight);
             var cr = clock.rectTransform;
@@ -90,6 +94,15 @@ namespace Ashvale.UI
                 bool draining = mind.AuraNow > 0.01f || !mind.InLight;
                 float p2 = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * (draining ? 4f : 6f));
                 sanity.FillImage.color = low ? Color.Lerp(SanityColor, DangerColor, pulse) : draining ? Color.Lerp(SanityColor, new Color(0.35f, 0.42f, 0.5f), p2) : SanityColor;
+            }
+
+            if (venom == null && Hero.Current != null) Hero.Current.TryGetComponent(out venom);
+            bool showPoison = venom != null && HeroPoison.Active;
+            poison.SetVisible(showPoison);
+            if (showPoison)
+            {
+                poison.Set(venom.Value, Pct(venom.Value));
+                poison.FillImage.color = venom.Value >= 0.6f ? Color.Lerp(PoisonColor, DangerColor, pulse) : PoisonColor;
             }
 
             var s = GameSession.Current;

@@ -32,7 +32,7 @@ namespace Ashvale.UI
         protected override Vector2 Anchor => new Vector2(1f, 0.5f);
         protected override Vector2 Position => new Vector2(-24f, 40f);
         protected override Vector2 Size => ComputeSize();
-        protected override bool TogglePressed => GameInput.InventoryPressed;
+        protected override bool TogglePressed => GameInput.InventoryPressed && Pit.PitManager.Current == null;   // the Pit: only two hands
 
         static float GridHeight(int count) { int rows = Mathf.CeilToInt(count / (float)Columns); return rows <= 0 ? 0f : rows * SlotSize + (rows - 1) * Gap; }
 

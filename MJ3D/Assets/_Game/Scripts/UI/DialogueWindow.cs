@@ -152,12 +152,7 @@ namespace Ashvale.UI
         int lastChar, sinceVoice;
 
         /// <summary>Each NPC gets a stable voice pitch from its id (0.75 - 1.45).</summary>
-        static float VoicePitch(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return 1f;
-            int h = Dungeon.StableHash.Fnv1a(id);
-            return 0.75f + ((h & 0x7fffffff) % 1000) / 1000f * 0.7f;
-        }
+        static float VoicePitch(string id) => Cinematics.Cutscene.VoicePitch(id);   // one voice per speaker, in dialogue and in cutscenes
 
         static Audio.SfxKind VowelFor(char c)
         {

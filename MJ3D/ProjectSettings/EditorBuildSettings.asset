@@ -50,6 +50,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter5 Vellmark/Catacombs.unity
     guid: 66c25a7725dd46a419dc88ee9ab77ba0
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter6 Pit/Pit.unity
+    guid: 10903347536e4ad4c82d745caffcdbcb
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

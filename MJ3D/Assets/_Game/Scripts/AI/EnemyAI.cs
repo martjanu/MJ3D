@@ -30,6 +30,10 @@ namespace Ashvale.AI
         public EnemyDefinition Definition => definition;
         public Damageable Damageable { get; private set; }
         public bool IsDead => state == State.Dead;
+        /// <summary>Doesn't go for the hero on sight, only when hurt (Chapter VI: a prisoner who leaves you be).</summary>
+        public bool Passive { get; set; }
+        /// <summary>Never fights at all, not even when hit (Chapter VI: Old Corvin Ash).</summary>
+        public bool Peaceful { get; set; }
         public bool IsAggro => state == State.Chase || state == State.WindUp || state == State.Recover;
         /// <summary>True briefly before the hit lands (for UI/telegraphs).</summary>
         public bool IsWindingUp => state == State.WindUp;
@@ -190,7 +194,7 @@ namespace Ashvale.AI
                     if (Time.time >= nextThink)
                     {
                         nextThink = Time.time + ThinkInterval;
-                        if (heroAlive && dist <= definition.aggroRange && Mathf.Abs(heroPos.y - transform.position.y) < 2.6f &&
+                        if (!Passive && heroAlive && dist <= definition.aggroRange && Mathf.Abs(heroPos.y - transform.position.y) < 2.6f &&
                             CombatQuery.HasLineOfSight(transform.position, heroPos, Layers.WallMask))
                         {
                             if (Stolen != null) StartFlee(heroPos); else Aggro(true);
@@ -247,7 +251,7 @@ namespace Ashvale.AI
                     break;
 
                 case State.Return:
-                    if (heroAlive && dist <= definition.aggroRange * 0.6f) { Aggro(true); break; }
+                    if (!Passive && heroAlive && dist <= definition.aggroRange * 0.6f) { Aggro(true); break; }
                     if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.2f)
                     {
                         state = State.Idle;
@@ -442,6 +446,7 @@ namespace Ashvale.AI
         {
             if (AltTarget != null && hero != null && info.source == hero.gameObject) AltTarget = null;   // the hero hit it: now it's the hero
             if (Stolen != null && state != State.Flee && state != State.Dead) { StartFlee(hero != null ? hero.transform.position : transform.position); return; }
+            if (Peaceful) return;
             if (state == State.Idle || state == State.Return) Aggro(true);
         }
 

@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ashvale.Pit
+{
+    /// <summary>
+    /// The Pit's Blender kit (Art/Resources/PitKit/PK_*.fbx, Blender/tools/pit_kit.py, approved 2026-10-28): loading and
+    /// placing its pieces. A piece's front faces +Z and its origin is where it stands (on the floor, or on a wall's face for
+    /// the wall pieces). The kit is dressing only: the rooms keep their own invisible box colliders for walking and the
+    /// NavMesh; <see cref="Put"/> adds a blocking box only where asked.
+    /// </summary>
+    public static class PitKit
+    {
+        static readonly Dictionary<string, GameObject> cache = new Dictionary<string, GameObject>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => cache.Clear();
+
+        public static GameObject Prefab(string name)
+        {
+            if (cache.TryGetValue(name, out var p) && p != null) return p;
+            p = Resources.Load<GameObject>("PitKit/" + name);
+            cache[name] = p;
+            return p;
+        }
+
+        /// <summary>Is the kit in the build (else the rooms show their stand-in boxes)?</summary>
+        public static bool Ready => Prefab("PK_Floor") != null;
+
+        /// <summary>A piece under <paramref name="parent"/>, turned <paramref name="yaw"/> degrees; with
+        /// <paramref name="block"/> a box collider of that size standing on its origin, on <paramref name="layer"/>.</summary>
+        public static GameObject Put(Transform parent, string name, Vector3 local, float yaw, Vector3? block = null, int layer = 0)
+        {
+            var src = Prefab(name);
+            if (src == null) return null;
+            var g = Object.Instantiate(src, parent, false);
+            g.name = name;
+            g.transform.localPosition = local;
+            g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            if (block.HasValue)
+            {
+                var col = g.AddComponent<BoxCollider>();
+                col.size = block.Value; col.center = new Vector3(0f, block.Value.y / 2f, 0f);
+                g.layer = layer;
+            }
+            return g;
+        }
+
+        /// <summary>The model for something a hand can hold (a dish, a drink, a vial, a scroll, a weapon).</summary>
+        public static string ItemPiece(string id)
+        {
+            switch (id)
+            {
+                case "pit_bread": case "pit_cheese": return "PK_Dish_Bread";
+                case "pit_meat": case "pit_fish": case PitItems.BlindFish: case PitItems.Corpse: return "PK_Dish_Meat";
+                case "pit_fruit": return "PK_Dish_Fruit";
+                case "pit_water": return "PK_Jug";
+                case "pit_antidote": return "PK_Vial_Green";
+                case "pit_heal_potion": return "PK_Vial_Red";
+                case "pit_shiv": return "PK_Shiv";
+                case "pit_bone_club": return "PK_BoneClub";
+                case "pit_chain": return "PK_ChainWeapon";
+            }
+            if (id != null && id.StartsWith("pit_scroll_")) return "PK_Scroll";
+            return "PK_Dish_Stew";   // stew, porridge, anything new
+        }
+    }
+}

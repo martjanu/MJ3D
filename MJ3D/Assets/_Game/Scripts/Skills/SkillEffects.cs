@@ -24,8 +24,16 @@ namespace Ashvale.Skills
                 case SkillKind.Meteor: hero.StartCoroutine(Meteor(s, hero, aim)); break;
                 case SkillKind.Drain: Drain(s, hero, aim); break;
                 case SkillKind.Lance: Lance(s, hero, aim); break;
+                case SkillKind.Ember: PitSpells.Ember(s, hero); break;
+                case SkillKind.Purge: PitSpells.Purge(s, hero); break;
+                case SkillKind.Stillness: PitSpells.Stillness(s, hero, aim); break;
+                case SkillKind.RatSense: PitSpells.RatSense(s, hero); break;
+                case SkillKind.Shadowstep: PitSpells.Shadowstep(s, hero, aim); break;
             }
         }
+
+        /// <summary>Why this can't be cast right now (said, and no mana is spent), or null.</summary>
+        public static string CantCast(SkillDefinition s, Hero hero, Vector3 aim) => PitSpells.CantCast(s, hero, aim);
 
         static DamageInfo Damage(SkillDefinition s, Hero hero, float multiplier = 1f)
         {

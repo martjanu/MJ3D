@@ -58,7 +58,14 @@ namespace Ashvale.Cinematics
             { "The City of Adventurers", "The City of Adventurers" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
             { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
+            { "The Pit", "The Pit" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
+            { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
+            { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
+            { "Chapter VI ending screen", ChapterSixEndKey },
         };
+
+        /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
+        public const string ChapterSixEndKey = "Chapter VI Card";
 
         /// <summary>Editor and development builds show every scene; a player sees the ones watched, plus every scene of
         /// a chapter the save has already left behind.</summary>
@@ -75,8 +82,8 @@ namespace Ashvale.Cinematics
         public static IEnumerable<string> TitlesWithoutKey(IEnumerable<string> titles) { foreach (var t in titles) if (!SeenAs.ContainsKey(t)) yield return t; }
         public static IEnumerable<string> Keys => SeenAs.Values;
 
-        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V" };
-        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day" };
+        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI" };
+        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -258,9 +265,10 @@ namespace Ashvale.Cinematics
             Add("Free", "The hold · the Chained Hall", "The last chain falls: Ezra stands up out of it — and doesn't know the way out", FreedScene);
             Add("Clear Water", "The ghost galleon · the deck", "Up on deck with Ezra: the fog is gone, and a boat is the only way off — by a full moon", () => OnDeck(() => DeckClearCutscene.Play()));
             Add("By Moonlight", "The ghost galleon · the port rail", "The boat goes down, the three of you row away from her — and on to the harbour", () => OnDeck(() => LowerBoatCutscene.Play()));
-            Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city, and the end of Chapter IV", () => OnVellmark(() => HarbourCutscene.Play()));
 
             chapterOf = 5;
+            // arriving in Vellmark opens Chapter V's page (the user, 2026-10-28)
+            Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city", () => OnVellmark(() => HarbourCutscene.Play()));
             Add("Ruler's Day", "Vellmark · Lantern Way and the square", "The first morning: bunting, stalls, and the herald calling the lists", () => OnVellmark(() => FestivalOpeningCutscene.Play()));
             Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(() => GovernorSpeechCutscene.Play()));
             Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(() => KaelTauntCutscene.Play()));
@@ -269,6 +277,21 @@ namespace Ashvale.Cinematics
             Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(() => EzraAttackCutscene.Play()));
             Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(() => CaptureCutscene.Play()));
             Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
+
+            chapterOf = 6;
+            // the user's notes for Chapter VI (2026-10-28)
+            Add("The Pit", "The Pit · floor 6", "He comes to on the cold stone and tries to understand where he is", () => OnPit(6, pm => PitArrivalScene.Play()));
+            Add("Over the Edge", "The Pit · the hole", "One look down the hole: the drop, floor after floor, to the Bottom and two eyes", () => OnPit(6, pm => PitDiveScene.Play()));
+            Add("The First Platform", "The Pit · floor 6", "The slab comes down the shaft on its chains, the food laid out on it", () => OnPit(6, pm => { pm.StagePlatform(6); PitFirstPlatformScene.Play(); }));
+            Add("A Rider", "The Pit · floor 6", "Someone riding the slab on down, past the food", () => OnPit(6, pm => { pm.StagePlatform(6); pm.AddTestRider(); PitRiderScene.Play(); }));
+            Add("The Drip", "The Pit · floors 13 to 32", "The first floor of a new depth: water down every wall", () => OnPit(15, pm => PitStageScene.Play(Pit.PitScenes.StageDrip)));
+            Add("The Rot", "The Pit · floors 33 to 56", "The first floor of a new depth: what reaches it has gone bad", () => OnPit(40, pm => PitStageScene.Play(Pit.PitScenes.StageRot)));
+            Add("The Hungry", "The Pit · floors 57 to 80", "The first floor of a new depth: nothing comes this far", () => OnPit(64, pm => PitStageScene.Play(Pit.PitScenes.StageHungry)));
+            Add("The Bottom", "The Pit · the Bottom", "Below the last floor: the black", () => OnPit(81, pm => PitStageScene.Play(Pit.PitScenes.StageBottom)));
+            Add("In the Dark", "The Pit · the Bottom", "Two eyes in the black; a light; a woman sitting against the wall", () => OnPit(81, pm => { NearNyx(pm); NyxFoundScene.Play(); }));
+            Add("Nyx Stands", "The Pit · the Bottom", "Fed and clean, Nyx gets to her feet", () => OnPit(81, pm => { NearNyx(pm); NyxStandsScene.Play(); }));
+            Add("Out", "The Pit · floor 0", "The guards go for him; Nyx kills them all, and kicks the staff door open", () => OnPit(0, pm => { pm.EnsureNyx(true); PitEscapeScene.Play(); }));
+            Add("Chapter VI ending screen", "The Pit", "Statistics card at the end of the chapter", EndingScreen6);
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>
@@ -571,6 +594,45 @@ namespace Ashvale.Cinematics
             while (StoryScreen.IsOpen) yield return null;
         }
 
+        /// <summary>To the Pit (a throwaway game: nothing saved), onto a floor, then the scene.</summary>
+        IEnumerator OnPit(int floor, System.Action<Pit.PitManager> play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.PitScene)) { Status("The Pit isn't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs != null && (SceneManager.GetActiveScene().name != GameSession.PitScene || gs.IsTraveling)) yield return Go(GameSession.PitScene, GameSession.ArriveChapter6);
+            for (float t = 0f; t < 8f && (Pit.PitManager.Current == null || Pit.PitManager.Current.World == null); t += Time.unscaledDeltaTime) yield return null;
+            var pm = Pit.PitManager.Current;
+            if (pm == null || pm.World == null) { Status("The Pit didn't load."); yield break; }
+            yield return new WaitForSecondsRealtime(0.3f);
+            if (pm.HeroFloor != floor || pm.Aboard) pm.GoToFloor(floor);
+            yield return new WaitForSecondsRealtime(0.5f);
+            play(pm);
+            yield return WaitForCutscene(3f);
+        }
+
+        /// <summary>Nyx sitting in her nest, and the hero a few steps from her.</summary>
+        static void NearNyx(Pit.PitManager pm)
+        {
+            var nyx = pm.EnsureNyx(false);
+            if (nyx == null) return;
+            var nest = pm.FloorCenter(pm.World.Bottom) + Pit.PitRoom.NyxNest;
+            GameSession.PlaceHero(nest + new Vector3(-3.4f, 0f, -3.4f), 45f);
+        }
+
+        /// <summary>The Chapter VI card, in the Pit (the gallery's version: nothing saved, back to the gallery).</summary>
+        IEnumerator EndingScreen6()
+        {
+            var gs = GameSession.Current;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.PitScene)) { Status("The Pit isn't built yet."); yield break; }
+            if (gs != null && (SceneManager.GetActiveScene().name != GameSession.PitScene || gs.IsTraveling)) yield return Go(GameSession.PitScene, GameSession.ArriveChapter6);
+            for (float t = 0f; t < 5f && Pit.PitManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.3f);
+            StoryScreen.ShowChapterSixEnding();
+            yield return null;
+            Status("Close the screen to come back.");
+            while (StoryScreen.IsOpen) yield return null;
+        }
+
         IEnumerator FindSunwell()
         {
             var s = GameSession.Current;
@@ -701,7 +763,7 @@ namespace Ashvale.Cinematics
                 string seenText = open == count ? count + " scenes" : open + " of " + count + " scenes seen";
                 var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, (open > 0 ? ChapterSubs[c] : "Not reached yet") + "  ·  " + seenText, MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
-                y += 74f;   // six chapters fit above the rule
+                y += ChapterNames.Length > 6 ? 64f : 74f;   // seven chapters fit above the rule
             }
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);

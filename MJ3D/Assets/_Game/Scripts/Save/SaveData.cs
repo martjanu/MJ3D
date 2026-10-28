@@ -62,6 +62,8 @@ namespace Ashvale.Save
         /// <summary>Chapter II: the pitched camp tent (one at a time).</summary>
         public bool hasCamp;
         public float campX, campY, campZ;
+        /// <summary>Chapter VI: the Pit (floors, prisoners, the platform, the day count). Not started in older saves.</summary>
+        public Pit.PitData pit = new Pit.PitData();
     }
 
     [Serializable]
@@ -128,6 +130,8 @@ namespace Ashvale.Save
         public float bodyTemp, water = 1f;
         /// <summary>Chapter IV, 0..100 (older saves: full).</summary>
         public float sanity = 100f;
+        /// <summary>Chapter VI: poison 0..1 (lowers max health in the Pit). 0 in older saves.</summary>
+        public float poison;
     }
 
     /// <summary>A list of items as one JSON string (a chest's leftovers).</summary>

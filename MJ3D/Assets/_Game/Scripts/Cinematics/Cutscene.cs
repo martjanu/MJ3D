@@ -326,9 +326,16 @@ namespace Ashvale.Cinematics
 
 
         /// <summary>Stable per-character voice pitch (same formula as the dialogue window).</summary>
+        /// <summary>Voices set by ear instead of by the id's hash (the user, 2026-10-28: the captain sounded too low).</summary>
+        static readonly System.Collections.Generic.Dictionary<string, float> PitchByEar = new System.Collections.Generic.Dictionary<string, float>
+        {
+            { "npc_crew_captain", 1.1f },
+        };
+
         public static float VoicePitch(string id)
         {
             if (string.IsNullOrEmpty(id)) return 1f;
+            if (PitchByEar.TryGetValue(id, out var byEar)) return byEar;
             int h = Dungeon.StableHash.Fnv1a(id);
             return 0.75f + ((h & 0x7fffffff) % 1000) / 1000f * 0.7f;
         }

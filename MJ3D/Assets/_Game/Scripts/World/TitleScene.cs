@@ -45,6 +45,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter6()) return 6;
             if (SaveInChapter5()) return 5;
             if (SaveInChapter4()) return 4;
             if (SaveInChapter3()) return 3;
@@ -121,6 +122,20 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>The saved game has reached Chapter VI (the Pit).</summary>
+        public static bool SaveInChapter6()
+        {
+            if (DebugChapter > 0) return DebugChapter >= 6;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.PitScene || (d.flags != null && d.flags.Contains(Pit.PitStory.Started));
+            }
+            catch (System.Exception) { return false; }
+        }
+
         /// <summary>The saved game has reached Chapter V (Vellmark).</summary>
         public static bool SaveInChapter5()
         {
@@ -146,7 +161,23 @@ namespace Ashvale.World
                 yield return StartCoroutine(LoadHomestead());
                 yield break;
             }
-            if (SaveInChapter5() && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene))
+            if (SaveInChapter6() && Pit.PitKit.Ready)
+            {
+                // Chapter VI: looking down the Pit's shaft from above floor 1, the camera circling slowly
+                DayNightLighting.PreviewHour = 23f;
+                center = TitlePitBackdrop.Build();
+                radius = 3f; height = 40f; sideOffset = 2.5f;   // high above the top floor: the whole room and the shaft under it
+                if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; }
+                yield return null;
+                Loaded = true;
+                yield break;
+            }
+            if (SaveInChapter6())
+            {
+                // without the kit: the plain title, in the dark
+                DayNightLighting.PreviewHour = 23f;
+            }
+            else if (SaveInChapter5() && Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene))
             {
                 // Chapter V: Vellmark at lamp-lighting, the camera circling the market square and the cathedral
                 DayNightLighting.PreviewHour = 20.3f;   // just after lamp-lighting

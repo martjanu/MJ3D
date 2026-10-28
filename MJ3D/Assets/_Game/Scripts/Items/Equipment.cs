@@ -51,7 +51,16 @@ namespace Ashvale.Items
         }
 
         /// <summary>How many items equipping this would take off (to check inventory space first).</summary>
-        public int DisplacedCount(ItemDefinition def)
+        /// <summary>Something worn that can't come off stands in the way of wearing <paramref name="def"/> (it would be pushed off).</summary>
+        public ItemInstance StuckFor(ItemDefinition def)
+        {
+            var target = def != null ? TargetSlot(def) : null;
+            if (target == null) return null;
+            var w = worn[(int)target.Value];
+            return w != null && w.Definition.cannotRemove ? w : null;
+        }
+
+                public int DisplacedCount(ItemDefinition def)
         {
             var target = TargetSlot(def);
             if (target == null) return 0;

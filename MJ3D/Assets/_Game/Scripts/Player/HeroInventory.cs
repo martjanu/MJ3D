@@ -361,6 +361,8 @@ namespace Ashvale.Player
             var it = Bag[index];
             if (it == null || !it.Definition.IsBag) return false;
             if (GearLocked()) return false;
+            var stuck = Gear.StuckFor(it.Definition);
+            if (stuck != null) { UIMessageEvent.Warn("You can't take off the " + stuck.Definition.displayName.ToLowerInvariant() + "."); return false; }
             var miss = MissingRequirement(it.Definition);
             if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
             int b = bags[0] == null ? 0 : bags[1] == null ? 1 : -1;
@@ -485,6 +487,8 @@ namespace Ashvale.Player
             var it = Bag[index];
             if (it == null || !it.Definition.IsEquippable) return false;
             if (GearLocked()) return false;
+            var stuck = Gear.StuckFor(it.Definition);
+            if (stuck != null) { UIMessageEvent.Warn("You can't take off the " + stuck.Definition.displayName.ToLowerInvariant() + "."); return false; }
             var miss = MissingRequirement(it.Definition);
             if (miss.HasValue) { UIMessageEvent.Warn($"Requires {miss.Value.minimum} {miss.Value.stat}"); return false; }
             // The item leaves its slot, so one displaced piece always fits; a second needs a free slot.
@@ -510,6 +514,16 @@ namespace Ashvale.Player
             if (!GearIsLocked) return false;
             UIMessageEvent.Warn("No time to change clothes now — the worms are coming! Only food, water and potions.");
             return true;
+        }
+
+        /// <summary>Take a worn piece off and away, not into the bag (the Pit's hands: a weapon put down or dropped).</summary>
+        public ItemInstance TakeOffNow(WornSlot slot)
+        {
+            var it = Gear.Unequip(slot);
+            if (it == null) return null;
+            hero.Stats.RemoveModifiersFrom(it);
+            OnContentsChanged();
+            return it;
         }
 
         /// <summary>Put an item straight on (test scenes): no bag round-trip, no lock.</summary>
@@ -567,6 +581,7 @@ namespace Ashvale.Player
         {
             var it = Gear[slot];
             if (it == null) return false;
+            if (it.Definition.cannotRemove) { UIMessageEvent.Warn("You can't take off the " + it.Definition.displayName.ToLowerInvariant() + "."); return false; }
             if (GearLocked()) return false;
             if (Bag.FreeSlotsFor(it) == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
             Gear.Unequip(slot);

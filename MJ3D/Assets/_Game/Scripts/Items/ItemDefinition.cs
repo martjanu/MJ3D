@@ -154,6 +154,9 @@ namespace Ashvale.Items
         [Tooltip("A fishing rod: lets you fish from piers and the boat (just carry it).")]
         public bool fishingRod;
 
+        [Tooltip("Worn and can't be taken off (Chapter VI: the prisoner's rags). Only the story puts it on or takes it away.")]
+        public bool cannotRemove;
+
         public bool IsLight => lightRange > 0f;
         /// <summary>A lantern that burns oil (not a torch): stays lit whenever it is held, is refilled with oil
         /// (one flask = <see cref="OilSeconds"/> of light), never burns away, and can be set down on the ground.</summary>

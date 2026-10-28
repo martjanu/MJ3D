@@ -20,7 +20,19 @@ namespace Ashvale.Skills
         /// <summary>Drains the enemy nearest the cursor: damage, and the hero heals a share of it.</summary>
         Drain,
         /// <summary>A lance that pierces every enemy in a straight line toward the cursor (damage + slow).</summary>
-        Lance
+        Lance,
+        /// <summary>Chapter VI: a small flame kept burning on the hand — switched on and off; while on it lights the dark,
+        /// singes whoever is close and costs <c>manaPerSecond</c>.</summary>
+        Ember,
+        /// <summary>Chapter VI: drives poison out of the body (<c>poisonCure</c>) at a cost in hunger (<c>hungerCost</c>).</summary>
+        Purge,
+        /// <summary>Chapter VI: the enemy nearest the cursor can't move for <c>rootSeconds</c>.</summary>
+        Stillness,
+        /// <summary>Chapter VI: for <c>duration</c> seconds, food and things nearby show clean (green) or poisoned (red).</summary>
+        RatSense,
+        /// <summary>Chapter VI (Nyx teaches it): in the dark, vanish and come out behind the enemy nearest the cursor
+        /// with a strike.</summary>
+        Shadowstep
     }
 
     /// <summary>How an advanced spell looks different from its basic form (appended values only: saved in assets).</summary>
@@ -130,5 +142,15 @@ namespace Ashvale.Skills
         [Header("Look")]
         [Tooltip("Advanced spells look different from the basic ones: flight, colour, animation.")]
         public SpellStyle style = SpellStyle.Plain;
+
+        [Header("Chapter VI spells")]
+        [Tooltip("Ember: mana spent each second while it burns.")]
+        [Min(0)] public float manaPerSecond;
+        [Tooltip("Purge: poison driven out (0..1).")]
+        [Range(0f, 1f)] public float poisonCure;
+        [Tooltip("Purge: food it burns (0..1 of the stomach).")]
+        [Range(0f, 1f)] public float hungerCost;
+        [Tooltip("Rat Sense: how long the colours last (seconds).")]
+        [Min(0)] public float duration;
     }
 }

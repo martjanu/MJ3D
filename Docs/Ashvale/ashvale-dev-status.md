@@ -1844,6 +1844,7 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - 1,5: the two stand 1.5 m apart, and the cameras are pulled back.
   - **Gallery**: a black curtain (sorting 32000) from the end of one scene until the next has been running 0.5 s, then it lifts over 0.4 s. "Loading…" shows while travelling.
 - **Still primitive shapes, found while checking (models needed)**: the boarding plank (3,9 and play), the scene boat and its oars (4,8 and 4,9), the survivor's canvas bundle (4,1), the falling-debris cubes in Sunwell.
+- After the user's answers: **the captain's voice raised** (`Cutscene.VoicePitch` has a by-ear table: `npc_crew_captain` 1.1, was 0.92; the dialogue window now uses the same function, so he sounds the same in both). **"The City of Adventurers" moved to the Chapter V page** (it opens the chapter, before the other session's Act 3–4 scenes).
 - Checked in the gallery: Sunwell falls (the Great House and the dressed houses), Opening (table, seats, cart gait), He collapses (the faint), The City of Adventurers (oars in his hands). EditMode tests pass; saves unchanged; slot 1; editor on Title.
 
 ## 2026-10-28 — Blender: the menacing Mossfang Hollow entrance and the four Sea Chapel statues (awaiting the user's approval)
@@ -2044,3 +2045,387 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
 - **Scenes**: 888 dead shapes (no mesh, no collider, no children, no other job) — Town 296, Coast 592 — removed; the ones listed in `HouseLevels` (roof/ground/cellar) and `BuildingInterior.roof` were taken off those lists first. Marker objects (empty points the code uses) stay.
 - **Checked**: no broken reference in the 15 build scenes or 17,107 prefab / data / material objects; console clean; EditMode 192/192; played Coast (walked into a house: the roof hides) and Town (the inn's roof hides); saves and `seen_cutscenes.json` unchanged; editor on Title.
 - Not changed: the build never included unused files anyway (Unity ships only what scenes and Resources reach), so the game's size is the same; the project is tidier.
+
+## 2026-10-28 — Chapter VI planning started (no code)
+- The user gave the Chapter VI base and answered most questions: `Docs/Ashvale/ashvale-chapter6-design.md` (choices marked "(default)" are still to confirm). The Rogue is **Nyx Calloway** (world story updated).
+- Nyx's model (**approved 2026-10-28**; export with `export("nyx")` when Chapter VI is built): `Blender/tools/ch6_people.py` (on `act3_people.py`'s tools, base `rogue_f`) → `Blender/Nyx.blend`, previews `Blender/previews/nyx_{34,front,side,back}.png`. Not exported. Our own design; the user's reference picture (an anime character) only gave the mood.
+- Same day: the design doc now has every answer (platform 30 s once a day, poison −5 %/sleep, death on the same floor, 5 zones, lamps on some floors, rats/centipedes/blind fish/bats, Old Corvin Ash, Ember (toggle) / Purge / Stillness / Rat Sense + Nyx's Shadowstep, floor 0 = kitchen + guard post + chain machine, the drain as the way out, four cutscenes). **Build plan for review**: `Docs/Ashvale/ashvale-chapter6-build-plan.md` (steps A–H; three questions at its end). No code yet.
+- Same day: **prisoners** (the user: 200 × 2 at the start, looking like people fighting to survive). `Blender/tools/ch6_prisoners.py` (on `ch6_people.py`): first 12 of about 20 types — worn out, beaten, mad, killers — KayKit bases without their gear, clothes recoloured to rags (worn/mad also sallow skin and dark hair), pieces by kind (bandages, sling, black eye, crutch, shackles with broken chains, chains round the body, wild hair, beards, scars, war paint, sack mask, shiv, bone club, blanket, rag hood). Review sheet `Blender/previews/prisoners_sheet.png`; palettes in `Blender/vellmark/tex/pr_*.png`. Awaiting approval; not exported.
+- Same day: **the Pit is 80 floors × 4 prisoners (320)** instead of 200 × 2 (the user). The hero's move order is now **6 → 24 → 13 → 60 → 78 → 1 → 40**; zones Ledge 1–12, Drip 13–32, Rot 33–56, Hungry 57–80, then the Bottom; food often gone by about floor 40. Both Chapter VI docs updated.
+- Same day: the first 12 prisoners **approved**; 8 more made (each kind's 4th and 5th: an old priest, a fallen noble in a rag hood and shackles, a bandaged lamplighter, a bandaged soldier woman, a mad bard with a rag doll, a mad hermit, a scarred ex-guard with a bone club, a hooded killer in chains). All 20 on `Blender/previews/prisoners_sheet.png`, awaiting approval; not exported.
+- Same day: the platform's load **changes every day but the amount stays nearly the same** (the user): drawn anew from floor 0's pool up to a near-fixed food total (±10 %). Both Chapter VI docs updated.
+- Same day: **decor details** list added to the build plan's art section (per zone, the Bottom, floor 0, lighting and air), at the user's request.
+- Same day: **all 20 prisoner types approved** by the user (`Blender/tools/ch6_prisoners.py`, `Blender/Nyx.blend`); exported to Unity when Chapter VI is built.
+- Same day: the build plan's three questions answered (one scene; stand-ins in B–F, Blender in G; Chapter VI right after Chapter V's card and from Continue). The plan is ready; building waits for the user's go.
+
+## 2026-10-28 — Chapter VI step A: the Pit simulation (built, tested; nothing in a scene yet)
+- `Scripts/Pit/`:
+  - `PitData` is the saved state: floors count from the top; prisoners with look, temper, health, satiety, poison and both hands; the platform's dishes in 6 sectors; the day; the hero's floor and moves.
+  - `PitTuning` holds the numbers: 80 floors × 4; gas every 3 days; hero order 6-24-13-60-78-1-40; stops of 30 s; 205 portions a day ±10 %; one portion = half a stomach; −0.5 a day; starving −0.12 health a day; poison −5 % per sleep.
+  - `PitWorld` holds the rules:
+    - `NewPit`: temper by zone; looks match temper (the 20 prisoner types); Old Corvin Ash is one of floor 1's four.
+    - `LoadPlatform`: a new mix every day, the amount nearly fixed, some food spoiled; water, now and then an antidote or a scroll.
+    - `Stops`: only where someone is alive, and always at the Bottom.
+    - `EatAt`: off-screen floors eat; the cruel go first and greediest; the badly poisoned take an antidote.
+    - `EndDay`: hunger, starving, poison shed, the odd murder by a cruel prisoner, the desperate riding further down.
+    - `Gas`: everyone alive to a random floor, the hero by the order, the Bottom never touched, Corvin stays.
+    - `EffectiveMaxHealth`: max HP × (1 − poison), never below 1.
+- **Tuned by simulation** (5 seeds × 40 days): the food runs out around **floor 38–39** (most days 31–44); the Pit stays at 270–320 alive.
+- **New (my proposal, in the design doc)**: at each gassing the dead are carried out and new prisoners take their places. Without it the Pit fell to about 130 and then food reached the bottom.
+- **Save**: `SaveData.pit` is a new optional section, kept in `GameSession.PitState`. Saved only once started; old saves load without it.
+- **Tests**: `PitTests` (11) — the start, the stops, the daily load (200 days), the food line, the hero's order, the Bottom, the arrivals, poison, determinism, the save round trip, old saves. EditMode **203/203**.
+- Same day: the new-arrivals rule **approved** by the user.
+- Same day, step A extended (the user's new rules):
+  - **The dead can be eaten**: `PrisonerData.corpseMeat`, 6 portions; it poisons. The starving prisoners eat them at night.
+  - **Healing potions** on the platform.
+  - **Prisoners grab items into a free hand** (by temper) and use antidotes or potions when needed, so little reaches the deep floors.
+  - **A per-prisoner `reaction` to the hero**: talks, ignores, wary, attacks; weighted by temper but varied.
+  - **`sadist`**: cruel for fun, hurts a floor-mate at night.
+  - Re-checked: the food usually runs out at floors 41–44; the Pit stays above about 270.
+  - Docs: the everyday life of prisoners, and the floor number scratched big into the wall of every floor.
+  - Tests: `PitTests` now 14; EditMode **206/206**.
+
+## 2026-10-28 — Chapter VI step B: the Pit scene, the platform, riding (built, play-checked; stand-in shapes)
+- **Scene** `Scenes/Chapter6 Pit/Pit.unity` (menu "Ashvale/Build Chapter VI Pit (scene)", `Editor/PitBuilder`):
+  - a dim light, linear fog, and the "Pit" root with `PitManager` + a runtime `NavMeshSurface` (children's colliders, Ground + Wall)
+  - stand-in materials in `Materials/Pit`
+  - in the build list; `GameSession.PitScene = "Pit"`
+  - Play in it starts a throwaway game on floor 1
+- **`PitRoom`** (built at runtime, one per floor, 5.5 m apart; floor 1's ground at y = 0):
+  - the slab round the 4.4 × 6 m hole, with a dark rim
+  - 4 walls
+  - **the floor number scratched big into the back wall**: segment strokes, each end jittered, some scratched twice, the whole number tilted; seeded per floor
+  - a lamp on 90 / 60 / 35 / 12 % of floors by zone
+  - capsule stand-ins for the living (step D replaces them)
+- **`PitPlatform`**: slab + 4 chains up out of sight. Right-click it from the hole's edge while it's at your floor, or just leaving, and the hero jumps on.
+- **`PitManager`**:
+  - Builds only the floors around the hero or the platform (one above, two below). Floors above are drawn as shadows only, so the camera sees in.
+  - Rebuilds the NavMesh on landing.
+  - Each morning at 8:00 the run begins. The floors above are worked out at once; the platform comes into view and waits 30 s at the hero's floor. Out of sight, the rest is worked out at once.
+  - **Riding**: stops only where someone is alive, and at the Bottom. At a stop, a right-click on that floor steps off (hops there, back under the rig).
+  - Midnight = the Pit's night (`PitWorld.EndDay`); on gassing nights the hero wakes on the next floor of the order.
+  - No saving while riding (`SaveBlockedReason`). `HeroLight` treats the Pit as dark.
+- **Play-checked** in the editor (stops shortened to 3 s for the test):
+  - floors 2 and 3 emptied; at 8:00 the platform came down to floor 1
+  - jumped on, rode 1 → 4 → 5 … → 10, passing 2 and 3
+  - stepped off at floor 10 (on the NavMesh, input back, parent the rig)
+  - "10" scratched on the wall
+  - the night of day 3: woke on floor 6, Pit refilled to 320
+- **My fixes during the check**:
+  - `HeroLight` assumed a dungeon manager whenever "in a dungeon" (the Pit has none)
+  - the ceiling slab hid the room from the camera
+  - a jump could race the leaving platform
+  - stepping off would have detached the hero from the persistent rig
+- Saves and `seen_cutscenes.json` unchanged; editor on Title.
+- **Still for later steps**: the floor-0 slab is only a slab (step F); the Bottom just stops the platform (the climb is step F); the prisoners are capsules (step D); the hero's hands, the sectors and eating are step C; real art is step G.
+
+## 2026-10-28 — Chapter VI step C: two hands, the sectors, eating, thirst, poison (built, play-checked; stand-ins)
+- **Decided by the user**:
+  - thirst counts, with water only from the platform
+  - eating is a race with the floor-mates
+  - death loads the last save (the user will explain story-line saves and checkpoints later)
+  - the Chapter V confiscated belongings are gone for good
+- **The hands** (no inventory in the Pit):
+  - `PitData.heroMain/heroOff` (saved), with the rules in `PitItems`: names; what a thing does; take one portion, a whole jug or one of anything else; weapons to the main hand, the rest to the off hand first; put down; use one.
+  - `PitHero`: whether he can use it now (not at full, not a scroll he can't read yet); its effects (`HeroSurvival.Eat`, `HeroDesertNeeds.Drink`, poison, antidote, healing potion); eating that takes 2 s and stops on a hit.
+  - The main hand's weapon is worn as the real weapon (`HeroInventory.TakeOffNow` new; `WearNow`).
+  - `PitHandsHud`: both hands bottom left, with Use (keys 1/2) and Put down; above them a "Jump onto the platform" / "Step off here" button.
+  - The inventory window doesn't open in the Pit ("No pack, no pockets…").
+- **The platform's 6 sectors**: `PitPlatform` (rebuilt, no longer clickable itself) holds 6 `PitSector` colliders with today's dishes drawn on them (stand-ins).
+  - Right-click a sector from the rim while it waits, or from on board, to open `PitSectorPanel`: each dish with Eat / Drink / Read and Take.
+- **The race**: `PitWorld.PrisonerTakesOne` — while it waits, the floor's living take a portion every 3.5 s until fed, with a line now and then.
+- **Floor items**: `PitData.floorItems` (saved). Things put down lie where they fell (`PitFloorItem`, right-click to pick up); prisoners will use these in step D.
+- **Poison**: `Survival/HeroPoison` (only in the Pit).
+  - Max HP is re-applied after every stat push: max × (1 − poison), never below 1.
+  - −5 % each night; saved in `SurvivalData.poison` (0 in old saves).
+  - HUD gauge "Poison" in the sanity slot, with a new icon `HudIcons/hud_poison.png` (generated by the builder).
+- **Thirst**: `HeroDesertNeeds.ThirstOnly` while the Pit is loaded.
+- **Weapons**: `Data/Items/Pit/pit_shiv` (5 dmg, 0.6 s, reach 1.2), `pit_bone_club` (7, 1.1 s), `pit_chain` (6, 0.9 s, reach 1.9). Made by the builder and in the game database.
+- **Tests**: `PitTests` now 17 (hands, the race, the weapons are real); EditMode **209/209**.
+- **Play-checked** in the Pit:
+  - ate from a sector through the window
+  - took a jug and bread into the hands; ate from the hand (food 30 → 79 %); drank (water 20 → 53 %, 3 drinks left)
+  - picked a shiv up from the floor, worn as the weapon (5 dmg); put it down: weapon off, lying on the floor
+  - poison: max HP 120 → 60 → 1 → 96, and +10 max HP under 20 % poison gives exactly 104
+  - floor-mates fed themselves from the platform while it waited
+  - saves unchanged; editor on Title
+- **Not yet**:
+  - reading scrolls (step E)
+  - eating the dead (needs real prisoners and bodies, step D)
+  - prisoners picking up floor items (step D)
+  - UI art (step G)
+
+## 2026-10-28 — Chapter VI step D: the prisoners played out, the dead, rats (built, play-checked; stand-in looks)
+- **`PitPrisoner`**: the living on the hero's floor become real characters. Underneath is an enemy (`EnemyFactory` with `pit_prisoner` / `pit_killer`); killers and the armed use the stronger one.
+  - **`EnemyAI.Passive`** (new): it doesn't go for the hero on sight, only when hurt. Those whose `reaction` is Attacks aren't passive.
+  - **Their days**: they wander, stand, face a wall and scratch the tally.
+  - **The platform**: when it stops they walk to the rim and take a portion every 3.5 s until fed; those still hungry eat the rest as it leaves.
+  - **Scavenging**: the starving eat from a body; the neutral and the cruel pick up what's lying about.
+  - **Cruel for fun**: they go after a floor-mate every 25–45 s. The harm is drained straight from health, so the enemy underneath stays calm.
+  - **Meeting the hero**: by `reaction` — a line (friendly; Corvin has his own), keeping away (wary), a threat (attackers), muttering (the mad).
+  - Their health and hunger live in `PrisonerData` (saved).
+- **Death**: `alive` false, 6 portions of meat, what they held falls to the floor. The enemy's loot window is removed; the body becomes a **`PitBody`**.
+  - Right-click it to eat for 2 s: it fills, it poisons.
+  - Floors in view show their dead as stand-in bodies too.
+- **Rats**: the existing Giant Rat, by zone (Ledge 0–1, Drip 0–1, Rot 1–3, Hungry 0–2). A killed rat is a body with one portion (poison 0.15).
+- **Looks** (`PitLooks`): until step G exports the 20 approved prisoner models (`Visuals/V5_pr_*`), each wears its KayKit base (the Vellmark person it was made from), greyed. Corvin wears the old smith.
+- **Builder fix (mine)**: opening the new scene in Single mode unloads assets nothing refers to yet, so the enemy definitions made just before came through empty. They're now made after the scene opens.
+- Other floors in view keep capsule stand-ins. The hero's floor is played out (spawned on landing, gone when he boards).
+- **Tests**: `PitTests` 18 (every look has a model; the prisoner enemies have no pack alert and no loot); EditMode 209 + 1 new, all passing.
+- **Play-checked**:
+  - floor 1: 4 prisoners (Corvin passive), and an attacker went for the hero
+  - a killed prisoner became a body: its antidote fell to the floor, +10 XP; eating from it took food 20 → 69 % and poison 0 → 12 %
+  - hungry prisoners walked to the rim and ate their fill
+  - floor 45 (the Rot): 4 prisoners and 2 rats; a killed rat became a body with 1 portion
+  - saves unchanged; editor on Title
+- **Not yet**:
+  - centipedes, blind fish and bats (Blender models for approval, step G)
+  - prisoners riding the platform and jumping aboard as the hero rides past (with the climb, step F)
+  - speech as on-screen messages, not bubbles (step G)
+
+## 2026-10-28 — Chapter VI step E: the five spells, learning them, the rags (built, play-checked)
+- **New spell kinds** (appended to `SkillKind`: Ember, Purge, Stillness, RatSense, Shadowstep) and fields (`manaPerSecond`, `poisonCure`, `hungerCost`, `duration`). The effects are in `Skills/PitSpells`.
+  - `SkillCaster` now asks `SkillEffects.CantCast` **before** spending mana: Purge with no poison, Stillness with nobody in range, Shadowstep outside the dark or with nobody in reach — refused, with a reason, no mana spent.
+  - **Ember** `skill_pit_ember` (`HeroEmber`): cast once to light, again to put out. While lit: a flickering point light, 6 fire damage a second to enemies within 2.2 m, 1.5 mana a second (about −0.75 net with this hero's regeneration). It gutters out when the mana is gone.
+  - **Purge**: −10 % poison, −15 % food; 30 mana, 20 s.
+  - **Stillness**: roots the enemy nearest the cursor for 4 s (range 10). Hitting a passive prisoner makes it hostile, as any blow does.
+  - **Rat Sense**: for 20 s, glowing marks over everything edible in sight — the platform's dishes, the floor's things, the bodies. Green is clean, red poisoned; the dead are always red.
+  - **Shadowstep** (`skill_pit_shadowstep`, Nyx teaches it in step F): only in the dark (no Ember lit, no lamp reaching you); out behind the enemy nearest the cursor, 30 × spell power, 50 % crit at ×2; range 9, 8 s.
+- **Learning**:
+  - Scrolls from the platform are **read** from a hand (`pit_scroll_X` → `skill_pit_X`), learned and put on the first free slot.
+  - **Writing scratched on a wall** (`PitWallWriting`, about 1 floor in 5, the spell by zone): 3 s of reading, a 60 % chance to make it out, else "try again".
+  - **The Pit wipes the hero's spells** when it begins (`SkillCaster.ForgetAll`, only on the first creation of the Pit state).
+- **The prisoner's rags** (the user): `item_prisoner_rags` (Chest, armour 1), put on when the Pit begins. New `ItemDefinition.cannotRemove`: `Unequip` refuses, and equipping into that slot refuses (`Equipment.StuckFor`). Only the story (`WearNow`/`TakeOffNow`) changes it.
+- **Old Corvin Ash** is now `EnemyAI.Peaceful` (new: never fights, even when hit) and invulnerable — Stillness had made him hostile.
+- **Tests**: `PitTests` 20 (the spells exist and every scroll teaches one; the rags don't come off).
+- **Play-checked**:
+  - arrival wiped the spells; the rags were worn and couldn't be removed
+  - read the Ember scroll from a hand → learned, on Q; Ember lit and drained mana, then went out
+  - Purge refused with no poison (no mana spent); with 50 % poison it took it to 40 % and food 95 → 79 %
+  - Stillness hit, and refused out of range
+  - floor 57 (dark, with writing): read the wall → learned; Shadowstep came out 1.2 m behind a prisoner and killed it (strong test hero: **Shadowstep's damage to be balanced**)
+  - Rat Sense: 9 green, 3 red marks
+  - saves unchanged; editor on Title
+
+## 2026-10-28 — Chapter VI step F: Corvin, the Bottom, Nyx, the climb, floor 0, the escape (built, play-checked; stand-in looks, no cutscenes)
+- **Story** in `Pit/PitStory` (ids are permanent):
+  - flags: `ch6_met_corvin`, `ch6_bottom_reached`, `ch6_nyx_met`, `ch6_nyx_up`, `ch6_shadowstep_taught`, `ch6_floor0`, `ch6_escaped`, `chapter6_done`
+  - numbers: `ch6_nyx_poison` (starts at 100) and `ch6_nyx_food` (starts at 0)
+  - quests (flag objectives, handed in on the spot): `q_ch6_bottom`, `q_ch6_nyx`, `q_ch6_escape`
+- **NPCs** (stand-in looks until step G):
+  - `npc_corvin` (Old Corvin Ash, floor 1, `dlg_pit_corvin`): tells you about the Bottom and starts `q_ch6_bottom`.
+  - `npc_nyx` (`dlg_pit_nyx`) lies in the nest at the Bottom.
+- **Feeding Nyx** happens in talk, from your hands (`nyx_feed_main` / `nyx_feed_off`, plus `nyx_status`):
+  - a portion of food = +50 food, and spoiled food adds its poison
+  - an antidote = −40 poison
+  - water and healing potions help but don't get her up; she refuses the dead
+  - each night she gets hungrier (−50) and sheds 5 poison
+- **Nyx stands** at poison 0 and food 100:
+  - she becomes `NyxCompanion` (follows you, rides the platform, blinks behind enemies, 45 damage, never drops below 1 HP, heals in the dark)
+  - talk then teaches **Shadowstep** (`nyx_teach`)
+- **The climb**: at the Bottom the platform rises fast without stopping (9 m/s), waits 6 s at floor 1 (the only place to get off), then goes on to floor 0.
+- **Floor 0** (the kitchen room with a ceiling): the staff spawn (`pit_guard` ×3, `pit_cook` ×2; stats ×3 if you come alone).
+  - Nyx attacks everyone on floor 0.
+  - The **drain** (`PitDrain`) under the kitchen → `Escape`: the flags are set, the quest is handed in, the game saves at the chapter end, and the Chapter VI ending card shows ("THE PIT OF TEN THOUSAND STEPS" → "To be continued: Chapter VII").
+- **Tests**: `PitTests` 21 (the story's quests, NPCs and talk are wired, every custom action in Nyx's talk is registered, Shadowstep exists). EditMode **213/213**.
+- **Play-checked in one run**:
+  - Corvin's talk started the quest
+  - at the Bottom the quest was handed in and Nyx was there
+  - 3 antidotes took her poison 100 → 0; 2 portions took her food 0 → 50 → 100; she stood, the companion took over, and `q_ch6_escape` became active
+  - she taught Shadowstep
+  - boarded at the Bottom (Nyx rode too); it rose, stopped at floor 1, then went on to floor 0
+  - stepped off: the staff spawned and Nyx killed all five (hero 128 → 68 HP)
+  - the drain → escaped, the chapter done, the ending card
+  - saves unchanged (md5); editor on Title
+- **Open** (for G/H or the user):
+  - cutscenes (arrival, first platform, Nyx at the Bottom and standing up, floor 0 and the escape: the user's notes)
+  - Nyx's and the prisoners' real models
+  - prisoners jumping aboard the rising platform (not built)
+  - Shadowstep balance
+  - the rags after the escape
+  - story-line saves and checkpoints (the user will explain)
+  - the Pit's title backdrop and music
+
+## 2026-10-28 — Chapter VI creatures: cave centipede, blind fish, bat (approved by the user, exported; not wired in yet)
+- Built in this session (cc-fork) on the user's word, agreed with the Chapter VI session: `Blender/tools/pit_creatures.py` (reuses `ch2_creatures.py`'s helpers) → `Blender/PitCreatures.blend`; previews `Blender/previews/pit_{centipede_34,centipede_side,blindfish_34,blindfish_side,bat_34,bat_top}.png`.
+  - **Centipede** (~1.2 m): 12 red-brown plates with dark seams, 24 amber legs grouped two to an animated leg (`Leg_L0–5` / `Leg_R0–5`), curved antennae, venom claws, trailing last legs as `Tail`.
+  - **BlindFish** (~0.4 m, swims at z 0.1): slim, pale, skin over the eyes, pink gills, fins faced both ways; `Tail` = the caudal fin.
+  - **Bat** (~1.1 m span, body at z 1.4 like the vulture): fur body, big ears, nose leaf, fangs, glowing red eyes; wings are `Leg_L0` / `Leg_R0` (arm, three fingers, membrane both ways); a small tail membrane.
+- Exported to `Art/Resources/Creatures/{Centipede,BlindFish,Bat}.fbx`. `Editor/PitCreatureSetup` (menu "Ashvale/Chapter 6/Set Up Pit Creature Materials") makes `Art/Creatures/<Name> Materials` and remaps them; the bat's eyes emit.
+- Checked in Unity: `CreatureVisual.Build(kind, …, modelName)` finds Body, legs (centipede 12, bat 2 wings) and Tail for all three; the colours match the renders when the enemy's tint is its own hide colour (centipede 0.55/0.30/0.18, fish 0.90/0.86/0.84, bat 0.42/0.37/0.35). Credits updated.
+- **For the Chapter VI session**: enemy definitions, `creatureModel` names and zone spawns (PitManager/PitBuilder). A `CreatureKind` is still needed for each: the bat flies and flaps like the Vulture; the fish's tail should sway like the Snake's.
+
+## 2026-10-28 — Chapter VI music: the Pit, the Bottom, the escape (the user listened and kept all three; not hooked to the scene yet)
+- Written and rendered by this session (cc-fork), agreed with the Chapter VI session, following the design doc's default three tracks: `Tools/render_dark_music.py` gains `pit()`, `pit_bottom()` and `pit_escape()` (fixed seeds), plus a loudness target per piece (`Piece.lufs`, default −19).
+  - **Pit** (64 s, C minor): contrabass drone, very low slow strings (Cm Ab Fm G Cm Eb/Bb Ab Gm), a bassoon walking down every 16 s, drips (high harp and celesta with echoes), and an iron toll far up the shaft at 12 s and 44 s.
+  - **PitBottom** (64 s, −25 LUFS, near silence): a hum of voices over a bass drone, and a single note in the dark now and then.
+  - **PitEscape** (29.1 s = 16 bars at 132 bpm, −16.5 LUFS): string and pizzicato eighths, timpani, taiko, low toms with a fill every 4 bars, brass on the changes, a rising horn line with strings an octave up from bar 9.
+- `MusicKind` appended: `Pit`, `PitBottom`, `PitEscape`. Recordings in `Resources/Audio/Music/{Pit,PitBottom,PitEscape}/`, streamed, seamless loops. Synth fallbacks in `SynthClips.Music`: the cave score for the Pit and the Bottom, a C-minor pad for the escape. EditMode 213/213 (the every-music-has-a-recording test covers them). Listening page `Tools/listen_pit_music.html` (git-ignored).
+- **For the Chapter VI session**: `AudioDirector` still plays `CaveDeep` in the Pit scene and on its title. Wanted: `Pit` on floors 1–80, `PitBottom` below 80, `PitEscape` from the rising platform to the end of the escape, and `Pit` for the title. The design asks for "darker and quieter the deeper you go", which a volume step per zone would give.
+
+## 2026-10-28 — Chapter VI sounds: the Pit (assets and calls ready; the hooks are the Chapter VI session's)
+- On the user's word (the real-world-sounds rule), agreed with the Chapter VI session. Three CC0 downloads with the user's OK: JaggedStone's loopable dungeon ambience (wind and drips; 94 s, seamless, made 6 dB quieter), AntumDeluge's large wings flap (cut into its three flaps), and qubodup's squeaky rat (attack, pain, death).
+- New `SfxKind`s, appended after Bell: `ChainRattle` (synth: small clinks running over a grind), `WingFlap`, `Squeak` (gain 0.35), `Chitter` (rubberduck bug_01–04), `Cough` (rubberduck cough_01–03, gain 0.6), `Scratch` (synth). Each has a synth fallback. New `AmbienceKind.Pit` (the recording; the synth falls back to the cave bed).
+- `Audio/PitSounds` has one call per event: the platform starting, moving (chains and winch, rationed), stopping and jolting at the Bottom; hopping on and off; scratching the wall; prisoners coughing; the gas; the drain; catching a fish; the rat, centipede and bat at idle, attack, hurt and death; bats' wingbeats.
+- The exact hook points (PitManager StartRun/Descend/Reached/Leave/Hop, PitWallWriting, PitWorld.Gas, PitDrain, PitPrisoner, the creatures, the Pit ambience in AudioDirector) were sent to the Chapter VI session to add. Not play-checked yet. When this was written the project didn't compile because of that session's unfinished `PitDressing`, so the tests weren't run.
+
+## 2026-10-28 — Chapter VI step G, part 1: the people and the Pit kit (approved, exported, in the game)
+- **People**, all from the approved Blender sources, built by the same pipeline as Chapter V's people (`Blender/tools/ch6_*.py` → `Art/Chapter5/V_<name>.fbx` + `Textures/vm_<name>.png` → `Resources/Visuals/V5_<name>` via `VellmarkVisualsBuilder`):
+  - Nyx and the 20 prisoner types (approved earlier); menu "Ashvale/Build Chapter VI people (Nyx, prisoners)".
+  - New and approved today: `pit_guard` (charcoal uniform, red armband, studded club, keys), `pit_cook` (cap, bloodied apron, cleaver) and `corvin` (Old Corvin Ash: grey, long beard, blanket, stick), in `Blender/tools/ch6_staff.py`.
+  - Wired up: `npc_nyx` → V5_nyx, `npc_corvin` → V5_corvin, enemies `pit_guard`/`pit_cook` → their prefabs (`PitBuilder` sets the same). `PitLooks` now finds every prisoner's own model.
+  - The prisoners seen through the hole are their real models, not capsules; the dead lie in their own look, held in the death pose.
+  - The exports run in **background Blender** (`blender -b`), so the live Blender window stays free for another session. The FBX export leaves `.fbm` texture-copy folders, which are deleted (earlier exports have none).
+- **The Pit kit**: `Blender/tools/pit_kit.py` → `Blender/PitKit.blend` → `Art/Resources/PitKit/PK_*.fbx`, 65 pieces, approved by the user. Materials come from `Editor/PitKitSetup` (menu "Ashvale/Chapter 6/Set Up Pit Kit Materials", generated from the script's colour table).
+  - **Structure**: floor with the worn rim, solid floor, a rough-block wall, the platform with its six sector stones, 6 m of chain (tiled up the shaft), sconce, dying lamp, candles.
+  - **Decor everywhere**: beds, blanket heap, bucket, bowl, broken jug, bones, skull, bone pile, shackles, wall ring, crate, chest, boxes, puddle, moss, mushrooms.
+  - **Zones**:
+    - Ledge: game board, pebble altar, rag doll.
+    - Drip: lime and a rag line.
+    - Rot: food heap, rat hole, rat nest, barricade.
+    - Hungry: stakes, blood, drag marks, a body under a sheet.
+    - Bottom: black pool, chain end, rest stones, glowing fungus, belongings, Nyx's nest.
+  - **Floor 0**: oven, kitchen table, guard table, chain machine, drain grate, sacks, barrels, hanging meat, pots shelf, keys board.
+  - **Dishes and weapons**: stew, bread, meat, fruit, jug, the green and red vials, scroll, shiv, bone club, chain.
+  - Previews are in `Blender/previews/pitkit_*.png`.
+  - **Axes**: Blender's -Y comes out as Unity +Z, and Unity X is Blender's mirrored.
+- **Code**:
+  - `Pit/PitKit` loads and places pieces, and maps each hand-held item to its model. Cheese, fish and porridge reuse bread, meat and stew; their own models could be added later.
+  - `Pit/PitDressing` dresses each floor by zone from the seed: beds, buckets, bowls, chains, moss, bones and each zone's own pieces. The Bottom and the kitchen are placed by hand.
+  - `PitRoom`, `PitPlatform` and `PitFloorItem` use the kit, and keep their invisible boxes for walking and the NavMesh. Crates, chests, boxes and barricades block.
+  - Without the kit, they fall back to the old shapes.
+  - The scratched number and the wall writing are deeper, to show over the rough blocks.
+  - **Drip lime**: the camera looks down through the ceilings, so the lime can't hang from them. It stands on the floor instead, in a puddle.
+  - `PitBody.Attach` no longer uses `??` on a component (Unity's fake null).
+- **Tests**: `PitTests` 22 (every kit piece the code names exists, and every look has its model). EditMode **214/214**.
+- **Play-checked** with a temporary camera: floor 1, 23, 64, the Bottom and floor 0, all in the game's light. Saves unchanged (md5); editor on Title.
+- **Still in step G**:
+  - the creatures (centipede, blind fish, bats), being modelled in the cc-fork session; to be wired in here after approval
+  - sound and music
+  - the Pit title backdrop and title music
+  - the gallery
+  - Chapter VI achievements
+  - the cutscenes (the user's notes)
+
+## 2026-10-28 — Chapter VI step G, part 2: the creatures, the sounds and the music wired in (play-checked)
+- **The creatures** (models from the cc-fork session, approved by the user; `Art/Resources/Creatures/{Centipede,BlindFish,Bat}.fbx`):
+  - **`CreatureKind`**: Centipede, BlindFish and Bat are appended at the end, so saved enemy assets keep their values.
+  - **Animation**:
+    - the centipede walks with its legs and rolls onto its back when it dies
+    - the fish's tail sways, and it flops on its side
+    - the bat flaps fast like the vulture, bobs, and drops with its wings spread
+  - **Enemies**: `pit_centipede` (30 HP, 7 damage) and `pit_bat` (14 HP, 4 damage, fast), made by `PitBuilder.Creature`. `PitManager` gains `centipedeDef` and `batDef`, wired in the Pit scene and by the builder.
+  - **Where they live** (`PitManager.SpawnFloor`, from the day and the floor):
+    - rats as before
+    - centipedes: Drip 0–1, Rot 0–2, Hungry 0–1
+    - bats: Hungry 0–2, Bottom 1–3
+  - **Their bodies are food** (`CreatureBody`):
+    - rat: meat 1, poison 0.15
+    - centipede: meat 0.5, poison 0.4
+    - bat: meat 0.6, poison 0.2
+  - **Blind fish** (`Pit/PitFish`): one fish circles in each black pool at the Bottom (`PitRoom.Pools`, from `PitDressing.Bottom`). A right-click is a 50 % catch:
+    - **caught**: `pit_blind_fish` goes into a free hand (new permanent id; food with poison 0.05, the meat model), and that pool is empty for the rest of the day
+    - **missed**: the fish darts away and comes back round
+    - the day's count is kept in memory only, not in the save
+- **Sounds** (the cc-fork session's `Audio/PitSounds`): calls are placed at each moment.
+  - the platform starting, moving, stopping, and its jolt at the Bottom
+  - the hop on and off
+  - the gas on a gassing night
+  - reading wall writing, and prisoners scratching their tally
+  - prisoners' coughs while they stand about
+  - the drain
+  - catching a fish
+  - creature idle, attack, hurt and death sounds, and bat wings (`Pit/PitCreatureVoice`)
+- **Music** (the cc-fork session's tracks):
+  - In the Pit, `AudioDirector` plays `Pit` on floors 1–80, `PitBottom` at the Bottom, and `PitEscape` from the rising slab until the escape (new `PitManager.Escaping`).
+  - The ambience is `AmbienceKind.Pit`, and the title with a Chapter VI save plays `Pit` too.
+  - Not done: a volume step per zone ("darker and quieter the deeper you go").
+- **Tests**: the kit test also checks the creature enemies and models, and that the fish is food. EditMode **214/214**.
+- **Play-checked**:
+  - floors 40 and 46 had rats and centipedes; the Bottom had 3 bats, 3 fish and the rats
+  - a fish was caught on the first try (in hand, "Blind fish", Eat, poison 0.05)
+  - the bats fly at head height and flap
+  - saves unchanged (md5); editor on Title
+- **Still in step G**: the Pit title backdrop, the gallery, the Chapter VI achievements, and the cutscenes (waiting for the user's notes).
+
+## 2026-10-28 — Chapter VI step G, part 3: the title backdrop, the gallery page, 8 achievements (approved)
+- **Title backdrop** (approved): `World/TitlePitBackdrop` builds the shaft for a Chapter VI save. It does not load the Pit scene, because that scene starts a game of its own.
+  - Floors 1–9 of a fixed Pit (seed 6) come from `PitRoom.Build` with the kit: their dressing, scratched numbers, prisoners standing about, and lamps.
+  - The platform with the day's food hangs three floors down on its chains, and black fog takes the depths.
+  - `TitleScene` circles the camera high above floor 1 (radius 3, height 40), looking down the hole.
+  - Without the kit, it falls back to the old plain dark title. `SavedChapter` and the title music already follow Chapter VI.
+- **Gallery**: a "CHAPTER VI" page ("The Pit · eighty floors down"). Its one entry is the Chapter VI ending card, played in the Pit with "Back to the gallery".
+  - The page unlocks when the card has been shown in a real game (`SeenCutscenes` key `CutsceneGallery.ChapterSixEndKey`).
+  - Seven chapters now fit on the chapters page (64 px rows). The cutscenes come with the user's notes.
+  - `GalleryTests` accepts this one key that no cutscene starts with.
+  - Not play-checked inside the gallery.
+- **Achievements** (8, all hidden, approved; `Platform/Achievements.cs`, 34 in all):
+
+  | Id | Name | Earned by |
+  |---|---|---|
+  | `ACH_THROWN_IN` | Thrown In | `chapter6_started` |
+  | `ACH_ROCK_BOTTOM` | Rock Bottom | `ch6_bottom_reached` |
+  | `ACH_BLIND_CATCH` | Blind Catch | `ch6_fish_caught` (new, set by `PitFish`) |
+  | `ACH_WHATEVER_IT_TAKES` | Whatever It Takes | `ch6_ate_dead` (new, set by `PitBody` when the body is a prisoner's, not a rat's) |
+  | `ACH_WALLS` | Written on the Walls | `ch6_all_pit_spells` (new, set by `PitHero.Learn` once all four scroll spells are known) |
+  | `ACH_NYX_STANDS` | Fed and Standing | `ch6_nyx_up` |
+  | `ACH_SHADOWSTEP` | Behind Them | `ch6_shadowstep_taught` |
+  | `ACH_CHAPTER_6` | Through the Drain | `chapter6_done` |
+- **Icons** (approved): `Blender/tools/achievement_icons.py` has 8 more medallions with enamel 6, the Pit's wet slate.
+  - Bronze: shackles, the blind fish, a bone pile.
+  - Silver: the chain's end, a scroll, Nyx, a dagger.
+  - Gold: the drain grate.
+  - `import_model` now finds a character's palette texture in `Art/Chapter5/Textures` (vm_<name>.png) when the FBX points at the deleted .fbm folder.
+  - `Steam/AchievementIcons` has the earned and locked JPGs for all 34. The old 26 were re-exported from the same PNGs.
+  - **The user must add the 8 new achievements on the Steamworks site** (API names as above).
+- **Tests**: EditMode **214/214**. Saves unchanged (md5); editor on Title (`TitleScene.DebugChapter` set back to 0).
+- **Step G still open**: the cutscenes (arrival, first platform, Nyx at the Bottom and standing up, floor 0 and the escape), waiting for the user's notes. Then step H (full play test and release build).
+
+## 2026-10-28 — Chapter VI step G, part 4: the cutscenes (the user's notes), riders, checkpoints, the staff door
+- **Ten scenes** in `Cinematics/PitCutscenes.cs` (all on `PitScene : StoryScene`), all in the gallery's Chapter VI page for the user to review:
+
+  | Scene | When it plays | What happens |
+  |---|---|---|
+  | **The Pit** | a new Pit | Black; he comes to on the cold stone and gets up; walls, the scratched number, the hole, the others watching; "Chapter VI · The Pit"; checkpoint |
+  | **Over the Edge** | the first time he steps up to the hole | Over his shoulder, then the camera drops down the middle of the shaft (accelerating, the floors built as it passes) to the Bottom; two faint eyes; looks up at the square of light; "Gods... It doesn't end." |
+  | **The First Platform** | the first time the slab stops at his floor | It comes down the shaft on its chains (the scene lowers it); the food laid out; the others looking at it |
+  | **A Rider** | the first time a rider is on the slab at his floor | A prisoner riding on down |
+  | **The Drip / The Rot / The Hungry / The Bottom** | the first time he is on such a floor | Orbit over the floor, the stage's name and floors, a line from him, then a **checkpoint save** (`GameSession.SaveCheckpoint`: the slot written where he stands; dying loads it; never in the gallery, test scenes or a game started from a scene) |
+  | **In the Dark** | the first time he comes within 5.5 m of Nyx | Black, two violet eyes; light from his Ember, or the dying lamp by her nest catching (it burns from then on: `ch6_lamp_lit`); "...Another one. Come to finish me, or to watch?" |
+  | **Nyx Stands** | when she is fed and clean (`PitManager.NyxStood`; `NyxUp` at the end makes her the companion) | She gets up on her own, stretches, eyes alight |
+  | **Out** | stepping off at floor 0 with Nyx | The guards go for him; Nyx blinks from one to the next and kills all five; she kicks the staff door open (the leaf swings 92°); out, fade; then `Escape()` and the chapter card |
+
+- **Triggers**: `Pit/PitScenes` decides, from permanent flags `ch6_seen_*`, `ch6_stage_*`, `ch6_nyx_found`, `ch6_lamp_lit`.
+  - It does nothing in the gallery.
+  - The arrival waits until the hero is drawn and the loading card is gone. Started in the load frame, the cutscene hid nothing and left him invisible.
+- **While a scene plays**:
+  - the Pit holds still: the slab, its timer and the race; `PitManager.Update` returns
+  - enemies stop, and the hero can't be hurt
+  - Nyx's scenes hide the creatures
+  - a soft fill light follows the camera, except where the dark is the point
+- **The Bottom is truly black**:
+  - no glowing fungus
+  - a dim sun and ambient (`PitScenes.Darkness`)
+  - Nyx sits in the far corner (`NyxNest` 5.7, 5.7), her back to the walls, with glowing eyes (`PitScenes.Eyes`)
+- **No carried light in the Pit** (`HeroLight`): his hands are the Pit's two hands. A test or gallery hero's torch had lit everything.
+- **Riders** (the user: prisoners ride the platform; runtime only, a save keeps a rider on the floor he left):
+  - At a stop in view, someone hungry (food below 0.35) may hop on; on his own floor, a live prisoner jumps aboard.
+  - He rides to a later stop, 2–12 floors down, and steps off there, alive on that floor.
+  - Up to two at a time. Out of sight or at night they are simply where they were going.
+- **The drain is replaced by the staff door** (the user):
+  - `PK_StaffDoor` is a stone porch out of floor 0's back wall, with black beyond; `PK_StaffDoorLeaf` is the plank door on its hinge. Both are approved and exported (`Blender/tools/pit_kit.py`).
+  - The porch has an invisible blocking box. `PitDrain.cs` is deleted.
+  - The ending card, the escape quest's text (asset and builder) and the hanging meat's spot (clear of the porch) are updated.
+  - The approved achievement name "Through the Drain" is unchanged for now; the user decides.
+- **Gallery**: `OnPit(floor, …)` takes a throwaway game to the Pit, onto the floor, and plays the scene. `AddTestRider` and `NearNyx` set up the rider and Nyx scenes. The seven chapters' page now has 11 Chapter VI scenes plus the card.
+- **Fixed while checking**:
+  - the hero actor lying ("Die" set after `Rebind`)
+  - wider over-the-shoulder shots
+  - the rider turns to look back at him
+  - Nyx's eyes sit on her face (from the head model's bounds)
+  - the Bottom's stage scene stays dark
+  - the escape's first shot is high over the kitchen
+  - the Chapter VI card no longer marks the gallery key from a test game. Mine had: the entry was removed from `seen_cutscenes.json`, which is byte-identical to its backup again.
+- **Play-checked** (Pit scene): arrival (hero visible after), dive, first platform, rider, the Drip, the Bottom, in the dark, Nyx stands, out (staff dead, door open, card).
+  - **Not watched end to end inside the gallery**: the user reviews them there.
+  - EditMode **214/214**. Saves unchanged (md5); editor on Title.

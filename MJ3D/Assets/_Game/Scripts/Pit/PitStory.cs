@@ -1,0 +1,141 @@
+using Ashvale.Core;
+using Ashvale.Dialogue;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Pit
+{
+    /// <summary>
+    /// Chapter VI's story: its flags, quests and Nyx's state (all kept in the story flags, so the save carries them).
+    /// <list type="bullet">
+    /// <item>Old Corvin Ash on floor 1 tells you about the Bottom: quest <see cref="QuestBottom"/>.</item>
+    /// <item>At the Bottom, Nyx: poisoned through (<see cref="NyxPoisonKey"/> 100) and starving (<see cref="NyxFoodKey"/> 0).
+    /// You feed her in talk from your hands (<see cref="QuestNyx"/>); at poison 0 and a full stomach she stands, and
+    /// teaches you Shadowstep. Each night she sheds a little poison and gets hungrier, like everyone.</item>
+    /// <item>Then out (<see cref="QuestEscape"/>): the platform up past floor 1 to floor 0, Nyx through the staff, out by the staff door.</item>
+    /// </list>
+    /// Ids are permanent (saves).
+    /// </summary>
+    public static class PitStory
+    {
+        public const string Started = "chapter6_started", Done = "chapter6_done";
+        public const string MetCorvin = "ch6_met_corvin", BottomReached = "ch6_bottom_reached", NyxMet = "ch6_nyx_met", NyxUp = "ch6_nyx_up",
+                            Taught = "ch6_shadowstep_taught", Floor0 = "ch6_floor0", Escaped = "ch6_escaped";
+        /// <summary>For the achievements: a blind fish caught, the dead eaten, all four of the Pit's spells learned.</summary>
+        public const string FishCaught = "ch6_fish_caught", AteTheDead = "ch6_ate_dead", AllPitSpells = "ch6_all_pit_spells";
+        public const string NyxPoisonKey = "ch6_nyx_poison", NyxFoodKey = "ch6_nyx_food";
+        public const string QuestBottom = "q_ch6_bottom", QuestNyx = "q_ch6_nyx", QuestEscape = "q_ch6_escape";
+        public const string CorvinNpc = "npc_corvin", NyxNpc = "npc_nyx";
+        public const string Shadowstep = "skill_pit_shadowstep";
+
+        static GameSession S => GameSession.Current;
+        public static bool Has(string flag) => S != null && S.Flags.Has(flag);
+        public static void Mark(string flag)
+        {
+            if (S == null || S.Flags.Has(flag)) return;
+            S.Flags.Set(flag, true);
+            S.Quests.OnKeyEvent(Quests.ObjectiveKind.Flag, flag);
+        }
+
+        /// <summary>Hand a quest in on the spot (its objective is met by the story, not by walking back to the giver).</summary>
+        public static void TurnIn(string questId)
+        {
+            if (S == null) return;
+            var st = S.Quests.StateOf(questId);
+            if (st == Quests.QuestState.Active || st == Quests.QuestState.Complete) S.CompleteQuest(questId);
+        }
+
+        public static int NyxPoison => S != null ? S.Flags.Number(NyxPoisonKey, 100) : 100;
+        public static int NyxFood => S != null ? S.Flags.Number(NyxFoodKey, 0) : 0;
+
+        // ------------------------------------------------------------------ Nyx's care (dialogue actions)
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Register()
+        {
+            DialogueActions.Register("nyx_feed_main", () => Feed(true));
+            DialogueActions.Register("nyx_feed_off", () => Feed(false));
+            DialogueActions.Register("nyx_status", Status);
+            DialogueActions.Register("nyx_teach", Teach);
+        }
+
+        /// <summary>Give her what a hand holds: food fills her (half a stomach a portion), an antidote takes 40 of her
+        /// poison, water and a healing potion help her bear it; spoiled food poisons her as it would you.</summary>
+        public static void Feed(bool main)
+        {
+            var pm = PitManager.Current;
+            if (pm == null || S == null) return;
+            var d = pm.World.Data;
+            var h = main ? d.heroMain : d.heroOff;
+            if (PitItems.IsEmpty(h)) { Say("Your hand's empty. So is my stomach."); return; }
+            var use = PitItems.UseOf(h.id);
+            if (h.id == PitItems.Corpse) { Say("Not that. Never that. I'd rather die down here."); return; }
+            int food = NyxFood, poison = NyxPoison;
+            switch (use)
+            {
+                case PitUse.Eat:
+                    if (food >= 100) { Say("I'm full. Keep it for yourself."); return; }
+                    food = Mathf.Min(100, food + Mathf.RoundToInt(pm.World.Tuning.portionSatiety * 100f));
+                    poison = Mathf.Min(100, poison + Mathf.RoundToInt(h.poison * 100f));
+                    Say(h.poison > 0.001f ? "It's off... I can taste it. I'll eat it anyway." : "Clean. Gods. It's clean.");
+                    break;
+                case PitUse.Antidote:
+                    if (poison <= 0) { Say("There's nothing left in me to cure."); return; }
+                    poison = Mathf.Max(0, poison - Mathf.RoundToInt(pm.World.Tuning.antidoteCure * 100f));
+                    Say("Bitter. It burns going down. ...Thank you.");
+                    break;
+                case PitUse.Drink:
+                    Say("Water. I'd forgotten.");
+                    break;
+                case PitUse.Heal:
+                    Say("That keeps me alive. It doesn't get me up. Food. Something for the poison.");
+                    break;
+                default:
+                    Say("What would I do with that?"); return;
+            }
+            PitItems.UseOne(d, main, out _, out _);
+            pm.HandsChanged();
+            S.Flags.SetNumber(NyxFoodKey, food);
+            S.Flags.SetNumber(NyxPoisonKey, poison);
+            CheckUp();
+        }
+
+        public static void Status()
+        {
+            int p = NyxPoison, f = NyxFood;
+            string body = p >= 75 ? "The poison's in everything. My hands won't close." : p >= 40 ? "Better. The shaking's less." : p > 0 ? "Nearly clean. Nearly." : "The poison's gone. I can feel my legs.";
+            string belly = f <= 0 ? "And I haven't eaten in days." : f < 50 ? "Still hungry. Always hungry." : f < 100 ? "A little more, and I could stand." : "I'm fed.";
+            Say(body + " " + belly);
+            UIMessageEvent.Show("Nyx — poison " + p + " %, hunger " + (100 - f) + " %", new Color(0.75f, 0.68f, 0.85f));
+        }
+
+        /// <summary>Clean and fed: she stands. (Her scene comes with the chapter's cutscenes.)</summary>
+        static void CheckUp()
+        {
+            if (Has(NyxUp) || NyxPoison > 0 || NyxFood < 100) return;
+            Mark(NyxUp);
+            TurnIn(QuestNyx);
+            S.StartQuest(QuestEscape);
+            UIMessageEvent.Show("Nyx gets to her feet.", new Color(0.85f, 0.75f, 1f));
+            if (PitManager.Current != null) PitManager.Current.NyxStood();
+        }
+
+        static void Teach()
+        {
+            if (Has(Taught)) return;
+            Mark(Taught);
+            PitHero.Learn(Hero.Current, Shadowstep);
+        }
+
+        /// <summary>The Pit's night for her: hungrier, a little less poisoned (until she's up: then she heals in the dark).</summary>
+        public static void NyxNight(PitTuning t)
+        {
+            if (S == null || !Has(NyxMet) || Has(NyxUp)) return;
+            S.Flags.SetNumber(NyxFoodKey, Mathf.Max(0, NyxFood - Mathf.RoundToInt(t.satietyPerDay * 100f)));
+            S.Flags.SetNumber(NyxPoisonKey, Mathf.Max(0, NyxPoison - Mathf.RoundToInt(t.poisonShedPerSleep * 100f)));
+        }
+
+        static void Say(string line) => UIMessageEvent.Show("Nyx: “" + line + "”", new Color(0.8f, 0.72f, 0.9f));
+    }
+}

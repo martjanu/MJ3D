@@ -156,8 +156,8 @@ namespace Ashvale.Audio
             else if (scene == GameSession.TitleScene)
             {
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
-                m = TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                m = TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
@@ -203,6 +203,13 @@ namespace Ashvale.Audio
                 m = scene == City.CatacombsJob.Scene ? (fight ? MusicKind.Boss : MusicKind.CaveDeep) : fight ? MusicKind.DesertBoss : scene == "Temple" ? MusicKind.Temple : MusicKind.Canyon;
                 a = AmbienceKind.Cave;
             }
+            else if (scene == World.GameSession.PitScene)
+            {
+                // the Pit's own tracks: the floors, the near-silence of the Bottom, and the drums from the rising slab out
+                var pit = Pit.PitManager.Current;
+                m = pit != null && pit.Escaping ? MusicKind.PitEscape : pit != null && pit.World != null && pit.HeroFloor >= pit.World.Bottom ? MusicKind.PitBottom : MusicKind.Pit;
+                a = AmbienceKind.Pit;
+            }
             else { m = MusicKind.None; a = AmbienceKind.None; }
             if (MusicOverride.HasValue) m = MusicOverride.Value;
             if (AmbienceOverride.HasValue) a = AmbienceOverride.Value;
@@ -211,7 +218,8 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit;
+        bool TitleIsPit() { TitleIsDesert(); return titlePit; }
         bool TitleIsHomestead() { TitleIsDesert(); return titleHomestead; }
         bool TitleIsCoast() { TitleIsDesert(); return titleCoast; }
         bool TitleIsVellmark() { TitleIsDesert(); return titleVellmark; }
@@ -219,7 +227,7 @@ namespace Ashvale.Audio
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); }
             return titleDesert;
         }
 

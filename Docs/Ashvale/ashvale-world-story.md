@@ -5,7 +5,7 @@ No code — story and world planning only. Update this as decisions are made.
 ## The spine
 The hero frees all three "villains" one by one, each locked away by the government: the Warrior by accident (Ch IV), the Rogue half by accident (Ch VI), the Mage on purpose (Ch IX). Later it turns out they are revolutionaries fighting a corrupt World Government.
 - Warrior = **Ezra Holloway** (the ghost galleon, Ch IV).
-- Rogue = a **woman assassin** (name TBD), met in prison (Ch VI).
+- Rogue = a **woman assassin**, **Nyx Calloway** (named 2026-10-28), met at the bottom of the Pit (Ch VI); jailed for stealing a World Government secret. Chapter VI design: `ashvale-chapter6-design.md`.
 - Mage = **Vaelor Morne** ("Aldric" in Ch I; teleportation magic).
 - Supreme ruler of the World Government = **High Sovereign Aurelian Vane** (decided 2026-10-24). The hero kills him at the end of the game. His huge statue stands in Vellmark's Market Square and is pulled down when the city is freed.
 
@@ -49,5 +49,5 @@ The hero frees all three "villains" one by one, each locked away by the governme
 3. The Rogue's name and why she was imprisoned.
 4. Does the Ch IV crewmate come to Vellmark or part ways?
 5. Ending: clean win or bittersweet?
-6. The Pit: thrown in at the bottom (climb up to escape) or the top?
+6. ~~The Pit: thrown in at the bottom or the top?~~ Decided 2026-10-28: in at floor 1, down to the bottom, out through floor 0 (see the Chapter VI design).
 7. Chapter 0: name of the lake/home; who sends the carriage and why.

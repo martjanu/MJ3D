@@ -343,14 +343,47 @@ namespace Ashvale.UI
                 "the whole city saw him thank you for it. They ran you down in a dead-end street, took your gear, your bag and every coin, " +
                 "and at dawn the prison cart carried you out of the north gate — to the Pit.",
                 lines,
-                gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued(); } });
+                gallery ? new[] { "Back to the gallery" } : new[] { "Continue to Chapter VI", "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } }
+                        : new System.Action[] { () => { Close(); GameSession.Current?.BeginChapter6(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
-        void ShowToBeContinued()
+        /// <summary>The end of Chapter VI: out of the Pit through the staff door, with Nyx.</summary>
+        public static void ShowChapterSixEnding()
         {
-            Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter VI — coming soon",
-                "Your game is saved at the end of Chapter V. Loading it brings you back here, to wait for the next chapter.",
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding6();
+        }
+
+        public void ShowEnding6()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            int days = s.PitState != null ? s.PitState.day : 0;
+            var lines =
+                Row("Days in the Pit", days.ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER VI · COMPLETE", "THE PIT OF TEN THOUSAND STEPS", "Out through the staff door",
+                "Eighty floors down and up again. At the bottom you found a woman the Pit had been keeping alive on purpose, and you fed her until she could stand. " +
+                "She remembered every trick they never took from her: floor 0's guards learned it the hard way. One kick, and the staff door gave; the passage behind it ran up and up through the dark — " +
+                "and then there were trees, and wind, and the Wildwood.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("VII"); } });
+            if (!gallery && !Cinematics.CutsceneGallery.Testing && !GameSession.StartedInScene) Cinematics.SeenCutscenes.Mark(Cinematics.CutsceneGallery.ChapterSixEndKey);   // the gallery opens Chapter VI's page with it
+        }
+
+        void ShowToBeContinued() => ShowToBeContinued("VI");
+
+        void ShowToBeContinued(string next)
+        {
+            string prev = next == "VII" ? "VI" : "V";
+            Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter " + next + " — coming soon",
+                "Your game is saved at the end of Chapter " + prev + ". Loading it brings you back here, to wait for the next chapter.",
                 null, new[] { "Quit to title" }, new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 

@@ -26,7 +26,7 @@ HORN, SHAKUHACHI, PANFLUTE, WARM_PAD = 60, 77, 75, 89
 class Piece:
     """One pass of a loop: notes per channel, plus raw events (pitch bends)."""
     def __init__(self, length):
-        self.length = length; self.ch = {}
+        self.length = length; self.ch = {}; self.lufs = -19.0
     def channel(self, ch, program, volume, pan=64, reverb=80, bend_range=2):
         self.ch[ch] = dict(program=program, volume=volume, pan=pan, reverb=reverb, bend_range=bend_range, notes=[], raw=[])
     def note(self, ch, t, dur, key, vel):
@@ -175,7 +175,85 @@ def ghost():
         p.bend(ch, w + 6.0, 0.0)
     return "GhostShip", "music_ghost_ship", p
 
-PIECES = [cave, cave_deep, temple, canyon, ghost]
+# ---------------- Chapter VI, the Pit (2026-10-28): slow and low and dripping; near silence at the Bottom; the escape
+
+BASSOON, CLARINET_LOW, TRUMPET, BRASS, STRINGS, PIZZ = 70, 71, 56, 61, 48, 45
+
+def pit():
+    """The shaft: a prison cellar. C minor strings very low and slow, a bassoon walking down, water dripping off the
+    walls (high harp and celesta, each with its echo), an iron toll far above now and then."""
+    rng = random.Random(3106); L = 64.0; root = 48
+    p = Piece(L)
+    p.channel(0, CONTRABASS, 80, 56); p.channel(1, CONTRABASS, 80, 72)
+    p.channel(2, SLOW_STR, 58, 44, 110); p.channel(6, SLOW_STR, 58, 84, 110)
+    p.channel(3, BASSOON, 86, 60, 100)
+    p.channel(4, HARP, 66, 36, 120); p.channel(5, CELESTA, 60, 92, 120)
+    p.channel(7, TUBULAR, 46, 70, 127)
+    p.drone(0, 1, [24, 36], 64, 16.0)
+    chords = [[48, 51, 55], [44, 48, 51], [41, 44, 48], [43, 47, 50], [48, 51, 55], [46, 51, 55], [44, 48, 51], [43, 46, 50]]   # Cm Ab Fm G Cm Eb/Bb Ab Gm
+    for i, c in enumerate(chords):
+        for k in c: p.note(2 if i % 2 == 0 else 6, i * 8.0, 9.0, k - 12, 40)
+    # the bassoon: a phrase walking down every 16 s, with long silences between
+    phrases = [[(55, 2), (56, 1), (55, 1), (53, 2), (51, 4)], [(51, 2), (50, 1), (48, 1), (47, 2), (48, 4)],
+               [(55, 1.5), (58, 0.5), (56, 2), (55, 2), (53, 4)], [(51, 2), (53, 1), (51, 1), (50, 2), (48, 5)]]
+    for k, ph in enumerate(phrases):
+        t = 2.0 + k * 16.0
+        for key, beats in ph:
+            p.note(3, t, beats * 0.9 * 0.97, key - 12, 70); t += beats * 0.9
+    # drips: high single notes off the walls, each with an echo
+    bells(p, rng, [4, 5], root + 12, [0, 2, 3, 7, 8], 0.8, L - 1.5, 1.4, 2.6, vel=(30, 46), high=0.35, echoes=2, echo_gap=0.42)
+    for t in (12.0, 44.0): p.note(7, t, 6.0, 36, 52)   # iron, far up the shaft
+    return "Pit", "music_pit", p
+
+def pit_bottom():
+    """The Bottom: almost nothing. A low hum (voices and a bass under them), a single note now and then in the dark."""
+    rng = random.Random(3107); L = 64.0
+    p = Piece(L); p.lufs = -25.0
+    p.channel(0, OOHS, 60, 50, 127); p.channel(1, OOHS, 60, 78, 127)
+    p.channel(2, CONTRABASS, 60, 64, 100); p.channel(6, CONTRABASS, 60, 64, 100)
+    p.channel(3, CELESTA, 56, 40, 127); p.channel(4, HARP, 52, 88, 127)
+    p.drone(0, 1, [48, 55], 34, 16.0)
+    p.drone(2, 6, [24], 44, 16.0)
+    bells(p, rng, [3, 4], 60, [0, 3, 7, 10], 4.0, L - 6.0, 9.0, 6.0, vel=(26, 38), high=0.2, echoes=2, echo_gap=0.7)
+    return "PitBottom", "music_pit_bottom", p
+
+def pit_escape():
+    """The escape: up the shaft with Nyx. C minor at 132, pizzicato and low strings driving eighths, timpani and
+    taiko, brass on the changes, horns and strings on a hard rising line."""
+    beat = 60.0 / 132.0; bars = 16; L = bars * 4 * beat
+    p = Piece(L); p.lufs = -16.5
+    p.channel(0, STRINGS, 92, 50, 70); p.channel(1, PIZZ, 84, 80, 70)
+    p.channel(2, TIMPANI, 100, 64, 60); p.channel(3, TAIKO, 92, 52, 70)
+    p.channel(4, BRASS, 82, 70, 80); p.channel(5, HORN, 96, 58, 80); p.channel(6, STRINGS, 84, 76, 80)
+    p.channel(9, 0, 92, 64, 50)                                          # the drum kit: low toms
+    prog = [(36, [48, 51, 55]), (32, [44, 48, 51]), (34, [46, 50, 53]), (31, [43, 47, 50])]   # Cm Ab Bb G, two bars each
+    ost = [0, 0, 12, 0, 7, 0, 10, 0]                                      # the eighth-note figure, from the root
+    for bar in range(bars):
+        rootk, chord = prog[(bar // 2) % 4]
+        t0 = bar * 4 * beat
+        for e in range(8):
+            t = t0 + e * beat / 2
+            p.note(0, t, beat * 0.42, rootk + ost[e], 88 if e % 2 == 0 else 70)
+            p.note(1, t, beat * 0.3, rootk + 12 + ost[e], 64)
+        p.note(2, t0, beat * 0.9, rootk, 104); p.note(2, t0 + 2 * beat, beat * 0.9, rootk + 7 - 12 if rootk + 7 - 12 > 28 else rootk, 92)
+        for b in (1, 3): p.note(3, t0 + b * beat, beat * 0.5, 50, 80)
+        for b in range(4): p.note(9, t0 + b * beat + beat / 2, beat * 0.3, 41 if b % 2 == 0 else 43, 62)
+        if bar % 4 == 3:                                                  # a tom fill into every fourth bar
+            for k in range(4): p.note(9, t0 + 3 * beat + k * beat / 4, beat * 0.2, 45 - k * 2, 80 + k * 6)
+        if bar % 2 == 0:                                                  # brass on every change
+            for k in chord: p.note(4, t0, beat * 1.6, k, 86)
+    # the line: horns, strings an octave up from the ninth bar
+    line = [(60, 2), (63, 1), (67, 1), (68, 2), (67, 2), (65, 1), (63, 1), (62, 2), (60, 4),
+            (67, 1), (68, 1), (70, 2), (72, 2), (70, 1), (68, 1), (67, 2), (65, 2), (67, 4), (0, 4)]
+    t = 0.0
+    for key, beats in line:
+        if key > 0:
+            p.note(5, t, beats * beat * 0.95, key, 92)
+            if t >= 8 * 4 * beat - 0.01: p.note(6, t, beats * beat * 0.95, key + 12, 78)
+        t += beats * beat
+    return "PitEscape", "music_pit_escape", p
+
+PIECES = [cave, cave_deep, temple, canyon, ghost, pit, pit_bottom, pit_escape]
 
 def write_midi(path, tracks):
     head = b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks) + 1, 480)
@@ -218,7 +296,7 @@ def main():
                                capture_output=True, text=True).stderr
         lufs = float(json.loads(stats[stats.rindex("{"):stats.rindex("}") + 1])["input_i"])
         peak = float(json.loads(stats[stats.rindex("{"):stats.rindex("}") + 1])["input_tp"])
-        gain = min(-19.0 - lufs, -1.5 - peak)
+        gain = min(p.lufs - lufs, -1.5 - peak)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + src + ["-af", f"volume={gain:.2f}dB",
                         "-c:a", "libvorbis", "-q:a", "5", out], check=True)
         print(kind, f"{p.length:.1f}s", f"{gain:+.1f} dB", out)

@@ -47,6 +47,8 @@ namespace Ashvale.World
         public const string HoldScene = "ShipHold", ArriveHoldTop = "hold_top", ArriveFromHold = "from_hold";
         /// <summary>Chapter V: Vellmark, the City of Adventurers (arrival on the middle pier).</summary>
         public const string VellmarkScene = "Vellmark", ArriveChapter5 = "chapter5";
+        /// <summary>Chapter VI: the Pit of Ten Thousand Steps (its floors are built at runtime by <see cref="Pit.PitManager"/>).</summary>
+        public const string PitScene = "Pit", ArriveChapter6 = "chapter6";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -302,6 +304,7 @@ namespace Ashvale.World
             WorldStash.Capture(data);
             data.hasCamp = Camp.HasValue;
             if (Camp.HasValue) { data.campX = Camp.Value.x; data.campY = Camp.Value.y; data.campZ = Camp.Value.z; }
+            if (PitState != null) data.pit = PitState;
             return data;
         }
 
@@ -331,8 +334,10 @@ namespace Ashvale.World
             if (Homestead.WolvesAtDusk.InProgress) return "Not now — the wolves are at the horse!";
             if (City.DuelController.Active) return "Not during a duel.";
             if (City.CityChase.Active) return "Not now — the whole city is after you!";
-            if (Flags.Has(City.RulersDay.CaughtFlag)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(City.RulersDay.CaughtFlag) && !Flags.Has(Pit.PitStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Pit.PitStory.Done)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
+            if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return "Not while riding the platform.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
             if (hero.TryGetComponent(out HeroSurvival sv) && sv.IsUnconscious) return "You can't save while unconscious.";
@@ -355,6 +360,15 @@ namespace Ashvale.World
         public bool SaveAtChapterEnd()
         {
             if (Hero.Current == null || Cinematics.CutsceneGallery.Testing || StartedInScene) return false;
+            return SaveSystem.Write(CaptureState());
+        }
+
+        /// <summary>A story checkpoint (Chapter VI's depth stages): the slot written where he stands; dying loads it.
+        /// Never in the gallery, the test scenes or a game started from a scene.</summary>
+        public bool SaveCheckpoint()
+        {
+            if (Hero.Current == null || !Hero.Current.IsAlive || Cinematics.CutsceneGallery.Testing || StartedInScene) return false;
+            if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return false;
             return SaveSystem.Write(CaptureState());
         }
 
@@ -390,6 +404,7 @@ namespace Ashvale.World
             villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
+            PitState = data.pit != null && data.pit.started ? data.pit : null;
             ApplyHeroState(data);
             ApplyChapterRules();
             HandInSelfHandIns();

@@ -1,0 +1,88 @@
+using System;
+using System.Collections.Generic;
+
+namespace Ashvale.Pit
+{
+    /// <summary>
+    /// Chapter VI: the whole Pit as data, saved with the game (<see cref="Save.SaveData.pit"/>). Floors count from the
+    /// top: 1 is the highest, <see cref="PitTuning.floors"/> the deepest, then the Bottom (<see cref="PitWorld.Bottom"/>).
+    /// Ids and field names are permanent (saves).
+    /// </summary>
+    [Serializable]
+    public class PitData
+    {
+        /// <summary>False in every save made before the hero reached the Pit.</summary>
+        public bool started;
+        public int seed;
+        /// <summary>Days since the hero arrived (day 0 = arrival).</summary>
+        public int day;
+        /// <summary>The last day the platform came down (its daily run happens once).</summary>
+        public int lastRunDay = -1;
+        /// <summary>The day of the last gassing (every <see cref="PitTuning.moveEveryDays"/> days).</summary>
+        public int lastMoveDay;
+        public int heroFloor = 1;
+        /// <summary>How many moves the hero has had (index into <see cref="PitTuning.heroOrder"/>, wrapping).</summary>
+        public int heroMoves;
+        /// <summary>What the hero holds in each hand (no inventory in the Pit): a dish's portions, a jug, a potion, a scroll,
+        /// a weapon. An empty id = an empty hand.</summary>
+        public DishData heroMain = new DishData(), heroOff = new DishData();
+        /// <summary>The next new prisoner's number (new arrivals replace the dead at each gassing).</summary>
+        public int nextId;
+        public List<PrisonerData> prisoners = new List<PrisonerData>();
+        /// <summary>What lies on the platform right now (today's load, less what was eaten above).</summary>
+        public List<DishData> platform = new List<DishData>();
+        /// <summary>Things lying on the floors (put down, dropped, left by the dead).</summary>
+        public List<FloorItemData> floorItems = new List<FloorItemData>();
+        /// <summary>Where the platform is on today's run: 0 = still at the top, else the floor it last stopped at.</summary>
+        public int platformFloor;
+    }
+
+    [Serializable]
+    public class PrisonerData
+    {
+        public string id;
+        /// <summary>One of the prisoner types (<see cref="PitWorld.Looks"/>), e.g. "pr_killer_2".</summary>
+        public string look;
+        public int floor;
+        /// <summary>0 friendly, 1 neutral, 2 cruel.</summary>
+        public int temper;
+        /// <summary>How they meet the hero (<see cref="PitWorld.Reaction"/>): when he lands on their floor, or when the
+        /// platform goes past with him on it (going up, attackers jump aboard). Drawn per prisoner, weighted by temper.</summary>
+        public int reaction;
+        /// <summary>Cruel for the fun of it: hurts floor-mates even when fed (most just try to get through the days).</summary>
+        public bool sadist;
+        public bool alive = true;
+        /// <summary>0..1 of their own max health.</summary>
+        public float health = 1f;
+        /// <summary>0 starving .. 1 full.</summary>
+        public float satiety = 0.6f;
+        /// <summary>0..1; max health × (1 − poison).</summary>
+        public float poison;
+        /// <summary>What each hand holds (an item id, or empty).</summary>
+        public string mainHand = "", offHand = "";
+        /// <summary>Once dead: portions of meat left on the body (food for the desperate, but it poisons).</summary>
+        public float corpseMeat;
+    }
+
+    [Serializable]
+    public class FloorItemData
+    {
+        public int floor;
+        /// <summary>Where on the floor, in the floor's own space.</summary>
+        public float x, z;
+        public DishData item = new DishData();
+    }
+
+    [Serializable]
+    public class DishData
+    {
+        /// <summary>The dish kind (<see cref="PitWorld.Dishes"/>), e.g. "pit_stew".</summary>
+        public string id;
+        /// <summary>Which of the platform's 6 sectors it lies in (0..5).</summary>
+        public int sector;
+        /// <summary>Portions left (one portion fills half a stomach: a day's food).</summary>
+        public float portions;
+        /// <summary>Poison taken in per portion eaten (0 = clean).</summary>
+        public float poison;
+    }
+}

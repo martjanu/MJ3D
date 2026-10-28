@@ -19,13 +19,20 @@ namespace Ashvale.Audio
         // work, a plank or gangway slamming onto a hull, a chain snapping, something set down on boards
         Rumble, Collapse, Repair, Plank, ChainSnap, Place,
         // 2026-10-28 (append only): a hand bell rung (the Ruler's Day herald)
-        Bell
+        Bell,
+        // 2026-10-28 (append only), Chapter VI, the Pit: the platform's chains running, wings beating, a rat's squeak, a
+        // centipede's chitter, a prisoner's cough, a nail or stone scratching the wall
+        ChainRattle, WingFlap, Squeak, Chitter, Cough, Scratch
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
     public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery,
-        HomesteadDay, HomesteadNight, TitleHomestead }
-    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind }
+        HomesteadDay, HomesteadNight, TitleHomestead,
+        // Chapter VI, the Pit (2026-10-28, append only): the shaft, the Bottom, the escape
+        Pit, PitBottom, PitEscape }
+    public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
+        // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
+        Pit }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -217,6 +224,18 @@ namespace Ashvale.Audio
                 // something set down on boards: a soft wooden knock
                 case SfxKind.Place: return Make("sfx_place", 0.25f, (d, r, rng) => { Tone(d, r, 0f, 0.18f, 170f, 0.6f, 0.002f, 0.04f, 0, -1.5f); NoiseBurst(d, r, rng, 0f, 0.08f, 0.45f, 0.001f, 0.018f, 0.25f); return d; });
                 // a hand bell: a bright struck tone with its inharmonic partials, ringing out
+                // iron links running over a sheave: a quick run of small metallic clinks over a low grind
+                case SfxKind.ChainRattle: return Make("sfx_chain_rattle", 0.9f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.9f, 0.35f, 0.05f, 0.5f, 0.06f); for (int k = 0; k < 16; k++) { float t = k * 0.05f + (float)rng.NextDouble() * 0.03f; float hz = 1700f + (float)rng.NextDouble() * 1600f; Tone(d, r, t, 0.08f, hz, 0.16f, 0.001f, 0.02f); Tone(d, r, t, 0.06f, hz * 1.5f, 0.07f, 0.001f, 0.015f); NoiseBurst(d, r, rng, t, 0.02f, 0.18f, 0.0005f, 0.006f, 0.8f); } return d; });
+                // one beat of leathery wings: a soft whump of air
+                case SfxKind.WingFlap: return Make("sfx_wing_flap", 0.35f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float k = Mathf.Exp(-(t - 0.08f) * (t - 0.08f) / 0.0018f); y += (Noise(rng) - y) * (0.05f + 0.15f * k); d[i] += y * k * 1.8f; } return d; });
+                // a rat: a sharp rising squeak
+                case SfxKind.Squeak: return Make("sfx_squeak", 0.22f, (d, r, rng) => { Tone(d, r, 0f, 0.18f, 2600f, 0.35f, 0.005f, 0.06f, 1, 1.2f); Tone(d, r, 0.02f, 0.14f, 3900f, 0.12f, 0.005f, 0.04f, 0, 1f); return d; });
+                // a centipede: a dry rapid ticking
+                case SfxKind.Chitter: return Make("sfx_chitter", 0.4f, (d, r, rng) => { for (int k = 0; k < 14; k++) { float t = k * 0.026f + (float)rng.NextDouble() * 0.008f; NoiseBurst(d, r, rng, t, 0.012f, 0.5f, 0.0004f, 0.004f, 0.9f); Tone(d, r, t, 0.01f, 4200f, 0.12f, 0.0005f, 0.004f); } return d; });
+                // a dry cough: two hoarse bursts
+                case SfxKind.Cough: return Make("sfx_cough", 0.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.7f, 0.004f, 0.05f, 0.18f); Tone(d, r, 0f, 0.14f, 150f, 0.25f, 0.004f, 0.05f, 2, -1f); NoiseBurst(d, r, rng, 0.24f, 0.16f, 0.5f, 0.004f, 0.045f, 0.2f); Tone(d, r, 0.24f, 0.12f, 140f, 0.18f, 0.004f, 0.045f, 2, -1f); return d; });
+                // something hard dragged over stone: a gritty stroke
+                case SfxKind.Scratch: return Make("sfx_scratch", 0.45f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float env = Mathf.Clamp01(t / 0.04f) * Mathf.Clamp01((0.45f - t) / 0.12f); float x = Noise(rng) * (rng.NextDouble() < 0.02 ? 3f : 1f); y += (x - y) * 0.45f; y2 += (y - y2) * 0.6f; d[i] += (y - y2) * env * 0.9f; } return d; });
                 case SfxKind.Bell: return Make("sfx_bell", 1.6f, (d, r, rng) => { Tone(d, r, 0f, 1.6f, 880f, 0.45f, 0.002f, 0.6f); Tone(d, r, 0f, 1.4f, 880f * 2.76f, 0.2f, 0.002f, 0.35f); Tone(d, r, 0f, 1.0f, 880f * 5.4f, 0.1f, 0.002f, 0.2f); Tone(d, r, 0f, 1.6f, 440f, 0.12f, 0.004f, 0.8f); return d; });
                 case SfxKind.Fire: return Make("sfx_fire", 6f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.03f; d[i] += y * (0.5f + 0.15f * Mathf.Sin(t * 2.3f)); } for (int k = 0; k < 70; k++) { float t = (float)rng.NextDouble() * 5.9f; NoiseBurst(d, r, rng, t, 0.03f, 0.25f + (float)rng.NextDouble() * 0.5f, 0.0005f, 0.006f, 0.7f); } return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
@@ -411,6 +430,12 @@ namespace Ashvale.Audio
                     "67:2,71:1,74:1,72:2,71:2,69:4,0:2,67:2,69:1,71:1,72:2,74:2,71:4,0:6", 0);
                 case MusicKind.HomesteadNight: return Pad("music_homestead_night", new[] { "40,47,52,55", "36,43,48,52", "43,50,55,59", "38,45,50,54" }, 6.5f, 0.14f, 0f, 0,
                     "64:3,0:3,67:2,66:2,64:6,0:8", 0);
+                // Chapter VI, the Pit: recorded with real instruments (Tools/render_dark_music.py); these are the fallbacks —
+                // the cave score in C, deeper and sparser at the Bottom, and a driving C-minor pulse for the escape
+                case MusicKind.Pit: return Cave("music_pit", 48, new[] { 0, 2, 3, 5, 7, 8, 10 }, 40f, false);
+                case MusicKind.PitBottom: return Cave("music_pit_bottom", 43, new[] { 0, 1, 3, 7, 8 }, 44f, true);
+                case MusicKind.PitEscape: return Pad("music_pit_escape", new[] { "36,48,51,55", "32,44,48,51", "34,46,50,53", "31,43,47,50" }, 1.8f, 0.36f, 0.45f, 2,
+                    "72:1,75:0.5,79:0.5,80:1,79:1,77:0.5,75:0.5,74:1,72:2,79:0.5,80:0.5,82:1,84:1,82:0.5,80:0.5,79:1,77:1,79:2", 3);
                 case MusicKind.TitleHomestead: return Pad("music_title_homestead", new[] { "43,50,55,59", "40,47,52,55", "36,43,48,52", "38,45,50,54" }, 6f, 0.2f, 0f, 1,
                     "74:3,72:1,71:2,67:2,69:4,0:4,71:2,72:2,74:4,0:8", 0);
                 case MusicKind.VmGardens: return Pad("music_vm_gardens", new[] { "48,55,60,64", "45,52,57,60", "41,48,53,57", "43,50,55,59" }, 5.5f, 0.18f, 0f, 0,
@@ -612,6 +637,7 @@ namespace Ashvale.Audio
                             }
                         return d;
                     });
+                case AmbienceKind.Pit: return Ambience(AmbienceKind.Cave);   // (the recording is the real bed: Resources/Audio/Ambience/Pit)
                 case AmbienceKind.DesertWind:
                     return Make("amb_desert_wind", 20f, (d, r, rng) =>
                     {

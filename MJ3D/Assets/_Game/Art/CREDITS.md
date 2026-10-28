@@ -30,9 +30,11 @@ The Silent Ghost, the Chaplain (great ghost), the Rag Man scarecrow and the Bone
   - *100 CC0 SFX* by rubberduck: tools_01–05 (Repair, 2026-10-28).
   - *100 CC0 SFX* by rubberduck: bell_01, bell_03 (Bell: the Ruler's Day herald's hand bell, 2026-10-28).
   - Kenney *Impact Sounds* (CC0, 2026-10-28): impactPlank_medium (Plank), impactMetal_heavy (ChainSnap), impactWood_light (Place).
+  - Chapter VI, the Pit (2026-10-28): *Loopable Dungeon Ambience* by JaggedStone (https://opengameart.org/content/loopable-dungeon-ambience): dungeon_ambient_1.ogg, 6 dB quieter (`Resources/Audio/Ambience/Pit`). *Large Wings Flap* by AntumDeluge (https://opengameart.org/content/large-wings-flap): cut into its three flaps (WingFlap). *Squeaky Rat* by Iwan 'qubodup' Gabovitch (https://opengameart.org/content/squeaky-rat): attack, pain, death (Squeak). From rubberduck's *80 CC0 creature SFX*: bug_01–04 (Chitter), cough_01–03 (Cough).
   - *wind1* by Luke.RUSTLTD (https://opengameart.org/content/wind1): wind1.wav (`Resources/Audio/Ambience/DesertWind`, the Sunscar by day).
 
 ## Creature models
+Cave Centipede, Blind Fish and Bat (Chapter VI, `Art/Resources/Creatures/{Centipede,BlindFish,Bat}.fbx`, 2026-10-28) were modelled in Blender 5.2 by script for this project (`Blender/PitCreatures.blend`, `Blender/tools/pit_creatures.py`). Original work, no third-party assets.
 Rat, Cave Spider, Spider Queen, Ghost and Bone Golem meshes (`Art/Resources/Creatures/*.fbx`) were modelled in Blender 5.2 by script (metaball bodies, skin-modifier limbs) for this project. Original work, no third-party assets.
 
 ## Icons

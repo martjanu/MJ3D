@@ -56,12 +56,13 @@ namespace Ashvale.Player
         {
             if (inv == null) return;
             HandlePlacing();
-            inDungeon = DungeonManager.Current != null;
+            inDungeon = DungeonManager.Current != null || Pit.PitManager.Current != null;   // the Pit is underground too
             var session = World.GameSession.Current;
             bool onCoast = Coast.CoastManager.Current != null;
             bool dark = inDungeon || (session != null && session.Clock != null &&
                         (onCoast ? Coast.CoastTime.IsDark(session.Clock.Hour) : session.Clock.IsNight));   // Saltreach: from dusk (18:00)
-            var it = inv.CarriedLight;
+            // in the Pit his hands are the Pit's two hands (no torch, no lantern): light is a lamp on a wall, or his Ember
+            var it = Pit.PitManager.Current != null ? null : inv.CarriedLight;
             if (it != null)
             {
                 var d = it.Definition;
@@ -76,7 +77,7 @@ namespace Ashvale.Player
                 point.range = d.lightRange * strength;
                 point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
-                if (inDungeon && DungeonManager.Current.IsHold) { point.range *= HoldRange; point.intensity *= HoldIntensity; }   // below decks the lamp is all you have: it carries further than in the fog up top
+                if (inDungeon && DungeonManager.Current != null && DungeonManager.Current.IsHold) { point.range *= HoldRange; point.intensity *= HoldIntensity; }   // below decks the lamp is all you have: it carries further than in the fog up top
                 bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil
                 if ((lamp || inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f && it.Durability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);
@@ -86,7 +87,7 @@ namespace Ashvale.Player
             {
                 // no light, no sight: the Hollow is pitch black without a torch or lantern
                 point.enabled = false;
-                if (inDungeon && !warnedDark)
+                if (inDungeon && !warnedDark && Pit.PitManager.Current == null)   // (the Pit has no off-hand to equip)
                 {
                     warnedDark = true;
                     UIMessageEvent.Warn("Pitch black. Equip a torch or lantern in your off-hand to see.");

@@ -1,0 +1,396 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Ashvale.Pit;
+using Ashvale.Save;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Ashvale.Tests
+{
+    /// <summary>Chapter VI: the Pit's rules (PitWorld) — the floors, the platform, the food, the gas, poison, the save.</summary>
+    public class PitTests
+    {
+        static PitWorld NewWorld(int seed) => new PitWorld(PitWorld.NewPit(seed));
+
+        /// <summary>The platform's run as the scene will see it: the food on board as it reaches each floor.</summary>
+        static int EmptyAt(PitWorld w)
+        {
+            w.LoadPlatform();
+            int empty = w.Bottom;
+            for (int f = 1; f < w.Bottom; f++)
+            {
+                if (empty == w.Bottom && w.FoodOnPlatform() < 1f) empty = f;
+                if (f != w.Data.heroFloor && w.Stops(f)) w.EatAt(f);
+            }
+            return empty;
+        }
+
+        [Test]
+        public void NewPit_FourPerFloor_CorvinOnTheFirst_IdsUnique()
+        {
+            var w = NewWorld(7);
+            Assert.AreEqual(320, w.Data.prisoners.Count);
+            for (int f = 1; f <= 80; f++) Assert.AreEqual(4, w.Data.prisoners.Count(p => p.floor == f), "floor " + f);
+            Assert.AreEqual(1, w.Data.prisoners.Single(p => p.id == PitWorld.CorvinId).floor);
+            Assert.AreEqual(w.Data.prisoners.Count, w.Data.prisoners.Select(p => p.id).Distinct().Count());
+            Assert.AreEqual(1, w.Data.heroFloor);
+            Assert.IsTrue(w.Data.started);
+            // friendlier at the top, crueller deep down
+            float TopCruel() => w.Data.prisoners.Count(p => p.floor <= 12 && p.temper == 2);
+            float DeepCruel() => w.Data.prisoners.Count(p => p.floor >= 57 && p.temper == 2);
+            Assert.Less(TopCruel(), DeepCruel());
+        }
+
+        [Test]
+        public void Platform_PassesEmptyFloors_StopsWhereAnyoneLives_AndAtTheBottom()
+        {
+            var w = NewWorld(3);
+            foreach (var p in w.Data.prisoners.Where(p => p.floor == 5 || p.floor == 50)) p.alive = false;
+            var stops = w.StopsInOrder();
+            Assert.IsFalse(stops.Contains(5)); Assert.IsFalse(stops.Contains(50));
+            Assert.IsTrue(stops.Contains(4)); Assert.AreEqual(w.Bottom, stops.Last());
+            // the hero alone keeps a floor a stop
+            w.Data.heroFloor = 50;
+            Assert.IsTrue(w.Stops(50));
+        }
+
+        [Test]
+        public void DailyLoad_DifferentEveryDay_NearlyTheSameAmount()
+        {
+            var w = NewWorld(11);
+            var t = w.Tuning;
+            string last = null;
+            for (int day = 0; day < 200; day++)
+            {
+                w.Data.day = day;
+                w.LoadPlatform();
+                float food = w.FoodOnPlatform();
+                Assert.GreaterOrEqual(food, t.dailyFood * (1f - t.dailyFoodSpread) - 0.01f, "day " + day);
+                Assert.LessOrEqual(food, t.dailyFood * (1f + t.dailyFoodSpread) + 0.01f, "day " + day);
+                Assert.IsTrue(w.Data.platform.All(d => d.sector >= 0 && d.sector < 6));
+                string load = string.Join(",", w.Data.platform.Select(d => d.id + d.sector));
+                Assert.AreNotEqual(last, load, "day " + day + " came down the same as the day before");
+                last = load;
+            }
+        }
+
+        [Test]
+        public void Food_RunsOut_AroundFloor40()
+        {
+            foreach (int seed in new[] { 11, 22, 33 })
+            {
+                var w = NewWorld(seed);
+                var empties = new List<int>();
+                for (int day = 0; day < 40; day++) { empties.Add(EmptyAt(w)); w.EndDay(); }
+                empties.Sort();
+                int median = empties[empties.Count / 2];
+                Assert.That(median, Is.InRange(30, 48), "seed " + seed + ": the food usually ran out at floor " + median);
+                Assert.Greater(w.AliveCount(), 200, "seed " + seed + ": the Pit emptied");
+            }
+        }
+
+        [Test]
+        public void Hero_WakesInTheFixedOrder_EveryThirdDay()
+        {
+            var w = NewWorld(5);
+            var seen = new List<int>();
+            for (int day = 0; day < 8 * 3; day++)
+            {
+                w.SimulateDay();
+                if (w.Data.day % 3 == 0) seen.Add(w.Data.heroFloor);
+            }
+            CollectionAssert.AreEqual(new[] { 6, 24, 13, 60, 78, 1, 40, 6 }, seen);
+        }
+
+        [Test]
+        public void Bottom_IsNeverGassed_AndNobodyIsCarriedThere()
+        {
+            var w = NewWorld(9);
+            w.Data.heroFloor = w.Bottom;
+            for (int day = 0; day < 12; day++)
+            {
+                w.SimulateDay();
+                Assert.AreEqual(w.Bottom, w.Data.heroFloor, "day " + w.Data.day);
+                Assert.IsTrue(w.Data.prisoners.All(p => p.floor <= 80), "a prisoner ended up at the Bottom");
+            }
+        }
+
+        [Test]
+        public void Gas_TakesTheDeadAway_AndNewPrisonersFillThePit_CorvinStays()
+        {
+            var w = NewWorld(13);
+            foreach (var p in w.Data.prisoners.Take(40)) if (p.id != PitWorld.CorvinId) p.alive = false;
+            w.Data.day = 3; w.Gas();
+            Assert.AreEqual(320, w.Data.prisoners.Count);
+            Assert.AreEqual(320, w.AliveCount());
+            Assert.AreEqual(1, w.Data.prisoners.Single(p => p.id == PitWorld.CorvinId).floor);
+            Assert.AreEqual(w.Data.prisoners.Count, w.Data.prisoners.Select(p => p.id).Distinct().Count());
+        }
+
+        [Test]
+        public void TheStarving_EatTheDead_AndAreFedButPoisoned()
+        {
+            var w = NewWorld(17);
+            foreach (var p in w.Data.prisoners.Where(p => p.floor == 10)) p.floor = 11;
+            var body = new PrisonerData { id = "body", look = "pr_worn_1", floor = 10, alive = false, corpseMeat = w.Tuning.corpsePortions };
+            var eater = new PrisonerData { id = "eater", look = "pr_mad_1", floor = 10, temper = 1, satiety = 0.1f };
+            w.Data.prisoners.Add(body); w.Data.prisoners.Add(eater);
+            w.EndDay();
+            Assert.Greater(eater.satiety, 0.4f, "the dead fed nobody");
+            Assert.Greater(eater.poison, 0.05f, "their meat didn't poison");
+            Assert.Less(body.corpseMeat, w.Tuning.corpsePortions);
+        }
+
+        [Test]
+        public void Prisoners_TakeTheItems_SoLittleReachesTheDeep()
+        {
+            var w = NewWorld(19);
+            int loaded = 0, deep = 0, potions = 0;
+            for (int day = 0; day < 30; day++)
+            {
+                w.LoadPlatform();
+                bool Item(DishData d) => !PitWorld.IsFood(d.id) && d.id != PitWorld.Water;
+                loaded += w.Data.platform.Count(Item);
+                potions += w.Data.platform.Count(d => d.id == PitWorld.HealPotion);
+                for (int f = 1; f < w.Bottom; f++)
+                {
+                    if (f == 41) deep += w.Data.platform.Where(Item).Sum(d => Mathf.RoundToInt(d.portions));
+                    if (f != w.Data.heroFloor && w.Stops(f)) w.EatAt(f);
+                }
+                w.EndDay();
+            }
+            Assert.Greater(potions, 0, "no healing potion came down in 30 days");
+            Assert.Less(deep, loaded / 4, "items reaching floor 41: " + deep + " of " + loaded);
+            Assert.IsTrue(w.Data.prisoners.Any(p => !string.IsNullOrEmpty(p.offHand)), "nobody holds anything");
+        }
+
+        [Test]
+        public void Prisoners_MeetTheHeroDifferently()
+        {
+            var ps = PitWorld.NewPit(23).prisoners.Where(p => p.id != PitWorld.CorvinId).ToList();
+            foreach (Reaction r in System.Enum.GetValues(typeof(Reaction))) Assert.IsTrue(ps.Any(p => p.reaction == (int)r), "nobody " + r);
+            var cruel = ps.Where(p => p.temper == 2).ToList();
+            Assert.Greater(cruel.Count(p => p.reaction == (int)Reaction.Attacks), cruel.Count / 2, "most of the cruel attack");
+            Assert.IsTrue(cruel.Any(p => p.reaction != (int)Reaction.Attacks), "some cruel ones only watch");
+            Assert.IsTrue(ps.Any(p => p.sadist), "nobody cruel for fun");
+            Assert.IsFalse(ps.Any(p => p.sadist && p.temper == 0), "a friendly sadist");
+        }
+
+        [Test]
+        public void Hands_TakeOneThingEach_WeaponsToTheMainHand()
+        {
+            var d = PitWorld.NewPit(41);
+            var bread = new DishData { id = "pit_bread", portions = 3f, poison = 0.05f };
+            var jug = new DishData { id = PitWorld.Water, portions = 4f };
+            var shiv = new DishData { id = "pit_shiv", portions = 1f };
+            Assert.AreEqual("off", PitItems.Take(d, bread), "food goes to the off hand first");
+            Assert.AreEqual(2f, bread.portions, 0.001f, "one portion taken");
+            Assert.AreEqual(1f, d.heroOff.portions, 0.001f);
+            Assert.AreEqual(0.05f, d.heroOff.poison, 0.001f, "the poison comes with it");
+            Assert.AreEqual("main", PitItems.Take(d, shiv), "a weapon to the free main hand");
+            Assert.AreEqual("pit_shiv", d.heroMain.id);
+            Assert.IsNull(PitItems.Take(d, jug), "both hands full");
+            Assert.AreEqual(4f, jug.portions, 0.001f, "nothing taken when full");
+            var dropped = PitItems.Drop(d, false);
+            Assert.AreEqual("pit_bread", dropped.id);
+            Assert.IsTrue(PitItems.IsEmpty(d.heroOff));
+            Assert.AreEqual("off", PitItems.Take(d, jug));
+            Assert.AreEqual(4f, d.heroOff.portions, 0.001f, "the whole jug");
+            for (int i = 0; i < 4; i++) Assert.AreEqual(PitUse.Drink, PitItems.UseOne(d, false, out _, out _));
+            Assert.IsTrue(PitItems.IsEmpty(d.heroOff), "an empty jug leaves the hand");
+            Assert.AreEqual(PitUse.Weapon, PitItems.UseOne(d, true, out _, out _));
+            Assert.AreEqual("pit_shiv", d.heroMain.id, "a weapon isn't used up");
+        }
+
+        [Test]
+        public void FloorMates_RaceForThePlatform_UntilFull()
+        {
+            var w = NewWorld(43);
+            w.LoadPlatform();
+            var p = new PrisonerData { id = "racer", look = "pr_worn_1", floor = 5, temper = 0, satiety = 0f };
+            float before = w.FoodOnPlatform();
+            int takes = 0;
+            while (w.PrisonerTakesOne(p) != null) takes++;
+            Assert.Greater(takes, 0);
+            Assert.Less(w.FoodOnPlatform(), before);
+            Assert.GreaterOrEqual(p.satiety, 0.5f, "they stop once fed");
+            Assert.LessOrEqual(takes, 3);
+        }
+
+        [Test]
+        public void ThePitWeapons_AreRealWeapons()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            foreach (var id in PitWorld.Weapons)
+            {
+                var def = db.FindItem(id);
+                Assert.IsNotNull(def, id + " is not in the game database (run Ashvale/Build Chapter VI Pit)");
+                Assert.AreEqual(Ashvale.Items.EquipSlot.Weapon, def.slot);
+                Assert.Greater(def.damage, 0f);
+                Assert.AreEqual(PitUse.Weapon, PitItems.UseOf(id));
+            }
+        }
+
+        [Test]
+        public void EveryPrisonerLook_HasAModel_AndThePrisonerEnemiesExist()
+        {
+            foreach (var kind in PitWorld.Looks)
+                foreach (var look in kind)
+                    Assert.IsNotNull(PitLooks.Visual(look, out _), look + " has no model to wear");
+            Assert.IsNotNull(PitLooks.Visual(PitWorld.CorvinId, out _));
+            foreach (var id in new[] { "pit_prisoner", "pit_killer" })
+            {
+                var d = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Pit/" + id + ".asset");
+                Assert.IsNotNull(d, id + " missing (run Ashvale/Build Chapter VI Pit)");
+                Assert.AreEqual(0f, d.packAlertRadius, id + ": one prisoner's fight must not wake the floor");
+                Assert.IsNull(d.lootTable, id + ": no packs, no pockets");
+            }
+        }
+
+        [Test]
+        public void ThePitSpells_Exist_AndEveryScrollTeachesOne()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            var kinds = new System.Collections.Generic.Dictionary<string, Ashvale.Skills.SkillKind>
+            {
+                { "skill_pit_ember", Ashvale.Skills.SkillKind.Ember }, { "skill_pit_purge", Ashvale.Skills.SkillKind.Purge },
+                { "skill_pit_stillness", Ashvale.Skills.SkillKind.Stillness }, { "skill_pit_ratsense", Ashvale.Skills.SkillKind.RatSense },
+                { "skill_pit_shadowstep", Ashvale.Skills.SkillKind.Shadowstep },
+            };
+            foreach (var kv in kinds)
+            {
+                var s = db.FindSkill(kv.Key);
+                Assert.IsNotNull(s, kv.Key + " missing (run Ashvale/Build Chapter VI Pit)");
+                Assert.AreEqual(kv.Value, s.kind, kv.Key);
+            }
+            Assert.Greater(db.FindSkill("skill_pit_ember").manaPerSecond, 0f, "Ember burns mana while lit");
+            foreach (var scroll in PitWorld.Scrolls)
+            {
+                Assert.AreEqual(PitUse.Read, PitItems.UseOf(scroll));
+                Assert.IsNotNull(db.FindSkill(PitHero.SpellOfScroll(scroll)), scroll + " teaches nothing");
+            }
+        }
+
+        [Test]
+        public void ThePrisonersRags_DontComeOff()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            var rags = db.FindItem(PitItems.Rags);
+            Assert.IsNotNull(rags);
+            Assert.IsTrue(rags.cannotRemove);
+            Assert.AreEqual(Ashvale.Items.EquipSlot.Chest, rags.slot);
+            var gear = new Ashvale.Items.Equipment();
+            gear.Equip(new Ashvale.Items.ItemInstance(rags, 1), out _, out _);
+            var shirt = UnityEngine.ScriptableObject.CreateInstance<Ashvale.Items.ItemDefinition>();
+            shirt.slot = Ashvale.Items.EquipSlot.Chest;
+            Assert.AreSame(rags, gear.StuckFor(shirt).Definition, "a chest piece would push the rags off");
+            UnityEngine.Object.DestroyImmediate(shirt);
+        }
+
+        [Test]
+        public void TheStory_QuestsPeopleAndTalk_AreWired()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            var quests = new[] { (PitStory.QuestBottom, PitStory.BottomReached), (PitStory.QuestNyx, PitStory.NyxUp), (PitStory.QuestEscape, PitStory.Escaped) };
+            foreach (var (id, flag) in quests)
+            {
+                var q = db.FindQuest(id);
+                Assert.IsNotNull(q, id + " missing from the database (run Ashvale/Build Chapter VI Pit)");
+                Assert.AreEqual(Ashvale.Quests.ObjectiveKind.Flag, q.objectives[0].kind, id);
+                Assert.AreEqual(flag, q.objectives[0].key, id);
+            }
+            foreach (var npc in new[] { PitStory.CorvinNpc, PitStory.NyxNpc })
+            {
+                var d = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Npc.NpcDefinition>("Assets/_Game/Data/Npcs/" + npc + ".asset");
+                Assert.IsNotNull(d, npc);
+                Assert.IsNotNull(d.dialogue, npc + " has nothing to say");
+                Assert.IsNotNull(d.visualPrefab, npc + " has no look");
+            }
+            // every custom action in Nyx's talk is one PitStory registers
+            var nyx = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Dialogue.DialogueGraph>("Assets/_Game/Data/Dialogues/dlg_pit_nyx.asset");
+            var known = new HashSet<string> { "nyx_feed_main", "nyx_feed_off", "nyx_status", "nyx_teach" };
+            var used = new HashSet<string>();
+            foreach (var n in nyx.nodes)
+                if (n.choices != null)
+                    foreach (var c in n.choices)
+                        if (c.effects != null)
+                            foreach (var e in c.effects)
+                                if (e.kind == Ashvale.Dialogue.EffectKind.Custom) { Assert.IsTrue(known.Contains(e.key), e.key); used.Add(e.key); }
+            Assert.AreEqual(known.Count, used.Count, "an action Nyx never offers");
+            var shadowstep = db.FindSkill(PitStory.Shadowstep);
+            Assert.IsNotNull(shadowstep);
+            Assert.AreEqual(Ashvale.Skills.SkillKind.Shadowstep, shadowstep.kind);
+        }
+
+        [Test]
+        public void TheKit_HasEveryPieceTheGameAsksFor_AndThePeopleTheirModels()
+        {
+            // every piece named in the room, dressing and platform code, and every hand-held thing's model
+            var used = new HashSet<string>();
+            foreach (var file in new[] { "PitRoom.cs", "PitDressing.cs", "PitPlatform.cs", "PitKit.cs" })
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(
+                             File.ReadAllText(Path.Combine(Application.dataPath, "_Game", "Scripts", "Pit", file)), "\"(PK_\\w+)\""))
+                    used.Add(m.Groups[1].Value);
+            foreach (var id in new[] { "pit_bread", "pit_cheese", "pit_meat", "pit_fish", "pit_fruit", "pit_stew", "pit_porridge", "pit_water", "pit_antidote",
+                                       "pit_heal_potion", "pit_scroll_ember", "pit_shiv", "pit_bone_club", "pit_chain", PitItems.Corpse })
+                used.Add(PitKit.ItemPiece(id));
+            Assert.Greater(used.Count, 40);
+            foreach (var n in used) Assert.IsNotNull(Resources.Load<GameObject>("PitKit/" + n), n + " missing from Art/Resources/PitKit");
+            foreach (var kind in PitWorld.Looks)
+                foreach (var look in kind)
+                    Assert.IsNotNull(Resources.Load<GameObject>("Visuals/V5_" + look), look + " has no model of its own");
+            foreach (var v in new[] { "V5_nyx", "V5_corvin", "V5_pit_guard", "V5_pit_cook" }) Assert.IsNotNull(Resources.Load<GameObject>("Visuals/" + v), v);
+            // the creatures: their enemies, kinds and models
+            foreach (var (id, kind, model) in new[] { ("pit_centipede", Ashvale.AI.CreatureKind.Centipede, "Centipede"), ("pit_bat", Ashvale.AI.CreatureKind.Bat, "Bat") })
+            {
+                var d = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Pit/" + id + ".asset");
+                Assert.IsNotNull(d, id);
+                Assert.AreEqual(kind, d.creature, id);
+                Assert.IsNotNull(Resources.Load<GameObject>("Creatures/" + model), model);
+            }
+            Assert.IsNotNull(Resources.Load<GameObject>("Creatures/BlindFish"));
+            Assert.AreEqual(PitUse.Eat, PitItems.UseOf(PitItems.BlindFish), "a caught blind fish is food");
+        }
+
+        [Test]
+        public void Poison_LowersMaxHealth_OneHpAtFull()
+        {
+            Assert.AreEqual(200f, PitWorld.EffectiveMaxHealth(200f, 0f), 0.001f);
+            Assert.AreEqual(100f, PitWorld.EffectiveMaxHealth(200f, 0.5f), 0.001f);
+            Assert.AreEqual(1f, PitWorld.EffectiveMaxHealth(200f, 1f), 0.001f);
+            Assert.AreEqual(1f, PitWorld.EffectiveMaxHealth(200f, 0.999f), 0.001f);
+        }
+
+        [Test]
+        public void SameSeed_SamePit_DayAfterDay()
+        {
+            var a = NewWorld(21); var b = NewWorld(21);
+            for (int i = 0; i < 10; i++) { a.SimulateDay(); b.SimulateDay(); }
+            Assert.AreEqual(JsonUtility.ToJson(a.Data), JsonUtility.ToJson(b.Data));
+        }
+
+        [Test]
+        public void Pit_SurvivesASaveRoundTrip()
+        {
+            var w = NewWorld(31);
+            for (int i = 0; i < 4; i++) w.SimulateDay();
+            w.LoadPlatform();
+            var save = new SaveData { scene = "Pit", pit = w.Data };
+            var back = SaveSystem.FromJson(SaveSystem.ToJson(save));
+            Assert.IsTrue(back.pit.started);
+            Assert.AreEqual(JsonUtility.ToJson(w.Data), JsonUtility.ToJson(back.pit));
+        }
+
+        [Test]
+        public void OldSaves_HaveNoPit()
+        {
+            string folder = Path.Combine(Application.dataPath, "_Game", "Tests", "EditMode", "SaveFixtures");
+            foreach (var file in Directory.GetFiles(folder, "*.json"))
+            {
+                var data = SaveSystem.FromJson(File.ReadAllText(file));
+                Assert.IsTrue(data.pit == null || !data.pit.started, Path.GetFileName(file) + " came back with a Pit");
+            }
+        }
+    }
+}

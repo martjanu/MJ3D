@@ -19,7 +19,15 @@ namespace Ashvale.EditorTools
         const string VisualsDir = "Assets/_Game/Prefabs/Resources/Visuals";
         public static readonly string[] Names = { "hero", "warrior_m", "warrior_f", "warrior_b", "mage_m", "mage_f", "rogue_m", "rogue_f", "beggar", "commoner_m", "commoner_f", "merchant", "noble_f", "noble_m", "official", "guard", "sailor", "fisherman", "smith", "priest", "lamplighter", "bard", "dealer", "kael", "ysolde", "mira", "mummy_priest", "skeleton_warrior", "skeleton_archer", "goblin", "mummy", "tomb_warden",
             "governor", "herald", "otto", "mordecai", "rennick",   // Chapter V, Act 3 (Ruler's Day), 2026-10-28
-            "hask" };   // Chapter V, Act 4 (the captain of the Watch), 2026-10-28
+            "hask",   // Chapter V, Act 4 (the captain of the Watch), 2026-10-28
+            "nyx",   // Chapter VI: Nyx Calloway, and the 20 prisoner types (Blender/tools/ch6_people.py, ch6_prisoners.py), 2026-10-28
+            "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
+            "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
+            "pit_guard", "pit_cook", "corvin" };   // floor 0's staff and Old Corvin Ash (Blender/tools/ch6_staff.py)
+        /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
+        public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
+            "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
+            "pit_guard", "pit_cook", "corvin" };   // floor 0's staff and Old Corvin Ash (Blender/tools/ch6_staff.py)
         static readonly Dictionary<string, string> Attack = new Dictionary<string, string>
         {
             ["hero"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_m"] = "1H_Melee_Attack_Slice_Diagonal", ["warrior_f"] = "1H_Melee_Attack_Chop", ["warrior_b"] = "2H_Melee_Attack_Chop",
@@ -27,6 +35,8 @@ namespace Ashvale.EditorTools
             ["guard"] = "2H_Melee_Attack_Stab", ["smith"] = "2H_Melee_Attack_Chop", ["dealer"] = "Throw", ["kael"] = "Dualwield_Melee_Attack_Slice", ["mira"] = "1H_Melee_Attack_Chop",
             ["mummy_priest"] = "Spellcast_Shoot", ["skeleton_warrior"] = "1H_Melee_Attack_Slice_Diagonal", ["skeleton_archer"] = "1H_Ranged_Shoot", ["goblin"] = "1H_Melee_Attack_Stab", ["mummy"] = "1H_Melee_Attack_Slice_Diagonal", ["tomb_warden"] = "1H_Ranged_Shoot",
             ["otto"] = "1H_Melee_Attack_Slice_Diagonal", ["mordecai"] = "Spellcast_Shoot", ["rennick"] = "1H_Melee_Attack_Chop",
+            ["nyx"] = "Dualwield_Melee_Attack_Stab", ["pr_killer_1"] = "1H_Melee_Attack_Stab", ["pr_killer_2"] = "1H_Melee_Attack_Stab", ["pr_killer_3"] = "1H_Melee_Attack_Chop",
+            ["pr_killer_4"] = "1H_Melee_Attack_Chop", ["pr_killer_5"] = "1H_Melee_Attack_Stab", ["pit_guard"] = "1H_Melee_Attack_Chop", ["pit_cook"] = "1H_Melee_Attack_Chop",
         };
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>
@@ -116,6 +126,12 @@ namespace Ashvale.EditorTools
                 // Old Mordecai Venn's staff (Ruler's Day): a crystal of ice with a cold glow
                 ["ice_crystal"] = (new Color(0.65f, 0.88f, 1f), 0.8f, 0f, new Color(0.4f, 0.75f, 1f) * 1.5f),
                 ["flame"] = (new Color(1f, 0.6f, 0.2f), 0.5f, 0f, new Color(1f, 0.6f, 0.2f) * 4f), ["lantern_glass"] = (new Color(1f, 0.75f, 0.4f), 0.6f, 0f, new Color(1f, 0.75f, 0.4f) * 2f),
+                // Chapter VI: Nyx (ink cloak, dusk scarf, slate mask) and the prisoners' rags, wounds, chains and hair
+                ["cloak_ink"] = (new Color(0.045f, 0.04f, 0.062f), 0.08f, 0f, null), ["scarf_dusk"] = (new Color(0.3f, 0.17f, 0.38f), 0.15f, 0f, null), ["mask_slate"] = (new Color(0.1f, 0.1f, 0.12f), 0.25f, 0f, null),
+                ["rag_sack"] = (new Color(0.4f, 0.35f, 0.27f), 0.05f, 0f, null), ["rag_grey"] = (new Color(0.33f, 0.33f, 0.31f), 0.05f, 0f, null), ["blanket_brown"] = (new Color(0.3f, 0.22f, 0.15f), 0.05f, 0f, null),
+                ["bandage"] = (new Color(0.8f, 0.76f, 0.66f), 0.1f, 0f, null), ["blood_dry"] = (new Color(0.33f, 0.07f, 0.06f), 0.2f, 0f, null), ["bruise"] = (new Color(0.25f, 0.16f, 0.3f), 0.2f, 0f, null),
+                ["iron_rust"] = (new Color(0.3f, 0.21f, 0.15f), 0.45f, 0.5f, null), ["hair_dark"] = (new Color(0.1f, 0.08f, 0.07f), 0.1f, 0f, null), ["hair_grey"] = (new Color(0.58f, 0.57f, 0.55f), 0.1f, 0f, null),
+                ["bone_old"] = (new Color(0.8f, 0.75f, 0.62f), 0.2f, 0f, null), ["paint_black"] = (new Color(0.04f, 0.04f, 0.05f), 0.3f, 0f, null),
             };
             foreach (var kv in acc) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);
             // the Chapter I–III people brought their own accessory materials: Blender wrote their colours to mats_c123.json

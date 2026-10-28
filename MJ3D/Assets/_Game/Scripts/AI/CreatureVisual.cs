@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 namespace Ashvale.AI
 {
-    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture, RagMan }
+    public enum CreatureKind { None, Rat, Spider, Ghost, Golem, Queen, Scorpion, Snake, Jackal, Scarab, Vulture, RagMan, Centipede, BlindFish, Bat }   // append only (saved in enemy assets)
 
     /// <summary>
     /// Creatures: an authored model from Resources/Creatures when there is one, else assembled from primitives at
@@ -429,7 +429,9 @@ namespace Ashvale.AI
                 case CreatureKind.Golem: to = restRot * Quaternion.Euler(84f, 0f, 0f); legSplay = 20f; break;
                 case CreatureKind.RagMan: to = restRot * Quaternion.Euler(-80f, 0f, 0f); legSplay = 30f; break;
                 case CreatureKind.Snake: to = restRot * Quaternion.Euler(0f, 0f, 80f * side); break;
-                case CreatureKind.Vulture: to = restRot * Quaternion.Euler(8f, 0f, 14f * side); legSplay = 0f; break;   // down, wings spread
+                case CreatureKind.Vulture: case CreatureKind.Bat: to = restRot * Quaternion.Euler(8f, 0f, 14f * side); legSplay = 0f; break;   // down, wings spread
+                case CreatureKind.Centipede: to = restRot * Quaternion.Euler(0f, 0f, 178f * side); legSplay = 60f; break;   // onto its back, legs curling
+                case CreatureKind.BlindFish: to = restRot * Quaternion.Euler(0f, 0f, 80f * side); break;   // a flop onto its side
                 case CreatureKind.Ghost: break;
                 default:   // Queen, Scorpion, Scarab: splay flat (a model's legs hang down and out: a smaller lift lays them flat)
                     to = restRot * Quaternion.Euler(6f, 0f, 0f);
@@ -518,14 +520,15 @@ namespace Ashvale.AI
             for (int i = 0; i < legsL.Count && i < baseL.Count; i++) if (legsL[i] != null) legsL[i].localRotation = Quaternion.AngleAxis(sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseL[i];
             for (int i = 0; i < legsR.Count && i < baseR.Count; i++) if (legsR[i] != null) legsR[i].localRotation = Quaternion.AngleAxis(-sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseR[i];
             if (tail != null && kind == CreatureKind.Rat) tail.localRotation = tailBase * Quaternion.Euler(0f, Mathf.Sin(phase * 1.3f) * 25f, 0f);
-            if (kind == CreatureKind.Vulture)
+            if (kind == CreatureKind.Vulture || kind == CreatureKind.Bat)
             {
                 // wings flap instead of walking legs
-                float flap = Mathf.Sin(Time.time * 7f) * 28f;
+                float flap = Mathf.Sin(Time.time * (kind == CreatureKind.Bat ? 16f : 7f)) * (kind == CreatureKind.Bat ? 38f : 28f);   // a bat beats fast and deep
                 if (legsL.Count > 0 && legsL[0] != null) legsL[0].localRotation = Quaternion.Euler(0f, 0f, flap);
                 if (legsR.Count > 0 && legsR[0] != null) legsR[0].localRotation = Quaternion.Euler(0f, 0f, -flap);
             }
             if (tail != null && kind == CreatureKind.Snake) tail.localRotation = Quaternion.Euler(0f, Mathf.Sin(phase * 0.8f) * 30f, 0f);
+            if (tail != null && kind == CreatureKind.BlindFish) tail.localRotation = tailBase * Quaternion.Euler(0f, Mathf.Sin(phase * 1.6f) * 28f, 0f);
 
             // the attack: rear back while winding up (the front lifts, the body draws back), then lunge on the strike
             if (winding && ai != null && !ai.IsWindingUp && !struckSeen) winding = false;   // cancelled (stunned)
@@ -537,7 +540,7 @@ namespace Ashvale.AI
             float fl = Mathf.Sin(flinch * Mathf.PI * 0.5f);   // snaps in, eases out
 
             if (tail != null && kind == CreatureKind.Scorpion) tail.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.5f) * 8f + rearE * 25f - lungeE * 50f, 0f, 0f);
-            float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
+            float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture || kind == CreatureKind.Bat ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
             body.localPosition = bodyBase + Vector3.up * (bob + rearE * 0.08f) + Vector3.forward * (lungeE * 0.32f - rearE * 0.18f - fl * 0.12f);
 
             // the whole visual: nose up while rearing, nose down in the lunge, knocked back by a hit

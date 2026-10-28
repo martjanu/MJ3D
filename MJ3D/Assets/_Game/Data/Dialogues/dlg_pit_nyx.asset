@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_pit_nyx
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_pit_nyx
+  nodes:
+  - id: with
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_shadowstep_taught
+      value: 0
+    line: "The slab comes back down every morning, and at the bottom it goes back
+      up \u2014 fast, all the way. We ride it past the top. Leave the guards to me.
+      Keep up."
+    choices:
+    - text: Let's go.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: up
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_nyx_up
+      value: 0
+    line: I can stand. Don't look so pleased with yourself. ...Thank you. Come here.
+      I'll show you something the guards never took from me.
+    choices:
+    - text: Show me.
+      next: taught
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_teach
+        value: 0
+    onEnter: []
+  - id: taught
+    entry: 0
+    entryConditions: []
+    line: 'In the dark, you''re not where they think you are. You''re behind them.
+      Now: the way out.'
+    choices:
+    - text: Tell me.
+      next: with
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: care
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_nyx_met
+      value: 0
+    line: Well? Did you bring anything?
+    choices:
+    - text: Give her what's in my main hand.
+      next: care
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_feed_main
+        value: 0
+    - text: Give her what's in my off hand.
+      next: care
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_feed_off
+        value: 0
+    - text: How are you holding up?
+      next: care
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_status
+        value: 0
+    - text: I'll be back.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first
+    entry: 1
+    entryConditions: []
+    line: ...Another one. Come to finish me, or to watch?
+    choices:
+    - text: Neither. Who are you?
+      next: who
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: who
+    entry: 0
+    entryConditions: []
+    line: "Nyx. That's all you're getting. I can't stand. What they send this far
+      down is rot. Bring me something clean, and something for the poison \u2014
+      and maybe I'll tell you more."
+    choices:
+    - text: I'll see what I can do.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch6_nyx_met
+        value: 0
+      - kind: 7
+        key: q_ch6_nyx
+        value: 0
+    onEnter: []

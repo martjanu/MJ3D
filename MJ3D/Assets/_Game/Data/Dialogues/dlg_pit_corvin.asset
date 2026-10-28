@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_pit_corvin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_pit_corvin
+  nodes:
+  - id: after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_nyx_up
+      value: 0
+    line: "You brought someone up with you. I can see it in your face. Go \u2014
+      before the gas comes round again."
+    choices: []
+    onEnter: []
+  - id: again
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_met_corvin
+      value: 0
+    line: Still breathing? Good. Down is the only way the slab goes. Ride it, if
+      you've the stomach.
+    choices:
+    - text: What did you say was at the bottom?
+      next: bottom
+      conditions: []
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: bottom
+    entry: 0
+    entryConditions: []
+    line: Someone. The guards don't gas the bottom, and they still send food that
+      far. Why would they, unless they want someone kept alive down there?
+    choices:
+    - text: I'll find out.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first
+    entry: 1
+    entryConditions: []
+    line: So they threw you down too. Sit. Breathe. You'll want to remember how,
+      down here.
+    choices:
+    - text: Where am I?
+      next: where
+      conditions: []
+      effects: []
+    - text: How do I get out?
+      next: out
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: where
+    entry: 0
+    entryConditions: []
+    line: "The Pit. Eighty floors, the rumour goes, and the bottom under them. Food
+      comes down once a day on the slab \u2014 whatever the floors above leave of
+      it."
+    choices:
+    - text: And the floors above us?
+      next: gas
+      conditions: []
+      effects: []
+    - text: How do I get out?
+      next: out
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: gas
+    entry: 0
+    entryConditions: []
+    line: "Floor one is the top, for us. Every third night there's a sweet smell,
+      and you wake somewhere else. Up or down \u2014 you don't choose. Count the
+      days on the wall."
+    choices:
+    - text: How do I get out?
+      next: out
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: out
+    entry: 0
+    entryConditions: []
+    line: Nobody gets out. That's what they say. But there's something at the bottom.
+      Someone, maybe. The guards don't gas the bottom, and they still send food that
+      far.
+    choices:
+    - text: Then I'll go down and see.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch6_met_corvin
+        value: 0
+      - kind: 7
+        key: q_ch6_bottom
+        value: 0
+    onEnter: []

@@ -11,7 +11,7 @@ SIZE = 512
 
 METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.95, 0.68, 0.22)}
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
-          4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 9: (0.12, 0.12, 0.14)}
+          4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 9: (0.12, 0.12, 0.14)}   # 6: the Pit, wet slate
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -38,6 +38,14 @@ ICONS = [
     ("ACH_RANK_A",        "rank:A",                                      5, "gold",   0, 0, 1.0, None),
     ("ACH_FINALIST",      "Props/Vellmark/Festival/FP_ArcheryTarget.fbx", 5, "silver", 20, 5, 1.0, None),
     ("ACH_CHAPTER_5",     "Props/Vellmark/PrisonWagon.fbx",              5, "gold",   35, 15, 1.0, None),
+    ("ACH_THROWN_IN",     "Resources/PitKit/PK_Shackles.fbx",            6, "bronze", 30, 35, 1.0, None),
+    ("ACH_ROCK_BOTTOM",   "Resources/PitKit/PK_ChainEnd.fbx",            6, "silver", 30, 35, 1.0, None),
+    ("ACH_BLIND_CATCH",   "Resources/Creatures/BlindFish.fbx",           6, "bronze", 35, 15, 1.0, None),
+    ("ACH_WHATEVER_IT_TAKES", "Resources/PitKit/PK_BonePile.fbx",        6, "bronze", 30, 25, 1.0, None),
+    ("ACH_WALLS",         "Resources/PitKit/PK_Scroll.fbx",              6, "silver", 30, 25, 1.0, None),
+    ("ACH_NYX_STANDS",    "Chapter5/V_nyx.fbx",                          6, "silver", 25, 5, 1.1, None),
+    ("ACH_SHADOWSTEP",    "dagger",                                      6, "silver", 0, 0, 1.0, None),
+    ("ACH_CHAPTER_6",     "Resources/PitKit/PK_StaffDoorLeaf.fbx",       6, "gold",   25, 5, 1.0, None),   # Out the Door: the staff door Nyx kicked open
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),
@@ -114,6 +122,12 @@ def import_model(rel):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.fbx(filepath=os.path.join(ART, rel))
     new = [o for o in bpy.data.objects if o not in before]
+    # a palette texture the FBX points at a folder that isn't kept (.fbm): the character textures live in Chapter5/Textures
+    for img in bpy.data.images:
+        if img.source == 'FILE' and img.filepath and not os.path.exists(bpy.path.abspath(img.filepath)):
+            base = os.path.basename(bpy.path.abspath(img.filepath))
+            for alt in (os.path.join(ART, "Chapter5", "Textures", base), os.path.join(ART, "Chapter5", "Textures", "vm_" + base)):
+                if os.path.exists(alt): img.filepath = alt; img.reload(); break
     for o in new:
         if o.type == 'ARMATURE':
             # KayKit characters come in their T-pose: let the arms hang
