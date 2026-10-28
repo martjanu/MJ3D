@@ -101,6 +101,7 @@ namespace Ashvale.Cinematics
             prevFog = RenderSettings.fog; prevAmbient = RenderSettings.ambientLight;
             prevAmbientIntensity = RenderSettings.ambientIntensity; prevAmbientMode = RenderSettings.ambientMode;
             BuildOverlay();
+            begunAt = Time.unscaledTime;
         }
 
         /// <summary>Run the exit contract (idempotent). Called at the natural end and after a skip.</summary>
@@ -147,6 +148,11 @@ namespace Ashvale.Cinematics
         {
             if (!SkipRequested && GameInput.PausePressed) { GameWindow.ConsumeEsc(); Skip(); return; }
             if (ended) return;
+            // the veil opens black so a scene's first frames (actors being placed) never show; a scene that never
+            // touches it (no SetVeil, no Fade) still has to be seen: it lifts by itself after those first frames
+            // (2026-10-28: Kael, the final's intro, The Fall, Taken and the Pit's scenes played black under their sound)
+            if (!veilTouched && fade != null && Time.unscaledTime - begunAt > 0.35f && fade.color.a > 0f)
+                fade.color = new Color(fade.color.r, fade.color.g, fade.color.b, Mathf.MoveTowards(fade.color.a, 0f, Time.unscaledDeltaTime / 0.4f));
             bar = Mathf.MoveTowards(bar, barTarget, Time.unscaledDeltaTime / 0.45f);
             float h = Mathf.SmoothStep(0f, 1f, bar) * 0.12f;
             topBar.anchorMin = new Vector2(0f, 1f - h); bottomBar.anchorMax = new Vector2(1f, h);
@@ -223,11 +229,16 @@ namespace Ashvale.Cinematics
         public void Letterbox(bool on) => barTarget = on ? 1f : 0f;
 
         /// <summary>Set the full-screen veil at once (a cutscene that must open on black or white, no game frame showing).</summary>
-        public void SetVeil(Color color, float alpha) { if (fade != null) fade.color = new Color(color.r, color.g, color.b, alpha); }
+        public void SetVeil(Color color, float alpha) { veilTouched = true; if (fade != null) fade.color = new Color(color.r, color.g, color.b, alpha); }
+
+        /// <summary>The scene has taken charge of the veil (else it lifts by itself: see Update).</summary>
+        bool veilTouched;
+        float begunAt;
 
         /// <summary>Fade the full-screen veil to <paramref name="alpha"/> in <paramref name="seconds"/> (colour stays).</summary>
         public IEnumerator Fade(Color color, float alpha, float seconds)
         {
+            veilTouched = true;
             Color from = fade.color; Color to = new Color(color.r, color.g, color.b, alpha);
             if (from.a < 0.01f) from = new Color(color.r, color.g, color.b, 0f);
             for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)

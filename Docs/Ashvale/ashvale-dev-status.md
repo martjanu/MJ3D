@@ -2429,3 +2429,15 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
 - **Play-checked** (Pit scene): arrival (hero visible after), dive, first platform, rider, the Drip, the Bottom, in the dark, Nyx stands, out (staff dead, door open, card).
   - **Not watched end to end inside the gallery**: the user reviews them there.
   - EditMode **214/214**. Saves unchanged (md5); editor on Title.
+
+- **Same day, the user**: the Chapter VI achievement `ACH_CHAPTER_6` is now **"Out the Door"** (was "Through the Drain"; the id is unchanged). Its gold medallion shows the staff door (`PK_StaffDoorLeaf`), approved; `Steam/AchievementIcons/ACH_CHAPTER_6.jpg` / `_locked.jpg` are re-exported. On Steamworks, the user enters the new name.
+
+## 2026-10-28 — Cutscenes playing black under their sound (the user, from the gallery)
+- **Cause**: a cutscene's overlay opens with its full-screen veil black (`Cutscene.BuildOverlay`, since 2026-10-18), and each scene is meant to lift it itself (`SetVeil`/`Fade`). The scenes that never did stayed black for their whole length:
+  - Chapter V: Kael's taunt, the final's opponent intro, The Fall, and Taken's alley half
+  - Chapter VI: every Pit scene but the arrival
+  - Checks that rendered the camera into a texture never showed it (the overlay isn't in that picture). The veil's own alpha does.
+- **Fix** (`Cutscene`): a scene that hasn't touched the veil within 0.35 s sees it lift by itself over 0.4 s.
+  - The first frames, with actors being placed, stay hidden.
+  - Scenes that set their own black start (`SetVeil`) or fade (`Fade`) are untouched.
+- **Checked in the gallery**: Taken (the alley shows, veil 0.13 → 0) and The Drip (veil 0, the title over the floor). Saves and `seen_cutscenes.json` unchanged; editor on Title.
