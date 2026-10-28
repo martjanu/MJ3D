@@ -32,8 +32,6 @@ namespace Ashvale.EditorTools
             { "Breakwater Kerb L", "LH_Kerb" }, { "Breakwater Kerb R", "LH_Kerb" },
         };
 
-        public static readonly Dictionary<string, string> SouthGate = new Dictionary<string, string> { { "Gate", "AV_Gate" } };
-
         /// <summary>The cemetery behind the Sea Chapel. "A|B|…" = variants, picked per object from its position.</summary>
         public static readonly Dictionary<string, string> Cemetery = new Dictionary<string, string>
         {
@@ -101,7 +99,7 @@ namespace Ashvale.EditorTools
             foreach (var (path, root, map) in new[] {
                 ("Assets/_Game/Scenes/Chapter3 Saltreach/Coast.unity", "Lighthouse", Lighthouse),
                 ("Assets/_Game/Scenes/Chapter3 Saltreach/Coast.unity", "Sea Chapel", Cemetery),
-                ("Assets/_Game/Scenes/Chapter1 Ashvale/Town.unity", "South Gate", SouthGate),
+                // (the south gate's leaves are the Blender AVW_Gate now, placed by TownWallDresser)
                 (desert, "Far Oasis", FarOasis), (desert, "Sunwell Village", SunwellVillage), (desert, "Temple of the Sun", Temple),
                 (vellmark, "Belfry", Belfry), (vellmark, "Sea Gate Chain", SeaGateChain),
                 (homestead, "Cellar", Cellar), (homestead, "Stable", HomesteadOdds), (homestead, "Odds", HomesteadOdds),
