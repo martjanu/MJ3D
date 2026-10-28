@@ -117,6 +117,7 @@ namespace Ashvale.Cinematics
             {
                 var vis = Instantiate(prefab, root);
                 vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity;
+                Player.TalkingMouth.Attach(vis);
                 var tint = def != null ? def.visualTint : Color.white;
                 CharacterVisual.Tint(vis, frenzied ? new Color(tint.r * 0.5f, tint.g * 0.75f, tint.b * 1.45f) : tint);
                 var anim = root.gameObject.AddComponent<Player.CharacterAnimator>();
@@ -228,12 +229,17 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.Creak, 1f, 0.7f, VoyageMap.GhostPos);   // two hulls grinding together
             AudioDirector.Play(SfxKind.Thud, 1f, 0.55f, VoyageMap.GhostPos);
             // one of them heaves a plank across
-            var plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(plank.GetComponent<Collider>());
-            plank.transform.SetParent(actors, false);
             Vector3 pa = Deck(VoyageMap.PlankFoot), pb = GhostDeck(VoyageMap.GhostPlankFoot);
-            plank.transform.localScale = new Vector3(2f, 0.14f, Vector3.Distance(pa, pb) + 2.6f);
-            plank.GetComponent<Renderer>().material.color = new Color(0.2f, 0.19f, 0.16f);
+            var plank = new GameObject("Boarding Plank");
+            plank.transform.SetParent(actors, false);
+            if (CutsceneProps.Plank(plank.transform, Vector3.Distance(pa, pb) + 2.6f) == null)
+            {
+                var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(board.GetComponent<Collider>());
+                board.transform.SetParent(plank.transform, false);
+                board.transform.localScale = new Vector3(2f, 0.14f, Vector3.Distance(pa, pb) + 2.6f);
+                board.GetComponent<Renderer>().material.color = new Color(0.2f, 0.19f, 0.16f);
+            }
             StartCoroutine(Drop(plank.transform, pa, pb, 1.6f, 1.8f));
             yield return cs.Shot(() => between, () => between + new Vector3(1f, -1f, 2f), () => (pa + pb) * 0.5f + Vector3.up * 1.2f, () => (pa + pb) * 0.5f, 40f, 36f, 3.4f, 0.004f);
             cs.Shake(0.4f);

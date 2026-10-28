@@ -239,21 +239,15 @@ namespace Ashvale.Voyage
             go.transform.position = mid;
             Vector3 d = b - a;
             go.transform.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(board.GetComponent<Collider>());
-            board.name = "Board";
-            board.transform.SetParent(go.transform, false);
-            board.transform.localScale = new Vector3(2.0f, 0.14f, d.magnitude + 2.6f);
-            var m = new Material(Core.ShaderLibrary.Lit); m.SetColor("_BaseColor", new Color(0.2f, 0.19f, 0.16f)); m.SetFloat("_Smoothness", 0.1f);
-            board.GetComponent<Renderer>().sharedMaterial = m;
-            for (int i = -1; i <= 1; i += 2)
+            if (Cinematics.CutsceneProps.Plank(go.transform, d.magnitude + 2.6f) == null)   // the Blender plank; the old board if it's missing
             {
-                var cleat = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Destroy(cleat.GetComponent<Collider>());
-                cleat.transform.SetParent(go.transform, false);
-                cleat.transform.localPosition = new Vector3(0f, 0.08f, i * (d.magnitude * 0.5f + 0.9f));
-                cleat.transform.localScale = new Vector3(2.1f, 0.12f, 0.16f);
-                cleat.GetComponent<Renderer>().sharedMaterial = m;
+                var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Destroy(board.GetComponent<Collider>());
+                board.name = "Board";
+                board.transform.SetParent(go.transform, false);
+                board.transform.localScale = new Vector3(2.0f, 0.14f, d.magnitude + 2.6f);
+                var m = new Material(Core.ShaderLibrary.Lit); m.SetColor("_BaseColor", new Color(0.2f, 0.19f, 0.16f)); m.SetFloat("_Smoothness", 0.1f);
+                board.GetComponent<Renderer>().sharedMaterial = m;
             }
             // fishmen walk it (a NavMesh link between the two decks); the hero only once it's time to go
             var link = go.AddComponent<NavMeshLink>();

@@ -283,9 +283,19 @@ namespace Ashvale.Cinematics
         /// <summary>The name the scene gave the hero's actor (StoryScene sets it), so a speaker can find him.</summary>
         public static string HeroActorName { get; set; }
 
+        /// <summary>The person speaking a line: an actor or a live NPC by name, the scene's hero actor, or the hero.</summary>
+        static Transform FindSpeaker(string who)
+        {
+            if (string.IsNullOrEmpty(who)) return null;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+                if (t.name == who && (t.GetComponent<Player.CharacterAnimator>() != null || t.GetComponent<Npc.NpcBrain>() != null)) return t;
+            return who == HeroActorName && Player.Hero.Current != null ? Player.Hero.Current.transform : null;
+        }
+
         public IEnumerator Say(string who, string text, float voicePitch, float hold = 1.6f)
         {
             FaceTheHero(who);
+            var mouth = FindSpeaker(who);
             speaker.text = string.IsNullOrEmpty(who) ? "" : MenuStyle.Spaced(who.ToUpperInvariant());
             line.text = "";
             for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = t / 0.25f; yield return null; }
@@ -303,6 +313,7 @@ namespace Ashvale.Cinematics
                     {
                         since = 0;
                         AudioDirector.PlayVoice(accent, ch, 0.66f, voicePitch * UnityEngine.Random.Range(0.94f, 1.06f));
+                        Player.TalkingMouth.Syllable(mouth, ch);
                     }
                 }
                 line.text = text.Substring(0, shown);

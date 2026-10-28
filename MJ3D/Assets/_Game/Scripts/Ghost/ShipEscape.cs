@@ -440,6 +440,18 @@ namespace Ashvale.Ghost
         {
             var b = new GameObject("Boat").transform; b.SetParent(parent, false);
             var dark = wood * 0.7f; dark.a = 1f;
+            if (Cinematics.CutsceneProps.BoatHull(b) != null)
+            {
+                // the Blender boat: its hull, and the oars on their pivots at the thole pins (RowingPose sweeps them)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    var pivot = new GameObject("Oar").transform; pivot.SetParent(b, false);
+                    pivot.localPosition = new Vector3(side * 0.62f, 0.6f, 0.1f);
+                    pivot.localRotation = Quaternion.Euler(0f, 0f, side * 75f);
+                    Cinematics.CutsceneProps.Oar(pivot);
+                }
+                return b;
+            }
             PropFactory.Primitive(PrimitiveType.Cube, "Bottom", b, new Vector3(0f, 0.05f, 0f), new Vector3(1.0f, 0.08f, 3.0f), dark);
             for (int side = -1; side <= 1; side += 2)
                 for (int row = 0; row < 3; row++)

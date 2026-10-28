@@ -311,6 +311,7 @@ namespace Ashvale.Cinematics
                 var v = Instantiate(prefab, root);
                 v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
                 KayKitRig.Ensure(v);
+                TalkingMouth.Attach(v);
                 if (tint != Color.white && !KayKitRig.IsKayKit(v)) CharacterVisual.Tint(v, tint);
                 var anim = root.gameObject.AddComponent<CharacterAnimator>();
                 anim.Bind(v.GetComponentInChildren<Animator>());

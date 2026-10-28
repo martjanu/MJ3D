@@ -99,6 +99,7 @@ namespace Ashvale.Npc
                 var vis = Object.Instantiate(visualPrefab, go.transform);
                 vis.name = "Visual";
                 vis.transform.localPosition = Vector3.zero; vis.transform.localScale = Vector3.one * def.height;
+                Player.TalkingMouth.Attach(vis);
                 if (def.visualPrefab == null) CharacterVisual.Tint(vis, def.bodyColor);
                 go.AddComponent<Player.CharacterAnimator>();
             }

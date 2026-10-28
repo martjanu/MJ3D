@@ -458,7 +458,7 @@ namespace Ashvale.Cinematics
             if (screen == null) { Status("No story screen in the rig."); yield break; }
             screen.ShowEnding();
             yield return null;
-            Status("Close the screen to come back (the Chapter II button travels on).");
+            Status("Close the screen to come back.");
             while (StoryScreen.IsOpen) yield return null;
             var s = GameSession.Current;
             while (s != null && s.IsTraveling) yield return null;
@@ -497,6 +497,7 @@ namespace Ashvale.Cinematics
             if (prefab != null)
             {
                 var v = Instantiate(prefab, root.transform);
+                TalkingMouth.Attach(v);
                 if (!own) CharacterVisual.Tint(v, new Color(0.86f, 0.82f, 0.74f));
                 root.AddComponent<CharacterAnimator>().Bind(v.GetComponentInChildren<Animator>());
             }
@@ -615,7 +616,9 @@ namespace Ashvale.Cinematics
         /// <summary>Play one scene, or (all) every scene of the open chapter in order.</summary>
         void Play(int index, bool all)
         {
-            if (busy) return;
+            // (not before the game rig is up: a run with no session takes the gallery for a quit to title; and not while
+            // it's still travelling back here, or the scene's own trip waits for a scene change that never comes)
+            if (busy || GameSession.Current == null || GameSession.Current.IsTraveling || SceneManager.GetActiveScene().name != SceneName) return;
             queue.Clear();
             if (all) { for (int i = 0; i < entries.Count; i++) if (entries[i].chapter == chapter && Unlocked(entries[i])) queue.Add(i); }
             else if (Unlocked(entries[index])) queue.Add(index);

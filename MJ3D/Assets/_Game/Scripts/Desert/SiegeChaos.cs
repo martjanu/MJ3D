@@ -322,14 +322,21 @@ namespace Ashvale.Desert
         {
             for (int i = 0; i < n; i++)
             {
-                var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                // a Blender piece (mud bricks, a broken roof beam, a lump of adobe) with a box round it; the old
+                // adobe cube if the models are missing
+                var c = Cinematics.CutsceneProps.Debris(Random.Range(0, 3));
+                float s = Random.Range(0.35f, 1.1f);
+                if (c != null) { c.AddComponent<BoxCollider>(); c.transform.localScale = Vector3.one * s * Random.Range(0.8f, 1.15f); }
+                else
+                {
+                    c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    c.transform.localScale = new Vector3(s, s * Random.Range(0.4f, 0.9f), s * Random.Range(0.6f, 1.2f));
+                    c.GetComponent<Renderer>().sharedMaterial = Random.value < 0.5f ? debrisMat : debrisDark;
+                }
                 c.name = "Debris";
                 c.layer = 2;   // Ignore Raycast: never in the way of clicks or the camera
                 c.transform.position = RandomOn(b) + Vector3.up * Random.Range(0f, b.extents.y);
-                float s = Random.Range(0.35f, 1.1f);
-                c.transform.localScale = new Vector3(s, s * Random.Range(0.4f, 0.9f), s * Random.Range(0.6f, 1.2f));
                 c.transform.rotation = Random.rotation;
-                c.GetComponent<Renderer>().sharedMaterial = Random.value < 0.5f ? debrisMat : debrisDark;
                 var rb = c.AddComponent<Rigidbody>();
                 rb.mass = 2f;
                 Vector3 v = (c.transform.position - b.center).normalized * force * Random.Range(0.4f, 1f) + Vector3.up * force * Random.Range(0.5f, 1f);

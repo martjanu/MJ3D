@@ -184,6 +184,7 @@ namespace Ashvale.UI
                 {
                     sinceVoice = 0;
                     Audio.AudioDirector.PlayVoice(accent, c, 0.54f, voicePitch * Random.Range(0.92f, 1.1f));
+                    if (npc != null) Player.TalkingMouth.Syllable(npc.transform, c);
                 }
                 else if (!char.IsLetter(c)) sinceVoice = 1;
             }

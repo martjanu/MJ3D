@@ -1914,3 +1914,62 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - Eight entries, each with its `SeenAs` key: "Ruler's Day", "The Governor's Speech", "Kael", "Rennick", "The final: Rennick Hale" (`FinalIntro`: the herald's intro on the sand, from `Duels.RennickFinal()`), "The Fall", "Taken", and "Chapter V ending screen" (`EndingScreen5` → `StoryScreen.ShowChapterFiveEnding`, the gallery's version: back to the gallery, nothing taken, nothing saved).
   - Played from the real gallery (Title → gallery), each started then skipped: no errors; no chase after "The Fall"; nothing confiscated and `ch5_caught` not set after "Taken" and the card; the card's "Back to the gallery" works. `seen_cutscenes.json` and the saves are unchanged.
   - `GalleryTests` also reads the bout titles from `Duels.cs` (an opponent intro launches under its spec's title). Tests 192/192.
+
+## 2026-10-28 — cc-fork's remaining review work, taken over here (the user asked): mouths and four props (built, awaiting approval)
+- cc-fork was told by message to make no more edits. Its finished work stands (see "Cutscene review: sounds and quick fixes").
+- **Talking mouth** (`Blender/tools/mouth.py`, built on V_hask's face in `Blender/Hask.blend`; one piece fits every KayKit head):
+  - `Mouth_Closed`: full lips with a dark line between them.
+  - `Mouth_Open`: lips round a dark mouth, upper and lower teeth, a tongue. Its origin is the mouth's middle, so the game can open it per syllable by scaling it.
+  - Materials `mouth_dark`, `teeth`, `lips`, `tongue`. Previews `mouth_{closed,open,open_34}.png`.
+  - Plan: `Mouth.fbx` in `Art/Resources/Characters`, attached to the `head` bone when a visual is made (StoryScene/OpeningCutscene/VoyageCutscenes actors, `NpcSpawner`, the hero). It opens in time with the babble syllables from `Cutscene.Say` and `DialogueWindow`.
+- **Props** (`Blender/tools/cutscene_props.py` → `Blender/Cutscene_Props.blend`, sizes as the game uses them):
+  - `CP_BoardingPlank`: four black boards on cleats, iron spikes at the far end, barnacles underneath; 2 × 8 m, stretched to the gap.
+  - `CP_Boat`: clinker hull, keel, stem, transom, three thwarts, thole pins; 1.25 × 3.2 m.
+  - `CP_Oar`: pivot at the origin; handle +0.35, loom to −1.5, flat blade to −2.2, as `RowingPose` expects.
+  - `CP_Bundle`: canvas roped round an iron-bound box, a cask's end showing.
+  - `CP_Debris_A/B/C`: mud bricks, a broken viga, a lump of adobe.
+  - Previews `cutscene_props_{all,boat,plank,small}.png`.
+- **Approved by the user and in the game** (same day):
+  - **Exported**: `Art/Resources/CutsceneProps/CP_{BoardingPlank,Boat,Oar,Bundle,Debris_A,Debris_B,Debris_C}.fbx` and `Art/Resources/Characters/Mouth.fbx`. Their URP materials come from `Editor/CutscenePropSetup` (menu "Ashvale/Set Up Cutscene Prop and Mouth Materials").
+  - **Props** (`Cinematics/CutsceneProps.cs`; each caller keeps its old shape if a model is missing):
+    - The boarding plank in `VoyageAttack` (play) and `VoyageCutscenes` (3,9). Stretched to the gap; spikes at the Kittiwake's end.
+    - The bundle in `Chapter4Cutscenes` (4,1).
+    - `ShipsBoat.MakeBoat`: the hull plus an oar model on each "Oar" pivot at the thole pins, which `RowingPose` still sweeps.
+    - `SiegeChaos.Chunks`: a random debris model with a box collider.
+  - **Talking mouth** (`Player/TalkingMouth.cs`):
+    - `Attach` puts it on any KayKit head, in the head bone's own frame: (0, −1.2414, 0) turned 270°, the same frame the V5 accessories use. The prefabs don't come in at Blender's rest pose, so a root-relative offset sat too low.
+    - Attached in `StoryScene.Actor`, `OpeningCutscene`, `VoyageCutscenes`, the gallery's elder, and `NpcSpawner`, so every NPC and every cutscene actor, hero included, has one.
+    - `Syllable` opens it with each babble syllable: wider for a/o than for i; closed after about 0.1 s. Called from `Cutscene.Say` (new `FindSpeaker`: actor or NPC by name, or the hero actor) and from `DialogueWindow.TickVoice` (the NPC).
+  - **Checked**:
+    - Close-ups of Vellmark NPCs, mouth closed and open.
+    - Kael's taunt: his mouth moved with his line.
+    - The four props rendered from the game code: sizes, facing, the oars on their pivots, the bundle on the back.
+    - Not checked in play: the dialogue window's mouth (the same call, on the NPC), and the props inside their own scenes.
+    - Saves and `seen_cutscenes.json` unchanged.
+
+## 2026-10-28 — Chapter V full play test (Ruler's Day → the chapter's end), 2 fixes
+- **How**: the user's save is in Chapter IV (on the galleon), so a copy went into empty slot 4 and was loaded from the title. `BeginChapter5` (as the Chapter IV card does) → rank B/A flags → the real flow: `RulersDay.Tick` announces, `Enter()` takes the fee (2208 → 1458 g), the clock is moved to each event, `NextFight` runs the bouts. Each bout: the herald's intro, "Enter the arena", then the opponent yields; the combat itself isn't tested. In the final Rennick was set to 48 % health.
+- **All checked, in order**:
+  - Day 1: the opening at 7:30, the speech at noon, Kael's taunt.
+  - Day 2: rounds at 9, 13 and 19 bells, each with its intro.
+  - Rennick's scene after the semi-final; the final on Day 3 at 15 bells.
+  - At half health: "The Fall", then the chase: saving blocked, the roofs opened, items and skills locked; path from the sand to the first spot, 23 m.
+  - The 18 route spots, then "Taken".
+  - Confiscation: in the save, 24 items (including the champion's staff) and 2076 g; gold, bag, worn gear and bags empty.
+  - The chapter-end save went into slot 4 (with `.bak`). Slot 1 was untouched (same hash).
+  - Loading slot 4 from the title: straight to the CHAPTER V card, hero hidden, no chase, saving refused. Continue → "To be continued" → Quit to title, which shows "Chapter V · Vellmark".
+- **Fixed**:
+  - (1) In the speech a street lamp stood in front of the Governor's close-ups: new `RulersDayScene.ClearLamps` (the "Street Lamps" children within 4 m step aside for the scene, back on `RestoreStage`). Checked: clear shot, and her mouth talking.
+  - (2) `CutsceneGallery.Play` before the game rig exists ran with no session and destroyed the gallery as if quitting to title. Play now does nothing until the rig is up.
+- **Unity crashed once during the test**: lost D3D12 device (`D3D12Fence::Wait` → `CheckDeviceStatus`), a GPU/driver crash, not game code. The user restarted it.
+- **Cleanup**: the test slot 4 files were deleted (made by the test); the remembered slot is back to 1; `seen_cutscenes.json` restored from the backup taken first; slot 1 save and `.bak` unchanged.
+
+## 2026-10-28 — Chapters 0–IV play test through the gallery (3 fixes)
+- **How**: every Chapter 0–IV gallery entry (0–43) played from the real gallery (Title → gallery), each skipped after 3 s. The ones with the new props or the cart were watched for 16 s with two frames saved. A temporary driver (`Dev/TmpGalleryRunner`, deleted afterwards) logged every error per entry.
+- **Result**: all 44 entries play and come back to the gallery. Frames: Sunwell falls shows the new adobe debris in the rubble; By Moonlight / The City of Adventurers show the new boat with the oars in the rower's hands.
+- **Fixed**:
+  1. **`HE_Hollow_Entrance.fbx` wasn't Read/Write**: the Town's runtime NavMesh build logged an error in every Chapter I scene ("will work in playmode in the editor but not in player"), so a built game would leave the entrance out of the NavMesh. Its import now has `isReadable` on.
+  2. **The Chapter I card in the gallery** had only "Continue to Chapter II" / "Quit to title" (Esc to get back). It now has "Back to the gallery", like the Chapter II–V cards.
+  3. **`CutsceneGallery.Play`** is also ignored while the gallery is still travelling back to its scene. Started then, the scene's trip waited for a scene change that never came and the gallery stayed "Loading…". A player can't hit this (the menu is hidden while it travels), but the guard is cheap.
+- Not covered: actual play in each chapter (combat, quests); this pass was the cutscenes and their scenes.
+- Saves, `.bak` and `seen_cutscenes.json` unchanged; slot 1; editor on Title.

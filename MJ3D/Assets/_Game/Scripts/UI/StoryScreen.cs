@@ -148,9 +148,10 @@ namespace Ashvale.UI
                 "The Queen burned in blue fire, the orb tore Ashvale apart and scattered everyone you knew. " +
                 Cinematics.Romance.Name + " is out there somewhere. " + (chapter2 ? "Chapter II begins under a burning sky." : "Chapter II — coming soon."),
                 lines,
-                chapter2 ? new[] { "Continue to Chapter II", "Quit to title" } : new[] { "Quit to title" },
-                chapter2 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter2(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
-                         : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+                Cinematics.CutsceneGallery.Active ? new[] { "Back to the gallery" } : chapter2 ? new[] { "Continue to Chapter II", "Quit to title" } : new[] { "Quit to title" },
+                Cinematics.CutsceneGallery.Active ? new System.Action[] { Close }   // as the other chapters' cards
+                : chapter2 ? new System.Action[] { () => { Close(); if (GameSession.Current != null) GameSession.Current.BeginChapter2(); }, () => { Close(); GameSession.Current?.QuitToTitle(); } }
+                : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
         }
 
         /// <summary>The end of Chapter II (setting off on the coast road): the chapter's own numbers, like after Chapter I.</summary>

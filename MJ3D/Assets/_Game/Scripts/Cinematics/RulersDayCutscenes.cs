@@ -12,6 +12,7 @@ namespace Ashvale.Cinematics
     public abstract class RulersDayScene : StoryScene
     {
         protected readonly List<GameObject> hiddenNpcs = new List<GameObject>();
+        readonly List<GameObject> hiddenProps = new List<GameObject>();
         Player.Hero hidden;
 
         protected static readonly string[] Townsfolk = { "V5_commoner_m", "V5_commoner_f", "V5_merchant", "V5_noble_m", "V5_noble_f", "V5_sailor", "V5_fisherman", "V5_commoner_m", "V5_commoner_f", "V5_smith" };
@@ -34,10 +35,25 @@ namespace Ashvale.Cinematics
                 if (n != null && n.gameObject.activeSelf && Vector3.Distance(n.transform.position, at) < radius) { n.gameObject.SetActive(false); hiddenNpcs.Add(n.gameObject); }
         }
 
+        /// <summary>Street lamps within <paramref name="radius"/> of <paramref name="at"/> step aside too (a post in front
+        /// of a close-up); back with the rest of the stage.</summary>
+        protected void ClearLamps(Vector3 at, float radius)
+        {
+            var lamps = GameObject.Find("Street Lamps");
+            if (lamps == null) return;
+            foreach (Transform t in lamps.transform)
+            {
+                Vector3 d = t.position - at; d.y = 0f;
+                if (t.gameObject.activeSelf && d.magnitude < radius) { t.gameObject.SetActive(false); hiddenProps.Add(t.gameObject); }
+            }
+        }
+
         protected void RestoreStage()
         {
             foreach (var n in hiddenNpcs) if (n != null) n.SetActive(true);
             hiddenNpcs.Clear();
+            foreach (var g in hiddenProps) if (g != null) g.SetActive(true);
+            hiddenProps.Clear();
             if (hidden != null && !hidden.gameObject.activeSelf) hidden.gameObject.SetActive(true);
         }
 
@@ -86,6 +102,7 @@ namespace Ashvale.Cinematics
             Vector3 gov = Ground(s + new Vector3(0f, 0f, -15.4f));
             Vector3 crowdC = Ground(s + new Vector3(0f, 0f, -22.6f));   // the middle of the crowd
             ClearStage(s, 40f);
+            ClearLamps(gov, 4f);   // a lamp post stands in front of her close-ups
             cs.Letterbox(true);
             cs.SetVeil(Color.black, 1f);
             AudioDirector.MusicOverride = MusicKind.TitleVellmark;
