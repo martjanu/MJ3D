@@ -1494,7 +1494,7 @@ The gear looks are new cases in `WornGearVisuals` and `HeldGear`.
 - Still to do for Steam: settings menu (resolution, window mode, VSync — the window is 1024 wide and not resizable), real App ID + Auto-Cloud on the Steamworks site, achievements list, release build check.
 - **Settings for Steam** (same evening): `GameSettings` gains `WindowMode` (Borderless default / Exclusive fullscreen / Windowed; old "fullscreen" pref maps over), `Resolution` (0 = monitor's; list from `Screen.resolutions`, ≥1024×600, deduped), `VSync` (default on), `FrameLimit` (0/30/60/120/144/165/240, only with VSync off). `Apply` only calls `Screen.SetResolution` when mode/size really changed (it also runs on a volume change) and never in the editor. Settings panel rows: Window, Resolution, VSync, Frame limit (title + pause menu). PlayerSettings: resizable window, FullScreenWindow, native resolution by default.
 - **Achievements** (`Platform/Achievements`): earned from story flags (`StoryFlags.Raised`, fired only when a flag newly turns on in play, not on load) and hero levels (`LevelUpEvent`); `Achievements.Sync` on `LoadGame` grants what a save already earned; nothing in the gallery/tests. Without Steam `SteamService.Unlock` logs `[Steam] (offline) achievement …`. `AchievementTests`: ids unique/`ACH_*`, every flag appears in the scripts. **Create these on the Steamworks site with the same API names** (hidden = spoiler):
-  ACH_QUIET_LIFE (chapter0_done) · ACH_REGISTERED (guild_registered) · ACH_QUEEN (queen_dead) · ACH_CHAPTER_1* (chapter1_done) · ACH_SANDWORM (sandworm_dead) · ACH_TEMPLE_WARDEN (temple_warden_dead) · ACH_CHAPTER_2* (chapter2_done) · ACH_LIGHTHOUSE (ch3_lamp_lit) · ACH_ADRIFT* (ch4_arrived) · ACH_GHOST_CAPTAIN* (c4_captain_dead) · ACH_GREAT_GHOST* (c4_great_ghost_dead) · ACH_ESCAPED* (c4_escaped) · ACH_VELLMARK* (ch5_arrived) · ACH_LEVEL_10 / _25 / _40. (* hidden)
+  ACH_QUIET_LIFE (chapter0_done) · ACH_REGISTERED (guild_registered) · ACH_QUEEN (queen_dead) · ACH_CHAPTER_1* (chapter1_done) · ACH_SANDWORM (sandworm_dead) · ACH_TEMPLE_WARDEN (temple_warden_dead) · ACH_CHAPTER_2* (chapter2_done) · ACH_LIGHTHOUSE (ch3_lamp_lit) · ACH_ADRIFT* (ch4_arrived) · ACH_GHOST_CAPTAIN* (c4_captain_dead) · ACH_GREAT_GHOST* (c4_great_ghost_dead) · ACH_ESCAPED* (c4_escaped) · ACH_VELLMARK* (ch5_arrived) · ACH_LEVEL_10 / _25 / _40. (* hidden) — **plus 10 more from 2026-10-28, see that day's "Steam achievements" section.**
   New story milestone → add an `Entry` (never rename an id that has shipped).
 - **Old-save fixtures** (`Tests/EditMode/SaveFixtures/`, copies of the developer's saves: ch1_town_lvl9, ch2_desert_lvl14, ch2_late_lvl28, ch3_coast_lvl28, ch4_galleon_lvl35, ch4_galleon_lvl44; never edit them). `OldSaveTests`: each parses and every item / quest / skill id it holds still exists. **When a chapter ships, add a fixture from it.**
 - Overflow items from an old save (pack smaller than the save's contents) drop beside the hero once the load's travel is over (was a fixed 1.5 s — a slow load lost them). Dead code removed (`Cutscene.Vowel`, coroutine-that-only-yield-breaks `Fear`, `x ? a : a` branches); a `SendMessage("Shake")` to the camera (no such method) removed — the slam already shook via `AddTrauma`. Tests 138/138.
@@ -1988,3 +1988,47 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - Continue on slot 1 loads the galleon (day 52, night, HUD, skills), and right-click moves the hero.
   - `Player.log` has no errors.
 - The build was closed by killing its process (no save on quit). Saves, `.bak` and `seen_cutscenes.json` unchanged.
+
+## 2026-10-28 — Ashvale's south gate leaves (approved by the user, in Town)
+- **Model** `Blender/tools/town_gate.py` → `Blender/Town_Gate.blend` → `Art/Props/Ashvale/Walls/AVW_Gate.fbx`:
+  - Two oak leaves of vertical planks, 6 × 3.6 m.
+  - Outside: three iron bands with studs and strap-hinge curls, ring pulls, an iron edge cap where the leaves meet.
+  - Inside: Z-braces rising from the hinge side to the meeting edge, and a drop bar in its brackets.
+  - Materials: new `AVG_Oak` / `AVG_OakDark`, and the walls' `AVW_Iron`.
+- **Placed**: `TownWallDresser.Gate()`, run by the same menu ("Ashvale/Dress Town Walls (Blender kit)"). The builder's `South Gate/Gate` box keeps its BoxCollider (and the "Gate Use" doorway beside it) and stops drawing; the model is in its "Kit" child, facing south like the arch. Town re-dressed (17 parts) and saved as text.
+- Checked in renders, outside and inside.
+- Not changed: above the leaves the arch is open to the sky (the old box was the same height). A timber infill or a portcullis there would be a separate model. **Done later the same day: see "south gate arch infill".**
+
+## 2026-10-28 — Ashvale's south gate arch infill (approved by the user, in Town)
+- **Model** `AVW_GateInfill` (`build_infill()` in `Blender/tools/town_gate.py`, same .blend, `export(("AVW_GateInfill",))`) → `Art/Props/Ashvale/Walls/AVW_GateInfill.fbx`.
+  - A dark oak lintel over the leaves (8 cm down over their top, so no light shows between them).
+  - Vertical planks edge to edge up to the arch. Each plank's top follows the arch's curve and runs 8 cm into the stone.
+  - Outside: an iron strap up the middle, two slanted straps, studs along the lintel.
+  - Made to the arch's opening as measured in Town: 7 m wide, springing at 3 m, crown at 4.6 m (`ARCH_RX/SPRING/CROWN`). `arch_outline()` is a preview-only stand-in of the arch and is not exported.
+- **Placed**: `TownWallDresser.Gate()` puts it into the same "Kit" as the leaves, from the same foot, at scale 1 (not stretched with the box). Town re-dressed (17 parts) and saved.
+- Checked in Unity renders outside and inside; EditMode tests 192/192.
+- The leaves (`AVW_Gate`) re-exported with their planks edge to edge (the user asked): one seam had let a thin line of light through from inside. The look is unchanged; checked in Unity from two angles inside.
+
+## 2026-10-28 — Chapter play check: every game scene, save/load round trip (2 fixes of my own)
+- **How**: a temporary driver (`Dev/TmpPlayCheck`, deleted afterwards) in each of the 12 game scenes, started from the editor (a level-1 test hero, nothing saved). It walks the hero, fights the nearest enemy within 80 m (the hero invulnerable for the check), buys the cheapest item a shop sells back and sells it, waits an hour, dies, and logs every error per step.
+- **Results**:
+  - Walk, shop (buy 15 g / sell back 2 g), wait (+1 h) and death-and-back (about 3 s) work in Homestead, Town, Dungeon, Desert, Canyon, Temple, Coast, Voyage, ShipHold, Vellmark and Catacombs.
+  - Fights: a Skeleton Warrior (Dungeon) and a Cursed Skeleton (Temple) killed. The Canyon Crawler and the Wailing Shade were too strong for a level-1 hero in 45 s, but the fights worked.
+  - In the Catacombs the nearest rats and a ghoul are behind "Secret Wall 0" (by design).
+  - Waiting is refused near enemies, as designed.
+  - GhostShip: the galleon's opening scene hid the hero during the check, and death there loads the last save (none in an editor session). Both come from the test setup.
+- **Fixed (slips from today's prop swap)**:
+  - `Chapter4Cutscenes` destroyed the bundle's Transform instead of its GameObject ("Can't destroy Transform component"), so the bundle stayed on the survivor. Now `Destroy(bundle.gameObject)`.
+  - `PlankCrossing`'s glow took the "Board" scale as its size; with the model (scale 1, 1, length/8) that made a block about 1 m tall. It now uses the board mesh's size times its scale, as a thin sheet.
+- **Save/load**: a copy of slot 1 in slot 4, loaded from the title (the galleon, day 52), then: move the hero, add 123 g, `SaveGame`, add 9999 g, `LoadGame`. The position and the gold come back exactly as saved. Slot 4 deleted afterwards; slot 1 remembered; saves, `.bak` and `seen_cutscenes.json` unchanged.
+
+## 2026-10-28 — Steam achievements: 10 more (approved by the user), 26 in all
+- Added to `Platform/Achievements.All`, all earned from flags the game already sets (old saves get them on load via `Achievements.Sync`):
+  ACH_SALTREACH "Salt in the Blood" (ch3_arrived) · ACH_COOK "Shore Supper" (ch3_cooked — set only in Saltreach) · ACH_MOONBOUND* "Lure Snuffed" (ch3_boss_down) · ACH_CHAPTER_3* "Lost at Sea" (ch3_chapter_done) · ACH_TRIAL* "Not Bad for a Newcomer" (ch5_trial_won) · ACH_RANK_B* (ch5_rank_b) · ACH_UNBEATEN* "The Unbeaten, Beaten" (ch5_kael_beaten) · ACH_RANK_A* (ch5_rank_a) · ACH_FINALIST* (ch5_final_reached) · ACH_CHAPTER_5* "Taken" (ch5_caught). (* hidden on Steam until earned)
+- **On the Steamworks site** (the user): create all 26 with these API names, names and descriptions (the list is in `Achievements.cs`), mark the hidden ones, and give each an achieved and an unachieved icon (square JPG). Icons are not made yet.
+- EditMode tests pass (`AchievementTests` checks ids and that every flag is set by a script).
+
+## 2026-10-28 — Steam achievement icons (approved by the user)
+- `Blender/tools/achievement_icons.py` → `Blender/Achievement_Icons.blend`: one medallion per achievement (the `ICONS` table follows `Achievements.All`). Rim metal by weight (bronze: on the way; silver: a boss or a harder goal; gold: a chapter's end, rank A, level 40), enamel by chapter (0 green, I teal, II sand, III sea blue, IV violet, V red, levels grey). The symbols are the game's own models where one fits (house, Queen, sandworm, Tomb Warden, fish barrel, fire pit, lighthouse, wreck, boat, Captain Lich (arms lowered from the T-pose), great ghost, rowboat, job board, archery target, prison wagon); built in the script: the light burst, the sun over dunes, the guild register + quill, the Moonbound's lure and jaws, practice swords, the snapped dagger, the rank shields, the level swords + numbers, sea bands.
+- Renders (512 px PNG) and the review sheet: `Blender/previews/achievements/`. `export_steam()` writes **`Steam/AchievementIcons/<ID>.jpg`** (earned) and **`<ID>_locked.jpg`** (greyed, half as bright), 256×256, for the Steamworks site (each achievement's "Achieved" / "Unachieved" icon).
+- To change one: edit its `ICONS` row, `render(i)`, `sheet()`, `export_steam()`.

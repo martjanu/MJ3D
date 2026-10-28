@@ -85,7 +85,7 @@ namespace Ashvale.Cinematics
                 "A tent — salt-stiff, but it keeps the fog off.");
             yield return Make(buddy, m.Roaster, GhostShipManager.RoasterSpot, ship, name, pitch,
                 "Old Pim's mana roaster. No fire, no smoke: charge it with a bit of mana and it roasts whatever you put in. I'd not light a fire on this hulk anyway.");
-            Destroy(bundle);
+            Destroy(bundle.gameObject);
             yield return Make(buddy, m.Filter, GhostShipManager.FilterSpot, ship, name, pitch,
                 "And the galley's water filter. Seawater in the top, something you can drink out of the tap. Slowly.");
 

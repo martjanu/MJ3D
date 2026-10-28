@@ -11,13 +11,14 @@ namespace Ashvale.EditorTools
     /// made stays — every box, cylinder and the code-made cone keeps its collider — but stops drawing (its mesh is
     /// taken away); under each section, tower and the gate arch a "Kit" child carries the model: AVW_Wall pieces
     /// stretched along the section (outside where the old merlons were), AVW_Tower scaled to each tower, AVW_GateArch
-    /// over the gate. The OcclusionGroups on each part pick the new renderers up as children. Idempotent: menu
+    /// over the gate, and AVW_Gate (the closed leaves) with AVW_GateInfill (the boards up to the arch) in the south gate's box. The OcclusionGroups on each part pick the
+    /// new renderers up as children. Idempotent: menu
     /// "Ashvale/Dress Town Walls (Blender kit)"; run it again after Build Town Wall.
     /// </summary>
     public static class TownWallDresser
     {
         const string Dir = "Assets/_Game/Art/Props/Ashvale/Walls/";
-        const float PieceLen = 4f, TowerR = 3.2f, TowerH = 11f, ArchW = 7.2f;
+        const float PieceLen = 4f, TowerR = 3.2f, TowerH = 11f, ArchW = 7.2f, GateW = 6f, GateH = 3.6f;
 
         [MenuItem("Ashvale/Dress Town Walls (Blender kit)")]
         static void Menu()
@@ -45,7 +46,26 @@ namespace Ashvale.EditorTools
                     if (!mf.transform.IsChildOf(part.Find("Kit"))) mf.sharedMesh = null;   // stops drawing; colliders keep their own meshes
                 n++;
             }
+            if (Gate()) n++;
             return n;
+        }
+
+        /// <summary>The south gate's closed leaves (AVW_Gate, Blender/tools/town_gate.py, approved 2026-10-28) in place of
+        /// the builder's box: the box keeps its collider (and the "Gate Use" doorway beside it), the model fills its size.</summary>
+        static bool Gate()
+        {
+            var south = GameObject.Find("South Gate"); if (south == null) return false;
+            var box = south.transform.Find("Gate"); if (box == null) return false;
+            var old = box.Find("Kit"); if (old != null) Object.DestroyImmediate(old.gameObject);
+            var s = box.lossyScale;
+            var p = box.position; p.y -= s.y / 2f;
+            var kit = Kit(box);
+            if (Put(kit, "AVW_Gate", p, Quaternion.LookRotation(Vector3.back), new Vector3(s.x / GateW, s.y / GateH, 1f)) == null) return false;
+            // the oak infill between the leaves' top and the arch (AVW_GateInfill, approved 2026-10-28): made to the arch's
+            // 7 m opening, springing 3 m, crown 4.6 m, from the same foot, so it isn't stretched with the box
+            Put(kit, "AVW_GateInfill", p, Quaternion.LookRotation(Vector3.back), Vector3.one);
+            var mf = box.GetComponent<MeshFilter>(); if (mf != null) mf.sharedMesh = null;   // stops drawing; the BoxCollider stays
+            return true;
         }
 
         static Transform Kit(Transform part)

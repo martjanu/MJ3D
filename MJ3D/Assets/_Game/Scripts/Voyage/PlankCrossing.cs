@@ -30,8 +30,12 @@ namespace Ashvale.Voyage
                     Destroy(glow.GetComponent<Collider>());
                     glow.name = "Plank Glow";
                     glow.transform.SetParent(transform, false);
+                    // a thin sheet over the board's top, as long and wide as the board (its mesh's size, so the
+                    // Blender plank and the old box both work)
                     var board = transform.Find("Board");
-                    glow.transform.localScale = board != null ? board.localScale + new Vector3(0.2f, 0.02f, 0.2f) : new Vector3(2.2f, 0.16f, 5f);
+                    var mf = board != null ? board.GetComponentInChildren<MeshFilter>() : null;
+                    Vector3 size = mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, board.localScale) : new Vector3(2f, 0.14f, 4.8f);
+                    glow.transform.localScale = new Vector3(size.x + 0.2f, 0.16f, size.z + 0.2f);
                     glow.transform.localPosition = new Vector3(0f, 0.02f, 0f);
                     var m = new Material(VFX.VfxAssets.Mat(VFX.VfxAssets.Glow, VFX.VfxBlend.Additive, 1f));
                     m.SetColor("_BaseColor", new Color(1f, 0.8f, 0.4f, 0.35f));
