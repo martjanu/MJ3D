@@ -117,6 +117,11 @@ namespace Ashvale.Audio
 
         // ---------------- music & ambience ----------------
 
+        /// <summary>A scene's own music level (1 = as set): the Pit's track grows quieter the deeper he is
+        /// (<see cref="Pit.PitScenes"/>). Eased; back to 1 when the scene that set it is gone.</summary>
+        public static float SceneMusicGain { get; set; } = 1f;
+        float sceneGain = 1f;
+
         void Update()
         {
             if (Time.unscaledTime >= nextCheck || (MusicOverride.HasValue && MusicOverride.Value != music))
@@ -126,7 +131,8 @@ namespace Ashvale.Audio
             }
             // crossfade
             musicFade = Mathf.MoveTowards(musicFade, 1f, Time.unscaledDeltaTime / 2.5f);
-            float mv = GameSettings.MasterVolume * GameSettings.MusicVolume;
+            sceneGain = Mathf.MoveTowards(sceneGain, SceneMusicGain, Time.unscaledDeltaTime * 0.25f);
+            float mv = GameSettings.MasterVolume * GameSettings.MusicVolume * sceneGain;
             musicFront.volume = mv * musicFade;
             musicBack.volume = mv * (1f - musicFade);
             if (musicFade >= 1f && musicBack.isPlaying) musicBack.Stop();

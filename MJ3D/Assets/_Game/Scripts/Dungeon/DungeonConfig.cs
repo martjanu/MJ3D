@@ -99,6 +99,8 @@ namespace Ashvale.Dungeon
         [Range(1f, 3f)] public float nightRegrowthMultiplier = 2f;
         public Items.ItemDefinition keyItem;
         public Items.ItemDefinition oreItem, herbItem, crystalItem;
+        [Tooltip("Mossfang Hollow's extras: some secret rooms open with a pressure plate further off, and vaults whose key lies one floor deeper (FloorFeatures.PlaceExtras).")]
+        public bool hollowExtras;
 
         [Header("Light & map")]
         [Tooltip("Cells around the hero revealed on the map each tick (while owning a map).")]

@@ -67,6 +67,7 @@ namespace Ashvale.City
             GameInput.GameplayBlocked = true;
             UI.BossBar.ScriptedOn = false;
             if (canvas == null) BuildPanel();
+            ShowWho();
             prep.SetActive(true);
             prepNote.text = afterLoss ?? "";
         }
@@ -80,10 +81,10 @@ namespace Ashvale.City
             const float W = 620f;
             var title = MenuStyle.Label("Title", prep.transform, MenuStyle.Spaced(spec.title.ToUpperInvariant()), MenuStyle.Display, 24, MenuStyle.Gold, TextAnchor.MiddleCenter);
             MenuStyle.At(title, 0f, 22f, W, 34f);
-            var who = MenuStyle.Label("Who", prep.transform, spec.opponentName + "  ·  rank " + spec.rank + "  ·  " + spec.place, MenuStyle.BodyItalic, 17, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
+            who = MenuStyle.Label("Who", prep.transform, "", MenuStyle.BodyItalic, 17, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
             MenuStyle.At(who, 0f, 58f, W, 24f);
             MenuStyle.Ornament(prep.transform, W / 2f - 110f, 88f, 220f, MenuStyle.GoldLine);
-            var hint = MenuStyle.Label("Hint", prep.transform, spec.hint, MenuStyle.Body, 16, MenuStyle.TextBody, TextAnchor.UpperLeft);
+            hint = MenuStyle.Label("Hint", prep.transform, "", MenuStyle.Body, 16, MenuStyle.TextBody, TextAnchor.UpperLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap; MenuStyle.At(hint, 40f, 104f, W - 80f, 130f);
             var rules = MenuStyle.Label("Rules", prep.transform, "No potions, no food: skills only. At 1 HP a fighter yields — if it's you, you're back here to try again.\nChange your skills (K) and gear (I) now.", MenuStyle.BodyItalic, 15, MenuStyle.TextMuted, TextAnchor.UpperLeft);
             rules.horizontalOverflow = HorizontalWrapMode.Wrap; MenuStyle.At(rules, 40f, 240f, W - 80f, 60f);
@@ -96,6 +97,17 @@ namespace Ashvale.City
         // ---------------------------------------------------------------- the fight
 
         bool introShown;
+        Text who, hint;
+
+        /// <summary>Who it is and how they fight. A Ruler's Day bout with an intro keeps its secret until the opponent walks
+        /// out (the user, 2026-10-28: "I don't know which opponent I will face... I see when he is coming"); after that,
+        /// on a retry, the card says who it was.</summary>
+        void ShowWho()
+        {
+            bool secret = spec.intro && !introShown;
+            who.text = secret ? "Your opponent  ·  not yet named  ·  " + spec.place : spec.opponentName + "  ·  rank " + spec.rank + "  ·  " + spec.place;
+            hint.text = secret ? "The herald names your opponent when you walk out onto the sand.\nWhoever it is has come this far on Ruler's Day: expect a hard fight, and watch for the warning rings on the sand." : spec.hint;
+        }
 
         /// <summary>"Enter the arena": the herald's intro first (Ruler's Day, the first try only), then the fight.</summary>
         void Fight()

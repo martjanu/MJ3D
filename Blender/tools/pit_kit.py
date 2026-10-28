@@ -39,6 +39,8 @@ SPEC = {
     "chalk": ((0.85, 0.85, 0.8), 0.95), "pebble": ((0.5, 0.49, 0.46), 0.8), "rope": ((0.55, 0.45, 0.3), 0.9),
     "sack": ((0.62, 0.53, 0.37), 0.95), "card": ((0.88, 0.85, 0.78), 0.8), "card_red": ((0.6, 0.12, 0.1), 0.8),
     "leather": ((0.32, 0.22, 0.14), 0.75), "brass": ((0.7, 0.55, 0.25), 0.35, 0.8), "onion": ((0.75, 0.6, 0.4), 0.6),
+    "cheese": ((0.92, 0.76, 0.36), 0.6), "cheese_rind": ((0.72, 0.48, 0.2), 0.7), "fish_skin": ((0.6, 0.6, 0.56), 0.45),
+    "salt": ((0.9, 0.9, 0.86), 0.9), "porridge": ((0.8, 0.72, 0.56), 0.55),
     "flame": ((1.0, 0.6, 0.2), 0.5, 0.0, (1.0, 0.55, 0.18), 6.0), "ember": ((0.9, 0.3, 0.08), 0.6, 0.0, (1.0, 0.35, 0.08), 4.0),
     "glow_fungus": ((0.35, 0.8, 0.65), 0.5, 0.0, (0.25, 0.85, 0.65), 1.6), "soot": ((0.06, 0.055, 0.05), 0.95),
 }
@@ -882,6 +884,41 @@ def PK_Scroll():
     cyl(p, (-0.12, 0, 0.025), (0.12, 0, 0.025), 0.025, "paper", 10)
     for x in (-0.125, 0.125): cyl(p, (x - 0.008, 0, 0.025), (x + 0.008, 0, 0.025), 0.03, "wood_dark", 10)
     torus(p, (0.02, 0, 0.025), 0.027, 0.005, "rope", 10, 4, rot=(0, math.radians(90), 0))
+    return finish(p)
+
+@piece("dishes", (7.0, 0, 0))
+def PK_Dish_Cheese():
+    """a wedge of hard cheese, its rind, a few holes"""
+    p = P("PK_Dish_Cheese")
+    bm = p.bm
+    vs = [bm.verts.new(v) for v in ((0, 0, 0), (0.2, -0.07, 0), (0.2, 0.07, 0), (0, 0, 0.09), (0.2, -0.07, 0.09), (0.2, 0.07, 0.09))]
+    for f in ((0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)): bm.faces.new([vs[i] for i in f])
+    _tag(p, vs, "cheese")
+    box(p, (0.205, 0, 0.045), (0.015, 0.15, 0.095), "cheese_rind")
+    for k, (x, y, z) in enumerate(((0.08, -0.02, 0.092), (0.14, 0.03, 0.092), (0.12, -0.045, 0.05))):
+        lump(p, (x, y, z), (0.012, 0.012, 0.006), "cheese_rind", k, 0.0, 1)
+    return finish(p)
+
+@piece("dishes", (7.6, 0, 0))
+def PK_Dish_Fish():
+    """a salted fish on a board: silver-grey, dry, a crust of salt"""
+    p = P("PK_Dish_Fish")
+    box(p, (0, 0, 0.01), (0.34, 0.14, 0.02), "wood")
+    lump(p, (0, 0, 0.045), (0.12, 0.04, 0.028), "fish_skin", 1, 0.05, 2)
+    bm = p.bm
+    vs = [bm.verts.new(v) for v in ((-0.11, 0, 0.045), (-0.17, -0.04, 0.05), (-0.17, 0.04, 0.05))]
+    bm.faces.new(vs); _tag(p, vs, "fish_skin")
+    lump(p, (0.11, 0, 0.045), (0.035, 0.03, 0.024), "fish_skin", 2, 0.05, 1)
+    for k in range(9): lump(p, (-0.09 + k * 0.024, ((k * 37) % 5 - 2) * 0.006, 0.068), (0.012, 0.012, 0.004), "salt", 10 + k, 0.15, 1)
+    return finish(p)
+
+@piece("dishes", (8.2, 0, 0))
+def PK_Dish_Porridge():
+    """a wooden bowl of grey porridge, a spoon stood in it"""
+    p = P("PK_Dish_Porridge")
+    cyl(p, (0, 0, 0), (0, 0, 0.08), 0.08, "wood", 14, 0.14); cyl(p, (0, 0, 0.079), (0, 0, 0.086), 0.133, "porridge", 14)
+    lump(p, (0.02, 0.01, 0.088), (0.07, 0.06, 0.014), "porridge", 1, 0.2, 2)
+    cyl(p, (0.03, 0.02, 0.06), (0.09, 0.07, 0.2), 0.008, "wood_dark", 5)
     return finish(p)
 
 @piece("dishes", (4.6, 0, 0))

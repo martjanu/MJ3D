@@ -22,11 +22,10 @@ namespace Ashvale.Cinematics
         {
             yield return null;
             Vector3 c = City.Duels.ArenaCenter;
-            var gateSpot = GameObject.Find("Spot vm_arena_gate");
-            Vector3 gateDir = gateSpot != null ? (gateSpot.transform.position - c) : Vector3.left; gateDir.y = 0f; gateDir.Normalize();
+            Vector3 gateDir = ArenaGateDir;   // the gap in the north wall: the great gate
             Vector3 side = Vector3.Cross(Vector3.up, gateDir);
             Vector3 heroAt = Ground(c - side * 3f), renAt = Ground(c + side * 3f), gate = Ground(c + gateDir * 8.5f);
-            Vector3 boxAt = StandTop(c - gateDir * 13f);
+            Vector3 boxAt = ArenaWallTop(-gateDir);   // the Governor's box, on the wall across from the gate
             ClearStage(c, 0f);
             cs.Letterbox(true);
             AudioDirector.MusicOverride = MusicKind.Siege;
@@ -35,8 +34,8 @@ namespace Ashvale.Cinematics
             var ren = Actor("V5_rennick", "Rennick Hale", renAt, Color.white); Face(ren, heroAt);
             var lady = Actor("V5_governor", GovernorSpeechCutscene.Governor, boxAt, Color.white); Face(lady, c);
             var guards = new System.Collections.Generic.List<Transform>();
-            foreach (float x in new[] { -1.4f, 1.4f }) { var g = Actor("V5_guard", "City Guard", StandTop(boxAt + side * x + (boxAt - c).normalized * 0.8f), Color.white); Face(g, c); guards.Add(g); }
-            var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, gate + gateDir * 3f, c);
+            foreach (float x in new[] { -1.4f, 1.4f }) { var g = Actor("V5_guard", "City Guard", boxAt + side * x + (boxAt - new Vector3(c.x, boxAt.y, c.z)).normalized * 0.5f, Color.white); Face(g, c); guards.Add(g); }
+            var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, gate + gateDir * 1.9f, c);
             float ep = Pitch(Ch4End.EzraId), rp = Pitch("npc_c5_rennick"), lp = Pitch("npc_c5_governor");
 
             // 1 — Rennick staggers; the great gate booms
@@ -64,7 +63,7 @@ namespace Ashvale.Cinematics
                 yield return cs.Say("Rennick Hale", "Not in my arena!", rp, 0.2f);
                 yield return Walk(ren, renAt, meet, 0.6f);
                 AudioDirector.Play(SfxKind.HitCrit, 1f, 0.8f, meet);
-                Vector3 wall = Ground(c + side * 9.5f);
+                Vector3 wall = Ground(c + side * 7.5f);   // the foot of the arena wall (its inner face is 8 m out)
                 for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
                 {
                     float k = t / 0.5f;

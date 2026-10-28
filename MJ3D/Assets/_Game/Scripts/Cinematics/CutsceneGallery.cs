@@ -57,7 +57,7 @@ namespace Ashvale.Cinematics
             { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
             { "The City of Adventurers", "The City of Adventurers" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
-            { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
+            { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
             { "The Pit", "The Pit" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
@@ -273,7 +273,9 @@ namespace Ashvale.Cinematics
             Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(() => GovernorSpeechCutscene.Play()));
             Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(() => KaelTauntCutscene.Play()));
             Add("Rennick", "Vellmark · Lantern Way", "The champion at his father's statue, before the final", () => OnVellmark(() => RennickTalkCutscene.Play()));
-            Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(FinalIntro));
+            Add("The quarter-final: Old Mordecai Venn", "Vellmark · the arena", "Alone on the sand, waiting: who walks out of the gate?", () => OnVellmark(() => Intro(City.Duels.MordecaiRound(), "V5_mordecai")));
+            Add("The semi-final: Kael Draven", "Vellmark · the arena", "The semi-final: someone you've beaten before comes out for more", () => OnVellmark(() => Intro(City.Duels.KaelRematch(), "V5_kael")));
+            Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(() => Intro(City.Duels.RennickFinal(), "V5_rennick")));
             Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(() => EzraAttackCutscene.Play()));
             Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(() => CaptureCutscene.Play()));
             Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
@@ -573,13 +575,12 @@ namespace Ashvale.Cinematics
         }
 
         /// <summary>The final's intro on the arena sand: the hero and Rennick on either side of the middle.</summary>
-        static void FinalIntro()
+        /// <summary>A Ruler's Day bout's intro, from where the fight itself puts them (DuelController.Spots).</summary>
+        static void Intro(City.DuelSpec spec, string look)
         {
-            var spec = City.Duels.RennickFinal();
             Vector3 c = spec.center;
-            var gate = GameObject.Find("Spot vm_arena_gate");
-            Vector3 d = gate != null ? gate.transform.position - c : Vector3.left; d.y = 0f; d = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.left;
-            OpponentIntroCutscene.Play(spec, "V5_rennick", c - d * 3f, c + d * 3f, c, null);
+            System.Func<Vector3, Vector3> ground = p => UnityEngine.AI.NavMesh.SamplePosition(p + Vector3.up, out var hit, 6f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : p;
+            OpponentIntroCutscene.Play(spec, look, ground(c + new Vector3(0f, 0f, -spec.startGap / 2f)), ground(c + new Vector3(0f, 0f, spec.startGap / 2f)), c, null);
         }
 
         /// <summary>The Chapter V card, in Vellmark (the gallery's version: no confiscation, no save, back to the gallery).</summary>

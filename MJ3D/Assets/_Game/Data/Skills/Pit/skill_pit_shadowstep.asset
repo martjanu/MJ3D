@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
   id: skill_pit_shadowstep
   displayName: Shadowstep
-  description: Nyx's trick. In the dark, vanish and come out behind your enemy with
-    a blade in its back. No light on you, no lamp near.
+  description: "Nyx's trick. In the dark, vanish and come out behind your enemy with
+    a blade in its back: worst for one who never saw you coming. No light on you, no
+    lamp near."
   shortLabel: SS
   color: {r: 0.35, g: 0.22, b: 0.45, a: 1}
   kind: 12
@@ -23,10 +24,10 @@ MonoBehaviour:
   manaCost: 20
   cooldown: 8
   castTime: 0
-  baseDamage: 30
+  baseDamage: 16
   range: 9
   radius: 0
-  critChance: 0.5
+  critChance: 0.35
   knockback: 0
   projectileSpeed: 16
   projectileRadius: 0.3

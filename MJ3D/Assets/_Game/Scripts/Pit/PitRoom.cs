@@ -81,9 +81,11 @@ namespace Ashvale.Pit
             if (bottom) { BottomDressing(world, look); return; }
             ScratchNumber(Floor, rng, look.scratch);
             WallWriting(world, look);
-            // a lamp: most floors of the Ledge, few in the Hungry
+            // a wall lamp: most floors of the Ledge, fewer and weaker going down, none in the Hungry (there, at most a
+            // dying lamp on the floor in a corner: PitDressing); the light from above fades too (PitScenes.LightAt)
             var zone = world.Zone(Floor);
-            float lampChance = zone == PitZone.Ledge ? 0.9f : zone == PitZone.Drip ? 0.6f : zone == PitZone.Rot ? 0.35f : 0.12f;
+            float lampChance = zone == PitZone.Ledge ? 0.9f : zone == PitZone.Drip ? 0.5f : zone == PitZone.Rot ? 0.25f : 0f;
+            float lampPower = zone == PitZone.Ledge ? 1f : zone == PitZone.Drip ? 0.65f : 0.4f;
             bool lit = rng.Chance(lampChance);
             if (lit)
             {
@@ -92,7 +94,7 @@ namespace Ashvale.Pit
                 else Box("Lamp", at, new Vector3(0.25f, 0.4f, 0.25f), look.lamp, 0, false);
                 var l = new GameObject("Lamp Light").AddComponent<Light>();
                 l.transform.SetParent(transform, false); l.transform.localPosition = at + new Vector3(at.x < 0 ? 0.6f : -0.6f, 0f, 0f);
-                l.type = LightType.Point; l.color = new Color(1f, 0.72f, 0.42f); l.intensity = 2.2f; l.range = 10f; l.shadows = LightShadows.None;
+                l.type = LightType.Point; l.color = new Color(1f, 0.72f, 0.42f); l.intensity = 2.4f * lampPower; l.range = 11f * Mathf.Lerp(0.6f, 1f, lampPower); l.shadows = LightShadows.None;
             }
             if (kit) PitDressing.Dress(this, world, zone, lit, look);
             // the living, standing about (only on floors seen through the hole: the hero's own floor is played out)

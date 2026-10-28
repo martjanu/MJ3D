@@ -67,6 +67,7 @@ namespace Ashvale.Items
         static string KeyLabel(string tag)
         {
             var parts = tag.Split(':');
+            if (parts.Length == 3 && parts[0] == "vault") return "the vault on floor " + parts[1];
             return parts.Length == 3 && parts[0] == "key" ? "floor " + parts[1] : tag;
         }
 

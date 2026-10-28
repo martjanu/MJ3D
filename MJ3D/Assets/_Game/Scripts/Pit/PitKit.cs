@@ -51,8 +51,11 @@ namespace Ashvale.Pit
         {
             switch (id)
             {
-                case "pit_bread": case "pit_cheese": return "PK_Dish_Bread";
-                case "pit_meat": case "pit_fish": case PitItems.BlindFish: case PitItems.Corpse: return "PK_Dish_Meat";
+                case "pit_bread": return "PK_Dish_Bread";
+                case "pit_cheese": return "PK_Dish_Cheese";
+                case "pit_fish": return "PK_Dish_Fish";
+                case "pit_porridge": return "PK_Dish_Porridge";
+                case "pit_meat": case PitItems.BlindFish: case PitItems.Corpse: return "PK_Dish_Meat";
                 case "pit_fruit": return "PK_Dish_Fruit";
                 case "pit_water": return "PK_Jug";
                 case "pit_antidote": return "PK_Vial_Green";
@@ -62,7 +65,7 @@ namespace Ashvale.Pit
                 case "pit_chain": return "PK_ChainWeapon";
             }
             if (id != null && id.StartsWith("pit_scroll_")) return "PK_Scroll";
-            return "PK_Dish_Stew";   // stew, porridge, anything new
+            return "PK_Dish_Stew";   // stew, anything new
         }
     }
 }

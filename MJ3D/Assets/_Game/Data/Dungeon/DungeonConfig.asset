@@ -23,6 +23,7 @@ MonoBehaviour:
   loopChance: 0.25
   smoothingPasses: 4
   roughness: 0.2
+  shipHold: 0
   wallHeight: 2.2
   groundMaterial: {fileID: 2100000, guid: 69bc89760e6e29648a7ec3a1a1b3751a, type: 2}
   wallMaterial: {fileID: 2100000, guid: 1c64c9b2ed89b22488df42f5793ffe9b, type: 2}
@@ -130,21 +131,45 @@ MonoBehaviour:
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+    lockedChance: 0
+    lockedChestLoot: {fileID: 0}
+    chestKey: {fileID: 0}
+    trapChance: 0
+    trapEnemy: {fileID: 0}
+    trapCount: 0
   - packsMin: 6
     packsMax: 7
     chestsMin: 2
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+    lockedChance: 0
+    lockedChestLoot: {fileID: 0}
+    chestKey: {fileID: 0}
+    trapChance: 0
+    trapEnemy: {fileID: 0}
+    trapCount: 0
   - packsMin: 7
     packsMax: 8
     chestsMin: 3
     chestsMax: 3
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+    lockedChance: 0
+    lockedChestLoot: {fileID: 0}
+    chestKey: {fileID: 0}
+    trapChance: 0
+    trapEnemy: {fileID: 0}
+    trapCount: 0
   - packsMin: 8
     packsMax: 9
     chestsMin: 3
     chestsMax: 4
     chestLoot: {fileID: 11400000, guid: 647bca7b80d6ccf4aa2a4c4c46969717, type: 2}
+    lockedChance: 0
+    lockedChestLoot: {fileID: 0}
+    chestKey: {fileID: 0}
+    trapChance: 0
+    trapEnemy: {fileID: 0}
+    trapCount: 0
   safeZoneCount: 4
   trapsMin: 2
   trapsMax: 4
@@ -160,6 +185,7 @@ MonoBehaviour:
   oreItem: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
   herbItem: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
   crystalItem: {fileID: 11400000, guid: f4aee7042d7715344be4a1b2cd24fb4a, type: 2}
+  hollowExtras: 1
   exploreRadius: 6
   ambientLight: {r: 0, g: 0, b: 0, a: 1}
   sunIntensity: 0

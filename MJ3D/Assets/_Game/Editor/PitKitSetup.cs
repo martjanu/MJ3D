@@ -66,6 +66,11 @@ namespace Ashvale.EditorTools
             M("PK_Leather", new Color(0.32f, 0.22f, 0.14f), 0.15f, 0f, null, false);
             M("PK_Brass", new Color(0.7f, 0.55f, 0.25f), 0.39f, 0.8f, null, false);
             M("PK_Onion", new Color(0.75f, 0.6f, 0.4f), 0.24f, 0f, null, false);
+            M("PK_Cheese", new Color(0.92f, 0.76f, 0.36f), 0.24f, 0f, null, false);
+            M("PK_CheeseRind", new Color(0.72f, 0.48f, 0.2f), 0.18f, 0f, null, false);
+            M("PK_FishSkin", new Color(0.6f, 0.6f, 0.56f), 0.33f, 0f, null, false);
+            M("PK_Salt", new Color(0.9f, 0.9f, 0.86f), 0.06f, 0f, null, false);
+            M("PK_Porridge", new Color(0.8f, 0.72f, 0.56f), 0.27f, 0f, null, false);
             M("PK_Flame", new Color(1f, 0.6f, 0.2f), 0.3f, 0f, new Color(1f, 0.55f, 0.18f) * 3.6f, true);
             M("PK_Ember", new Color(0.9f, 0.3f, 0.08f), 0.24f, 0f, new Color(1f, 0.35f, 0.08f) * 2.4f, true);
             M("PK_GlowFungus", new Color(0.35f, 0.8f, 0.65f), 0.3f, 0f, new Color(0.25f, 0.85f, 0.65f) * 0.96f, true);

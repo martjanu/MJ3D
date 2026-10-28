@@ -354,6 +354,23 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void TheLight_FallsWithDepth_ToBlackAtTheBottom()
+        {
+            var w = NewWorld(5);
+            Assert.AreEqual(1f, PitScenes.LightAt(w, 1), 0.001f);
+            float prev = 2f;
+            for (int f = 1; f < w.Bottom; f++)
+            {
+                float k = PitScenes.LightAt(w, f);
+                Assert.Less(k, prev + 1e-6f, "floor " + f + " is brighter than the one above");
+                Assert.Greater(k, 0f, "floor " + f + " must keep a trace of light");
+                prev = k;
+            }
+            Assert.Less(PitScenes.LightAt(w, 20), 0.6f, "most of the light is gone by the Drip's middle");
+            Assert.AreEqual(0f, PitScenes.LightAt(w, w.Bottom), "the Bottom is pitch black");
+        }
+
+        [Test]
         public void Poison_LowersMaxHealth_OneHpAtFull()
         {
             Assert.AreEqual(200f, PitWorld.EffectiveMaxHealth(200f, 0f), 0.001f);

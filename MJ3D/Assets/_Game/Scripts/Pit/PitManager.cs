@@ -50,6 +50,8 @@ namespace Ashvale.Pit
         public bool Aboard { get; private set; }
         /// <summary>The floor the hero is on (while riding: the platform's last stop).</summary>
         public int HeroFloor => World != null ? World.Data.heroFloor : 1;
+        /// <summary>The floor the rooms are built around (where the camera is: riding the slab, the floor it passes).</summary>
+        public int ViewFloor => viewFloor >= 0 ? viewFloor : HeroFloor;
         /// <summary>The way out is under way (riding the slab up from the Bottom, or on floor 0): the escape's music.</summary>
         public bool Escaping => (rising && Aboard) || (World != null && HeroFloor == 0 && !PitStory.Has(PitStory.Escaped));
 
@@ -87,6 +89,8 @@ namespace Ashvale.Pit
         {
             if (Current == this) Current = null;
             Survival.HeroDesertNeeds.ThirstOnly = false;
+            Audio.AudioDirector.SceneMusicGain = 1f;   // the Pit's depth no longer quiets the music
+            PitScenes.RestoreCamera();
         }
 
         IEnumerator Start()
@@ -112,7 +116,7 @@ namespace Ashvale.Pit
             }
             World = new PitWorld(s.PitState);
             lastClockDay = s.Clock.Day;
-            RenderSettings.ambientLight = new Color(0.06f, 0.065f, 0.075f);
+            PitScenes.SnapLight();   // the light of his floor's depth from the first frame (PitScenes.Darkness)
             Survival.HeroDesertNeeds.ThirstOnly = true;   // water only from the platform
             platform = PitPlatform.Build(transform, this, platformStone, chain, figure, interactLayer);
             platform.gameObject.SetActive(false);
@@ -308,6 +312,7 @@ namespace Ashvale.Pit
 
         void PlaceOnFloor(Hero hero, int floor, Vector3? near)
         {
+            PitScenes.SnapLight();
             BuildAround(floor);
             RebuildNavMesh();
             if (hero != null) GameSession.PlaceHero(SpotOn(floor, near), 45f);
@@ -837,7 +842,7 @@ namespace Ashvale.Pit
                 var anim = nyx.GetComponentInChildren<Animator>();
                 if (anim != null) anim.SetTrigger("Sit");
                 if (vis != null) vis.localPosition = new Vector3(0f, -0.42f, 0.15f);   // the chair-sit, lowered to the floor
-                PitScenes.Eyes(nyx.transform, PitStory.Has(PitScenes.NyxFound) ? 0.5f : 1f);
+                PitScenes.Eyes(nyx.transform, PitStory.Has(PitScenes.LampLit) ? 0f : 1f);   // the eyes show only while it's dark by her
             }
         }
 

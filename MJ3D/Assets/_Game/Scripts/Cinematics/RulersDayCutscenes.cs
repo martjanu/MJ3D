@@ -26,6 +26,23 @@ namespace Ashvale.Cinematics
 
         protected static Vector3 StatueAt => Ground(new Vector3(VellmarkMap.Statue.x, 0f, VellmarkMap.Statue.y));
 
+        /// <summary>The arena (the Guild Quarter's ring of wall): its one way in is the gap in the north side (the duels put
+        /// the opponent on that side). Not "Spot vm_arena_gate", which stands outside the west wall.</summary>
+        protected static Vector3 ArenaGateDir => Vector3.forward;
+
+        /// <summary>A place on the top of the arena's wall, toward <paramref name="dir"/> from the middle: no stands are
+        /// built, so the Governor's box is up there, where the cameras inside the ring can see it (2026-10-28: at 13 m out it
+        /// stood behind the wall, on the street).</summary>
+        protected static Vector3 ArenaWallTop(Vector3 dir)
+        {
+            var c = City.Duels.ArenaCenter;
+            dir.y = 0f; dir = dir.sqrMagnitude > 0.001f ? dir.normalized : Vector3.back;
+            float top = 5.8f;
+            var arena = GameObject.Find("Arena");
+            if (arena != null) { var r = arena.GetComponentInChildren<Renderer>(); if (r != null) top = r.bounds.max.y; }
+            return new Vector3(c.x, top, c.z) + dir * 9.9f;
+        }
+
         /// <summary>Hide the real hero and the city's people within <paramref name="radius"/> of <paramref name="at"/>.</summary>
         protected void ClearStage(Vector3 at, float radius)
         {
@@ -199,46 +216,80 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             Vector3 toOpp = oppAt - heroAt; toOpp.y = 0f; toOpp.Normalize();
             Vector3 side = Vector3.Cross(Vector3.up, toOpp);
-            Vector3 gate = Ground(center + toOpp * 8.5f);   // the arena's sand is about 9 m across the middle
-            var hero = HeroActor(heroAt); Face(hero, oppAt);
+            // the way in: the arena's own gate (beyond it, out of sight, the opponent waits); on the sand just inside it
+            Vector3 gateDir = ArenaGateDir;
+            Vector3 outside = Ground(center + gateDir * 10.4f);   // in the gap, out of the light
+            Vector3 inGate = Ground(center + gateDir * 8.2f);
+            var hero = HeroActor(heroAt); Face(hero, inGate);
             var herald = Actor("V5_herald", Herald, Ground(center - side * 3.2f), Color.white); Face(herald, hero.position);
-            var opp = Actor(look, spec.opponentName, gate, Color.white); Face(opp, oppAt);
+            var opp = Actor(look, spec.opponentName, outside, Color.white); Face(opp, center);
             float hp = Pitch("npc_c5_herald"), op = Pitch(spec.definitionId);
             bool final = spec.stopAtRatio > 0f;
+            string round = spec.title.Contains("·") ? spec.title.Substring(spec.title.IndexOf('·') + 1).Trim() : spec.title;
 
-            // the herald, arms wide, to the stands
+            // 1 — he stands alone on the sand, the stands roaring, and watches the gate: who is it?
+            StartCoroutine(cs.Shot(() => heroAt - (inGate - heroAt).normalized * 2.8f + side * 0.9f + Vector3.up * 2.0f, () => heroAt - (inGate - heroAt).normalized * 2.3f + side * 0.7f + Vector3.up * 1.8f,
+                                   () => inGate + Vector3.up * 1.4f, () => inGate + Vector3.up * 1.3f, 46f, 42f, 4.5f, 0.003f));
+            AudioDirector.Play(SfxKind.Victory, 0.3f, 0.7f);
+            yield return Cutscene.Wait(1.2f);
+            yield return cs.Say(heroName, final ? "The final. I know who it'll be." : round == "Round One" ? "Round one. Let's see who they've put against me." : "Who is it this time...?", HeroPitch, 0.5f);
+
+            // 2 — the herald, arms wide, to the stands
             StartCoroutine(cs.Shot(() => Head(herald, 1.4f) - side * 2.6f + toOpp * 1.2f + Vector3.up * 0.2f, () => Head(herald, 1.4f) - side * 2.2f + toOpp * 1.6f,
                                    () => Head(herald), () => Head(herald) + toOpp * 2f, 40f, 36f, 4f, 0.002f));
-            yield return cs.Say(Herald, final ? "My lady Governor — people of Vellmark — the FINAL of Ruler's Day!" : "People of Vellmark! The next bout of Ruler's Day!", hp, 0.6f);
+            yield return cs.Say(Herald, final ? "My lady Governor — people of Vellmark — the FINAL of Ruler's Day!" : "People of Vellmark! The " + round.ToLowerInvariant() + " of Ruler's Day!", hp, 0.6f);
             if (final)
             {
                 // the Governor takes her seat at the top of the stands
-                Vector3 box = Stand(center - toOpp * 13f);
+                Vector3 box = ArenaWallTop(-gateDir);
                 var lady = Actor("V5_governor", GovernorSpeechCutscene.Governor, box, Color.white); Face(lady, center);
-                foreach (float x in new[] { -1.4f, 1.4f }) { var g = Actor("V5_guard", "City Guard", Stand(box + side * x + (box - center).normalized * 0.8f), Color.white); Face(g, center); }
+                foreach (float x in new[] { -1.4f, 1.4f }) { var g = Actor("V5_guard", "City Guard", box + side * x + (box - new Vector3(center.x, box.y, center.z)).normalized * 0.5f, Color.white); Face(g, center); }
                 StartCoroutine(cs.Shot(() => box + (center - box).normalized * 6f + Vector3.up * 1.6f, () => box + (center - box).normalized * 5f + Vector3.up * 1.4f,
                                        () => Head(lady), () => Head(lady), 40f, 36f, 3f, 0.002f));
                 yield return Cutscene.Wait(2.6f);
             }
-            // in through the gate
-            StartCoroutine(Walk(opp, gate, oppAt, 3.2f));
-            StartCoroutine(cs.Shot(() => center - side * 5.5f + toOpp * 1.5f + Vector3.up * 2.2f, () => center - side * 4.8f + toOpp * 2.5f + Vector3.up * 1.9f,
-                                   () => Head(opp), () => Head(opp), 44f, 38f, 5.5f, 0.003f));
+
+            // 3 — someone in the gate: over his shoulder, the opponent walks in out of the dark of the passage
+            StartCoroutine(Walk(opp, outside, inGate, 2.4f));
+            StartCoroutine(cs.Shot(() => OverShoulder(hero, opp, 1.3f, 3.0f, 2.0f), () => OverShoulder(hero, opp, 1.2f, 2.7f, 1.9f),
+                                   () => Head(opp), () => Head(opp), 42f, 38f, 2.6f, 0.003f));
+            yield return Cutscene.Wait(1.8f);
             StartCoroutine(cs.Title(spec.opponentName, spec.introTitle, 1.8f));
             yield return cs.Say(Herald, "From the " + (spec.definitionId == "enemy_duel_otto" ? "High Ward" : spec.definitionId == "enemy_duel_mordecai" ? "Lantern Gardens" : spec.definitionId == "enemy_duel_kael" ? "Guild Quarter" : "Avenue of Heroes") + " — " + spec.opponentName.ToUpperInvariant() + "!", hp, 0.4f);
             AudioDirector.Play(SfxKind.Victory, 0.35f, 0.75f);
-            yield return Cutscene.Wait(1.2f);
-            // what they do as they come in
+            // across the sand to his mark
+            StartCoroutine(Walk(opp, inGate, oppAt, 2.6f));
+            StartCoroutine(cs.Shot(() => center - side * 5.5f + toOpp * 1.5f + Vector3.up * 2.2f, () => center - side * 4.8f + toOpp * 2.5f + Vector3.up * 1.9f,
+                                   () => Head(opp), () => Head(opp), 44f, 38f, 2.8f, 0.003f));
+            yield return Cutscene.Wait(2.7f);
             Face(opp, heroAt);
             yield return Beat(opp, spec.introBeat);
-            // and their line to the hero
+
+            // 4 — a few words, each way
             StartCoroutine(cs.Shot(() => Head(opp, 1.3f) - toOpp * 3.6f + side * 1.1f, () => Head(opp, 1.3f) - toOpp * 3.1f + side * 0.9f,
                                    () => Head(opp, 1.0f), () => Head(opp, 1.0f), 44f, 40f, 4f, 0.002f));
-            yield return cs.Say(spec.opponentName, spec.introLine, op, 1.0f);
-            // the two of them, the stands behind: begin
+            yield return cs.Say(spec.opponentName, spec.introLine, op, 0.8f);
+            StartCoroutine(cs.Shot(() => Head(hero, 1.3f) + toOpp * 3.2f + side * 0.9f, () => Head(hero, 1.3f) + toOpp * 2.8f + side * 0.8f,
+                                   () => Head(hero, 1.0f), () => Head(hero, 1.0f), 42f, 38f, 3f, 0.002f));
+            yield return cs.Say(heroName, Reply(spec.definitionId), HeroPitch, 0.8f);
+
+            // 5 — the two of them, the stands behind: begin
             StartCoroutine(cs.Shot(() => Vector3.Lerp(heroAt, oppAt, 0.5f) + side * 6.5f + Vector3.up * 3f, () => Vector3.Lerp(heroAt, oppAt, 0.5f) + side * 5.8f + Vector3.up * 2.6f,
                                    () => Vector3.Lerp(heroAt, oppAt, 0.5f) + Vector3.up, () => Vector3.Lerp(heroAt, oppAt, 0.5f) + Vector3.up, 46f, 42f, 3f, 0.002f));
             yield return cs.Say(Herald, "Fighters — BEGIN!", hp, 0.6f);
+        }
+
+        /// <summary>What the hero says back.</summary>
+        static string Reply(string definitionId)
+        {
+            switch (definitionId)
+            {
+                case "enemy_duel_otto": return "Then may the better one win, Sir Otto.";
+                case "enemy_duel_mordecai": return "I'll try not to keep you long.";
+                case "enemy_duel_kael": return "You can try. They're watching either way.";
+                case "enemy_duel_rennick": return "Then let's give them a final.";
+                default: return "Let's begin.";
+            }
         }
 
         IEnumerator Beat(Transform opp, string beat)

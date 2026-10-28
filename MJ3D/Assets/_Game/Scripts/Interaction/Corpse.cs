@@ -63,6 +63,16 @@ namespace Ashvale.Interaction
             MarkEmptyIfDone();
         }
 
+        /// <summary>One more roll of a table on top of what it holds (a vault's chests are filled twice).</summary>
+        public void AddRoll(LootTable table, System.Random rng)
+        {
+            if (table == null || rng == null) return;
+            Services.TryGet(out GameDatabase db);
+            Gold += table.RollGold(rng);
+            items.AddRange(table.RollItems(rng, db != null ? db.lootSettings : null));
+            emptied = false;
+        }
+
         /// <summary>Put back exactly what was left in it last time (a chest remembered between visits).</summary>
         public void Restore(IEnumerable<ItemInstance> left, int gold)
         {

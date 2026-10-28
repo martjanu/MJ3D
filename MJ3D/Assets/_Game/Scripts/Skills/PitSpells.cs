@@ -89,6 +89,9 @@ namespace Ashvale.Skills
             else UIMessageEvent.Show("Your nose finds nothing worth knowing here.", new Color(0.75f, 0.7f, 0.6f));
         }
 
+        /// <summary>Shadowstep's strike into an enemy not yet fighting (balance, 2026-10-28: it had killed anything in one blow).</summary>
+        public const float UnawareBonus = 1.5f;
+
         public static void Shadowstep(SkillDefinition s, Hero hero, Vector3 aim)
         {
             var t = Target(hero, aim, s.range);
@@ -100,7 +103,9 @@ namespace Ashvale.Skills
             hero.Movement.Warp(behind);
             var d = t.transform.position - behind; d.y = 0f;
             if (d.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(d);
-            var info = DamageInfo.Simple(s.baseDamage * hero.SpellPower, DamageType.Physical, hero.gameObject);
+            // an assassin's opener: half again as hard into someone who never saw it coming (not yet in a fight)
+            bool unaware = t.TryGetComponent(out AI.EnemyAI ai) && !ai.IsAggro;
+            var info = DamageInfo.Simple(s.baseDamage * hero.SpellPower * (unaware ? UnawareBonus : 1f), DamageType.Physical, hero.gameObject);
             info.critChance = s.critChance; info.critMultiplier = 2f;
             t.ApplyDamage(info);
             CombatFx.Burst(from + Vector3.up * 0.8f, 1f, new Color(0.15f, 0.1f, 0.2f), 0.35f);

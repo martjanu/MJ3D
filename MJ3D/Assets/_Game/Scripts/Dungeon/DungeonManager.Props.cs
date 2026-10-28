@@ -97,7 +97,11 @@ namespace Ashvale.Dungeon
                             && new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chesttrap:" + c.id).Float01() < fs.trapChance;
                 // every chest locked (the hold): most hold an ordinary chest's things, some the richer haul
                 bool rich = locked && (fs.lockedChance < 0.999f || fs.chestLoot == null || new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestrich:" + c.id).Float01() < RichChestShare);
-                loot.Fill(trap ? null : rich ? fs.lockedChestLoot : fs.chestLoot, locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                // a vault's chests (behind its door, the key from the floor below): never traps, the richer haul when there is one
+                bool vault = c.id >= FloorFeatures.VaultChestId;
+                if (vault) { trap = false; locked = false; rich = fs.lockedChestLoot != null; }
+                loot.Fill(trap ? null : rich ? fs.lockedChestLoot : fs.chestLoot, vault ? "Vault Chest" : locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (vault) loot.AddRoll(rich ? fs.lockedChestLoot : fs.chestLoot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/vault:" + c.id).Raw);
                 if (!trap) plainChests.Add(loot);
                 if (trap)
                 {
@@ -295,6 +299,15 @@ namespace Ashvale.Dungeon
                     ob.size = new Vector3(span, config.wallHeight, 1f); ob.center = new Vector3(0f, config.wallHeight / 2f, 0f);
                     sw.Revealed += _ => State.Floor(floor).revealedSecrets.Add(id);
 
+                    if (sec.plate)
+                    {
+                        // a worn stone plate in the floor, further off: step on it and the wall grinds open somewhere
+                        var pl = PropFactory.InteractableRoot("Pressure Plate " + sec.id, propsRoot, Layout.CellToWorld(sec.plateCell), new Vector3(1.2f, 0.4f, 1.2f));
+                        PropFactory.Primitive(PrimitiveType.Cube, "Plate", pl.transform, new Vector3(0f, 0.04f, 0f), new Vector3(1.1f, 0.08f, 1.1f), new Color(0.42f, 0.4f, 0.37f));
+                        var lp = pl.AddComponent<Lever>();
+                        lp.target = sw; lp.plate = true;
+                        continue;
+                    }
                     var lever = PropFactory.InteractableRoot("Lever " + sec.id, propsRoot, Layout.CellToWorld(sec.leverCell), new Vector3(0.8f, 1.6f, 0.8f));
                     PropFactory.Primitive(PrimitiveType.Cube, "Base", lever.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.35f, 1f, 0.35f), stone);
                     var handle = PropFactory.Primitive(PrimitiveType.Cube, "Handle", lever.transform, new Vector3(0f, 1.1f, 0f), new Vector3(0.1f, 0.7f, 0.1f), new Color(0.7f, 0.55f, 0.3f));

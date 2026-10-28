@@ -234,8 +234,8 @@ namespace Ashvale.EditorTools
                   "ST", new Color(0.65f, 0.75f, 0.92f), SkillKind.Stillness, s => { s.manaCost = 15f; s.cooldown = 12f; s.castTime = 0.2f; s.baseDamage = 0f; s.range = 10f; s.rootSeconds = 4f; });
             Spell(db, "skill_pit_ratsense", "Rat Sense", "Sniff the air like the rats do: for a while, what's clean shows green and what will sicken you shows red.",
                   "RS", new Color(0.75f, 0.68f, 0.5f), SkillKind.RatSense, s => { s.manaCost = 10f; s.cooldown = 30f; s.castTime = 0f; s.baseDamage = 0f; s.duration = 20f; });
-            Spell(db, "skill_pit_shadowstep", "Shadowstep", "Nyx's trick. In the dark, vanish and come out behind your enemy with a blade in its back. No light on you, no lamp near.",
-                  "SS", new Color(0.35f, 0.22f, 0.45f), SkillKind.Shadowstep, s => { s.element = Combat.DamageType.Physical; s.manaCost = 20f; s.cooldown = 8f; s.castTime = 0f; s.baseDamage = 30f; s.range = 9f; s.critChance = 0.5f; });
+            Spell(db, "skill_pit_shadowstep", "Shadowstep", "Nyx's trick. In the dark, vanish and come out behind your enemy with a blade in its back: worst for one who never saw you coming. No light on you, no lamp near.",
+                  "SS", new Color(0.35f, 0.22f, 0.45f), SkillKind.Shadowstep, s => { s.element = Combat.DamageType.Physical; s.manaCost = 20f; s.cooldown = 8f; s.castTime = 0f; s.baseDamage = 16f; s.range = 9f; s.critChance = 0.35f; });
         }
 
         static void Spell(GameDatabase db, string id, string name, string desc, string label, Color color, SkillKind kind, System.Action<SkillDefinition> set)

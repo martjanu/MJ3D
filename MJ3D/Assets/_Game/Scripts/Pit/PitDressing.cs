@@ -148,10 +148,13 @@ namespace Ashvale.Pit
                 if (rng.Chance(0.5f)) Put(t, at, "PK_DragMarks", rng, 2f);
                 if (rng.Chance(0.3f)) Put(t, at, "PK_SheetBody", rng, 2f);
                 if (rng.Chance(0.6f)) Put(t, at, "PK_BonePile", rng);
-                if (!lit && rng.Chance(0.6f))
+                if (!lit && rng.Chance(0.4f))
                 {
-                    var p = at.Spot(1f);   // the one dying lamp
-                    if (p.HasValue) { PitKit.Put(t, "PK_LampDying", p.Value, rng.Range(0f, 360f)); Glow(t, p.Value + new Vector3(0f, 0.3f, 0f), new Color(1f, 0.55f, 0.25f), 0.9f, 4.5f); }
+                    // the Hungry's only light, on some floors: a dying lamp on the ground in a corner, a small dim pool
+                    float sx = rng.Chance(0.5f) ? -1f : 1f, sz = rng.Chance(0.5f) ? -1f : 1f;
+                    var p = new Vector3(sx * (RH - 0.7f), 0f, sz * (RH - 0.7f));
+                    PitKit.Put(t, "PK_LampDying", p, rng.Range(0f, 360f));
+                    Glow(t, p + new Vector3(0f, 0.3f, 0f), new Color(1f, 0.5f, 0.22f), 0.55f, 3.5f);
                 }
             }
         }

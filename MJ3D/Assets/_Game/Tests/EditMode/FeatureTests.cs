@@ -63,6 +63,70 @@ namespace Ashvale.Tests
             Debug.Log("[FeatureTests] " + floors + " floors: " + doors + " doors, " + secrets + " secrets, " + traps + " traps, " + nodes + " nodes");
         }
 
+        /// <summary>The Hollow's extras (plates, vaults, vault keys a floor down) never change what an older save's floor
+        /// already had, every vault's key lies on the floor below it and every vault key has its vault.</summary>
+        [Test]
+        public void HollowExtras_LeaveTheFloorAsItWas_AndEveryVaultHasItsKeyBelow()
+        {
+            int vaults = 0, plates = 0, floors = 0;
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                int ms = seed * 7919;
+                var safe = CaveGenerator.SafeZoneFloors(ms, cfg.safeZoneCount);
+                var withX = new FloorLayout[5];
+                for (int f = 1; f <= 4; f++)
+                {
+                    cfg.hollowExtras = false;
+                    var plain = CaveGenerator.Generate(cfg, ms, f, safe.Contains(f));
+                    cfg.hollowExtras = true;
+                    var x = CaveGenerator.Generate(cfg, ms, f, safe.Contains(f));
+                    withX[f] = x; floors++;
+                    // the same floor: same cave, and everything it had keeps its id and place
+                    // the cave is the same, plus at most a vault dug into the rock behind its door
+                    var vaultShut = new System.Collections.Generic.List<Vector2Int>();
+                    foreach (var d in x.doors) if (!d.progress) vaultShut.AddRange(FloorFeatures.DoorCells(x, d.cell, d.along));
+                    var outside = FloorFeatures.BfsBlocked(x, x.stairsUp, vaultShut);
+                    var inside = FloorFeatures.BfsBlocked(plain, plain.stairsUp, new System.Collections.Generic.List<Vector2Int>());
+                    for (int ci = 0; ci < plain.open.Length; ci++)
+                    {
+                        if (plain.open[ci]) Assert.IsTrue(x.open[ci], "seed " + seed + " floor " + f + ": a cell was filled in");
+                        else if (x.open[ci]) Assert.Less(outside[ci], 0, "seed " + seed + " floor " + f + ": a dug cell is reachable past the vault door");
+                    }
+                    Assert.AreEqual(plain.stairsUp, x.stairsUp); Assert.AreEqual(plain.stairsDown, x.stairsDown);
+                    Assert.AreEqual(plain.enemies.Count, x.enemies.Count);
+                    for (int i = 0; i < plain.enemies.Count; i++) Assert.AreEqual(plain.enemies[i].cell, x.enemies[i].cell);
+                    Assert.AreEqual(plain.traps.Count, x.traps.Count);
+                    Assert.AreEqual(plain.nodes.Count, x.nodes.Count);
+                    foreach (var d in plain.doors) Assert.IsTrue(x.doors.Exists(e => e.id == d.id && e.cell == d.cell && e.keyId == d.keyId), "a door moved");
+                    foreach (var k in plain.keys) Assert.IsTrue(x.keys.Exists(e => e.id == k.id && e.cell == k.cell && e.keyId == k.keyId), "a key moved");
+                    foreach (var s in plain.secrets) Assert.IsTrue(x.secrets.Exists(e => e.id == s.id && e.wallCell == s.wallCell && e.chestCell == s.chestCell), "a secret moved");
+                    foreach (var c in plain.chests)
+                        if (!x.chests.Exists(e => e.id == c.id && e.cell == c.cell))
+                            Assert.IsTrue(x.doors.Exists(d => d.keyId.StartsWith("vault:")), "a chest went missing without a vault taking its chamber");
+                    Assert.IsTrue(FloorFeatures.ValidateKeys(x, out var err), err);
+                    // the way down stays open with every vault and secret shut
+                    var shut = new System.Collections.Generic.List<Vector2Int>();
+                    foreach (var d in x.doors) if (!d.progress) shut.AddRange(FloorFeatures.DoorCells(x, d.cell, d.along));
+                    foreach (var s in x.secrets) shut.AddRange(FloorFeatures.DoorCells(x, s.wallCell, s.along));
+                    var reach = FloorFeatures.BfsBlocked(x, x.stairsUp, shut);
+                    foreach (var dd in x.doors) if (dd.progress) shut.AddRange(FloorFeatures.DoorCells(x, dd.cell, dd.along));
+                    foreach (var s in x.secrets) if (s.plate) { plates++; Assert.GreaterOrEqual(reach[s.plateCell.y * x.width + s.plateCell.x], 0, "a plate shut away"); }
+                    foreach (var k in x.keys) if (!k.progress) Assert.GreaterOrEqual(reach[k.cell.y * x.width + k.cell.x], 0, "a vault key shut away");
+                    if (FloorFeatures.HasVault(x)) vaults++;
+                }
+                for (int f = 1; f <= 4; f++)
+                {
+                    bool vault = FloorFeatures.HasVault(withX[f]);
+                    bool keyBelow = f < 4 && withX[f + 1].keys.Exists(k => k.keyId == FloorFeatures.VaultKeyId(f));
+                    Assert.AreEqual(vault, keyBelow, "seed " + seed + " floor " + f + ": vault " + vault + " but key below " + keyBelow);
+                    Assert.IsFalse(withX[f].keys.Exists(k => k.keyId == FloorFeatures.VaultKeyId(f)), "a vault's key on its own floor");
+                }
+            }
+            Assert.Greater(vaults, floors / 5, "too few vaults: " + vaults);
+            Assert.Greater(plates, floors / 20, "too few plates: " + plates);
+            Debug.Log("[FeatureTests] extras over " + floors + " floors: " + vaults + " vaults, " + plates + " plates");
+        }
+
         [Test]
         public void Features_AreDeterministic()
         {

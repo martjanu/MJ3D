@@ -26,7 +26,11 @@ namespace Ashvale.Dungeon
             return set;
         }
 
-        public static FloorLayout Generate(DungeonConfig cfg, int masterSeed, int floor, bool hasSafeZone)
+        public static FloorLayout Generate(DungeonConfig cfg, int masterSeed, int floor, bool hasSafeZone) => Generate(cfg, masterSeed, floor, hasSafeZone, true);
+
+        /// <param name="lookAbove">Place the key to the vault on the floor above (off when that floor is generated only to
+        /// see whether its vault came out).</param>
+        static FloorLayout Generate(DungeonConfig cfg, int masterSeed, int floor, bool hasSafeZone, bool lookAbove)
         {
             FloorLayout last = null;
             for (int attempt = 0; attempt < MaxAttempts; attempt++)
@@ -42,7 +46,17 @@ namespace Ashvale.Dungeon
                 if (!(cfg.shipHold ? ShipHoldGenerator.Build(cfg, layout, layoutRng) : BuildCave(cfg, layout, layoutRng))) { last = layout; continue; }
                 PlaceContent(cfg, layout, contentRng, hasSafeZone);
                 FloorFeatures.Place(cfg, layout, new SeededRandom(masterSeed, key + "/features"));
-                if (Validate(cfg, layout, hasSafeZone, out _) && FloorFeatures.ValidateKeys(layout, out _)) return layout;
+                if (Validate(cfg, layout, hasSafeZone, out _) && FloorFeatures.ValidateKeys(layout, out _))
+                {
+                    // the extras come after the floor is accepted: they never change which attempt is kept
+                    if (cfg.hollowExtras)
+                    {
+                        bool vaultAbove = lookAbove && floor >= 2 && FloorFeatures.VaultPlanned(masterSeed, floor - 1)
+                            && FloorFeatures.HasVault(Generate(cfg, masterSeed, floor - 1, SafeZoneFloors(masterSeed, cfg.safeZoneCount).Contains(floor - 1), false));
+                        FloorFeatures.PlaceExtras(layout, masterSeed, vaultAbove);
+                    }
+                    return layout;
+                }
                 last = layout;
             }
             // should not happen (tests sweep many seeds); if it does, say so — the floor may lack stairs or a key path

@@ -72,6 +72,7 @@ namespace Ashvale.Dungeon
             {
                 int fl = DungeonManager.Current != null ? DungeonManager.Current.CurrentFloor : 0;
                 if (DungeonManager.Current != null && DungeonManager.Current.leverDoors) { UIMessageEvent.Warn("A slab of carved stone. No keyhole... a lever or pressure plate somewhere on this floor must move it."); return; }
+                if (keyId != null && keyId.StartsWith("vault:")) { UIMessageEvent.Warn("An old vault door, heavy and rusted shut. Its key isn't on this floor: someone carried it deeper."); return; }
                 UIMessageEvent.Warn("Locked. Its key lies somewhere on this floor" + (fl > 0 ? " (floor " + fl + ")" : "") + ". Look for a golden glow; once seen it is marked on the map (Tab).");
                 return;
             }
@@ -105,7 +106,7 @@ namespace Ashvale.Dungeon
             if (inv == null || keyItem == null) return;
             var it = new ItemInstance(keyItem, 1) { Tag = keyId };
             if (inv.Add(it) <= 0) return;
-            UIMessageEvent.Show("Found a key: " + it.Name, new Color(0.95f, 0.85f, 0.55f));
+            UIMessageEvent.Show(keyId != null && keyId.StartsWith("vault:") ? "Found an old vault key. It fits no lock down here: " + it.Name + "." : "Found a key: " + it.Name, new Color(0.95f, 0.85f, 0.55f));
             Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.8f, 1.2f);
             Taken?.Invoke(this);
             Destroy(gameObject);
@@ -350,24 +351,43 @@ namespace Ashvale.Dungeon
         }
     }
 
-    /// <summary>Lever on a wall. Right-click to pull.</summary>
+    /// <summary>Lever on a wall (right-click to pull), or a pressure plate in the floor (step on it): opens a secret wall.</summary>
     public class Lever : MonoBehaviour, IInteractable
     {
         public SecretWall target;
+        /// <summary>A plate: works when stepped on, and the wall it opens is somewhere further off.</summary>
+        public bool plate;
         bool pulled;
 
         public float InteractRange => 1.8f;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => !pulled;
 
+        void Update()
+        {
+            if (!plate || pulled) return;
+            var hero = Hero.Current;
+            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, transform.position) <= 0.8f) Interact(hero);
+        }
+
         public void Interact(Hero hero)
         {
+            if (pulled) return;
             pulled = true;
             var handle = transform.Find("Handle");
             if (handle != null) handle.localRotation = Quaternion.Euler(-50f, 0f, 0f);
+            var p = transform.Find("Plate");
+            if (p != null) p.localPosition += Vector3.down * 0.06f;
+            Audio.AudioDirector.Play(Audio.SfxKind.Lever, 1f, plate ? 0.8f : 1f, transform.position);
+            if (plate)
+            {
+                // the wall is out of sight: the grinding comes from over there
+                UIMessageEvent.Show("The plate sinks with a click. Somewhere, stone grinds as a wall slides open.", new Color(0.95f, 0.85f, 0.55f));
+                if (target != null) { Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 1f, 0.55f, target.transform.position); target.Reveal(false); }
+                return;
+            }
             if (target != null) target.Reveal(true);
             else UIMessageEvent.Show("The lever moves, but nothing seems to happen.");
-            Audio.AudioDirector.Play(Audio.SfxKind.Lever, 1f, 1f, transform.position);
         }
     }
 }

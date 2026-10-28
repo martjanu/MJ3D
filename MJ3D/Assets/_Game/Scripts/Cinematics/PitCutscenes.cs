@@ -328,7 +328,9 @@ namespace Ashvale.Cinematics
     {
         static string next;
         string stage;
-        protected override float FillLight => (stage ?? next) == PitScenes.StageBottom ? 0.15f : 0.9f;
+        // the light falls with depth (2026-10-28): the scene still has to read, so the deeper stages get a little more of
+        // their own; the Bottom only a faint glow round the camera (the room stays black, her eyes far off)
+        protected override float FillLight => (stage ?? next) == PitScenes.StageBottom ? 2.6f : (stage ?? next) == PitScenes.StageHungry ? 1.4f : (stage ?? next) == PitScenes.StageRot ? 1.1f : 0.9f;
         protected override bool HideCreatures => (stage ?? next) == PitScenes.StageBottom;
 
         public static string TitleOf(string flag) => flag == PitScenes.StageDrip ? "The Drip" : flag == PitScenes.StageRot ? "The Rot" : flag == PitScenes.StageHungry ? "The Hungry" : flag == PitScenes.StageBottom ? "The Bottom" : "The Ledge";
@@ -417,7 +419,7 @@ namespace Ashvale.Cinematics
             // her: sitting on the ground, her back to the wall
             Vector3 face = nyx.position + nyx.forward * 2.2f + Up(1.0f) + nyx.right * 0.4f;
             StartCoroutine(cs.Shot(() => face, () => face - nyx.forward * 0.4f, () => nyx.position + Up(0.75f), () => nyx.position + Up(0.75f), 40f, 34f, 6f, 0.002f));
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime) { PitScenes.SetGlow(eyes, 1f - 0.5f * t); yield return null; }
+            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime) { PitScenes.SetGlow(eyes, 1f - t); yield return null; }   // in the light, only a face
             yield return cs.Say(Woman, "...Another one. Come to finish me, or to watch?", NyxPitch, 0.6f);
             yield return cs.Say(heroName, "Neither.", HeroPitch, 1.0f);
         }
@@ -430,7 +432,7 @@ namespace Ashvale.Cinematics
             {
                 var room = PM.RoomAt(PM.World.Bottom);
                 if (room != null) PitDressing.LightNestLamp(room.transform);
-                if (PM.Nyx != null) PitScenes.Eyes(PM.Nyx.transform, 0.5f);
+                if (PM.Nyx != null) PitScenes.Eyes(PM.Nyx.transform, 0f);
             }
         }
     }
@@ -451,7 +453,7 @@ namespace Ashvale.Cinematics
             Face(hero, nyx.position);
             var anim = Anim(nyx);
             var vis = nyx.Find("Visual");
-            var eyes = PitScenes.Eyes(nyx, 0.5f);
+            var eyes = PitScenes.Eyes(nyx, 0f);
             Vector3 face = nyx.position + nyx.forward * 2.6f + Up(1.1f) + nyx.right * 0.5f;
             StartCoroutine(cs.Shot(() => face, () => face + Up(0.6f), () => nyx.position + Up(0.8f), () => nyx.position + Up(1.3f), 42f, 38f, 7f, 0.002f));
             yield return Cutscene.Wait(0.6f);
@@ -461,7 +463,7 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < 1.4f; t += Time.unscaledDeltaTime)
             {
                 if (vis != null) vis.localPosition = Vector3.Lerp(from, Vector3.zero, Mathf.SmoothStep(0f, 1f, t / 1.4f));
-                PitScenes.SetGlow(eyes, 0.5f + 0.5f * Mathf.Clamp01(t / 1.4f));
+                PitScenes.SetGlow(eyes, Mathf.Sin(Mathf.Clamp01(t / 1.4f) * Mathf.PI) * 0.8f);   // a flash as she rises
                 yield return null;
             }
             if (anim != null) anim.SetTrigger("Cheer");   // the stretch
@@ -474,7 +476,7 @@ namespace Ashvale.Cinematics
         {
             if (PM == null) return;
             PM.NyxUp();
-            if (PM.Nyx != null) PitScenes.Eyes(PM.Nyx.transform, 0.4f);
+            if (PM.Nyx != null) PitScenes.Eyes(PM.Nyx.transform, 0f);
         }
     }
 
@@ -544,14 +546,26 @@ namespace Ashvale.Cinematics
                 if (nanim != null) nanim.SetTrigger("Attack");
                 yield return Cutscene.Wait(0.25f);
             }
-            AudioDirector.Play(SfxKind.Thud, 1f, 0.6f, door);
-            AudioDirector.Play(SfxKind.Creak, 0.9f, 1.3f, door);
-            cs.Shake(0.4f);
+            // smashed off its hinges (the user, 2026-10-28): the wood splits with a crack, the door flies back into the
+            // dark beyond, splinters everywhere
+            AudioDirector.Play(SfxKind.Collapse, 1f, 1.25f, door);
+            AudioDirector.Play(SfxKind.Plank, 1f, 0.8f, door);
+            AudioDirector.Play(SfxKind.HitCrit, 0.9f, 0.6f, door);
+            cs.Shake(0.6f);
+            for (int i = 0; i < 8; i++)
+                VFX.SpellVfx.Burst(door + Vector3.Cross(Vector3.up, outward) * Random.Range(-0.6f, 0.6f) + Up(Random.Range(0.3f, 2.0f)), 0.5f, new Color(0.45f, 0.32f, 0.2f));
             if (leaf != null)
             {
-                float y0 = leaf.eulerAngles.y;
-                for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime) { leaf.rotation = Quaternion.Euler(0f, y0 + 92f * Mathf.Sqrt(t / 0.3f), 0f); yield return null; }
-                leaf.rotation = Quaternion.Euler(0f, y0 + 92f, 0f);
+                Vector3 from = leaf.position; Quaternion r0 = leaf.rotation;
+                for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+                {
+                    float k = Mathf.Sqrt(t / 0.35f);
+                    leaf.position = from + outward * (1.25f * k) + Up(Mathf.Sin(k * Mathf.PI) * 0.25f);
+                    leaf.rotation = r0 * Quaternion.Euler(-28f * k, 0f, 9f * k);   // tipping back, twisted off the top hinge
+                    yield return null;
+                }
+                leaf.gameObject.SetActive(false);   // gone into the black beyond the doorway
+                AudioDirector.Play(SfxKind.Thud, 0.8f, 0.7f, door + outward * 3f);
             }
             if (nyx != null) yield return cs.Say("Nyx", "Move!", NyxPitch, 0.1f);
             // out, both of them, into the dark beyond

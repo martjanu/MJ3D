@@ -52,7 +52,7 @@ Read this first when continuing development in a new chat. Last updated: 2026-10
 ## Known placeholders / open items
 - Balance is untuned (a level-1 hero dies to the queen in seconds; XP per floor, prices, boss numbers need a real play-through). Goblin Scavenger steal rate = every melee hit while it has nothing yet (may be too mean — tune with a chance if needed).
 - HUD key hints don't follow rebinding. Music/SFX are synthesized placeholders (serviceable, not final). UI not visually reviewed after the restyle (screenshots can't be viewed without folder access) — ask the user how it looks.
-- Not built: cross-floor optional keys, pressure plates / torch-order puzzles, magic item box. Map window not yet visually reviewed by the user (screenshots can't be viewed without folder access).
+- Built 2026-10-28: cross-floor vault keys and pressure-plate secrets (see that day's section); the magic item box is the existing Arcane Satchel (the user: keep it as it is); torch-order puzzles and the Chapter 0 optional chores are not wanted (the user). Map window (Tab, Chapter I) reviewed and approved by the user (2026-10-28).
 - Still simple: building roofs are still prisms (now shingle-textured + kit chimney), interiors (box furniture), town ground/walls/floors and cave walls/ground now have baked procedural textures; the square's well is the approved homestead Blender well since 2026-10-27 (`TownDresser.DressWell`). Creature models are smooth metaball/skin builds — good silhouettes, but untextured flat colours; no normal maps or fur.
 - `Assets/Screenshots` has old test screenshots (could be git-ignored).
 
@@ -2441,3 +2441,122 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - The first frames, with actors being placed, stay hidden.
   - Scenes that set their own black start (`SetVeil`) or fade (`Fade`) are untouched.
 - **Checked in the gallery**: Taken (the alley shows, veil 0.13 → 0) and The Drip (veil 0, the title over the floor). Saves and `seen_cutscenes.json` unchanged; editor on Title.
+
+## 2026-10-28 — The Pit: light falls with depth (the user: "deeper, the light drops drastically; the Bottom pitch black")
+- **Light from above** (`PitScenes.Darkness` / `LightAt`) follows the floor in view (`PitManager.ViewFloor`: riding the slab, it changes as he passes).
+  - The sun's glow down the shaft, the ambient and the sky's reflections (`RenderSettings.reflectionIntensity`, which had still lit the stone) all fall steeply floor by floor:
+    - floor 1: 1
+    - floor 20: ~0.5
+    - floor 45: ~0.2
+    - the Hungry: 0.12, a trace so shapes still read
+    - the Bottom: 0, pitch black
+  - Changes ease in; waking on another floor or loading sets them at once (`SnapLight`).
+- **Wall lamps** (`PitRoom`):
+  - the Ledge: 90 %, full strength
+  - the Drip: 50 %, 0.65
+  - the Rot: 25 %, 0.4
+  - the Hungry: none
+- **The Hungry**: on 40 % of floors, a single dying lamp on the ground in a corner, a small dim pool (`PitDressing`).
+- **The Bottom**: only his Ember, or the nest's lamp once lit (`NyxFoundScene`).
+- **Play-checked**:
+  - floor 1 lit; 20 dim; 45 dark; 64 nearly black with the number and figures faint; 70 without a lamp now has the faint trace (it was fully black before); the Bottom black
+  - saves unchanged (md5); editor on Title; EditMode **214/214**
+- **Open, the user**: the rooms may be a little cramped; to be decided after playing.
+
+## 2026-10-28 — Chapter V's arena scenes fixed, Chapter VI's door smashed (the user)
+- **The arena, measured**: a ring of wall about 6 m high (its inner face 8 m from the middle, its top at 5.8 m) with one way in, the gap in the north side. No stands are built. "Spot vm_arena_gate" stands outside the west wall and is not the way in; it is left as it is for the other code that uses it.
+  - Duels put the opponent on the north side, so the cutscenes now use the north gap (`RulersDayScene.ArenaGateDir`).
+  - **The Governor's box** was at 13 m out, which put her and the attack behind the wall, on the street. It is now on the wall top across from the gate (`ArenaWallTop`). The cameras inside the ring see it.
+- **Before the quarter-final, the semi-final and the final** (`OpponentIntroCutscene`, the user: "I don't know which opponent I will face... I see when he is coming... he could talk a bit"):
+  - it opens on the hero alone on the sand, watching the gate ("Who is it this time...?")
+  - the herald
+  - (the final: the Governor on the wall)
+  - over his shoulder, the opponent walks in out of the gap, and the name card comes up with the herald's call
+  - he crosses to his mark and does his beat
+  - his line, then the hero's reply (new, per opponent)
+  - begin
+- **The fight's prep card** keeps the secret until the opponent has walked out: "Your opponent · not yet named", and a general hint. On a retry it names him and gives the fight hints (`DuelController.ShowWho`).
+- **Gallery**: new entries "The quarter-final: Old Mordecai Venn" and "The semi-final: Kael Draven" beside the final. All three are staged where the fight itself puts the fighters.
+- **The Fall**:
+  - Ezra comes in through the north gap.
+  - Rennick is thrown against the foot of the wall (7.5 m, not 9.5, which was inside the wall).
+  - The Governor and her guards are on the wall top, so Ezra's leap and the blow are seen.
+- **Chapter VI, "Out"**: one kick smashes the staff door off its hinges. Breaking-wood sounds (Collapse, Plank, HitCrit), a shake and splinters; it flies back into the dark beyond and is gone.
+- **Checked in the gallery**: The Fall (no wall in the way: Ezra on the sand, then on the wall top) and the quarter-final intro (Mordecai out of the gap, across the sand).
+  - Not watched: the semi-final and the final intros, and the door smash.
+  - Saves and `seen_cutscenes.json` unchanged; editor on Title.
+- **Same day, with the new depth light**: the Pit's stage scenes re-checked in the gallery. The Bottom's was black but for Nyx's eyes, and the Hungry's barely readable. The stage scenes' fill light now rises with depth (`PitStageScene.FillLight`: the Rot 1.1, the Hungry 1.4, the Bottom a faint 0.45 round the camera, the room still black). Saves and `seen_cutscenes.json` unchanged; editor on Title.
+
+## 2026-10-28 — The Pit: music by depth, Shadowstep balanced, three dish models (for approval)
+- **Music quieter with depth**: `AudioDirector.SceneMusicGain` (eased) is set by `PitScenes.Darkness` from the same depth light: the Pit track from 1.0 on floor 1 down to 0.4 in the Hungry. The Bottom's and the escape's own tracks stay at full level; it is back to 1 when the Pit is left (`PitManager.OnDestroy`).
+- **Shadowstep** (it had killed anything in one blow):
+  - base 30 → **16** × spell power, crit chance 0.5 → **0.35**
+  - **×1.5 into an enemy not yet fighting** (`PitSpells.UnawareBonus`): an assassin's opener
+  - the skill asset, the builder and the description are updated
+  - Checked with spell power 1: an unaware prisoner went 45 → 23, and the second strike finished him.
+- **Dish models** (built in `Blender/tools/pit_kit.py`): `PK_Dish_Cheese` (a wedge with rind and holes), `PK_Dish_Fish` (a salt fish on a board), `PK_Dish_Porridge` (a bowl, a spoon stood in it). Preview: `Blender/previews/pitkit_dishes.png`. **Approved by the user and exported** (`Art/Resources/PitKit`, materials regenerated in `PitKitSetup`); `PitKit.ItemPiece` gives cheese, salt fish and porridge their own models. EditMode 215/215.
+- **Tests**: `PitTests` + the light falls with depth to black at the Bottom. EditMode **215/215**. Saves unchanged (md5); editor on Title.
+
+## 2026-10-28 — Chapter VI step H: the full run and the release build
+- **Editor run** (a game started in Vellmark, so nothing was saved): Chapter V's card → "Continue to Chapter VI" → the Pit.
+  - Arrival on floor 1 by Corvin (by design; the first gassing sends him to 6).
+  - The Drip's stage scene, the Bottom's stage scene, In the Dark (the lamp catches, she sits in the corner).
+  - Fed her: Nyx Stands, Shadowstep taught.
+  - The slab up from the Bottom with the escape music, floor 1, floor 0.
+  - Out (staff dead, the door) → "Chapter VI · Complete".
+  - Every scene shows a picture.
+- **Fixed in the run**:
+  - **The Bottom's stage scene was nearly black**; this was likely the user's "black screen and sound". Its fill light is 2.6 now: the flagstones, the rest stones and the eyes show.
+  - **Nyx's eyes sat on her brows and drifted off her face when she stood.** They are lower, smaller and closer together, and they show only in the dark: they go out when the lamp is lit, flash once as she rises, and are off for the companion.
+  - **At the Bottom the bright sky showed past the black room.** The Pit's camera clears to black, and `PitScenes.RestoreCamera` gives the sky back when the Pit is left.
+- **Still to look at (with the user's cutscene fixes)**: the escape's shot of Nyx is crowded by the slab's chains and the counterweight.
+- **Release build**: `Ashvale/Build/Windows Release` → 15 scenes, 916 MB, 1.6 min, no build errors.
+  - The `.exe` reached the title (the slot 1 save: Chapter IV) and `Player.log` had no errors.
+  - It was not played further: the user's desktop was in use (Edge in front), and a Chapter VI run in the build needs a Chapter VI save, which isn't made on the player's own slot.
+  - Closed by killing the process.
+- Saves, `.bak`, `seen_cutscenes.json` and the remembered slot (1) unchanged; editor on Title; EditMode **215/215**.
+
+## 2026-10-28 — Mossfang Hollow: vaults with keys from below, pressure-plate secrets (the old open items)
+- **The user's choices**:
+  - a key that crosses floors opens a treasure room higher up
+  - puzzles: pressure plates only
+  - the "magic item box" is the existing **Arcane Satchel** (8 slots, weightless, no weapons/armour), kept as it is
+  - no Chapter 0 chores
+  - cutscene framing waits for the user's list
+- **`FloorFeatures.PlaceExtras`** (Hollow only: `DungeonConfig.hollowExtras`, on in `DungeonConfig.asset`).
+  - **Placed only after a floor has passed validation, from its own seed stream** (`floor:N/extras`): the cave, enemies, traps, nodes and every existing door, key, secret and chest keep their ids and cells, so older saves' floors come out as before.
+  - **Vaults** (floors 1–3, 60 % each by seed, `VaultPlanned`):
+    - a one-cell passage four long, dug into solid rock off a chamber, and a 3×3 room behind it with two "Vault Chests" (ids 200/201)
+    - each chest is filled twice from the floor's chest table, never a trap
+    - the locked door (`vault:<floor>:0`, `progress = false`) sits at the passage mouth; the dug cells touch no other open cell
+  - **The key lies one floor deeper**, in a dead-end chamber reachable with the progress door opened. Its item name is "Iron Key (the vault on floor N)".
+    - The floor below generates the floor above only when that floor's vault is planned (`HasVault`), so a key never opens nothing.
+    - The vault door says its key isn't on this floor: "someone carried it deeper".
+  - **Pressure plates**: half of the secret rooms open with a worn stone plate 7–16 cells away instead of the lever beside them (`Lever.plate`). Stepping on it plays the grinding at the wall, which opens; this is saved like the lever.
+- **Tests**: `FloorFeatureTests.HollowExtras_…` over 80 seeds × 4 floors checks that:
+  - existing things are unmoved, and no cell is filled in
+  - dug cells are behind the vault door
+  - keys and plates are reachable
+  - every vault has its key below, and every key its vault
+
+  Result: 142 vaults and 35 plates on 320 floors. EditMode **216/216**.
+- **Play-checked in the Hollow (seed 1127668265)**:
+  - floor 1: the plate 14 cells from the wall opened it (saved)
+  - floor 2: the vault door at its passage
+  - floor 3: picked up "Iron Key (the vault on floor 2)"
+  - back on floor 2: the door opened, the key was used up, the opened door is remembered, two Vault Chests with different loot
+  - saves unchanged (md5); editor on Title; `_Recovery/` added to `.gitignore`
+- The vault door and the plate are primitive shapes like the existing locked doors and levers (Chapter I's dungeon props are still the old shapes).
+
+## 2026-10-28: Chapter VII (The Wildwood) planned, not built
+- The whole chapter was planned with the user: `ashvale-chapter7-design.md`. It covers:
+  - the council cutscene (the Traveler, the Sword, the Shadow)
+  - the flight through Vellmark's outskirts and across the river
+  - Nyx's farewell, with the map and the letter
+  - 4 regions (the road, the pines, the marsh, the old forest) with story saves
+  - a search level of 1–5 stars next to food and water
+  - sight cones and hiding places; 4 hunter kinds; animals; huts
+  - the bounty hunter, who tracks you and is the boss of region 4 (he retreats)
+  - the rogue bunker village: Nyx's-marks puzzle, the chief, picking the gear, then the map over the Greyspine toward Ashvale
+- The build order (20 steps, A–E) is at the end of that doc. The user starts the build in a later session.
+- Decided later the same night: the bounty hunter Garrick Thorne, the chief Maren Grau, Nyx's coded words, and that Vane is one of the four (unrevealed). Then: Claude writes the cutscene lines (the user corrects them); the title backdrop is a night forest with distant torches and the calm forest theme. Nothing is open any more.

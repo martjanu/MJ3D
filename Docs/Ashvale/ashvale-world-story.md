@@ -19,7 +19,7 @@ The hero frees all three "villains" one by one, each locked away by the governme
 | IV | The Ghost Galleon | At sea | The four seals; the hero frees Ezra (Warrior). Being built. |
 | V | **Vellmark**, the City of Adventurers | Big walled gothic city on the east shore of the Pale Sea | Whole chapter in the city (full layout: ashvale-chapter5-city-plan.md). Guild, Ruler's Day festival + arena tournament. **Ezra attacks during Ruler's Day**; the hero is named as the one who freed him, gets a bounty and is **arrested at the end**. |
 | VI | **The Pit of Ten Thousand Steps** | Prison, a separate place **north of Vellmark**, between it and the Wildwood | A prison carved down into the rock: every level goes deeper and worse. Survive inside, meet the Rogue (assassin), escape with her by climbing up through the levels. Bounty rises. |
-| VII | The Wildwood | Forests | On the run, off the roads; forest storylines. |
+| VII | The Wildwood | Forests | On the run: council scene, Nyx leaves a map; 4 forest regions while hunted (search stars, a bounty hunter); a hidden rogue bunker village sends the hero over the Greyspine toward Ashvale. Full plan: ashvale-chapter7-design.md. |
 | VIII | The Greyspine | Mountains | Crossing the pass; refugees who fled the government → **the twist**: the three are revolutionaries. |
 | IX | Ashvale Again | Home, razed | Ashvale destroyed. The love interest is revealed as a traitor who handed the Mage to the government. Rescue Vaelor. |
 | X | The Gathering | Rebel fortress + old places | Gather the team (hero + three) **and** raise the army: a hidden rebel fortress as hub; recruit allies by returning to old places (Sunwell survivors, Tobias/Saltreach, mountain refugees, forest folk). |

@@ -88,17 +88,60 @@ namespace Ashvale.Pit
         static Light sun;
         static float sunBase = -1f;
 
-        /// <summary>The Bottom has no lamps and no light from above: the sun and the ambient all but go.</summary>
+        /// <summary>The light from above, by depth (the user, 2026-10-28: "deeper, the light falls drastically; the Bottom
+        /// pitch black"): floor 1 still has a grey glow down the shaft and a little ambient, and both fall away floor by
+        /// floor (steeply: most of it is gone by the Rot), nearly nothing in the Hungry, and none at all at the Bottom.
+        /// Follows the floor in view (riding the slab it changes as he passes), eased so nothing pops.</summary>
         static void Darkness(PitManager pm)
         {
             if (sun == null) { foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) { sun = l; sunBase = l.intensity; break; } }
-            bool deep = pm.HeroFloor >= pm.World.Bottom && !Cutscene.Active;
-            if (sun != null) sun.intensity = deep ? sunBase * 0.12f : sunBase;
-            RenderSettings.ambientLight = deep ? new Color(0.012f, 0.012f, 0.016f) : new Color(0.06f, 0.065f, 0.075f);
+            float k = LightAt(pm.World, pm.ViewFloor);
+            // underground: no sky past the walls (at the Bottom the bright sky had framed the black room)
+            var cam = Camera.main;
+            if (cam != null && cam.clearFlags != CameraClearFlags.SolidColor && !Cutscene.Active)
+            {
+                darkCam = cam; darkCamFlags = cam.clearFlags; darkCamColor = cam.backgroundColor;
+                cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
+            }
+            // the music grows quieter with the light (the Bottom and the escape have their own tracks, at full level)
+            Audio.AudioDirector.SceneMusicGain = pm.Escaping || pm.ViewFloor >= pm.World.Bottom ? 1f : Mathf.Lerp(0.4f, 1f, k);
+            float step = snap ? 100f : Time.deltaTime * 0.6f;
+            snap = false;
+            if (sun != null) sun.intensity = Mathf.MoveTowards(sun.intensity, sunBase * 1.6f * k, step * sunBase);
+            if (reflectBase < 0f) reflectBase = RenderSettings.reflectionIntensity;
+            RenderSettings.reflectionIntensity = Mathf.MoveTowards(RenderSettings.reflectionIntensity, reflectBase * k, step);   // the sky's reflections light the stone too
+            var want = new Color(0.1f, 0.1f, 0.115f) * k;
+            var a = RenderSettings.ambientLight;
+            RenderSettings.ambientLight = new Color(Mathf.MoveTowards(a.r, want.r, step * 0.1f), Mathf.MoveTowards(a.g, want.g, step * 0.1f), Mathf.MoveTowards(a.b, want.b, step * 0.1f));
+        }
+
+        static Camera darkCam;
+        static CameraClearFlags darkCamFlags;
+        static Color darkCamColor;
+
+        /// <summary>Leaving the Pit: the camera (it lives on with the hero) gets its sky back.</summary>
+        public static void RestoreCamera()
+        {
+            if (darkCam != null) { darkCam.clearFlags = darkCamFlags; darkCam.backgroundColor = darkCamColor; }
+            darkCam = null;
+        }
+
+        static bool snap = true;
+        static float reflectBase = -1f;
+        /// <summary>The next frame sets the light at once (he woke on another floor, or the game loaded).</summary>
+        public static void SnapLight() => snap = true;
+
+        /// <summary>How much light from above reaches a floor (1 at floor 1, ~0.5 at 20, ~0.2 at 45, 0.12 in the Hungry, 0 at the Bottom).</summary>
+        public static float LightAt(PitWorld w, int floor)
+        {
+            if (floor <= 0) return 1f;
+            if (floor >= w.Bottom) return 0f;
+            float d = Mathf.Clamp01((floor - 1f) / (w.Bottom - 2f));
+            return Mathf.Lerp(0.12f, 1f, Mathf.Pow(1f - d, 3f));   // a trace stays above the Bottom: shapes in the dark, no more
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { sun = null; sunBase = -1f; }
+        static void ResetStatics() { sun = null; sunBase = -1f; snap = true; reflectBase = -1f; darkCam = null; }
 
         /// <summary>A stage reached: the game saved where he stands (dying loads it).</summary>
         public static void Checkpoint()
@@ -122,14 +165,15 @@ namespace Ashvale.Pit
             Bounds hb = new Bounds(who.position + Vector3.up * 1.45f, Vector3.one * 0.5f);
             foreach (var r in who.GetComponentsInChildren<SkinnedMeshRenderer>()) if (r.name.Contains("Head")) { hb = r.bounds; break; }
             var body = who;
-            Vector3 face = hb.center + body.forward * (hb.extents.magnitude * 0.55f) + Vector3.up * hb.extents.y * 0.05f;
+            // (checked in the reveal shot, 2026-10-28: at +0.05 / 0.3 they sat on her brows, too big and too far apart)
+            Vector3 face = hb.center + body.forward * (hb.extents.magnitude * 0.55f) - Vector3.up * hb.extents.y * 0.3f;
             for (int i = 0; i < 2; i++)
             {
                 var e = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 Object.Destroy(e.GetComponent<Collider>());
                 e.name = "Eye"; e.transform.SetParent(root, false);
-                e.transform.position = face + body.right * (i == 0 ? -1f : 1f) * hb.extents.x * 0.3f;
-                e.transform.localScale = Vector3.one * 0.06f / Mathf.Max(0.01f, root.lossyScale.x);
+                e.transform.position = face + body.right * (i == 0 ? -1f : 1f) * hb.extents.x * 0.22f;
+                e.transform.localScale = Vector3.one * 0.042f / Mathf.Max(0.01f, root.lossyScale.x);
                 var m = new Material(Core.ShaderLibrary.Unlit) { name = "Nyx Eye" };
                 e.GetComponent<Renderer>().sharedMaterial = m;
                 e.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -141,8 +185,11 @@ namespace Ashvale.Pit
         public static void SetGlow(Transform eyes, float glow)
         {
             if (eyes == null) return;
-            foreach (var r in eyes.GetComponentsInChildren<Renderer>())
+            foreach (var r in eyes.GetComponentsInChildren<Renderer>(true))
+            {
+                r.enabled = glow > 0.02f;   // gone in the light
                 r.sharedMaterial.SetColor("_BaseColor", Color.Lerp(new Color(0.05f, 0.04f, 0.07f), new Color(0.85f, 0.7f, 1f), Mathf.Clamp01(glow)));
+            }
         }
 
         static Transform Find(Transform t, string name)
