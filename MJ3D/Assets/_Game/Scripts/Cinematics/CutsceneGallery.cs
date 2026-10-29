@@ -86,8 +86,10 @@ namespace Ashvale.Cinematics
         public static IEnumerable<string> TitlesWithoutKey(IEnumerable<string> titles) { foreach (var t in titles) if (!SeenAs.ContainsKey(t)) yield return t; }
         public static IEnumerable<string> Keys => SeenAs.Values;
 
-        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI" };
-        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down" };
+        static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
+            "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
+        static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
+            "", "", "", "", "" };   // (VIII–XII: their lines come with their chapters; until then "? ? ?")
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -839,18 +841,24 @@ namespace Ashvale.Cinematics
             chaptersPage = new GameObject("Chapters", typeof(RectTransform));
             chaptersPage.transform.SetParent(panel.transform, false);
             Fill((RectTransform)chaptersPage.transform);
-            float y = 120f;
+            // the chapters scroll (twelve of them in the end, 2026-10-29), the furthest one reached in view
+            var chapterList = UIScroll.Create(chaptersPage.transform, 40f, 110f, PanelW - 80f, PanelH - 230f);
+            float y = 4f, reachedY = 0f;
             for (int c = 0; c < ChapterNames.Length; c++)
             {
                 int ch = c;
                 int count = 0, open = 0; foreach (var e in entries) if (e.chapter == c) { count++; if (Unlocked(e)) open++; }
-                var item = MenuStyle.MenuItem(chaptersPage.transform, open > 0 ? ChapterNames[c] : "? ? ?", 80f, y, 560f, () => OpenChapter(ch), 26, 50f);
+                var item = MenuStyle.MenuItem(chapterList, open > 0 ? ChapterNames[c] : "? ? ?", 40f, y, 560f, () => OpenChapter(ch), 26, 50f);
                 item.Interactable = open > 0;
-                string seenText = open == count ? count + " scenes" : open + " of " + count + " scenes seen";
-                var n = MenuStyle.Label("Chapter Note " + c, chaptersPage.transform, (open > 0 ? ChapterSubs[c] : "Not reached yet") + "  ·  " + seenText, MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
-                MenuStyle.At(n, 118f, y + 48f, 520f, 22f);
-                y += ChapterNames.Length > 6 ? 64f : 74f;   // seven chapters fit above the rule
+                string seenText = count == 0 ? "" : "  ·  " + (open == count ? count + " scenes" : open + " of " + count + " scenes seen");
+                var n = MenuStyle.Label("Chapter Note " + c, chapterList, (open > 0 ? ChapterSubs[c] : "Not reached yet") + seenText, MenuStyle.Body, 16, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                MenuStyle.At(n, 78f, y + 48f, 520f, 22f);
+                if (open > 0) reachedY = y;
+                y += 76f;
             }
+            UIScroll.SetHeight(chapterList, y + 4f);
+            float view = PanelH - 230f;
+            if (reachedY + 76f > view) chapterList.anchoredPosition = new Vector2(chapterList.anchoredPosition.x, Mathf.Min(reachedY + 76f - view, y + 4f - view));
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);
 

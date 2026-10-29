@@ -34,6 +34,7 @@ namespace Ashvale.Wildwood
         readonly Dictionary<int, List<GameObject>> plants = new Dictionary<int, List<GameObject>>();
         readonly Dictionary<int, List<Transform>> trees = new Dictionary<int, List<Transform>>();
         readonly Dictionary<int, List<WildwoodCover>> covers = new Dictionary<int, List<WildwoodCover>>();
+        GroundGrowth growth;
         Mesh ash; MeshFilter ashFilter;
         AudioSource roar;
         readonly AudioSource[] crackle = new AudioSource[CrackleVoices];
@@ -85,6 +86,7 @@ namespace Ashvale.Wildwood
                         if (t.Find("Trunk") != null) Add(trees, i, t);
                         else if (System.Array.IndexOf(Burns, t.name) >= 0) Add(plants, i, t.gameObject);   // (rocks and logs stay)
                     }
+                growth = region.GetComponentInChildren<GroundGrowth>(true);   // the ground's grass and shrubs burn with it
                 foreach (var c in region.GetComponentsInChildren<WildwoodCover>(true))
                     if (f.CellOf(c.transform.position, out int x, out int z)) Add(covers, z * g.width + x, c);
             }
@@ -154,7 +156,7 @@ namespace Ashvale.Wildwood
             float vol = GameSettings.MasterVolume * GameSettings.EffectsVolume;
             if (Time.time >= nextScan) { nextScan = Time.time + FireGrid.Step; Scan(g, hp); Sound(g, hp, vol); }
             if (burning.Count > 0) Emit(g);
-            else if (g.BurntCount == 0 && !WildwoodStory.Has(FenFire.BurnedFlag)) CampFire();
+            if ((g.BurntCount == 0 || g.Active) && !WildwoodStory.Has(FenFire.BurnedFlag)) CampFire();   // their own fire burns on in the ring
             Smoulder(g);
             if (Time.time >= nextAsh && ashDirty) { nextAsh = Time.time + 0.75f; RebuildAsh(); }
             if (Time.time >= nextLights) { nextLights = Time.time + 0.6f; PlaceLights(g, hp); }
@@ -195,6 +197,7 @@ namespace Ashvale.Wildwood
         {
             if (plants.TryGetValue(i, out var ps)) foreach (var p in ps) if (p != null) p.SetActive(false);
             if (covers.TryGetValue(i, out var cs)) foreach (var c in cs) if (c != null) c.gameObject.SetActive(false);
+            if (growth != null) { var g = fire.Grid; growth.Burn(fire.CellWorld(i % g.width, i / g.width), fire.cell * 0.5f); }
         }
 
         /// <summary>A tree burnt out: its charred model (a "Charred" child the builder placed) or, without one, blackened.</summary>

@@ -19,7 +19,7 @@ namespace Ashvale.EditorTools
     /// next and its hidden campfires. The regions stand 1 km apart (only one is ever active). This first layout uses the
     /// Kenney nature kit; the Blender forest kit (step C) replaces it. Menu "Ashvale/Build Chapter VII Wildwood (scene)".
     /// </summary>
-    public static class WildwoodBuilder
+    public static partial class WildwoodBuilder
     {
         public const string SceneDir = "Assets/_Game/Scenes/Chapter7 Wildwood", ScenePath = SceneDir + "/Wildwood.unity";
         const string MatDir = "Assets/_Game/Materials/Wildwood";
@@ -419,6 +419,7 @@ namespace Ashvale.EditorTools
                         var pool = Kit("FK_MarshPool", t, p, (float)rng.NextDouble() * 360f, 1f);
                         if (pool != null) { pool.transform.localScale = new Vector3(sx, 1f, sz); pool.transform.rotation = Quaternion.identity; }
                         Water(t, p, new Vector2(4.0f * sx, 2.9f * sz), false);
+                        growthClear.Add(new Vector4(p.x, p.z, 4.0f * sx + 0.4f, 2.9f * sz + 0.4f));   // no grass in the water
                         Kit("FK_Lilypads", t, p + new Vector3(1.5f, 0f, 0.5f), i * 40f, 1f);
                         Kit("FK_Cattails", t, p + new Vector3(4.1f * sx, 0f, 0f), 0f, 1f);
                         Kit("FK_Reeds", t, p + new Vector3(-4.0f * sx, 0f, 1f), 0f, 1f);
@@ -1203,6 +1204,7 @@ namespace Ashvale.EditorTools
                 string k = index == WildwoodStory.Marsh && rng.NextDouble() < 0.6 ? "FK_Reeds" : small[rng.Next(small.Length)];
                 if (Kit(k, f, p, (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.5f) != null) d++;
             }
+            Growth(parent, index, paths, keepClear);
             // rocks: big ones stand in the way
             string[] rocks = { "FK_Rock", "FK_RockB", "FK_Boulder", "FK_Stones" };
             for (int i = 0; i < 46; i++)

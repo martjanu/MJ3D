@@ -356,7 +356,11 @@ namespace Ashvale.Cinematics
             var guard = Actor("V5_ww_guard", "Road Warden", c - toCamp * 1.6f + side * 1.2f, Color.white);
             var tracker = Actor("V5_ww_tracker", "Tracker", c + toCamp * 1.4f + side * 1.0f, Color.white);
             var volunteer = Actor("V5_ww_volunteer", "Village Volunteer", c - side * 1.7f, Color.white);
-            foreach (var a in new[] { guard, tracker, volunteer }) { Face(a, c); Torch(a); }
+            foreach (var a in new[] { tracker, volunteer }) { Face(a, c); Torch(a); }
+            Face(guard, c);
+            Player.HeldGear.Dress(guard.gameObject, null, "item_torch");   // the warden's torch, in his left hand: the one that falls
+            Torch(guard);
+            Vector3 drop = fire != null ? fire.IgnitePoint : c + toCamp * 3.5f;
             Face(guard, tracker.position); Face(tracker, guard.position);
             // from behind him, low in the reeds, the party's torches out ahead
             StartCoroutine(cs.Shot(() => hero.position - toCamp * 2.4f + side * 1.2f + Up(1.4f), () => hero.position - toCamp * 1.8f + side * 1.0f + Up(1.3f), () => c + Up(1.2f), () => c + Up(1.2f), 38f, 34f, 6f, 0.003f));
@@ -367,13 +371,41 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Village Volunteer", "Can we argue somewhere drier? My boots are full of the fen.", 1.1f, 0.4f);
             var ganim = Anim(guard); if (ganim != null) ganim.SetTrigger("Attack");   // he waves the torch at the north
             yield return cs.Say("Road Warden", "You want north? Then go north, and take your mangy—", 0.85f, 0.1f);
-            // he stumbles; the torch flies into the reeds
+            // he stumbles; the torch flies out of his hand in an arc and lands in the dry reeds, still burning
+            Vector3 mid = (guard.position + drop) * 0.5f;
+            Vector3 across = Vector3.Cross(Vector3.up, drop - guard.position).normalized;
+            // from the reeds north of where it lands, looking back at the party: nobody between, the arc and the landing in frame
+            Vector3 north = (drop - c); north.y = 0f; north = north.sqrMagnitude > 0.01f ? north.normalized : toCamp;
+            Vector3 northSide = Vector3.Cross(Vector3.up, north);
+            StartCoroutine(cs.Shot(() => drop + north * 4.2f + northSide * 1.6f + Up(2.0f), () => drop + north * 3.6f + northSide * 1.4f + Up(1.8f), () => mid + Up(1.0f), () => drop + Up(0.4f), 46f, 40f, 5.5f, 0.004f));
             AudioDirector.Play(SfxKind.Thud, 0.6f, 1.1f, guard.position);
-            var torch = guard.Find("Torch"); if (torch != null) torch.gameObject.SetActive(false);
-            if (fire != null) fire.Ignite(); else VFX.SpellVfx.Burst(c + toCamp * 3f, 0.6f, new Color(1f, 0.5f, 0.2f));
-            AudioDirector.Play(SfxKind.Gather, 0.8f, 1.4f, c + toCamp * 3f);
-            StartCoroutine(cs.Shot(() => c + toCamp * -1f + side * 3.5f + Up(1.6f), () => c + toCamp * -0.5f + side * 3f + Up(1.4f), () => c + toCamp * 3f + Up(0.5f), () => c + toCamp * 3.5f + Up(1f), 40f, 44f, 4f, 0.006f));
-            yield return Cutscene.Wait(1.4f);
+            Transform held = null;
+            foreach (var t in guard.GetComponentsInChildren<Transform>(true)) if (t.name == "Grip L") held = t;
+            var light = guard.Find("Torch"); if (light != null) light.gameObject.SetActive(false);
+            if (held != null)
+            {
+                var aligner = held.GetComponent<Player.GripAligner>(); if (aligner != null) Destroy(aligner);
+                held.SetParent(actors, true);
+                var fly = new GameObject("Falling Torch Light").AddComponent<Light>();
+                fly.transform.SetParent(held, false); fly.transform.localPosition = Vector3.up * 0.5f;
+                fly.type = LightType.Point; fly.range = 6f; fly.intensity = 2f; fly.color = new Color(1f, 0.6f, 0.28f); fly.shadows = LightShadows.None;
+                Vector3 from = held.position;
+                Quaternion r0 = held.rotation;
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.75f)
+                {
+                    held.position = Vector3.Lerp(from, drop + Up(0.08f), t) + Up(Mathf.Sin(t * Mathf.PI) * 1.4f);
+                    held.rotation = r0 * Quaternion.Euler(t * 340f, t * 40f, 0f);
+                    yield return null;
+                }
+                held.position = drop + Up(0.08f);
+                held.rotation = Quaternion.LookRotation(Vector3.up, toCamp) * Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 0f, 78f);   // lying in the reeds
+            }
+            AudioDirector.Play(SfxKind.Gather, 0.8f, 1.4f, drop);
+            for (int k = 0; k < 5; k++) { VFX.SpellVfx.Burst(drop + Up(0.2f), 0.3f + k * 0.05f, new Color(1f, 0.55f, 0.18f)); yield return Cutscene.Wait(0.18f); }   // the dry reeds flare round the torch
+            // the reeds catch round it
+            if (fire != null) fire.Ignite(); else VFX.SpellVfx.Burst(drop, 0.6f, new Color(1f, 0.5f, 0.2f));
+            AudioDirector.Play(SfxKind.Gather, 0.9f, 1.6f, drop);
+            yield return Cutscene.Wait(1.6f);
             yield return cs.Say("Tracker", "The reeds — stamp it out! STAMP IT—", 1.05f, 0.1f);
             cs.Shake(0.2f);
             yield return cs.Say("Village Volunteer", "It's dry as tinder! Leave it — RUN!", 1.2f, 0.1f);

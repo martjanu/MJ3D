@@ -3091,3 +3091,44 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   1. **Smoke far from the fire.** Outside the band, the smoke was read as if the hero stood on its edge: 34 m south (upwind) he had full smoke, so he coughed, the screen went dark, and he was hidden from the hunters. Now it thins with the distance outside the band: gone 8 m to the south (upwind), 14 m to the sides, 30 m to the north (downwind). Checked: 0 at 34 m south.
   2. **Leaving while it burns.** Going on north while the fen still burned never set `ch7_fen_burned`, so the "Through the Fire" achievement was missed. Now leaving the region alive while it burns counts as living through it (`FenFire.OnDisable`). Checked: the flag is set on arriving in region 4.
 - User saves byte-identical (`seen_cutscenes.json` restored from the backup); the test slot was deleted; the editor is on Title.
+
+## 2026-10-29: Chapter VII, wind in the trees (the user's choice after asking whether the trees are primitive)
+- **The user asked** whether the forests' trees are primitive. They aren't Unity primitives: they are the approved Blender kit (`forest_kit.py`). But they are very simple (a young pine is 44 faces, the oaks about 160–170). Offered more detailed models, more variants, or wind; **the user chose wind.**
+- **`Shaders/WindLit.shader` ("Ashvale/Wind Lit") + `Shaders/AshvaleWind.hlsl`.** The same inputs and passes as URP Lit (`LitInput`, `LitForwardPass`, `ShadowCasterPass`, `DepthOnlyPass`, `LitDepthNormalsPass`), so the lighting, shadows and fog are unchanged. Each pass's vertex is moved by the wind first.
+  - **Reckoned in world space,** so it works with static batching: the forest stands at y = 0. The phase changes slowly across the ground, so a tree sways as one; the shadows sway with it.
+  - **Trunks** (bark, birch, char) don't move below 1.5 m, so logs and stumps stay put, and lean about 2.2 cm per metre above that.
+  - **`_WIND_FLEX`** (leaves, needles, grass, reeds, ferns, flowers) also bends the low growth and makes the leaves flutter.
+- **`Wildwood/FoliageWind`:** the global `_AshvaleWind` (direction toward the north-east, strength, gusts). A breeze by default, the title's night forest included. `WildwoodWeather` drives it from the rain: up to 2.3× stronger and gustier.
+- **`ForestKitSetup`** now switches the trunk and foliage materials to the shader (menu "Ashvale/Chapter 7/Set Up Forest Kit Materials"). Stone, planks, canvas and the rest stay URP Lit.
+- **Checked in play** (test slot 4, the pinewood):
+  - the shader compiles with no messages and all 4 passes
+  - the scene looks as before
+  - side shots half a second apart show the birch crown and the pine branches swaying, their shadows with them
+- EditMode **236/236**. User saves byte-identical; the test slot was deleted; the editor is on Title.
+
+## 2026-10-29: the cutscene gallery shows Chapter VII, and its chapter list scrolls
+- **The user:** "there are no Chapter VII cutscenes in the gallery". The entries were there, but the chapter list (`ChapterNames`, `ChapterSubs`) stopped at VI, so its page had no button.
+- **The user:** "make it scroll, there will be 12 chapters in all". The chapter page is now a `UIScroll` list.
+  - It has all 13 places, Chapter 0 to XII. VII reads "The Wildwood · hunted to the Greyspine".
+  - VIII–XII show "? ? ?" and "Not reached yet" until they have scenes. Their subtitles are filled in when each chapter is made.
+  - On opening, the list scrolls so the furthest chapter reached is in view.
+  - The panel stays at 700 px.
+- **Checked in play:** the chapter page builds with all 13 places (content 996 px, view 470 px), scrolled to Chapter VII with its 13 scenes. User saves byte-identical; the editor is on Title.
+
+## 2026-10-29: the fen fire scene shows the torch fall
+- The user said the fen fire scene never showed the torch dropping. The warden now holds a real torch (`HeldGear.Dress(..., "item_torch")`). At the drop it leaves his hand and flies a 0.75 s arc into the reeds at `FenFire.IgnitePoint`, then lies there. The camera watches from north of the drop. Five flares go up, then `fire.Ignite()`. The party's campfire keeps burning while the fire runs.
+
+## 2026-10-29: Chapter VII, green ground (the user: "lots of bushes and grass on the ground, not a plain forest")
+- **13 new models** in `forest_kit.py`, group "ground" (previews approved): FK_GrassTuft, GrassWild, GrassPatch, Clover, Shrub, ShrubLow, BerryBush, Blueberry, Heather, Bracken, Sedge, MossPatch, Sapling. New SPEC colours: berry, heather, blueberry, clover, sedge, moss_light. All sway (ForestKitSetup `Flex`).
+  - Single-sided blades (Grass, GrassDry, Fern, Reed, Sedge, Clover) render both sides: the Wind Lit shader has a new `_Cull` property.
+  - The wind materials have GPU instancing on.
+- **`Wildwood/GroundGrowth`**: the plants are drawn with `Graphics.RenderMeshInstanced`, so there are no GameObjects or merged meshes.
+  - Each region stores its plants as a float array (x, z, yaw, scale, kind).
+  - Plants are culled in 24 m chunks: only chunks within 45 m (plus the camera's height) and in view are drawn.
+  - Decoration only: no colliders, no cover.
+- **`WildwoodBuilder.Growth`** (new partial file, called at the end of `Trees`, so the title backdrop gets growth too): patches of 3–8 plants of one kind, thicker where a slow noise says so.
+  - Plants keep off the paths, the clearings and the fen's pools.
+  - About 18–21k plants per region.
+  - The mix per region: the road has meadow grass and clover; the pines have heather, blueberries and moss; the fen has sedge; the old wood has bracken, moss and saplings.
+- **Fire**: `FenFireLook.Strip` calls `GroundGrowth.Burn(cell)`, so the growth in a burning cell goes, and a loaded burnt fen has none.
+- Cost (road region, in-game camera): about +700k triangles. Checked in play; EditMode 236/236.

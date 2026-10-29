@@ -43,6 +43,7 @@ namespace Ashvale.EditorTools
                 BlenderPropMaterials.Make(folder, "FK_" + Title(key), lit, c, smooth, metal, null);
                 n++;
             }
+            Wind(folder);
             BlenderPropMaterials.Remap(Dir);
             foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { Dir }))
             {
@@ -51,6 +52,38 @@ namespace Ashvale.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log("[ForestKit] " + n + " materials");
+        }
+
+        /// <summary>The trees' and plants' materials sway in the wind ("Ashvale/Wind Lit", 2026-10-29): bark and the
+        /// charred wood lean from 1.5 m up; leaves, needles, grass, reeds, ferns and flowers bend low down too.</summary>
+        static readonly string[] Trunks = { "Bark", "BarkDark", "BarkGrey", "Birch", "BirchMark", "Char" };
+        static readonly string[] Flex = { "Leaf", "LeafLight", "LeafDark", "LeafOld", "Pine", "PineLight", "Grass", "GrassDry", "Fern", "Reed", "Cattail", "FlowerY", "FlowerB", "FlowerW",
+                                                   "Berry", "Heather", "Blueberry", "Clover", "Sedge", "MossLight" };
+
+        static readonly string[] Blades = { "Grass", "GrassDry", "Fern", "Reed", "Sedge", "Clover" };
+
+        static void Wind(string folder)
+        {
+            var wind = Shader.Find("Ashvale/Wind Lit");
+            if (wind == null) { Debug.LogWarning("[ForestKit] the Wind Lit shader is missing"); return; }
+            foreach (var key in Trunks) Windy(folder + "/FK_" + key + ".mat", wind, false);
+            foreach (var key in Flex) Windy(folder + "/FK_" + key + ".mat", wind, true);
+            foreach (var key in Blades)   // one-sided blades of grass and reeds: seen from both sides
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(folder + "/FK_" + key + ".mat");
+                if (m != null) { m.SetFloat("_Cull", 0f); EditorUtility.SetDirty(m); }
+            }
+        }
+
+        static void Windy(string path, Shader wind, bool flex)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) return;
+            if (m.shader != wind) m.shader = wind;
+            m.SetFloat("_WindFlex", flex ? 1f : 0f);
+            if (flex) m.EnableKeyword("_WIND_FLEX"); else m.DisableKeyword("_WIND_FLEX");
+            m.enableInstancing = true;   // the ground's growth is drawn instanced (GroundGrowth)
+            EditorUtility.SetDirty(m);
         }
 
         /// <summary>Blender's material name: "leaf_light" → "LeafLight" (as forest_kit.py's M() names it).</summary>

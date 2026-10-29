@@ -62,6 +62,7 @@ namespace Ashvale.Wildwood
             bool raining = !Cinematics.Cutscene.Active && !under && RainAt(s != null ? s.WorldSeed : 7, now, start);
             RainStrength = Mathf.MoveTowards(RainStrength, raining ? 1f : 0f, Time.deltaTime * 0.12f);
             if (wm != null) wm.Rain = RainStrength;
+            FoliageWind.Set(RainStrength);   // the trees toss in the rain
 
             bool r = Raining;
             if (r != wasRaining)

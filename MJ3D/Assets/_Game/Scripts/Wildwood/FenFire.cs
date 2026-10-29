@@ -125,11 +125,14 @@ namespace Ashvale.Wildwood
             return grid != null && grid.Inside(x, z);
         }
 
+        /// <summary>Where the torch lands: the dry reeds just north of the party's fire (the wind carries it from there).</summary>
+        public Vector3 IgnitePoint => CampWorld + Vector3.forward * 3.5f;
+
         /// <summary>The torch falls (the scene calls it at that moment; the gallery too).</summary>
         public void Ignite()
         {
             if (grid == null || started || done) return;
-            if (CellOf(CampWorld + Vector3.forward * 3f, out int x, out int z))
+            if (CellOf(IgnitePoint, out int x, out int z))
             {
                 if (grid.FuelAt(x, z) == Fuel.None) grid.SetFuel(x, z, Fuel.Reeds);
                 grid.Ignite(x, z);

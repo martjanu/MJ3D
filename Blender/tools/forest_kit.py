@@ -39,6 +39,9 @@ SPEC = {
     "flower_b": ((0.4, 0.45, 0.9), 0.8), "flower_w": ((0.92, 0.92, 0.88), 0.8), "mush_cap": ((0.62, 0.22, 0.14), 0.7),
     "mush_stem": ((0.85, 0.8, 0.68), 0.8), "brass": ((0.7, 0.55, 0.25), 0.35, 0.8), "clay": ((0.55, 0.33, 0.2), 0.85),
     "wheel": ((0.36, 0.25, 0.15), 0.85), "mud": ((0.25, 0.2, 0.13), 0.9),
+    # the ground's growth (2026-10-29)
+    "berry": ((0.72, 0.07, 0.1), 0.5), "heather": ((0.55, 0.28, 0.55), 0.85), "blueberry": ((0.16, 0.2, 0.45), 0.6),
+    "clover": ((0.28, 0.5, 0.2), 0.85), "sedge": ((0.42, 0.46, 0.22), 0.9), "moss_light": ((0.3, 0.43, 0.15), 0.95),
 }
 MATS = {}
 def M(key):
@@ -272,6 +275,115 @@ def FK_Mushrooms():
         cyl(p, (x, y, 0), (x, y, h), 0.025, "mush_stem", 5)
         cyl(p, (x, y, h - 0.01), (x, y, h + 0.05), 0.07 + h * 0.2, "mush_cap", 7, 0.01)
     return finish(p)
+
+# ================================================================ the ground's growth (2026-10-29: "lots of green on the ground")
+# Scattered by the thousand (the builder merges them into chunks): grass of three heights, clover, shrubs, berries, heather,
+# bracken, the fen's sedge, moss, saplings. Decoration only: they hide nobody and stop nothing.
+
+def _blades(p, n, r, h0, h1, w, lean, keys, seed, arch=0.0):
+    rnd = random.Random(seed)
+    for i in range(n):
+        a = rnd.uniform(0, 2 * math.pi); rr = r * math.sqrt(rnd.random())
+        blade(p, (math.cos(a) * rr, math.sin(a) * rr, 0), rnd.uniform(h0, h1), w, rnd.uniform(lean * 0.4, lean) + arch * rr / max(r, 0.01),
+              a + rnd.uniform(-0.6, 0.6), keys[i % len(keys)])
+
+@piece("ground", (0, 200, 0))
+def FK_GrassTuft():
+    p = P("FK_GrassTuft"); _blades(p, 40, 0.35, 0.22, 0.5, 0.05, 0.18, ("grass", "grass", "clover", "grass_dry"), 601); return finish(p)
+
+@piece("ground", (4, 200, 0))
+def FK_GrassWild():
+    p = P("FK_GrassWild"); rnd = random.Random(611)
+    _blades(p, 56, 0.6, 0.4, 0.95, 0.055, 0.3, ("grass", "grass_dry", "grass", "clover"), 612)
+    for i in range(7):   # seed heads nodding on long stems
+        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.1, 0.5); x, y = math.cos(a) * r, math.sin(a) * r; h = rnd.uniform(0.85, 1.15)
+        cyl(p, (x, y, 0), (x + 0.08, y, h), 0.008, "grass_dry", 4)
+        lump(p, (x + 0.09, y, h + 0.04), (0.025, 0.025, 0.07), "grass_dry", 613 + i, 0.1, 1)   # grass_dry, so the heads sway with their stems
+    return finish(p)
+
+@piece("ground", (8, 200, 0))
+def FK_GrassPatch():
+    p = P("FK_GrassPatch"); _blades(p, 110, 1.2, 0.1, 0.28, 0.045, 0.12, ("grass", "clover", "grass", "moss_light"), 621); return finish(p)
+
+@piece("ground", (12, 200, 0))
+def FK_Clover():
+    p = P("FK_Clover"); rnd = random.Random(631)
+    for i in range(28):
+        a = rnd.uniform(0, 2 * math.pi); r = 0.8 * math.sqrt(rnd.random()); x, y = math.cos(a) * r, math.sin(a) * r; h = rnd.uniform(0.04, 0.1)
+        for k in range(3):   # three round leaflets, flat
+            b = a + k * 2.09
+            disc(p, (x + math.cos(b) * 0.035, y + math.sin(b) * 0.035, 0), 0.04, 0.035, "clover", 632 + i * 3 + k, 4, 0.1, h)
+        if i % 4 == 0:
+            cyl(p, (x, y, 0), (x, y, h + 0.06), 0.005, "clover", 3)
+            lump(p, (x, y, h + 0.07), (0.022, 0.022, 0.025), "flower_w", 700 + i, 0.15, 1)
+    return finish(p)
+
+@piece("ground", (16, 200, 0))
+def FK_Shrub():
+    p = P("FK_Shrub")
+    for k in range(4): cyl(p, (0, 0, 0), ((k % 2 - 0.5) * 0.4, (k // 2 - 0.5) * 0.4, 0.45), 0.02, "bark", 4)
+    _crown(p, (0, 0, 0.5), (0.45, 0.42, 0.32), ("leaf_light", "leaf", "leaf_light"), 641, 4); return finish(p)
+
+@piece("ground", (20, 200, 0))
+def FK_ShrubLow():
+    p = P("FK_ShrubLow")
+    _crown(p, (0, 0, 0.3), (0.75, 0.55, 0.26), ("leaf_dark", "leaf_old", "leaf"), 651, 5); return finish(p)
+
+@piece("ground", (24, 200, 0))
+def FK_BerryBush():
+    p = P("FK_BerryBush"); rnd = random.Random(661)
+    _crown(p, (0, 0, 0.45), (0.5, 0.48, 0.36), ("leaf", "leaf_dark"), 662, 4)
+    for i in range(10):   # red berries on the outside of the crown
+        a = rnd.uniform(0, 2 * math.pi); z = rnd.uniform(0.25, 0.75); rr = 0.5 * math.sqrt(max(0.0, 1 - ((z - 0.45) / 0.4) ** 2)) + 0.02
+        lump(p, (math.cos(a) * rr, math.sin(a) * rr, z), (0.035, 0.035, 0.035), "berry", 663 + i, 0.05, 1)
+    return finish(p)
+
+@piece("ground", (28, 200, 0))
+def FK_Blueberry():
+    p = P("FK_Blueberry"); rnd = random.Random(681)
+    for i in range(5): lump(p, (rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), 0.16), (0.22, 0.22, 0.14), ("leaf_dark", "leaf")[i % 2], 682 + i, 0.25, 1)
+    for i in range(9): lump(p, (rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), rnd.uniform(0.12, 0.28)), (0.025, 0.025, 0.025), "blueberry", 690 + i, 0.05, 1)
+    return finish(p)
+
+@piece("ground", (32, 200, 0))
+def FK_Heather():
+    p = P("FK_Heather"); rnd = random.Random(711)
+    for i in range(4):   # a low dark mound of needles
+        lump(p, (rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), 0.1), (0.3, 0.28, 0.14), ("leaf_dark", "leaf_old")[i % 2], 711 + i, 0.25, 1)
+    for i in range(20):  # little purple flower heads crowding its top
+        a = rnd.uniform(0, 2 * math.pi); r = 0.42 * math.sqrt(rnd.random()); x, y = math.cos(a) * r, math.sin(a) * r
+        z = 0.2 * (1 - (r / 0.5) ** 2) + 0.06
+        lump(p, (x, y, z), (0.035, 0.035, 0.07), "heather", 720 + i, 0.2, 1, (rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), 0))
+    return finish(p)
+
+@piece("ground", (36, 200, 0))
+def FK_Bracken():
+    p = P("FK_Bracken"); rnd = random.Random(731)
+    for i in range(11):   # fronds arching out, the inner ones taller
+        a = 2 * math.pi * i / 11 + rnd.uniform(-0.2, 0.2); inner = i % 2 == 0
+        blade(p, (0, 0, 0.02), rnd.uniform(0.85, 1.05) if inner else rnd.uniform(0.5, 0.7), 0.24, rnd.uniform(0.5, 0.75), a,
+              "fern" if i % 3 else "grass")
+    return finish(p)
+
+@piece("ground", (40, 200, 0))
+def FK_Sedge():
+    p = P("FK_Sedge")
+    lump(p, (0, 0, 0.06), (0.32, 0.32, 0.12), "mud", 741, 0.25, 1)
+    _blades(p, 48, 0.3, 0.45, 0.85, 0.04, 0.2, ("sedge", "sedge", "grass_dry"), 742, arch=0.45); return finish(p)
+
+@piece("ground", (44, 200, 0))
+def FK_MossPatch():
+    p = P("FK_MossPatch"); rnd = random.Random(751)
+    disc(p, (0, 0, 0.0), 0.9, 0.7, "moss", 752, 14, 0.3, 0.02)
+    for i in range(8): lump(p, (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.45, 0.45), 0.04), (0.16, 0.14, 0.06), ("moss_light", "moss")[i % 2], 753 + i, 0.3, 1)
+    return finish(p)
+
+@piece("ground", (48, 200, 0))
+def FK_Sapling():
+    p = P("FK_Sapling")
+    cyl(p, (0, 0, -0.05), (0.03, 0, 1.25), 0.035, "bark", 5, 0.015)
+    for k, z in enumerate((0.6, 0.85)): cyl(p, (0.01, 0, z), (0.25 * (1 if k else -1), 0.1, z + 0.25), 0.012, "bark", 4)
+    _crown(p, (0.03, 0, 1.25), (0.3, 0.3, 0.32), ("leaf_light", "leaf"), 761, 3); return finish(p)
 
 # ================================================================ rocks
 
