@@ -42,6 +42,9 @@ namespace Ashvale.Player
                 session.Travel(World.GameSession.HoldScene, World.GameSession.ArriveHoldHall);
                 return true;
             }
+            // Chapter VIII, the caves under the mine: the crystal's discharge still hums in the rock, and breaks the spell
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == Mountain.MineIncident.CavesScene)
+            { UIMessageEvent.Show("The scroll's light gutters and twists. Something hums in the rock all round — the spell won't take hold down here.", new Color(0.75f, 0.6f, 0.95f)); return false; }
             if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
             bool safe = false;
             foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
@@ -51,13 +54,18 @@ namespace Ashvale.Player
             UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
             // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
             if (Dungeon.DungeonManager.Current.IsHold) session.Travel(World.GameSession.GhostShipScene, World.GameSession.ArriveScrollDeck);   // up to the tent on the galleon's deck
+            else if (Dungeon.DungeonManager.Current.dungeonId == "mine") session.Travel(World.GameSession.GreyspineScene, Mountain.MineEntrance.ExitArrival);   // out to the mine's mouth, by Emberfall
             else if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
             else session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
             return true;
         }
 
 
-        public ItemInstance CarriedLight => Gear != null && Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : null;
+        public ItemInstance CarriedLight => Gear != null && Gear[WornSlot.OffHand] != null && Gear[WornSlot.OffHand].Definition.IsLight ? Gear[WornSlot.OffHand] : HeadLamp;
+
+        /// <summary>Chapter VIII: a lamp worn on the head (the miner's hat) lights the way when the off-hand holds none
+        /// (the pickaxe takes both hands). It burns lantern oil like a lantern.</summary>
+        public ItemInstance HeadLamp => Gear != null && Gear[WornSlot.Helmet] != null && Gear[WornSlot.Helmet].Definition.IsLight ? Gear[WornSlot.Helmet] : null;
 
         /// <summary>Burn fuel on the carried light. Returns true when it just burnt out.</summary>
         public bool BurnLight(float amount)
@@ -101,6 +109,7 @@ namespace Ashvale.Player
             if (it == null || !it.Definition.IsConsumable || !hero.IsAlive) return false;
             var d = it.Definition;
             if (d.refuelLight > 0f) return Refuel(index);
+            if (d.firestarter) return LightCampfire();
             if (d.refillable)
             {
                 var dn = GetComponent<Survival.HeroDesertNeeds>();
@@ -146,6 +155,30 @@ namespace Ashvale.Player
                 if (d.restoreMana > 0f) hero.Mana.Restore(d.restoreMana);
                 if (d.restoreStamina > 0f) hero.Stamina.Restore(d.restoreStamina);
             }
+            return true;
+        }
+
+        /// <summary>Sticks needed for a campfire (Chapter VIII).</summary>
+        public const int CampfireSticks = 3;
+
+        /// <summary>Flint (left-click): a campfire where he stands, from three sticks in the bag. Outdoors in the mountains,
+        /// not in water, not right beside another fire. The flint is kept.</summary>
+        bool LightCampfire()
+        {
+            if (Mountain.MountainClimate.Current == null) { UIMessageEvent.Show("There's no need for a fire here."); return false; }
+            if (Mountain.MountainClimate.Sheltered) { UIMessageEvent.Show("Not indoors — use the hearth."); return false; }
+            if (Wildwood.WildwoodWater.HeroIn) { UIMessageEvent.Show("Not standing in the water."); return false; }
+            if (Mountain.WarmthSource.Near(transform.position)) { UIMessageEvent.Show("There's a fire right here already."); return false; }
+            if (!Services.TryGet(out GameDatabase db)) return false;
+            var sticks = db.FindItem(Mountain.StickPile.SticksItem);
+            if (sticks == null || CountOf(sticks) < CampfireSticks) { UIMessageEvent.Show("You need " + CampfireSticks + " sticks for a fire. Gather some under the trees."); return false; }
+            if (!RemoveItems(sticks, CampfireSticks)) return false;
+            var at = transform.position + transform.forward * 1.4f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            Mountain.MadeCampfire.Light(at);
+            Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 0.9f);
+            UIMessageEvent.Show("You strike the flint over the sticks. A flame catches.", new Color(1f, 0.8f, 0.5f));
+            OnContentsChanged();
             return true;
         }
 

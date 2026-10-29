@@ -45,6 +45,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter8()) return 8;
             if (SaveInChapter7()) return 7;
             if (SaveInChapter6()) return 6;
             if (SaveInChapter5()) return 5;
@@ -123,10 +124,25 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
-        /// <summary>The saved game has reached Chapter VII (the Wildwood).</summary>
+        /// <summary>The saved game has reached Chapter VIII (the Greyspine).</summary>
+        public static bool SaveInChapter8()
+        {
+            if (DebugChapter > 0) return DebugChapter == 8;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.GreyspineScene || (d.flags != null && d.flags.Contains(Mountain.GreyspineStory.Started));
+            }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>The saved game has reached Chapter VII (the Wildwood) and not gone on to VIII.</summary>
         public static bool SaveInChapter7()
         {
             if (DebugChapter > 0) return DebugChapter == 7;
+            if (SaveInChapter8()) return false;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -176,7 +192,13 @@ namespace Ashvale.World
                 yield return StartCoroutine(LoadHomestead());
                 yield break;
             }
-            if (SaveInChapter7() && Application.CanStreamedLevelBeLoaded(WildwoodTitleScene))
+            if (SaveInChapter8())
+            {
+                // Chapter VIII: the wide snowy mountains with Emberfall's lights far off (the backdrop scene, if built)
+                DayNightLighting.PreviewHour = 16.5f;
+                if (Application.CanStreamedLevelBeLoaded(GreyspineTitleScene)) { yield return StartCoroutine(LoadGreyspine()); yield break; }
+            }
+            else if (SaveInChapter7() && Application.CanStreamedLevelBeLoaded(WildwoodTitleScene))
             {
                 // Chapter VII: the pinewood at night, moonlight through the trees, hunters' torches moving far off
                 DayNightLighting.PreviewHour = 23.2f;
@@ -186,7 +208,11 @@ namespace Ashvale.World
                 yield return StartCoroutine(LoadWildwood());
                 yield break;
             }
-            if (SaveInChapter7())
+            if (SaveInChapter8())
+            {
+                // without the backdrop scene: the plain title, a grey afternoon
+            }
+            else if (SaveInChapter7())
             {
                 // without the backdrop scene: the plain title in the dark
                 DayNightLighting.PreviewHour = 23f;
@@ -264,6 +290,21 @@ namespace Ashvale.World
         public const string WildwoodTitleScene = "WildwoodTitle";
 
         /// <summary>Chapter VII: the night forest behind the menu, the camera drifting round the clearing low among the trees.</summary>
+        /// <summary>Chapter VIII's backdrop scene (built by the Greyspine builder; scenery only).</summary>
+        public const string GreyspineTitleScene = "GreyspineTitle";
+
+        IEnumerator LoadGreyspine()
+        {
+            var op = SceneManager.LoadSceneAsync(GreyspineTitleScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null;
+            center = new Vector3(-12f, 36f, 8f);            // over the snowfield, Emberfall on its far side
+            radius = 46f; height = 20f; sideOffset = 0f;    // circling high over the flat, the peaks all round, the village's lights in view
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
         IEnumerator LoadWildwood()
         {
             var op = SceneManager.LoadSceneAsync(WildwoodTitleScene, LoadSceneMode.Additive);

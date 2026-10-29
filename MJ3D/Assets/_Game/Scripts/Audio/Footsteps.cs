@@ -105,6 +105,7 @@ namespace Ashvale.Audio
             if (s.Contains("plank") || s.Contains("wood") || s.Contains("deck") || s.Contains("timber") || s.Contains("board") || s.Contains("pier")
                 || s.Contains("jetty") || s.Contains("gangplank") || s.Contains("bridge") || s.Contains("ship") || s.Contains("hull")) return SfxKind.StepWood;
             if (s.Contains("sand") && !s.Contains("sandstone")) return SfxKind.StepSand;
+            if (s.Contains("snow") || s.Contains("drift")) return SfxKind.StepSnow;
             if (s.Contains("grass") || s.Contains("moss") || s.Contains("meadow") || s.Contains("leaves")) return SfxKind.StepGrass;
             if (s.Contains("stone") || s.Contains("flag") || s.Contains("cobble") || s.Contains("quay") || s.Contains("brick") || s.Contains("rock") || s.Contains("tile") || s.Contains("paving") || s.Contains("marble") || s.Contains("concrete") || s.Contains("temple")) return SfxKind.StepStone;
             return SfxKind.StepDirt;

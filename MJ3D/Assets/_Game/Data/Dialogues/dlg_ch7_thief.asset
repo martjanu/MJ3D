@@ -17,7 +17,7 @@ MonoBehaviour:
   - id: hi
     entry: 1
     entryConditions: []
-    line: "You're him, aren't you? From the posters! I\u2014 sorry. I'm Wren. I ran
+    line: "You're him, aren't you? From the posters! I\u2014 sorry. I'm Sorrel. I ran
       from Vellmark when they started hanging pickpockets. They say you walked right
       out of the Pit."
     choices:
@@ -31,7 +31,7 @@ MonoBehaviour:
     entryConditions: []
     line: ...I won't tell anyone. Not a soul. Promise.
     choices:
-    - text: I believe you, Wren.
+    - text: I believe you, Sorrel.
       next: 
       conditions: []
       effects: []

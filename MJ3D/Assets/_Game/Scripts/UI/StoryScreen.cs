@@ -384,6 +384,32 @@ namespace Ashvale.UI
             if (screen != null) screen.ShowEnding7();
         }
 
+        public static void ShowChapterEightEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding8();
+        }
+
+        /// <summary>Chapter VIII's card: over the Greyspine, down Vaelor's line, and Ashvale far below.</summary>
+        public void ShowEnding8()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("The yeti", s.Flags.Has("ch8_killed_yeti") ? "slain" : "—", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER VIII · COMPLETE", "THE GREYSPINE", "Over the mountains",
+                "Snow and silence, a village of mages with its lamps lit against the winter, a mine that tried to bury you, and a sister who trusted you with her brother's secrets. " +
+                "You came down the far face on Vaelor's line, hand under hand. Below, where Ashvale should be, there is only smoke.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("IX"); } });
+        }
+
         public void ShowEnding7()
         {
             var s = GameSession.Current;
@@ -403,7 +429,7 @@ namespace Ashvale.UI
                 "A bounty hunter on your heels the whole way, and a door in a hill that opened for Nyx's marks. Maren Grau read her letter and asked no more than he had to. " +
                 "Now there is a map in your pack, and between you and home, the Greyspine.",
                 lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("VIII"); } });
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.GreyspineScene)) GameSession.Current?.BeginChapter8(); else ShowToBeContinued("VIII"); } });
         }
 
         void ShowToBeContinued() => ShowToBeContinued("VI");

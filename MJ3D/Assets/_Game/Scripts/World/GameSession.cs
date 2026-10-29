@@ -51,6 +51,8 @@ namespace Ashvale.World
         public const string PitScene = "Pit", ArriveChapter6 = "chapter6";
         /// <summary>Chapter VII: the Wildwood (four regions and the hidden hamlet, one scene; <see cref="Wildwood.WildwoodManager"/>).</summary>
         public const string WildwoodScene = "Wildwood", ArriveChapter7 = "chapter7";
+        /// <summary>Chapter VIII: the Greyspine (four mountain regions, both ways; <see cref="Mountain.GreyspineManager"/>).</summary>
+        public const string GreyspineScene = "Greyspine", ArriveChapter8 = "chapter8";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -86,6 +88,8 @@ namespace Ashvale.World
         public DungeonState Dungeon { get; private set; }
         /// <summary>Chapter IV: the galleon's hold, kept between visits (a cleared deck stays cleared).</summary>
         public DungeonState Hold { get; set; }
+        /// <summary>Chapter VIII: what's drawn on the miner's chart of the old mine (only the explored cells are used).</summary>
+        public DungeonState MineChart { get; set; }
         /// <summary>Where the hero should appear in the scene being loaded (null = scene default).</summary>
         public string ArrivalId { get; private set; }
         /// <summary>The arrival id of the most recent scene entry (kept after <see cref="Arrived"/>).</summary>
@@ -292,6 +296,7 @@ namespace Ashvale.World
         {
             var data = GameStateMapper.Capture(Hero.Current, Clock, Dungeon, Statistics);
             data.hold = GameStateMapper.CaptureDungeon(Hold);
+            data.mineChart = GameStateMapper.CaptureDungeon(MineChart);
             data.worldSeed = WorldSeed;
             data.heroName = HeroName;
             data.flags = Flags.ToList();
@@ -403,6 +408,7 @@ namespace Ashvale.World
             WorldStash.Apply(data);
             Dungeon = GameStateMapper.RestoreDungeon(data.dungeon);
             Hold = GameStateMapper.RestoreDungeon(data.hold);
+            MineChart = GameStateMapper.RestoreDungeon(data.mineChart);
             dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
             villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;

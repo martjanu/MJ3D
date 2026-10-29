@@ -66,6 +66,7 @@ namespace Ashvale.Dungeon
             var hero = Hero.Current;
             if (hero == null) return;   // explored cells are always remembered (the map item reveals whole floors)
             var diff = State.Floor(CurrentFloor);
+            var chart = IsMine ? Mountain.MineChart.Drawing(this) : null;   // carrying the miner's chart: he draws as he goes
             int cx = Mathf.FloorToInt(hero.transform.position.x / Layout.cellSize);
             int cy = Mathf.FloorToInt(hero.transform.position.z / Layout.cellSize);
             int r = config.exploreRadius;
@@ -75,6 +76,7 @@ namespace Ashvale.Dungeon
                     if (x < 0 || y < 0 || x >= Layout.width || y >= Layout.height) continue;
                     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r * r) continue;
                     if (diff.explored.Add(y * Layout.width + x) && IsHold) Ghost.HoldChart.MarkSeen(CurrentFloor, Layout, x, y);   // the hold forgets between visits; the chart remembers
+                    if (chart != null) chart.explored.Add(y * Layout.width + x);
                 }
             if (IsHold) Ghost.HoldChart.NoticeNear(CurrentFloor, Layout, hero.transform.position);   // stairs and chests go in once you've been close
         }

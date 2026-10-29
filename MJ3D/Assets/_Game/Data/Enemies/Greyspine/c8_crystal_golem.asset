@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c8_crystal_golem
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c8_crystal_golem
+  displayName: The Crystal Golem
+  tags: 1
+  maxHealth: 2000
+  armor: 16
+  resistances:
+  - type: 7
+    multiplier: 1.6
+  moveSpeed: 2.1
+  aggroRange: 8
+  leashRange: 20
+  relentless: 1
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 38
+  attackRange: 1.8
+  windup: 1.3
+  recovery: 0.9
+  attackCooldown: 2.6
+  knockback: 3
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 3
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 1200
+  masteryKills: 5
+  lootTable: {fileID: 11400000, guid: 6e51a64a8800c544fa6b9a4cf35d5f2c, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 4
+  creatureModel: 
+  color: {r: 0.55, g: 0.25, b: 0.8, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 2.4

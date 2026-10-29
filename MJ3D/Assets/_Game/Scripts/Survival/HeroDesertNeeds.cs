@@ -14,6 +14,8 @@ namespace Ashvale.Survival
     /// at 90 % either way the hero slows down and loses health, at 100 % they pass out and die. Water drains in
     /// the desert (faster when hot); empty = losing health. The village is always comfortable, and drinking or
     /// cactus pulp cool you down. Only active while a desert climate exists (the Sunscar, later its temple and canyon).
+    /// Chapter VIII uses the cold side the same way in the mountains (<see cref="Mountain.MountainClimate"/>): the air
+    /// from the altitude and the weather, and wetness (<see cref="HeroWetness"/>) makes the cold colder and faster.
     /// </summary>
     [RequireComponent(typeof(Hero))]
     public class HeroDesertNeeds : MonoBehaviour
@@ -26,13 +28,13 @@ namespace Ashvale.Survival
 
         public float BodyTemp { get; private set; }
         public float Water { get; private set; } = 1f;
-        public bool Active => DesertClimate.Current != null || OverrideAmbient.HasValue || ThirstOnly;
+        public bool Active => DesertClimate.Current != null || OverrideAmbient.HasValue || ThirstOnly || Mountain.MountainClimate.Current != null;
         /// <summary>Chapter III (the coast): no heat or cold, only thirst, at about half the desert rate. Set by the coast scene.</summary>
         public static bool ThirstOnly { get; set; }
         /// <summary>While true (the safe square) thirst doesn't drain in thirst-only mode.</summary>
         public static bool Sheltered { get; set; }
         /// <summary>True while only thirst matters (no temperature gauge).</summary>
-        public bool TemperatureMatters => !ThirstOnly || DesertClimate.Current != null || OverrideAmbient.HasValue;
+        public bool TemperatureMatters => !ThirstOnly || DesertClimate.Current != null || OverrideAmbient.HasValue || Mountain.MountainClimate.Current != null;
         /// <summary>Indoor areas set their own ambient (temple warm, canyon cold). Null = the desert decides.</summary>
         public static float? OverrideAmbient { get; set; }
 
@@ -87,8 +89,10 @@ namespace Ashvale.Survival
         {
             if (!Active || !hero.IsAlive) { if (slowApplied) { hero.Stats.RemoveModifiersFrom(slowSource); slowApplied = false; } return; }
             var climate = DesertClimate.Current;
-            float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : 0f);
-            bool village = climate != null && climate.InVillage && !OverrideAmbient.HasValue;
+            var mountain = Mountain.MountainClimate.Current;
+            float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : mountain != null ? mountain.Ambient : 0f);
+            bool village = (climate != null && climate.InVillage || mountain != null && Mountain.MountainClimate.Sheltered) && !OverrideAmbient.HasValue;
+            float wet = mountain != null && TryGetComponent(out HeroWetness wetness) ? wetness.Value : 0f;
             float dt = Time.deltaTime;
             var survival = GetComponent<HeroSurvival>();
             if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
@@ -97,6 +101,12 @@ namespace Ashvale.Survival
             // body temperature
             float target = ambient * (1f - Protection(ambient > 0f));   // the village shades you by day, but its nights are cold too
             float rate = village ? 1f / 15f : 1f / Mathf.Max(10f, secondsToLimit);
+            if (mountain != null && !village)
+            {
+                target = Survival.MountainWeather.ColdTarget(ambient, Protection(false), wet);   // wet, he gets colder
+                if (mountain.ByFire) target = Mathf.Max(target, 0f);
+                rate *= Survival.MountainWeather.ColdRate(wet);                                  // ...and faster
+            }
             // warm night gear (the wool wrap...) worn in the heat of the day: you cook inside it
             Overheating = ambient > 0.15f && !village ? WornWarmth() : 0f;
             if (Overheating > 0f)

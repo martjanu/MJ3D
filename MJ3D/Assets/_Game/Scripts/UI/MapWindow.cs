@@ -18,6 +18,8 @@ namespace Ashvale.UI
     public class MapWindow : MonoBehaviour
     {
         const float W = 1120f, H = 500f, Panel = 196f, Gap = 18f, Top = 110f;
+        /// <summary>The miner's chart: one big drawing of the level he's on (the mine's levels are big), the others as a row of labels.</summary>
+        const float MineH = 700f, Big = 470f;
         const int FloorCount = 5;
 
         static readonly Color Parchment = new Color(0.83f, 0.75f, 0.58f);
@@ -26,12 +28,14 @@ namespace Ashvale.UI
         static readonly Color Unknown = new Color(0f, 0f, 0f, 0f);
 
         RectTransform root;
-        Text subtitle, noMap;
+        Text title, subtitle, noMap;
+        /// <summary>Showing the miner's chart of the old mine (Chapter VIII) instead of the Hollow.</summary>
+        bool mine;
         readonly RawImage[] images = new RawImage[FloorCount];
         readonly RectTransform[] pivots = new RectTransform[FloorCount];   // rotates with the camera
         float mapAngle, mapScale = 1f;
         readonly Text[] labels = new Text[FloorCount];
-        readonly Image[] frames = new Image[FloorCount];
+        readonly Image[] frames = new Image[FloorCount], backs = new Image[FloorCount];
         readonly Texture2D[] textures = new Texture2D[FloorCount];
         readonly FloorLayout[] layouts = new FloorLayout[FloorCount];
         int layoutSeed;
@@ -51,7 +55,7 @@ namespace Ashvale.UI
             root.anchoredPosition = new Vector2(0f, 10f);
             MenuStyle.Frame(root, 0.55f, 7f);
 
-            var title = MenuStyle.Label("Title", root, MenuStyle.Spaced("MOSSFANG HOLLOW"), MenuStyle.Display, 24, MenuStyle.Gold, TextAnchor.MiddleCenter);
+            title = MenuStyle.Label("Title", root, MenuStyle.Spaced("MOSSFANG HOLLOW"), MenuStyle.Display, 24, MenuStyle.Gold, TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
             MenuStyle.At(title, 0f, 22f, W, 36f);
             var close = UIFactory.Button("Close", root, "X", 16, Close);
@@ -66,7 +70,7 @@ namespace Ashvale.UI
                 float x = x0 + i * (Panel + Gap);
                 frames[i] = UIFactory.Image("Frame " + (i + 1), root, new Color(0.79f, 0.64f, 0.36f, 0.35f));
                 MenuStyle.At(frames[i], x - 3f, Top - 3f, Panel + 6f, Panel + 6f);
-                var back = UIFactory.Image("Back " + (i + 1), root, new Color(0.02f, 0.02f, 0.035f, 1f));
+                var back = backs[i] = UIFactory.Image("Back " + (i + 1), root, new Color(0.02f, 0.02f, 0.035f, 1f));
                 MenuStyle.At(back, x, Top, Panel, Panel);
                 var pg = new GameObject("Floor Pivot " + (i + 1), typeof(RectTransform));
                 pg.transform.SetParent(root, false);
@@ -104,6 +108,11 @@ namespace Ashvale.UI
             if (GameInput.MapPressed)
             {
                 if (IsOpen) Close();
+                else if (DungeonManager.Current != null && DungeonManager.Current.IsMine)
+                {
+                    if (Mountain.MineChart.Carried(Hero.Current)) Open();
+                    else UIMessageEvent.Show("Nobody ever mapped these tunnels for the likes of you. Sefa, the gear-maker in Emberfall, can make you a miner's chart to draw on.");
+                }
                 else if ((DungeonManager.Current != null && DungeonManager.Current.IsHold) || Ghost.GhostShipManager.Current != null) HoldChartWindow.ToggleBook();   // Chapter IV: the Hold Chart
                 else if (DungeonManager.Current != null && !DungeonManager.Current.IsHollow) UIMessageEvent.Show("No map was ever drawn of " + DungeonManager.Current.regionName + ". Keep your wits about you.");
                 else if (DungeonManager.Current != null) Open();
@@ -122,10 +131,37 @@ namespace Ashvale.UI
         public void Open()
         {
             IsOpen = true;
+            mine = DungeonManager.Current != null && DungeonManager.Current.IsMine;
+            title.text = MenuStyle.Spaced(mine ? "THE OLD MINE" : "MOSSFANG HOLLOW");
+            Arrange();
             root.gameObject.SetActive(true);
             Refresh();
             ApplyRotation();
         }
+
+        /// <summary>The Hollow: five panels side by side. The chart: the current level big in the middle, the rest only labels.</summary>
+        void Arrange()
+        {
+            int cur = DungeonManager.Current != null ? DungeonManager.Current.CurrentFloor - 1 : 0;
+            root.sizeDelta = new Vector2(W, mine ? MineH : H);
+            float x0 = (W - (FloorCount * Panel + (FloorCount - 1) * Gap)) / 2f;
+            for (int i = 0; i < FloorCount; i++)
+            {
+                float x = x0 + i * (Panel + Gap);
+                bool show = !mine || i == cur;
+                float size = PanelOf(i), px = mine ? (W - Big) / 2f : x;
+                frames[i].gameObject.SetActive(show); backs[i].gameObject.SetActive(show); pivots[i].gameObject.SetActive(show);
+                if (!show) { MenuStyle.At(labels[i], x, Top + Big + 14f, Panel, 22f); continue; }
+                MenuStyle.At(frames[i], px - 3f, Top - 3f, size + 6f, size + 6f);
+                MenuStyle.At(backs[i], px, Top, size, size);
+                pivots[i].sizeDelta = new Vector2(size, size);
+                pivots[i].anchoredPosition = new Vector2(px + size / 2f, -(Top + size / 2f));
+                MenuStyle.At(labels[i], x, Top + size + (mine ? 14f : 8f), Panel, 22f);
+            }
+            MenuStyle.At(noMap, 0f, Top + Panel + 40f, W, 30f);
+        }
+
+        float PanelOf(int i) => mine && DungeonManager.Current != null && i == DungeonManager.Current.CurrentFloor - 1 ? Big : Panel;
 
         public void Close()
         {
@@ -138,50 +174,62 @@ namespace Ashvale.UI
             nextRefresh = Time.unscaledTime + 0.5f;
             var dm = DungeonManager.Current;
             var s = GameSession.Current;
-            if (dm == null || s == null || s.Dungeon == null || dm.Layout == null) return;
-            bool hasMap = DungeonManager.HeroHasMap(Hero.Current);
-            noMap.gameObject.SetActive(!hasMap);
-            EnsureLayouts(dm, s.Dungeon);
+            if (dm == null || s == null || dm.Layout == null) return;
+            var state = mine ? dm.State : s.Dungeon;
+            if (state == null) return;
+            bool hasMap = !mine && DungeonManager.HeroHasMap(Hero.Current);   // the chart has only what he drew
+            noMap.gameObject.SetActive(!mine && !hasMap);
+            EnsureLayouts(dm, state);
 
             int totalSeen = 0, totalOpen = 0;
             iconsUsed = 0; heroIndex = -1;
             for (int i = 0; i < FloorCount; i++)
             {
                 var L = layouts[i];
-                var diff = s.Dungeon.Floor(i + 1);
+                var diff = mine ? Mountain.MineChart.Of(s, state.MasterSeed).Floor(i + 1) : s.Dungeon.Floor(i + 1);
                 bool current = dm.CurrentFloor == i + 1;
                 int seen = Draw(i, L, diff, current ? Hero.Current : null, hasMap);
                 int open = L.OpenCount;
                 totalSeen += seen; totalOpen += open;
                 int pct = open > 0 ? Mathf.RoundToInt(100f * seen / open) : 0;
-                labels[i].text = MenuStyle.Spaced("FLOOR " + (i + 1)) + "  ·  " + pct + "%";
+                labels[i].text = MenuStyle.Spaced((mine ? "LEVEL " : "FLOOR ") + (i + 1)) + "  ·  " + pct + "%";
                 labels[i].color = current ? MenuStyle.Gold : MenuStyle.TextSoft;
                 frames[i].color = current ? new Color(0.91f, 0.79f, 0.54f, 0.9f) : new Color(0.79f, 0.64f, 0.36f, 0.3f);
             }
             HideUnusedIcons();
             PlaceHeroIcon();
-            subtitle.text = "Floor " + dm.CurrentFloor + "  ·  " + Mathf.RoundToInt(100f * totalSeen / Mathf.Max(1, totalOpen)) + "% of the Hollow explored";
+            subtitle.text = (mine ? "Level " : "Floor ") + dm.CurrentFloor + "  ·  " + Mathf.RoundToInt(100f * totalSeen / Mathf.Max(1, totalOpen))
+                          + (mine ? "% of the old mine drawn on your chart" : "% of the Hollow explored");
         }
 
         void EnsureLayouts(DungeonManager dm, DungeonState state)
         {
-            if (layoutSeed == state.MasterSeed && layouts[0] != null) return;
+            if (layoutSeed != state.MasterSeed || layouts[0] == null) Generate(dm, state);
+            for (int f = 1; f <= FloorCount; f++)
+            {
+                var L = layouts[f - 1];
+                // keep the aspect: letterbox inside the square panel (the chart's current level is drawn big)
+                float aspect = (float)L.width / L.height;
+                var rt = images[f - 1].rectTransform;
+                float pan = PanelOf(f - 1);
+                rt.sizeDelta = aspect >= 1f ? new Vector2(pan, pan / aspect) : new Vector2(pan * aspect, pan);
+                rt.anchoredPosition = Vector2.zero;
+            }
+        }
+
+        void Generate(DungeonManager dm, DungeonState state)
+        {
             layoutSeed = state.MasterSeed;
             for (int f = 1; f <= FloorCount; f++)
             {
-                layouts[f - 1] = f == DungeonManager.BossFloorNumber
+                layouts[f - 1] = mine ? dm.GeneratedLayout(f)
+                    : f == DungeonManager.BossFloorNumber
                     ? BossFloor.Build(dm.Config)
                     : CaveGenerator.Generate(dm.Config, state.MasterSeed, f, state.SafeZoneFloors.Contains(f));
                 var L = layouts[f - 1];
                 if (textures[f - 1] != null) Destroy(textures[f - 1]);
                 textures[f - 1] = new Texture2D(L.width, L.height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
                 images[f - 1].texture = textures[f - 1];
-                // keep the aspect: letterbox inside the square panel
-                float aspect = (float)L.width / L.height;
-                var rt = images[f - 1].rectTransform;
-                var size = aspect >= 1f ? new Vector2(Panel, Panel / aspect) : new Vector2(Panel * aspect, Panel);
-                rt.sizeDelta = size;
-                rt.anchoredPosition = Vector2.zero;
             }
         }
 
@@ -242,6 +290,7 @@ namespace Ashvale.UI
             }
             if (floor < FloorCount && L.InBounds(dn.x, dn.y) && L.stairsDown != L.stairsUp && Known(dn))
                 AddIcon(index, L, dn, Icon(ref sStairsDown, "map_stairs_down"), new Color(0.5f, 0.95f, 0.6f));
+            if (mine) return;   // the chart: only the way up and down (what was in the chests changes every trip)
             foreach (var d in L.doors)
                 if (!diff.openedDoors.Contains(d.id) && Known(d.cell))
                     AddIcon(index, L, d.cell, Icon(ref sDoor, "map_door"), new Color(1f, 0.8f, 0.4f));
@@ -323,7 +372,8 @@ namespace Ashvale.UI
                 if (pivots[i] == null) continue;
                 var size = images[i].rectTransform.sizeDelta;
                 float bw = size.x * c + size.y * s, bh = size.x * s + size.y * c;
-                float k = Mathf.Min(1f, Panel / Mathf.Max(1f, bw), Panel / Mathf.Max(1f, bh));
+                float pan = PanelOf(i);
+                float k = Mathf.Min(1f, pan / Mathf.Max(1f, bw), pan / Mathf.Max(1f, bh));
                 pivots[i].localRotation = Quaternion.Euler(0f, 0f, mapAngle);
                 pivots[i].localScale = new Vector3(k, k, 1f);
                 var upright = Quaternion.Euler(0f, 0f, -mapAngle);

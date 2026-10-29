@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c8_poisoned_mouse
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c8_poisoned_mouse
+  displayName: Poisoned Mountain Mouse
+  tags: 4
+  maxHealth: 30
+  armor: 0
+  resistances: []
+  moveSpeed: 4.2
+  aggroRange: 9
+  leashRange: 25
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 7
+  attackRange: 0.9
+  windup: 0.4
+  recovery: 0.4
+  attackCooldown: 1.8
+  knockback: 0.3
+  poisonPerSecond: 1
+  poisonSeconds: 5
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 8
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: 60405df31b02ebf4298ca8a83878fc8e, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 0.5, g: 0.42, b: 0.55, a: 1}
+  creature: 1
+  creatureModel: 
+  color: {r: 0.5, g: 0.42, b: 0.55, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 0bfceafd20264b2409a3507458e658d3, type: 2}
+  scale: 0.7

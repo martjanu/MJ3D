@@ -28,7 +28,9 @@ namespace Ashvale.Audio
         Bark, Howl, TwigSnap, Owl, Horn, WaterFlow,
         // 2026-10-29 (append only), the fen fire: its roar (a loop), a burning tree's crackle (a loop), a trunk creaking, a
         // tree crashing down, wood snapping in the heat
-        FireRoar, FireCrackle, TreeCreak, TreeFall, WoodSnap
+        FireRoar, FireCrackle, TreeCreak, TreeFall, WoodSnap,
+        // 2026-10-29 (append only), the Greyspine: a boot crunching into snow
+        StepSnow
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -37,7 +39,9 @@ namespace Ashvale.Audio
         // Chapter VI, the Pit (2026-10-28, append only): the shaft, the Bottom, the escape
         Pit, PitBottom, PitEscape,
         // Chapter VII, the Wildwood (2026-10-29, append only): one piece in three layers rising with the search stars
-        Wildwood, WildwoodTense, WildwoodHunt }
+        Wildwood, WildwoodTense, WildwoodHunt,
+        // Chapter VIII, the Greyspine (2026-10-29, append only): calm, open mountain music by day and by night
+        Greyspine, GreyspineNight }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -219,6 +223,9 @@ namespace Ashvale.Audio
                 case SfxKind.StepStone: return Make("sfx_step_stone", 0.14f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.05f, 0.45f, 0.001f, 0.012f, 0.5f); NoiseBurst(d, r, rng, 0f, 0.08f, 0.45f, 0.002f, 0.025f, 0.08f); return d; });
                 case SfxKind.StepWood: return Make("sfx_step_wood", 0.18f, (d, r, rng) => { Tone(d, r, 0f, 0.14f, 140f, 0.45f, 0.002f, 0.04f, 0, -2f); NoiseBurst(d, r, rng, 0f, 0.06f, 0.35f, 0.001f, 0.015f, 0.25f); return d; });
                 case SfxKind.StepSand: return Make("sfx_step_sand", 0.2f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.3f, 0.02f, 0.06f, 0.4f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.35f, 0.004f, 0.025f, 0.05f); return d; });
+                // snow: a soft thump with a quick run of tiny crunches as it packs down under the boot
+                case SfxKind.StepSnow: return Make("sfx_step_snow", 0.22f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.16f, 0.18f, 0.01f, 0.05f, 0.12f);
+                    for (int k = 0; k < 6; k++) NoiseBurst(d, r, rng, 0.01f + k * 0.022f + (float)rng.NextDouble() * 0.008f, 0.03f, 0.32f - k * 0.035f, 0.001f, 0.009f, 0.6f); return d; });
                 case SfxKind.StepDirt: return Make("sfx_step_dirt", 0.15f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.3f, 0.004f, 0.03f, 0.2f); NoiseBurst(d, r, rng, 0f, 0.07f, 0.45f, 0.002f, 0.025f, 0.06f); return d; });
                 // a fire: a low roar of filtered noise, pops and crackles scattered over it (loops: 6 s)
                 // a deep heave: sub-bass and dark noise swelling and dying, with grit trickling through it
@@ -461,6 +468,10 @@ namespace Ashvale.Audio
                     "72:1,75:0.5,79:0.5,80:1,79:1,77:0.5,75:0.5,74:1,72:2,79:0.5,80:0.5,82:1,84:1,82:0.5,80:0.5,79:1,77:1,79:2", 3);
                 // Chapter VII, the Wildwood: recorded (Tools/render_dark_music.py, forest()); these are the fallbacks
                 case MusicKind.Wildwood: return Cave("music_wildwood", 52, new[] { 0, 2, 3, 5, 7, 8, 10 }, 50.5f, false);
+                // Chapter VIII, the Greyspine: recorded (Tools/render_dark_music.py, mountains()); these are the fallbacks
+                case MusicKind.Greyspine: return Pad("music_greyspine", new[] { "38,50,57,62,66", "40,52,59,64,68", "43,55,62,66,69", "45,50,57,64,69" }, 8.5f, 0.15f, 0f, 0,
+                    "74:3,76:1,78:2,81:2,79:4,0:4,78:2,76:2,74:3,73:1,74:6,0:6", 0);
+                case MusicKind.GreyspineNight: return Pad("music_greyspine_night", new[] { "38,50,57,62,66", "47,54,59,62,66", "43,55,62,67,71", "45,52,57,61,64" }, 9f, 0.12f, 0f, 0);
                 case MusicKind.WildwoodTense: return Pad("music_wildwood_tense", new[] { "40,52,55,59", "36,52,55,60", "45,52,57,60", "47,51,54,59" }, 3.2f, 0.3f, 0.3f, 2,
                     "64:2,67:1,66:1,64:2,62:2,59:4,0:4,60:2,59:1,57:1,59:3,55:1,54:4,0:4", 2);
                 case MusicKind.WildwoodHunt: return Pad("music_wildwood_hunt", new[] { "40,52,55,59", "36,52,55,60", "45,52,57,60", "47,51,54,59" }, 1.6f, 0.36f, 0.45f, 2,

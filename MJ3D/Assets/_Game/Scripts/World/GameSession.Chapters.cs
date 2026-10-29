@@ -144,5 +144,17 @@ namespace Ashvale.World
             Flags.SetNumber(Wildwood.WildwoodStory.PeakKey, 0);
             Travel(WildwoodScene, ArriveChapter7);
         }
+
+        /// <summary>Chapter VIII: over the Greyspine (right after Chapter VII's card, or Continue on a save made at its end).
+        /// The quest log starts clean except for what carries on; region 1, the grey foothills; nobody hunts him any more.</summary>
+        public void BeginChapter8()
+        {
+            Flags.Set(Mountain.GreyspineStory.Started, true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch8"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Flags.SetNumber(Mountain.GreyspineStory.RegionKey, Mountain.GreyspineStory.Foothills);
+            Travel(GreyspineScene, ArriveChapter8);
+        }
     }
 }

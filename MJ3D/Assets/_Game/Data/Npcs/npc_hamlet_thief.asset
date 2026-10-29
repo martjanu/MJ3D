@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: npc_hamlet_thief
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
   id: npc_hamlet_thief
-  displayName: Wren
+  displayName: Sorrel
   title: A young thief from Vellmark
   personality: 
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}

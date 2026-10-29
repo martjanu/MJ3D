@@ -17,7 +17,10 @@ namespace Ashvale.UI
         static readonly Color FatigueColor = new Color(0.55f, 0.5f, 0.78f);
         static readonly Color DangerColor = new Color(0.9f, 0.15f, 0.1f);
 
-        RoundGauge food, fatigue, water, temp, sanity, poison, search;
+        RoundGauge food, fatigue, water, temp, sanity, poison, search, thermo, wet;
+        /// <summary>Chapter VIII: the outside temperature (°C) and how wet he is, after the body gauge.</summary>
+        static readonly Color ThermoColor = new Color(0.62f, 0.8f, 0.95f), ThermoColdColor = new Color(0.35f, 0.5f, 1f), WetColor = new Color(0.4f, 0.7f, 0.85f);
+        int shownCelsius = int.MinValue;
         /// <summary>Chapter VII: the search level (stars), in the heat gauge's place (no heat or cold in the forest).</summary>
         static readonly Color SearchColor = new Color(0.95f, 0.78f, 0.3f), SearchHotColor = new Color(0.95f, 0.35f, 0.2f);
         int shownStars = -1;
@@ -50,7 +53,10 @@ namespace Ashvale.UI
             poison = new RoundGauge("Poison", root, new Vector2(28f + step * 3f, y), PoisonColor, "hud_poison");
             // Chapter VII: in the same place (the forest has neither)
             search = new RoundGauge("Search", root, new Vector2(28f + step * 3f, y), SearchColor, "hud_search");
+            thermo = new RoundGauge("Outside", root, new Vector2(28f + step * 4f, y), ThermoColor, "hud_thermo");
+            wet = new RoundGauge("Wet", root, new Vector2(28f + step * 5f, y), WetColor, "hud_wet");
             water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false); poison.SetVisible(false); search.SetVisible(false);
+            thermo.SetVisible(false); wet.SetVisible(false);
 
             clock = UIFactory.Text("Clock", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.UpperRight);
             var cr = clock.rectTransform;
@@ -86,6 +92,24 @@ namespace Ashvale.UI
                 temp.FillImage.color = Mathf.Abs(b) >= HeroDesertNeeds.Danger ? Color.Lerp(c, DangerColor, pulse) : c;
                 bool cold = b < -0.15f;
                 if (cold != showingCold) { showingCold = cold; temp.SetIcon(cold ? "hud_cold" : "hud_heat"); }
+            }
+
+            var mc = Mountain.MountainClimate.Current;
+            thermo.SetVisible(mc != null);
+            if (mc != null)
+            {
+                int c = Mathf.RoundToInt(mc.Celsius);
+                if (c != shownCelsius) { shownCelsius = c; thermo.Set(Mathf.InverseLerp(12f, -28f, mc.Celsius), c + "°C"); }
+                thermo.FillImage.color = Color.Lerp(ThermoColor, ThermoColdColor, Mathf.InverseLerp(0f, -20f, mc.Celsius));
+            }
+            HeroWetness wetness = null;
+            if (mc != null && Hero.Current != null) Hero.Current.TryGetComponent(out wetness);
+            bool showWet = wetness != null && wetness.Value > 0.02f;
+            wet.SetVisible(showWet);
+            if (showWet)
+            {
+                wet.Set(wetness.Value, Pct(wetness.Value));
+                wet.FillImage.color = wetness.Value >= 0.7f ? Color.Lerp(WetColor, DangerColor, pulse) : WetColor;
             }
 
             if (mind == null && Hero.Current != null) Hero.Current.TryGetComponent(out mind);

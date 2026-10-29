@@ -59,6 +59,18 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter7 Wildwood/WildwoodTitle.unity
     guid: a109f050e5962a94292d9b2735ce7035
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter8 Greyspine/Greyspine.unity
+    guid: 594d48979ed8bac4da2f0cfe6761e299
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter8 Greyspine/GreyspineMine.unity
+    guid: 2468185252bba4b45a48db94c767a27d
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter8 Greyspine/GreyspineTitle.unity
+    guid: cbb975ae0df99c645a7066a374dd1626
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter8 Greyspine/GreyspineCaves.unity
+    guid: 1f295fa7da4cb10479db721a95146839
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

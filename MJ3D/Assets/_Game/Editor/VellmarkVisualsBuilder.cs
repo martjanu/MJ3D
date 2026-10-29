@@ -28,6 +28,8 @@ namespace Ashvale.EditorTools
         /// hidden hamlet's rogues and its chief Maren Grau, the council's rulers and their messenger.</summary>
         public static readonly string[] Chapter7 = { "ww_adventurer", "ww_archer", "ww_volunteer", "ww_guard", "ww_tracker", "ww_traveller",
             "varek", "maren", "rogue_runner", "rogue_archer", "rogue_thief", "council", "messenger" };
+        /// <summary>Chapter VIII's people (Blender/tools/ch8_people.py, 2026-10-29): Wren Morne, Vaelor's sister.</summary>
+        public static readonly string[] Chapter8 = { "wren" };
         /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
         public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
             "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
@@ -44,6 +46,7 @@ namespace Ashvale.EditorTools
             ["ww_adventurer"] = "1H_Melee_Attack_Slice_Diagonal", ["ww_archer"] = "1H_Ranged_Shoot", ["ww_volunteer"] = "2H_Melee_Attack_Stab",
             ["ww_guard"] = "2H_Melee_Attack_Stab", ["ww_tracker"] = "1H_Melee_Attack_Chop", ["varek"] = "1H_Ranged_Shoot", ["maren"] = "1H_Melee_Attack_Stab",
             ["rogue_runner"] = "Dualwield_Melee_Attack_Slice", ["rogue_archer"] = "1H_Ranged_Shoot", ["rogue_thief"] = "1H_Melee_Attack_Stab",
+            ["wren"] = "Spellcast_Shoot",
         };
 
         [MenuItem("Ashvale/Build Chapter VII people (hunters, Varek, the hamlet, the council)")]
@@ -51,6 +54,13 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
             BuildSome(Chapter7);
+        }
+
+        [MenuItem("Ashvale/Chapter 8/Build Chapter VIII people (Wren)")]
+        public static void BuildChapter8()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Chapter8);
         }
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>

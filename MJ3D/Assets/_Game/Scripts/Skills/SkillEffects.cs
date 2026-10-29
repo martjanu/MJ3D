@@ -32,7 +32,17 @@ namespace Ashvale.Skills
                 case SkillKind.MendingRain: hero.StartCoroutine(WildSpells.MendingRain(s, hero)); break;
                 case SkillKind.WardOfThorns: WildSpells.WardOfThorns(s, hero); break;
                 case SkillKind.Hailstorm: hero.StartCoroutine(WildSpells.Hailstorm(s, hero, aim)); break;
+                case SkillKind.WarmthAura: WarmthAura(s, hero); break;
             }
+        }
+
+        static void WarmthAura(SkillDefinition s, Hero hero)
+        {
+            var aura = hero.GetComponent<Mountain.WarmthAura>();
+            if (aura == null) aura = hero.gameObject.AddComponent<Mountain.WarmthAura>();
+            aura.Raise(Mathf.Max(5f, s.duration), s.color);
+            VFX.SpellVfx.Burst(hero.transform.position + Vector3.up, 1.2f, s.color);
+            Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.5f, 0.6f, hero.transform.position);
         }
 
         /// <summary>Why this can't be cast right now (said, and no mana is spent), or null.</summary>

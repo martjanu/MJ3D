@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
+  m_Name: Loot_c8_mine_chest
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
+  goldMin: 0
+  goldMax: 30
+  entries:
+  - item: {fileID: 11400000, guid: bb187b0258c663b48814d5a24d815fac, type: 2}
+    chance: 0.4
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    chance: 0.6
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: df1c03446b71b18488c76b66c068cda4, type: 2}
+    chance: 0.4
+    min: 1
+    max: 1
+  gearChance: 0
+  gearPool: []
+  luck: 0

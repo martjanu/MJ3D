@@ -218,6 +218,18 @@ namespace Ashvale.UI
                     if (camp) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
                 }
+                case Mountain.GreyspineStory.HouseBedService:
+                {
+                    // Chapter VIII: his own bed in the house Emberfall gave him (warm, safe; it saves)
+                    Title.text = "Your Bed";
+                    description.text = "A straw mattress under two thick blankets, the hearth ticking as it cools. Up here, a roof and a fire are everything.\nSleeping here is safe and saves.";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    bool night = HeroRest.IsNightHour(now);
+                    Vector3 at = openedAt;
+                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, true,
+                        "You pull the blankets up to your chin and listen to the wind...", "You wake warm. Outside, the mountains are white."));
+                    break;
+                }
                 case Voyage.VoyageManager.BunkService:
                 {
                     Title.text = "Your Bunk";

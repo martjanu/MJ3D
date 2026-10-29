@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_c8_trader
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_c8_trader
+  shopName: Gerd's Goods
+  keeper: Gerd Ashby
+  greeting: Everything comes up the mountain on someone's back, so nothing's cheap.
+    Pickaxes, lamps, oil, bread.
+  buys: 
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: 9168e4674e9308e4d8c1c5cc6002f62e, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: eaf6347b0c3d6c54997d3fb08707b624, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 771ef45a296742e468d453a03dea5956, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    min: 3
+    max: 6
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 9812325c5d91b8d4a82e4e3177c3eeae, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 6c3c021a5250963449007fae9a1fd00c, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 2
+    max: 4
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 7cec3860c6af02b4990e2b66ea280b5b, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  refreshDays: 3
+  repairs: 0

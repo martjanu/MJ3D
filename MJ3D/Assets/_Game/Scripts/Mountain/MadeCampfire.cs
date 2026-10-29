@@ -1,0 +1,107 @@
+using Ashvale.Audio;
+using Ashvale.Core;
+using Ashvale.Interaction;
+using Ashvale.Player;
+using Ashvale.VFX;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Mountain
+{
+    /// <summary>
+    /// A campfire the hero lit himself (sticks and flint, Chapter VIII): it warms and dries whoever stands by it
+    /// (<see cref="WarmthSource"/>), crackles, and burns down after <see cref="BurnSeconds"/>. Sitting at it saves the
+    /// game while it burns. Spawned from Resources/Mountain/MadeCampfire (the forest kit's ring of stones).
+    /// </summary>
+    public class MadeCampfire : MonoBehaviour, IInteractable
+    {
+        public const float BurnSeconds = 240f, DieSeconds = 12f;
+        const string PrefabPath = "Mountain/MadeCampfire";
+
+        float lit;
+        bool dying;
+        ParticleSystem flames, embers;
+        Light glow;
+        AudioSource crackle;
+        WarmthSource warmth;
+
+        public float InteractRange => 2.8f;
+        public Vector3 InteractPoint => transform.position;
+        public bool CanInteract => !dying;
+
+        /// <summary>A new fire on the ground at <paramref name="at"/>.</summary>
+        public static MadeCampfire Light(Vector3 at)
+        {
+            var prefab = Resources.Load<GameObject>(PrefabPath);
+            var go = prefab != null ? Instantiate(prefab) : new GameObject("Campfire");
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            var fire = go.GetComponent<MadeCampfire>();
+            if (fire == null) fire = go.AddComponent<MadeCampfire>();
+            return fire;
+        }
+
+        void Awake()
+        {
+            lit = Time.time;
+            warmth = GetComponent<WarmthSource>();
+            if (warmth == null) warmth = gameObject.AddComponent<WarmthSource>();
+            flames = Particles("Flames", VfxAssets.Flame, VfxBlend.Additive, 1.6f, new Vector2(0.55f, 0.9f), 26f, 0.9f);
+            var sheet = flames.textureSheetAnimation; sheet.enabled = true; sheet.numTilesX = 4; sheet.numTilesY = 4;
+            embers = Particles("Embers", VfxAssets.Spark, VfxBlend.Additive, 2.5f, new Vector2(0.04f, 0.09f), 8f, 2.2f);
+            var lightGo = new GameObject("Glow"); lightGo.transform.SetParent(transform, false); lightGo.transform.localPosition = Vector3.up * 0.8f;
+            glow = lightGo.AddComponent<UnityEngine.Light>();
+            glow.type = LightType.Point; glow.range = 9f; glow.color = new Color(1f, 0.6f, 0.28f); glow.intensity = 2.6f; glow.shadows = LightShadows.None;
+            crackle = gameObject.AddComponent<AudioSource>();
+            crackle.clip = RecordedClips.Sfx(SfxKind.FireCrackle) ?? SynthClips.Sfx(SfxKind.FireCrackle);
+            crackle.loop = true; crackle.spatialBlend = 1f; crackle.rolloffMode = AudioRolloffMode.Linear; crackle.minDistance = 2f; crackle.maxDistance = 22f;
+            crackle.volume = 0.55f * GameSettings.MasterVolume * GameSettings.EffectsVolume;
+            crackle.Play();
+        }
+
+        ParticleSystem Particles(string name, string tex, VfxBlend blend, float intensity, Vector2 size, float rate, float speed)
+        {
+            var go = new GameObject(name); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * 0.2f;
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 1f); m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.6f, speed);
+            m.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y); m.maxParticles = 300; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = 0.25f; sh.rotation = new Vector3(-90f, 0f, 0f);
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = VfxAssets.Mat(tex, blend, intensity);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ps.Play();
+            return ps;
+        }
+
+        void Update()
+        {
+            float age = Time.time - lit;
+            float left = Mathf.Clamp01(1f - age / BurnSeconds);
+            if (glow != null) glow.intensity = (dying ? 0f : 1.4f + left * 1.6f) * (0.8f + 0.2f * Mathf.PerlinNoise(Time.time * 6f, 0.3f));
+            if (!dying && age >= BurnSeconds) Die();
+            if (dying)
+            {
+                if (crackle != null) crackle.volume = Mathf.MoveTowards(crackle.volume, 0f, Time.deltaTime * 0.08f);
+                if (age >= BurnSeconds + DieSeconds) Destroy(gameObject);
+            }
+        }
+
+        void Die()
+        {
+            dying = true;
+            if (warmth != null) warmth.enabled = false;
+            var em = flames.emission; em.rateOverTime = 0f;
+            var em2 = embers.emission; em2.rateOverTime = 2f;
+            if ((Hero.Current != null ? (Hero.Current.transform.position - transform.position).sqrMagnitude : 999f) < 100f)
+                UIMessageEvent.Show("Your fire burns down to embers.", new Color(0.95f, 0.75f, 0.5f));
+        }
+
+        public void Interact(Hero hero)
+        {
+            if (dying) return;
+            var s = GameSession.Current;
+            if (s != null && s.SaveCheckpoint()) UIMessageEvent.Show("You sit by the fire and warm your hands. Game saved.", new Color(1f, 0.85f, 0.6f));
+            else UIMessageEvent.Show("You sit by the fire and warm your hands.", new Color(1f, 0.85f, 0.6f));
+        }
+    }
+}

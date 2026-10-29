@@ -1,0 +1,39 @@
+using Ashvale.Mountain;
+using Ashvale.Player;
+using UnityEngine;
+
+namespace Ashvale.Survival
+{
+    /// <summary>
+    /// Chapter VIII: how wet the hero is, 0 dry .. 1 soaked (<see cref="MountainWeather.WetStep"/>). Wading soaks him,
+    /// falling snow wets him slowly, a fire dries him fast and a roof slowly. While wet the cold works harder
+    /// (<see cref="HeroDesertNeeds"/> reads <see cref="Value"/>). Only in the mountains.
+    /// </summary>
+    [RequireComponent(typeof(Hero))]
+    public class HeroWetness : MonoBehaviour
+    {
+        public float Value { get; private set; }
+        public static bool Active => MountainClimate.Current != null;
+
+        Hero hero;
+        int warned;
+
+        void Awake() => hero = GetComponent<Hero>();
+
+        /// <summary>Soak him at once (falling into water, thin ice breaking).</summary>
+        public void Soak(float amount) => Value = Mathf.Clamp01(Value + amount);
+        public void Restore(float value) => Value = Mathf.Clamp01(value);
+
+        void Update()
+        {
+            var c = MountainClimate.Current;
+            if (c == null || !hero.IsAlive) { Value = 0f; warned = 0; return; }
+            bool water = Wildwood.WildwoodWater.HeroIn;
+            Value = MountainWeather.WetStep(Value, Time.deltaTime, water, MountainClimate.Sheltered ? Snowfall.Clear : c.Snow, c.ByFire, MountainClimate.Sheltered);
+            int w = Value >= 0.7f ? 2 : Value >= 0.3f ? 1 : 0;
+            if (w > warned) Core.UIMessageEvent.Warn(w == 2 ? "You're soaked to the skin. Get to a fire, fast!" : "You're wet. The cold will bite harder until you dry off.");
+            if (w < warned && w == 0 && c.ByFire) Core.UIMessageEvent.Warn("You're dry again.");
+            warned = w;
+        }
+    }
+}

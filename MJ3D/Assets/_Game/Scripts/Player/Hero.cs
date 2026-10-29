@@ -67,6 +67,7 @@ namespace Ashvale.Player
             Stamina = new ResourcePool(Stats.Get(Stat.MaxStamina), Stats.Get(Stat.StaminaRegen));
             Stats.Changed += ApplyStats;
             if (GetComponent<Survival.HeroDesertNeeds>() == null) gameObject.AddComponent<Survival.HeroDesertNeeds>();
+            if (GetComponent<Survival.HeroWetness>() == null) gameObject.AddComponent<Survival.HeroWetness>();
             if (GetComponent<Survival.HeroSanity>() == null) gameObject.AddComponent<Survival.HeroSanity>();
             if (GetComponent<Survival.HeroPoison>() == null) gameObject.AddComponent<Survival.HeroPoison>();
             if (GetComponent<Audio.Footsteps>() == null) gameObject.AddComponent<Audio.Footsteps>();
@@ -147,7 +148,8 @@ namespace Ashvale.Player
             if (!IsRunning && !OutOfBreath) Stamina.Tick(dt, 1f);   // a steady 2 a second, wherever you are; no breath comes back while you run
             float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
             Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
-                                  * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow;
+                                  * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow
+                                  * Mountain.MountainClimate.Slow;
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;
             Movement.Agent.acceleration = baseAcceleration * cheat;
             Movement.Rooted = Status.IsRooted || (OutOfBreath && !Cinematics.Cutscene.Active);

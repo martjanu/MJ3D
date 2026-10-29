@@ -27,7 +27,7 @@ namespace Ashvale.EditorTools
         public bool heroOnly;
 
         class Card { public string group, title, sub; public List<string> images = new List<string>(); }
-        readonly List<Card> characters = new List<Card>(), enemies = new List<Card>(), ui = new List<Card>();
+        readonly List<Card> characters = new List<Card>(), enemies = new List<Card>(), ui = new List<Card>(), models = new List<Card>();
         readonly List<string> problems = new List<string>();
 
         static string Root => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "Docs", "Ashvale", "Sheets"));
@@ -57,20 +57,23 @@ namespace Ashvale.EditorTools
                 if (stopAfter) EditorApplication.isPlaying = false;
                 yield break;
             }
-            if (Directory.Exists(Root)) foreach (var d in new[] { "characters", "enemies", "ui" }) { var p = Path.Combine(Root, d); if (Directory.Exists(p)) Directory.Delete(p, true); }
-            foreach (var d in new[] { "characters", "enemies", "ui" }) Directory.CreateDirectory(Path.Combine(Root, d));
+            var folders = new[] { "characters", "enemies", "ui", "models" };
+            if (Directory.Exists(Root)) foreach (var d in folders) { var p = Path.Combine(Root, d); if (Directory.Exists(p)) Directory.Delete(p, true); }
+            foreach (var d in folders) Directory.CreateDirectory(Path.Combine(Root, d));
 
             MakeBooth();
             yield return Characters();
             yield return Enemies();
+            yield return Models();
             Object.Destroy(stage.gameObject); Object.Destroy(cam.gameObject); rt.Release();
             yield return Ui();
 
             WritePage("characters", "Characters", characters, "Every person in the game (from the front and at 3/4), then the hero in each piece of wearable gear.");
             WritePage("enemies", "Enemies", enemies, "Every enemy and boss, at its in-game size relative to its own frame.");
+            WritePage("models", "Models", models, "Every model file in Art/ (the Blender kits and the free kits), from the front and at 3/4, grouped by chapter and kit.");
             WritePage("ui", "User interface", ui, "Every screen and window, filled with sample content as a player sees it mid-game. (Captured from a small editor view scaled up: small or bold text can look softer than in the game.)");
             WriteIndex();
-            ReviewSheets.Status = "done: " + characters.Count + " characters, " + enemies.Count + " enemies, " + ui.Count + " UI shots" + (problems.Count > 0 ? "; problems: " + string.Join(" | ", problems) : "");
+            ReviewSheets.Status = "done: " + characters.Count + " characters, " + enemies.Count + " enemies, " + models.Count + " models, " + ui.Count + " UI shots" + (problems.Count > 0 ? "; problems: " + string.Join(" | ", problems) : "");
             Debug.Log("[Sheets] " + ReviewSheets.Status + " → " + Root);
             if (stopAfter) EditorApplication.isPlaying = false;
         }
@@ -113,9 +116,10 @@ namespace Ashvale.EditorTools
         }
 
         /// <summary>Front (0°) and 3/4 (35°) shots of the subject, framed on its renderers.</summary>
-        IEnumerator Shoot(GameObject subject, string folder, string file, Card card)
+        IEnumerator Shoot(GameObject subject, string folder, string file, Card card, bool still = false)
         {
-            yield return new WaitForSecondsRealtime(0.35f);   // animators settle into idle
+            if (still) yield return null;   // a model file has nothing to settle: one frame for its renderers
+            else yield return new WaitForSecondsRealtime(0.35f);   // animators settle into idle
             var rs = subject.GetComponentsInChildren<Renderer>();
             bool any = false; var b = new Bounds(subject.transform.position, Vector3.zero);
             foreach (var r in rs) { if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue; if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
@@ -130,19 +134,19 @@ namespace Ashvale.EditorTools
                 bool fog = RenderSettings.fog; RenderSettings.fog = false;
                 cam.Render();
                 RenderSettings.fog = fog;
-                string name = file + (yaw == 0f ? "_front" : "_34") + ".png";
-                Save(rt, Path.Combine(Root, folder, name));
+                string name = file + (yaw == 0f ? "_front" : "_34") + (still ? ".jpg" : ".png");
+                Save(rt, Path.Combine(Root, folder, name), still);
                 card.images.Add(folder + "/" + name);
             }
         }
 
-        static void Save(RenderTexture src, string path)
+        static void Save(RenderTexture src, string path, bool jpg = false)
         {
             var prev = RenderTexture.active; RenderTexture.active = src;
             var tex = new Texture2D(src.width, src.height, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0); tex.Apply();
             RenderTexture.active = prev;
-            File.WriteAllBytes(path, tex.EncodeToPNG());
+            File.WriteAllBytes(path, jpg ? tex.EncodeToJPG(85) : tex.EncodeToPNG());   // ~800 models: JPG keeps the sheets small
             Object.Destroy(tex);
         }
 
@@ -225,11 +229,14 @@ namespace Ashvale.EditorTools
 
         static string GroupFor(string id, string folder)
         {
-            if (id.StartsWith("vm_") || folder.Contains("Chapter5") || folder.Contains("Vellmark")) return "Chapter V · Vellmark";
-            if (id.StartsWith("c4_") || folder.Contains("Chapter4") || folder.Contains("Ghost")) return "Chapter IV · the galleon";
-            if (id.StartsWith("npc_voy") || id.StartsWith("c3_") || folder.Contains("Coast") || folder.Contains("Voyage")) return "Chapter III · Saltreach & the voyage";
-            if (id.StartsWith("c2_") || folder.Contains("Desert")) return "Chapter II · Sunwell";
-            if (id.StartsWith("c0_") || folder.Contains("Homestead")) return "Chapter 0 · the homestead";
+            if (id.Contains("_c8_") || id.StartsWith("c8_") || folder.Contains("Greyspine")) return "Chapter VIII · the Greyspine";
+            if (id.StartsWith("npc_hamlet") || id.Contains("_c7_") || folder.Contains("Wildwood")) return "Chapter VII · the Wildwood";
+            if (id.Contains("_c6_") || folder.Contains("Pit")) return "Chapter VI · the Pit";
+            if (id.StartsWith("vm_") || id.Contains("_c5_") || folder.Contains("Chapter5") || folder.Contains("Vellmark")) return "Chapter V · Vellmark";
+            if (id.StartsWith("c4_") || id.Contains("_c4_") || folder.Contains("Chapter4") || folder.Contains("Ghost")) return "Chapter IV · the galleon";
+            if (id.StartsWith("npc_voy") || id.StartsWith("npc_crew") || id.StartsWith("c3_") || id.Contains("_c3_") || folder.Contains("Coast") || folder.Contains("Voyage")) return "Chapter III · Saltreach & the voyage";
+            if (id.StartsWith("c2_") || id.Contains("_c2_") || folder.Contains("Desert")) return "Chapter II · Sunwell";
+            if (id.StartsWith("c0_") || id.Contains("_c0_") || folder.Contains("Homestead")) return "Chapter 0 · the homestead";
             return "Chapter I · Ashvale" + (folder.Length > 0 && folder != "Npcs" ? " (" + folder + ")" : "");
         }
 
@@ -261,6 +268,58 @@ namespace Ashvale.EditorTools
                 Object.Destroy(root);
                 enemies.Add(card);
             }
+        }
+
+        // ================================================================ models (2026-10-29: the user wants every model in one place)
+
+        IEnumerator Models()
+        {
+            ReviewSheets.Status = "models";
+            var paths = new List<string>();
+            foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { "Assets/_Game/Art" })) paths.Add(AssetDatabase.GUIDToAssetPath(g));
+            paths.Sort((a, b) => { int c = ModelOrder(Dir(a)).CompareTo(ModelOrder(Dir(b))); if (c == 0) c = string.CompareOrdinal(ModelGroup(Dir(a)), ModelGroup(Dir(b))); return c != 0 ? c : string.CompareOrdinal(a, b); });
+            foreach (var path in paths)
+            {
+                var src = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (src == null) continue;
+                string dir = Dir(path);
+                var card = new Card { group = ModelGroup(dir), title = Path.GetFileNameWithoutExtension(path), sub = dir };
+                var root = Subject(card.title);
+                var vis = Object.Instantiate(src, root.transform);
+                vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity;
+                foreach (var a in vis.GetComponentsInChildren<Animator>()) a.enabled = false;
+                yield return Shoot(root, "models", Safe(dir.Replace('/', '_') + "_" + card.title), card, true);
+                Object.Destroy(root);
+                models.Add(card);
+            }
+        }
+
+        /// <summary>A model's folder under Art/ ("ForestKit", "Props/Ashvale/Kit").</summary>
+        static string Dir(string path) => Path.GetDirectoryName(path).Replace(Path.DirectorySeparatorChar, '/').Replace("Assets/_Game/Art/", "");
+
+        /// <summary>The chapter a model folder belongs to, for the models page's sections.</summary>
+        static string ModelGroup(string dir)
+        {
+            string d = dir.ToLowerInvariant();
+            if (d.Contains("homestead")) return "Chapter 0 · the homestead (" + dir + ")";
+            if (d.StartsWith("props/ashvale") || d.Contains("hollow") || d.Contains("chapelstatues") || d.Contains("stairways")) return "Chapter I · Ashvale (" + dir + ")";
+            if (d.Contains("sunwell") || d.Contains("kenney/desert")) return "Chapter II · the Sunscar (" + dir + ")";
+            if (d.Contains("saltreach")) return "Chapter III · Saltreach (" + dir + ")";
+            if (d.Contains("chapter4")) return "Chapter IV · the galleon (" + dir + ")";
+            if (d.Contains("chapter5") || d.Contains("vellmark")) return "Chapter V · Vellmark (" + dir + ")";
+            if (d.Contains("pitkit")) return "Chapter VI · the Pit (" + dir + ")";
+            if (d.Contains("forestkit")) return "Chapter VII · the Wildwood (" + dir + ")";
+            if (d.Contains("greyspinekit")) return "Chapter VIII · the Greyspine (" + dir + ")";
+            if (d.Contains("remesh")) return "Shared · remeshed props (" + dir + ")";
+            return "Shared · " + dir;
+        }
+
+        static int ModelOrder(string dir)
+        {
+            string g = ModelGroup(dir);
+            string[] order = { "Chapter 0", "Chapter I ", "Chapter II ", "Chapter III", "Chapter IV", "Chapter V ", "Chapter VI ", "Chapter VII ", "Chapter VIII", "Shared" };
+            for (int i = 0; i < order.Length; i++) if (g.StartsWith(order[i])) return i;
+            return order.Length;
         }
 
         // ================================================================ the UI
@@ -402,7 +461,8 @@ const f=document.getElementById('f');f.oninput=()=>{const q=f.value.toLowerCase(
             sb.Append("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
             sb.Append("<title>Ashvale · ").Append(Esc(title)).Append("</title><style>").Append(Css);
             if (file == "ui") sb.Append(".grid{--w:320px}");
-            sb.Append("</style></head><body><header><h1>Ashvale · ").Append(Esc(title)).Append("</h1><nav><a href=\"index.html\">Index</a><a href=\"ui.html\">UI</a><a href=\"characters.html\">Characters</a><a href=\"enemies.html\">Enemies</a></nav>");
+            if (file == "models") sb.Append(".grid{--w:200px}");
+            sb.Append("</style></head><body><header><h1>Ashvale · ").Append(Esc(title)).Append("</h1><nav><a href=\"index.html\">Index</a><a href=\"ui.html\">UI</a><a href=\"characters.html\">Characters</a><a href=\"enemies.html\">Enemies</a><a href=\"models.html\">Models</a></nav>");
             sb.Append("<input id=\"f\" placeholder=\"Filter…\"><p>").Append(Esc(note)).Append(" ").Append(cards.Count).Append(" entries · built ").Append(System.DateTime.Now.ToString("yyyy-MM-dd HH:mm")).Append(". Click a card to enlarge.</p></header><main>");
             string group = null;
             foreach (var c in cards)
@@ -426,7 +486,8 @@ const f=document.getElementById('f');f.oninput=()=>{const q=f.value.toLowerCase(
             sb.Append("<header><h1>Ashvale · Review sheets</h1><p>Built ").Append(System.DateTime.Now.ToString("yyyy-MM-dd HH:mm")).Append(" by Unity › Ashvale › Build Review Sheets.</p></header><main><div class=\"big\">");
             sb.Append("<a href=\"ui.html\"><b>User interface</b><br>").Append(ui.Count).Append(" screens and windows</a>");
             sb.Append("<a href=\"characters.html\"><b>Characters</b><br>").Append(characters.Count).Append(" people and hero outfits</a>");
-            sb.Append("<a href=\"enemies.html\"><b>Enemies</b><br>").Append(enemies.Count).Append(" enemies and bosses</a></div>");
+            sb.Append("<a href=\"enemies.html\"><b>Enemies</b><br>").Append(enemies.Count).Append(" enemies and bosses</a>");
+            sb.Append("<a href=\"models.html\"><b>Models</b><br>").Append(models.Count).Append(" model files, by chapter and kit</a></div>");
             if (problems.Count > 0) { sb.Append("<h2>Problems while capturing</h2><ul>"); foreach (var p in problems) sb.Append("<li>").Append(Esc(p)).Append("</li>"); sb.Append("</ul>"); }
             sb.Append("</main></body></html>");
             File.WriteAllText(Path.Combine(Root, "index.html"), sb.ToString(), new UTF8Encoding(false));

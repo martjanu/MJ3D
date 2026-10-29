@@ -199,7 +199,7 @@ namespace Ashvale.EditorTools
             }
             var map = Make(WildwoodStory.MapItem, "Nyx's Map", "Drawn in ink in her quick, sharp hand: the river, the road, the pines, the fen, the old wood — and an X where her people are. " +
                 "Four little marks in the margin: a wolf, a moon, a raven, an eye. Tab (or click it) to look.", "item_saltreach_sketch", new Color(0.8f, 0.7f, 0.5f));
-            var mountains = Make(HamletStory.MountainMapItem, "Map of the Greyspine", "Maren's map: the safe way over the mountains to Ashvale, marked by people who walked it with a price on their heads. Don't let anyone see you reading it.",
+            var mountains = Make(HamletStory.MountainMapItem, "Map of the Greyspine", "Maren's map of the Greyspine: the foothills, the pass, the Snowfields and Emberfall, the old mine, and the high crossing shaded dark. Marked by people who walked it with a price on their heads. Don't let anyone see you reading it.",
                 "item_sunscar_map", new Color(0.7f, 0.75f, 0.85f));
             var letter = Make(WildwoodStory.LetterItem, "Sealed Letter", "Nyx's letter for the chief of her people, sealed with black wax. Don't open it — she was very clear about that.",
                 "item_letter_reference", new Color(0.3f, 0.25f, 0.3f));
@@ -779,7 +779,7 @@ namespace Ashvale.EditorTools
                 NpcDef(HamletStory.MarenNpc, "Maren Grau", "Chief of the hidden hamlet", "V5_maren", Maren()),
                 NpcDef(HamletStory.RunnerNpc, "Tam", "Runner between the hideouts", "V5_rogue_runner", Runner()),
                 NpcDef(HamletStory.TraderNpc, "Brielle", "Archer, and the hamlet's trader", "V5_rogue_archer", Trader()),
-                NpcDef(HamletStory.ThiefNpc, "Wren", "A young thief from Vellmark", "V5_rogue_thief", Thief()),
+                NpcDef(HamletStory.ThiefNpc, "Sorrel", "A young thief from Vellmark", "V5_rogue_thief", Thief()),
             };
             Vector3[] at = { new Vector3(0f, 0f, 6.5f), new Vector3(8f, 0f, 9f), new Vector3(-8.5f, 0f, -6f), new Vector3(-4f, 0f, -2f) };
             var spots = new Transform[at.Length];
@@ -940,9 +940,9 @@ namespace Ashvale.EditorTools
             N("sorry", "Don't be sorry. Be careful.", false, null, Ch("I will.", null)));
 
         static Ashvale.Dialogue.DialogueGraph Thief() => Graph("dlg_ch7_thief",
-            N("hi", "You're him, aren't you? From the posters! I— sorry. I'm Wren. I ran from Vellmark when they started hanging pickpockets. They say you walked right out of the Pit.", true, null,
+            N("hi", "You're him, aren't you? From the posters! I— sorry. I'm Sorrel. I ran from Vellmark when they started hanging pickpockets. They say you walked right out of the Pit.", true, null,
               Ch("Something like that.", "t2")),
-            N("t2", "...I won't tell anyone. Not a soul. Promise.", false, null, Ch("I believe you, Wren.", null)));
+            N("t2", "...I won't tell anyone. Not a soul. Promise.", false, null, Ch("I believe you, Sorrel.", null)));
 
         /// <summary>The fen fire (the user's idea, 2026-10-29): the night party's camp on the way north through the fen,
         /// and the fire that starts there (<see cref="FenFire"/>; its band across the region, the wind from the south).</summary>

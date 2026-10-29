@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c8_refugee_b
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c8_refugee_b
+  displayName: Agna
+  title: Once a prisoner in the mine
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 1855335070149108118, guid: 969472d4d54a88e4988b351385601996, type: 3}
+  dialogue: {fileID: 11400000, guid: 354dfff8766e1d444ab5dc14c47902e4, type: 2}
+  schedule: []
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

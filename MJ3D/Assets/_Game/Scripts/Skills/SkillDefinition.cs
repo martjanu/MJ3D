@@ -39,7 +39,9 @@ namespace Ashvale.Skills
         /// <summary>A shield of thorns for <c>duration</c> seconds: soaks blows up to <c>healAmount</c>, pricks melee attackers for <c>baseDamage</c>.</summary>
         WardOfThorns,
         /// <summary>Hail on the spot under the cursor for <c>duration</c> seconds: damage and slow in <c>radius</c>.</summary>
-        Hailstorm
+        Hailstorm,
+        /// <summary>Chapter VIII (Emberfall's mages): a glow round the caster that keeps the cold off and dries wet clothes, like a campfire, for <c>duration</c> seconds.</summary>
+        WarmthAura
     }
 
     /// <summary>How an advanced spell looks different from its basic form (appended values only: saved in assets).</summary>

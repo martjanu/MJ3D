@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch8_medallion
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch8_medallion
+  title: Our Mother's Medallion
+  description: Wren Morne's brother lost their mother's medallion deep in the mine,
+    years ago, and never went back for it. Bring it to her.
+  main: 0
+  giver: npc_c8_wren
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch8_medallion_brought
+    count: 1
+    text: Bring Wren the medallion
+  reward:
+    gold: 0
+    xp: 500
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

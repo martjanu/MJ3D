@@ -153,6 +153,8 @@ namespace Ashvale.Items
         public bool rainCoat;
         [Tooltip("A fishing rod: lets you fish from piers and the boat (just carry it).")]
         public bool fishingRod;
+        [Tooltip("Flint and steel (Chapter VIII): use it with sticks in the bag to light a campfire where you stand.")]
+        public bool firestarter;
 
         [Tooltip("Worn and can't be taken off (Chapter VI: the prisoner's rags). Only the story puts it on or takes it away.")]
         public bool cannotRemove;

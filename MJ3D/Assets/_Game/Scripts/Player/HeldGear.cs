@@ -101,6 +101,9 @@ namespace Ashvale.Player
             if (armR == null || armL == null) return;
             // the old fixed sword baked into the visual prefab
             foreach (Transform c in armR) if (c.name == "Sword") c.gameObject.SetActive(false);
+            // the knife the KayKit body carries in its right hand slot: not there when a weapon is
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name.EndsWith("_Knife") && t.parent != null && t.parent.name.StartsWith("handslot")) t.gameObject.SetActive(weapon == null);
             Clear(armR, "Grip R"); Clear(armL, "Grip L");
             if (weapon != null) { var g = Grip(armR, "Grip R", RightFist, true); float p = Build(weapon, g, true); Align(g, root.transform, p, true); }
             if (offHand != null) { var g = Grip(armL, "Grip L", LeftFist, false); float p = Build(offHand, g, false); Align(g, root.transform, p, false); }
@@ -172,11 +175,27 @@ namespace Ashvale.Player
             return g;
         }
 
+        /// <summary>How far a modelled weapon tips forward in the fist (staffs and long hafts stand up straighter).</summary>
+        static float ModelPitch(string id) => id.Contains("staff") ? 8f : id.Contains("axe") ? 30f : id.Contains("pickaxe") ? 35f : id.Contains("sabre") ? 45f : 50f;
+
         static float Build(ItemDefinition d, Transform grip, bool right)
         {
             var hm = HeldModels.Get();
             string id = d.id;
             float pitch = d.category == ItemCategory.Weapon ? 55f : 0f;
+            var model = Resources.Load<GameObject>("HeldWeapons/" + id);
+            if (model != null)
+            {
+                var g = Object.Instantiate(model, grip);
+                g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity;
+                foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+                if (id.Contains("crystal"))
+                {
+                    var l = new GameObject("Crystal Glow").AddComponent<Light>(); l.transform.SetParent(g.transform, false); l.transform.localPosition = new Vector3(0f, 1.47f, 0f);
+                    l.type = LightType.Point; l.color = new Color(0.5f, 0.75f, 1f); l.range = 3f; l.intensity = 1.1f; l.shadows = LightShadows.None;
+                }
+                return ModelPitch(id);
+            }
             switch (id)
             {
                 case "item_worn_shortsword":

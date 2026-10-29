@@ -32,6 +32,7 @@ namespace Ashvale.Cinematics
                 case KeeperHomeward: KeeperHomewardCutscene.Play(); break;
                 case ShipArrives: ShipArrivesCutscene.Play(); break;
                 case SailAway: SailAwayCutscene.Play(); break;
+                case SecretRoomScene.Id: SecretRoomScene.Play(); break;
                 default: Debug.LogWarning("[Story] unknown cutscene " + id); break;
             }
         }

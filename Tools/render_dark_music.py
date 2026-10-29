@@ -320,7 +320,42 @@ def forest_calm(): return forest(0)
 def forest_tense(): return forest(1)
 def forest_hunt(): return forest(2)
 
-PIECES = [cave, cave_deep, temple, canyon, ghost, pit, pit_bottom, pit_escape, forest_calm, forest_tense, forest_hunt]
+def mountains(night):
+    """Chapter VIII, the Greyspine (the user: calm, quiet nature music; a small man in a big wild land, alone and at
+    peace). D lydian at 56 bpm, 16 bars of wide open chords: slow strings and a warm pad, a harp that rings now and
+    then like ice, and a lone flute far away. By night the flute rests and a soft choir holds the chords."""
+    rng = random.Random(4801 if not night else 4802)
+    beat = 60.0 / 56.0; bars = 16; L = bars * 4 * beat; root = 62
+    p = Piece(L); p.lufs = -20.5 if not night else -22.0
+    p.channel(0, CONTRABASS, 64, 60); p.channel(1, CONTRABASS, 64, 68)
+    p.channel(2, SLOW_STR, 58, 40, 115); p.channel(6, SLOW_STR, 58, 88, 115)
+    p.channel(3, WARM_PAD, 46, 64, 120)
+    p.channel(4, HARP, 62, 96, 120)
+    p.drone(0, 1, [26, 38], 48, 8 * beat)
+    prog = [(38, [50, 57, 62, 66]), (40, [52, 59, 64, 68]), (43, [55, 62, 66, 69]), (45, [50, 57, 64, 69]),
+            (38, [50, 57, 62, 66]), (47, [54, 59, 62, 66]), (43, [55, 62, 67, 71]), (45, [52, 57, 61, 64])]   # D E/D Gmaj7 A sus D Bm Gadd9 A
+    for i, (bass, chord) in enumerate(prog):
+        for k in chord: p.note(2 if i % 2 == 0 else 6, i * 8 * beat, 8.8 * beat, k - 12, 40)
+        for k in chord[1:]: p.note(3, i * 8 * beat + 0.2, 8.6 * beat, k, 30)
+    bells(p, rng, [4], root + 12, [0, 2, 4, 6, 7, 9, 11], 2.0, L - 3.0, 3.2, 3.0, vel=(30, 46), high=0.4, echoes=2, echo_gap=0.7)
+    if not night:
+        p.channel(5, FLUTE, 72, 54, 125)
+        line = [(74, 3), (76, 1), (78, 2), (81, 2), (79, 4), (0, 4), (78, 2), (76, 2), (74, 3), (73, 1), (74, 6), (0, 6)]
+        for start in (4 * 4 * beat, 12 * 4 * beat):
+            t = start
+            for key, b in line:
+                if key > 0: p.note(5, t, b * beat * 0.95, key, 52)
+                t += b * beat
+    else:
+        p.channel(7, OOHS, 40, 64, 125)
+        for i, (bass, chord) in enumerate(prog):
+            for k in chord[1:3]: p.note(7, i * 8 * beat + 0.4, 8.2 * beat, k, 30)
+    return ("GreyspineNight", "music_greyspine_night", p) if night else ("Greyspine", "music_greyspine", p)
+
+def mountains_day(): return mountains(False)
+def mountains_night(): return mountains(True)
+
+PIECES = [cave, cave_deep, temple, canyon, ghost, pit, pit_bottom, pit_escape, forest_calm, forest_tense, forest_hunt, mountains_day, mountains_night]
 
 def write_midi(path, tracks):
     head = b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks) + 1, 480)

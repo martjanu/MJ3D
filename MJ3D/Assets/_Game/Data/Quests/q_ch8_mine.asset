@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch8_mine
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch8_mine
+  title: The Silent Mine
+  description: The old government mine above Emberfall is abandoned, but the metal
+    for your gear is down there, and the refugees want to know what became of their
+    people. Take a pickaxe and a light, and go down.
+  main: 0
+  giver: npc_c8_odran
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch8_mine_cleared
+    count: 1
+    text: Reach the bottom of the old mine
+  reward:
+    gold: 0
+    xp: 600
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

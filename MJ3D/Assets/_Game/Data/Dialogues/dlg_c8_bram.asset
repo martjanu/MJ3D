@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c8_bram
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c8_bram
+  nodes:
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Bram Coldwater. Forty winters on these mountains and most of my toes still
+      on. You're the one going over? In winter? Ha.
+    choices:
+    - text: What does it take to cross?
+      next: manifest
+      conditions:
+      - kind: 1
+        key: ch8_manifest_given
+        value: 0
+      effects: []
+    - text: Tell me about the mine.
+      next: mine
+      conditions: []
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: manifest
+    entry: 0
+    entryConditions: []
+    line: "Here \u2014 I'll write it down for you. Fur from head to foot, a cloak
+      worth the name. An ice axe and crampons for the walls. Rope and pitons for
+      the drops. Goggles for when the wind turns white. Hilde, Odran and Sefa make
+      it all \u2014 bring them the makings and a few coins."
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch8_manifest_given
+        value: 0
+      - kind: 7
+        key: q_ch8_manifest
+        value: 0
+    onEnter: []
+  - id: mine
+    entry: 0
+    entryConditions: []
+    line: "The government dug violet crystal out of that hill for twenty years. Sent
+      people down to do it \u2014 ours, and prisoners in chains. The stuff poisoned
+      the streams, killed the trees. Then it ran out, and they left. The metal's
+      still down there, if you've the nerve. And have Sefa make you a miner's chart
+      first \u2014 those tunnels go on for miles, and they all look the same."
+    choices:
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -65,8 +65,8 @@ namespace Ashvale.Items
             var target = TargetSlot(def);
             if (target == null) return 0;
             int n = worn[(int)target.Value] != null ? 1 : 0;
-            if (def.twoHanded && worn[(int)WornSlot.OffHand] != null && !worn[(int)WornSlot.OffHand].Definition.IsLight) n++;
-            if (def.slot == EquipSlot.OffHand && !def.IsLight && Weapon != null && Weapon.Definition.twoHanded) n++;
+            if (def.twoHanded && worn[(int)WornSlot.OffHand] != null && !KeepsLight(def, worn[(int)WornSlot.OffHand].Definition)) n++;
+            if (def.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded && !KeepsLight(Weapon.Definition, def)) n++;
             return n;
         }
 
@@ -80,13 +80,18 @@ namespace Ashvale.Items
             removedA = worn[t];
             // a torch or lantern is held in the other hand even with a staff or a great weapon; a shield is not
             var off = worn[(int)WornSlot.OffHand];
-            if (item.Definition.twoHanded && off != null && !off.Definition.IsLight) { removedB = off; worn[(int)WornSlot.OffHand] = null; }
-            else if (item.Definition.slot == EquipSlot.OffHand && !item.Definition.IsLight && Weapon != null && Weapon.Definition.twoHanded)
+            if (item.Definition.twoHanded && off != null && !KeepsLight(item.Definition, off.Definition)) { removedB = off; worn[(int)WornSlot.OffHand] = null; }
+            else if (item.Definition.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded && !KeepsLight(Weapon.Definition, item.Definition))
             { removedB = Weapon; worn[(int)WornSlot.Weapon] = null; }
             worn[t] = item;
             Changed?.Invoke();
             return true;
         }
+
+        /// <summary>A light can be held beside a two-handed weapon (a staff, a great sword) — but not beside a pickaxe,
+        /// which takes both hands to swing (Chapter VIII: wear the miner's hat instead).</summary>
+        public static bool KeepsLight(ItemDefinition twoHander, ItemDefinition off) =>
+            off.IsLight && !(twoHander.id ?? "").StartsWith("item_pickaxe");
 
         public ItemInstance Unequip(WornSlot s)
         {

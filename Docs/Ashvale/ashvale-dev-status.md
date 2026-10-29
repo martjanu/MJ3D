@@ -3132,3 +3132,358 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - The mix per region: the road has meadow grass and clover; the pines have heather, blueberries and moss; the fen has sedge; the old wood has bracken, moss and saplings.
 - **Fire**: `FenFireLook.Strip` calls `GroundGrowth.Burn(cell)`, so the growth in a burning cell goes, and a loaded burnt fen has none.
 - Cost (road region, in-game camera): about +700k triangles. Checked in play; EditMode 236/236.
+
+## 2026-10-29: review sheets rebuilt, with a new models page
+- The user asked for one place to review every model.
+- `ReviewSheetsRunner` now also writes **`models.html`**: every model file in `Art/` (717), from the front and at 3/4. Shots are JPG and grouped by chapter and kit.
+- Characters are now grouped for Chapters V–VII too (`npc_c5_*`, `npc_hamlet*`).
+- **New rule (working rules + memory): rebuild the sheets at the end of every chapter.**
+- The run captured 192 characters, 74 enemies, 717 models and 17 UI shots. Two Chapter VI NPCs (Killer, Prisoner) have no model in the booth. The sheets total 38 MB. Saves unchanged.
+
+## 2026-10-29: Chapter VIII planned; building started (step 1, the test slope)
+- **Design:** `ashvale-chapter8-design.md` (the user's base, all questions closed). **Build order:** `ashvale-chapter8-build-plan.md`.
+- **`Editor/MountainTextureBaker`** (menu "Ashvale/Chapter 8/Bake Mountain Textures") bakes procedural terrain textures in colour: withered grass, grey rock, snow (`Art/Textures/Mountain`).
+- **`Editor/GreyspineBuilder`** (menu "Ashvale/Chapter 8/Build test slope (scene)") builds `Scenes/Chapter8 Greyspine/TestSlope.unity`:
+  - a 240 m terrain rising from 2 m to about 127 m, with ridges, a peak, a 9 m cliff band in the east and a winding way up in the west;
+  - grass, then rock on slopes over 30–40°, then snow above about 46 m (sheer rock holds none);
+  - forest-kit pines, dead trees and rocks; falling snow.
+- **Gotcha:** terrain alphamaps written before the scene is saved are lost. `Paint()` re-applies them after the save.
+- **Checked:**
+  - NavMesh: walkable from the bottom up the west to 92 m in the snow; the land above the east cliff band is unreachable, as gear gates will need.
+  - Renders from above and from the game camera's angle.
+- **Found:**
+  - On steep ground the iso camera can sit behind a ridge, so the regions need wide walkable valleys and terraces, or a camera that lifts.
+  - Rock on sheer faces stretches (terrain UVs); a triplanar or cliff-mesh fix is a later step.
+  - The pines are the Wildwood's: the snowy and withered trees come from the Greyspine kit (step 4).
+
+## 2026-10-29: Chapter VIII, steps 2–3 and the scene skeleton (the user: "work without stopping, no approvals for this chapter")
+- **The cold:**
+  - `Survival/MountainWeather` (plain, tested; `MountainWeatherTests`):
+    - °C from altitude (0.65 per 100 m), hour and day: +4 °C at 14:00, −9 °C at 03:00, days −5..+3;
+    - snow: light snow +1 °C, a blizzard +3 °C;
+    - how the air feels to the body (8 °C fine .. −22 °C the worst);
+    - wetness: water soaks, snow wets slowly, a fire, a roof or the open air dries; being wet makes the cold colder and faster.
+  - `Mountain/MountainClimate`, one per region:
+    - altitude = the region's base + scene height × 8;
+    - snow rolled every 3 game hours (more blizzards higher up);
+    - a blizzard brings a white `StormFog`, snow driven sideways by the camera and slower walking (`Slow`; goggles help).
+  - `Mountain/WarmthSource` (fires warm and dry), `Survival/HeroWetness` (added to the hero).
+  - `HeroDesertNeeds` now also runs in the mountains on its cold side; `Hero` speed × `MountainClimate.Slow`.
+  - **HUD:** two new gauges, **Outside °C** (thermometer) and **Wet** (shown only while wet), with new icons `hud_thermo` and `hud_wet`.
+- **His own campfire:**
+  - Items `item_sticks` and `item_flint` (`ItemDefinition.firestarter`). Using the flint with 3 sticks lights `Mountain/MadeCampfire` (Resources/Mountain/MadeCampfire prefab: the kit's stone ring):
+    - flames, embers, a light and a crackle;
+    - it warms and dries;
+    - sitting at it saves;
+    - it burns 4 min, then dies down.
+  - Sticks come from `StickPile`s near the way and grow back after a day. A frozen traveller's pack (`FoundItem`, flag `ch8_found_start_pack`) near the start holds flint and 3 sticks.
+- **The scene:** `GreyspineBuilder.Regions` (menu "Ashvale/Build Chapter VIII Greyspine (scene)") builds `Scenes/Chapter8 Greyspine/Greyspine.unity`:
+  - four 320 m terrain regions: 1 the Grey Foothills, 2 the High Pass (first snow), 3 the Snowfields (a flat shelf for Emberfall), 4 the High Crossing (two 11 m walls for the gear);
+  - mountain walls round the edges, a winding way up;
+  - `RegionPass`es both ways, entries from below and above, a climate per region;
+  - kit trees and rocks, NavMesh per region.
+- **Code:**
+  - `GreyspineManager` (regions both ways, a story save on every arrival), `GreyspineStory` (ids), `GreyspineRegion`.
+  - `GameSession.BeginChapter8`; the Chapter VII card's Continue now starts Chapter VIII.
+  - The title: `SavedChapter` 8, with a backdrop slot (`GreyspineTitle`, still to be built).
+  - Quest `q_ch8_crossing` "Over the Greyspine".
+- **Played (slot 4, then deleted):**
+  - Chapter VIII starts in region 1 at 8.6 °C.
+  - In region 3 at night in a blizzard it's −6 °C, the gauges show, and the blizzard whites out the view.
+  - The pack gives flint and sticks. The fire lights; standing by it dries him.
+  - Every region's way is walkable end to end; region 4 is blocked by its walls, as intended.
+  - Saves unchanged.
+- **Still to do in this chapter:** the build plan's steps 4–11.
+
+## 2026-10-29: Chapter VIII, step 4 (the Greyspine kit) and step 6 (Emberfall and its people)
+- **Blender `Blender/tools/greyspine_kit.py`** (36 pieces, exported to `Art/GreyspineKit`; it loads `forest_kit.py`'s helpers, and its own colours sit in `GK_SPEC`):
+  - **nature:** snow-covered pines (young and grown), a snowy dead tree, the crystal-withered tree and shrub, dead grass, snow rock and boulder, an ice rock, a snow drift, a traveller's pack, a stick bundle;
+  - **village:** a two-storey house, a small house, the mage tower, the smithy, a stall, a well, a lamp post, a brazier, a palisade run, the gate, a bench, a woodpile;
+  - **mine:** the mouth, a support frame, rails, a cart, iron/silver/crystal ore veins, glowstone, a hanging lamp, a bunk, chains, crates.
+- **`Editor/GreyspineKitSetup`** (menu "Ashvale/Chapter 8/Set Up Greyspine Kit Materials"):
+  - 74 materials from both SPEC tables;
+  - glowing lamp glass, glowstone and crystal;
+  - wind on the bark, the pine needles and the snow on the trees (`snow_tree`; the snow on roofs and rocks stays still).
+- **The regions are dressed with the kit:** snowy pines above the snowline; withered trees, shrubs and dead grass where the crystal's blight lies (noise); stick piles use the bundle; the start pack uses the pack model.
+- **Emberfall** (`GreyspineBuilder.Emberfall`):
+  - a log wall all round with two gates where the way comes in and out;
+  - 13 buildings round the square, facing the well: houses, the tower, the smithy; anything on the way through is skipped;
+  - stalls, lamp posts and braziers (they light, flicker and crackle, and the braziers warm), woodpiles;
+  - **his house:** the forest kit's walk-in cabin with colliders, a bed (`c8_house_bed`: sleep and save), a hearth (cook, warm, light), a chest (the storage) and a `ShelterZone` (inside: no cold, he dries).
+- **Making things:** `Mountain/EmberfallCrafts` (plain table) and `UI/EmberfallCraftWindow` (service `c8_craft_<who>`):
+  - **what each makes:** the furrier makes fur hat, mittens, boots and cloak, and the yeti cloak; the smith makes the iron pickaxe, ice axe, crampons and pitons; the gear-maker makes rope, snow goggles and the gas mask;
+  - **materials and fee:** each recipe takes materials plus a fee for the work;
+  - **selling:** each one buys their own kind (furs, ore, glowstone); the mage buys crystal.
+- **Items** (`Data/Items/Greyspine`):
+  - the pelts, silver ore, crystal shard, blue crystal and glowstone (iron ore is Chapter I's);
+  - the fur clothes, wool cap and cloak, snow goggles, the miner's hat (a light, oil);
+  - ice axe, crampons, rope, pitons and gas mask (carried travel gear);
+  - stone and iron pickaxes (two-handed);
+  - Vaelor's medallion and map (quest items), Bram's mountain map.
+- **People** (`EmberfallPeople`, spawned at spots; `GreyspineBuilder.People`; the lines are Claude's, to be checked):
+  - Wren Morne (gives the house; the medallion quest; the secret-room trigger);
+  - Bram Coldwater (the manifest quest, the mountain map for 40 g, the mine's story);
+  - Hilde Varn, Odran Kell and Sefa Lind (the crafts);
+  - Master Ilvane (buys crystal; the crystal "a lens" for magic; taught Vaelor);
+  - refugees Tomas (a burned village) and Agna (once a prisoner in the mine).
+- **Quests:** `q_ch8_manifest` (done when all manifest items are carried or worn: `GreyspineManager` checks), `q_ch8_mine`, `q_ch8_medallion`.
+- **Played:** all 8 people appear in the Snowfields, and the furrier's window opens. Saves unchanged. EditMode 243/243.
+- **For the user:**
+  - Chapter VII's hamlet already has a "Wren" (the young thief, `npc_hamlet` thief). Rename one?
+  - Chapter VII's Maren gives a map "over the Greyspine" (`item_greyspine_map`), while Chapter VIII says only Vaelor's map knows the safe way down. Read Maren's as the way up to Emberfall?
+- **Next:** the mine scene (step 7), creatures (8), climbing gates and the descent, cutscenes, music and the title backdrop (9–10), balance and the run-through (11).
+
+## 2026-10-29: Chapter VIII, step 7 (the old mine), first pass
+- **`GreyspineBuilder.Mine`** (menu "Ashvale/Chapter 8/Build the Old Mine (scene)") builds `Scenes/Chapter8 Greyspine/GreyspineMine.unity` on the expedition dungeon (like the catacombs):
+  - `dungeonId` "mine", 5 levels, a cold ambient (−0.3);
+  - the Greyspine kit's timbers, carts, crates, bunks, chains, rails, iron veins and glowstone as wall dressing;
+  - warm lamplight; the quest `q_ch8_mine` starts on the first visit.
+- **Enemies** (`Data/Enemies/Greyspine`, copied from existing ones):
+  - Crystal Beetle (scarab, violet; drops crystal shards), Mine Spider and Poisoned Rat (both poison), Shade of a Prisoner;
+  - **the Crystal Golem** (golem, violet, ×2.4, 1400 HP; drops **Vaelor's medallion**, crystal shards and silver ore) as the last level's boss.
+  - A chest loot table holds shards, lantern oil and glowstone.
+- **The mine's mouth** (GK_MineMouth, ×1.3) stands in the Snowfields east of Emberfall. `MineEntrance` saves first, then goes down; dying in the mine loads that save, by the village. The way out lands at the mouth (`GreyspineRegion.entries[2]`, arrival `mine_exit`).
+- **Gotcha:** opening a scene in a builder unloads assets nothing in it refers to yet, so `BuildMine` loads the config, the boss and the decor again after `OpenScene`.
+- **Played:** into the mine from the Snowfields. Level 1 builds dark (the hero's own light only), with spiders and rats. Saves unchanged.
+- **Still for the mine:**
+  - the design's hand-built levels, which are generated for now;
+  - ore veins to dig with the pickaxes (stone: iron and glowstone; iron: silver and shards);
+  - the miner's hat light, gas pockets (the gas mask), rock falls;
+  - the incident after the golem (the charges, the fall to level 6, no teleport);
+  - level 6 (water, swimming, wet and cold, fires, blind creatures, cave-ins, treasure, the waterfall out to entry 3).
+
+## 2026-10-29: Chapter VIII, mining, the miner's hat, Emberfall's trader
+- **`Mountain/OreVein`** (prefabs `Resources/Mountain/Vein_Iron|Silver|Crystal|Glowstone`) and **`Mountain/MineFeatures`** (in the mine scene) place seeded veins against each level's walls:
+  - which veins: iron and glowstone up top; silver and crystal deeper down;
+  - digging: a pickaxe in the hands, a few strikes with stone chips and the ring of the pick (`HitPhysical`, high pitch);
+  - the noise brings any monster within 14 m;
+  - what it takes: a stone pick cuts iron and glowstone; silver and crystal need iron ("your stone pick just bounces off");
+  - glowstone and crystal veins glow until dug.
+- **The pickaxe takes both hands** (`Equipment.KeepsLight`): a torch or lantern still goes beside a staff or a great weapon, but not beside a pickaxe.
+- **The miner's hat** (`HeroInventory.HeadLamp`): a helmet with a light is the carried light when the off-hand holds none, and it burns lantern oil like a lantern.
+- **Emberfall's trader:** Gerd Ashby (`npc_c8_gerd`, shop `shop_c8_trader`, at the stalls). He sells the stone pickaxe, the miner's hat, lantern oil, flint, bread, meat, torches, and the wool cap and cloak, which are dear.
+- **Played:** with the iron pick and the hat equipped, a glowstone vein on level 1 gave 1 glowstone. Saves unchanged.
+
+## 2026-10-29: Chapter VIII, step 8 (the mountain's animals)
+- **`Mountain/MountainSpawner`**, one per region (like the desert's): packs come in 34–60 m from the hero, more at night, go away when he's far, and never come inside Emberfall's wall.
+- **Animals** (`Data/Enemies/Greyspine`; the Wildwood's beasts recoloured for now, so their own models are still to do):
+  - Snow Wolf (from the wolf, white; wolf pelt);
+  - Mountain Ram (**the boar's model for now**; fleece);
+  - Mountain Cat (jackal; cat pelt);
+  - Grey Bear (bear pelt);
+  - Poisoned Mountain Mouse (rat, poison);
+  - **the Yeti** (the bear ×1.9, white, 900 HP; 2–3 yeti fur).
+- **Per region:** 1 wolves, rams, mice (cats at night); 2 adds cats and a rare bear; 3 wolves, cats, bears; 4 wolves, cats and the yeti.
+- **Played:** wolves and a ram come in round the start of region 1. Saves unchanged.
+
+## 2026-10-29: Chapter VIII, step 5 (the gear gates) and the chapter's end
+- **`Mountain/ClimbPoint`** (pairs, both ways): with the gear in the pack, a fade and climbing sounds take him to the other end. Without it, it says only what he sees; there are no warnings (the design).
+  - Regions 1–3: a **rope** shortcut between two bends of the way.
+  - Region 4: each of the two 11 m **ice walls** needs the **ice axe and crampons**, up and down.
+- **`Mountain/FinalDescent`**, "The Far Edge" at region 4's north end:
+  - it needs **rope, pitons and Vaelor's map**; without the map: "you'd need to know the line someone's already found";
+  - with all three it marks `chapter8_done`, hands in `q_ch8_crossing`, saves at the chapter end and shows **Chapter VIII's card** (`StoryScreen.ShowEnding8`; Continue goes to "To be continued: IX").
+- **Played:** region 4 with the gear: up the first ice wall; from the top of the second wall the edge is walkable. The edge refuses without the map; with the map the chapter ends and the card shows. Slot 4 deleted, saves unchanged.
+- **Still to do in this chapter:**
+  - the cutscenes (entering, first snow, Emberfall and Wren, the golem, the cave-in, the waterfall, the secret room, the map, leaving, the climb, the descent, Ashvale burned) and the gallery page;
+  - the secret-room scene (`c8_secret_room`) giving Vaelor's map;
+  - the mine's incident and level 6;
+  - music and the title backdrop;
+  - thin ice and avalanches, ice fishing, tracks in the snow, the gas mask's use;
+  - the animals' own models, the balance pass and the run-through, and the review sheets.
+
+## 2026-10-29: Chapter VIII, the secret room (the twist) and the gallery
+- **`Cinematics/GreyspineCutscenes`:**
+  - **`GreyScene`** base: the animals hold still and the hero can't be hurt.
+  - **`SecretRoomScene`** (id `c8_secret_room`, from Wren's medallion line via `StoryCutscenes.Play`):
+    - inside his house by the hearth, candlelight, the camera inside the door;
+    - Wren: the room under the boards; the burned towns; the Three never burned anything, they got people out; Emberfall hid them; Vaelor's drafts of the way down; the line running on west to Ashvale ("planning to go there for years"); keep the medallion for him;
+    - **Finish (also on skip):** `ch8_medallion_brought`, **Vaelor's map** into the pack, `ch8_map_given`.
+- **Gallery:** a Chapter VIII page (`OnGreyspine`): "The Secret Room" and the Chapter VIII ending screen. Chapter VIII's subtitle: "The Greyspine · over the mountains in winter".
+- **Played:** the scene frames Wren by the hearth and the hero to the side; skipping still gives the map. Saves unchanged (`seen_cutscenes.json` restored).
+- **For the user:** Wren uses the `V5_mage_f` look for now, which has a moustache. She needs her own model.
+
+## 2026-10-29: Chapter VIII, music and the title backdrop
+- **Music** (`Tools/render_dark_music.py` `mountains(night)`; FluidSynth and FluidR3Mono as before) → `Resources/Audio/Music/Greyspine|GreyspineNight`:
+  - D lydian at 56 bpm, 16 bars (68.6 s loops) of wide open chords;
+  - slow strings and a warm pad, a harp ringing like ice now and then, a lone flute far away (by night a soft choir instead);
+  - "calm, a small man in a big wild land".
+  - New `MusicKind.Greyspine`/`GreyspineNight` with synth fallbacks.
+- **`AudioDirector`:**
+  - the Greyspine plays day/night music with the wind bed (no night insects up in the snow);
+  - the mine plays the cave music (deep from level 3, boss music when the golem fights);
+  - the title plays Greyspine music for a Chapter VIII save.
+- **Title backdrop** (`GreyspineBuilder.Title`, menu "Ashvale/Chapter 8/Build title backdrop (scene)", `Scenes/Chapter8 Greyspine/GreyspineTitle.unity`):
+  - a snowfield ringed by peaks, snowy pines, falling snow;
+  - Emberfall across it (tower, houses with lit windows, the wall and gate);
+  - `TitleScene.LoadGreyspine` circles high over the flat.
+- **Checked:**
+  - with `DebugChapter` 8 the backdrop loads;
+  - camera fixes: the orbit first went outside the terrain and into a hill, so it now stays over the flat;
+  - `DebugChapter` set back to 0;
+  - EditMode 243/243.
+
+## 2026-10-29: Chapter VIII, the mine incident and level 6 (the caves)
+- **`MineIncident`** (on the mine's DungeonManager): when the crystal golem (`c8_crystal_golem`) dies it marks `MineCleared`, the hall hums, the government's charges thump (shake, dust), the way caves in and the floor gives way; then travel to `GreyspineCaves` (arrival `caves_fall`). After that the mine has only levels 1–4 (for digging).
+- **`GreyspineCaves`** (`GreyspineBuilder.Caves`, menu "Ashvale/Chapter 8/Build the caves under the mine (scene)", in build settings):
+  - bare-rock terrain (`Shape.rock`), a winding river way, six deep pools across it (`WildwoodWater` + running-water sound: wade, get soaked, dry by a fire);
+  - 40 blue crystal / glowstone lights along the walls, grey light down the hole at the landing, stick piles;
+  - 4 finds (`FoundItem` `caves_1..4`): blue crystal, an old miner's pack (oil, silver), river crates;
+  - blind cave fish, rock crawlers, bats (`MountainSpawner`);
+  - **`CavesManager`**: places the hero at the landing, clear "weather", dark camera background, saves on arrival (death restarts level 6); the scroll doesn't work here;
+  - **`WaterfallExit`** at the far end: jump in, soaked, out at the lake in the Snowfields near Emberfall (`lake_exit`, entry 3).
+- Greyspine rebuilt (the lake and entry 3 in region 3) and the mine rebuilt (with `MineIncident`).
+- **Checked in play (slot 4, saves restored and compared):** golem kill → cave-in → caves landing (saves, climate clear) → path landing→waterfall on the NavMesh → waterfall → the lake in region 3. EditMode 243/243.
+- **Still to do for VIII:** the remaining cutscenes (entering, first snow, Emberfall + Wren, golem wakes, cave-in, waterfall, leaving, climb/descent, Ashvale burned), mage spells, gas pockets + gas mask, rock falls, thin ice / avalanches / ice fishing / tracks, own models (Wren, ram, snow animals, yeti), hand-built mine levels, balance, full run-through, review sheets.
+
+## 2026-10-29: Chapter VIII, the cutscenes, the mine chart, big mine levels, spells, hazards, winter extras, own models
+- **The user's answers (2026-10-29):**
+  - **Names:** Wren Morne (the sister) keeps her name. Chapter VII's hamlet thief is renamed **Sorrel** (display name and dialogue only; id `npc_hamlet_thief` unchanged).
+  - **Maps:** there is only one map of the mountains, Maren's (`item_greyspine_map`, its text now just a map of the Greyspine). Bram no longer sells one (`item_bram_mountain_map` and the flag stay for old saves). Vaelor's map is only an item that the descent needs; the way-down scene shows him using it.
+  - **New: a miner's chart and big maze-like mine levels** (the user: "like real mines, branching, a labyrinth, long walks with nothing").
+- **Nine new cutscenes** (`Cinematics/GreyspineJourneyScenes.cs`, `GreyScene` base; all in the gallery, Chapter VIII page):
+  - "Into the Mountains" (first arrival, `ch8_scene_entry`)
+  - "First Snow" (first time on the high pass; it then keeps snowing via `MountainClimate.BeginSnow`)
+  - "Emberfall" (first walk in: the town, then Wren)
+  - "The Crystal Golem" (16 m from it on level 5, `ch8_scene_golem`)
+  - "The Cave-in" (after the golem; it travels to the caves even if skipped)
+  - "The Waterfall" (the caves' exit)
+  - "Leaving Emberfall" (the first move to the high crossing once the map is given, `ch8_left_emberfall`)
+  - "The Way Down" (the descent on the ropes along Vaelor's line)
+  - "Ashvale Burned" (smoke over the valley, then the chapter card)
+  - Gallery helpers: `OnMine` (level 5 via `EnterFloorForTest`, the golem), `OnWaterfall` (the caves), `NearEmberfall`, `NearEdge`. `GalleryTests` needs literal names in `Launch<>`.
+- **The high crossing's far end is now a real drop** (`Shape.dropNorth`), so the way-down scene goes over a cliff, not into the ground.
+- **The miner's chart** (`item_mine_chart`, made by Sefa the gear-maker: wolf pelt + iron ore + 25 g; Bram tells you to get one):
+  - while carried in the mine it draws the cells around you as you walk (`MineChart`, `DungeonManager.IsMine`);
+  - what's drawn is kept between trips and in the save (`GameSession.MineChart`, `SaveData.mineChart`, empty in older saves);
+  - Tab in the mine opens it (`MapWindow` mine mode: the current level drawn large, the other levels as a row with their percentages; only the way up and down marked). Without it: "Sefa can make you a miner's chart".
+- **Big branching mine levels:**
+  - `DungeonConfig_Mine` is 120×120 cells (240 m), 17–20 small chambers 11 cells apart, long 3-cell tunnels, loops 0.3: a branching maze (the 5 layouts were checked as images);
+  - the mine now has 5 different levels (`DungeonManager.GeneratedLayout`: the mine no longer reuses the 4th layout for the 5th);
+  - about twice the ore veins; packs 6–12, chests 2–4.
+- **Hazards in the mine:**
+  - `GasPocket`: bad air on levels 2–5 (2, 4, 6, 8 pockets) — a yellow-grey haze that hisses, poisons, and the gas mask keeps it out;
+  - `RockFalls`: every 35–80 s near the hero a creak, grit and a warning ring, then rock (28 damage and a short stun inside it).
+- **The tower's spells** (spellbooks from Master Ilvane for blue crystal, shards and a fee; `GreyspineBuilder.Spells`):
+  - **Warmth Aura** (new `SkillKind.WarmthAura`, `Mountain/WarmthAura`): campfire warmth and drying for 60 s, an amber glow;
+  - **Ice Spike** (Lance, ice, slows);
+  - **Frozen Ground** (Nova, ice, roots).
+- **Winter extras** (`GreyspineBuilder.Winter`):
+  - **thin ice** on a frozen pond on the high pass (`ThinIce`: groans and cracks, gives way after ~4.5 s, the hero is soaked and hurt, it refreezes after 2 min);
+  - **an ice hole** on a frozen pond in the Snowfields (a `FishingSpot`, pond catch; Gerd now sells a fishing rod);
+  - **avalanches** (`AvalancheZone`, 2 on the pass, 3 on the crossing: a crack, a roar, warning rings, then the snow; caught means damage, stun, slow and wet; more often in a blizzard);
+  - **tracks** in the snow (`TrackTrail`: prints off the way; look at them to learn the animal; at their end its pack, once a day; only where there's snow);
+  - ponds are level basins in the terrain (`Shape.ponds`), with no trees on them.
+- **Own models** (no approval stops for Chapter VIII; renders in `Blender/previews/ch8_animals.png`, `ch8_people.png`):
+  - **Wren Morne** `V5_wren` (`Blender/tools/ch8_people.py`: commoner_f without the headscarf and apron, deep blue, a lapis cloak, a satchel, a blue crystal; menu "Ashvale/Chapter 8/Build Chapter VIII people (Wren)");
+  - **Ram, MountainCat, Yeti** (`Blender/tools/ch8_animals.py` → `Resources/Creatures`, `creatureModel`); the snow wolf, grey bear and mouse stay recoloured.
+- **Fixes:**
+  - the caves' camera background (no day/night system there, so `CavesManager` sets it dark and gives it back);
+  - the map window's null-state check;
+  - the arrival id used for the way-in scene;
+  - the Emberfall over-shoulder camera.
+- **Checked in play** (slot 4; saves compared byte-identical, the seen-cutscenes file restored):
+  - **scenes:** the way-in scene starts by itself; first snow; Emberfall + Wren; leaving → region 4; the way down → Ashvale burned → the card;
+  - **mine:** the 120×120 level loads; the chart draws and the window shows it;
+  - **winter:** thin ice breaks and the hero is in the water; tracks drawn (47 prints); avalanche zones placed;
+  - **models:** Wren, the ram, the cat and the yeti in the game.
+- **Not yet:** the hand-built special mine levels (replaced for now by the big generated maze levels the user asked for); a full run-through of the chapter; balance; the review sheets rebuild.
+- **Review sheets rebuilt** (Chapter VIII sections on the characters and models pages; enemies under Enemies/Greyspine). Saves untouched.
+
+## 2026-10-29: Chapter VIII run-through and balance
+- **Balance:** Chapter VIII's enemies were weaker than Chapter VII's (VII's bear 380 HP, VIII's grey bear 240; the mine's creatures 18–60 HP against VII's hunters at 110–240). Now ×1.3–1.8:
+  - **Animals:** snow wolf 95/13, ram 110/14, mountain cat 85/15, grey bear 420/28, poisoned mouse 30/7, **yeti 1600/42**.
+  - **Mine:** poisoned rat 40/9, mine spider 70/12, crystal beetle 90/12, shade 110/16, **crystal golem 2600/34** (armour 16).
+  - **Caves:** blind fish 55/12, cave bat 35/8, rock crawler 95/15.
+  - XP raised to match.
+- **Cold (checked, unchanged):** foothill nights only bite if you're wet. The Snowfields' nights and the high crossing need the furs and fires.
+- **Economy (checked, unchanged):** Bram's list costs 305 g in fees, plus the materials. One or two trips into the mine for iron and silver (9 and 22 g each) pay for it. The spellbooks (60–120 g) and the chart (25 g) come on top.
+- **A story-breaking bug fixed:** Vaelor's medallion was in the golem's loot, and the cave-in came 2.5 s later, so an unlooted medallion was lost for good.
+  - Now `MineIncident.GiveMedallion` puts it straight into the pack (with a line), and the cave-in waits about 10 s so the rest can be looted.
+  - The caves also hand it over on arrival if it's somehow still missing.
+  - The medallion is out of `Loot_c8_golem`.
+- **Frozen ponds looked like water:** the pool has two materials (rim and water) and only the first became ice. Now both are.
+- **Animal tracks led onto cliffs** (regions 2–4):
+  - a trail now goes only as far as the ground stays walkable;
+  - the pack appears at the nearest walkable spot to the den (`NavMesh` within 15 m).
+- **Checked in play** (slot 4 or started in the scene, saves byte-identical):
+  - **mine:** gas on level 3 poisons; the rock fall drops; on level 5 the golem-wakes scene starts by itself at 12 m; the golem's death → the cave-in → the caves;
+  - **avalanche:** caught in it 120 → 89 HP, plus a stun and a slowdown;
+  - **ice hole:** fishing starts, the bobber lands in the hole;
+  - **every region walked on its NavMesh:**
+    - region 1: everything reachable;
+    - region 2: passes, climbs, thin ice, tracks and dens reachable;
+    - region 3: 22 places including all NPCs, the ice hole and the lake entry; the mine door ends 1.9 m short, inside its 3.2 m reach;
+    - region 4: between the ice walls each stretch is walkable, the far edge from the top of the second wall.
+- EditMode **243/243**. The Title scene is open.
+
+## 2026-10-29: Chapter VIII played through in one run; quest hand-in fixed
+- **Bug: two side quests never paid out.** "Bram's Manifest" and "Our Mother's Medallion" completed by flag, but nothing handed them in (no dialogue does, and they weren't self-handed). They are now in `QuestFlow.SelfHandIn`: done = handed in, reward given. Wren's medallion choice also starts its quest first, so it pays even if you never asked about her brother.
+- **The whole chapter in one session (slot 4, saves byte-identical afterwards), all checked:**
+  - **Start:** the crossing quest is active.
+  - **Bram's list:** worn or carried → `ManifestDone` → handed in.
+  - **The mine:** level 5 → the golem → "The Silent Mine" handed in, the medallion in the pack → the cave-in (about 10 s later) → the caves (saved).
+  - **The way out:** the waterfall → the lake, region 3.
+  - **Wren:** the medallion quest handed in → the secret room → Vaelor's map.
+  - **The crossing:** "Leaving Emberfall" → region 4 → both ice walls climbed with the gear → the far edge → "The Way Down" (now down a real rock face) → "Ashvale Burned" → the chapter card; the crossing quest is handed in and `chapter8_done` set.
+- **Noted:** with the starting bag (12 slots) Bram's full list doesn't fit unless the clothes are worn. That's normal play (you wear them), but worth knowing.
+- **Noted for later:** "Ashvale Burned" shows smoke columns rising out of the haze beyond the cliff, not the burned town itself (that town is Chapter IX's to build).
+- **Not measured:** a fight with a real Chapter VII-end hero (no such save on this PC: slot 1 is in Chapter IV). The numbers: golem 2600 HP (2.6× Varek), armour 16 = 24 % less physical damage, 34 a hit; yeti 1600/42.
+- EditMode **243/243**. The Title scene is open.
+
+## 2026-10-29: Chapter VIII, the build plan's last pieces
+Compared the build plan with what's built. Added what was missing:
+- **Snow underfoot:** a new `SfxKind.StepSnow` (append; a soft thump with a run of tiny crunches). `Footsteps.ByName` maps "snow"/"drift" to it, so the terrain's Snow layer and the snowdrifts crunch.
+- **Ice without crampons:** `IceSheet` on every frozen pond. Standing on the ice without crampons halves his speed (`MountainClimate.Slow`), with a warning the first time; with crampons there's no slowdown (and a line saying so). A broken thin-ice sheet stops counting as ice. Slowed on thin ice, he stays on it longer, so it breaks sooner.
+- **The mine levels' own character** (`MineFeatures`, `Resources/Mountain`):
+  - **level 2:** 6 prisoners' barracks in the chambers (`Mine_Barracks`: three bunks, chains, crates, a hanging lamp);
+  - **level 4:** 6 poisoned pools (`Mine_PoisonPool`: a violet glowing pool; wading soaks you and `PoisonWater` poisons; the gas mask doesn't help);
+  - level 3 already had the crystal and glowstone veins.
+- **Cave-ins on level 6:** `RockFalls` now also works in the caves (`CavesManager` adds it; every ~55 s).
+- **Already done** (checked): glowstone is "take it or leave it as a light" (the veins glow until you dig them).
+- **Checked in play** (slot 4, saves byte-identical):
+  - on the pass's frozen pond the speed is ×0.50 without crampons, ×1.00 with;
+  - the Snow layer gives `StepSnow`;
+  - level 2 has 6 barracks (rendered);
+  - level 4 has 6 pools: the hero is in the water and poisoned (rendered);
+  - the caves' rock fall fires.
+- EditMode **243/243**. The Title scene is open.
+
+## 2026-10-29: Chapter VIII fight balance (measured)
+- **How it was measured:**
+  - the hero at level 45 (`BossTest.SetLevel`'s attribute curve): 956 HP, Maren's Duelist's Sabre (11), 20.7 per hit, a 0.56 s swing, 28 % crit;
+  - **melee only, no potions or spells** (the hard case);
+  - in play he attacks his target through `PlayerCombat`'s target (set in code, re-aimed at the nearest enemy each check), at normal speed, timed by game seconds;
+  - the region spawner was off during the test, slot 4, saves byte-identical afterwards.
+
+  | Fight | Time | Hero HP lost | Verdict |
+  |---|---|---|---|
+  | Grey bear (420/28) | under 20 s | 155 (16 %) | fine |
+  | Snow wolves ×3 (95/13) | about 15 s | 136 (14 %) | fine |
+  | Yeti 1600/42 (before) | (he'd lose) | yeti −29/s, hero −17/s: he dies with the yeti on about 150 | too hard without potions |
+  | **Yeti 1300/36** (now) | about 45 s | about 630 (66 %) | the most dangerous beast, beatable |
+  | Golem 2600/34 (before, level 5) | about 100 s | about 750 | too long, a slog |
+  | **Golem 2000/38** (now) | about 77 s | about 60 % | a proper boss; quicker with spells |
+- The hero deals 24–29 HP a second in practice (walking up, swing wind-ups, armour), not the theoretical 45.
+- **Noted:** at level 45 Maren's sabre is a weak weapon. The game has no Chapter VIII weapon tier yet (only the two pickaxes: stone 7, iron 13).
+- EditMode **243/243**. The Title scene is open.
+
+## 2026-10-29: Chapter VIII weapon tier (the user: "add it")
+- **Four weapons** (ids permanent; `EmberfallCrafts` + `GreyspineBuilder.Items`; not random-rarity, durability 100):
+
+  | Item | Who makes it | Role | Damage / swing | Requirement, bonus | Recipe |
+  |---|---|---|---|---|---|
+  | `item_c8_greyspine_sword` Greyspine Broadsword | Odran | Warrior, 1H | 18 / 1.0 s | Str 20, +3 Str | 4 iron + 2 silver, 80 g |
+  | `item_c8_silver_sabre` Silver Sabre | Odran | Rogue, 1H | 13 / 0.62 s | Dex 20, +5 % crit | 3 silver + 1 iron, 80 g |
+  | `item_c8_mountain_axe` Mountain War Axe | Odran | Warrior, 2H | 26 / 1.3 s | Str 24 | 6 iron + 1 silver, 90 g |
+  | `item_c8_crystal_staff` Blue Crystal Staff | Master Ilvane | Mage, 2H | 9 / 1.0 s | Int 20, +35 % spell power, +40 mana | 3 blue crystal + 2 shards, 110 g |
+
+  - About 1.5× Maren's sabre for a level-45 hero (theoretically 42/s against about 61–65/s). Still below Chapter V's champion prizes, which were confiscated.
+  - The first draft was 21/15/30, almost 1.9×; I lowered it.
+- **Held models** (`Blender/tools/ch8_weapons.py` → `Resources/HeldWeapons/<itemId>.fbx`; preview `Blender/previews/ch8_weapons.png`): the four weapons and both pickaxes (which until now showed as a plain generic blade).
+  - `HeldGear.Build` now takes `Resources/HeldWeapons/<id>` first, at real size with the grip at the origin, with its own tilt per type (`ModelPitch`); the crystal staff gets a small blue light.
+- **An old bug fixed:** the hero's KayKit body has a knife in its hand slot (`V_hero_Knife`) that stayed visible beside every weapon. `HeldGear.Dress` now hides `*_Knife` under `handslot*` while there's a weapon in the hand.
+- **Checked in play** (level-45 hero, slot 4, saves byte-identical):
+  - the broadsword in the hand from the side and the front (rendered); the knife is gone;
+  - the yeti (1300/36) with the broadsword: −40 HP/s for it, −15 HP/s for the hero, so about 32 s and about half his HP (with Maren's sabre it was about 45 s and 66 %).
+- EditMode **243/243**. The Title scene is open.

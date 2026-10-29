@@ -7,7 +7,8 @@ namespace Ashvale.EditorTools
     /// <summary>
     /// "Ashvale/Build Review Sheets": three browser pages in Docs/Ashvale/Sheets for reviewing the game at a glance —
     /// ui.html (every screen and window, filled as a player sees it mid-game), characters.html (every NPC, plus the
-    /// hero in each wearable item) and enemies.html, each person or creature from the front and at 3/4. Plays the
+    /// hero in each wearable item), enemies.html and models.html (every model file in Art/, by chapter and kit), each
+    /// from the front and at 3/4. Plays the
     /// Town scene as a throwaway game (nothing is saved), captures, writes the pages and stops. Rerun after any UI,
     /// character or enemy change (working rules).
     /// </summary>

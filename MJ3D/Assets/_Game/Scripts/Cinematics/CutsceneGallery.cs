@@ -66,6 +66,11 @@ namespace Ashvale.Cinematics
             { "The Pinewood", "The Pinewood" }, { "The Fenmire", "The Fenmire" }, { "The Old Wood", "The Old Wood" }, { "The Fen Fire", "The Fen Fire" }, { "Varek Thorne", "Varek Thorne" },
             { "The Door in the Hill", "The Door in the Hill" }, { "The Letter", "The Letter" }, { "Over the Greyspine", "Over the Greyspine" },
             { "Chapter VII ending screen", "Over the Greyspine" },
+            { "Into the Mountains", "Into the Mountains" }, { "First Snow", "First Snow" }, { "Emberfall", "Emberfall" },
+            { "The Crystal Golem", "The Crystal Golem" }, { "The Cave-in", "The Cave-in" }, { "The Waterfall", "The Waterfall" },
+            { "The Secret Room", "The Secret Room" }, { "Leaving Emberfall", "Leaving Emberfall" }, { "The Way Down", "The Way Down" },
+            { "Ashvale Burned", "Ashvale Burned" },
+            { "Chapter VIII ending screen", "Ashvale Burned" },
         };
 
         /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
@@ -89,7 +94,7 @@ namespace Ashvale.Cinematics
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
             "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
-            "", "", "", "", "" };   // (VIII–XII: their lines come with their chapters; until then "? ? ?")
+            "The Greyspine · over the mountains in winter", "", "", "", "" };   // (IX–XII: their lines come with their chapters; until then "? ? ?")
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -315,6 +320,112 @@ namespace Ashvale.Cinematics
             Add("The Letter", "The hidden hamlet", "Maren Grau reads Nyx's letter and burns it", () => OnWildwood(Wildwood.WildwoodStory.Village, NearMaren, () => MarenLetterScene.Play()));
             Add("Over the Greyspine", "The hidden hamlet", "Maren's farewell, and the back way up into the cold", () => OnWildwood(Wildwood.WildwoodStory.Village, NearMaren, () => HamletFarewellScene.Play(null)));
             Add("Chapter VII ending screen", "The hidden hamlet", "Statistics card at the end of the chapter", EndingScreen7);
+
+            chapterOf = 8;
+            Add("Into the Mountains", "The Greyspine · the foothills", "The end of the road, and the snow on every top", () => OnGreyspine(Mountain.GreyspineStory.Foothills, null, () => EnterMountainsScene.Play()));
+            Add("First Snow", "The Greyspine · the high pass", "Snow out of a grey sky, and the cold for what it is", () => OnGreyspine(Mountain.GreyspineStory.HighPass, null, () => FirstSnowScene.Play()));
+            Add("Emberfall", "The Greyspine · the Snowfields", "The last town under the crossing, and Wren Morne", () => OnGreyspine(Mountain.GreyspineStory.Plateau, () => NearEmberfall(30f), () => EmberfallArrivalScene.Play()));
+            Add("The Crystal Golem", "The old mine · level 5", "The heap of violet crystal in the hall stands up", () => OnMine(g => GolemWakesScene.Play(g)));
+            Add("The Cave-in", "The old mine · level 5", "The government's charges go off, and the floor gives way", () => OnMine(g => { g.gameObject.SetActive(false); CaveInScene.Play(null); }));
+            Add("The Waterfall", "Under the mine", "The river goes over the edge into the dark, and so does he", OnWaterfall);
+            Add("The Secret Room", "Emberfall · his house", "Under the boards, Vaelor's room: the truth about the Three, and his map of the way down", () => OnGreyspine(Mountain.GreyspineStory.Plateau, null, () => SecretRoomScene.Play()));
+            Add("Leaving Emberfall", "The Greyspine · the way up to the crossing", "A last look back at the town's lights", () => OnGreyspine(Mountain.GreyspineStory.Plateau, () => NearEmberfall(60f), () => LeaveEmberfallScene.Play(null)));
+            Add("The Way Down", "The Greyspine · the far edge", "Ropes and pitons, and down Vaelor's line into the cloud", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => DescentScene.Play(Edge())));
+            Add("Ashvale Burned", "Below the Greyspine", "Out of the cloud: the valley, and smoke where Ashvale should be", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => AshvaleBurnedScene.Play()));
+            Add("Chapter VIII ending screen", "The Greyspine", "Statistics card at the end of the chapter", EndingScreen8);
+        }
+
+        /// <summary>To the Greyspine at <paramref name="region"/> (nothing saved), the hero placed, then the scene.</summary>
+        IEnumerator OnGreyspine(int region, System.Action place, System.Action play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.GreyspineScene)) { Status("The Greyspine isn't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            gs.Flags.Set(Mountain.GreyspineStory.Done, false);
+            var gm = Mountain.GreyspineManager.Current;
+            if (SceneManager.GetActiveScene().name != GameSession.GreyspineScene || gs.IsTraveling || gm == null || gm.Region != region)
+            {
+                gs.Flags.SetNumber(Mountain.GreyspineStory.RegionKey, region);
+                yield return Go(GameSession.GreyspineScene, GameSession.ArriveChapter8);
+            }
+            for (float t = 0f; t < 8f && (Mountain.GreyspineManager.Current == null || Mountain.GreyspineManager.Current.ActiveRegion == null); t += Time.unscaledDeltaTime) yield return null;
+            if (Mountain.GreyspineManager.Current == null) { Status("The Greyspine didn't load."); yield break; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (place != null) { place(); if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SnapToTarget(); yield return new WaitForSecondsRealtime(0.3f); }
+            play();
+            yield return WaitForCutscene(3f);
+        }
+
+        static void NearEmberfall(float back)
+        {
+            var town = FindFirstObjectByType<Mountain.EmberfallPeople>();
+            if (town == null) return;
+            Vector3 at = town.transform.position + Vector3.back * back;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 20f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            GameSession.PlaceHero(at, 0f);
+        }
+
+        static Transform Edge() { var e = FindFirstObjectByType<Mountain.FinalDescent>(); return e != null ? e.transform : null; }
+
+        static void NearEdge()
+        {
+            var e = Edge();
+            if (e == null) return;
+            Vector3 at = e.position - e.forward * 3f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 6f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            GameSession.PlaceHero(at, e.eulerAngles.y);
+        }
+
+        /// <summary>Down the old mine to its last level (nothing saved), the hero in front of the crystal golem, then the scene.</summary>
+        IEnumerator OnMine(System.Action<Transform> play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(Mountain.MineEntrance.Scene)) { Status("The mine isn't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            gs.Flags.Set(Mountain.GreyspineStory.MineCleared, false);
+            gs.Flags.Set(Mountain.GreyspineStory.SawGolem, true);   // the gallery plays the scene itself
+            yield return Go(Mountain.MineEntrance.Scene, Mountain.MineEntrance.Arrival);
+            var dm = DungeonManager.Current;
+            for (float t = 0f; t < 10f && (dm == null || dm.IsLoading || dm.CurrentFloor < 1); t += Time.unscaledDeltaTime) { dm = DungeonManager.Current; yield return null; }
+            if (dm == null) { Status("The mine didn't load."); yield break; }
+            yield return dm.StartCoroutine(dm.EnterFloorForTest(dm.floorCount));
+            yield return new WaitForSecondsRealtime(0.5f);
+            AI.EnemyAI golem = null;
+            foreach (var e in AI.EnemyAI.All) if (e != null && !e.IsDead && e.Definition != null && e.Definition.id == Mountain.MineIncident.GolemId) golem = e;
+            if (golem == null) { Status("The golem didn't spawn."); yield break; }
+            Vector3 gp = golem.transform.position, at = gp + golem.transform.forward * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 5f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            Vector3 look = gp - at;
+            GameSession.PlaceHero(at, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            yield return new WaitForSecondsRealtime(0.6f);
+            play(golem.transform);
+            yield return WaitForCutscene(3f);
+        }
+
+        /// <summary>The caves under the mine (nothing saved), the hero by the waterfall, then the scene.</summary>
+        IEnumerator OnWaterfall()
+        {
+            if (!Application.CanStreamedLevelBeLoaded(Mountain.MineIncident.CavesScene)) { Status("The caves aren't built yet."); yield break; }
+            yield return Go(Mountain.MineIncident.CavesScene, Mountain.MineIncident.CavesArrival);
+            for (float t = 0f; t < 5f && FindFirstObjectByType<Mountain.WaterfallExit>() == null; t += Time.unscaledDeltaTime) yield return null;
+            var w = FindFirstObjectByType<Mountain.WaterfallExit>();
+            if (w == null) { Status("The caves didn't load."); yield break; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            Vector3 at = w.transform.position - Vector3.forward * 5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 6f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            GameSession.PlaceHero(at, 0f);
+            yield return new WaitForSecondsRealtime(0.4f);
+            WaterfallScene.Play(w.transform, null);
+            yield return WaitForCutscene(3f);
+        }
+
+        /// <summary>The Chapter VIII card (the gallery's version: nothing saved, back to the gallery).</summary>
+        IEnumerator EndingScreen8()
+        {
+            yield return OnGreyspine(Mountain.GreyspineStory.Crossing, null, () => StoryScreen.ShowChapterEightEnding());
+            yield return null;
+            Status("Close the screen to come back.");
+            while (StoryScreen.IsOpen) yield return null;
         }
 
         /// <summary>To the Wildwood at <paramref name="region"/> (nothing saved, the opening not chained), the hero

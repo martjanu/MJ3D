@@ -1,0 +1,171 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c8_wren
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c8_wren
+  nodes:
+  - id: first
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch8_met_wren
+      value: 0
+    line: You're not from the mountains. Nobody from the mountains walks that tired.
+      ...Where are you going?
+    choices:
+    - text: Home. West, over the Greyspine.
+      next: home
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: home
+    entry: 0
+    entryConditions: []
+    line: "Over the Greyspine? Not now you're not. The snow's come \u2014 the high
+      crossing will kill you without the right gear. There's an empty house by the
+      west wall. It was my brother's. It's yours while you're here. The bed's dry,
+      the hearth draws."
+    choices:
+    - text: Thank you. Who's your brother?
+      next: brother1
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch8_met_wren
+        value: 0
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch8_met_wren
+        value: 0
+    onEnter: []
+  - id: brother1
+    entry: 0
+    entryConditions: []
+    line: Vaelor. Vaelor Morne. ...You've heard the name. Everyone has. Don't believe
+      all of it. Go and get warm.
+    choices:
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch8_asked_brother
+        value: 0
+    onEnter: []
+  - id: again
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch8_met_wren
+      value: 0
+    - kind: 1
+      key: ch8_medallion_brought
+      value: 0
+    line: Warm enough? Up here, a roof and a fire are everything.
+    choices:
+    - text: Tell me about your brother.
+      next: brother2
+      conditions:
+      - kind: 1
+        key: ch8_wren_trust
+        value: 0
+      effects: []
+    - text: Is there a way over the high crossing?
+      next: way
+      conditions: []
+      effects: []
+    - text: I found something in the mine. A medallion.
+      next: medallion
+      conditions:
+      - kind: 4
+        key: item_vaelor_medallion
+        value: 0
+      effects: []
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: brother2
+    entry: 0
+    entryConditions: []
+    line: "He taught himself to fold the air at twelve \u2014 step from the well
+      to the tower in a blink. Then he grew up, and he left, and the posters came.
+      I'll tell you more when I know you better. ...There is one thing. He lost our
+      mother's medallion in the mine, the summer before he went. He always meant
+      to go back for it. Bring it to me, and we'll talk."
+    choices:
+    - text: I'll look for it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch8_wren_trust
+        value: 0
+      - kind: 0
+        key: ch8_asked_brother
+        value: 0
+      - kind: 7
+        key: q_ch8_medallion
+        value: 0
+    onEnter: []
+  - id: way
+    entry: 0
+    entryConditions: []
+    line: "Bram Coldwater's crossed it more than anyone alive \u2014 ask him what
+      it takes. But the safe way down the far side... nobody knows that one. Nobody
+      but my brother."
+    choices:
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: medallion
+    entry: 0
+    entryConditions: []
+    line: ...That's it. The flame and the runes. He wore it every day of his life
+      until the mine took it. Come with me. There's a room in his house you haven't
+      seen.
+    choices:
+    - text: Show me.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_medallion
+        value: 0
+      - kind: 0
+        key: ch8_medallion_brought
+        value: 0
+      - kind: 10
+        key: c8_secret_room
+        value: 0
+    onEnter: []
+  - id: after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch8_medallion_brought
+      value: 0
+    line: "Keep the medallion safe. When you find him, give it to him \u2014 he'll
+      know it came from me."
+    choices:
+    - text: I will.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

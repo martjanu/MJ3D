@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c8_smith
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c8_smith
+  nodes:
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Iron. That's what I need, and that's what you'll need. There's plenty in
+      the old mine, and nobody brave enough to dig it.
+    choices:
+    - text: Show me what you make. (and sell to you)
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c8_craft_smith
+        value: 0
+    - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

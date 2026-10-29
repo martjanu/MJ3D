@@ -42,7 +42,7 @@ namespace Ashvale.Audio
                 case SfxKind.Pickup: return 1.3f;
                 case SfxKind.UiTick: case SfxKind.UiClose: return 0.5f;
                 case SfxKind.Gather: return 0.35f;
-                case SfxKind.StepStone: case SfxKind.StepSand: case SfxKind.StepDirt: return 0.7f;
+                case SfxKind.StepStone: case SfxKind.StepSand: case SfxKind.StepDirt: case SfxKind.StepSnow: return 0.7f;
                 default: return 1f;
             }
         }

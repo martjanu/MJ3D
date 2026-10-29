@@ -47,6 +47,8 @@ namespace Ashvale.Save
         public DungeonData dungeon = new DungeonData();
         /// <summary>Chapter IV: the galleon's hold (kills, looted chests, explored cells), kept between visits. Empty in older saves.</summary>
         public DungeonData hold = new DungeonData();
+        /// <summary>Chapter VIII: the miner's chart of the old mine (the cells drawn on it, per level). Empty in older saves.</summary>
+        public DungeonData mineChart = new DungeonData();
         public StatisticsData statistics = new StatisticsData();
         /// <summary>
         /// When saved inside the dungeon: the state from just before entering it (JSON of a SaveData),
