@@ -92,7 +92,7 @@ namespace Ashvale.UI
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
-                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
+                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -197,6 +197,27 @@ namespace Ashvale.UI
                     if (scrollIndex >= 0) actions.Add(new Action { label = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold ? "Read Scroll of Teleportation (up to the deck)" : "Read Scroll of Teleportation (back to town)", enabled = true, run = () => { if (inv.ReadTeleportScroll(scrollIndex)) Close(); } });
                     actions.Add(new Action { label = (saltRing ? "Sleep inside the salt (" : "Sleep by the fire (") + cfg.campfireSleepHours.ToString("0") + " h, risky)", enabled = true, run = () => { if (rest.SleepAtCampfire(fire, radius)) Close(); } });
                     break;
+                case Wildwood.WildwoodCampfire.Service:
+                case Wildwood.WildwoodManager.HideSleepService:
+                {
+                    // Chapter VII: a hidden campfire ring, or a place to lie hidden (a thick bush, an empty hut)
+                    bool camp = service == Wildwood.WildwoodCampfire.Service;
+                    var wm = Wildwood.WildwoodManager.Current;
+                    bool saves = wm != null && wm.Search != null && wm.Search.CampfireSaves;
+                    Title.text = camp ? "Hidden Camp" : string.IsNullOrEmpty(label) ? "Hiding Place" : label;
+                    description.text = camp
+                        ? "A ring of old stones out of sight of any path. " + (saves ? "Nobody's close: sitting here saves the game, and you can sleep." : "Too many are looking for you to make camp: you can sleep, but it won't save.")
+                        : "Out of sight, if you keep still. Sleeping here lets the hours pass and the search for you cool off.";
+                    description.text += "\nTravel by night: fewer people are out, and they see less far.";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    bool night = HeroRest.IsNightHour(now);
+                    Vector3 at = openedAt;
+                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, camp && saves,
+                        camp ? "You bank a tiny fire behind the stones and lie down beside it..." : "You curl up out of sight and close your eyes...",
+                        camp ? "You wake by the embers. Nobody came." : "You wake stiff and cold, still hidden."));
+                    if (camp) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    break;
+                }
                 case Voyage.VoyageManager.BunkService:
                 {
                     Title.text = "Your Bunk";

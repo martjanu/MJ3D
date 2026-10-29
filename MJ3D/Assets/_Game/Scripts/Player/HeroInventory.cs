@@ -374,6 +374,16 @@ namespace Ashvale.Player
             return true;
         }
 
+        /// <summary>Put a new bag straight on in a free bag slot (a gift: Maren's pack). False when both are taken.</summary>
+        public bool WearBagNow(ItemDefinition d)
+        {
+            if (d == null || !d.IsBag) return false;
+            int b = bags[0] == null ? 0 : bags[1] == null ? 1 : -1;
+            if (b < 0) return false;
+            WearBag(b, new ItemInstance(d, 1));
+            return true;
+        }
+
         void WearBag(int b, ItemInstance it)
         {
             bags[b] = it;
@@ -581,7 +591,7 @@ namespace Ashvale.Player
         {
             var it = Gear[slot];
             if (it == null) return false;
-            if (it.Definition.cannotRemove) { UIMessageEvent.Warn("You can't take off the " + it.Definition.displayName.ToLowerInvariant() + "."); return false; }
+            if (it.Definition.StuckOn) { UIMessageEvent.Warn("You can't take off the " + it.Definition.displayName.ToLowerInvariant() + "."); return false; }
             if (GearLocked()) return false;
             if (Bag.FreeSlotsFor(it) == 0) { UIMessageEvent.Warn("Inventory full"); return false; }
             Gear.Unequip(slot);

@@ -372,16 +372,45 @@ namespace Ashvale.UI
                 "Eighty floors down and up again. At the bottom you found a woman the Pit had been keeping alive on purpose, and you fed her until she could stand. " +
                 "She remembered every trick they never took from her: floor 0's guards learned it the hard way. One kick, and the staff door gave; the passage behind it ran up and up through the dark — " +
                 "and then there were trees, and wind, and the Wildwood.",
-                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("VII"); } });
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { Application.CanStreamedLevelBeLoaded(GameSession.WildwoodScene) ? "Continue to Chapter VII" : "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } }
+                        : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.WildwoodScene)) GameSession.Current?.BeginChapter7(); else ShowToBeContinued("VII"); } });
             if (!gallery && !Cinematics.CutsceneGallery.Testing && !GameSession.StartedInScene) Cinematics.SeenCutscenes.Mark(Cinematics.CutsceneGallery.ChapterSixEndKey);   // the gallery opens Chapter VI's page with it
+        }
+
+        public static void ShowChapterSevenEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding7();
+        }
+
+        public void ShowEnding7()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            bool varek = s.Flags.Has(Wildwood.WildwoodStory.VarekFled);
+            var lines =
+                Row("Days in the Wildwood", Mathf.Max(1, s.Clock.Day - (s.Flags.Number(Wildwood.WildwoodWeather.StartHourKey) / 24)).ToString(), soft, gold) +
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Varek Thorne", varek ? "driven off" : "—", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER VII · COMPLETE", "THE WILDWOOD", "Nyx's people",
+                "Four regions of forest with half the country out looking for you: the road and its wardens, the pines, the fen, the old wood. " +
+                "A bounty hunter on your heels the whole way, and a door in a hill that opened for Nyx's marks. Maren Grau read her letter and asked no more than he had to. " +
+                "Now there is a map in your pack, and between you and home, the Greyspine.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("VIII"); } });
         }
 
         void ShowToBeContinued() => ShowToBeContinued("VI");
 
         void ShowToBeContinued(string next)
         {
-            string prev = next == "VII" ? "VI" : "V";
+            string prev = next == "VIII" ? "VII" : next == "VII" ? "VI" : "V";
             Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter " + next + " — coming soon",
                 "Your game is saved at the end of Chapter " + prev + ". Loading it brings you back here, to wait for the next chapter.",
                 null, new[] { "Quit to title" }, new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });

@@ -2559,4 +2559,479 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
   - the bounty hunter, who tracks you and is the boss of region 4 (he retreats)
   - the rogue bunker village: Nyx's-marks puzzle, the chief, picking the gear, then the map over the Greyspine toward Ashvale
 - The build order (20 steps, A–E) is at the end of that doc. The user starts the build in a later session.
-- Decided later the same night: the bounty hunter Garrick Thorne, the chief Maren Grau, Nyx's coded words, and that Vane is one of the four (unrevealed). Then: Claude writes the cutscene lines (the user corrects them); the title backdrop is a night forest with distant torches and the calm forest theme. Nothing is open any more.
+- Decided later the same night: the bounty hunter Varek Thorne (first named Garrick Thorne; renamed 2026-10-29 because Chapter I has Garrick the smith), the chief Maren Grau, Nyx's coded words, and that Vane is one of the four (unrevealed). Then: Claude writes the cutscene lines (the user corrects them); the title backdrop is a night forest with distant torches and the calm forest theme. Nothing is open any more.
+- Edge cases decided too (see "Edge cases" in the chapter doc):
+  - saving and autosave
+  - the 5-star safety nets
+  - the old gear is lost
+  - the rags
+  - killing peaceful people
+  - knockouts wake after 5–6 min
+  - no backtracking
+  - the boss fight is Varek and his dog only
+  - the gear-selection window
+  - animals attack everyone
+
+## 2026-10-29: Chapter VII build, steps A1–A2 and B3 (foundation, regions, search level)
+- **Story state** (`Scripts/Wildwood/WildwoodStory.cs`). All ids are new:
+  - flags: `chapter7_started` / `chapter7_done`
+  - numbers: `ch7_region` (1–5), `ch7_stars` and `ch7_region_peak` (×100), `ch7_saved_at`, `ch7_deaths_at_save`
+  - achievement flags: `ch7_nobody_saw`, `ch7_shook_five`, `ch7_garrick_fled`
+  - quest: `q_ch7_village` ("Nyx's People")
+- **Starting the chapter:**
+  - `GameSession.BeginChapter7()` (scene `Wildwood`, arrival `chapter7`).
+  - Chapter VI's end card now says "Continue to Chapter VII" (it still falls back to "to be continued" if the scene isn't in the build).
+  - Saving after Chapter VI's end is allowed again once VII has started.
+- **The rags** come off from Chapter VII: `ItemDefinition.StuckOn` = `cannotRemove` while the chapter hasn't started.
+- **Title menu:**
+  - The save list now says "Chapter VI" / "Chapter VII". **Bug fixed:** Pit saves used to show as "Chapter V".
+  - A Chapter VII save no longer shows the Pit backdrop; the night forest comes in E19.
+- **Search level:**
+  - `SearchLevel` (plain C#) and `WildwoodTuning`:
+    - spotted → the next whole star, then rises while seen; a found body +1, a peaceful kill +2
+    - after 20 s unseen it falls (faster standing still, faster again in cover); sleeping and hiding places take stars off
+    - a region change keeps half
+    - campfires save only at ≤ 1 star
+    - searchers 0/2/3/5/6/8, eased after 3 deaths since the last save
+    - "five stars shaken off" is reported once
+  - HUD: a fourth round gauge "Search" (eye icon `hud_search`, drawn in code) in the heat gauge's slot, labelled "n/5". It pulses red while someone sees you.
+- **WildwoodManager:**
+  - Regions are `WildwoodRegion` roots; only the hero's is active.
+  - Hunters will call `ReportSeen(firstSight)` and cover sets `InCover` (step B4).
+  - The stars persist in the flags, so menu saves keep them.
+  - Region changes are one way, through `RegionExit` (a box checked by position: **the hero has no Rigidbody, so trigger events never fire**). The new region gets a story save at its start.
+  - Campfires: `WildwoodCampfire` saves at ≤ 1 star and opens the "Hidden Camp" window (sleep until dusk/dawn, cook). `HeroRest.SleepHidden` lowers the stars by the hours slept. The service `c7_hide_sleep` is ready for bushes and huts.
+- **Scene:**
+  - Built by `Editor/WildwoodBuilder.cs`, menu "Ashvale/Build Chapter VII Wildwood (scene)": `Scenes/Chapter7 Wildwood/Wildwood.unity`, in the build settings.
+  - 5 walled 240 m regions, 1 km apart, each with its own baked NavMesh:
+    - each has a start, an exit north and 3 hidden campfires (the hamlet has none)
+    - region 1: the river and the great road
+    - region 3: fen pools
+  - This first layout uses the Kenney nature kit; the Blender forest kit is step C.
+- **Verified in play:**
+  - start → region 1 with its story save; spotted → 1 star
+  - campfire refuses at 3 stars, saves at 0
+  - exit → region 2 with stars 4 → 2 and a save
+  - menu save and load keep the place and the stars
+  - death loads the last save
+  - EditMode **223/223**
+- **Play-test lesson:** the Title scene switches to the newest slot on load. Set the test slot after Title has loaded; the first run here overwrote slot 1, which was restored from the backup, byte-identical.
+
+## 2026-10-29: Chapter VII step B4 (seeing, hiding, knockouts)
+- **`Stealth`** (plain C# rules, tested):
+  - sight cone 120°; sight range = base × daylight (night 40 %, eased through dawn 5–7 and dusk 18–20)
+  - a hunter's torch shows 7 m at night; a hero carrying a light is seen from 22 m
+  - rain −35 %, fog −40 %
+  - cover hides the hero unless a hunter is within 2.5 m
+  - awareness fills in 0.35 s up close, 1.6 s at the edge of sight (×1.5 running)
+  - running is heard at 12 m, walking at 3 m (rain halves both)
+  - "behind" = more than 110° off the hunter's facing
+- **`HunterSenses`** (goes on a hunter's `EnemyAI`, which becomes `Passive`: no more "aggro by radius"):
+  - **Spotting:** a full awareness meter means spotted. He shouts, `Notice(true)` alerts his pack, and the stars jump (`ReportSeen`). While chasing and seeing the hero, the stars keep climbing.
+  - **Losing the trail:** out of sight, he goes to the **last-seen point** (new `EnemyAI.ChasePoint`; the AI used to always know where the hero was). After 7 s unseen he gives up ("Lost him...") and turns `Passive` again (new `EnemyAI.GiveUp`). **Without that, the walk home re-aggroed him at once.**
+  - **Noise:** hearing the hero makes him half aware and turn to look.
+  - **Bodies:** a knocked-out or dead body of his kind in his cone is found once (+1 star).
+  - **Peaceful folk** never fight: spotting the hero, they shout and alert hunters within 25 m. Killing one (a hit by the hero) is +2 stars.
+- **Knockouts:**
+  - New `Damageable.Intercept` (first say on a blow): a hit from the hero, from behind, on an unaware hunter knocks him out instead of hurting him.
+  - The AI is off and he lies down (new `CharacterAnimator.KnockDown` / `GetUp`, the Die/Revive triggers); the hero gets +30 XP.
+  - He wakes after 330 s; with the hero within 30 m he shouts (+1 star).
+  - One more blow while he's down kills him.
+- **Cover** (`WildwoodCover`):
+  - Every bush and stand of tall grass in the scene has a radius. The hero inside it, and not running, is hidden.
+  - **Large bushes are thick:** a right-click opens "Thick Bush", where he can sleep (`c7_hide_sleep`).
+  - The dark with no light in his hand counts as cover too, for the stars falling.
+- **`SightCone`:** a fan on the ground under each hunter within 40 m, as far as he sees right now. Pale when calm, amber when wary, red when he sees the hero.
+  - Not yet checked on a real screen: the MCP game view is only 500×106.
+- **XP for stealth:** a knockout +30; a region left without a single star +250 (plus the "Nobody saw" flag).
+- **Verified in play** (a City Guard with `HunterSenses` as a stand-in hunter):
+  - spotted in the open at noon (12 m)
+  - hidden in a bush 17 m away: he went to the last-seen point and lost the trail in ~7 s
+  - a knockout from behind (no damage, AI off)
+  - a second hunter found the body (+1 star)
+  - a blow on the downed man killed him
+- EditMode **226/226**. User saves byte-identical after the tests; the test slot was deleted.
+- **Next: B5**, the four hunter kinds as real enemies, search parties spawned by the stars, trackers' dogs on the trail.
+
+## 2026-10-29: Chapter VII step B5 (the hunters: kinds, patrols, search parties, dogs)
+- **Hunter kinds** (`HunterKinds.cs`, `HunterSpec`), with enemy definitions in `Data/Enemies/Wildwood/ww_*` made by the builder. The looks are stand-ins from the Vellmark people until step C8's Blender models.
+
+  | Kind | Name | HP / damage | Notes | Look |
+  |---|---|---|---|---|
+  | Adventurer | Bounty Hunter | 170 / 16 | | warrior |
+  | Archer | Bounty Archer | 110 / 13 | ranged, 14 m | rogue_f |
+  | Volunteer | Village Volunteer | 60 / 6 | a **caller**: spotting the hero, he shouts the others in (40 m) and runs | commoner |
+  | Guard | Road Warden | 240 / 20 | armour 8 | guard |
+  | Tracker | Tracker | 140 / 14 | | rogue_m |
+  | Hound | Tracker's Hound | 70 / 10 | 5.6 speed; **nose** (smells him within 6 m, cover or not, unless he's in water) | the wolf model, brown |
+  | Traveller | Traveller | – | peaceful | merchant |
+
+  They are stronger than the hero out of the Pit, as designed. Pack alert radius 18 m.
+- **`HunterPatrol`**, how a hunter moves while not chasing, at a walk (new `EnemyAI.IdleSpeedShare`, `IsIdle`, `SetHome`):
+  - route loop with pauses, or a post looking down the road
+  - search: combs around the last-seen place, widening to 28 m
+  - trail: a dog follows `HeroTrail`
+  - flee: volunteers and travellers run from the hero
+  - he stops to look while half aware
+  - his home follows him, so a chase given up ends near where it started
+- **`SearchDirector`** (on the manager; no hunters are saved):
+  - **The region's own:** each region's `PatrolMarker`s become their groups when the region begins (day-only ones only by day).
+  - **Search parties by stars** (`SearchParties.Wanted`): 0/2/3/5/6/8, 60 % at night, at most 8; three deaths since the save make them fewer, at 85 % health.
+    - They come in pairs by region: road = warden + volunteer or two volunteers; pines = adventurers and archers; marsh = tracker + hound; old wood = a mix.
+    - They spawn 35–60 m away, off camera, with no line of sight to the hero, and search the last-known place; dogs go on the trail.
+    - When the stars fall, the far, unseen ones leave one at a time.
+- **The trail:**
+  - `HeroTrail` (tested): a mark every 2.5 m, the last 120 kept, each fading after 240 s.
+  - **Water breaks it.** `WildwoodWater` areas cover region 1's river shallows (a box) and the fen pools (ellipses).
+  - The manager keeps `LastKnown` (where he was last seen).
+- **Placed patrols:**
+  - region 1: a warden posted at the crossroads, two wardens walking the road, two volunteers out by day
+  - region 2: two adventurers, plus an adventurer and archer out by day
+  - region 3: a tracker and hound
+  - region 4: an adventurer and archer, a tracker and hound
+- **Bug fixed during the test:** a searcher's random spot used a sphere, so its height was off by up to ±10 m. It missed the NavMesh, and the searcher stood still. Now it's a flat circle.
+- **Verified in play:**
+  - region 1's patrols walk their routes at a walk
+  - 3 stars brought 5 searchers in out of view (55 m, off camera), and they combed toward the last-known place
+  - in region 3 a hound followed a 40 m trail to the hero and attacked with its tracker; the stars rose
+- EditMode **228/228**; user saves byte-identical; the test slot was deleted.
+- **Open:**
+  - Chapter I already has **Garrick, the smith in Ashvale**, who will meet the hero again in IX, and the bounty hunter is "Garrick Thorne". Renamed: the bounty hunter is now **Varek Thorne** (the user chose it, 2026-10-29); flag `ch7_varek_fled`.
+  - The peaceful travellers and carts come with region 1's road (C10).
+
+## 2026-10-29: Chapter VII steps B6 + 3c (hiding places, night and weather)
+- **`HidingPlace`** (hollow log, hollow under a rock; the overturned cart comes with region 1's road in C10):
+  - Click it, crawl in (fade and a line), an hour passes, and the stars drop by 3 (`SearchLevel.HidingPlace`).
+  - **Once per place**, remembered in the save (`ch7_hid_<id>`). After that: "It's the first place they'd look now."
+  - Refused while any hunter sees him or is chasing him.
+  - Six per region on a loose grid (24 in all; Kenney rock and log stand-ins); the rock blocks the way.
+- **`WildwoodWeather`** (on the manager):
+  - **Rain** comes in seeded spells: each 6-hour block has a 30 % chance of a 2–5.5 h shower (`RainAt`, tested). The first block of the chapter (`ch7_start_hour`) is dry.
+  - Rain ramps in and out. It sets `WildwoodManager.Rain` (sight −35 %, footsteps heard half as far), greys the sky (`Overcast`), closes the fog a little (`StormFog`), falls around the hero, and the rain ambience plays. Lines: "Rain... a good time to move" / "The rain eases off".
+  - **The marsh** (region 3) is always in grey-green fog.
+- **`RainParticles`** (VFX): the coast's rain and splashes moved into a shared helper; `CoastWeather` uses it now (same numbers).
+- **`HunterTorch`:** after dusk each hunter carries a flickering warm point light (7 m, no shadows) while up. Only within 70 m of the hero, at most 6 lit a frame. Night sight: 7.2 m with a torch.
+- **Sound:** the Wildwood scene now has music and ambience in `AudioDirector`: the homestead's forest music until E18's own, night or village ambience, rain over it when raining.
+- **Verified in play:**
+  - at night the day-only volunteers stay home and the wardens' torches burn
+  - with the hero's torch put away they see 7.2 m; carrying it, 22 m
+  - a hiding place at 4 stars → 1 star, +1 h, and a second try is refused
+  - rain set in at the seeded hour (sky grey, fog in, a warden's sight 18 → 15.2 m at 45 % rain)
+- EditMode **229/229**; user saves byte-identical; the test slot was deleted.
+- Not checked in play: the marsh fog and the coast rain after the refactor (same numbers, moved code).
+
+## 2026-10-29: Chapter VII step 4b (Nyx's map)
+- **`UI/NyxMap`** (Tab in the Wildwood, or left-click the map in the bag):
+  - **The sheet** is one tall page in ink on old paper, drawn in code at 600×1200: the river at the bottom, the great road (dashed), the trail through the pines, round crowns by the road, little pines, the fen's water dashes, big old trees, a dotted way north and **a red X** at the top.
+  - **Nyx's notes** in the margins:
+    - cross the road at night or by the culvert
+    - pines: woodcutters and adventurers
+    - wade the fen, the dogs lose you
+    - the old wood is quiet
+    - "my people"
+    - the four marks (wolf · moon · raven · eye) for the door puzzle
+  - **No hunters on it.** Where you are is a **red pencil circle** (22 m) that drifts up to 14 m around your real place.
+  - It turns with the camera like the other maps, and the sheet slides so the circle stays in the middle of the window.
+  - `OnSheet` maps each region's ±120 m to one of four bands (the hamlet is the top tip).
+- **Items** (Quest, bound; `Data/Items/Wildwood`, in the GameDatabase):
+  - `item_nyx_map` "Nyx's Map"
+  - `item_nyx_letter` "Sealed Letter" (handed to Maren in D16)
+  - Given at the chapter's first arrival until Nyx's farewell scene (D17) hands them over.
+- `MapWindow`: Tab in the Wildwood opens Nyx's map.
+- **Verified in play:**
+  - both items in the bag at the start; Tab opens the map
+  - in region 3 the circle sat in the middle of the window, at the bottom of the fen band
+  - the sheet image checked at full size
+- EditMode **229/229**. User saves byte-identical; the test slot was deleted.
+- **Step B is done.** Next is step C (the Blender forest kit, characters, animals, the regions); Blender approvals are batched.
+
+## 2026-10-29: Chapter VII step C7 (the Wildwood forest kit, approved and in the scene)
+- **`Blender/tools/forest_kit.py`** builds **43 pieces** (`Blender/ForestKit.blend`), stylized low-poly and flat shaded, 18–364 faces each:
+  - **trees:** Oak, OakB, Birch, Pine, PineYoung, DeadTree, AncientTree, Stump, FallenLog
+  - **undergrowth:** Bush, BushThick, TallGrass, Fern, Reeds, Flowers, Mushrooms
+  - **rocks:** Rock, RockB, Boulder, Stones
+  - **hiding places:** HollowRock, HollowLog, OverturnedCart
+  - **the road:** Bridge, Culvert, GuardPost, Poster (the wanted poster), Signpost, Fence
+  - **the marsh:** Boardwalk, Lilypads, MarshPool, Cattails
+  - **camps:** CampRing, LogPile, Chopblock, Tent
+  - **the hut:** Hut (5×4 m log cabin, door at the front), HutBed, HutTable, HutShelf, HutChest, Hearth
+- Run: `blender -b --factory-startup --python forest_kit.py -- build render`, then `-- export`.
+- Previews: `Blender/previews/forestkit_<group>.png` and `forestkit_scene_road/pines.png`. Before showing them I fixed four of my own mistakes: the cart's parts floated apart, the log end stuck out as a flap, the tent halves didn't meet, and the scene's river was hidden. **The user approved all of it (2026-10-29).**
+- **Exported** to `Art/ForestKit/FK_*.fbx`, outside Resources: the scene is built in the editor. No `.fbm` folders.
+- **`Editor/ForestKitSetup`** (menu Ashvale/Chapter 7/Set Up Forest Kit Materials) makes one URP Lit material per piece of the script's **SPEC table, read straight from forest_kit.py** (a regex), so the colours can't drift apart. Smoothness = (1 − roughness) × 0.6; water 0.95. Models import without colliders.
+- **`WildwoodBuilder` builds from the kit now** (the Kenney nature models are gone from Chapter VII):
+  - **Trees** by region with weights:
+    - road: oaks, birches
+    - pines: pines
+    - fen: dead trees, birches
+    - old wood: ancients among oaks and pines
+    - hamlet: ancients, oaks
+  - Every tree has a trunk collider. Every tree except the bare dead ones also has a **canopy collider** on the Wall layer, all above head height (so walking and the hunters' sight are untouched), plus an `OcclusionGroup`: the camera's line to the hero ghosts the whole tree. Logs and stumps too.
+  - **Cover:** 260 bushes, thick bushes and tall grass per region (reeds and cattails in the fen), plus ferns, flowers and mushrooms. Rocks and boulders are solid.
+  - **The road:** the guard post and the wanted poster at the crossroads, a signpost, a culvert under the road, fence runs.
+  - **The fen:** kit pools (scaled; their water areas match), lilies, cattails, reeds, a three-plank boardwalk across each.
+  - **Campfires** are the kit's ring with a log pile.
+  - **Hiding places** use the kit (rock, log; region 1 has the overturned cart), with blockers at their backs (the openings face +Z: Blender's −Y).
+  - **A hut in every forest region:** solid walls with the door gap at +Z, furniture inside, `OcclusionGroup`. Loot and occupants come in C14.
+- Scene 24 MB. Checked with a 1600×900 camera render: the road crossroads, a hut among pines, the fen pools with boardwalks, the old wood's giants.
+- **Verified in play:**
+  - the NavMesh path from region 1's start to its exit is complete (235 m)
+  - standing under an oak, the camera's ray hits its canopy and the tree ghosts
+  - a hunter 8 m away still sees him under the trees
+- EditMode **229/229**. User saves byte-identical; the test slot was deleted.
+- **Next:** C8 (the hunters', travellers', villagers', chief's and council's characters), C9 (wolf, bear, boar, snake, spider).
+
+## 2026-10-29: Chapter VII steps C8 + C9 (the people and the animals, approved and in the game)
+- **People** (`Blender/tools/ch7_people.py`, on ch6_staff → prisoners → people → act3 tools; KayKit bases, recoloured palettes, bone accessories). **13 people, approved by the user (2026-10-29)** after one round of fixes:
+
+  | Id | Who | Look |
+  |---|---|---|
+  | ww_adventurer | Bounty Hunter | warrior_m, red bounty sash, rope |
+  | ww_archer | Bounty Archer | rogue_f, longbow, quiver |
+  | ww_volunteer | Village Volunteer | commoner_m, pitchfork |
+  | ww_guard | Road Warden | the watch, an **olive tabard with a yellow band** (fix: it looked like the hunter) |
+  | ww_tracker | Tracker | **warrior_b**, bearded, fur mantle, hatchet, rope (fix: it looked like the runner) |
+  | ww_traveller | Traveller | merchant, backpack |
+  | varek | Varek Thorne | long dark-green hooded cloak, bow on the back, quiver, scar across the cheek |
+  | maren | Maren Grau | mage_m base, charcoal, grey hair and beard, scars, a dagger |
+  | rogue_runner | the runner | satchel |
+  | rogue_archer | the trader | plum, bow, quiver, satchel |
+  | rogue_thief | the young thief | rag hood, knife |
+  | council | a ruler in shadow | near-black robe to the ground, high collar |
+  | messenger | messenger | grey, sealed scroll |
+
+  - Exported to `Art/Chapter5/V_*.fbx` (`.fbm` folders deleted); prefabs `V5_*` via the new `VellmarkVisualsBuilder.Chapter7` (menu "Build Chapter VII people"); attack clips per person.
+- **Animals** (`Blender/tools/ch7_animals.py`; previews `ch7_animals.png`), **approved**:
+  - **Hound:** the wolf made heavier, broader muzzle, dropped ears, a leather collar with an iron ring (my own fixes: the collar first floated off, then sat on the snout).
+  - **Bear:** shoulder hump, round ears, pale muzzle, claws.
+  - **Boar:** bristle ridge, tusks, snout disc.
+  - All three exported to `Resources/Creatures/{Hound,Bear,Boar}.fbx`. Wolf, Cobra and Spider are reused.
+- **In the game:**
+  - The hunters' definitions use the new looks; the hound uses its own model.
+  - `HunterKind` (append): Wolf, Bear, Boar, Snake, Spider, with `HunterSpec.animal`.
+  - Enemies: `ww_wolf` 75/9, `ww_bear` 380/26 (armour 4, knockback 2), `ww_boar` 130/15 (aggro 6), `ww_snake` (Fen Adder, poison), `ww_spider` (Marsh Spider, poison).
+  - **`WildAnimal`:** an animal goes for whoever living is nearest (the hero or a hunter, via `AltTarget`). Animals never raise the stars.
+  - **Hunters bitten by an animal turn on it** (`HunterSenses`, before damage). Volunteers and travellers run instead. While fighting a beast a hunter doesn't chase or "lose" the hero.
+  - **Fix:** hunters pulled into a chase by a pack alert used to know where the hero was. They now search from where they stand.
+  - `PatrolMarker.nightOnly`; `SearchDirector.SpawnAnimal`.
+- **Placed animals:**
+  - road: boars, a wolf pack by night
+  - pines: a bear's den, boars, wolves by night
+  - fen: four adders in the reeds, three spiders
+  - old wood: a bear, four wolves by night, two spiders
+- **Verified in play (region 2):**
+  - every patrol and animal came out with its look
+  - with the hero far off, the bear went for a bounty hunter 6 m away and the hunter fought back (bear 380 → 349, hunter 170 → 122); the stars stayed 0
+  - a camera render showed the fight
+- EditMode **229/229**. User saves byte-identical; the test slot was deleted.
+- **Next:** C10–C14 (the road with carts and travellers, each region's own places, the boulder puzzle, the huts' loot and folk).
+
+## 2026-10-29: Chapter VII steps C10–C14 (the road, the camps, the hidden door, the huts)
+- **C14 huts:**
+  - **`HutStash`** on each hut's chest (a container `Corpse`), fixed contents per region. **What's taken is remembered as a bitmask in the flags** (`ch7_stash_<hut id>`; bit 30 = the coins), so save/reload never refills it.
+    - road: shortsword, leather boots, bread, waterskin
+    - pines: boarding axe, studded vest, cooked meat, berries
+    - fen: rondel dagger, leather gloves, salted fish, waterskin, a potion
+    - old wood: hunting spear, leather cap, apples, potions
+  - **Folk** in the road and fen huts (`PatrolMarker.sleeper` → `HunterSenses.sleeper`): asleep in bed from dusk to dawn (they see nothing, AI off, lying down). **Running within 5 m or a blow wakes them**; by day they're awake and shout if they see you.
+  - **The hut bed** (`WildwoodCover`, label "Hut Bed"): sleep there when nobody who lives there is within 6 m.
+- **C10 the road:**
+  - **`RoadCart`:** 2 covered wagons (the game's Wagon) drive the great road to and fro and wait 10 s at the ends. Hooves and wheel creaks are heard.
+  - **The carter watches ahead** (a cone, awareness like a hunter's): spotting the hero he shouts, the stars jump, and hunters within 35 m come (new public `HunterSenses.AlertAround`).
+  - **Riding hidden:** right-click a cart **from behind**, unseen, and the hero climbs under the canvas. Hidden: hunters' senses skip him, the trail breaks, he counts as in cover. He gets off at the end of the road.
+  - Travellers on foot by day both ways.
+- **C11 the pines:** two woodcutters' camps (tent, log pile, chopping block, fire ring, stumps) with a woodcutter by day (peaceful, he shouts).
+- **C13 the hidden door** (Blender, **approved**: `FK_RockHill`, `FK_DoorBoulder`, `FK_MarkPost`, `FK_MarkRing` added to forest_kit.py, group "door"; exported):
+  - The hill sits at region 4's north edge, its mouth toward the start, with solid rock colliders and the boulder in the mouth (a carving `NavMeshObstacle`). Four posts with turning plates stand in a row before it, and there's a clearing for Varek's fight.
+  - **`MarkPlate`:** a click turns a plate a quarter.
+  - **`HiddenDoor`:** the top signs left to right must read **wolf, moon, raven, eye**. Then the boulder rolls 3.2 m aside (with a rumble), the obstacle goes, and **the way in** (region 4's exit, now inside the hill) opens. Saved as `ch7_door_open`. (Tested: `TopSign`, `Solved`.)
+  - Region 4 no longer has a plain north exit.
+- **Verified in play:**
+  - **region 1 at night:** the hut dweller asleep in bed; took the shortsword and the coins beside him (he slept on); saved and loaded, and the chest didn't refill; climbed into a cart from behind and rode hidden (no stars, no trail); getting off left the hero on the NavMesh, visible
+  - **region 1 at noon:** standing in the road ahead of a cart, the carter spotted him; stars 2.6, three wardens coming
+  - **region 4:** a path to the posts, the way in blocked while shut; turning the plates to wolf-moon-raven-eye rolled the boulder (path into the hill complete); walking in took him to region 5 with its story save
+- EditMode **230/230**. User saves byte-identical; the test slot was deleted.
+- **Step C is done.** Next is step D: D15 Varek Thorne's boss fight, D16 the rogue hamlet (Maren, the letter, the gear picks), 16b the four new spells, D17 the cutscenes.
+
+## 2026-10-29: Chapter VII steps D15, 16b, D16 (Varek's fight, the four spells, the hidden hamlet)
+- **D15 Varek Thorne** (`VarekFight`, in region 4's clearing before the posts):
+  - **Fix:** the clearing was first placed behind the hill; it is now in front of the posts.
+  - Walking into the clearing (until he has fled) starts it. Varek (`ww_varek`, V5_varek, ranged, 700 HP) and his big grey hound (`ww_varek_hound`) come from the door side. An 18-piece ring of carving `NavMeshObstacle`s closes, the boss bar shows, and `WildwoodManager.BossFight` holds the stars still with no searchers.
+  - He can't die (`HealthFloor` 30 %). At the floor: smoke, gone with the dog, "We'll meet again", `ch7_varek_fled`, +400 XP, the ring opens.
+  - A death reloads the save, and the fight starts again.
+- **16b the spells** (`Skills/WildSpells`; new `SkillKind`s MendingRain, WardOfThorns, Hailstorm, appended):
+  - **Mending Rain:** heals 60 × spell power over 5 s, with glowing rain.
+  - **Ward of Thorns:** `ThornWard` via `Damageable.Intercept`. An 8 s shield soaks 50 × spell power of blows; melee attackers within 3.2 m take 8.
+  - **Shadow Lance:** the Lance kind, Necrotic, 45 damage, piercing, range 12.
+  - **Hailstorm:** 3 s on the cursor's spot, r 4, 40 damage in ticks, slow ×0.6.
+  - Data in `Data/Skills/Wildwood`, books `item_book_skill_ww_*`. **Icons are stand-in copies** of holy light, soul tether, frost lance and glacial burst until their own are drawn.
+- **D16 the hamlet** (region 5, under the hill):
+  - **The cavern:** a dark ring of rock 48 m across (`DayNightLighting.Underground` 0.85 while there, no rain), entered by the passage from the door. A fire in the middle; 8 torch posts with lights; a lived-in hut (nothing to search); two tents; the trader's table and shelf; Maren's three chests by the far wall.
+  - **People** (`HamletPeople` spawns them; NPC assets plus dialogues, **the lines are Claude's** for the user to correct):
+    - Maren Grau
+    - **Tam** the runner (tells about the Greyspine)
+    - **Brielle** the archer-trader (government men killed her brother)
+    - **Wren** the young thief (he's seen your poster)
+    - Tam, Brielle and Wren are names Claude made up.
+  - **Quests:**
+    - `q_ch7_village`: done on arrival; flag `ch7_hamlet_reached`
+    - `q_ch7_letter` "The Sealed Letter"
+    - `q_ch7_onward` "Over the Greyspine"
+  - **Fixes:** the builder's quest list returned early (the new quests never reached the database), and arriving straight in region 5 came before the quest log was ready.
+  - **Maren's dialogue:**
+    1. "Who sent you?" (if you killed an innocent, he says "Our people don't kill the innocent" first)
+    2. → "Nyx" → "Prove it" → the letter (taken) → Nyx's coded words → "It's begun, then" → the chests
+    3. Leaving before choosing: "Take what you need first."
+    4. With the gear taken: "Where are you going?" → home to Ashvale, "enough adventure" → over the Greyspine (the road would be shorter but you can't use roads) → **the map** (`item_greyspine_map`)
+  - **`UI/HamletGearWindow`:**
+    - choose **2 of 4 spellbooks, 1 of 4 weapons** (sabre, mace, rondel dagger, ember staff), **1 of 3 kits** (fighter's, rogue's, mage's: four pieces each)
+    - food and water come with it; Confirm is final (`ch7_gear_taken`)
+    - **a Soldier's Pack (8 slots) is put on first** if a bag slot is free (he lost his bags in Vellmark), so it all fits; else it says how many places are missing (new `HeroInventory.WearBagNow`)
+  - **The end:** `chapter7_done`, the chapter-end save, the **Chapter VII card**, then "to be continued: Chapter VIII". A Chapter VII end save shows the card again on load, and further saves are blocked.
+- **Verified in play:**
+  - **Varek:** the fight started in the clearing (boss bar, stars still); beaten to the floor, he fled; flag set, XP given, ring open
+  - **spells on a bounty hunter:** Shadow Lance 62; hail ticking and slowing ×0.6; the rain healing; the ward soaking a 20-damage blow
+  - **the hamlet:** four people out, the first quest handed in; Maren's real dialogue run through (letter taken, the chests opened, "take what you need first"); the pack put on and the gear in it; the last talk gave the map and the card, and the chapter is done
+- EditMode **230/230**. User saves byte-identical; the test slot was deleted.
+- **Next: D17**, the cutscenes:
+  - the council
+  - the posters
+  - the flight across the river
+  - Nyx's farewell
+  - three region transitions with Varek reading the signs
+  - the boss's arrival
+  - the rock door
+  - Maren reading the letter
+  - the farewell
+  - and all of them in the gallery
+
+## 2026-10-29: Chapter VII step D17 (the cutscenes)
+- **`Scripts/Cinematics/WildwoodCutscenes.cs`** (new). Base class `WildScene : StoryScene`: while a scene plays, the forest's enemies hold still and the hero can't be hurt. The lines are Claude's, for the user to correct.
+  - **The opening** (played once a game on the first arrival in region 1; flag `ch7_opening_seen`; each scene starts the next):
+    1. **The Council** (`CouncilScene`): a stone hall with columns and high windows (the builder's switched-off set `Cutscene Sets/Council Hall` at x −2000, built from the town and dungeon kits). A long table with a ring of candles, cold moonlight. Four rulers as dark shapes, no faces. Two messengers come in: the Sword is free and the Governor dead; the Shadow is out of the Pit. "Then the plan changes. Find them. All three."
+    2. **Wanted** (`WantedScene`): at the crossroads poster on the road (the user's choice), travellers reading it and wardens on the road. Title: "Every road. Every post."
+    3. **Across the River** (`FlightScene`): by night, the hero and Nyx wade the river at region 1's south edge, with torches on the bank, and hide under the trees.
+    4. **Nyx's Map** (`NyxFarewellScene`): at first light she hands over the map and the letter, gives the coded words, and leaves. Then the title "Chapter VII · The Wildwood".
+  - **The Pinewood / The Fenmire / The Old Wood** (`RegionScene`): played on arriving in regions 2–4 (`WildwoodManager.NextRegion`, after the region's save). A look round the region, then Varek Thorne and his hound reading the tracks the hero left.
+  - **Varek Thorne** (`VarekArrivalScene`): `VarekFight` now plays it when the hero enters the clearing; the fight begins when it ends. This replaced the old message line.
+  - **The Door in the Hill** (`DoorOpenScene`): the camera watches the boulder roll aside (`HiddenDoor.Open`; the two old messages were removed).
+  - **The Letter** (`MarenLetterScene`): Maren's "read" choice (the coded words) now ends the dialogue with `c7_letter`. He burns the letter in his scene, and its end opens the chests window. The old "words" dialogue node was removed; its text is in the scene.
+  - **Over the Greyspine** (`HamletFarewellScene`): `c7_leave` plays the farewell (the back way, up into the cold), and its end does the chapter end (`HamletStory.EndChapter`: the map, the Done flag, the save, the card).
+- **The gallery:** a **Chapter VII page** with 12 entries (the 11 scenes plus the chapter card). It uses a new loader, `OnWildwood(region, place, play)`: the right region, Varek's fight off, the door shut or open as needed, the hero placed. `HiddenDoor.Replay()` lets the gallery roll the boulder again. All the `SeenAs` keys are added, and `GalleryTests` now knows the region scenes start with their region's name.
+- **Checked in play** (test slot 4, and the gallery run through):
+  - the opening chain through to the title, with the flag set and the hour override cleared
+  - the region 2 scene
+  - Varek's scene and then the fight
+  - the door scene
+  - the letter scene, then the chests window
+  - the farewell, then the card
+  - all 12 gallery entries
+  - shots fixed after looking: faces too close (these characters' big heads need ~3.5 m), the poster's face was on its +Z side, the river scene sat outside the region, the rulers are now dark shapes, a messenger shot showed the back of his head, and a "collection modified" error when holding the enemies
+- EditMode **230/230**. User saves byte-identical (slot 1, `.bak`, `seen_cutscenes.json` restored from the backup); the test slot was deleted.
+- **Open for the user:**
+  - read and correct the lines
+  - the poster shows the kit's plain "face" shape, not the hero's portrait
+  - Maren holds no letter model (the burning is a few small flame bursts)
+- **Next: step E:**
+  - forest music rising with the stars, and life sounds
+  - the title backdrop (night forest with torches)
+  - 4 achievements + medallions
+  - a balance play test
+
+## 2026-10-29: Chapter VII step E (music, forest sounds, title backdrop, achievements)
+- **Downloads** (all with the user's OK, kept outside the repo in the session's scratchpad): FluidSynth 2.6.1 and FluidR3Mono_GM.sf3 again (MuseScore v3.6.2; the `master` path is now an HTML page), plus five CC0 OpenGameArt packs (credited in `Art/CREDITS.md`).
+- **The forest's music** (`Tools/render_dark_music.py`, `forest(level)`, seed 3201): E minor at 76 bpm, 16 bars (50.5 s). All three tracks play the same base note for note (low strings and drone, harp, an alto flute line, a far horn), so the layers cross-fade cleanly.
+  - `Wildwood`: the base alone. Plays at 0–1 stars, in the hamlet, and on the title.
+  - `WildwoodTense`: adds a cello eighth-note pulse, a high string tremolo and a low drum. Plays at 2–3 stars.
+  - `WildwoodHunt`: adds taiko, timpani, tom fills and brass on the changes. Plays at 4–5 stars and in Varek's fight.
+  - The tense and hunt tracks are rendered at the calm track's gain (`Piece.gain_of`), so the base doesn't jump when a layer comes in.
+  - `MusicKind` appended: `Wildwood`, `WildwoodTense`, `WildwoodHunt`, with synth fallbacks.
+  - `Wildwood/WildwoodMusic` (plain C#, tested) picks the layer. A layer comes in at once and drops out only after 8 s below its stars.
+  - `AudioDirector` changes between the three at the same point in the loop (`timeSamples`). Checked in play: the layers were 1 sample apart.
+- **The forest's sounds:**
+  - **Ambience:** `AmbienceKind.Forest` by day (Spring Spring's birds and wind, made seamless, −27 LUFS) and `ForestNight` (Wolfgang_'s crickets loop). Rain still covers everything; the hamlet keeps the village bed.
+  - **New `SfxKind`s**, appended:
+    - `Bark`: rubberduck ×2.
+    - `Howl`: rubberduck.
+    - `TwigSnap`: rubberduck's wood cracking ×4, high-passed.
+    - `Owl`: synthesised, a tawny owl's hoots.
+    - `Horn`: two French horn calls rendered with FluidSynth.
+    - `WaterFlow`: rubberduck's flowing-water loop.
+  - **`Audio/WaterSound`** (new): a rectangular water source heard from its nearest bank (a positional loop, the 3 nearest play). The river in region 1 has one.
+  - **`Audio/Footsteps`** in the Wildwood:
+    - wading splashes instead of a step
+    - on grass or dirt a twig snaps sometimes: 4 % of steps walking, 20 % running
+  - **`HunterSenses`:** a hound barks when it spots the hero and bays every 2.5–5 s on the chase. It no longer "shouts" words.
+  - **`HunterTorch`:** a lit torch crackles (`FireSound`).
+  - **`Wildwood/ForestSounds`** (new, on the manager):
+    - owls at night, not in the rain
+    - wolves howling at night from the region's real wolves
+    - a farm dog far off by the road at 0–1 stars
+    - the hunters' horn from the nearest hunter when the search climbs to a new star from 2 up (30 s cooldown)
+    - in the hamlet, low murmurs from its people
+  - **The hamlet's** hearth and 8 torches crackle.
+- **Title backdrop** (`WildwoodBuilder.BuildTitle`, menu "Ashvale/Build Chapter VII title backdrop (scene)" → `Scenes/Chapter7 Wildwood/WildwoodTitle.unity`, in the build settings):
+  - the pinewood round a small clearing, with a cold moonlight
+  - three hunters (guard, tracker, volunteer) walking their rounds with flickering torches (`World/TitleTorchWalker`, scenery only)
+  - `TitleScene` loads it for a Chapter VII save: night fog, the camera low among the trunks
+  - Music: the calm forest theme; ambience: the night crickets
+  - `TitleScene.SavedChapter()` now returns 7
+- **Achievements** (4, all hidden; `Platform/Achievements.cs`, 38 in all):
+
+  | Id | Name | Earned by |
+  |---|---|---|
+  | `ACH_NOBODY_SAW` | Nobody Saw | `ch7_nobody_saw` |
+  | `ACH_FIVE_STARS` | Shook Them Off | `ch7_shook_five` |
+  | `ACH_BOUNTY_HUNTER` | Not Today, Varek | `ch7_varek_fled` |
+  | `ACH_CHAPTER_7` | The Wildwood | `chapter7_done` |
+
+  - **Medallions** in `Blender/tools/achievement_icons.py`, enamel 7 (deep pine). Rendered to `Blender/previews/achievements/` (`sheet_ch7.png`), **approved by the user**:
+    - silver: a thick bush by moonlight
+    - silver: five gold stars in an arc
+    - silver: Varek Thorne
+    - gold: an ancient tree
+  - `Steam/AchievementIcons` has the earned and locked JPGs for all 38 (the other 34 re-exported byte-identical). **The user must add the 4 new achievements on the Steamworks site** (API names as above).
+- **Checked in play** (test slot 4):
+  - calm music, day ambience and the river by the start
+  - 2 stars → the tense layer, and the horn
+  - 4 stars → the hunt layer, in sync
+  - night → the crickets
+  - the hamlet: calm music after the delay, the hearth crackling, the murmurs
+  - the title backdrop with `DebugChapter = 7` (set back to 0)
+- EditMode **231/231**. User saves byte-identical; the test slot was deleted; the editor is on Title.
+- **Not done:** the full 2–3 hour balance play of the chapter (step 20) is a hand play-through, left to the user. The automated checks covered stars, saves, Varek, the door and the hamlet (steps B–D).
+
+## 2026-10-29: Chapter VII balance pass (step 20, the measured part)
+- **Measured:**
+  - **Region lengths.** Start to exit is 221–235 m on the NavMesh: about 52 s walking (4.5 m/s), about 33 s running (7.2 m/s).
+  - **A straight walk** (test slot 4) through regions 1 and 2. A level-1 hero (120 HP) was seen at the road and hunted up to 5 stars, but was never hit and reached the exit. The hunters move at 3.8–4.1 m/s: slower than the hero walking.
+  - **Paper model** (the real HeroConfig; a hero at levels 30–45 with 3 attribute points a level, the rags and a Pit weapon). The Pit takes all his spells, and the Chapter VII books come only at the hamlet.
+    - One hunter cost 5–10 % HP; the 8-strong 5-star party kills him.
+    - Varek: about 12 s for a mage (Ember at 0 mana every 0.5 s) or about 23 s for a fighter, costing 25–50 % HP.
+- **The user's choices, all done:**
+  1. **The hunters run you down.** `EnemyAI.ChaseSpeedShare` (new; its pace in a fight or a chase) is set by `HunterSenses.Configure` to `WildwoodTuning.chaseSpeed` = 1.6, giving about 6.5 m/s: faster than the hero walking, slower than him running. Hounds, animals, the peaceful and callers keep 1.
+  2. **Hounds 5.6 → 7.6 m/s** (faster than a running man), damage 10 → 14.
+  3. **The way out is watched:**
+     - `RegionExit` won't take him while a hunter is chasing within 45 m (`HunterSenses.HeroChased`). The message: "They're right behind you… shake them off first."
+     - At 4+ stars, `SearchDirector` posts a pair at the exit (`SearchParties.ExitWatch`: two wardens on the road, an adventurer and an archer elsewhere). They are brought in out of view and more than 25 m from the hero, and leave unseen at 2 stars or fewer.
+  4. **Varek 700 → 1000 HP**, his hound 140 → 200. He still flees at 30 %.
+  5. **The hunters' damage ×1.4:**
+
+     | Hunter | Damage |
+     |---|---|
+     | adventurer | 16 → 22 |
+     | archer | 13 → 18 |
+     | volunteer | 6 → 8 |
+     | warden | 20 → 28 |
+     | tracker | 14 → 20 |
+
+- **Checked in play** (test slot 4):
+  - a chasing adventurer ran at 6.6 m/s and closed from 10 to 3.5 m; the archer stopped to shoot
+  - standing in the region 3 exit at 5 stars with two chasing, he stayed in region 3
+  - with the chasers far off he went through
+  - the exit watch (adventurer + archer) stood at the exit
+- EditMode **232/232** (new `TheHunt_RunsYouDown_AndWatchesTheWayOut`). User saves byte-identical (`seen_cutscenes.json` restored from the backup); the test slot was deleted; the editor is on Title.
+- **Still for the user:** the full hand play-through for feel (how hard the chases are now, whether the exit block ever traps a player with no way to shake them; the hiding places and water are the way out).
+- **Noticed, not changed:**
+  - Maren's weapons (sabre 11, mace 10) are on the Pit's tier, low for a hero of level 30+; Chapter VIII may need a better tier.
+  - Ember (the Pit's 0-mana spell) is very strong for a high-Intelligence hero; it is Chapter VI's tuning.

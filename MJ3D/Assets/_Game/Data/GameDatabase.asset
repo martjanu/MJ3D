@@ -224,6 +224,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 86b1c38dbc4501248a00e62cc426a42e, type: 2}
   - {fileID: 11400000, guid: 20c95a6a315684d4db3438a27a906dbe, type: 2}
   - {fileID: 11400000, guid: 8bee8dfc322c9834298434d9e9f03249, type: 2}
+  - {fileID: 11400000, guid: fe814aaa33319644baa382d2dc5a202e, type: 2}
+  - {fileID: 11400000, guid: 3f8543bfd281bf141ba8fa044c4bff98, type: 2}
+  - {fileID: 11400000, guid: bc8b769a613516f4c8f04bbedde99d58, type: 2}
+  - {fileID: 11400000, guid: f3bc748d9b824114587b362038407a57, type: 2}
+  - {fileID: 11400000, guid: e4c18412dab88594c87801226a5f91c9, type: 2}
+  - {fileID: 11400000, guid: e2cacd282ae95da4b9f821865f565970, type: 2}
+  - {fileID: 11400000, guid: 5cd32e7df9dcff24185cb5069b174f79, type: 2}
   skills:
   - {fileID: 11400000, guid: 942afba4f31b42a4da5c25911dee012d, type: 2}
   - {fileID: 11400000, guid: fc1c0a3038ef05943b2978e1128963f9, type: 2}
@@ -254,6 +261,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e0791a333c90dae4b9e3ccfa75314f6e, type: 2}
   - {fileID: 11400000, guid: e97399fac89b49f4681e93f78589c38e, type: 2}
   - {fileID: 11400000, guid: 005fe898fac7a0141848ad1aa9c335f8, type: 2}
+  - {fileID: 11400000, guid: e1ce65ca8b8e26a40895e000799d6e59, type: 2}
+  - {fileID: 11400000, guid: ab112a3c268cb3b41ab6c2cb512d4f42, type: 2}
+  - {fileID: 11400000, guid: 1539ae897d6d15c488f1a61daca6aa6f, type: 2}
+  - {fileID: 11400000, guid: 0e0fccf452ea0a349b402aaec6fd1101, type: 2}
   shops:
   - {fileID: 11400000, guid: 8604de5559497c948bca16855dee65c8, type: 2}
   - {fileID: 11400000, guid: bf7da659416a52d44ab7cc9e29699539, type: 2}
@@ -362,3 +373,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8c4ae96f38a1fef4e809e97d8a020657, type: 2}
   - {fileID: 11400000, guid: 4ab94180161b5164096d403629e88cd7, type: 2}
   - {fileID: 11400000, guid: 66407b2b90bb1b64095666ee0845e9d0, type: 2}
+  - {fileID: 11400000, guid: e983509c406ec774e89e279033430aae, type: 2}
+  - {fileID: 11400000, guid: b70c85f48b8e2a14ab7c0a2ec1c35594, type: 2}
+  - {fileID: 11400000, guid: e8d19397ebee4594cabb4566b3efc49e, type: 2}

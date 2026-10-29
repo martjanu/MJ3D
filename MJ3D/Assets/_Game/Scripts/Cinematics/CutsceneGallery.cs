@@ -62,6 +62,10 @@ namespace Ashvale.Cinematics
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
             { "Chapter VI ending screen", ChapterSixEndKey },
+            { "The Council", "The Council" }, { "Wanted", "Wanted" }, { "Across the River", "Across the River" }, { "Nyx's Map", "Nyx's Map" },
+            { "The Pinewood", "The Pinewood" }, { "The Fenmire", "The Fenmire" }, { "The Old Wood", "The Old Wood" }, { "Varek Thorne", "Varek Thorne" },
+            { "The Door in the Hill", "The Door in the Hill" }, { "The Letter", "The Letter" }, { "Over the Greyspine", "Over the Greyspine" },
+            { "Chapter VII ending screen", "Over the Greyspine" },
         };
 
         /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
@@ -294,6 +298,75 @@ namespace Ashvale.Cinematics
             Add("Nyx Stands", "The Pit · the Bottom", "Fed and clean, Nyx gets to her feet", () => OnPit(81, pm => { NearNyx(pm); NyxStandsScene.Play(); }));
             Add("Out", "The Pit · floor 0", "The guards go for him; Nyx kills them all, and kicks the staff door open", () => OnPit(0, pm => { pm.EnsureNyx(true); PitEscapeScene.Play(); }));
             Add("Chapter VI ending screen", "The Pit", "Statistics card at the end of the chapter", EndingScreen6);
+
+            chapterOf = 7;
+            Add("The Council", "A hall far from anywhere", "Four rulers in the dark; two messengers: the Sword is free, the Shadow out of the Pit", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => CouncilScene.Play()));
+            Add("Wanted", "The Wildwood · the crossroads", "His face on the post, wardens on the road", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => WantedScene.Play()));
+            Add("Across the River", "The Wildwood · the river", "By night, out of Vellmark with Nyx: across the water and in under the trees", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => FlightScene.Play()));
+            Add("Nyx's Map", "The Wildwood · the River Road", "A map, a sealed letter, the words for their chief; then she goes her own way", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => NyxFarewellScene.Play()));
+            Add("The Pinewood", "The Wildwood · the pines", "The second region, and Varek Thorne reading his tracks", () => OnWildwood(Wildwood.WildwoodStory.Pines, null, () => RegionScene.Play(Wildwood.WildwoodStory.Pines)));
+            Add("The Fenmire", "The Wildwood · the fen", "The third region; Varek loses him in the water, and finds the reeds", () => OnWildwood(Wildwood.WildwoodStory.Marsh, null, () => RegionScene.Play(Wildwood.WildwoodStory.Marsh)));
+            Add("The Old Wood", "The Wildwood · the old wood", "The fourth region; Varek wonders where he's going", () => OnWildwood(Wildwood.WildwoodStory.OldForest, null, () => RegionScene.Play(Wildwood.WildwoodStory.OldForest)));
+            Add("Varek Thorne", "The Wildwood · the clearing before the hill", "The bounty hunter and his hound step out of the trees", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearVarek, () => VarekArrivalScene.Play(null)));
+            Add("The Door in the Hill", "The Wildwood · the hill", "Nyx's marks in the right order: the boulder rolls aside", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearDoor, () => { var d = FindFirstObjectByType<Wildwood.HiddenDoor>(); if (d != null) d.Replay(); }));
+            Add("The Letter", "The hidden hamlet", "Maren Grau reads Nyx's letter and burns it", () => OnWildwood(Wildwood.WildwoodStory.Village, NearMaren, () => MarenLetterScene.Play()));
+            Add("Over the Greyspine", "The hidden hamlet", "Maren's farewell, and the back way up into the cold", () => OnWildwood(Wildwood.WildwoodStory.Village, NearMaren, () => HamletFarewellScene.Play(null)));
+            Add("Chapter VII ending screen", "The hidden hamlet", "Statistics card at the end of the chapter", EndingScreen7);
+        }
+
+        /// <summary>To the Wildwood at <paramref name="region"/> (nothing saved, the opening not chained), the hero
+        /// placed, then the scene.</summary>
+        IEnumerator OnWildwood(int region, System.Action place, System.Action play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.WildwoodScene)) { Status("The Wildwood isn't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            gs.Flags.Set(Wildwood.WildwoodStory.Done, false);
+            gs.Flags.Set(Wildwood.WildwoodStory.VarekFled, true);   // no fight in the gallery (the clearing would start it)
+            gs.Flags.Set(Wildwood.HiddenDoor.OpenFlag, region >= Wildwood.WildwoodStory.Village);
+            var wm = Wildwood.WildwoodManager.Current;
+            if (SceneManager.GetActiveScene().name != GameSession.WildwoodScene || gs.IsTraveling || wm == null || wm.Region != region)
+            {
+                gs.Flags.SetNumber(Wildwood.WildwoodStory.RegionKey, region);
+                yield return Go(GameSession.WildwoodScene, GameSession.ArriveChapter7);
+            }
+            for (float t = 0f; t < 8f && (Wildwood.WildwoodManager.Current == null || Wildwood.WildwoodManager.Current.ActiveRegion == null); t += Time.unscaledDeltaTime) yield return null;
+            if (Wildwood.WildwoodManager.Current == null) { Status("The Wildwood didn't load."); yield break; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (place != null) { place(); if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SnapToTarget(); yield return new WaitForSecondsRealtime(0.3f); }
+            play();
+            yield return WaitForCutscene(3f);
+        }
+
+        static void NearVarek()
+        {
+            var f = Wildwood.VarekFight.Current;
+            if (f == null) return;
+            Vector3 at = f.transform.TransformPoint(new Vector3(0f, 0f, -4f));
+            GameSession.PlaceHero(at, f.transform.eulerAngles.y);
+        }
+
+        static void NearDoor()
+        {
+            var d = FindFirstObjectByType<Wildwood.HiddenDoor>();
+            if (d == null) return;
+            GameSession.PlaceHero(d.transform.position + d.transform.forward * 6f, d.transform.eulerAngles.y + 180f);
+        }
+
+        static void NearMaren()
+        {
+            var m = WildwoodScenes.Person(Wildwood.HamletStory.MarenNpc);
+            if (m == null) return;
+            GameSession.PlaceHero(m.position + m.forward * 2.2f, m.eulerAngles.y + 180f);
+        }
+
+        /// <summary>The Chapter VII card, in the hamlet (the gallery's version: nothing saved, back to the gallery).</summary>
+        IEnumerator EndingScreen7()
+        {
+            yield return OnWildwood(Wildwood.WildwoodStory.Village, null, () => StoryScreen.ShowChapterSevenEnding());
+            yield return null;
+            Status("Close the screen to come back.");
+            while (StoryScreen.IsOpen) yield return null;
         }
 
         /// <summary>To the galleon with the camp up (no intro), then the scene.</summary>

@@ -22,17 +22,24 @@ namespace Ashvale.Audio
         Bell,
         // 2026-10-28 (append only), Chapter VI, the Pit: the platform's chains running, wings beating, a rat's squeak, a
         // centipede's chitter, a prisoner's cough, a nail or stone scratching the wall
-        ChainRattle, WingFlap, Squeak, Chitter, Cough, Scratch
+        ChainRattle, WingFlap, Squeak, Chitter, Cough, Scratch,
+        // 2026-10-29 (append only), Chapter VII, the Wildwood: a dog barking, a howl, a twig snapping underfoot, an owl,
+        // the hunters' horn, a stream's flowing water (a loop)
+        Bark, Howl, TwigSnap, Owl, Horn, WaterFlow
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
     public enum MusicKind { None, Title, TownDay, TownDay2, TownNight, Cave, CaveDeep, Boss, TitleDesert, DesertDay, DesertNight, Temple, Canyon, DesertBoss, Siege, Crossing, CoastDay, CoastNight, TitleCoast, Voyage, VoyageNight, VoyageBattle, Kraken, GhostShip, VellmarkDay, VellmarkNight, TitleVellmark, VmHarbour, VmGuild, VmCrownHill, VmGardens, VmLowtown, VmRookery,
         HomesteadDay, HomesteadNight, TitleHomestead,
         // Chapter VI, the Pit (2026-10-28, append only): the shaft, the Bottom, the escape
-        Pit, PitBottom, PitEscape }
+        Pit, PitBottom, PitEscape,
+        // Chapter VII, the Wildwood (2026-10-29, append only): one piece in three layers rising with the search stars
+        Wildwood, WildwoodTense, WildwoodHunt }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
-        Pit }
+        Pit,
+        // Chapter VII (append only): the Wildwood by day (wind in the leaves, birds, a stream) and by night (owls, crickets)
+        Forest, ForestNight }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -238,6 +245,13 @@ namespace Ashvale.Audio
                 case SfxKind.Scratch: return Make("sfx_scratch", 0.45f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float env = Mathf.Clamp01(t / 0.04f) * Mathf.Clamp01((0.45f - t) / 0.12f); float x = Noise(rng) * (rng.NextDouble() < 0.02 ? 3f : 1f); y += (x - y) * 0.45f; y2 += (y - y2) * 0.6f; d[i] += (y - y2) * env * 0.9f; } return d; });
                 case SfxKind.Bell: return Make("sfx_bell", 1.6f, (d, r, rng) => { Tone(d, r, 0f, 1.6f, 880f, 0.45f, 0.002f, 0.6f); Tone(d, r, 0f, 1.4f, 880f * 2.76f, 0.2f, 0.002f, 0.35f); Tone(d, r, 0f, 1.0f, 880f * 5.4f, 0.1f, 0.002f, 0.2f); Tone(d, r, 0f, 1.6f, 440f, 0.12f, 0.004f, 0.8f); return d; });
                 case SfxKind.Fire: return Make("sfx_fire", 6f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.03f; d[i] += y * (0.5f + 0.15f * Mathf.Sin(t * 2.3f)); } for (int k = 0; k < 70; k++) { float t = (float)rng.NextDouble() * 5.9f; NoiseBurst(d, r, rng, t, 0.03f, 0.25f + (float)rng.NextDouble() * 0.5f, 0.0005f, 0.006f, 0.7f); } return d; });
+                // Chapter VII: the owl is synthesised (a tawny owl's soft hoo... hoo-hoo-hooo); the rest are recordings, these the fallbacks
+                case SfxKind.Owl: return Make("sfx_owl", 2.4f, (d, r, rng) => { Tone(d, r, 0f, 0.55f, 410f, 0.4f, 0.08f, 0.3f, 0, -0.05f); Tone(d, r, 0.95f, 0.18f, 400f, 0.25f, 0.03f, 0.1f); Tone(d, r, 1.2f, 1.1f, 405f, 0.38f, 0.05f, 0.7f, 0, -0.08f); Tone(d, r, 1.2f, 1.1f, 810f, 0.05f, 0.05f, 0.7f); return d; });
+                case SfxKind.Bark: return Make("sfx_bark", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.16f, 0.6f, 0.004f, 0.08f, 0.25f); Tone(d, r, 0f, 0.16f, 420f, 0.5f, 0.004f, 0.08f, 2, -0.4f); return d; });
+                case SfxKind.Howl: return Make("sfx_howl", 2.2f, (d, r, rng) => { Tone(d, r, 0f, 2.2f, 520f, 0.35f, 0.3f, 0.8f, 0, 0.3f); Tone(d, r, 0f, 2.2f, 1040f, 0.06f, 0.3f, 0.8f, 0, 0.3f); return d; });
+                case SfxKind.TwigSnap: return Make("sfx_twig", 0.12f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.02f, 0.9f, 0.0003f, 0.006f, 0.9f); NoiseBurst(d, r, rng, 0.03f, 0.03f, 0.5f, 0.0003f, 0.01f, 0.8f); return d; });
+                case SfxKind.Horn: return Make("sfx_horn", 3f, (d, r, rng) => { Tone(d, r, 0f, 0.9f, 196f, 0.35f, 0.08f, 0.15f, 2); Tone(d, r, 0.9f, 2.1f, 294f, 0.35f, 0.06f, 0.8f, 2); return d; });
+                case SfxKind.WaterFlow: return Make("sfx_water_flow", 4f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.25f; y2 += (y - y2) * 0.5f; d[i] += (y - y2) * (0.5f + 0.2f * Mathf.Sin(t * 5.1f) * Mathf.Sin(t * 1.7f)); } return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }
@@ -436,6 +450,12 @@ namespace Ashvale.Audio
                 case MusicKind.PitBottom: return Cave("music_pit_bottom", 43, new[] { 0, 1, 3, 7, 8 }, 44f, true);
                 case MusicKind.PitEscape: return Pad("music_pit_escape", new[] { "36,48,51,55", "32,44,48,51", "34,46,50,53", "31,43,47,50" }, 1.8f, 0.36f, 0.45f, 2,
                     "72:1,75:0.5,79:0.5,80:1,79:1,77:0.5,75:0.5,74:1,72:2,79:0.5,80:0.5,82:1,84:1,82:0.5,80:0.5,79:1,77:1,79:2", 3);
+                // Chapter VII, the Wildwood: recorded (Tools/render_dark_music.py, forest()); these are the fallbacks
+                case MusicKind.Wildwood: return Cave("music_wildwood", 52, new[] { 0, 2, 3, 5, 7, 8, 10 }, 50.5f, false);
+                case MusicKind.WildwoodTense: return Pad("music_wildwood_tense", new[] { "40,52,55,59", "36,52,55,60", "45,52,57,60", "47,51,54,59" }, 3.2f, 0.3f, 0.3f, 2,
+                    "64:2,67:1,66:1,64:2,62:2,59:4,0:4,60:2,59:1,57:1,59:3,55:1,54:4,0:4", 2);
+                case MusicKind.WildwoodHunt: return Pad("music_wildwood_hunt", new[] { "40,52,55,59", "36,52,55,60", "45,52,57,60", "47,51,54,59" }, 1.6f, 0.36f, 0.45f, 2,
+                    "64:1,67:0.5,66:0.5,64:1,62:1,59:2,60:1,59:0.5,57:0.5,59:1.5,55:0.5,54:2", 3);
                 case MusicKind.TitleHomestead: return Pad("music_title_homestead", new[] { "43,50,55,59", "40,47,52,55", "36,43,48,52", "38,45,50,54" }, 6f, 0.2f, 0f, 1,
                     "74:3,72:1,71:2,67:2,69:4,0:4,71:2,72:2,74:4,0:8", 0);
                 case MusicKind.VmGardens: return Pad("music_vm_gardens", new[] { "48,55,60,64", "45,52,57,60", "41,48,53,57", "43,50,55,59" }, 5.5f, 0.18f, 0f, 0,
@@ -578,6 +598,9 @@ namespace Ashvale.Audio
         {
             switch (kind)
             {
+                // the Wildwood's own beds are recordings; the synth falls back to the village's birds and the night's crickets
+                case AmbienceKind.Forest: return Ambience(AmbienceKind.Village);
+                case AmbienceKind.ForestNight: return Ambience(AmbienceKind.Night);
                 case AmbienceKind.Village:
                     return Make("amb_village", 16f, (d, r, rng) =>
                     {

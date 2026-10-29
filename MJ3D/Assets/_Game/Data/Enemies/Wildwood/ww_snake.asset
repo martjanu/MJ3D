@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: ww_snake
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: ww_snake
+  displayName: Fen Adder
+  tags: 0
+  maxHealth: 45
+  armor: 0
+  resistances: []
+  moveSpeed: 3.4
+  aggroRange: 5
+  leashRange: 35
+  relentless: 0
+  packAlertRadius: 10
+  isRanged: 0
+  attackType: 0
+  attackDamage: 8
+  attackRange: 1.2
+  windup: 0.55
+  recovery: 0.45
+  attackCooldown: 1.3
+  knockback: 0.6
+  poisonPerSecond: 3
+  poisonSeconds: 5
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 18
+  masteryKills: 40
+  lootTable: {fileID: 0}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 7
+  creatureModel: Cobra
+  color: {r: 0.24, g: 0.3, b: 0.15, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 0.8

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_hamlet_trader
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_hamlet_trader
+  displayName: Brielle
+  title: Archer, and the hamlet's trader
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 5391464482530146322, guid: c715f8b6c5bd9074ebe0474209a8e941, type: 3}
+  dialogue: {fileID: 11400000, guid: b87770381ea71ae40a6b992c35cb3342, type: 2}
+  schedule: []
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

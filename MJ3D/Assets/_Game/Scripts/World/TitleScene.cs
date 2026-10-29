@@ -45,6 +45,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter7()) return 7;
             if (SaveInChapter6()) return 6;
             if (SaveInChapter5()) return 5;
             if (SaveInChapter4()) return 4;
@@ -122,6 +123,20 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>The saved game has reached Chapter VII (the Wildwood).</summary>
+        public static bool SaveInChapter7()
+        {
+            if (DebugChapter > 0) return DebugChapter == 7;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.WildwoodScene || (d.flags != null && d.flags.Contains(Wildwood.WildwoodStory.Started));
+            }
+            catch (System.Exception) { return false; }
+        }
+
         /// <summary>The saved game has reached Chapter VI (the Pit).</summary>
         public static bool SaveInChapter6()
         {
@@ -161,7 +176,22 @@ namespace Ashvale.World
                 yield return StartCoroutine(LoadHomestead());
                 yield break;
             }
-            if (SaveInChapter6() && Pit.PitKit.Ready)
+            if (SaveInChapter7() && Application.CanStreamedLevelBeLoaded(WildwoodTitleScene))
+            {
+                // Chapter VII: the pinewood at night, moonlight through the trees, hunters' torches moving far off
+                DayNightLighting.PreviewHour = 23.2f;
+                RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
+                RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.07f);
+                RenderSettings.fogStartDistance = 18f; RenderSettings.fogEndDistance = 85f;
+                yield return StartCoroutine(LoadWildwood());
+                yield break;
+            }
+            if (SaveInChapter7())
+            {
+                // without the backdrop scene: the plain title in the dark
+                DayNightLighting.PreviewHour = 23f;
+            }
+            else if (SaveInChapter6() && Pit.PitKit.Ready)
             {
                 // Chapter VI: looking down the Pit's shaft from above floor 1, the camera circling slowly
                 DayNightLighting.PreviewHour = 23f;
@@ -225,6 +255,23 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(GameSession.TownScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter VII's backdrop scene (built by the Wildwood builder; scenery only).</summary>
+        public const string WildwoodTitleScene = "WildwoodTitle";
+
+        /// <summary>Chapter VII: the night forest behind the menu, the camera drifting round the clearing low among the trees.</summary>
+        IEnumerator LoadWildwood()
+        {
+            var op = SceneManager.LoadSceneAsync(WildwoodTitleScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null;
+            center = new Vector3(0f, 1.4f, 0f);
+            radius = 7f; height = 0.8f; sideOffset = 3f;   // low among the trunks, looking out through the trees
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; }
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

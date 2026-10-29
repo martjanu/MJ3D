@@ -31,7 +31,21 @@ namespace Ashvale.Audio
             if (walked < Stride) return;
             walked -= Stride;
             if (!Ground(p, out var kind)) return;
+            if (Wildwood.WildwoodManager.Current != null && ForestStep(p, kind)) return;
             AudioDirector.Play(kind, Volume, Random.Range(0.92f, 1.08f), p);
+        }
+
+        Player.Hero hero;
+        /// <summary>The Wildwood underfoot: wading splashes (instead of a step), and on the forest floor now and then a
+        /// twig snaps, far more often when running (the design's "branches cracking underfoot, louder when running").</summary>
+        bool ForestStep(Vector3 p, SfxKind kind)
+        {
+            if (Wildwood.WildwoodWater.HeroIn) { AudioDirector.Play(SfxKind.Splash, 0.22f, Random.Range(1.2f, 1.45f), p); return true; }
+            if (kind != SfxKind.StepGrass && kind != SfxKind.StepDirt) return false;
+            if (hero == null) hero = GetComponent<Player.Hero>();
+            bool running = hero != null && hero.IsRunning;
+            if (Random.value < (running ? 0.2f : 0.04f)) AudioDirector.Play(SfxKind.TwigSnap, running ? 0.5f : 0.3f, Random.Range(0.9f, 1.1f), p);
+            return false;
         }
 
         bool Ground(Vector3 p, out SfxKind kind)

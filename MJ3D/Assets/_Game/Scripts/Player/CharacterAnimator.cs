@@ -75,6 +75,9 @@ namespace Ashvale.Player
 
         void OnSwung() { if (animator != null) animator.SetTrigger(AttackId); }
         public void Interact() { if (animator != null) animator.SetTrigger(InteractId); }
+        /// <summary>Knocked out (Chapter VII): down as if dead, still alive; <see cref="GetUp"/> brings him back up.</summary>
+        public void KnockDown() { if (animator != null) { animator.ResetTrigger(ReviveId); animator.SetTrigger(DieId); } }
+        public void GetUp() { if (animator != null) { animator.ResetTrigger(DieId); animator.SetTrigger(ReviveId); } }
 
         void OnDied()
         {

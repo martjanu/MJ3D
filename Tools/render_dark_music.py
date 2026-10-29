@@ -26,7 +26,7 @@ HORN, SHAKUHACHI, PANFLUTE, WARM_PAD = 60, 77, 75, 89
 class Piece:
     """One pass of a loop: notes per channel, plus raw events (pitch bends)."""
     def __init__(self, length):
-        self.length = length; self.ch = {}; self.lufs = -19.0
+        self.length = length; self.ch = {}; self.lufs = -19.0; self.gain_of = None
     def channel(self, ch, program, volume, pan=64, reverb=80, bend_range=2):
         self.ch[ch] = dict(program=program, volume=volume, pan=pan, reverb=reverb, bend_range=bend_range, notes=[], raw=[])
     def note(self, ch, t, dur, key, vel):
@@ -253,7 +253,74 @@ def pit_escape():
         t += beats * beat
     return "PitEscape", "music_pit_escape", p
 
-PIECES = [cave, cave_deep, temple, canyon, ghost, pit, pit_bottom, pit_escape]
+# ---------------- Chapter VII, the Wildwood (2026-10-29): one piece in three layers that rise with the search stars
+
+FLUTE, OBOE, ENGLISH_HORN = 73, 68, 69
+
+def forest(level):
+    """The dark forest, E minor at 76 bpm, 16 bars. Every level plays the same base note for note (low strings, a
+    drone, a harp in the branches, an alto flute's line, a far horn), so the game can cross-fade between the three at
+    the same moment of the loop and it sounds like players coming in:
+      0 Wildwood        the base alone (0–1 stars; the title)
+      1 WildwoodTense   + a cello pulse in eighths, a high string tremolo, a soft low drum on the beat (2–3 stars)
+      2 WildwoodHunt    + taiko and timpani, toms with a fill every four bars, brass on the changes (4–5 stars)"""
+    rng = random.Random(3201)
+    beat = 60.0 / 76.0; bars = 16; L = bars * 4 * beat; root = 52
+    p = Piece(L); p.lufs = -19.0
+    p.channel(0, CONTRABASS, 76, 56); p.channel(1, CONTRABASS, 76, 72)
+    p.channel(2, SLOW_STR, 62, 44, 100); p.channel(6, SLOW_STR, 62, 84, 100)
+    p.channel(4, HARP, 70, 92, 110)
+    p.channel(5, FLUTE, 84, 58, 105)
+    p.channel(7, HORN, 50, 30, 127)
+    p.drone(0, 1, [28, 40], 60, 8 * beat)
+    prog = [(40, [52, 55, 59]), (36, [52, 55, 60]), (45, [52, 57, 60]), (47, [51, 54, 59]),
+            (40, [52, 55, 59]), (38, [50, 55, 59]), (36, [52, 55, 60]), (47, [51, 54, 59])]   # Em C Am B Em G/D C B
+    for i, (bass, chord) in enumerate(prog):
+        for k in chord: p.note(2 if i % 2 == 0 else 6, i * 8 * beat, 8.6 * beat, k - 12, 44)
+    # the harp: single notes up in the branches, now and then with an echo
+    bells(p, rng, [4], root, [0, 2, 3, 7, 10], 1.0, L - 2.0, 2.2, 2.4, vel=(36, 52), high=0.3, echoes=1, echo_gap=0.5)
+    # the alto flute's line, twice: low, close, a little uneasy
+    line = [(64, 2), (67, 1), (66, 1), (64, 2), (62, 2), (59, 4), (0, 4),
+            (60, 2), (59, 1), (57, 1), (59, 3), (55, 1), (54, 4), (0, 4)]
+    for start in (2 * 4 * beat, 10 * 4 * beat):
+        t = start
+        for key, b in line:
+            if key > 0: p.note(5, t, b * beat * 0.95, key, 66)
+            t += b * beat
+    for bar in (7, 15): p.note(7, bar * 4 * beat, 3.2 * beat, 47, 40)   # a horn far off, through the trees
+    if level >= 1:
+        p.lufs = -18.0
+        p.channel(3, CELLO, 82, 64, 70)
+        p.channel(8, TREMOLO, 44, 76, 110)
+        p.channel(9, 0, 70, 64, 50)                                      # the kit: low toms only
+        ost = [0, 0, 7, 0, 8, 0, 7, 3]
+        for bar in range(bars):
+            bass, chord = prog[bar // 2]
+            t0 = bar * 4 * beat
+            for e in range(8): p.note(3, t0 + e * beat / 2, beat * 0.4, bass + ost[e], (76 if e % 2 == 0 else 58) + 8 * (level - 1))
+            for b in (0, 2): p.note(9, t0 + b * beat, beat * 0.4, 41, 54 + 14 * (level - 1))
+            if bar % 2 == 0: p.note(8, t0, 8.4 * beat, 76, 34)
+    if level >= 2:
+        p.lufs = -16.5
+        p.channel(10, TAIKO, 88, 52, 70); p.channel(11, TIMPANI, 92, 68, 60); p.channel(12, BRASS, 74, 70, 80)
+        for bar in range(bars):
+            bass, chord = prog[bar // 2]
+            t0 = bar * 4 * beat
+            for b, v in ((0, 96), (1.5, 70), (2, 88), (3.5, 64)): p.note(10, t0 + b * beat, beat * 0.4, 50, v)
+            p.note(11, t0, beat * 0.9, bass if bass >= 36 else bass + 12, 92)
+            for b in (1, 3): p.note(9, t0 + b * beat + beat / 2, beat * 0.25, 43, 60)
+            if bar % 4 == 3:
+                for k in range(4): p.note(9, t0 + 3 * beat + k * beat / 4, beat * 0.2, 47 - k * 2, 78 + k * 6)
+            if bar % 2 == 0:
+                for k in chord: p.note(12, t0, beat * 1.4, k, 80)
+    if level > 0: p.gain_of = "Wildwood"   # the calm piece's gain: the base must not jump when a layer comes in
+    return ["Wildwood", "WildwoodTense", "WildwoodHunt"][level], ["music_wildwood", "music_wildwood_tense", "music_wildwood_hunt"][level], p
+
+def forest_calm(): return forest(0)
+def forest_tense(): return forest(1)
+def forest_hunt(): return forest(2)
+
+PIECES = [cave, cave_deep, temple, canyon, ghost, pit, pit_bottom, pit_escape, forest_calm, forest_tense, forest_hunt]
 
 def write_midi(path, tracks):
     head = b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks) + 1, 480)
@@ -279,6 +346,7 @@ def loop_cut(wav, raw, length, fade=0.08):
 def main():
     fluid, sf = sys.argv[1], sys.argv[2]; only = set(sys.argv[3:])
     tmp = tempfile.mkdtemp(prefix="ashvale_dark_")
+    gains = {}
     for make in PIECES:
         kind, name, p = make()
         if only and kind not in only: continue
@@ -296,7 +364,8 @@ def main():
                                capture_output=True, text=True).stderr
         lufs = float(json.loads(stats[stats.rindex("{"):stats.rindex("}") + 1])["input_i"])
         peak = float(json.loads(stats[stats.rindex("{"):stats.rindex("}") + 1])["input_tp"])
-        gain = min(p.lufs - lufs, -1.5 - peak)
+        gain = min(gains[p.gain_of] if p.gain_of in gains else p.lufs - lufs, -1.5 - peak)
+        gains[kind] = gain
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error"] + src + ["-af", f"volume={gain:.2f}dB",
                         "-c:a", "libvorbis", "-q:a", "5", out], check=True)
         print(kind, f"{p.length:.1f}s", f"{gain:+.1f} dB", out)

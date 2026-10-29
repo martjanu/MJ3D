@@ -129,5 +129,20 @@ namespace Ashvale.World
             PitState = null;
             Travel(PitScene, ArriveChapter6);
         }
+
+        /// <summary>Chapter VII: out of the Pit's staff door with Nyx and into the Wildwood (right after Chapter VI's card,
+        /// or Continue on a save made at its end). The quest log starts clean; the Pit's hands are empty now (his
+        /// weapon stays in his hand, the bag is his again); the rags come off from here on; region 1, no stars.</summary>
+        public void BeginChapter7()
+        {
+            Flags.Set(Wildwood.WildwoodStory.Started, true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch7"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Flags.SetNumber(Wildwood.WildwoodStory.RegionKey, Wildwood.WildwoodStory.Road);
+            Flags.SetNumber(Wildwood.WildwoodStory.StarsKey, 0);
+            Flags.SetNumber(Wildwood.WildwoodStory.PeakKey, 0);
+            Travel(WildwoodScene, ArriveChapter7);
+        }
     }
 }

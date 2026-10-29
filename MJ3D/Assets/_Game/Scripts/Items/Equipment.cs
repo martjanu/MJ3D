@@ -57,7 +57,7 @@ namespace Ashvale.Items
             var target = def != null ? TargetSlot(def) : null;
             if (target == null) return null;
             var w = worn[(int)target.Value];
-            return w != null && w.Definition.cannotRemove ? w : null;
+            return w != null && w.Definition.StuckOn ? w : null;
         }
 
                 public int DisplacedCount(ItemDefinition def)

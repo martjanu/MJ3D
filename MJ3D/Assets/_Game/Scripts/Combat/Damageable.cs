@@ -94,9 +94,13 @@ namespace Ashvale.Combat
 
         public bool HasTag(CreatureTag t) => (tags & t) != 0;
 
+        /// <summary>Gets the first say on a blow: true takes it whole, before any damage (Chapter VII: a knockout from behind).</summary>
+        public Func<DamageInfo, bool> Intercept { get; set; }
+
         public DamageResult ApplyDamage(DamageInfo info)
         {
             if (!IsAlive) return default;
+            if (Intercept != null && Intercept(info)) return default;
 
             var result = DamageCalculator.Compute(info, armor, resistances, UnityEngine.Random.value, UnityEngine.Random.value);
             if (Invulnerable) { result.immune = true; result.final = 0f; }

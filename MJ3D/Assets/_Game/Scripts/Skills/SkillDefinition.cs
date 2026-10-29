@@ -32,7 +32,14 @@ namespace Ashvale.Skills
         RatSense,
         /// <summary>Chapter VI (Nyx teaches it): in the dark, vanish and come out behind the enemy nearest the cursor
         /// with a strike.</summary>
-        Shadowstep
+        Shadowstep,
+        // Chapter VII (append only): the rogues' hamlet's spellbooks (WildSpells)
+        /// <summary>A glowing rain on the caster: heals <c>healAmount</c> over <c>duration</c> seconds.</summary>
+        MendingRain,
+        /// <summary>A shield of thorns for <c>duration</c> seconds: soaks blows up to <c>healAmount</c>, pricks melee attackers for <c>baseDamage</c>.</summary>
+        WardOfThorns,
+        /// <summary>Hail on the spot under the cursor for <c>duration</c> seconds: damage and slow in <c>radius</c>.</summary>
+        Hailstorm
     }
 
     /// <summary>How an advanced spell looks different from its basic form (appended values only: saved in assets).</summary>

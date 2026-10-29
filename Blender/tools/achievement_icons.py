@@ -11,7 +11,8 @@ SIZE = 512
 
 METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.95, 0.68, 0.22)}
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
-          4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 9: (0.12, 0.12, 0.14)}   # 6: the Pit, wet slate
+          4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 7: (0.06, 0.14, 0.09),
+          9: (0.12, 0.12, 0.14)}   # 6: the Pit, wet slate; 7: the Wildwood, deep pine
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -46,6 +47,10 @@ ICONS = [
     ("ACH_NYX_STANDS",    "Chapter5/V_nyx.fbx",                          6, "silver", 25, 5, 1.1, None),
     ("ACH_SHADOWSTEP",    "dagger",                                      6, "silver", 0, 0, 1.0, None),
     ("ACH_CHAPTER_6",     "Resources/PitKit/PK_StaffDoorLeaf.fbx",       6, "gold",   25, 5, 1.0, None),   # Out the Door: the staff door Nyx kicked open
+    ("ACH_NOBODY_SAW",    "ForestKit/FK_BushThick.fbx",                  7, "silver", 30, 15, 1.25, "moon"),  # hidden in the thick of it, by moonlight
+    ("ACH_FIVE_STARS",    "stars",                                       7, "silver", 0, 0, 1.0, None),       # the five search stars, shaken off
+    ("ACH_BOUNTY_HUNTER", "Chapter5/V_varek.fbx",                        7, "silver", 25, 5, 1.1, None),      # Varek Thorne
+    ("ACH_CHAPTER_7",     "ForestKit/FK_AncientTree.fbx",                7, "gold",   20, 5, 1.0, None),      # the Wildwood: an ancient of the old wood
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),
@@ -292,6 +297,22 @@ def build_symbol(kind, c, chapter):
         # the guild's rank: a heater shield with the letter on it
         shield(c, mat("ACH_ShieldFace", (0.85, 0.82, 0.74), 0.5), mat("ACH_Steel", (0.75, 0.77, 0.8), 0.25, 1.0))
         letter(c, kind[5:], gold, (0, -0.75, 0.05), 1.5)
+        return None
+    if kind == "stars":
+        # Shook Them Off: the five search stars in an arc, gold, the way the HUD shows them
+        for i in range(5):
+            a = math.radians(-64 + i * 32); r = 1.4
+            bm = bmesh.new(); vs = []
+            for k in range(10):
+                t = k * math.tau / 10 + math.pi / 2; rr = 0.37 if k % 2 == 0 else 0.15
+                vs.append(bm.verts.new((rr * math.cos(t), 0, rr * math.sin(t))))
+            f = bm.faces.new(vs)
+            ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+            bmesh.ops.translate(bm, vec=Vector((0, 0.12, 0)), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            o = mesh_ob("Star%d" % i, bm, c, gold); o.location = (r * math.sin(a), -0.5, r * math.cos(a) - 1.15)
+            for p in o.data.polygons: p.use_smooth = False
+            o.modifiers.new("b", 'BEVEL').width = 0.02
         return None
     if kind.startswith("level:"):
         # crossed swords behind the level

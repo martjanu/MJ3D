@@ -99,12 +99,12 @@ Every new cutscene goes into the Cutscene Gallery (Chapter VII page).
 
 ## Animals
 - **Wolves**: packs, mostly at night.
-- **A bear**: strong, alone; lure it to the hunters and it attacks them.
+- **A bear**: strong, alone; lure it to the hunters and it attacks them (wolves too: animals attack everyone).
 - **Boars**: charge if you come too close.
 - **Snakes and spiders**: in the marshes.
 
 ## The bounty hunter (the chapter's recurring enemy)
-- **Garrick Thorne**, a famous bounty hunter from Vellmark's guild, not a government man: he hunts for money and glory
+- **Varek Thorne**, a famous bounty hunter from Vellmark's guild, not a government man: he hunts for money and glory
   (maybe he saw the hero at the tournament). Tall, in a long dark-green hooded cloak, a bow on his back, a scar across
   his cheek, a huge grey dog at his side. Calm and slow; he speaks quietly.
 - Like a detective: in every region transition scene he finds the hero's signs and works out which way he went. The
@@ -157,6 +157,26 @@ Every new cutscene goes into the Cutscene Gallery (Chapter VII page).
 - **Cutscene lines: Claude writes them**, and the user corrects whatever doesn't fit.
 - **The title menu for a Chapter VII save**: a night forest with moonlight through the trees and hunters' torches moving
   far off; the camera drifts slowly. The music is the forest theme (its calm part, without the drums).
+
+## Edge cases (decided 2026-10-28)
+- **Saving**: autosave happens only at campfires (0–1 stars). A normal save from the menu returns you to the same place
+  with the same stars. A forced shutdown saves nothing, so you go back to the last autosave.
+- **Not getting stuck at 5 stars**:
+  - at most 6–8 hunters around you at once, and they never spawn in your view
+  - a hiding place within about a minute's walk anywhere in a region
+  - after 3 deaths at the same place, slightly fewer and weaker hunters
+- **The old gear** (taken at the arrest in Vellmark) is **lost for good**; the hero starts from nothing.
+- **The prison rags** can't be taken off in the Pit. Once outside you can drop them at once, or keep wearing them until
+  you find real armour.
+- **Peaceful people** (merchants, carters, hut folk) can be attacked and killed, but it costs **+2 stars** at once, and
+  Maren remarks on it in the village ("Our people don't kill the innocent."). No other consequences.
+- **Knocked-out hunters** wake after about **5–6 minutes**, shout and add +1 star if you're still near.
+- **No going back**: regions only go forward.
+- **The boss fight**: **Varek and his dog** only. The arena closes, and stars don't matter during the fight.
+- **The village picks** are a **selection window** (2 books, 1 weapon, an outfit, then Confirm), not a free chest. They
+  can't be changed or gamed.
+- **Maren won't let you leave** before you've taken your gear ("Take what you need first.").
+- **Wolves and the bear attack everyone**, hunters included, and you can use that.
 
 ## Achievements
 - **Chapter end**: reach the village ("The Wildwood").

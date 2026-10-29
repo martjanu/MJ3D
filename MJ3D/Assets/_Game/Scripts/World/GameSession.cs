@@ -49,6 +49,8 @@ namespace Ashvale.World
         public const string VellmarkScene = "Vellmark", ArriveChapter5 = "chapter5";
         /// <summary>Chapter VI: the Pit of Ten Thousand Steps (its floors are built at runtime by <see cref="Pit.PitManager"/>).</summary>
         public const string PitScene = "Pit", ArriveChapter6 = "chapter6";
+        /// <summary>Chapter VII: the Wildwood (four regions and the hidden hamlet, one scene; <see cref="Wildwood.WildwoodManager"/>).</summary>
+        public const string WildwoodScene = "Wildwood", ArriveChapter7 = "chapter7";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -335,7 +337,8 @@ namespace Ashvale.World
             if (City.DuelController.Active) return "Not during a duel.";
             if (City.CityChase.Active) return "Not now — the whole city is after you!";
             if (Flags.Has(City.RulersDay.CaughtFlag) && !Flags.Has(Pit.PitStory.Started)) return "The chapter is over — your game was saved at its end.";
-            if (Flags.Has(Pit.PitStory.Done)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Wildwood.WildwoodStory.Done)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return "Not while riding the platform.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";

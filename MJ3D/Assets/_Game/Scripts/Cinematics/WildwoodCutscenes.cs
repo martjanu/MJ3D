@@ -1,0 +1,512 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ashvale.Audio;
+using Ashvale.Player;
+using Ashvale.Wildwood;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Cinematics
+{
+    /// <summary>
+    /// Chapter VII's scenes (the design's order; the lines are Claude's, for the user to correct):
+    /// <list type="bullet">
+    /// <item>The opening, one after another: the council in the shadows → the posters on the road → across the river →
+    /// Nyx's map and her farewell. Then the chapter's title, and he's alone.</item>
+    /// <item>Each new region: a look at it, and Varek Thorne behind him reading his signs.</item>
+    /// <item>Varek catching up before the door; the door rolling open; Maren reading the letter; the farewell.</item>
+    /// </list>
+    /// <see cref="WildwoodScenes"/> decides when each plays; the gallery plays them on their own.
+    /// </summary>
+    public abstract class WildScene : StoryScene
+    {
+        /// <summary>The next scene of the opening runs when this one ends (not in the gallery).</summary>
+        public static bool Chain;
+        readonly List<AI.EnemyAI> held = new List<AI.EnemyAI>();
+        bool heroWasInvulnerable;
+
+        // while a scene plays the forest holds still: the hunters and the animals stop where they are, the hero can't be hurt
+        void Start()
+        {
+            var h = Hero.Current;
+            if (h != null) { heroWasInvulnerable = h.Damageable.Invulnerable; h.Damageable.Invulnerable = true; }
+            foreach (var e in new List<AI.EnemyAI>(AI.EnemyAI.All))   // (a disabled enemy leaves the list)
+            {
+                if (e == null || e.IsDead || !e.enabled) continue;
+                e.enabled = false; held.Add(e);
+                var ag = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (ag != null && ag.enabled && ag.isOnNavMesh) ag.isStopped = true;
+            }
+        }
+
+        void OnDestroy()
+        {
+            foreach (var e in held)
+            {
+                if (e == null) continue;
+                e.enabled = true;
+                var ag = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (ag != null && ag.enabled && ag.isOnNavMesh) ag.isStopped = false;
+            }
+            var h = Hero.Current;
+            if (h != null) h.Damageable.Invulnerable = heroWasInvulnerable;
+        }
+
+        protected static Vector3 Up(float y) => Vector3.up * y;
+        protected static Animator Anim(Transform t) => t != null ? t.GetComponentInChildren<Animator>() : null;
+        protected static WildwoodRegion Region => WildwoodManager.Current != null ? WildwoodManager.Current.ActiveRegion : null;
+        /// <summary>A point of the hero's region, by its local coordinates.</summary>
+        protected static Vector3 R(float x, float z) => Region != null ? Region.transform.TransformPoint(new Vector3(x, 0f, z)) : new Vector3(x, 0f, z);
+        protected float NyxPitch => Pitch("npc_nyx");
+        protected float VarekPitch => Pitch("npc_varek");
+        protected float MarenPitch => Pitch(HamletStory.MarenNpc);
+
+        /// <summary>The hero as an actor where he stands, facing the way he faces.</summary>
+        protected Transform HeroHere()
+        {
+            var h = Hero.Current;
+            var t = HeroActor(h != null ? h.transform.position : R(0f, 0f));
+            if (h != null) t.rotation = h.transform.rotation;
+            return t;
+        }
+
+        /// <summary>An animal actor (Resources/Creatures/&lt;model&gt;), tinted as the game tints it.</summary>
+        protected Transform Beast(string model, Vector3 at, Color tint, float scale = 1f)
+        {
+            var root = new GameObject(model).transform;
+            root.SetParent(actors, false); root.position = at; root.localScale = Vector3.one * scale;
+            AI.CreatureVisual.Build(AI.CreatureKind.Jackal, root, tint, 1f, model);
+            return root;
+        }
+
+        /// <summary>A flickering torch carried by an actor (the hunters at night).</summary>
+        protected static void Torch(Transform who)
+        {
+            var l = new GameObject("Torch").AddComponent<Light>();
+            l.transform.SetParent(who, false); l.transform.localPosition = new Vector3(0.35f, 1.9f, 0.2f);
+            l.type = LightType.Point; l.range = 7f; l.intensity = 2.2f; l.color = new Color(1f, 0.62f, 0.3f); l.shadows = LightShadows.None;
+        }
+
+        protected void Next(System.Action play) { if (Chain && !CutsceneGallery.Active) play(); else Chain = false; }
+    }
+
+    // ===================================================================== the opening
+
+    /// <summary>7.1 The council. A stone hall far from anywhere: a long black table, a candelabrum, moonlight through high
+    /// windows, four rulers who are only shapes. "The Traveler" still isn't caught; then the messengers: the Sword is
+    /// free and the Governor dead; the Shadow is out of the Pit. No names: only the titles. (One of the four is Aurelian
+    /// Vane, and nothing shows which.)</summary>
+    public class CouncilScene : WildScene
+    {
+        public static void Play(bool chain = false) { Chain = chain; Launch<CouncilScene>("The Council"); }
+        GameObject hall;
+        /// <summary>The rulers are only shapes: no face to know them by.</summary>
+        static readonly Color Shadow = new Color(0.13f, 0.12f, 0.14f);
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            hall = WildwoodScenes.Set("Council Hall");
+            if (hall == null) yield break;
+            hall.SetActive(true);
+            cs.DarkSet(true);
+            yield return null;
+            Vector3 c = hall.transform.position;
+            // four at the table, in shadow; the one at its head says least
+            var rulers = new Transform[4];
+            Vector3[] at = { new Vector3(0f, 0f, 3.2f), new Vector3(-1.6f, 0f, 1.2f), new Vector3(1.6f, 0f, 1.2f), new Vector3(-1.6f, 0f, -1.2f) };
+            for (int i = 0; i < 4; i++)
+            {
+                rulers[i] = Actor("V5_council", "Ruler", c + at[i], Shadow, i == 0 ? 1.06f : 1f);
+                Face(rulers[i], c + new Vector3(0f, 0f, 0.4f));
+            }
+            Transform head = rulers[0];
+            float deep = 0.72f, cold = 0.86f, dry = 0.95f, sharp = 1.05f;
+
+            StartCoroutine(cs.Shot(() => c + new Vector3(0f, 5.5f, -9f), () => c + new Vector3(0f, 3.4f, -6f), () => c + Up(1f), () => c + Up(1.2f), 40f, 36f, 7f, 0.004f));
+            yield return cs.Fade(Color.black, 0f, 2.5f);
+            yield return cs.Say("A voice in the dark", "The tithe is in. The northern lords grumble, but they pay.", cold, 1.2f);
+            yield return cs.Say("Another", "And the Traveler?", sharp, 0.8f);
+            StartCoroutine(cs.Shot(() => c + new Vector3(2.8f, 2.2f, -2.4f), () => c + new Vector3(2.4f, 2.0f, -2.0f), () => rulers[2].position + Up(1.4f), () => rulers[2].position + Up(1.4f), 34f, 32f, 5f, 0.003f));
+            yield return cs.Say("A third", "Still loose. But the net is drawn — every road, every gate, every ferry. He will be brought in.", dry, 1.2f);
+            StartCoroutine(cs.Shot(() => c + new Vector3(1.1f, 2.1f, -1.3f), () => c + new Vector3(0.9f, 2.0f, -0.9f), () => head.position + Up(1.4f), () => head.position + Up(1.4f), 34f, 32f, 4f, 0.003f));
+            yield return cs.Say("At the head of the table", "Then the plan holds. Patience.", deep, 1.4f);
+
+            // the first messenger
+            var m1 = Actor("V5_messenger", "Messenger", c + new Vector3(0f, 0f, -7f), Color.white);
+            AudioDirector.Play(SfxKind.DoorOpen, 0.9f, 0.85f, m1.position);
+            StartCoroutine(cs.Shot(() => c + new Vector3(-3.2f, 2.0f, -3.2f), () => c + new Vector3(-2.6f, 1.9f, -2.6f), () => m1.position + Up(1.3f), () => c + new Vector3(-0.5f, 1.3f, -3.5f), 42f, 40f, 3f, 0.004f));
+            yield return Walk(m1, m1.position, c + new Vector3(-0.5f, 0f, -3.6f), 2.2f);
+            Face(m1, head.position);
+            yield return cs.Say("Messenger", "My lords — word from Vellmark. The Sword is free. The Governor is dead, on Ruler's Day, in front of the whole city.", 1.0f, 1.0f);
+            yield return Cutscene.Wait(0.8f);
+            StartCoroutine(cs.Shot(() => c + new Vector3(0f, 6f, -0.5f), () => c + new Vector3(0f, 6.4f, -0.2f), () => c, () => c, 50f, 50f, 4f, 0.002f));
+            yield return cs.Say("The fourth", "Free? Who opened that cage?", sharp * 0.95f, 0.6f);
+            yield return cs.Say("Another", "The Traveler. It has to be.", sharp, 0.8f);
+
+            // the second, running
+            var m2 = Actor("V5_messenger", "Second Messenger", c + new Vector3(0.8f, 0f, -8f), Color.white);
+            AudioDirector.Play(SfxKind.DoorOpen, 1f, 1.1f, m2.position);
+            StartCoroutine(cs.Shot(() => c + new Vector3(3.2f, 2.0f, -1.4f), () => c + new Vector3(2.7f, 1.9f, -1.9f), () => m2.position + Up(1.3f), () => c + new Vector3(0.9f, 1.3f, -4.0f), 42f, 40f, 2.2f, 0.006f));
+            yield return Walk(m2, m2.position, c + new Vector3(0.9f, 0f, -4.0f), 1.2f);
+            Face(m2, head.position);
+            yield return cs.Say("Second messenger", "My lords! The Pit — the Shadow is out. The staff door broken in, the guards dead to a man.", 1.08f, 0.8f);
+            yield return cs.Say("A third", "Out of the Pit? Nobody comes out of the Pit.", dry, 0.6f);
+            yield return cs.Say("The fourth", "The Sword, the Shadow and the Traveler. All in one season.", sharp * 0.95f, 1.0f);
+            StartCoroutine(cs.Shot(() => c + new Vector3(-1.0f, 2.0f, -1.2f), () => c + new Vector3(-0.8f, 1.95f, -0.7f), () => head.position + Up(1.4f), () => head.position + Up(1.45f), 30f, 26f, 5f, 0.002f));
+            yield return cs.Say("At the head of the table", "...Then the plan changes. Find them. All three. Bring them back to me.", deep, 1.6f);
+            yield return cs.Fade(Color.black, 1f, 1.5f);
+        }
+
+        protected override void Finish()
+        {
+            if (hall != null) hall.SetActive(false);
+            if (cs != null) cs.DarkSet(false);
+            Next(() => WantedScene.Play(true));
+        }
+    }
+
+    /// <summary>7.2 Every road, every post: the wardens at the crossroads by the great road, travellers at the poster
+    /// with his face on it.</summary>
+    public class WantedScene : WildScene
+    {
+        public static void Play(bool chain = false) { Chain = chain; Launch<WantedScene>("Wanted"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            yield return null;
+            var post = WildwoodScenes.Find("FK_Poster");
+            Vector3 p = post != null ? post.position : R(-46f, 15f);
+            // the notice is on the board's front (the kit's +Z)
+            Vector3 front = post != null ? post.forward : Vector3.forward;
+            Vector3 side = post != null ? post.right : Vector3.right;
+            var w1 = Actor("V5_ww_guard", "Road Warden", p + front * 3.2f - side * 2.6f, Color.white);
+            var w2 = Actor("V5_ww_guard", "Road Warden", p + front * 8f + side * 6f, Color.white);
+            var t1 = Actor("V5_ww_traveller", "Traveller", p + front * 1.4f - side * 0.6f, Color.white);
+            var t2 = Actor("V5_ww_volunteer", "Villager", p + front * 1.6f + side * 0.8f, Color.white);
+            Face(t1, p); Face(t2, p); Face(w1, p + front * 1.5f);
+            StartCoroutine(Walk(w2, w2.position, w2.position - side * 10f, 8f));
+            StartCoroutine(cs.Shot(() => p + Up(1.45f) + front * 1.1f, () => p + Up(1.45f) + front * 1.3f, () => p + Up(1.4f), () => p + Up(1.4f), 52f, 56f, 4f, 0.002f));   // between the board and its readers
+            yield return cs.Fade(Color.black, 0f, 1.5f);
+            yield return cs.Title("Wanted", "Every road. Every post.", 1.2f);
+            // from beside the board: the readers' faces, the notice, the warden behind them
+            StartCoroutine(cs.Shot(() => p + front * 4.2f + side * 4.6f + Up(2.2f), () => p + front * 3.8f + side * 4.0f + Up(2.0f), () => p + front * 0.8f + Up(1.2f), () => p + front * 1.0f + Up(1.2f), 42f, 40f, 6f, 0.003f));
+            yield return cs.Say("Traveller", "That's him? Five hundred crowns, for one man...", 1.05f, 0.6f);
+            yield return cs.Say("Villager", "They say he walked the Governor's killer out of his chains with his own hands.", 0.95f, 0.6f);
+            yield return cs.Say("Road Warden", "Move along. And keep your eyes open: he's out here somewhere, and the Shadow with him.", 0.85f, 1.0f);
+            yield return cs.Fade(Color.black, 1f, 1.2f);
+        }
+
+        protected override void Finish() => Next(() => FlightScene.Play(true));
+    }
+
+    /// <summary>7.3 Across the river: by night, the hero and Nyx come out of Vellmark's outskirts at a run, wade the river
+    /// and go in under the trees; hunters' torches far off; then dark, and hidden.</summary>
+    public class FlightScene : WildScene
+    {
+        public static void Play(bool chain = false) { Chain = chain; Launch<FlightScene>("Across the River"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            DayNightLighting.OverrideHour = 23.5f;
+            yield return null;
+            // the river runs along the region's south edge (local z −116, 7 m wide)
+            Vector3 a = R(-34f, -119f), b = R(-31f, -110f), c = R(-26f, -96f);
+            var hero = HeroActor(a);
+            var nyx = Actor("V5_nyx", "Nyx", a + new Vector3(1.4f, 0f, -0.3f), Color.white);
+            var far1 = Actor("V5_ww_guard", "Torch", R(44f, -108f), Color.white); Torch(far1);
+            var far2 = Actor("V5_ww_volunteer", "Torch", R(51f, -110f), Color.white); Torch(far2);
+            StartCoroutine(Walk(far1, far1.position, far1.position + new Vector3(-20f, 0f, 0f), 14f));
+            StartCoroutine(Walk(far2, far2.position, far2.position + new Vector3(-22f, 0f, 0f), 14f));
+            // the river from along its bank: wading through, splashing
+            StartCoroutine(cs.Shot(() => R(-18f, -113f) + Up(2.0f), () => R(-21f, -112f) + Up(1.9f), () => hero.position + Up(1f), () => hero.position + Up(1f), 46f, 42f, 4.5f, 0.006f));
+            StartCoroutine(Walk(nyx, nyx.position, b + new Vector3(1.4f, 0f, 0f), 3.2f));
+            yield return cs.Fade(Color.black, 0f, 1.2f);
+            AudioDirector.Play(SfxKind.Splash, 0.9f, 0.9f, a);
+            yield return Walk(hero, a, b, 3.6f);
+            AudioDirector.Play(SfxKind.Splash, 0.7f, 1.1f, b);
+            yield return cs.Say("Nyx", "Don't stop. Torches on the bank behind us.", NyxPitch, 0.2f);
+            // in under the trees
+            StartCoroutine(cs.Shot(() => c + new Vector3(4f, 3.5f, 6f), () => c + new Vector3(3f, 3f, 5f), () => b + Up(1f), () => c + Up(1f), 46f, 42f, 3.5f, 0.004f));
+            StartCoroutine(Walk(nyx, nyx.position, c + new Vector3(1.2f, 0f, 0.6f), 2.6f));
+            yield return Walk(hero, b, c, 3f);
+            // crouched in the dark, hidden, while the torches pass
+            var anim = Anim(hero); if (anim != null) anim.SetTrigger("Sit");
+            var nanim = Anim(nyx); if (nanim != null) nanim.SetTrigger("Sit");
+            // from behind them, low among the trunks: the torches passing on the far bank
+            Vector3 toward = far1.position - c; toward.y = 0f; toward.Normalize();
+            Vector3 across = Vector3.Cross(Vector3.up, toward);
+            StartCoroutine(cs.Shot(() => c - toward * 3.2f + across * 0.9f + Up(1.5f), () => c - toward * 2.8f + across * 0.8f + Up(1.4f), () => far1.position + Up(1.4f), () => far1.position + Up(1.4f), 40f, 36f, 4.5f, 0.002f));
+            yield return Cutscene.Wait(2.0f);
+            yield return cs.Say(heroName, "...They didn't see us.", HeroPitch, 0.4f);
+            yield return cs.Say("Nyx", "Not this time. North. We walk until the trees close over us.", NyxPitch, 1.0f);
+            yield return cs.Fade(Color.black, 1f, 1.4f);
+        }
+
+        protected override void Finish()
+        {
+            DayNightLighting.OverrideHour = -1f;
+            Next(() => NyxFarewellScene.Play(true));
+        }
+    }
+
+    /// <summary>7.4 Nyx's map. At first light, deep in the forest, she gives him the map and the sealed letter, tells him where
+    /// to go and leaves on her own business. The chapter's title. (The items: <see cref="WildwoodManager"/>.)</summary>
+    public class NyxFarewellScene : WildScene
+    {
+        public static void Play(bool chain = false) { Chain = chain; Launch<NyxFarewellScene>("Nyx's Map"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            DayNightLighting.OverrideHour = 6.4f;   // they walked all night: first light under the trees
+            yield return null;
+            var hero = HeroHere();
+            Vector3 at = hero.position, fwd = hero.forward, right = hero.right;
+            var nyx = Actor("V5_nyx", "Nyx", at + fwd * 1.8f, Color.white);
+            Face(nyx, at); Face(hero, nyx.position);
+            StartCoroutine(cs.Shot(() => at + right * 3.4f + Up(1.8f) - fwd * 0.4f, () => at + right * 3.0f + Up(1.7f), () => nyx.position + Up(1.3f), () => (nyx.position + at) * 0.5f + Up(1.3f), 40f, 38f, 6f, 0.003f));
+            yield return cs.Fade(Color.black, 0f, 1.5f);
+            yield return cs.Say("Nyx", "This is as far as I go with you.", NyxPitch, 0.5f);
+            var nanim = Anim(nyx); if (nanim != null) nanim.SetTrigger("Interact");
+            AudioDirector.Play(SfxKind.Pickup, 0.6f, 0.9f, at);
+            yield return cs.Say("Nyx", "Here. A map, and a letter. These are my people. Go there; I have business of my own.", NyxPitch, 0.6f);
+            StartCoroutine(cs.Shot(() => at - fwd * 2.6f + right * 2.0f + Up(1.9f), () => at - fwd * 2.2f + right * 1.8f + Up(1.85f), () => nyx.position + Up(1.4f), () => nyx.position + Up(1.4f), 36f, 33f, 6f, 0.002f));
+            yield return cs.Say("Nyx", "They'll give you shelter, clothes, whatever you need to go on. And there's someone there who'll tell you how to travel safely.", NyxPitch, 0.6f);
+            yield return cs.Say("Nyx", "Give the letter to their chief, nobody else. And tell him this, word for word: the cage is empty. He holds the key. Three will knock at the high door.", NyxPitch, 1.0f);
+            yield return cs.Say(heroName, "What does it mean?", HeroPitch, 0.4f);
+            yield return cs.Say("Nyx", "It means you were useful. Travel by night. Keep off the roads. And don't die, Traveler — I'd hate to have dragged you out of that hole for nothing.", NyxPitch, 0.8f);
+            StartCoroutine(cs.Shot(() => at + Up(2.4f) - fwd * 2f, () => at + Up(3f) - fwd * 3f, () => nyx.position + Up(1.2f), () => nyx.position + fwd * 6f + Up(1f), 44f, 48f, 4f, 0.003f));
+            yield return Walk(nyx, nyx.position, nyx.position + fwd * 9f + right * 3f, 3.4f);
+            yield return Cutscene.Wait(0.5f);
+            yield return cs.Title("Chapter VII", "The Wildwood", 2.4f);
+        }
+
+        protected override void Finish()
+        {
+            Chain = false;
+            DayNightLighting.OverrideHour = -1f;
+            if (!CutsceneGallery.Testing) WildwoodStory.Mark(WildwoodScenes.OpeningSeen);
+        }
+    }
+
+    // ===================================================================== on the way
+
+    /// <summary>7.5 A new region (the pines, the fen, the old wood): a look at it, then Varek Thorne, some hours behind,
+    /// reading what the hero left there.</summary>
+    public class RegionScene : WildScene
+    {
+        public static int ForRegion;
+        public static void Play(int region) { ForRegion = region; Chain = false; Launch<RegionScene>(WildwoodStory.RegionName(region)); }
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            yield return null;
+            var region = Region;
+            if (region == null || region.start == null) yield break;
+            Vector3 s = region.start.position;
+            StartCoroutine(cs.Orbit(() => s + Vector3.forward * 30f, 200f, 160f, 34f, 28f, 16f, 12f, Up(0f), 50f, 46f, 6f));
+            yield return cs.Fade(Color.black, 0f, 1.2f);
+            yield return cs.Title(WildwoodStory.RegionName(ForRegion), ForRegion == WildwoodStory.Pines ? "Woodcutters and adventurers" : ForRegion == WildwoodStory.Marsh ? "Water, reeds and fog" : "Where nobody goes", 1.4f);
+            // Varek, behind him: at the edge of the region, reading the ground
+            var varek = Actor("V5_varek", "Varek Thorne", s + new Vector3(2f, 0f, -3f), Color.white);
+            var dog = Beast("Hound", s + new Vector3(0.6f, 0f, -2.4f), new Color(0.52f, 0.53f, 0.55f), 1.15f);   // at his left, nose down
+            Face(varek, s + Vector3.forward * 10f); Face(dog, s + new Vector3(-1f, 0f, 2f));
+            var vanim = Anim(varek); if (vanim != null) vanim.SetTrigger("Sit");
+            StartCoroutine(cs.Shot(() => varek.position + new Vector3(2.6f, 1.7f, 4.2f), () => varek.position + new Vector3(2.2f, 1.6f, 3.6f), () => varek.position + Up(1.0f), () => varek.position + Up(1.1f), 38f, 35f, 7f, 0.003f));
+            string[] lines = ForRegion == WildwoodStory.Pines
+                ? new[] { "A man's weight, going north. He stopped here to listen... and here he ran.", "He's learning, Ash. Good. I like it when they learn." }
+                : ForRegion == WildwoodStory.Marsh
+                ? new[] { "Into the water. Clever. The dog loses him in water.", "But you can't walk a fen without bending the reeds. North-east, still." }
+                : new[] { "The old wood. Nobody walks into the old wood unless they're going somewhere.", "Where are you going, Traveler? ...We'll see." };
+            yield return cs.Say("Varek Thorne", lines[0], VarekPitch, 0.6f);
+            AudioDirector.Play(SfxKind.VoiceU, 0.4f, 0.6f, dog.position);   // the dog whines
+            yield return cs.Say("Varek Thorne", lines[1], VarekPitch, 1.0f);
+            yield return cs.Fade(Color.black, 1f, 1f);
+        }
+
+        protected override void Finish() { }
+    }
+
+    /// <summary>7.6 Varek Thorne steps out of the trees before the door in the hill, his dog at his heel. Then the fight
+    /// (<see cref="VarekFight"/>).</summary>
+    public class VarekArrivalScene : WildScene
+    {
+        public static System.Action Then;
+        public static void Play(System.Action then) { Then = then; Chain = false; Launch<VarekArrivalScene>("Varek Thorne"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var hero = HeroHere();
+            var f = VarekFight.Current;
+            Vector3 from = f != null ? f.transform.TransformPoint(f.entry + new Vector3(4f, 0f, 6f)) : hero.position + hero.forward * 14f;
+            Vector3 to = f != null ? f.transform.TransformPoint(f.entry) : hero.position + hero.forward * 9f;
+            var varek = Actor("V5_varek", "Varek Thorne", from, Color.white);
+            var dog = Beast("Hound", from + new Vector3(1.4f, 0f, 0f), new Color(0.52f, 0.53f, 0.55f), 1.15f);
+            Face(hero, to);
+            StartCoroutine(Walk(dog, dog.position, to + new Vector3(1.4f, 0f, 0f), 3f));
+            StartCoroutine(cs.Shot(() => hero.position - hero.forward * 3f + hero.right * 1.2f + Up(2f), () => hero.position - hero.forward * 2.4f + hero.right * 1f + Up(1.8f), () => varek.position + Up(1.3f), () => to + Up(1.4f), 44f, 38f, 3.4f, 0.003f));
+            yield return Walk(varek, from, to, 3.2f);
+            Face(varek, hero.position);
+            AudioDirector.Play(SfxKind.Bell, 0.0f, 1f, to);
+            StartCoroutine(cs.Shot(() => to + (hero.position - to).normalized * 3.8f + Up(1.8f) + Vector3.Cross(Vector3.up, hero.position - to).normalized * 1.2f,
+                                   () => to + (hero.position - to).normalized * 3.3f + Up(1.75f) + Vector3.Cross(Vector3.up, hero.position - to).normalized * 1.0f,
+                                   () => varek.position + Up(1.4f), () => varek.position + Up(1.4f), 34f, 32f, 6f, 0.002f));
+            yield return cs.Say("Varek Thorne", "There you are. Four regions of forest I've walked behind you, Traveler. You're good. Not good enough.", VarekPitch, 0.6f);
+            yield return cs.Say(heroName, "Who are you?", HeroPitch, 0.3f);
+            yield return cs.Say("Varek Thorne", "Varek Thorne. Guild hunter. Your face is worth a thousand crowns, and I've never once come home without what I went for. Let's finish it here.", VarekPitch, 0.8f);
+        }
+
+        protected override void Finish() { var t = Then; Then = null; t?.Invoke(); }
+    }
+
+    /// <summary>7.7 The door in the hill: the boulder rolls aside (the door moves it; the scene watches), and the dark way in.</summary>
+    public class DoorOpenScene : WildScene
+    {
+        public static void Play() { Chain = false; Launch<DoorOpenScene>("The Door in the Hill"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var door = Object.FindFirstObjectByType<HiddenDoor>();
+            if (door == null || door.boulder == null) yield break;
+            Vector3 b = door.boulder.position, front = door.transform.forward;
+            StartCoroutine(cs.Shot(() => b + front * 13f + Up(4.6f) + door.transform.right * -4f, () => b + front * 11.5f + Up(4.0f) + door.transform.right * -3f, () => b + Up(1.2f), () => b + Up(1.2f) + door.transform.right * 1.6f, 44f, 40f, 4.5f, 0.004f));
+            yield return Cutscene.Wait(1.2f);
+            cs.Shake(0.3f);
+            yield return Cutscene.Wait(2.6f);
+            yield return cs.Say(heroName, "...A way into the hill. And smoke, somewhere down there.", HeroPitch, 0.8f);
+        }
+
+        protected override void Finish() { }
+    }
+
+    // ===================================================================== the hamlet
+
+    /// <summary>7.8 The letter. By the fire Maren Grau breaks Nyx's black seal, reads it twice, hears the words, and holds
+    /// it to the flame until it burns. Then the chests are his (<see cref="UI.HamletGearWindow"/>).</summary>
+    public class MarenLetterScene : WildScene
+    {
+        public static void Play() { Chain = false; Launch<MarenLetterScene>("The Letter"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var hero = HeroHere();
+            var maren = WildwoodScenes.Person(HamletStory.MarenNpc);
+            Vector3 m = maren != null ? maren.position : hero.position + hero.forward * 2f;
+            var stand = Actor("V5_maren", "Maren Grau", m, Color.white);
+            if (maren != null) { stand.rotation = maren.rotation; maren.gameObject.SetActive(false); hidden = maren.gameObject; }
+            Face(stand, hero.position);
+            StartCoroutine(cs.Shot(() => m + (hero.position - m).normalized * 3.6f + Vector3.Cross(Vector3.up, hero.position - m).normalized * 1.4f + Up(1.8f),
+                                   () => m + (hero.position - m).normalized * 3.1f + Vector3.Cross(Vector3.up, hero.position - m).normalized * 1.2f + Up(1.75f),
+                                   () => stand.position + Up(1.35f), () => stand.position + Up(1.35f), 34f, 31f, 8f, 0.002f));
+            var anim = Anim(stand); if (anim != null) anim.SetTrigger("Interact");
+            yield return Cutscene.Wait(1.6f);
+            yield return cs.Say("Maren Grau", "...So. It's begun, then.", MarenPitch, 0.8f);
+            // into the flame
+            Vector3 flame = stand.position + stand.forward * 0.55f + stand.right * 0.45f + Up(0.85f);   // the letter in his hand, over the candle
+            AudioDirector.Play(SfxKind.Fire, 0.6f, 1.2f, flame);
+            for (int i = 0; i < 6; i++) { VFX.SpellVfx.Burst(flame, 0.12f, new Color(1f, 0.55f, 0.2f)); yield return Cutscene.Wait(0.18f); }
+            yield return cs.Say("Maren Grau", "Whatever she's told you — and whatever she hasn't — you're one of us under this hill.", MarenPitch, 0.6f);
+            yield return cs.Say("Maren Grau", "The chests by the far wall are open to you. Two books, one weapon, a set of clothes. Food and water's on me.", MarenPitch, 0.8f);
+        }
+
+        GameObject hidden;
+        protected override void Finish()
+        {
+            if (hidden != null) hidden.SetActive(true);
+            if (!CutsceneGallery.Active) UI.HamletGearWindow.Show();
+        }
+    }
+
+    /// <summary>7.9 The farewell: Maren gives him the map over the mountains; he goes out by the back way, up into the cold.
+    /// Then the chapter's end (<see cref="HamletStory"/>).</summary>
+    public class HamletFarewellScene : WildScene
+    {
+        public static System.Action Then;
+        public static void Play(System.Action then) { Then = then; Chain = false; Launch<HamletFarewellScene>("Over the Greyspine"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var hero = HeroHere();
+            var maren = WildwoodScenes.Person(HamletStory.MarenNpc);
+            Vector3 m = maren != null ? maren.position : hero.position + hero.forward * 2f;
+            var stand = Actor("V5_maren", "Maren Grau", m, Color.white);
+            if (maren != null) { stand.rotation = maren.rotation; maren.gameObject.SetActive(false); hidden = maren.gameObject; }
+            Face(stand, hero.position); Face(hero, stand.position);
+            StartCoroutine(cs.Shot(() => (m + hero.position) * 0.5f + Vector3.Cross(Vector3.up, hero.position - m).normalized * 5.6f + Up(2.0f),
+                                   () => (m + hero.position) * 0.5f + Vector3.Cross(Vector3.up, hero.position - m).normalized * 5.0f + Up(1.9f),
+                                   () => (m + hero.position) * 0.5f + Up(1.3f), () => (m + hero.position) * 0.5f + Up(1.4f), 40f, 36f, 5f, 0.003f));
+            var anim = Anim(stand); if (anim != null) anim.SetTrigger("Interact");
+            AudioDirector.Play(SfxKind.Pickup, 0.6f, 0.85f, m);
+            yield return cs.Say("Maren Grau", "The back way's past the stores: it comes out high on the hill, above the trees. From there it's mountains all the way.", MarenPitch, 0.6f);
+            yield return cs.Say("Maren Grau", "Ashvale, Traveler. Go home, if home will have you. And if it won't... you know where the door is.", MarenPitch, 1.0f);
+            // up and out by the back way, into the cold
+            Vector3 back = m + (m - hero.position).normalized * 14f;
+            StartCoroutine(cs.Shot(() => m + Up(3.5f) - (back - m).normalized * 4f, () => m + Up(4.5f) - (back - m).normalized * 6f, () => hero.position + Up(1f), () => back + Up(1f), 46f, 52f, 5f, 0.003f));
+            yield return Walk(hero, hero.position, back, 4.5f);
+            yield return cs.Fade(Color.black, 1f, 1.5f);
+        }
+
+        GameObject hidden;
+        protected override void Finish()
+        {
+            if (hidden != null) hidden.SetActive(true);
+            var t = Then; Then = null; t?.Invoke();
+        }
+    }
+
+    // ===================================================================== when they play
+
+    /// <summary>Where Chapter VII's scenes come in: the opening the first time the forest loads, a region's scene on
+    /// arriving in it, and the story's own moments (Varek, the door, the letter, the farewell).</summary>
+    public static class WildwoodScenes
+    {
+        /// <summary>The opening was seen in this game (a flag: it never plays twice).</summary>
+        public const string OpeningSeen = "ch7_opening_seen";
+
+        public static void Opening()
+        {
+            if (CutsceneGallery.Testing || WildwoodStory.Has(OpeningSeen)) return;
+            CouncilScene.Play(true);
+        }
+
+        /// <summary>A staged set the builder left switched off (the council's hall).</summary>
+        public static GameObject Set(string name)
+        {
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (t.name == name && t.parent != null && t.parent.name == "Cutscene Sets") return t.gameObject;
+            return null;
+        }
+
+        /// <summary>A kit piece of the hero's region by name (the poster at the crossroads).</summary>
+        public static Transform Find(string name)
+        {
+            var r = WildwoodManager.Current != null ? WildwoodManager.Current.ActiveRegion : null;
+            if (r == null) return null;
+            foreach (var t in r.GetComponentsInChildren<Transform>()) if (t.name == name) return t;
+            return null;
+        }
+
+        /// <summary>A person of the hamlet by NPC id (to stand an actor in their place).</summary>
+        public static Transform Person(string npcId)
+        {
+            foreach (var b in Object.FindObjectsByType<Npc.NpcBrain>(FindObjectsSortMode.None))
+                if (b != null && b.Definition != null && b.Definition.id == npcId) return b.transform;
+            return null;
+        }
+    }
+}

@@ -1,0 +1,185 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_ch7_maren
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_ch7_maren
+  nodes:
+  - id: end
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: chapter7_done
+      value: 0
+    line: Go on, then. Mind the passes, and the people on them.
+    choices:
+    - text: Goodbye, Maren.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ready
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch7_gear_taken
+      value: 0
+    line: Packed? Good. Sit a moment before you go. Where is it you're going, Traveler?
+    choices:
+    - text: Home. To Ashvale.
+      next: home
+      conditions: []
+      effects: []
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: home
+    entry: 0
+    entryConditions: []
+    line: Home. ...After all this? Most men in your boots would want blood.
+    choices:
+    - text: I've had enough adventure for a lifetime. I want my quiet life back.
+      next: way
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: way
+    entry: 0
+    entryConditions: []
+    line: Then listen. The next stretch is all mountains. The old road would get
+      you there in half the time, but you can't set foot on a road, not with your
+      face on every post from here to the coast. So it's over the Greyspine. Longer.
+      Harder. It'll do you good.
+    choices:
+    - text: Over the mountains, then.
+      next: map
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: map
+    entry: 0
+    entryConditions: []
+    line: Here. The safe way over, marked by people who walked it with the same price
+      on their heads. Don't lose it, and don't let anyone see you reading it.
+    choices:
+    - text: Thank you, Maren. For all of it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c7_leave
+        value: 0
+    onEnter: []
+  - id: gear
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch7_letter_given
+      value: 0
+    line: The chests by the far wall are open to you. Two books, one weapon, one
+      set of clothes. Food and water's on me.
+    choices:
+    - text: Show me the chests.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c7_gear
+        value: 0
+    - text: I want to go now.
+      next: notyet
+      conditions: []
+      effects: []
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: notyet
+    entry: 0
+    entryConditions: []
+    line: Take what you need first. Then we'll talk about the road.
+    choices:
+    - text: All right.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first_k
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch7_killed_innocent
+      value: 0
+    - kind: 1
+      key: ch7_letter_given
+      value: 0
+    line: 'Before you say a word: news came down from the road. Someone peaceful
+      lying dead in the forest, and your boots all round. Our people don''t kill
+      the innocent. Remember that, under my roof. ...Now. Who sent you?'
+    choices:
+    - text: Nyx.
+      next: nyx
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch7_letter_given
+      value: 0
+    line: You came through the old wood, and you knew the marks on the posts. Nobody
+      walks in here by chance. Who sent you?
+    choices:
+    - text: Nyx.
+      next: nyx
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: nyx
+    entry: 0
+    entryConditions: []
+    line: Nyx. ...Nyx doesn't send people. Nyx doesn't trust people. Prove it.
+    choices:
+    - text: She gave me this letter for you.
+      next: read
+      conditions:
+      - kind: 4
+        key: item_nyx_letter
+        value: 0
+      effects:
+      - kind: 5
+        key: item_nyx_letter
+        value: 0
+    - text: Give me a moment.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: read
+    entry: 0
+    entryConditions: []
+    line: (He breaks the black wax and reads it twice by the candle. Then he looks
+      at you for a long time.) She says you'd have words for me.
+    choices:
+    - text: "\u201CThe cage is empty. He holds the key. Three will knock at the high
+        door.\u201D"
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c7_letter
+        value: 0
+    onEnter: []

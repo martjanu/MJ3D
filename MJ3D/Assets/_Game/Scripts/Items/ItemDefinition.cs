@@ -156,6 +156,9 @@ namespace Ashvale.Items
 
         [Tooltip("Worn and can't be taken off (Chapter VI: the prisoner's rags). Only the story puts it on or takes it away.")]
         public bool cannotRemove;
+        /// <summary>It can't come off right now: the rags stay on only while he's in the Pit; from Chapter VII they come
+        /// off like any shirt (thrown away at once, or worn until something better turns up).</summary>
+        public bool StuckOn => cannotRemove && !Wildwood.WildwoodStory.Has(Wildwood.WildwoodStory.Started);
 
         public bool IsLight => lightRange > 0f;
         /// <summary>A lantern that burns oil (not a torch): stays lit whenever it is held, is refilled with oil

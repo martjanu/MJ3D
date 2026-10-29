@@ -42,6 +42,8 @@ namespace Ashvale.Tests
             // the opponent intros (Ruler's Day) start with their bout's title (Launch<OpponentIntroCutscene>(spec.title))
             var duels = File.ReadAllText(Path.Combine(Scripts, "City", "Duels.cs"));
             names.AddRange(Regex.Matches(duels, @"\btitle\s*=\s*""([^""]+)""").Cast<Match>().Select(m => m.Groups[1].Value));
+            // the Wildwood's region scenes start with their region's name (Launch<RegionScene>(WildwoodStory.RegionName(region)))
+            names.AddRange(new[] { Ashvale.Wildwood.WildwoodStory.Pines, Ashvale.Wildwood.WildwoodStory.Marsh, Ashvale.Wildwood.WildwoodStory.OldForest }.Select(Ashvale.Wildwood.WildwoodStory.RegionName));
             // Chapter VI has no scenes yet: its card marks its own key when it's shown in a game
             if (code.Contains("SeenCutscenes.Mark(Cinematics.CutsceneGallery.ChapterSixEndKey)")) names.Add(CutsceneGallery.ChapterSixEndKey);
             var unknown = CutsceneGallery.Keys.Distinct().Where(k => !names.Contains(k)).ToList();

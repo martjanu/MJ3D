@@ -29,6 +29,9 @@ namespace Ashvale.Skills
                 case SkillKind.Stillness: PitSpells.Stillness(s, hero, aim); break;
                 case SkillKind.RatSense: PitSpells.RatSense(s, hero); break;
                 case SkillKind.Shadowstep: PitSpells.Shadowstep(s, hero, aim); break;
+                case SkillKind.MendingRain: hero.StartCoroutine(WildSpells.MendingRain(s, hero)); break;
+                case SkillKind.WardOfThorns: WildSpells.WardOfThorns(s, hero); break;
+                case SkillKind.Hailstorm: hero.StartCoroutine(WildSpells.Hailstorm(s, hero, aim)); break;
             }
         }
 

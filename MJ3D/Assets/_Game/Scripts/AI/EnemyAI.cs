@@ -177,7 +177,7 @@ namespace Ashvale.AI
                 return;
             }
             float speedMul = status.SpeedMultiplier * (IsRallied ? 1f + rallySpeed : 1f) * (state == State.Flee ? definition.fleeSpeedMultiplier : 1f);
-            agent.speed = definition.moveSpeed * speedMul;
+            agent.speed = definition.moveSpeed * speedMul * (state == State.Idle ? IdleSpeedShare : state == State.Flee ? 1f : ChaseSpeedShare);
             // its own clock: nextThink stands still while winding up or recovering, which made this run every frame
             if (definition.role == EnemyRole.Captain && Time.time >= nextRally) { nextRally = Time.time + ThinkInterval; Rally(); }
 
@@ -204,6 +204,12 @@ namespace Ashvale.AI
 
                 case State.Chase:
                     if (!heroAlive || (!definition.relentless && (transform.position - home).magnitude > definition.leashRange)) { GoHome(); break; }
+                    if (ChasePoint.HasValue && !alt)
+                    {
+                        // lost sight of him (Chapter VII): go where he was last seen, no blows at what it can't see
+                        if (Time.time >= nextThink) { nextThink = Time.time + ThinkInterval; MoveTo(ChasePoint.Value); }
+                        break;
+                    }
                     float reach = definition.attackRange + Damageable.Radius + 0.4f;
                     // a floor (or a lighthouse's height) in between: no blows through it, keep coming the long way round
                     bool level = Mathf.Abs(heroPos.y - transform.position.y) < VerticalReach;
@@ -389,6 +395,20 @@ namespace Ashvale.AI
                 UIMessageEvent.Show(definition.displayName + " rallies its warband!", new Color(0.9f, 0.8f, 0.6f));
             }
         }
+
+        /// <summary>Where it walks back to after a chase (Chapter VII: a patrol's home moves along its route).</summary>
+        public void SetHome(Vector3 p) => home = p;
+        /// <summary>Its pace while not in a fight (a patrol walks; 1 = its full speed).</summary>
+        public float IdleSpeedShare { get; set; } = 1f;
+        /// <summary>Its pace in a fight or a chase (the Wildwood's hunters run you down; 1 = its full speed).</summary>
+        public float ChaseSpeedShare { get; set; } = 1f;
+        /// <summary>Not fighting, not fleeing, not on its way back: free for something else to walk it about.</summary>
+        public bool IsIdle => state == State.Idle;
+
+        /// <summary>Chasing a place, not the hero (Chapter VII: where he was last seen, while he's out of sight); null = the hero.</summary>
+        public Vector3? ChasePoint { get; set; }
+        /// <summary>Lost the hero (Chapter VII: out of sight long enough, hidden): stop the chase and walk back.</summary>
+        public void GiveUp() { ChasePoint = null; if (IsAggro) { if (telegraph != null) telegraph.enabled = false; GoHome(); } }
 
         void GoHome()
         {

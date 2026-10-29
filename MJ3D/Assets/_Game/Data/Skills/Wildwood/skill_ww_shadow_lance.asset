@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_ww_shadow_lance
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_ww_shadow_lance
+  displayName: Shadow Lance
+  description: 'A spear of black shadow, thrown straight and hard: everything in
+    its line takes it, the first worst of all.'
+  shortLabel: SL
+  color: {r: 0.32, g: 0.18, b: 0.45, a: 1}
+  kind: 7
+  element: 5
+  manaCost: 22
+  cooldown: 6
+  castTime: 0.3
+  baseDamage: 45
+  range: 12
+  radius: 0
+  critChance: 0.15
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 0.5
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 0
+  manaPerSecond: 0
+  poisonCure: 0
+  hungerCost: 0
+  duration: 0

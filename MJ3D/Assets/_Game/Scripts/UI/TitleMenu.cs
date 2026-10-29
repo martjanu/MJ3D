@@ -286,6 +286,8 @@ namespace Ashvale.UI
         static string ChapterName(SaveData d)
         {
             bool F(string f) => d.flags != null && d.flags.Contains(f);
+            if (d.scene == GameSession.WildwoodScene || F(Wildwood.WildwoodStory.Started)) return "Chapter VII";
+            if (d.scene == GameSession.PitScene || F(Pit.PitStory.Started)) return "Chapter VI";
             if (d.scene == GameSession.VellmarkScene || d.scene == City.CatacombsJob.Scene || F("chapter5_started")) return "Chapter V";
             if (d.scene == GameSession.GhostShipScene || d.scene == GameSession.HoldScene || F("chapter4_started")) return "Chapter IV";
             if (d.scene == GameSession.CoastScene || F("chapter3_started")) return "Chapter III";

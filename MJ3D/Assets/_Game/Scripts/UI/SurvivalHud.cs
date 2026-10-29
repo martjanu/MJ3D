@@ -17,7 +17,10 @@ namespace Ashvale.UI
         static readonly Color FatigueColor = new Color(0.55f, 0.5f, 0.78f);
         static readonly Color DangerColor = new Color(0.9f, 0.15f, 0.1f);
 
-        RoundGauge food, fatigue, water, temp, sanity, poison;
+        RoundGauge food, fatigue, water, temp, sanity, poison, search;
+        /// <summary>Chapter VII: the search level (stars), in the heat gauge's place (no heat or cold in the forest).</summary>
+        static readonly Color SearchColor = new Color(0.95f, 0.78f, 0.3f), SearchHotColor = new Color(0.95f, 0.35f, 0.2f);
+        int shownStars = -1;
         HeroPoison venom;
         static readonly Color PoisonColor = new Color(0.45f, 0.72f, 0.25f);
         HeroSanity mind;
@@ -45,7 +48,9 @@ namespace Ashvale.UI
             sanity = new RoundGauge("Sanity", root, new Vector2(28f + step * 3f, y), SanityColor, "hud_sanity");
             // Chapter VI: in the same place (no sanity in the Pit)
             poison = new RoundGauge("Poison", root, new Vector2(28f + step * 3f, y), PoisonColor, "hud_poison");
-            water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false); poison.SetVisible(false);
+            // Chapter VII: in the same place (the forest has neither)
+            search = new RoundGauge("Search", root, new Vector2(28f + step * 3f, y), SearchColor, "hud_search");
+            water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false); poison.SetVisible(false); search.SetVisible(false);
 
             clock = UIFactory.Text("Clock", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.UpperRight);
             var cr = clock.rectTransform;
@@ -103,6 +108,19 @@ namespace Ashvale.UI
             {
                 poison.Set(venom.Value, Pct(venom.Value));
                 poison.FillImage.color = venom.Value >= 0.6f ? Color.Lerp(PoisonColor, DangerColor, pulse) : PoisonColor;
+            }
+
+            var wm = Wildwood.WildwoodManager.Current;
+            bool showSearch = wm != null && wm.Search != null;
+            search.SetVisible(showSearch);
+            if (showSearch)
+            {
+                var lvl = wm.Search;
+                int stars = lvl.Stars;
+                if (stars != shownStars) { shownStars = stars; search.Set(lvl.Value / Wildwood.WildwoodTuning.MaxStars, stars + "/5"); }
+                else search.FillImage.fillAmount = lvl.Value / Wildwood.WildwoodTuning.MaxStars;
+                var c = Color.Lerp(SearchColor, SearchHotColor, Mathf.Clamp01((lvl.Value - 1f) / 3f));
+                search.FillImage.color = wm.SeenNow ? Color.Lerp(c, DangerColor, pulse) : c;
             }
 
             var s = GameSession.Current;

@@ -1,0 +1,254 @@
+using System.Collections;
+using Ashvale.Core;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Wildwood
+{
+    /// <summary>
+    /// Chapter VII's scene (Scenes/Chapter7 Wildwood/Wildwood.unity): the four regions and the hidden hamlet as
+    /// <see cref="WildwoodRegion"/> roots, only the hero's one active; the search level (<see cref="SearchLevel"/>);
+    /// region changes (one way, a story save at the new start, half the stars kept); campfire saves at 0–1 stars.
+    /// <list type="bullet">
+    /// <item>Hunters tell it when they see him (<see cref="ReportSeen"/>); cover tells it when he's hidden
+    /// (<see cref="InCover"/>). It sums that up once a frame.</item>
+    /// <item>The stars live in the story flags (×100), so every save carries them; a menu save comes back with them.</item>
+    /// <item>Death loads the last save (a campfire, a region's start or a menu save). Three deaths since that save make
+    /// the searchers fewer and weaker (<see cref="Eased"/>).</item>
+    /// </list>
+    /// </summary>
+    public class WildwoodManager : MonoBehaviour
+    {
+        public static WildwoodManager Current { get; private set; }
+        /// <summary>The window for lying hidden to sleep (a thick bush, an empty hut).</summary>
+        public const string HideSleepService = "c7_hide_sleep";
+
+        [SerializeField] WildwoodTuning tuning = new WildwoodTuning();
+        public WildwoodTuning Tuning => tuning;
+        public SearchLevel Search { get; private set; }
+        public int Region => WildwoodStory.Region;
+        public WildwoodRegion ActiveRegion { get; private set; }
+        /// <summary>Something hides him this frame (a bush, tall grass, the dark): set by cover, cleared each frame.</summary>
+        public bool InCover { get; set; }
+        /// <summary>Varek Thorne's fight is on (region 4): the stars stand still and no searchers come.</summary>
+        public bool BossFight { get; set; }
+        /// <summary>0..1 rain (shortens sight, covers footsteps); set by the weather (step 3c).</summary>
+        public float Rain { get; set; }
+        /// <summary>Seen by anyone this frame / the last frame (the HUD pulses).</summary>
+        public bool SeenNow { get; private set; }
+        /// <summary>Three deaths since the last save: fewer, weaker searchers.</summary>
+        public bool Eased
+        {
+            get
+            {
+                var s = GameSession.Current;
+                return s != null && s.Statistics.Deaths - s.Flags.Number(WildwoodStory.DeathsAtSaveKey, s.Statistics.Deaths) >= tuning.easeAfterDeaths;
+            }
+        }
+
+        /// <summary>XP for leaving a region without a single star (hiding pays).</summary>
+        public const int UnseenRegionXp = 250;
+
+        /// <summary>Where the hero was last seen, and when (Time.time; 0 = not yet). The searchers comb around it.</summary>
+        public Vector3 LastKnown { get; private set; }
+        public float LastKnownTime { get; private set; }
+        /// <summary>His scent for the dogs; water breaks it.</summary>
+        public HeroTrail Trail { get; } = new HeroTrail();
+        public SearchDirector Director { get; private set; }
+
+        WildwoodRegion[] regions;
+        bool seenFlag, firstSightFlag, changing;
+        int persisted = -1;
+
+        void Awake()
+        {
+            Current = this;
+            regions = GetComponentsInChildren<WildwoodRegion>(true);
+            Director = GetComponent<SearchDirector>();
+        }
+
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+            Survival.HeroDesertNeeds.ThirstOnly = false;
+        }
+
+        IEnumerator Start()
+        {
+            yield return null;   // the hero rig and UI finish their Start
+            var s = GameSession.Current;
+            Survival.HeroDesertNeeds.ThirstOnly = true;   // food and water count; no heat or cold in the forest
+            var f = s != null ? s.Flags : null;
+            Search = new SearchLevel(tuning, f != null ? f.Number(WildwoodStory.StarsKey) / 100f : 0f,
+                f != null ? f.Number(WildwoodStory.PeakKey) / 100f : 0f, WildwoodStory.Has(WildwoodStory.AtFive));
+            Search.ShookThemOff += () => WildwoodStory.Mark(WildwoodStory.ShookFive);
+            Activate(Region);
+            bool loading = s != null && s.ArrivalId == GameSession.ArriveLoad;
+            if (loading) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
+            else PlaceAtStart();
+            if (s == null) yield break;
+            if (WildwoodStory.Has(WildwoodStory.Done)) { UI.StoryScreen.ShowChapterSevenEnding(); yield break; }   // a save made at the chapter's end
+            if (s.Quests.StateOf(WildwoodStory.QuestVillage) == Quests.QuestState.Unavailable) s.StartQuest(WildwoodStory.QuestVillage);
+            if (Region >= WildwoodStory.Village) HamletStory.Reached();   // its people came out before the quest log was ready
+            // Nyx's map and letter (the opening's last scene shows her handing them over)
+            if (!loading) { Give(WildwoodStory.MapItem); Give(WildwoodStory.LetterItem); }
+            s.Arrived("The Wildwood", WildwoodStory.RegionName(Region));
+            if (!loading) { yield return null; SaveHere(Region * 10); }   // the region's story save (the chapter's first)
+            if (Region == WildwoodStory.Road) Cinematics.WildwoodScenes.Opening();   // once a game: the council, the posters, the river, Nyx
+        }
+
+        /// <summary>One of a story item into the bag, unless he has it already.</summary>
+        static void Give(string id)
+        {
+            var hero = Hero.Current;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv == null || !Services.TryGet(out Items.GameDatabase db)) return;
+            var def = db.FindItem(id);
+            if (def == null) return;
+            foreach (var it in inv.AllItems()) if (it.Definition == def) return;
+            inv.Add(new Items.ItemInstance(def, 1));
+        }
+
+        void Activate(int region)
+        {
+            ActiveRegion = null;
+            foreach (var r in regions)
+            {
+                bool on = r.index == region;
+                if (r.gameObject.activeSelf != on) r.gameObject.SetActive(on);
+                if (on) ActiveRegion = r;
+            }
+            Trail.Break();
+            LastKnownTime = 0f;
+            if (Director != null) Director.RegionBegan(ActiveRegion);
+        }
+
+        void PlaceAtStart()
+        {
+            if (ActiveRegion == null || ActiveRegion.start == null) return;
+            GameSession.PlaceHero(ActiveRegion.start.position, ActiveRegion.startYaw);
+        }
+
+        // ------------------------------------------------------------------ the search level
+
+        /// <summary>A hunter (or anyone who'd call them) sees the hero this frame; <paramref name="firstSight"/>: just now.</summary>
+        public void ReportSeen(bool firstSight)
+        {
+            seenFlag = true;
+            if (firstSight) firstSightFlag = true;
+        }
+
+        /// <summary>A body (knocked out or dead) was found by someone.</summary>
+        public void ReportBodyFound() { if (Search != null) Search.BodyFound(); Persist(); }
+        /// <summary>The hero killed someone peaceful (a merchant, a carter, a hut's folk).</summary>
+        public void ReportPeacefulKilled() { if (Search != null) Search.PeacefulKilled(); Persist(); WildwoodStory.Mark(HamletStory.KilledInnocent); }
+
+        void LateUpdate()
+        {
+            if (Search == null) return;
+            var hero = Hero.Current;
+            var s = GameSession.Current;
+            float dt = Time.deltaTime;
+            SeenNow = seenFlag;
+            if (hero != null && hero.IsAlive && !changing && !BossFight)
+            {
+                if (WildwoodWater.HeroIn) Trail.Break(); else Trail.Walk(hero.transform.position, Time.time);
+                if (Time.frameCount % 60 == 0) Trail.Fade(Time.time);
+                if (seenFlag) { Search.Seen(dt, firstSightFlag); LastKnown = hero.transform.position; LastKnownTime = Time.time; }
+                else
+                {
+                    var agent = hero.Movement != null ? hero.Movement.Agent : null;
+                    bool still = agent == null || agent.velocity.sqrMagnitude < 0.09f;
+                    // cover: a bush or tall grass, or the dark with no light in his hand
+                    var light = hero.GetComponent<HeroLight>();
+                    bool dark = Stealth.Daylight(s != null ? s.Clock.Hour : 12f) < 0.6f && (light == null || light.LitRange < 0.1f);
+                    bool cover = InCover || WildwoodCover.HeroHidden || dark;
+                    Search.Unseen(dt, cover ? LyingLow.InCover : still ? LyingLow.Still : LyingLow.Moving);
+                }
+            }
+            seenFlag = false; firstSightFlag = false; InCover = false;
+            if (Time.frameCount % 15 == 0) Persist();
+        }
+
+        /// <summary>The stars into the story flags (only when they changed), so any save carries them.</summary>
+        public void Persist()
+        {
+            var s = GameSession.Current;
+            if (s == null || Search == null) return;
+            int v = Mathf.RoundToInt(Search.Value * 100f);
+            if (v == persisted) return;
+            persisted = v;
+            s.Flags.SetNumber(WildwoodStory.StarsKey, v);
+            s.Flags.SetNumber(WildwoodStory.PeakKey, Mathf.RoundToInt(Search.RegionPeak * 100f));
+            if (Search.WasAtFive) s.Flags.Set(WildwoodStory.AtFive, true);
+            else if (s.Flags.Has(WildwoodStory.AtFive)) s.Flags.Set(WildwoodStory.AtFive, false);
+        }
+
+        /// <summary>Slept somewhere hidden: the hours took the stars down.</summary>
+        public void Slept(float hours) { if (Search != null) Search.Slept(hours); Persist(); }
+
+        // ------------------------------------------------------------------ saving
+
+        /// <summary>A save where he stands (a region's start, a campfire), remembering where and the death count then.</summary>
+        bool SaveHere(int spot)
+        {
+            var s = GameSession.Current;
+            if (s == null) return false;
+            Persist();
+            s.Flags.SetNumber(WildwoodStory.SavedAtKey, spot);
+            s.Flags.SetNumber(WildwoodStory.DeathsAtSaveKey, s.Statistics.Deaths);
+            return s.SaveCheckpoint();
+        }
+
+        /// <summary>Sat down at a campfire: it saves at 0–1 stars (and says why not, above that).</summary>
+        public void SitAt(WildwoodCampfire fire)
+        {
+            if (fire == null || Search == null) return;
+            if (!Search.CampfireSaves)
+            {
+                UIMessageEvent.Show("Too many are out looking for you to make camp. Lie low first.", new Color(0.95f, 0.75f, 0.55f));
+                return;
+            }
+            if (SaveHere(fire.spot)) UIMessageEvent.Show("You sit by the cold ring of stones a while. Game saved.", new Color(0.85f, 0.9f, 0.75f));
+        }
+
+        // ------------------------------------------------------------------ regions
+
+        /// <summary>The hero walked out of <paramref name="from"/>: on to the next region (once; never back).</summary>
+        public void LeaveRegion(WildwoodRegion from)
+        {
+            if (changing || from == null || from.index != Region || Region >= WildwoodStory.Village) return;
+            StartCoroutine(NextRegion(Region + 1));
+        }
+
+        IEnumerator NextRegion(int next)
+        {
+            changing = true;
+            var s = GameSession.Current;
+            var hero = Hero.Current;
+            if (hero != null) { hero.Movement.Stop(); hero.Movement.AcceptInput = false; }
+            EventBus.Publish(new FadeRequestEvent { dark = true });
+            yield return new WaitForSeconds(1.2f);
+            if (Search.RegionPeak <= 0.001f)
+            {
+                WildwoodStory.Mark(WildwoodStory.NobodySaw);
+                var prog = hero != null ? hero.GetComponent<HeroProgression>() : null;
+                if (prog != null) prog.GiveXp(UnseenRegionXp, hero.transform.position);
+                UIMessageEvent.Show("Not one of them saw you the whole way through.", new Color(0.8f, 0.9f, 1f));
+            }
+            Search.NewRegion();
+            if (s != null) s.Flags.SetNumber(WildwoodStory.RegionKey, next);
+            persisted = -1;
+            Activate(next);
+            PlaceAtStart();
+            yield return null;
+            if (hero != null) hero.Movement.AcceptInput = true;
+            EventBus.Publish(new FadeRequestEvent { dark = false });
+            changing = false;
+            if (s != null) s.Arrived("The Wildwood", WildwoodStory.RegionName(next));
+            SaveHere(next * 10);
+            if (next >= WildwoodStory.Pines && next <= WildwoodStory.OldForest) Cinematics.RegionScene.Play(next);   // and Varek behind him
+        }
+    }
+}

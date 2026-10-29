@@ -1,0 +1,414 @@
+using System.Collections.Generic;
+using Ashvale.AI;
+using Ashvale.Combat;
+using Ashvale.Core;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Wildwood
+{
+    /// <summary>
+    /// A Chapter VII hunter's eyes and ears (on an <see cref="EnemyAI"/>, which is made <see cref="EnemyAI.Passive"/>: it no
+    /// longer goes for the hero just for being near).
+    /// <list type="bullet">
+    /// <item>Sees in a cone as far as <see cref="Stealth.SightRange"/> allows; cover hides the hero until he's close.
+    /// Seeing fills <see cref="Awareness"/>; full = spotted: the hunter shouts, gives chase and calls the others near
+    /// (<see cref="EnemyAI.Notice"/>), and the search level jumps (<see cref="WildwoodManager.ReportSeen"/>).</item>
+    /// <item>Hears running (and close walking): turns to look, half aware.</item>
+    /// <item>Finds bodies, knocked out or dead, of his own kind in his cone: +1 star once per body.</item>
+    /// <item>Knocked out by a blow from behind while unaware (<see cref="Damageable.Intercept"/>): down for
+    /// <see cref="WildwoodTuning.knockoutSeconds"/>, then up, shouting if the hero is still near. A blow to him while
+    /// he's down kills him.</item>
+    /// <item>A <see cref="peaceful"/> one (a merchant, a carter) never fights: seeing the hero he runs off shouting
+    /// (that's still being seen), and killing him costs +2 stars.</item>
+    /// </list>
+    /// </summary>
+    [RequireComponent(typeof(EnemyAI))]
+    public class HunterSenses : MonoBehaviour
+    {
+        /// <summary>How far he sees in full daylight.</summary>
+        public float sightRange = 18f;
+        /// <summary>Carries a torch at night.</summary>
+        public bool torch = true;
+        /// <summary>Not a fighter (a merchant, a carter, a woodcutter): spotting the hero, he runs off shouting.</summary>
+        public bool peaceful;
+        /// <summary>XP for knocking him out unseen.</summary>
+        public int knockoutXp = 30;
+        /// <summary>A dog: smells the hero within <see cref="NoseRange"/> (cover or not, unless he's in water).</summary>
+        public bool nose;
+        /// <summary>A volunteer: spotting the hero, he doesn't fight but runs off shouting for the others.</summary>
+        public bool caller;
+        public const float NoseRange = 6f;
+        /// <summary>A hut's folk: asleep in bed from dusk to dawn (he sees nothing; running close by or a blow wakes him).</summary>
+        public bool sleeper;
+        /// <summary>Running within this of a sleeper wakes him (walking doesn't).</summary>
+        public const float WakeNoise = 5f;
+        public bool Asleep { get; private set; }
+        bool woken;
+        public HunterKind Kind { get; private set; }
+
+        /// <summary>Set up from its kind (the <see cref="SearchDirector"/> does this right after spawning it).</summary>
+        public void Configure(HunterSpec spec)
+        {
+            Kind = spec.kind; sightRange = spec.sight; torch = spec.torch; nose = spec.nose; caller = spec.caller;
+            peaceful = spec.peaceful; knockoutXp = spec.knockoutXp;
+            Ai.Peaceful = peaceful;
+            // the hunters run you down (not the dogs: they're fast already; not the animals: their own pace)
+            var wm = WildwoodManager.Current;
+            Ai.ChaseSpeedShare = spec.animal || spec.kind == HunterKind.Hound || peaceful || caller ? 1f : wm != null ? wm.Tuning.chaseSpeed : 1.6f;
+        }
+
+        public static readonly List<HunterSenses> All = new List<HunterSenses>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => All.Clear();
+
+        public EnemyAI Ai { get; private set; }
+        /// <summary>0..1 how sure he is something's there; 1 = spotted.</summary>
+        public float Awareness { get; private set; }
+        public bool Spotted { get; private set; }
+        public bool KnockedOut { get; private set; }
+        /// <summary>Down (out cold or dead): a body for the others to find.</summary>
+        public bool IsBody => KnockedOut || (Ai != null && Ai.IsDead);
+        /// <summary>His body was found (raised the stars once).</summary>
+        public bool BodyFound { get; private set; }
+        /// <summary>The range he sees at right now (for the drawn cone).</summary>
+        public float CurrentSight { get; private set; }
+        /// <summary>He sees the hero this moment (for the drawn cone's colour).</summary>
+        public bool SeesHero { get; private set; }
+
+        float nextThink, koUntil, lookTimer, unseenInChase;
+        bool hitByHero;
+        Vector3 lastSeen;
+        bool wasAggro;
+        /// <summary>A chase ends when the hero has been out of his sight this long.</summary>
+        public const float LoseTrackSeconds = 7f;
+        bool canSeeNow;
+        Vector3 lookAt;
+        CharacterAnimator anim;
+        const float Think = 0.15f;
+
+        void Awake()
+        {
+            Ai = GetComponent<EnemyAI>();
+            anim = GetComponent<CharacterAnimator>();
+            nextThink = Random.value * Think;
+            SightCone.Attach(this);
+            HunterTorch.Attach(this);
+        }
+
+        void OnEnable()
+        {
+            All.Add(this);
+            Ai.Passive = true;
+            Ai.Peaceful = peaceful;
+            Ai.Damageable.Intercept = OnBlow;
+            Ai.Damageable.Died += OnDied;
+        }
+
+        void OnDisable()
+        {
+            All.Remove(this);
+            if (Ai.Damageable.Intercept == (System.Func<DamageInfo, bool>)OnBlow) Ai.Damageable.Intercept = null;
+            Ai.Damageable.Died -= OnDied;
+        }
+
+        static float Hour => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.Hour : 12f;
+        static bool Fog => WildwoodManager.Current != null && WildwoodManager.Current.ActiveRegion != null && WildwoodManager.Current.ActiveRegion.fog;
+        static float Rain => WildwoodManager.Current != null ? WildwoodManager.Current.Rain : 0f;
+
+        void Update()
+        {
+            var wm = WildwoodManager.Current;
+            var hero = Hero.Current;
+            if (KnockedOut) { if (Time.time >= koUntil) Wake(hero, wm); return; }
+            if (Ai.IsDead || hero == null) { SeesHero = false; return; }
+            if (sleeper && SleepTick(hero)) return;
+            float dt = Time.deltaTime;
+
+            if (Time.time >= nextThink)
+            {
+                nextThink = Time.time + Think;
+                Look(hero);
+                FindBodies(wm);
+            }
+
+            Vector3 eye = transform.position + Vector3.up * 1.6f;
+            Vector3 hp = hero.transform.position;
+            float dist = Vector3.Distance(new Vector3(eye.x, 0f, eye.z), new Vector3(hp.x, 0f, hp.z));
+            SeesHero = hero.IsAlive && canSeeNow;
+
+            // called in by another's shout (not his own sighting): he searches from where he stands
+            if (Ai.IsAggro && !wasAggro && !Spotted) lastSeen = transform.position;
+            wasAggro = Ai.IsAggro;
+            if (Ai.IsAggro && Ai.AltTarget != null)
+            {
+                // fighting off an animal: that's all he's doing (no chase of the hero, no giving up)
+                Ai.ChasePoint = null; unseenInChase = 0f;
+                if (SeesHero && wm != null && Awareness >= 1f) wm.ReportSeen(false);
+                return;
+            }
+            if (Ai.IsAggro)
+            {
+                // in a chase: every moment he still has the hero in sight keeps the search climbing
+                if (SeesHero && wm != null) wm.ReportSeen(false);
+                if (Kind == HunterKind.Hound && Time.time >= nextBark) Bark(0.8f);   // and a hound on the trail bays
+                Awareness = 1f;
+                // he chases what he sees; out of sight, he goes to where the hero was last seen
+                if (SeesHero || dist < Stealth.CoverFoundAt) { lastSeen = hp; Ai.ChasePoint = null; }
+                else Ai.ChasePoint = lastSeen;
+                // out of sight long enough (hidden, or simply gone): he loses the trail and walks back
+                unseenInChase = SeesHero || dist < Stealth.CoverFoundAt ? 0f : unseenInChase + dt;
+                if (unseenInChase >= LoseTrackSeconds)
+                {
+                    unseenInChase = 0f;
+                    Ai.Passive = true;   // walking back he looks with his own eyes again (not "anyone in range")
+                    Ai.GiveUp();
+                    string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                    UIMessageEvent.Show(who + ": “Lost him... He can't have gone far.”", new Color(0.9f, 0.8f, 0.6f));
+                }
+                return;
+            }
+            if (Spotted)
+            {
+                // the chase is over (lost him, went home): watchful, and back to his eyes only
+                Spotted = false; Ai.Passive = true; Awareness = 0.5f;
+            }
+            if (SeesHero)
+            {
+                Awareness = Mathf.Min(1f, Awareness + Stealth.AwarenessRate(dist, CurrentSight, hero.IsRunning) * dt);
+                lookAt = hp; lookTimer = 1.5f;
+            }
+            else Awareness = Mathf.Max(0f, Awareness - Stealth.Forget * dt);
+            if (Awareness >= 1f) Spot(hero, wm);
+            else if (lookTimer > 0f) { lookTimer -= dt; TurnTowards(lookAt, dt); }
+        }
+
+        /// <summary>A sleeper's night: down in bed while it's dark (and nobody woke him); true while he sleeps.</summary>
+        bool SleepTick(Hero hero)
+        {
+            bool night = Stealth.Daylight(Hour) < 0.6f;
+            if (!night) woken = false;   // a new night, a new sleep
+            bool want = night && !woken;
+            if (want && !Asleep)
+            {
+                Asleep = true; Awareness = 0f; SeesHero = false;
+                Ai.enabled = false;
+                if (Ai.Agent != null && Ai.Agent.enabled && Ai.Agent.isOnNavMesh) Ai.Agent.ResetPath();
+                if (anim != null) anim.KnockDown();
+            }
+            else if (!want && Asleep) WakeUp();
+            if (!Asleep) return false;
+            SeesHero = false;
+            if (hero.IsRunning && (hero.transform.position - transform.position).sqrMagnitude < WakeNoise * WakeNoise)
+            {
+                woken = true; WakeUp(); Awareness = 0.6f; lookAt = hero.transform.position; lookTimer = 2f;
+                return false;
+            }
+            return true;
+        }
+
+        void WakeUp()
+        {
+            Asleep = false;
+            Ai.enabled = true; Ai.Passive = true;
+            if (anim != null) anim.GetUp();
+        }
+
+        /// <summary>The cone, line of sight, cover, and his ears.</summary>
+        void Look(Hero hero)
+        {
+            canSeeNow = false;
+            if (!hero.IsAlive || RoadCart.Riding != null) return;   // under a cart's canvas: nothing to see or hear
+            var light = hero.GetComponent<HeroLight>();
+            bool lit = light != null && light.LitRange > 0.1f;
+            CurrentSight = Stealth.SightRange(sightRange, Hour, Rain, Fog, lit, torch);
+            Vector3 eye = transform.position + Vector3.up * 1.6f;
+            Vector3 hp = hero.transform.position;
+            Vector3 flat = hp - transform.position; flat.y = 0f;
+            float dist = flat.magnitude;
+            bool inCone = Stealth.InCone(eye, transform.forward, hp, CurrentSight);
+            if (inCone && !Stealth.HiddenByCover(WildwoodCover.HeroHidden, dist) && Mathf.Abs(hp.y - transform.position.y) < 4f)
+                canSeeNow = CombatQuery.HasLineOfSight(eye, hp + Vector3.up * 1.2f, Layers.WallMask);
+            // a dog's nose: close by, cover or not, unless the water's washed him clean
+            if (nose && !canSeeNow && dist <= NoseRange && !WildwoodWater.HeroIn) canSeeNow = true;
+            // his ears: a running hero cracks branches; walking is heard close by
+            var agent = hero.Movement != null ? hero.Movement.Agent : null;
+            bool moving = agent != null && agent.velocity.sqrMagnitude > 0.2f;
+            if (!canSeeNow && dist <= Stealth.NoiseRange(hero.IsRunning, moving, Rain) && !Ai.IsAggro)
+            {
+                if (Awareness < 0.5f) Awareness = 0.5f;
+                lookAt = hp; lookTimer = 2.5f;
+            }
+        }
+
+        void TurnTowards(Vector3 p, float dt)
+        {
+            Vector3 d = p - transform.position; d.y = 0f;
+            if (d.sqrMagnitude < 0.01f) return;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 220f * dt);
+        }
+
+        void Spot(Hero hero, WildwoodManager wm)
+        {
+            Spotted = true;
+            if (wm != null) wm.ReportSeen(true);
+            if (caller)
+            {
+                // a volunteer: he shouts the hunters in and runs for it
+                UIMessageEvent.Show(Shout(true), new Color(1f, 0.75f, 0.5f));
+                Ai.Passive = true;
+                AlertOthers(40f, hero.transform.position);
+                if (TryGetComponent(out HunterPatrol pat)) pat.FleeFrom(hero.transform.position, 9f);
+                return;
+            }
+            if (peaceful)
+            {
+                UIMessageEvent.Show(Shout(true), new Color(1f, 0.75f, 0.5f));
+                Ai.Passive = true;   // a merchant doesn't fight: he runs and shouts (the chase is the hunters')
+                AlertOthers(25f, hero.transform.position);
+                if (TryGetComponent(out HunterPatrol pp)) pp.FleeFrom(hero.transform.position, 12f);
+                return;
+            }
+            if (Kind == HunterKind.Hound) Bark(1f);   // a dog gives tongue; it doesn't shout
+            else UIMessageEvent.Show(Shout(false), new Color(1f, 0.6f, 0.45f));
+            Ai.Passive = false;
+            lastSeen = hero.transform.position; Ai.ChasePoint = null;
+            Ai.Notice(true);
+        }
+
+        float nextBark;
+        void Bark(float volume)
+        {
+            nextBark = Time.time + Random.Range(2.5f, 5f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Bark, volume, Random.Range(0.85f, 1.0f), transform.position);
+        }
+
+        /// <summary>Someone is on the hero's heels (a hunter, not an animal, in a chase within <paramref name="within"/> m):
+        /// the way out of a region won't take him (<see cref="RegionExit"/>).</summary>
+        public static bool HeroChased(Vector3 hero, float within)
+        {
+            foreach (var h in All)
+            {
+                if (h == null || h.IsBody || h.peaceful || h.caller || !h.Ai.IsAggro || h.Ai.AltTarget != null) continue;
+                if (h.GetComponent<WildAnimal>() != null) continue;
+                if ((h.transform.position - hero).sqrMagnitude < within * within) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The hunters around hear the shout and come.</summary>
+        void AlertOthers(float radius, Vector3 heroAt) => AlertAround(transform.position, radius, heroAt, this);
+
+        /// <summary>A shout at <paramref name="from"/> (a volunteer, a traveller, a carter): the hunters within
+        /// <paramref name="radius"/> come for where the hero was seen.</summary>
+        public static void AlertAround(Vector3 from, float radius, Vector3 heroAt, HunterSenses except = null)
+        {
+            foreach (var h in All)
+            {
+                if (h == except || h.peaceful || h.caller || h.IsBody || h.Asleep || h.Ai.IsAggro || h.GetComponent<WildAnimal>() != null) continue;
+                if ((h.transform.position - from).sqrMagnitude > radius * radius) continue;
+                h.Awareness = 1f; h.Spotted = true; h.Ai.Passive = false; h.lastSeen = heroAt; h.Ai.ChasePoint = heroAt; h.Ai.Notice(false);
+            }
+        }
+
+        string Shout(bool fleeing)
+        {
+            string who = Ai.Definition != null ? Ai.Definition.displayName : "Someone";
+            string[] lines = fleeing
+                ? new[] { "It's him — the one on the posters! Guards! GUARDS!", "Murderer! He's here! Help!", "It's the Traveler! Run!" }
+                : new[] { "There! In the trees — that's him!", "Over here! I've got him!", "Wanted man! Take him!" };
+            return who + ": “" + lines[Random.Range(0, lines.Length)] + "”";
+        }
+
+        /// <summary>A body of his own kind in his cone: found once (the whole wood hears of it).</summary>
+        void FindBodies(WildwoodManager wm)
+        {
+            if (peaceful) return;
+            Vector3 eye = transform.position + Vector3.up * 1.6f;
+            foreach (var b in All)
+            {
+                if (b == this || !b.IsBody || b.BodyFound) continue;
+                Vector3 bp = b.transform.position;
+                if (!Stealth.InCone(eye, transform.forward, bp, Mathf.Max(CurrentSight, 6f))) continue;
+                if (!CombatQuery.HasLineOfSight(eye, bp + Vector3.up * 0.4f, Layers.WallMask)) continue;
+                b.BodyFound = true;
+                if (wm != null) wm.ReportBodyFound();
+                Awareness = Mathf.Max(Awareness, 0.6f); lookAt = bp; lookTimer = 3f;
+                string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                UIMessageEvent.Show(who + ": “" + (b.KnockedOut ? "Someone's down — he's close! Search the brush!" : "Gods, he's dead. Find the one who did this!") + "”", new Color(1f, 0.7f, 0.5f));
+                return;
+            }
+        }
+
+        // ------------------------------------------------------------------ knockouts
+
+        /// <summary>A blow before it lands: from behind into someone unaware it knocks him out; into a man already down it kills.</summary>
+        bool OnBlow(DamageInfo info)
+        {
+            var hero = Hero.Current;
+            // bitten by an animal: he turns on it (not on the hero)
+            if (info.source != null && info.source.TryGetComponent(out WildAnimal beast) && beast.TryGetComponent(out EnemyAI beastAi) && !beastAi.IsDead)
+            {
+                if (KnockedOut) return false;
+                if (!peaceful && !caller) { Ai.AltTarget = beastAi.Damageable; Ai.Notice(false); }
+                else if (TryGetComponent(out HunterPatrol run)) run.FleeFrom(beast.transform.position, 8f);
+                return false;
+            }
+            if (hero == null || info.source != hero.gameObject) { hitByHero = false; return false; }
+            hitByHero = true;
+            if (Asleep) { woken = true; WakeUp(); Awareness = 1f; return false; }   // a blow wakes him (and lands)
+            if (KnockedOut)
+            {
+                // finishing a man who's down: one blow
+                KnockedOut = false;
+                Ai.enabled = true;
+                Ai.Damageable.Kill();
+                return true;
+            }
+            if (peaceful || Ai.IsAggro || Awareness >= 0.99f) return false;
+            if (!Stealth.Behind(transform.position, transform.forward, hero.transform.position)) return false;
+            KnockOut(hero);
+            return true;
+        }
+
+        void KnockOut(Hero hero)
+        {
+            var wm = WildwoodManager.Current;
+            KnockedOut = true; BodyFound = false; Awareness = 0f; SeesHero = false;
+            koUntil = Time.time + (wm != null ? wm.Tuning.knockoutSeconds : 330f);
+            Ai.enabled = false;
+            if (Ai.Agent != null && Ai.Agent.enabled && Ai.Agent.isOnNavMesh) Ai.Agent.ResetPath();
+            if (anim != null) anim.KnockDown();
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.8f, 0.9f, transform.position);
+            UIMessageEvent.Show("Out cold. He'll be up in a few minutes — and shouting.", new Color(0.8f, 0.85f, 0.95f));
+            var prog = hero.GetComponent<HeroProgression>();
+            if (prog != null && knockoutXp > 0) prog.GiveXp(knockoutXp, transform.position);
+        }
+
+        void Wake(Hero hero, WildwoodManager wm)
+        {
+            KnockedOut = false; BodyFound = false;
+            Ai.enabled = true;
+            Ai.Passive = true;
+            if (anim != null) anim.GetUp();
+            Awareness = 0.6f;
+            if (hero == null || !hero.IsAlive || wm == null) return;
+            if (Vector3.Distance(hero.transform.position, transform.position) <= wm.Tuning.wakeShoutRange)
+            {
+                wm.Search.Add(wm.Tuning.wakeShout);
+                wm.Persist();
+                string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                UIMessageEvent.Show(who + ": “He was here! He's still close — after him!”", new Color(1f, 0.6f, 0.45f));
+                lookAt = hero.transform.position; lookTimer = 3f;
+            }
+        }
+
+        void OnDied()
+        {
+            KnockedOut = false;
+            var hero = Hero.Current;
+            if (peaceful && hitByHero && WildwoodManager.Current != null && hero != null && hero.IsAlive) WildwoodManager.Current.ReportPeacefulKilled();
+        }
+    }
+}

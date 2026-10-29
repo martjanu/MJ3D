@@ -187,6 +187,31 @@ namespace Ashvale.Survival
             return true;
         }
 
+        // ---------------- hidden in the Wildwood (Chapter VII) ----------------
+
+        /// <summary>Chapter VII: sleep hidden (a campfire ring, a thick bush, an empty hut): the hours pass and the search
+        /// for him cools (<see cref="Wildwood.WildwoodManager.Slept"/>); it saves only at a campfire at 0–1 stars.</summary>
+        public bool SleepHidden(Vector3 at, float hours, bool autosave, string startLine, string endLine)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
+            if (EnemyAI.AwakeEnemyNear(transform.position, 18f) || EnemyAI.AwakeEnemyNear(at, 18f)) { UIMessageEvent.Warn("Someone's too close to sleep!"); return false; }
+            StartCoroutine(HiddenSleep(hours, autosave, startLine, endLine));
+            return true;
+        }
+
+        IEnumerator HiddenSleep(float hours, bool autosave, string startLine, string endLine)
+        {
+            yield return Begin(startLine);
+            float before = SleepLeft;
+            yield return Nap(hours);
+            float slept = Mathf.Max(0f, before - SleepLeft);
+            var wm = Wildwood.WildwoodManager.Current;
+            if (wm != null) wm.Slept(slept);
+            yield return End(autosave, hours < FullRestHours - 0.001f ? NapLine(hours) : endLine);
+        }
+
         // ---------------- camp tent (Chapter II) ----------------
 
         /// <summary>Hours from now until the clock reads <paramref name="targetHour"/> (at least one).</summary>
