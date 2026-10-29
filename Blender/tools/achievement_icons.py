@@ -2,7 +2,7 @@
 # own model on it. Rim metal by weight (bronze: on the way, silver: a boss, gold: a chapter's end or level 40), enamel
 # by the chapter's colour. Rendered square; the "locked" icon is the same picture greyed and darkened.
 # Run in Blender with Blender/Achievement_Icons.blend open: exec(open(r"...\achievement_icons.py").read()); render_all()
-import bpy, bmesh, math, os
+import bpy, bmesh, math, os, random
 from mathutils import Vector, Matrix
 
 ART = r"C:\Users\Administrator\Documents\GitHub\MJ3D\MJ3D\Assets\_Game\Art"
@@ -50,6 +50,7 @@ ICONS = [
     ("ACH_NOBODY_SAW",    "ForestKit/FK_BushThick.fbx",                  7, "silver", 30, 15, 1.25, "moon"),  # hidden in the thick of it, by moonlight
     ("ACH_FIVE_STARS",    "stars",                                       7, "silver", 0, 0, 1.0, None),       # the five search stars, shaken off
     ("ACH_BOUNTY_HUNTER", "Chapter5/V_varek.fbx",                        7, "silver", 25, 5, 1.1, None),      # Varek Thorne
+    ("ACH_THROUGH_FIRE",  "ForestKit/FK_DeadTree.fbx",                   7, "silver", 20, 5, 1.0, "blaze"),   # the fen fire: a dead tree in flames
     ("ACH_CHAPTER_7",     "ForestKit/FK_AncientTree.fbx",                7, "gold",   20, 5, 1.0, None),      # the Wildwood: an ancient of the old wood
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
@@ -361,6 +362,24 @@ def extras(kind, c):
         for i, (x, h) in enumerate(((-0.25, 0.9), (0.1, 1.25), (0.35, 0.8))):
             bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.22, radius2=0.0, depth=h)
             f = mesh_ob("Flame", bm, c, fl); f.location = (x, -1.2, -0.15 + h / 2); f.rotation_euler = (math.radians(90 - 90), 0, 0)
+    elif kind == "blaze":
+        # the fen fire round a tree's foot: tongues of flame of all sizes, the tallest licking up the trunk, sparks over
+        fl = mat("ACH_Blaze", (1, 0.42, 0.06), 0.5, 0, (1, 0.3, 0.03), 5.0)
+        core = mat("ACH_BlazeCore", (1, 0.8, 0.3), 0.5, 0, (1, 0.7, 0.25), 7.0)
+        rnd = random.Random(77)
+        for i in range(11):
+            x = -0.85 + 1.7 * i / 10 + rnd.uniform(-0.08, 0.08)
+            h = (1.5 - abs(x) * 1.1) * rnd.uniform(0.6, 1.0) + 0.25
+            r = rnd.uniform(0.13, 0.22)
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=r, radius2=0.0, depth=h)
+            f = mesh_ob("Blaze", bm, c, fl); f.location = (x, -1.15 - rnd.uniform(0, 0.15), -1.25 + h / 2)
+            f.rotation_euler = (0, rnd.uniform(-0.25, 0.25), 0)
+            if abs(x) < 0.5:
+                bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r * 0.5, radius2=0.0, depth=h * 0.55)
+                k = mesh_ob("BlazeCore", bm, c, core); k.location = (x, -1.4, -1.25 + h * 0.28)
+        for i in range(9):
+            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.035)
+            sp = mesh_ob("Spark", bm, c, core); sp.location = (rnd.uniform(-0.9, 0.9), -1.3, rnd.uniform(0.0, 1.1))
     elif kind == "beam":
         b = mat("ACH_Beam", (1, 0.9, 0.6), 0.5, 0, (1, 0.85, 0.5), 3.0)
         bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=0.05, radius2=0.45, depth=1.6)

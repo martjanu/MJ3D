@@ -23,9 +23,9 @@ namespace Ashvale.Wildwood
         public bool Raining => RainStrength > 0.2f;
         ParticleSystem rain, splash;
         bool wasRaining, announced;
-        float fog;
+        float fog, smoke;
 
-        static readonly Color FenFog = new Color(0.5f, 0.56f, 0.52f), RainGrey = new Color(0.42f, 0.47f, 0.5f);
+        static readonly Color FenFog = new Color(0.5f, 0.56f, 0.52f), RainGrey = new Color(0.42f, 0.47f, 0.5f), Smoke = new Color(0.3f, 0.26f, 0.22f);
 
         /// <summary>Is it raining at this hour of the game (hours since day 1's midnight)? Plain and seeded (tests).</summary>
         public static bool RainAt(int seed, float absHour, float startAbsHour)
@@ -74,9 +74,11 @@ namespace Ashvale.Wildwood
 
             bool fen = wm != null && wm.ActiveRegion != null && wm.ActiveRegion.fog;
             fog = Mathf.MoveTowards(fog, fen ? 1f : 0f, Time.deltaTime * 0.5f);
-            DayNightLighting.Overcast = Mathf.Max(RainStrength, fog * 0.5f);
-            DayNightLighting.StormColor = Color.Lerp(RainGrey, FenFog, fog);
-            DayNightLighting.StormFog = Mathf.Max(RainStrength * 0.55f, fog * 0.75f);
+            // the fen fire's smoke closes in round the hero, brown-grey
+            smoke = Mathf.MoveTowards(smoke, FenFire.Current != null ? FenFire.Current.SmokeAtHero : 0f, Time.deltaTime * 0.8f);
+            DayNightLighting.Overcast = Mathf.Max(Mathf.Max(RainStrength, fog * 0.5f), smoke * 0.6f);
+            DayNightLighting.StormColor = Color.Lerp(Color.Lerp(RainGrey, FenFog, fog), Smoke, smoke);
+            DayNightLighting.StormFog = Mathf.Max(Mathf.Max(RainStrength * 0.55f, fog * 0.75f), smoke * 0.95f);
             DayNightLighting.RainBlind = 0f;
             var hero = Hero.Current;
             var cam = Camera.main;

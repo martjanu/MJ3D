@@ -86,7 +86,7 @@ namespace Ashvale.Wildwood
             if (wm == null || wm.Search == null || hero == null || !hero.IsAlive || root == null) return;
             searchers.RemoveAll(h => h == null || (h.Ai != null && h.Ai.IsDead));
             float hour = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
-            int want = wm.BossFight ? 0 : SearchParties.Wanted(wm.Search, wm.Eased, hour);
+            int want = wm.BossFight || FenFire.Burning ? 0 : SearchParties.Wanted(wm.Search, wm.Eased, hour);   // nobody comes looking while the fen burns
             int active = 0;
             foreach (var h in searchers) if (!h.KnockedOut) active++;
             if (active < want) SendParty(wm, hero, want - active);
@@ -100,7 +100,7 @@ namespace Ashvale.Wildwood
             exitWatch.RemoveAll(h => h == null || (h.Ai != null && h.Ai.IsDead));
             int stars = wm.Search.Stars;
             var exit = region != null ? region.GetComponentInChildren<RegionExit>() : null;
-            if (exit == null || wm.BossFight) return;
+            if (exit == null || wm.BossFight || FenFire.Burning) return;
             if (stars >= SearchParties.ExitWatchFrom && exitWatch.Count == 0)
             {
                 var cam = Camera.main;

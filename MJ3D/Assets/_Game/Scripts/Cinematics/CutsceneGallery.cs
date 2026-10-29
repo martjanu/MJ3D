@@ -63,7 +63,7 @@ namespace Ashvale.Cinematics
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
             { "Chapter VI ending screen", ChapterSixEndKey },
             { "The Council", "The Council" }, { "Wanted", "Wanted" }, { "Across the River", "Across the River" }, { "Nyx's Map", "Nyx's Map" },
-            { "The Pinewood", "The Pinewood" }, { "The Fenmire", "The Fenmire" }, { "The Old Wood", "The Old Wood" }, { "Varek Thorne", "Varek Thorne" },
+            { "The Pinewood", "The Pinewood" }, { "The Fenmire", "The Fenmire" }, { "The Old Wood", "The Old Wood" }, { "The Fen Fire", "The Fen Fire" }, { "Varek Thorne", "Varek Thorne" },
             { "The Door in the Hill", "The Door in the Hill" }, { "The Letter", "The Letter" }, { "Over the Greyspine", "Over the Greyspine" },
             { "Chapter VII ending screen", "Over the Greyspine" },
         };
@@ -306,6 +306,7 @@ namespace Ashvale.Cinematics
             Add("Nyx's Map", "The Wildwood · the River Road", "A map, a sealed letter, the words for their chief; then she goes her own way", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => NyxFarewellScene.Play()));
             Add("The Pinewood", "The Wildwood · the pines", "The second region, and Varek Thorne reading his tracks", () => OnWildwood(Wildwood.WildwoodStory.Pines, null, () => RegionScene.Play(Wildwood.WildwoodStory.Pines)));
             Add("The Fenmire", "The Wildwood · the fen", "The third region; Varek loses him in the water, and finds the reeds", () => OnWildwood(Wildwood.WildwoodStory.Marsh, null, () => RegionScene.Play(Wildwood.WildwoodStory.Marsh)));
+            Add("The Fen Fire", "The Wildwood · the fen, by night", "A hunting party's torch falls in the dry reeds, and the fen goes up", () => OnWildwood(Wildwood.WildwoodStory.Marsh, NearFenCamp, () => FenFireScene.Play()));
             Add("The Old Wood", "The Wildwood · the old wood", "The fourth region; Varek wonders where he's going", () => OnWildwood(Wildwood.WildwoodStory.OldForest, null, () => RegionScene.Play(Wildwood.WildwoodStory.OldForest)));
             Add("Varek Thorne", "The Wildwood · the clearing before the hill", "The bounty hunter and his hound step out of the trees", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearVarek, () => VarekArrivalScene.Play(null)));
             Add("The Door in the Hill", "The Wildwood · the hill", "Nyx's marks in the right order: the boulder rolls aside", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearDoor, () => { var d = FindFirstObjectByType<Wildwood.HiddenDoor>(); if (d != null) d.Replay(); }));
@@ -324,6 +325,7 @@ namespace Ashvale.Cinematics
             gs.Flags.Set(Wildwood.WildwoodStory.Done, false);
             gs.Flags.Set(Wildwood.WildwoodStory.VarekFled, true);   // no fight in the gallery (the clearing would start it)
             gs.Flags.Set(Wildwood.HiddenDoor.OpenFlag, region >= Wildwood.WildwoodStory.Village);
+            gs.Flags.Set(Wildwood.FenFire.BurnedFlag, false);   // the fen unburnt (its scene needs it)
             var wm = Wildwood.WildwoodManager.Current;
             if (SceneManager.GetActiveScene().name != GameSession.WildwoodScene || gs.IsTraveling || wm == null || wm.Region != region)
             {
@@ -336,6 +338,16 @@ namespace Ashvale.Cinematics
             if (place != null) { place(); if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.SnapToTarget(); yield return new WaitForSecondsRealtime(0.3f); }
             play();
             yield return WaitForCutscene(3f);
+        }
+
+        /// <summary>Night, the fen's fire not yet burned, the hero in the reeds 22 m short of the party's camp.</summary>
+        static void NearFenCamp()
+        {
+            var gs = GameSession.Current;
+            if (gs != null) gs.Clock.SetTotalMinutes(System.Math.Floor(gs.Clock.TotalMinutes / Survival.GameClock.MinutesPerDay) * Survival.GameClock.MinutesPerDay + 23.0 * 60.0);
+            var f = Wildwood.FenFire.Current;
+            if (f == null) return;
+            GameSession.PlaceHero(f.CampWorld - Vector3.forward * 22f, 0f);
         }
 
         static void NearVarek()

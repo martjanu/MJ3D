@@ -334,6 +334,62 @@ namespace Ashvale.Cinematics
         protected override void Finish() { }
     }
 
+    /// <summary>7.5b The fen fire (the user's idea, 2026-10-29): by night a hunting party argues at their fire on the way
+    /// through the fen; one waves his torch, stumbles, and it falls in the dry reeds. They can't stamp it out; they run,
+    /// and the fen goes up (<see cref="FenFire"/>). The hero watches from the dark.</summary>
+    public class FenFireScene : WildScene
+    {
+        public static void Play() { Chain = false; Launch<FenFireScene>("The Fen Fire"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var fire = FenFire.Current;
+            var hero = HeroHere();
+            Vector3 c = fire != null ? fire.CampWorld : hero.position + hero.forward * 20f;
+            Vector3 toCamp = c - hero.position; toCamp.y = 0f;
+            if (toCamp.sqrMagnitude < 1f) toCamp = Vector3.forward;
+            toCamp.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, toCamp);
+            Face(hero, c);
+            var guard = Actor("V5_ww_guard", "Road Warden", c - toCamp * 1.6f + side * 1.2f, Color.white);
+            var tracker = Actor("V5_ww_tracker", "Tracker", c + toCamp * 1.4f + side * 1.0f, Color.white);
+            var volunteer = Actor("V5_ww_volunteer", "Village Volunteer", c - side * 1.7f, Color.white);
+            foreach (var a in new[] { guard, tracker, volunteer }) { Face(a, c); Torch(a); }
+            Face(guard, tracker.position); Face(tracker, guard.position);
+            // from behind him, low in the reeds, the party's torches out ahead
+            StartCoroutine(cs.Shot(() => hero.position - toCamp * 2.4f + side * 1.2f + Up(1.4f), () => hero.position - toCamp * 1.8f + side * 1.0f + Up(1.3f), () => c + Up(1.2f), () => c + Up(1.2f), 38f, 34f, 6f, 0.003f));
+            yield return Cutscene.Wait(1.2f);
+            yield return cs.Say("Road Warden", "I'm telling you, he went east. Across the water.", 0.85f, 0.4f);
+            StartCoroutine(cs.Shot(() => c + side * 6f + toCamp * -3f + Up(2f), () => c + side * 5f + toCamp * -2.5f + Up(1.8f), () => c + Up(1.3f), () => c + Up(1.3f), 40f, 38f, 8f, 0.002f));
+            yield return cs.Say("Tracker", "East is bog up to your neck. The dog had him going north.", 1.0f, 0.4f);
+            yield return cs.Say("Village Volunteer", "Can we argue somewhere drier? My boots are full of the fen.", 1.1f, 0.4f);
+            var ganim = Anim(guard); if (ganim != null) ganim.SetTrigger("Attack");   // he waves the torch at the north
+            yield return cs.Say("Road Warden", "You want north? Then go north, and take your mangy—", 0.85f, 0.1f);
+            // he stumbles; the torch flies into the reeds
+            AudioDirector.Play(SfxKind.Thud, 0.6f, 1.1f, guard.position);
+            var torch = guard.Find("Torch"); if (torch != null) torch.gameObject.SetActive(false);
+            if (fire != null) fire.Ignite(); else VFX.SpellVfx.Burst(c + toCamp * 3f, 0.6f, new Color(1f, 0.5f, 0.2f));
+            AudioDirector.Play(SfxKind.Gather, 0.8f, 1.4f, c + toCamp * 3f);
+            StartCoroutine(cs.Shot(() => c + toCamp * -1f + side * 3.5f + Up(1.6f), () => c + toCamp * -0.5f + side * 3f + Up(1.4f), () => c + toCamp * 3f + Up(0.5f), () => c + toCamp * 3.5f + Up(1f), 40f, 44f, 4f, 0.006f));
+            yield return Cutscene.Wait(1.4f);
+            yield return cs.Say("Tracker", "The reeds — stamp it out! STAMP IT—", 1.05f, 0.1f);
+            cs.Shake(0.2f);
+            yield return cs.Say("Village Volunteer", "It's dry as tinder! Leave it — RUN!", 1.2f, 0.1f);
+            // they run for it, every way but the fire's
+            StartCoroutine(Walk(guard, guard.position, guard.position - toCamp * 14f + side * 6f, 2.4f));
+            StartCoroutine(Walk(tracker, tracker.position, tracker.position + side * 16f, 2.6f));
+            StartCoroutine(Walk(volunteer, volunteer.position, volunteer.position - side * 16f - toCamp * 4f, 2.4f));
+            // and the fen goes up
+            StartCoroutine(cs.Shot(() => c - toCamp * 12f + side * 6f + Up(9f), () => c - toCamp * 14f + side * 8f + Up(12f), () => c + toCamp * 6f, () => c + toCamp * 14f, 48f, 54f, 7f, 0.004f));
+            yield return Cutscene.Wait(5f);
+            yield return cs.Say(heroName, "...The whole fen's going up.", HeroPitch, 1.0f);
+        }
+
+        protected override void Finish() { }
+    }
+
     /// <summary>7.6 Varek Thorne steps out of the trees before the door in the hill, his dog at his heel. Then the fight
     /// (<see cref="VarekFight"/>).</summary>
     public class VarekArrivalScene : WildScene

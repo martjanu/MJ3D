@@ -25,7 +25,10 @@ namespace Ashvale.Audio
         ChainRattle, WingFlap, Squeak, Chitter, Cough, Scratch,
         // 2026-10-29 (append only), Chapter VII, the Wildwood: a dog barking, a howl, a twig snapping underfoot, an owl,
         // the hunters' horn, a stream's flowing water (a loop)
-        Bark, Howl, TwigSnap, Owl, Horn, WaterFlow
+        Bark, Howl, TwigSnap, Owl, Horn, WaterFlow,
+        // 2026-10-29 (append only), the fen fire: its roar (a loop), a burning tree's crackle (a loop), a trunk creaking, a
+        // tree crashing down, wood snapping in the heat
+        FireRoar, FireCrackle, TreeCreak, TreeFall, WoodSnap
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -252,6 +255,12 @@ namespace Ashvale.Audio
                 case SfxKind.TwigSnap: return Make("sfx_twig", 0.12f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.02f, 0.9f, 0.0003f, 0.006f, 0.9f); NoiseBurst(d, r, rng, 0.03f, 0.03f, 0.5f, 0.0003f, 0.01f, 0.8f); return d; });
                 case SfxKind.Horn: return Make("sfx_horn", 3f, (d, r, rng) => { Tone(d, r, 0f, 0.9f, 196f, 0.35f, 0.08f, 0.15f, 2); Tone(d, r, 0.9f, 2.1f, 294f, 0.35f, 0.06f, 0.8f, 2); return d; });
                 case SfxKind.WaterFlow: return Make("sfx_water_flow", 4f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.25f; y2 += (y - y2) * 0.5f; d[i] += (y - y2) * (0.5f + 0.2f * Mathf.Sin(t * 5.1f) * Mathf.Sin(t * 1.7f)); } return d; });
+                // the fen fire: recordings (and the built roar); these are the fallbacks
+                case SfxKind.FireRoar: return Make("sfx_fire_roar", 6f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.02f; y2 += (Noise(rng) - y2) * 0.15f; d[i] += y * 1.4f * (0.8f + 0.2f * Mathf.Sin(t * 1.3f)) + y2 * 0.25f; } for (int k = 0; k < 40; k++) NoiseBurst(d, r, rng, (float)rng.NextDouble() * 5.9f, 0.03f, 0.3f, 0.0005f, 0.008f, 0.7f); return d; });
+                case SfxKind.FireCrackle: return Sfx(SfxKind.Fire);
+                case SfxKind.TreeCreak: return Sfx(SfxKind.Creak);
+                case SfxKind.TreeFall: return Make("sfx_tree_fall", 1.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.6f, 0.4f, 0.05f, 0.4f, 0.3f); NoiseBurst(d, r, rng, 0.7f, 0.8f, 1f, 0.004f, 0.5f, 0.15f); Tone(d, r, 0.7f, 0.6f, 70f, 0.7f, 0.004f, 0.4f, 0, -0.6f); return d; });
+                case SfxKind.WoodSnap: return Sfx(SfxKind.TwigSnap);
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }

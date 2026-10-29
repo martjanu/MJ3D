@@ -14,7 +14,7 @@ namespace Ashvale.Wildwood
     public class WildAnimal : MonoBehaviour
     {
         EnemyAI ai;
-        float next;
+        float next, nextFlee;
 
         void Awake() { ai = GetComponent<EnemyAI>(); next = Random.value * 0.5f; }
 
@@ -22,6 +22,15 @@ namespace Ashvale.Wildwood
         {
             if (ai == null || ai.IsDead || Time.time < next) return;
             next = Time.time + 0.5f;
+            // the fen fire: every animal runs from it and attacks nothing
+            var fire = FenFire.Current;
+            if (fire != null && FenFire.Burning && fire.Threatens(transform.position, HunterSenses.FleeFireWithin, out Vector3 flame))
+            {
+                ai.AltTarget = null;
+                if (ai.IsAggro) ai.GiveUp();
+                if (Time.time >= nextFlee && TryGetComponent(out HunterPatrol pat)) { nextFlee = Time.time + 2f; pat.FleeFrom(flame, 6f); }
+                return;
+            }
             float range = ai.Definition != null ? ai.Definition.aggroRange : 10f;
             var hero = Hero.Current;
             float best = range * range;

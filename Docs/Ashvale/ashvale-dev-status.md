@@ -3035,3 +3035,59 @@ Numbers are chapter,cutscene in Cutscene Gallery order (confirmed by the user).
 - **Noticed, not changed:**
   - Maren's weapons (sabre 11, mace 10) are on the Pit's tier, low for a hero of level 30+; Chapter VIII may need a better tier.
   - Ember (the Pit's 0-mana spell) is very strong for a high-Intelligence hero; it is Chapter VI's tuning.
+
+## 2026-10-29: Chapter VII, the fen fire (the user's idea; design doc "The fen fire")
+- **The event:** a night hunting party's camp on the way north through the fen (region 3, local (0, −30); `WildwoodBuilder.FenFireCamp`: camp ring, log pile, tent, stumps).
+  - The first time the hero is within 40 m after dark, **`FenFireScene`** plays. The party argues (east or north?), the warden waves his torch, stumbles, and it drops into the dry reeds. "Stamp it out!" "Leave it — RUN!" They scatter, and the fen goes up.
+  - By day nothing happens there. The scene is on the gallery's Chapter VII page ("The Fen Fire"; loader `NearFenCamp`).
+- **`Wildwood/FireGrid`** (plain C#, seeded, fixed 0.25 s steps):
+  - 2 m cells over the band x −60..60, z −36..40.
+  - Fuels: none (the pools), grass, reeds, trees.
+  - Spread: neighbours light by chance: downwind (north) ×2.2, upwind ×0.3, diagonals less.
+  - Each cell burns for a while, then is burnt for good.
+  - Tuned so the front runs about 1.6 m/s through grass. Burn times: reeds 12 s, grass 18 s, trees 55 s.
+- **`Wildwood/FenFire`** (scene-saved on region 3):
+  - Builds the fuels from the region: `WildwoodWater` is no fuel, tree trunks are trees, `WildwoodCover` is reeds.
+  - Starts the scene and the fire, and hurts:
+    - flames 22 % of the hero's health a second (none while wading)
+    - thick smoke chokes after 4 s (1 %/s, stamina, coughing) and hides him from eyes farther than 4 m
+    - anyone caught in it burns, with no stars and no "innocent" for the hero
+  - Burnt out with the hero alive, `ch7_fen_burned` is set. A load re-runs the same seeded fire to its end and lays out the burnt ground. Dying before that, it starts again the next night.
+- **While it burns:**
+  - Every hunter and animal within 40 m of the flames runs from them (`HunterSenses.RunFromFire`, `WildAnimal`) and attacks nobody.
+  - A hunter who sees the hero shouts once ("…Forget him, the fire's coming! RUN!"), and the stars rise at half the rate.
+  - No search parties and no exit watch are sent.
+  - The screen fog thickens brown-grey in the smoke (`WildwoodWeather`).
+- **`Wildwood/FenFireLook`** (added at runtime):
+  - **Flames** (the flame sheet, tall in the trees, low in the grass), smoke drifting north, embers, smoulder on the burnt cells for 30 s.
+  - **4 flickering lights** at the flames nearest the hero.
+  - **Ash ground:** one mesh of the burnt cells.
+  - **Burnt objects:** bushes, grass and reeds burn away with their cover; trees go black. A "Charred" model is shown if the builder placed one (`CharredTwin`, once the models are exported); otherwise the tree is darkened.
+  - **The party's campfire** at the camp by night before the fall.
+  - **Sound** (the user's ask): the roar from the nearest flames, growing with the fire; 6 crackle voices at the nearest burning places; wood snapping and trunks creaking; a tree crashing down when one burns through; the reeds' rush as they catch nearby.
+  - **New `SfxKind`s:** `FireRoar`, `FireCrackle`, `TreeCreak`, `TreeFall`, `WoodSnap` (recordings in `Resources/Audio/Sfx`, synth fallbacks).
+- **Achievement:** `ACH_THROUGH_FIRE` "Through the Fire" (hidden; `ch7_fen_burned`).
+- **Blender, approved by the user and exported** (`Art/ForestKit/FK_Charred*.fbx`, the kit's materials; the scene rebuilt with 59 "Charred" twins in the band; `Steam/AchievementIcons/ACH_THROUGH_FIRE.jpg` + `_locked`; checked in play: a loaded game with the fen burned shows the charred trees and the ash). **The user adds `ACH_THROUGH_FIRE` on Steamworks.**
+  - `forest_kit.py` group "burnt": `FK_CharredDeadTree`, `FK_CharredBirch` (top snapped, lying at its foot), `FK_CharredPineYoung`, `FK_CharredOakB`, each with ash at its foot. Previews: `Blender/previews/forestkit_charred_pairs.png`, `forestkit_burnt.png`.
+  - The "Through the Fire" medallion (a fen dead tree in flames; new extra "blaze"): `Blender/previews/achievements/ACH_THROUGH_FIRE.png`.
+- **Balance test** (in play and with the real fen's fuel map):
+  - The first version burned out in about 1 min 40 s and opened the straight way after 57 s. The burn times were raised. Now the whole band burns about 3 min 6 s, the front reaches the band's north edge in 49 s, and the straight way north opens after about 70 s.
+  - The front stands up to 46 m deep on the straight line. Running through 27 m of it costs about 80 % of his health; walking kills.
+  - The sides burn out to x ±60 in about 60 s: going round on the flanks works before that.
+  - About 600–800 cells burning at the peak ran at about 117 fps in the editor.
+  - Also checked in play: the scene, the flames, smoke and ash, the sounds, a hunter killed by the fire raising no stars, no search parties during the fire, and the flag set at the end.
+- **Tests:** new `FenFireTests` (the same fire twice, water stops it, downwind further and it burns out, the front's speed in grass). EditMode **236/236**. User saves byte-identical (`seen_cutscenes.json` restored from the backup); the test slot was deleted; the editor is on Title.
+
+## 2026-10-29: Chapter VII, a full run-through (the user asked for a review)
+- **The whole chapter in test slot 4**, from the start of the chapter to the Chapter VII card. Each cutscene was skipped with the game's own skip; the hero was made invulnerable while being chased.
+  - **The opening:** skipping each of the four scenes still chains to the next; the hall is switched off, the hour override cleared, the "seen" flag set, control back, the map and the letter in the bag.
+  - **Region 1:** walked straight; seen at the road, five stars, four on his heels. The exit stayed shut while they chased, then opened once they were gone.
+  - **Region 2:** passed.
+  - **Region 3 at night:** the fen fire's scene played at 40 m from the camp. The hero waited south of the band; the straight way opened after about 71 s, and he walked north through the ash (lost about 15 HP to smoke and edges). At most about 1 050 cells burned at once, at about 110 fps; one hunter died in the fire, raising no stars.
+  - **Region 4:** skipping Varek's scene starts the fight (1000 HP, flees at 300). Fled flag set, the music drops after the delay. The door puzzle solved, the door scene played, the way in opened.
+  - **The hamlet:** Maren's real dialogue: "Nyx", the letter, the words, then the letter scene. Skipping it still opens the chests, and the gear choice confirmed. The last talk ("Home… Over the mountains"), then the farewell scene, then the chapter end: the Greyspine map, the quest turned in, the card.
+  - **No errors or warnings** in the console for the whole run.
+- **Two bugs found and fixed:**
+  1. **Smoke far from the fire.** Outside the band, the smoke was read as if the hero stood on its edge: 34 m south (upwind) he had full smoke, so he coughed, the screen went dark, and he was hidden from the hunters. Now it thins with the distance outside the band: gone 8 m to the south (upwind), 14 m to the sides, 30 m to the north (downwind). Checked: 0 at 34 m south.
+  2. **Leaving while it burns.** Going on north while the fen still burned never set `ch7_fen_burned`, so the "Through the Fire" achievement was missed. Now leaving the region alive while it burns counts as living through it (`FenFire.OnDisable`). Checked: the flag is set on arriving in region 4.
+- User saves byte-identical (`seen_cutscenes.json` restored from the backup); the test slot was deleted; the editor is on Title.

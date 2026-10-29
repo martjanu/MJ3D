@@ -425,6 +425,7 @@ namespace Ashvale.EditorTools
                         // a boardwalk across it, plank runs end to end
                         for (int k = -1; k <= 1; k++) Kit("FK_Boardwalk", t, p + new Vector3(0f, 0f, k * 3f), 0f, 1f);
                     }
+                    FenFireCamp(t, keepClear);
                     break;
                 case WildwoodStory.OldForest:
                     exit = new Vector3(0f, 0f, Half - 8f);
@@ -942,6 +943,22 @@ namespace Ashvale.EditorTools
               Ch("Something like that.", "t2")),
             N("t2", "...I won't tell anyone. Not a soul. Promise.", false, null, Ch("I believe you, Wren.", null)));
 
+        /// <summary>The fen fire (the user's idea, 2026-10-29): the night party's camp on the way north through the fen,
+        /// and the fire that starts there (<see cref="FenFire"/>; its band across the region, the wind from the south).</summary>
+        static void FenFireCamp(Transform t, List<Vector4> keepClear)
+        {
+            var camp = new Vector3(0f, 0f, -30f);
+            keepClear.Add(new Vector4(camp.x, camp.z, 7f, 0f));
+            Kit("FK_CampRing", t, camp, 0f, 1f);
+            Solid(Kit("FK_LogPile", t, camp + new Vector3(3f, 0f, -2.2f), 70f, 0.9f), new Vector3(2.2f, 1.1f, 2.6f));
+            Solid(Kit("FK_Tent", t, camp + new Vector3(-3.5f, 0f, 2.5f), 150f, 1f), new Vector3(2.2f, 1.4f, 2.6f));
+            for (int i = 0; i < 3; i++) Kit("FK_Stump", t, camp + Quaternion.Euler(0f, 30f + i * 110f, 0f) * new Vector3(0f, 0f, 2.2f), i * 60f, 0.8f);
+            var f = new GameObject("Fen Fire").AddComponent<FenFire>();
+            f.transform.SetParent(t, false);
+            f.camp = camp;
+            f.bandMin = new Vector2(-60f, -36f); f.bandMax = new Vector2(60f, 40f);
+        }
+
         /// <summary>A woodcutters' camp: a tent, a log pile, a chopping block, a fire ring and stumps round it.</summary>
         static void WoodcutterCamp(Transform parent, Vector3 at)
         {
@@ -1109,6 +1126,19 @@ namespace Ashvale.EditorTools
             tree.AddComponent<OcclusionGroup>();
         }
 
+        /// <summary>The fen fire's band (local; <see cref="FenFire"/>): a tree in it gets its burnt-out model as an
+        /// inactive "Charred" child, shown when its ground has burnt (<see cref="FenFireLook"/>).</summary>
+        static void CharredTwin(GameObject tree, string kind, Vector3 local)
+        {
+            if (Mathf.Abs(local.x) > 61f || local.z < -37f || local.z > 41f) return;
+            string name = "FK_Charred" + kind.Substring(3);
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(ForestKitSetup.Dir + "/" + name + ".fbx") == null) return;
+            var twin = Kit(name, tree.transform, Vector3.zero, 0f, 1f, false);
+            if (twin == null) return;   // (not every kind has one: the band's are the fen's four)
+            twin.name = "Charred";
+            twin.SetActive(false);
+        }
+
         static void Trees(Transform parent, int index, List<Vector3[]> paths, List<Vector4> keepClear)
         {
             var f = new GameObject("Trees").transform; f.SetParent(parent, false);
@@ -1129,6 +1159,7 @@ namespace Ashvale.EditorTools
                 trunk.layer = wallLayer; trunk.isStatic = true;
                 var cc = trunk.AddComponent<CapsuleCollider>(); cc.radius = kind.trunk + 0.15f; cc.height = 3f;
                 Canopy(tree, kind.name);
+                if (index == WildwoodStory.Marsh) CharredTwin(tree, kind.name, p);
                 n++;
             }
             // fallen logs and stumps

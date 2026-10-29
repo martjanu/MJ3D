@@ -582,6 +582,69 @@ def FK_Hearth():
     for i in range(3): cyl(p, (-0.3 + i * 0.3, -0.1, 0.07), (0.1 + i * 0.1, 0.25, 0.12), 0.05, "char", 5)
     return finish(p)
 
+# ================================================================ the fen fire (2026-10-29): what the fen's trees are after it
+# Each is its live tree burnt through: the same trunk, charred black, the leaves gone, the twigs burnt to stubs, a top
+# snapped off here and there, and grey ash round the foot. The game shows one in place of its tree when that ground has
+# burnt out (FenFireLook; the builder puts each as an inactive "Charred" child of its tree).
+
+def _ash(p, r, seed):
+    disc(p, (0, 0, 0.0), r, r * 0.85, "ash", seed, 12, 0.25, 0.015)
+
+@piece("burnt", (0, 180, 0))
+def FK_CharredDeadTree():
+    p = P("FK_CharredDeadTree"); rnd = random.Random(51)
+    cyl(p, (0, 0, -0.1), (0.3, 0.2, 6.2), 0.3, "char", 6, 0.06)
+    for i in range(5):
+        a = rnd.uniform(0, 2 * math.pi); z = rnd.uniform(2.5, 5.5)
+        k = rnd.uniform(0.35, 0.6)   # burnt back to a stub
+        e = Vector((math.cos(a) * rnd.uniform(1.2, 2.2) * k, math.sin(a) * rnd.uniform(1.2, 2.2) * k, z + rnd.uniform(0.5, 1.6) * k))
+        cyl(p, (0.1, 0.1, z), e, 0.09, "char", 5, 0.03)
+    _ash(p, 0.9, 52); return finish(p)
+
+@piece("burnt", (8, 180, 0))
+def FK_CharredBirch():
+    p = P("FK_CharredBirch"); rnd = random.Random(31)
+    cyl(p, (0, 0, -0.1), (0.1, 0, 4.9), 0.16, "char", 6, 0.1)
+    # the top snapped off: a jagged break, the broken piece lying at the foot
+    for i in range(4):
+        a = i * math.pi / 2 + rnd.uniform(-0.3, 0.3)
+        cyl(p, (0.1, 0, 4.8), (0.1 + math.cos(a) * 0.08, math.sin(a) * 0.08, 5.15 + rnd.uniform(0, 0.25)), 0.05, "char", 4, 0.0)
+    cyl(p, (0.6, 0.2, 0.12), (2.6, 1.0, 0.18), 0.12, "char", 6, 0.08)
+    for i in range(4):   # pale bark left in strips under the soot
+        z = 0.8 + i * 0.9 + rnd.uniform(-0.2, 0.2)
+        box(p, (0.02 * i, -0.13, z), (0.12, 0.06, 0.22), "birch", (0, 0, rnd.uniform(-0.4, 0.4)))
+    for i in range(3):
+        a = rnd.uniform(0, 2 * math.pi); z = rnd.uniform(2.6, 4.4)
+        cyl(p, (0.05, 0, z), (math.cos(a) * 0.6, math.sin(a) * 0.6, z + 0.4), 0.04, "char", 4, 0.01)
+    _ash(p, 0.7, 33); return finish(p)
+
+@piece("burnt", (16, 180, 0))
+def FK_CharredPineYoung():
+    p = P("FK_CharredPineYoung"); rnd = random.Random(42)
+    cyl(p, (0, 0, -0.1), (0, 0, 5.6), 0.15, "char", 6, 0.03)
+    for t in range(4):   # each tier's whorl burnt to bare twigs
+        z = 6.0 * (0.18 + t / 4 * 0.7); rr = 1.7 * (1.0 - t / 4 * 0.75) * 0.7
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + rnd.uniform(-0.2, 0.2)
+            cyl(p, (0, 0, z + 0.3), (math.cos(a) * rr, math.sin(a) * rr, z + 0.05), 0.035, "char", 4, 0.008)
+    _ash(p, 0.9, 43); return finish(p)
+
+@piece("burnt", (24, 180, 0))
+def FK_CharredOakB():
+    p = P("FK_CharredOakB"); rnd = random.Random(21)
+    cyl(p, (0, 0, -0.1), (0, 0, 3.4), 0.28, "char", 7, 0.28 * 0.55)
+    for i in range(3):   # the root flares, as the live tree's
+        a = 2 * math.pi * i / 3 + rnd.uniform(0, 1)
+        cyl(p, (0, 0, 0.35), (math.cos(a) * 0.62, math.sin(a) * 0.62, -0.05), 0.13, "char", 5, 0.04)
+    for i in range(6):   # the crown's limbs, bare and black
+        a = 2 * math.pi * i / 6 + rnd.uniform(-0.3, 0.3); z = rnd.uniform(2.6, 3.4)
+        e = Vector((math.cos(a) * rnd.uniform(1.4, 2.3), math.sin(a) * rnd.uniform(1.4, 2.3), z + rnd.uniform(1.0, 2.0)))
+        cyl(p, (0, 0, z), e, 0.11, "char", 5, 0.03)
+        for j in range(2):
+            b2 = rnd.uniform(0, 2 * math.pi); m = Vector((0, 0, z)).lerp(e, 0.65)
+            cyl(p, m, m + Vector((math.cos(b2) * 0.6, math.sin(b2) * 0.6, 0.5)), 0.04, "char", 4, 0.01)
+    _ash(p, 1.2, 23); return finish(p)
+
 # ================================================================ the hidden door (step C13)
 
 @piece("door", (0, 160, 0))

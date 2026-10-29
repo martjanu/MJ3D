@@ -125,6 +125,8 @@ namespace Ashvale.Wildwood
             if (Ai.IsDead || hero == null) { SeesHero = false; return; }
             if (sleeper && SleepTick(hero)) return;
             float dt = Time.deltaTime;
+            var fire = FenFire.Current;
+            if (fire != null && FenFire.Burning && fire.Threatens(transform.position, FleeFireWithin, out Vector3 flame)) { RunFromFire(hero, wm, flame); return; }
 
             if (Time.time >= nextThink)
             {
@@ -222,6 +224,9 @@ namespace Ashvale.Wildwood
             if (!hero.IsAlive || RoadCart.Riding != null) return;   // under a cart's canvas: nothing to see or hear
             var light = hero.GetComponent<HeroLight>();
             bool lit = light != null && light.LitRange > 0.1f;
+            // in the fen fire's thick smoke he can hardly be made out, unless he's right there
+            var fire = FenFire.Current;
+            if (fire != null && fire.SmokeAtHero > 0.5f && (hero.transform.position - transform.position).sqrMagnitude > 16f) return;
             CurrentSight = Stealth.SightRange(sightRange, Hour, Rain, Fog, lit, torch);
             Vector3 eye = transform.position + Vector3.up * 1.6f;
             Vector3 hp = hero.transform.position;
@@ -275,6 +280,36 @@ namespace Ashvale.Wildwood
             Ai.Passive = false;
             lastSeen = hero.transform.position; Ai.ChasePoint = null;
             Ai.Notice(true);
+        }
+
+        /// <summary>Within this of the flames, everyone runs (the fen fire).</summary>
+        public const float FleeFireWithin = 40f;
+        float nextFlee; bool shoutedInFire;
+
+        /// <summary>The fen fire: he runs from the flames and fights nobody. Seeing the hero, he still shouts (the stars
+        /// rise, at half the rate while it burns); he won't chase.</summary>
+        void RunFromFire(Hero hero, WildwoodManager wm, Vector3 flame)
+        {
+            if (Ai.IsAggro) { Ai.Passive = true; Ai.GiveUp(); }
+            Spotted = false; Awareness = 0f; Ai.ChasePoint = null;
+            if (Time.time >= nextFlee && TryGetComponent(out HunterPatrol pat)) { nextFlee = Time.time + 2f; pat.FleeFrom(flame, 6f); }
+            if (Time.time >= nextThink) { nextThink = Time.time + Think; Look(hero); }
+            SeesHero = hero.IsAlive && canSeeNow;
+            if (!SeesHero || wm == null) return;
+            wm.ReportSeen(!shoutedInFire);
+            if (!shoutedInFire)
+            {
+                shoutedInFire = true;
+                string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                UIMessageEvent.Show(who + ": “There — the Traveler! ...Forget him, the fire's coming! RUN!”", new Color(1f, 0.7f, 0.45f));
+            }
+        }
+
+        /// <summary>Caught in the fen fire: dead, and the fire's doing (his body raises no stars; it was no innocent the hero killed).</summary>
+        public void BurnedToDeath()
+        {
+            BodyFound = true; KnockedOut = false;
+            Ai.Damageable.Kill();
         }
 
         float nextBark;

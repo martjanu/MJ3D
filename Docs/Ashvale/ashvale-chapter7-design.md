@@ -153,6 +153,50 @@ Every new cutscene goes into the Cutscene Gallery (Chapter VII page).
   - cart wheels, hooves, the river
 - The village: torch crackle and voices (no separate music theme).
 
+## The fen fire (added 2026-10-29, the user's idea)
+To add tension in region 3 (the Fenmire), a night hunting party drops a torch, the fen catches fire and it spreads. The
+hero has to go round it, get into the water and wait, or find some other shelter until it burns out.
+- **Where and when**: at a fixed place on the way through the fen, between the start and the exit. It happens **only at
+  night**: by day the place is just the night party's camp. When the hero is there (or within about 40 m) after dark,
+  the cutscene plays.
+- **The cutscene**: the night party at their fire. One of them stumbles (or they argue) and a torch falls into the dry
+  reeds. They can't put it out; they run. The fire takes hold.
+- **The fire**: a front spreading through the dry ground quickly (about 1.5–2 m/s in dry grass and reeds, slower
+  among the trees). It doesn't cross the larger waters. Behind the front there are flames, then smouldering embers.
+  - **What's left**: a burnt-out zone. The trees are charred and bare, there is ash and embers, and the bushes and grass
+    are gone, so there are fewer places to hide.
+  - **Out**: it goes out by itself.
+  - **Kept for good**: once it has burned out (and the hero lived), the burnt zone stays in the save.
+- **Danger**:
+  - **Flames**: standing in them hurts a lot (about 22 % HP a second: running through the front costs about half his health, walking kills; balance, 2026-10-29). Next to them it is hot but harmless. In the
+    water (knee-deep or more) he is safe.
+  - **Smoke**: drifting clouds cut what can be seen, both on screen and by the hunters (inside the smoke he is almost
+    invisible). Staying long in thick smoke slowly costs health and stamina (coughing).
+- **Hunters and animals**:
+  - Everyone, people and animals alike, flees the fire for the water and the region's edges. Nobody attacks.
+  - If they see the hero they still shout, so the stars rise, but at half the usual rate.
+  - When the fire is out, the search goes on as normal.
+- **Death**: dying in the fire returns him to the region's start (or the last campfire), and the fire hasn't happened
+  yet: it starts again the next night at the same place.
+- **Sound** (the user: "burning trees must sound; many things burning and crackling"):
+  - the fire's roar from afar, growing as the front comes closer
+  - each burning tree and bush crackling on its own (positional; the nearest ones play)
+  - single events: branches popping, resin bursting, a tree crashing down
+  - the reeds' fast dry rustle as they catch
+  - the hunters' shouts as they flee; animals squealing and running
+- **Look**: flames on the trees, grass and reeds; embers flying; thick drifting smoke that sometimes cuts visibility; the
+  glow of the fire on the night.
+- **Decided by the user (2026-10-29)**:
+  - **How big**: a band across the path, about 100–120 m wide, between the hero and the exit.
+  - **Who can die**: anyone caught in it, hunters and animals too. Those deaths add no stars and don't count
+    as innocents the hero killed.
+  - **Achievement**: a hidden "Through the Fire": survive the fen fire (one more medallion).
+  - **Models**: charred fen trees, a burnt stump and ash patches in Blender (with the user's approval), and the
+    night party's camp from the forest kit.
+  - **Sound sources** (downloaded with the user's OK): AntumDeluge's crackling fire, Department64's creaking tree,
+    kheetor's falling tree, rubberduck's breaking wood. The roar is built from PagDev's fireplace, layered and pitched
+    down, with a synthesised rumble.
+
 ## Decided at the end (2026-10-28)
 - **Cutscene lines: Claude writes them**, and the user corrects whatever doesn't fit.
 - **The title menu for a Chapter VII save**: a night forest with moonlight through the trees and hunters' torches moving

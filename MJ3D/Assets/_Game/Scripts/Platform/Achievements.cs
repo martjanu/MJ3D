@@ -55,6 +55,7 @@ namespace Ashvale.Platform
             new Entry { id = "ACH_NOBODY_SAW", name = "Nobody Saw", description = "Get through a region of the Wildwood without being seen once.", flag = "ch7_nobody_saw", hidden = true },
             new Entry { id = "ACH_FIVE_STARS", name = "Shook Them Off", description = "Be hunted at five stars, and lose them all.", flag = "ch7_shook_five", hidden = true },
             new Entry { id = "ACH_BOUNTY_HUNTER", name = "Not Today, Varek", description = "Drive off the bounty hunter.", flag = "ch7_varek_fled", hidden = true },
+            new Entry { id = "ACH_THROUGH_FIRE", name = "Through the Fire", description = "Live through the fen fire.", flag = "ch7_fen_burned", hidden = true },
             new Entry { id = "ACH_CHAPTER_7", name = "The Wildwood", description = "Finish Chapter VII.", flag = "chapter7_done", hidden = true },
             new Entry { id = "ACH_LEVEL_10", name = "Seasoned", description = "Reach level 10.", level = 10 },
             new Entry { id = "ACH_LEVEL_25", name = "Veteran", description = "Reach level 25.", level = 25 },

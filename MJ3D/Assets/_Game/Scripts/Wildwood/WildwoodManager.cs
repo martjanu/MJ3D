@@ -155,7 +155,8 @@ namespace Ashvale.Wildwood
             {
                 if (WildwoodWater.HeroIn) Trail.Break(); else Trail.Walk(hero.transform.position, Time.time);
                 if (Time.frameCount % 60 == 0) Trail.Fade(Time.time);
-                if (seenFlag) { Search.Seen(dt, firstSightFlag); LastKnown = hero.transform.position; LastKnownTime = Time.time; }
+                if (seenFlag) { Search.Seen(FenFire.Burning ? dt * 0.5f : dt, firstSightFlag);   // (the fen fire: everyone has worse to think about)
+                    LastKnown = hero.transform.position; LastKnownTime = Time.time; }
                 else
                 {
                     var agent = hero.Movement != null ? hero.Movement.Agent : null;
