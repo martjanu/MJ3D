@@ -13,7 +13,7 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static class CanopyKitSetup
     {
-        static readonly string[] Dirs = { "Assets/_Game/Art/Canopy", "Assets/_Game/Art/Resources/Keep" };
+        static readonly string[] Dirs = { "Assets/_Game/Art/Resources/Canopy", "Assets/_Game/Art/Resources/Keep" };
         static readonly string[] Scripts = { "../Blender/tools/forest_kit.py", "../Blender/tools/canopy_kit.py" };
 
         [MenuItem("Ashvale/Chapter 10/Set Up Canopy Kit Materials")]

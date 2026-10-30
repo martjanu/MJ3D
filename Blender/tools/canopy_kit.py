@@ -18,7 +18,7 @@ import forest_kit as fk
 from forest_kit import P, box, cyl, lump, disc, finish
 
 ROOT = fk.ROOT
-OUT_CANOPY = ROOT + r"\MJ3D\Assets\_Game\Art\Canopy"
+OUT_CANOPY = ROOT + r"\MJ3D\Assets\_Game\Art\Resources\Canopy"
 OUT_KEEP = ROOT + r"\MJ3D\Assets\_Game\Art\Resources\Keep"
 BLEND = ROOT + r"\Blender\CanopyKit.blend"
 

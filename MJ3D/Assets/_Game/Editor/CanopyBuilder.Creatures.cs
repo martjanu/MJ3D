@@ -70,16 +70,17 @@ namespace Ashvale.EditorTools
             moth.aggroRange = 22f; EditorUtility.SetDirty(moth);   // drawn to light from further off
 
             // the Three as sparring partners: Ezra hits hard and slow, Nyx fast with a poisoned blade, Vaelor his duel self
-            // the user: stronger than you, at their full power, a real challenge
-            sparEzra = Creature("c10_spar_ezra", "Hollow9/c9_vaelor_duel", "Ezra", 14000f, 125f, 0, Color.white, 1f, null);
+            // the user: stronger than you, a real challenge; measured (2026-10-30 play test: at 14,000 / 125 a level-90 hero in
+            // Chapter IX gear was at half health in 25 s with Ezra still at 88 %): about a 40–60 s fight a good player wins
+            sparEzra = Creature("c10_spar_ezra", "Hollow9/c9_vaelor_duel", "Ezra", 7000f, 55f, 0, Color.white, 1f, null);
             sparEzra.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Visuals + "C4_Ezra.prefab");
             sparEzra.isRanged = false; sparEzra.attackType = 0; sparEzra.attackRange = 2.4f; sparEzra.attackCooldown = 1.5f; sparEzra.knockback = 2f; sparEzra.moveSpeed = 4.4f;
             EditorUtility.SetDirty(sparEzra);
-            sparNyx = Creature("c10_spar_nyx", "Hollow9/c9_vaelor_duel", "Nyx", 10500f, 95f, 0, Color.white, 1f, null, null, 22f);
+            sparNyx = Creature("c10_spar_nyx", "Hollow9/c9_vaelor_duel", "Nyx", 5500f, 42f, 0, Color.white, 1f, null, null, 9f);
             sparNyx.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Visuals + "V5_nyx.prefab");
             sparNyx.isRanged = false; sparNyx.attackType = 0; sparNyx.attackRange = 2f; sparNyx.attackCooldown = 0.95f; sparNyx.moveSpeed = 5.8f;
             EditorUtility.SetDirty(sparNyx);
-            sparVaelor = Creature("c10_spar_vaelor", "Hollow9/c9_vaelor_duel", "Vaelor", 9000f, 80f, 0, Color.white, 1f, null);
+            sparVaelor = Creature("c10_spar_vaelor", "Hollow9/c9_vaelor_duel", "Vaelor", 5000f, 38f, 0, Color.white, 1f, null);
         }
 
         /// <summary>Where they live (the middle band by day; the bats after dark; the deep band's spiders and moths).</summary>

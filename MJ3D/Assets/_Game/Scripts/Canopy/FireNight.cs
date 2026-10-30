@@ -118,25 +118,23 @@ namespace Ashvale.Canopy
         void Flame(Vector3 at)
         {
             fires.Add(at);
-            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Destroy(g.GetComponent<Collider>());
-            g.name = "Fire"; g.transform.position = at + Vector3.up * 0.6f; g.transform.localScale = new Vector3(1.8f, 1.2f, 1.8f);
-            g.GetComponent<Renderer>().sharedMaterial = Core.RuntimeMaterials.SharedLit(new Color(1f, 0.45f, 0.1f), 0.2f, 0f, 2.4f);
-            var l = new GameObject("Fire Light").AddComponent<Light>(); l.transform.SetParent(g.transform, false); l.transform.localPosition = Vector3.up;
-            l.type = LightType.Point; l.range = 8f; l.intensity = 2.4f; l.color = new Color(1f, 0.55f, 0.2f); l.shadows = LightShadows.None;
-            g.AddComponent<FireSound>();
-            flames.Add(g);
+            flames.Add(CanopyFire.Add(null, at, 1.1f, 1.4f, true, flames.Count % 3 == 0).gameObject);
         }
 
         /// <summary>A burning board falls: a red ring, then the hit.</summary>
         IEnumerator Board(Vector3 at)
         {
-            var ring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Destroy(ring.GetComponent<Collider>());
-            ring.transform.position = at + Vector3.up * 0.05f; ring.transform.localScale = new Vector3(1.6f, 0.01f, 1.6f);
-            ring.GetComponent<Renderer>().sharedMaterial = Core.RuntimeMaterials.SharedLit(new Color(0.9f, 0.1f, 0.05f), 0.2f, 0f, 1.6f);
+            AI.BossTelegraphs.Circle(at + Vector3.up * 0.05f, 0.8f, TreeFall.DebrisWarn, new Color(1f, 0.15f, 0.05f));
             yield return new WaitForSeconds(TreeFall.DebrisWarn);
-            Destroy(ring);
+            // a burning board from the deck above crashes down where the ring was
+            var src = Resources.Load<GameObject>("Canopy/CK_BranchBurnt");
+            if (src != null)
+            {
+                var board = Instantiate(src, at + Vector3.up * 0.2f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+                board.transform.localScale = new Vector3(0.35f, 0.4f, 0.2f);
+                CanopyFire.Add(board.transform, at + Vector3.up * 0.3f, 0.3f, 0.5f, false, false);
+                flames.Add(board);
+            }
             AudioDirector.Play(SfxKind.WoodSnap, 0.9f, 0.9f, at);
             var hero = Hero.Current;
             if (hero != null && (hero.transform.position - at).sqrMagnitude < 0.9f * 0.9f + 0.4f)

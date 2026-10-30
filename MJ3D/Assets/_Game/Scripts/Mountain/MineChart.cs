@@ -28,10 +28,17 @@ namespace Ashvale.Mountain
             return Of(s, dm.State.MasterSeed).Floor(dm.CurrentFloor);
         }
 
-        /// <summary>The chart for this game's mine (a new one if the mine's layout seed changed).</summary>
+        /// <summary>Set once the chart has been started over for the hand-drawn levels (2026-10-30): a chart drawn on the
+        /// old generated levels would show passages that aren't there.</summary>
+        public const string HandDrawnFlag = "ch8_chart_hand_drawn";
+
+        /// <summary>The chart for this game's mine (a new one if the mine's layout seed changed, or if it was drawn on the
+        /// old generated levels).</summary>
         public static DungeonState Of(GameSession s, int mineSeed)
         {
-            if (s.MineChart == null || s.MineChart.MasterSeed != mineSeed) s.MineChart = new DungeonState(mineSeed, 0);
+            bool old = !s.Flags.Has(HandDrawnFlag);
+            if (old || s.MineChart == null || s.MineChart.MasterSeed != mineSeed) s.MineChart = new DungeonState(mineSeed, 0);
+            if (old) s.Flags.Set(HandDrawnFlag, true);
             return s.MineChart;
         }
     }

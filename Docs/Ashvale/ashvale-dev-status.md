@@ -3945,3 +3945,109 @@ Compared the build plan with what's built. Added what was missing:
 - **Music, warm:** day = melodic toms (hand drums), flute, strings; night = a campfire tune (nylon guitar, recorder, warm pad); the fire and the low branches as before. Re-rendered. **Not listened to yet** (`Tools/listen_music.html`).
 - **Title:** the camp at dusk, dry (no rain), forest ambience.
 - EditMode **257/257**. Saves byte-identical (the remembered slot 1).
+
+## 2026-10-30: Chapter X play test (planning session; nothing changed in the project)
+- **How it was played:**
+  - from the user's slot 4 save, through the title;
+  - saving and cutscene marks off for the run (`StartedInScene`, `SeenCutscenes.UseFile` to a temp file);
+  - War Council, arrival, walking the camp (bridges ok), the plans book (ok), a real spar with Ezra, the fire night
+    (walked by hand), the fall (autopilot), the river and the end card.
+- **Result:** no console errors. All saves byte-identical. The remembered slot was set back to 1 (the run had moved it
+  to 4). The editor is on Title.
+- **Problems found:**
+  1. **Primitives in finished content:**
+     - the fire night's flames are glowing Cubes (`FireNight.Flame`);
+     - the board warnings are Cylinders;
+     - the whole fall set (`TreeFall`) is Cube slabs, Sphere crowns and a Plane river on black;
+     - there is no tree that leans or falls, and no sense of height.
+  2. **War Council:** `KW_Table` is 1.32 m tall. Every speaker is hidden behind it up to the chin, the room is bare and
+     very dark, and Stroud's closed helm hides his face.
+  3. **Camp camera:** the kit trunks (`CK_Trunk`, Default layer, no collider) never fade. The hidden Wall-layer
+     collider shapes fade instead, so the trunks often block half the screen.
+  4. **Spars are far too hard.**
+     - Ezra: 14,000 HP / 125 damage.
+     - The hero with Chapter IX gear: 1,811 HP and about 90 DPS on him.
+     - Result: the hero was down to 50 % after about 25 s, with Ezra at 88 %.
+     - A win would need about 5× the damage.
+  5. **Darkness:** the arrival's "look down" shot, "The Night" and the fall's low canopy are nearly black. Nothing reads.
+  6. **The river:** four dry characters on a flat brown plane among bare poles. No visible river, no burning camp above.
+  7. **Arrival:**
+     - one character floats mid-air in a shot;
+     - the hero hides Bram's face;
+     - it rains, though the design says a dusk arrival with orange light.
+- **Not tested by hand:** the errands, creature fights, zip lines, Ember book and storeroom, the gate choice, the
+  fall's manual clicking.
+
+## 2026-10-30: Chapter X play-test fixes (the seven problems from the play test)
+1. **No primitives in the fire night and the fall:**
+   - New `Canopy/CanopyFire` gives real flames, embers and dark smoke with the fen fire's particles, a light and the crackle.
+   - It's used on the fire night's decks, the falling boards, the fall's branches and crowns, the River's burning canopy and the War Council's sconces.
+   - Warnings are the game's telegraphs (`BossTelegraphs.Circle/Strip/Patch`).
+   - The fall is built from the canopy kit:
+     - the branches;
+     - burning barrels in the lanes;
+     - giant trunks streaming past from the floor up;
+     - crowns all the way down, the high ones burning;
+     - the falling tree itself under the deck, leaning with it;
+     - vines for the ropes;
+     - a dark river between banks of undergrowth.
+   - Nothing stands on the camera's side.
+   - The kit moved to `Art/Resources/Canopy` (Unity's move, references kept) so runtime code can load it.
+2. **The War Council:**
+   - Kit pieces now stand on the floor; the table had been placed at the stand-in's centre, 0.42 m too high.
+   - The floor is tiled.
+   - Torch sconces, a stronger fill and the ring lamp light the hall.
+   - Stroud no longer wears his helm, sword or shield indoors (`ch10_people.py`, re-exported).
+3. **The camp camera:** `CanopyBuilder.Skin` groups each kit piece with its hidden collider shape under an `OcclusionGroup`, so the visible trunk is what fades.
+4. **The spars:** Ezra 7,000 HP / 55, Nyx 5,500 / 42 (poison 9), Vaelor 5,000 / 38. The play test measured 14,000 / 125 as hopeless. **Not re-measured by hand.**
+5. **Darkness:**
+   - The arrival gets a low dusk sun.
+   - "The Night" forces 23:20, a full moon and a near fire glow rising, with real fires on the trunks below.
+   - The fall gets a bright night, a fire light from below and a glow that follows the hero.
+6. **"The River":**
+   - Dark water in front of them, a mud bank, undergrowth on both banks, giant trunks.
+   - The burning crowns sit lower, in frame.
+   - Ezra and Vaelor are still wading out, and water drips off all four.
+7. **The arrival:**
+   - It's dry dusk: no rain in the scene, then six dry hours (`ch10_dry_until`).
+   - Actors stand on the deck (ground raycast).
+   - Bram's welcome is shot over the hero's shoulder.
+- Checked in the gallery or play (test slot 3, deleted after): the War Council (faces above the table, the hall lit), the look over the edge, Bram's shot, the river set, the fall's lean and branches.
+- Also found while checking:
+  - stacked flames burned out to white, so they're now tinted and capped;
+  - the fall's light now follows the hero, so he reads at night;
+  - a frame hitch longer than a click window counted as a miss, so the windows now count at most 0.1 s per frame.
+- EditMode **257/257**. Saves byte-identical, slot 4 (the user's Chapter X start) included. The Title scene is open.
+- **Not re-checked by hand:** the spars at the new numbers, the fall played by clicking, and "The Night" after its forced night hour.
+
+## 2026-10-30: Chapter VIII, the mine's levels drawn by hand
+- **The user chose hand-built levels** over the generated mazes: as big as the mazes (120 x 120 cells, 240 m, branching, long empty walks), with the design's five levels.
+- **`Dungeon/MineFloors`:** five hand-drawn plans, the same rock in every save.
+  - Chambers are square-cut rooms or natural caverns with a fixed unevenness. Drifts are straight, 3 cells wide, with right-angle turns.
+  - The save's monsters, chests and safe zone are placed by the usual passes (`CaveGenerator.PlaceContent`, now `internal`).
+  - Plans:
+    1. **The Old Works:** shaft foot, lamp room, haulage junction, timber yard, pony stables, weighing room, flooded sump, foreman's office, glowstone grotto, the winze.
+    2. **The Prisoners' Barracks:** guard post, parade drift, barracks A–C, mess hall, kitchen, punishment cells, infirmary, burial pit, warden's quarters, chain store, the prisoners' escape tunnel (it breaks into the burial pit), lift cage.
+    3. **The Crystal Shafts:** sorting hall, the crystal cathedral, the vein, blasting store, drill hall, shafts A/B, survey room, washing pits, dead crystal grove.
+    4. **The Poisoned Lakes:** pump house, settling pond, the dead garden, the green and black lakes, the leak, fungus hollow, pipe gallery, valve room, still pool.
+    5. **The Deep Shaft:** scaffold gallery, rope store, hanging platforms, the crack, the last camp, charge store, shades' and bone galleries, antechamber, **the Great Hall** (the golem in its middle; no packs or chests in it).
+  - Walk from the way in to the way out: 156–186 cells (310–370 m).
+  - `DungeonManager.GeneratedLayout` uses it for the mine. The HUD shows "Mine N · <name>" (`FloorLabel`).
+- **Story places:** `Mountain/MineFeatures` puts each room's piece in its middle (`Places`: room name → `Resources/Mountain/Place_*`). The lakes are the poisoned pool sized to the cavern, its poison and wading scaled with it. This replaces the random barracks and pools of the generated levels.
+- **New models** (`Blender/tools/mine_pieces.py`, `Blender/Mine_Pieces.blend`, approved by the user) → `Art/Props/Mine`:
+  - `MK_CrystalCluster`, `MK_Pipes`, `MK_Scaffold`, `MK_ChargeCrates`, `MK_GlowFungus`, `MK_Trough`, `MK_LiftCage`.
+  - Materials and the 37 `Place_*` prefabs come from `Editor/MineStoryPlaces` (menu "Ashvale/Chapter 8/Build the mine's story places"), with the Greyspine, Pit and home-base kits. The crystal and the fungi glow.
+- **Old saves:** a miner's chart drawn on the old levels is started over once (`MineChart.HandDrawnFlag` = `ch8_chart_hand_drawn`). Nothing else changes (the mine's own state is fresh on every visit).
+- **Tests:** `MineFloorsTests` (6):
+  - valid for 20 saves;
+  - the same rock in every save;
+  - every chamber reachable, no closed pockets, a long walk;
+  - the stairs set into a wall;
+  - every story place is a real room and is built;
+  - the golem's hall holds the golem alone.
+- **Checked in play** (slot 4): levels 1–5 load with their places and no errors.
+  - Level 1: 15 places. Level 2: 16. Level 3: 16. Level 4: 10 + 4 lakes. Level 5: 13.
+  - The golem stands in the middle of the hall, nothing else in it.
+  - Fixed on the way: the timber yard used the kit's snowed-on woodpiles; the burial pit's bones were too small.
+- The old `Mine_Barracks` prefab is no longer used (kept). The cave-in after the golem (`MineIncident`) is unchanged.
+- EditMode **263/263**. Saves byte-identical; slot 1; Title open.

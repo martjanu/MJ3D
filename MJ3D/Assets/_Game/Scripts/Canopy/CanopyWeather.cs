@@ -13,6 +13,8 @@ namespace Ashvale.Canopy
     public class CanopyWeather : MonoBehaviour
     {
         public const float BlockHours = 6f;
+        /// <summary>Absolute hour until which the sky stays dry (the arrival's evening).</summary>
+        public const string DryUntilKey = "ch10_dry_until";
 
         /// <summary>0 calm … 1 a gale.</summary>
         public static float Wind { get; private set; }
@@ -57,8 +59,10 @@ namespace Ashvale.Canopy
             if (ForceStorm >= 0f) { targetRain = ForceStorm; targetWind = Mathf.Max(0.3f, ForceStorm); }
             else if (s != null && s.Clock != null)
             {
-                int block = Mathf.FloorToInt(((s.Clock.Day - 1) * 24f + s.Clock.Hour) / BlockHours);
+                float abs = (s.Clock.Day - 1) * 24f + s.Clock.Hour;
+                int block = Mathf.FloorToInt(abs / BlockHours);
                 Of(s.WorldSeed, block, out targetRain, out targetWind);
+                if (abs < s.Flags.Number(DryUntilKey)) { targetRain = 0f; targetWind = Mathf.Min(targetWind, 0.35f); }
             }
             rainNow = Mathf.MoveTowards(rainNow, targetRain, Time.deltaTime * 0.05f);
             windNow = Mathf.MoveTowards(windNow, targetWind, Time.deltaTime * 0.05f);

@@ -44,6 +44,11 @@ namespace Ashvale.Cinematics
             cs.SetVeil(Color.white, 1f);
             cs.Letterbox(true);
             hidden = CanopyScenes.Hide(CanopyStory.Bram, CanopyStory.Ezra, CanopyStory.Nyx, CanopyStory.Vaelor);
+            CanopyWeather.ForceStorm = 0f;   // the user: a dry dusk, orange light, the lanterns coming on
+            // the low sun from the west lights the trunks all the way down for the look over the edge
+            var dusk = new GameObject("Dusk Sun").AddComponent<Light>();
+            dusk.transform.SetParent(actors, false); dusk.transform.rotation = Quaternion.Euler(22f, 250f, 0f);
+            dusk.type = LightType.Directional; dusk.intensity = 1.1f; dusk.color = new Color(1f, 0.62f, 0.32f); dusk.shadows = LightShadows.Soft;
             yield return null;
             Vector3 at = CanopyMap.ArrivalSpot, deck = CanopyMap.Command.Deck;
             Vector3 outward = (at - deck); outward.y = 0f; outward.Normalize();
@@ -52,7 +57,7 @@ namespace Ashvale.Cinematics
             var vaelor = Actor("V5_c1_aldric", "Vaelor", at + side * 1.3f, Color.white);
             var ezra = Actor("C4_Ezra", "Ezra", at - side * 1.3f, Color.white);
             var nyx = Actor("V5_nyx", "Nyx", at - outward * 1.3f, Color.white);
-            foreach (var t in new[] { hero, vaelor, ezra, nyx }) Face(t, at + outward * 5f);
+            foreach (var t in new[] { hero, vaelor, ezra, nyx }) { Ground(t); Face(t, at + outward * 5f); }
             var circle = VioletCircle(actors, at + Up(0.03f), 5f);
             AudioDirector.Play(SfxKind.HitMagic, 0.9f, 0.5f, at);
             StartCoroutine(cs.Shot(() => at + outward * 6f + Up(2.2f) + side * 2f, () => at + outward * 5f + Up(2f) + side * 1.5f, () => at + Up(1.2f), () => at + Up(1.3f), 44f, 42f, 5f, 0.002f));
@@ -68,16 +73,30 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => at + outward * 7f + Up(3f), () => at + outward * 6f + Up(2.6f), () => at + Up(1.2f), () => deck + Up(1.5f), 46f, 44f, 6f, 0.002f));
             var bram = Actor("V5_ww_traveller", "Bram Coldwater", deck - outward * 6f, Color.white);
             yield return Walk(bram, bram.position, at - outward * 2.6f, 3.2f);
+            Ground(bram);
             Face(bram, at);
+            // over the hero's shoulder, so the four don't hide him
+            StartCoroutine(cs.Shot(() => OverShoulder(hero, bram, 1.1f, 2.0f), () => OverShoulder(hero, bram, 1.0f, 1.7f), () => Head(bram), () => Head(bram), 42f, 40f, 7f, 0.002f));
             yield return cs.Say("Bram Coldwater", "Vaelor Morne! You're late. Three days late. And you've brought... ha. Him. The fourth villain himself.", Pitch(CanopyStory.Bram), 0.6f);
             yield return cs.Say("Bram Coldwater", "Welcome to the camp, all of you. Come and find me when you've got your legs.", Pitch(CanopyStory.Bram), 1.0f);
             yield return cs.Fade(Color.black, 1f, 1f);
         }
 
+        /// <summary>Stand an actor on whatever deck is under it (the deck's planks sit a little proud of its centre).</summary>
+        static void Ground(Transform t)
+        {
+            if (Physics.Raycast(t.position + Vector3.up * 2f, Vector3.down, out var hit, 6f, 1 << LayerMask.NameToLayer("Ground"), QueryTriggerInteraction.Ignore))
+                t.position = hit.point;
+        }
+
         protected override void Finish()
         {
             CanopyScenes.Show(hidden);
+            CanopyWeather.ForceStorm = -1f;
             if (CutsceneGallery.Active) return;
+            // and dry for the first evening (the sky's own weather after that)
+            var gs = GameSession.Current;
+            if (gs != null) gs.Flags.SetNumber(CanopyWeather.DryUntilKey, Mathf.FloorToInt((gs.Clock.Day - 1) * 24f + gs.Clock.Hour) + 6);
             CanopyStory.Mark(CanopyStory.Arrived);
             GameSession.PlaceHero(CanopyMap.ArrivalSpot, 270f);
             var t = then; then = null; t?.Invoke();

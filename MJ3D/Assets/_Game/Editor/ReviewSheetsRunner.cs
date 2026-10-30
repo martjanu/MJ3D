@@ -313,7 +313,7 @@ namespace Ashvale.EditorTools
             if (d.Contains("forestkit")) return "Chapter VII · the Wildwood (" + dir + ")";
             if (d.Contains("greyspinekit")) return "Chapter VIII · the Greyspine (" + dir + ")";
             if (d.Contains("ruins") || d.Contains("homebase")) return "Chapter IX · Ashvale again (" + dir + ")";
-            if (d == "canopy" || d.Contains("resources/keep")) return "Chapter X · the canopy and the Keep (" + dir + ")";
+            if (d == "canopy" || d.Contains("resources/canopy") || d.Contains("resources/keep")) return "Chapter X · the canopy and the Keep (" + dir + ")";
             if (d.Contains("remesh")) return "Shared · remeshed props (" + dir + ")";
             return "Shared · " + dir;
         }

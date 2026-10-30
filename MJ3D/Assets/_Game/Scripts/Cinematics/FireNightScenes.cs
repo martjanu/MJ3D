@@ -31,6 +31,8 @@ namespace Ashvale.Cinematics
             cs.SetVeil(Color.black, 1f);
             cs.Letterbox(true);
             hidden = CanopyScenes.Hide(CanopyStory.Bram, CanopyStory.Ezra, CanopyStory.Nyx, CanopyStory.Vaelor);
+            World.DayNightLighting.FullMoon = 1f;   // a moon behind the storm: the night must read
+            World.DayNightLighting.OverrideHour = 23.3f;   // (the gallery plays it at its own hour: it's always this night)
             yield return null;
             Vector3 h = CanopyMap.Hammock, huts = CanopyMap.Huts.Deck;
             Vector3 outward = h - huts; outward.y = 0f; outward.Normalize();
@@ -48,10 +50,15 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(1.2f);
             AudioDirector.Play(SfxKind.Repair, 0.9f, 0.55f, trunk + Vector3.down * 30f);
             var glow = new GameObject("Fire Below").AddComponent<Light>();
-            glow.transform.SetParent(actors, false); glow.transform.position = trunk + Vector3.down * 120f;
-            glow.type = LightType.Point; glow.range = 200f; glow.intensity = 0f; glow.color = new Color(1f, 0.45f, 0.15f);
+            glow.transform.SetParent(actors, false); glow.transform.position = trunk + Vector3.down * 70f;
+            glow.type = LightType.Point; glow.range = 90f; glow.intensity = 0f; glow.color = new Color(1f, 0.45f, 0.15f);
+            var up = new GameObject("Fire Light Rising").AddComponent<Light>();
+            up.transform.SetParent(actors, false); up.transform.rotation = Quaternion.Euler(-60f, 20f, 0f);
+            up.type = LightType.Directional; up.intensity = 0f; up.color = new Color(1f, 0.5f, 0.2f); up.shadows = LightShadows.None;
+            // the fire itself, climbing the trunks below
+            for (int k = 0; k < 5; k++) Canopy.CanopyFire.Add(actors, trunk + new Vector3(Mathf.Sin(k * 1.3f) * 4f, -40f - k * 6f, Mathf.Cos(k * 1.3f) * 4f), 3f, 3f, k == 0, k == 0);
             AudioDirector.Play(SfxKind.FireRoar, 1f, 0.8f, trunk + Vector3.down * 60f);
-            for (float u = 0f; u < 3f; u += Time.deltaTime) { glow.intensity = u * 4f; glow.transform.position += Vector3.up * 20f * Time.deltaTime; yield return null; }
+            for (float u = 0f; u < 3f; u += Time.deltaTime) { glow.intensity = u * 25f; up.intensity = u * 0.25f; glow.transform.position += Vector3.up * 12f * Time.deltaTime; yield return null; }
             var bram = Actor("V5_ww_traveller", "Bram", huts + outward * 2f, Color.white);
             Face(bram, h);
             StartCoroutine(cs.Shot(() => h + outward * 3.5f + Up(2f), () => h + outward * 3.2f + Up(1.9f), () => Head(bram), () => Head(bram), 40f, 38f, 4f, 0.002f));
@@ -63,6 +70,8 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             CanopyScenes.Show(hidden);
+            World.DayNightLighting.FullMoon = 0f;
+            World.DayNightLighting.OverrideHour = -1f;
             if (CutsceneGallery.Active) { then = null; return; }
             CanopyScenes.Hide(CanopyStory.Rebels);   // nobody is seen in the burning camp; their fate is the next chapter's
             CanopyScenes.Hide(CanopyStory.Bram, CanopyStory.Ezra, CanopyStory.Nyx, CanopyStory.Vaelor);
@@ -129,40 +138,50 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             cs.DarkSet(true);
             yield return null;
-            // a staged bank by the water, far from everything: the burning canopy is a red sky above the trees
+            // a staged bank by the water, far from everything: the river running past in front of them, its far bank
+            // overgrown, the jungle's giant trunks going up and up, and high in their crowns the camp burning
             Vector3 c = new Vector3(2600f, -300f, 400f);
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.Destroy(ground.GetComponent<Collider>());
-            ground.transform.SetParent(actors, false); ground.transform.position = c + Vector3.down * 0.5f; ground.transform.localScale = new Vector3(30f, 1f, 30f);
-            ground.GetComponent<Renderer>().sharedMaterial = Core.RuntimeMaterials.SharedLit(new Color(0.18f, 0.16f, 0.1f), 0.1f);
-            var river = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.Destroy(river.GetComponent<Collider>());
-            river.transform.SetParent(actors, false); river.transform.position = c + new Vector3(0f, -0.35f, 9f); river.transform.localScale = new Vector3(60f, 0.5f, 14f);
-            river.GetComponent<Renderer>().sharedMaterial = Core.RuntimeMaterials.SharedLit(new Color(0.1f, 0.22f, 0.26f), 0.85f);
-            // the burning canopy over the river: a low red-orange glow from upstream, and the water's own faint light
+            Transform K(string n, Vector3 at, float yaw, Vector3 sc)
+            {
+                var src = Resources.Load<GameObject>("Canopy/" + n);
+                if (src == null) return null;
+                var g = Object.Instantiate(src, actors, false); g.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f)); g.transform.localScale = sc;
+                return g.transform;
+            }
+            var mud = Core.RuntimeMaterials.SharedLit(new Color(0.2f, 0.17f, 0.11f), 0.15f);
+            var bank = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.Destroy(bank.GetComponent<Collider>());
+            bank.transform.SetParent(actors, false); bank.transform.position = c + new Vector3(0f, -0.5f, -6f); bank.transform.localScale = new Vector3(70f, 1f, 16f);
+            bank.GetComponent<Renderer>().sharedMaterial = mud;
+            var river = GameObject.CreatePrimitive(PrimitiveType.Plane); Object.Destroy(river.GetComponent<Collider>());
+            river.transform.SetParent(actors, false); river.transform.position = c + new Vector3(0f, -0.45f, 12f); river.transform.localScale = new Vector3(9f, 1f, 2.4f);
+            river.GetComponent<Renderer>().sharedMaterial = Core.RuntimeMaterials.SharedLit(new Color(0.03f, 0.07f, 0.08f), 0.55f);   // dark, moving water
+            for (int k = -4; k <= 4; k++)
+            {
+                K("CK_CrownDark", c + new Vector3(k * 9f, -1.5f, 27f + (k & 1) * 3f), k * 40f, Vector3.one * 0.55f);   // the far bank's undergrowth
+                K("CK_CrownDark", c + new Vector3(k * 9f + 4f, -1.8f, -12f - (k & 1) * 2f), k * 25f, Vector3.one * 0.45f);   // behind them
+                if ((k & 1) == 0) K("CK_Trunk", c + new Vector3(k * 11f, -1f, 34f + (k & 2) * 4f), k * 20f, new Vector3(3.4f, 12f, 3.4f));
+            }
+            // the camp burning far above: crowns on fire against the night
+            for (int k = -2; k <= 2; k++)
+            {
+                Vector3 crown = c + new Vector3(k * 14f, 30f + (k & 1) * 8f, 44f);
+                K("CK_Crown", crown, k * 30f, Vector3.one * 1.6f);
+                Canopy.CanopyFire.Add(actors, crown + Vector3.up * 3f, 7f, 4f, true, k == 0);
+            }
             var sky = new GameObject("Burning Canopy").AddComponent<Light>();
             sky.transform.SetParent(actors, false); sky.transform.rotation = Quaternion.Euler(22f, 20f, 0f);
             sky.type = LightType.Directional; sky.intensity = 0.9f; sky.color = new Color(1f, 0.5f, 0.2f); sky.shadows = LightShadows.Soft;
             var near = new GameObject("Glow").AddComponent<Light>();
             near.transform.SetParent(actors, false); near.transform.position = c + new Vector3(0f, 4f, -4f);
-            // across the river, the jungle's trunks and the camp burning high in their crowns
-            var dark = Core.RuntimeMaterials.SharedLit(new Color(0.08f, 0.06f, 0.05f), 0.1f);
-            var burn = Core.RuntimeMaterials.SharedLit(new Color(1f, 0.4f, 0.1f), 0.2f, 0f, 3f);
-            var rnd = new System.Random(7);
-            for (int i = 0; i < 9; i++)
-            {
-                float x = -40f + i * 10f + (float)rnd.NextDouble() * 4f, z = 30f + (float)rnd.NextDouble() * 12f, h = 40f + (float)rnd.NextDouble() * 20f;
-                var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.Destroy(trunk.GetComponent<Collider>());
-                trunk.transform.SetParent(actors, false); trunk.transform.position = c + new Vector3(x, h / 2f, z); trunk.transform.localScale = new Vector3(3f, h / 2f, 3f);
-                trunk.GetComponent<Renderer>().sharedMaterial = dark;
-                var crown = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.Destroy(crown.GetComponent<Collider>());
-                crown.transform.SetParent(actors, false); crown.transform.position = c + new Vector3(x, h, z); crown.transform.localScale = new Vector3(14f, 7f, 14f);
-                crown.GetComponent<Renderer>().sharedMaterial = i % 3 == 1 ? dark : burn;
-            }
             near.type = LightType.Point; near.range = 22f; near.intensity = 6f; near.color = new Color(1f, 0.55f, 0.25f); near.shadows = LightShadows.None;
             var hero = HeroActor(c + new Vector3(0f, 0f, 2f));
             var ezra = Actor("C4_Ezra", "Ezra", c + new Vector3(-2f, 0f, 1f), Color.white);
             var nyx = Actor("V5_nyx", "Nyx", c + new Vector3(2.2f, 0f, 1.5f), Color.white);
             var vaelor = Actor("V5_c1_aldric", "Vaelor", c + new Vector3(0.8f, 0f, -0.6f), Color.white);
+            ezra.position = c + new Vector3(-2f, -0.9f, 5.5f);    // still waist-deep, wading out
+            vaelor.position = c + new Vector3(1.2f, -0.6f, 4.4f);
             foreach (var a in new[] { hero, ezra, nyx, vaelor }) Face(a, c + new Vector3(0f, 20f, 40f));
+            StartCoroutine(Drip(new[] { hero, ezra, nyx, vaelor }));
             AudioDirector.Play(SfxKind.WaterFlow, 0.8f, 1f, c);
             StartCoroutine(cs.Shot(() => c + new Vector3(0.5f, 1.9f, -6.5f), () => c + new Vector3(0f, 2.3f, -8.5f), () => c + new Vector3(0f, 2.5f, 10f), () => c + new Vector3(0f, 6f, 20f), 48f, 52f, 10f, 0.001f));
             yield return cs.Fade(Color.black, 0f, 2.5f);
@@ -180,6 +199,17 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(0f, 2.4f, -9f), () => c + new Vector3(0f, 5f, -16f), () => c + new Vector3(0f, 3f, 12f), () => c + new Vector3(0f, 12f, 30f), 52f, 56f, 6f, 0.001f));
             yield return Cutscene.Wait(3.5f);
             yield return cs.Fade(Color.black, 1f, 2f);
+        }
+
+        /// <summary>River water running off the four.</summary>
+        IEnumerator Drip(Transform[] who)
+        {
+            var blue = new Color(0.55f, 0.75f, 0.95f);
+            while (true)
+            {
+                foreach (var t in who) if (t != null) VFX.SpellVfx.Burst(t.position + Vector3.up * Random.Range(0.6f, 1.5f), 0.25f, blue);
+                yield return Cutscene.Wait(0.35f);
+            }
         }
 
         protected override void Finish()

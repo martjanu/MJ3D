@@ -71,7 +71,8 @@ namespace Ashvale.Dungeon
         /// <summary>A generated floor's layout (the same every time for this game). The mine has five different levels;
         /// the others reuse the 4th layout below it.</summary>
         public FloorLayout GeneratedLayout(int floor) =>
-            CaveGenerator.Generate(config, State.MasterSeed, IsMine ? floor : Mathf.Min(floor, DungeonConfig.GeneratedFloors), State.SafeZoneFloors.Contains(floor) || !IsHollow);
+            IsMine ? MineFloors.Build(config, State.MasterSeed, floor, true)   // the old mine's levels are drawn by hand
+            : CaveGenerator.Generate(config, State.MasterSeed, Mathf.Min(floor, DungeonConfig.GeneratedFloors), State.SafeZoneFloors.Contains(floor) || !IsHollow);
 
         public bool IsHollow => dungeonId == "hollow";
         /// <summary>Chapter VIII's old mine (five levels of its own; the miner's chart draws itself as you walk).</summary>
@@ -197,7 +198,7 @@ namespace Ashvale.Dungeon
         public bool IsHallFloor(int floor) => IsHold && floor == ChainedHall.Floor;
         public HoldFloors.Kind HoldKind => IsHold ? HoldFloors.Of(CurrentFloor) : HoldFloors.Kind.Deck;
         /// <summary>What the HUD calls this floor.</summary>
-        public string FloorLabel => IsHold ? HoldFloors.Label(CurrentFloor) : "Floor " + CurrentFloor;
+        public string FloorLabel => IsHold ? HoldFloors.Label(CurrentFloor) : IsMine ? MineFloors.Label(CurrentFloor) : "Floor " + CurrentFloor;
 
         FloorLayout HoldLayout(int floor) => HoldFloors.BuildLayout(config, State.MasterSeed, floor);
         bool Handmade(int floor) { var k = HoldFloors.Of(floor); return IsHold && (k == HoldFloors.Kind.Hall || k == HoldFloors.Kind.GreatGhost || k == HoldFloors.Kind.Lich || k == HoldFloors.Kind.Chapel); }

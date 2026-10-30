@@ -63,11 +63,33 @@ namespace Ashvale.Canopy
         {
             Running = false;
             Time.timeScale = 1f;
+            World.DayNightLighting.FullMoon = 0f;
             if (hero != null) { hero.Damageable.HealthFloor = 0f; hero.Movement.AcceptInput = hero.IsAlive; }
             UI.BossBar.ScriptedOn = false;
         }
 
         static Material M(Color c, float glow = 0f) => Core.RuntimeMaterials.SharedLit(c, 0.2f, 0f, glow);
+
+        static readonly Color Gold = new Color(1f, 0.82f, 0.35f), Red = new Color(1f, 0.15f, 0.05f);
+
+        /// <summary>A piece of the canopy kit (Resources/Canopy/CK_*), or null.</summary>
+        static Transform Kit(string name, Transform parent, Vector3 pos, Quaternion rot, Vector3 scale)
+        {
+            var src = Resources.Load<GameObject>("Canopy/" + name);
+            if (src == null) return null;
+            var g = Object.Instantiate(src, parent, false);
+            g.transform.SetPositionAndRotation(pos, rot); g.transform.localScale = scale;
+            return g.transform;
+        }
+
+        /// <summary>The camera's side of the hero, flat (where nothing tall may stand).</summary>
+        Vector3 CamOffset()
+        {
+            Vector3 d = cam != null && hero != null ? cam.transform.position - hero.transform.position : Vector3.back;
+            d.y = 0f; return d.sqrMagnitude > 0.01f ? d.normalized : Vector3.back;
+        }
+
+        static void Hide(Transform t) { if (t != null && t.TryGetComponent(out Renderer rd)) rd.enabled = false; }
 
         IEnumerator Loop()
         {
@@ -124,12 +146,8 @@ namespace Ashvale.Canopy
             var b = new GameObject("Branch").transform; b.SetParent(set, false); b.position = at;
             var slab = Box("Bark", b, at, new Vector3(2.4f, 0.6f, length), bark, true);
             slab.gameObject.layer = LayerMask.NameToLayer("Interactable");
-            if (burning)
-            {
-                Box("Flames", b, at + new Vector3(0f, 0.6f, -length * 0.45f), new Vector3(1.6f, 1f, 0.8f), fire);
-                var l = new GameObject("Fire Light").AddComponent<Light>(); l.transform.SetParent(b, false);
-                l.transform.position = at + new Vector3(0f, 1.5f, -length * 0.4f); l.type = LightType.Point; l.range = 9f; l.intensity = 2.2f; l.color = new Color(1f, 0.55f, 0.2f);
-            }
+            if (Kit(burning ? "CK_BranchBurnt" : "CK_Branch", b, at + new Vector3(0f, 0.3f, length / 2f), Quaternion.identity, new Vector3(0.95f, 1f, length / 10f)) != null) Hide(slab);
+            if (burning) CanopyFire.Add(b, at + new Vector3(0f, 0.3f, -length * 0.4f), 0.8f, 1.2f, false, platform == null);   // (only the first deck crackles aloud)
             return b;
         }
 
@@ -143,25 +161,47 @@ namespace Ashvale.Canopy
 
         void Crowns(float fromY, float toY)
         {
-            // other trees' crowns all along the way down; the higher ones burning
+            // the giant trunks of the jungle all round, from the floor up past the camp: what he falls past. None on the
+            // camera's side (it looks down at him from there: a crown or trunk in between would fill the screen)
             var rnd = new System.Random(2600);
-            for (float y = fromY; y > toY; y -= 22f)
+            Vector3 camDir = cam != null && hero != null ? cam.transform.position - hero.transform.position : Vector3.back;
+            camDir.y = 0f; camDir = camDir.sqrMagnitude > 0.01f ? camDir.normalized : Vector3.back;
+            bool CamSide(Vector3 at) { Vector3 d = at - Origin; d.y = 0f; return d.sqrMagnitude > 0.01f && Vector3.Dot(d.normalized, camDir) > 0.2f; }
+            for (int k = 0; k < 9; k++)
+            {
+                float a = k * 40f * Mathf.Deg2Rad + (float)rnd.NextDouble() * 0.4f, r = 16f + (float)rnd.NextDouble() * 18f;
+                Vector3 foot = new Vector3(Origin.x + Mathf.Sin(a) * r, 0f, Origin.z + Mathf.Cos(a) * r);
+                if (CamSide(foot)) continue;
+                Kit("CK_Trunk", set, foot, Quaternion.Euler(0f, k * 47f, 0f), new Vector3(3.2f, 104f, 3.2f));
+            }
+            // their crowns and branches all the way down; the high ones burning
+            int fires = 0;
+            for (float y = fromY; y > toY; y -= 18f)
             {
                 for (int k = 0; k < 3; k++)
                 {
-                    float a = (float)rnd.NextDouble() * 6.28f, r = 14f + (float)rnd.NextDouble() * 18f;
-                    var c = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    Destroy(c.GetComponent<Collider>());
-                    c.transform.SetParent(set, false);
-                    c.transform.position = Origin + new Vector3(Mathf.Sin(a) * r, y - Origin.y, Mathf.Cos(a) * r);
-                    c.transform.localScale = new Vector3(14f, 6f, 14f);
-                    c.GetComponent<Renderer>().sharedMaterial = y > 700f && k == 0 ? fire : M(new Color(0.12f, 0.28f, 0.12f));
+                    float a = (float)rnd.NextDouble() * 6.28f, r = 20f + (float)rnd.NextDouble() * 18f;
+                    Vector3 at = Origin + new Vector3(Mathf.Sin(a) * r, y - Origin.y, Mathf.Cos(a) * r);
+                    if (CamSide(at)) continue;
+                    bool burn = y > 650f && k == 0 && fires < 14;
+                    if (Kit(y > 400f ? "CK_Crown" : "CK_CrownDark", set, at, Quaternion.Euler(0f, a * 57f, 0f), Vector3.one * 1.5f) == null)
+                    {
+                        var c = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(c.GetComponent<Collider>());
+                        c.transform.SetParent(set, false); c.transform.position = at; c.transform.localScale = new Vector3(14f, 6f, 14f);
+                        c.GetComponent<Renderer>().sharedMaterial = M(new Color(0.12f, 0.28f, 0.12f));
+                    }
+                    if (burn) { fires++; CanopyFire.Add(set, at + Vector3.up * 2f, 5f, 3.5f, true, false); }
+                    if (k == 1) Kit("CK_Branch", set, at + new Vector3(0f, -3f, 0f), Quaternion.Euler(0f, a * 57f + 90f, 0f), Vector3.one * 1.3f);
                 }
             }
+            // the river under the trees: dark water between banks of undergrowth
             var river = GameObject.CreatePrimitive(PrimitiveType.Plane);
             Destroy(river.GetComponent<Collider>());
-            river.transform.SetParent(set, false); river.transform.position = new Vector3(Origin.x, 0f, Origin.z); river.transform.localScale = new Vector3(20f, 1f, 20f);
-            river.GetComponent<Renderer>().sharedMaterial = water;
+            river.transform.SetParent(set, false); river.transform.position = new Vector3(Origin.x, 0f, Origin.z); river.transform.localScale = new Vector3(3f, 1f, 30f);
+            river.GetComponent<Renderer>().sharedMaterial = M(new Color(0.03f, 0.07f, 0.08f));
+            for (int k = -6; k <= 6; k++)
+                for (int side = -1; side <= 1; side += 2)
+                    Kit("CK_CrownDark", set, new Vector3(Origin.x + side * (18f + (k & 1) * 4f), -1.5f, Origin.z + k * 22f), Quaternion.Euler(0f, k * 33f, 0f), Vector3.one * 0.9f);
         }
 
         // ---------------------------------------------------------------- one attempt
@@ -172,9 +212,17 @@ namespace Ashvale.Canopy
             // the burning tree lights the way down: a warm glow that goes with him
             glowLight = new GameObject("Fire Glow").AddComponent<Light>();
             glowLight.transform.SetParent(set, false);
-            glowLight.type = LightType.Point; glowLight.range = 18f; glowLight.intensity = 2.6f; glowLight.color = new Color(1f, 0.55f, 0.22f); glowLight.shadows = LightShadows.None;
+            glowLight.type = LightType.Point; glowLight.range = 22f; glowLight.intensity = 3.2f; glowLight.color = new Color(1f, 0.55f, 0.22f); glowLight.shadows = LightShadows.None;
+            var below = new GameObject("Fire Below").AddComponent<Light>();
+            below.transform.SetParent(set, false); below.transform.rotation = Quaternion.Euler(-55f, 30f, 0f);   // shining up from the burning floor
+            below.type = LightType.Directional; below.intensity = 0.7f; below.color = new Color(1f, 0.5f, 0.2f); below.shadows = LightShadows.None;
+            World.DayNightLighting.FullMoon = 1f;   // a bright night overhead: the fall must read
             Crowns(Origin.y - 10f, 20f);
             platform = Branch(Origin, 12f, true);
+            // the tree itself, under the deck: it leans and goes over with it
+            Kit("CK_Trunk", platform, Origin + new Vector3(0f, -60f, -7.5f), Quaternion.identity, new Vector3(3f, 6f, 3f));
+            Kit("CK_Crown", platform, Origin + new Vector3(0f, 2f, -18f) - CamOffset() * 10f, Quaternion.identity, Vector3.one * 0.9f);
+            CanopyFire.Add(platform, Origin + new Vector3(0f, -4f, -7.5f), 3f, 2.5f, false, true);
             standLocal = new Vector3(0f, 0.3f, 2f); targetX = 0f;
             hero.Movement.Stop();
             hero.Movement.AcceptInput = false;
@@ -255,7 +303,7 @@ namespace Ashvale.Canopy
             if (steer && GameInput.MovePressed && cam != null && Physics.Raycast(GameInput.MouseRay(cam), out var hit, 200f))
                 if (hit.transform.IsChildOf(platform)) targetX = Mathf.Clamp(platform.InverseTransformPoint(hit.point).x, -1f, 1f);
             standLocal.x = Mathf.MoveTowards(standLocal.x, targetX, 5f * Time.deltaTime);
-            if (glowLight != null) glowLight.transform.position = platform.position + Vector3.up * 4f + Vector3.back * 3f;
+            if (glowLight != null) glowLight.transform.position = hero.transform.position + Vector3.up * 3f + CamOffset() * 2.5f;   // he always reads
             hero.transform.position = platform.TransformPoint(standLocal);
             if (hero.Damageable.Health.Current <= 1.5f) Fail("The fire takes you, and the tree goes on without you.");
         }
@@ -265,18 +313,20 @@ namespace Ashvale.Canopy
         {
             if (platform == null) yield break;
             float lane = new[] { -0.9f, 0f, 0.9f }[Random.Range(0, 3)];
-            var stripe = Box("Lane", platform, platform.TransformPoint(new Vector3(lane, 0.32f, 0f)), new Vector3(0.8f, 0.02f, 12f), warn);
+            var stripe = AI.BossTelegraphs.Strip(platform.TransformPoint(new Vector3(lane, 0.35f, 6f)), -platform.forward, 12f, 0.9f, DebrisWarn, Red).transform;
+            stripe.SetParent(platform, true);
             if (AutoPlay) targetX = lane >= 0f ? -0.9f : 0.9f;
-            stripe.rotation = platform.rotation;
             yield return new WaitForSeconds(DebrisWarn);
             if (stripe != null) Destroy(stripe.gameObject);
             if (platform == null) yield break;
-            var crate = Box("Crate", platform, platform.TransformPoint(new Vector3(lane, 0.8f, 6f)), Vector3.one * 0.9f, fire);
+            var crate = Kit("CK_RainBarrel", platform, platform.TransformPoint(new Vector3(lane, 0.3f, 6f)), platform.rotation, Vector3.one);
+            if (crate == null) crate = Box("Crate", platform, platform.TransformPoint(new Vector3(lane, 0.8f, 6f)), Vector3.one * 0.9f, fire);
+            else CanopyFire.Add(crate, crate.position + Vector3.up * 1f, 0.3f, 0.5f, false, false);
             AudioDirector.Play(SfxKind.WoodSnap, 0.7f, 1f, crate.position);
             bool hit = false;
             for (float z = 6f; z > -7f && crate != null && platform != null; z -= 12f * Time.deltaTime)
             {
-                crate.position = platform.TransformPoint(new Vector3(lane, 0.8f, z));
+                crate.position = platform.TransformPoint(new Vector3(lane, 0.3f, z));
                 if (!hit && Mathf.Abs(z - standLocal.z) < 0.7f && Mathf.Abs(lane - standLocal.x) < 0.6f) { hit = true; Hurt("A burning crate"); }
                 yield return null;
             }
@@ -315,11 +365,15 @@ namespace Ashvale.Canopy
             {
                 float x = Random.Range(-0.9f, 0.9f), z = standLocal.z + Random.Range(-1f, 1f);
                 Vector3 local = new Vector3(Mathf.Abs(x - standLocal.x) < 0.3f ? standLocal.x : x, 0.32f, z);
-                var ring = Box("Debris Ring", platform, platform.TransformPoint(local), new Vector3(1.3f, 0.02f, 1.3f), warn);
+                var ring = AI.BossTelegraphs.Circle(platform.TransformPoint(local + Vector3.up * 0.05f), 0.7f, DebrisWarn, Red).transform;
+                ring.SetParent(platform, true);
                 if (AutoPlay) targetX = local.x > 0f ? -1f : 1f;
                 for (float u = 0f; u < DebrisWarn && !failed; u += Time.deltaTime) { Drop(speed, Pads()); ring.position = platform.TransformPoint(local); yield return null; }
                 if (ring != null) Destroy(ring.gameObject);
                 if (failed) yield break;
+                // the burning branch comes down where the ring was
+                var hit = Kit("CK_BranchBurnt", set, platform.TransformPoint(local) + Vector3.up * 0.5f, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), new Vector3(0.5f, 0.5f, 0.25f));
+                if (hit != null) { CanopyFire.Add(hit, hit.position, 0.4f, 0.6f, false, false); StartCoroutine(FallAway(hit)); }
                 AudioDirector.Play(SfxKind.WoodSnap, 0.9f, 0.8f, hero.transform.position);
                 if (Mathf.Abs(local.x - standLocal.x) < 0.75f && Mathf.Abs(local.z - standLocal.z) < 0.75f) Hurt("A burning branch");
                 for (float u = 0f; u < 0.9f && !failed; u += Time.deltaTime) { Drop(speed, Pads()); yield return null; }
@@ -344,7 +398,10 @@ namespace Ashvale.Canopy
             float lead = 2.4f;
             Vector3 at = platform.position + new Vector3(side * 3.2f, -speed * lead, 5f);
             var b = Branch(at, 6f, false);
-            var glow = Box("Glow", b, at + Vector3.up * 0.35f, new Vector3(2.6f, 0.08f, 6.2f), glowMat);
+            var glow = new GameObject("Glow").transform; glow.SetParent(b, false); glow.position = at + Vector3.up * 0.4f;
+            var gp = AI.BossTelegraphs.Patch(at + Vector3.up * 0.4f, 2.2f, Gold, 60f); gp.transform.SetParent(glow, true);
+            var gl = new GameObject("Glow Light").AddComponent<Light>(); gl.transform.SetParent(glow, false); gl.transform.localPosition = Vector3.up * 2f;
+            gl.type = LightType.Point; gl.range = 8f; gl.intensity = 4f; gl.color = Gold; gl.shadows = LightShadows.None;
             glow.gameObject.SetActive(false);
             for (float u = 0f; u < lead - window / 2f && !failed; u += Time.deltaTime) { Drop(speed, pads); yield return null; }
             if (failed) yield break;
@@ -352,7 +409,7 @@ namespace Ashvale.Canopy
             AudioDirector.Play(SfxKind.UiTick, 0.8f, 1.4f);
             Time.timeScale = SlowTime;
             bool clicked = false;
-            for (float u = 0f; u < window && !failed; u += Time.unscaledDeltaTime)
+            for (float u = 0f; u < window && !failed; u += Mathf.Min(Time.unscaledDeltaTime, 0.1f))
             {
                 Drop(speed, pads);
                 if (GameInput.MovePressed && cam != null && Physics.Raycast(GameInput.MouseRay(cam), out var hit, 200f) && hit.transform.IsChildOf(b)) { clicked = true; break; }
@@ -407,16 +464,20 @@ namespace Ashvale.Canopy
             padsCache = pads;
             Vector3 anchor = platform.position + new Vector3(0f, 6f - speed * 2.4f, 7f);
             var rope = new GameObject("Rope").transform; rope.SetParent(set, false); rope.position = anchor;
-            var line = Box("Rope Line", rope, anchor + Vector3.down * 3f, new Vector3(0.12f, 6f, 0.12f), M(new Color(0.6f, 0.5f, 0.3f)), true);
+            var line = new GameObject("Rope Line").transform; line.SetParent(rope, false); line.position = anchor + Vector3.down * 3f;
+            var click = line.gameObject.AddComponent<BoxCollider>(); click.size = new Vector3(0.6f, 6f, 0.6f);
             line.gameObject.layer = LayerMask.NameToLayer("Interactable");
-            var glow = Box("Glow", rope, anchor + Vector3.down * 3f, new Vector3(0.3f, 6.2f, 0.3f), glowMat);
+            if (Kit("CK_Vines", line, line.position + Vector3.down * 3f, Quaternion.identity, new Vector3(0.6f, 0.75f, 0.6f)) == null)
+                Box("Rope", line, line.position, new Vector3(0.12f, 6f, 0.12f), M(new Color(0.6f, 0.5f, 0.3f)));
+            var glow = new GameObject("Glow").AddComponent<Light>().transform; glow.SetParent(rope, false); glow.position = anchor + Vector3.down * 2f;
+            var rl = glow.GetComponent<Light>(); rl.type = LightType.Point; rl.range = 7f; rl.intensity = 4f; rl.color = Gold; rl.shadows = LightShadows.None;
             glow.gameObject.SetActive(false);
             for (float u = 0f; u < 2.4f - Window / 2f && !failed; u += Time.deltaTime) { Drop(speed, pads); yield return null; }
             if (failed) yield break;
             glow.gameObject.SetActive(true);
             Time.timeScale = SlowTime;
             bool grabbed = false;
-            for (float u = 0f; u < Window && !failed; u += Time.unscaledDeltaTime)
+            for (float u = 0f; u < Window && !failed; u += Mathf.Min(Time.unscaledDeltaTime, 0.1f))
             {
                 Drop(speed, pads);
                 if (GameInput.MovePressed && cam != null && Physics.Raycast(GameInput.MouseRay(cam), out var hit, 200f) && hit.transform.IsChildOf(rope)) { grabbed = true; break; }

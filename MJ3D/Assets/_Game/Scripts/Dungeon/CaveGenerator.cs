@@ -273,7 +273,7 @@ namespace Ashvale.Dungeon
 
         // ------------------------------------------------------------------ content
 
-        static void PlaceContent(DungeonConfig cfg, FloorLayout L, SeededRandom rng, bool hasSafeZone)
+        internal static void PlaceContent(DungeonConfig cfg, FloorLayout L, SeededRandom rng, bool hasSafeZone)
         {
             float safeCells = cfg.safeRadius / cfg.cellSize;
             int n = L.chambers.Count;

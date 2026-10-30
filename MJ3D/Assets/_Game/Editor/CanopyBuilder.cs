@@ -14,13 +14,13 @@ namespace Ashvale.EditorTools
     /// branches, and the deep, dark branches below that; the jungle's other trees all round and its floor far down.
     /// Branch gaps carry "Jump" links (the hero leaps by himself), trunks "Ladder" links, the lift a "Lift" link
     /// (<see cref="LinkJumper"/>). Plain shapes stand in for the Blender canopy kit until it is approved; a piece found
-    /// in Art/Canopy (CK_*.fbx) is used instead.
+    /// in Art/Resources/Canopy (CK_*.fbx) is used instead.
     /// </summary>
     public static partial class CanopyBuilder
     {
         public const string SceneDir = "Assets/_Game/Scenes/Chapter10 Canopy";
         public const string ScenePath = SceneDir + "/Canopy.unity";
-        const string MatDir = "Assets/_Game/Art/Canopy/Materials";
+        const string MatDir = "Assets/_Game/Art/Resources/Canopy/Materials";
 
         static int ground, wall;
         static Material bark, plank, rope, leaf, leafDark, thatch, floorMat, glow;
@@ -31,8 +31,8 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("[Canopy] stop play mode first"); return; }
             if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Chapter10 Canopy");
-            if (!AssetDatabase.IsValidFolder("Assets/_Game/Art/Canopy")) AssetDatabase.CreateFolder("Assets/_Game/Art", "Canopy");
-            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Art/Canopy", "Materials");
+            if (!AssetDatabase.IsValidFolder("Assets/_Game/Art/Resources/Canopy")) AssetDatabase.CreateFolder("Assets/_Game/Art", "Canopy");
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder("Assets/_Game/Art/Resources/Canopy", "Materials");
             ground = LayerMask.NameToLayer("Ground"); wall = LayerMask.NameToLayer("Wall");
             Materials();
             BuildData();
@@ -139,10 +139,10 @@ namespace Ashvale.EditorTools
             return g;
         }
 
-        /// <summary>A piece of the approved canopy kit (Art/Canopy/CK_*.fbx); null if not exported.</summary>
+        /// <summary>A piece of the approved canopy kit (Art/Resources/Canopy/CK_*.fbx); null if not exported.</summary>
         static GameObject Kit(string name, Transform parent, Vector3 pos, Quaternion rot, Vector3 scale)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Canopy/" + name + ".fbx");
+            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/" + name + ".fbx");
             if (src == null) return null;
             var g = (GameObject)PrefabUtility.InstantiatePrefab(src, parent);
             g.transform.SetPositionAndRotation(pos, rot); g.transform.localScale = scale;
@@ -160,7 +160,16 @@ namespace Ashvale.EditorTools
         /// <summary>The kit piece where a plain shape stood: the shape keeps its collider and stops being drawn.</summary>
         static void Skin(GameObject shape, string kit, Vector3 pos, Quaternion rot, Vector3 scale)
         {
-            if (Kit(kit, shape.transform.parent, pos, rot, scale) != null && shape.TryGetComponent(out Renderer rd)) rd.enabled = false;
+            var k = Kit(kit, shape.transform.parent, pos, rot, scale);
+            if (k == null) return;
+            if (shape.TryGetComponent(out Renderer rd)) rd.enabled = false;
+            if (shape.layer != wall) return;
+            // the camera's fader fades what its ray hits (the hidden shape's collider): group the kit piece with it so the
+            // visible model is what fades (a trunk between the camera and the hero)
+            var group = new GameObject(shape.name + " (fades)").transform;
+            group.SetParent(shape.transform.parent, false);
+            shape.transform.SetParent(group, true); k.transform.SetParent(group, true);
+            group.gameObject.AddComponent<OcclusionGroup>();
         }
 
         /// <summary>A kit piece for decoration, or the plain shape when the kit isn't there.</summary>
@@ -170,7 +179,7 @@ namespace Ashvale.EditorTools
             return k != null ? k : Look(type, name, parent, pos, size, m, rot);
         }
 
-        static bool HasKit => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Canopy/CK_Deck.fbx") != null;
+        static bool HasKit => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_Deck.fbx") != null;
 
         /// <summary>A plank walkway from <paramref name="a"/> to <paramref name="b"/> (their tops), solid and walkable.</summary>
         static GameObject Walkway(Transform parent, string name, Vector3 a, Vector3 b, float width, Material m, float thick = 0.35f)

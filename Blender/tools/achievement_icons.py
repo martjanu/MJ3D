@@ -65,11 +65,11 @@ ICONS = [
     ("ACH_LOST_AT_RIVER", "Resources/Creatures/Hound.fbx",               10, "silver", 35, 10, 1.0, "waves"), # the dogs lose the scent at the river
     ("ACH_VAELORS_PUPIL", "Props/Homestead/Dummy.fbx",                   10, "silver", 25, 5, 1.0, None),     # Vaelor's three lessons
     ("ACH_CHAPTER_9",     "Props/Ashvale/Ruins/AVR_WallStump.fbx",       10, "gold",   30, 15, 1.0, "blaze"), # Ashvale again: its walls burning
-    ("ACH_ONE_OF_US",     "Canopy/CK_MessHall.fbx",                      11, "bronze", 30, 18, 1.0, None),    # one of us: a place at the camp's table
+    ("ACH_ONE_OF_US",     "Resources/Canopy/CK_MessHall.fbx",                      11, "bronze", 30, 18, 1.0, None),    # one of us: a place at the camp's table
     ("ACH_BESTED_VILLAIN", "swords",                                     11, "silver", 0, 0, 1.0, None),      # a spar won against one of the Three
-    ("ACH_LIGHT_IN_DARK", "Canopy/CK_Lantern.fbx",                       11, "silver", 25, 5, 1.0, "glow"),   # Vaelor's Ember: light in the dark
-    ("ACH_LONG_WAY_DOWN", "Canopy/CK_BranchBurnt.fbx",                   11, "silver", 40, 25, 1.0, "blaze"), # the fall: a burning branch
-    ("ACH_CHAPTER_10",    "Canopy/CK_HutRound.fbx",                      11, "gold",   30, 15, 1.0, "blaze"), # the camp in the canopy, burning
+    ("ACH_LIGHT_IN_DARK", "Resources/Canopy/CK_Lantern.fbx",                       11, "silver", 25, 5, 1.0, "glow"),   # Vaelor's Ember: light in the dark
+    ("ACH_LONG_WAY_DOWN", "Resources/Canopy/CK_BranchBurnt.fbx",                   11, "silver", 40, 25, 1.0, "blaze"), # the fall: a burning branch
+    ("ACH_CHAPTER_10",    "Resources/Canopy/CK_HutRound.fbx",                      11, "gold",   30, 15, 1.0, "blaze"), # the camp in the canopy, burning
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),

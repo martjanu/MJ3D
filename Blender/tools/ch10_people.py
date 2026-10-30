@@ -6,7 +6,8 @@
 #   c10_fenn       the old boatwright: sea blue and tar brown, a coil of rope, a stick
 #   c10_merrow     the Saltreach survivor: a violet veil over the face, a hood, a pale robe
 #   c10_kip        the young runner: green hood, a satchel, light and quick
-#   c10_stroud     Marshal Garran Stroud: white-and-gold plate, a gold cape, a scar on the cheek
+#   c10_stroud     Marshal Garran Stroud: white-and-gold plate, a gold cape, a scar on the cheek; no helm, sword or shield
+#                  (indoors at the council; the play test found the closed helm hid his face)
 #   c10_graive     Lord Chancellor Cassius Graive: black robes to the ground, a high collar, a gold chain, spectacles
 #   c10_mire       Archmagister Lucan Mire: a long violet-grey robe, a high collar, violet light at the hands
 #   c10_silhouette the woman in the shadows: a tall dark hooded figure, no face to see
@@ -67,7 +68,7 @@ TEN = {
     "c10_fenn":       ("commoner_m", ("badge",), [(180, 280, 0.12, SEA), (60, 170, 0.15, LOWTOWN)], ("rope_coil", "walking_stick")),
     "c10_merrow":     ("mage_f", ("hatbrim", "hatcrown", "feather", "1H_Wand", "badge"), [(170, 270, 0.15, (0.75, 0.72, 0.78)), (330, 14, 0.2, VIOLET)], ("green_hood", "face_veil", "crystal_pendant")),
     "c10_kip":        ("rogue_m", ("mask", "badge"), [(330, 14, 0.2, GREEN), (170, 270, 0.15, LOWTOWN)], ("green_hood", "satchel")),
-    "c10_stroud":     ("warrior_m", ("badge",), [(170, 270, 0.15, WHITE), (330, 14, 0.2, GOLD)], ("gov_surcoat", "gold_cape", "scar_cheek")),
+    "c10_stroud":     ("warrior_m", ("badge", "Knight_Helmet", "1H_Sword", "Round_Shield"), [(170, 270, 0.15, WHITE), (330, 14, 0.2, GOLD)], ("gov_surcoat", "gold_cape", "scar_cheek")),
     "c10_graive":     ("official", ("emblem", "medal", "chain"), [(40, 360, 0.1, BLACK), (0, 8, 0.3, BLACK)], ("robe_to_ground", "high_collar", "gold_chain", "spectacles")),
     "c10_mire":       ("mage_m", ("Spellbook", "Mage_Hat", "badge", "hatbrim", "hatcrown", "feather", "1H_Wand"), [(40, 360, 0.1, VIOLET), (0, 8, 0.3, VIOLET)], ("robe_to_ground", "high_collar", "violet_hands")),
     "c10_silhouette": ("noble_f", ("badge",), [(0, 360, 0.0, SHADOW)], ("charcoal_cloak", "deep_hood")),

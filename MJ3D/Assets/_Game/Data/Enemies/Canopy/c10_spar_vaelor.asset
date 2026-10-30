@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c10_spar_vaelor
   displayName: Vaelor
   tags: 0
-  maxHealth: 9000
+  maxHealth: 5000
   armor: 12
   resistances: []
   moveSpeed: 4.2
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 0
   isRanged: 1
   attackType: 1
-  attackDamage: 80
+  attackDamage: 38
   attackRange: 13
   windup: 0.6
   recovery: 0.45
