@@ -119,8 +119,10 @@ namespace Ashvale.UI
             if (d.IsConsumable)
             {
                 string over = d.overSeconds > 0f ? " over " + d.overSeconds.ToString("0") + " s" : "";
-                if (d.restoreHealth > 0f) sb.Append("Restores ").Append(d.restoreHealth.ToString("0")).Append(" HP").Append(over).Append('\n');
-                if (d.restoreMana > 0f) sb.Append("Restores ").Append(d.restoreMana.ToString("0")).Append(" mana").Append(over).Append('\n');
+                // shares of max health and mana: shown for this hero
+                float hp = d.HealthFor(hero != null ? hero.Damageable.Health.Max : 0f), mana = d.ManaFor(hero != null ? hero.Mana.Max : 0f);
+                if (hp > 0f) sb.Append("Restores ").Append(hp.ToString("0")).Append(" HP").Append(over).Append('\n');
+                if (mana > 0f) sb.Append("Restores ").Append(mana.ToString("0")).Append(" mana").Append(over).Append('\n');
                 if (d.restoreStamina > 0f) sb.Append("Restores ").Append(d.restoreStamina.ToString("0")).Append(" stamina").Append(over).Append('\n');
                 if (d.restoreHunger > 0f) sb.Append("Satisfies ").Append((d.restoreHunger * 100f).ToString("0")).Append("% hunger").Append('\n');
             }

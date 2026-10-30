@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c9_skeleton_archer
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c9_skeleton_archer
+  displayName: Skeleton Archer
+  tags: 1
+  maxHealth: 140
+  armor: 0
+  resistances:
+  - type: 7
+    multiplier: 1.5
+  - type: 5
+    multiplier: 0.5
+  moveSpeed: 3
+  aggroRange: 11
+  leashRange: 25
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 1
+  attackType: 0
+  attackDamage: 25
+  attackRange: 9
+  windup: 0.9
+  recovery: 0.5
+  attackCooldown: 2.2
+  knockback: 0.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 16
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 33
+  masteryKills: 30
+  lootTable: {fileID: 11400000, guid: 2b16a4522db73124292f369f72fa85c2, type: 2}
+  visualPrefab: {fileID: 4018974623649454810, guid: a3089b56be5651744b27c27b627172db, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.78, g: 0.76, b: 0.66, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: d41977a4c15c793439cb516648a865c9, type: 2}
+  scale: 0.95

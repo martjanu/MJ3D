@@ -233,6 +233,41 @@ MonoBehaviour:
   floorRoot: {fileID: 659681305}
   startFloor: 1
   fixedSeed: 0
+  dungeonId: hollow
+  regionName: Mossfang Hollow
+  floorCount: 5
+  exitScene: Town
+  exitArrival: dungeon_path
+  finalBoss: {fileID: 0}
+  miniBoss: {fileID: 0}
+  miniBossFloor: 2
+  ambientTemperature: 0
+  leverDoors: 0
+  trapStyle: 0
+  expeditionQuest: 
+  climate: 1
+  arrivalPrompt: 
+  arrivalLine: 
+  guildJob: 0
+  lastFloorFind: {fileID: 0}
+  styleDecor: []
+  styleDecorScale: 1.4
+  puddleMaterial: {fileID: 0}
+  styleLight: {r: 1, g: 0.7, b: 0.4, a: 1}
+  holdLook: {fileID: 0}
+  ninthEnemies:
+  - {fileID: 11400000, guid: 2cb200eb6a478dc4289f359382cf0fc0, type: 2}
+  - {fileID: 11400000, guid: a4b7d777c590b0142a5a2f491915036e, type: 2}
+  - {fileID: 11400000, guid: c8332e8259049c5499c5e04a5c475e89, type: 2}
+  - {fileID: 11400000, guid: f5ba4f08c4cbe2746b9bb1124be7dc09, type: 2}
+  - {fileID: 11400000, guid: 1f70cefd3e91e424f957ad60cbc18178, type: 2}
+  - {fileID: 11400000, guid: d2195dcb85e4d0c4d92ae7caffbe81f8, type: 2}
+  - {fileID: 11400000, guid: 131467c52f01c0f46bed23c08667a6bf, type: 2}
+  - {fileID: 11400000, guid: a1f03f59cc834cc4489b420b66b0026c, type: 2}
+  ninthChestLoot: {fileID: 11400000, guid: 896cc7950c20fe7459dd62886fba4dff, type: 2}
+  ninthRichLoot: {fileID: 11400000, guid: 8fcb27c487eb90046b5cd310616b9d47, type: 2}
+  travellerBoss: {fileID: 11400000, guid: 6138565405004d344aea177a47e81815, type: 2}
+  vaelorNpc: {fileID: 11400000, guid: 8960146df9b4280468ccef786ced7ffe, type: 2}
 --- !u!4 &816800572
 Transform:
   m_ObjectHideFlags: 0

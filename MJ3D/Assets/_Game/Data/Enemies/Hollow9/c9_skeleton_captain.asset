@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c9_skeleton_captain
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c9_skeleton_captain
+  displayName: Skeleton Captain
+  tags: 1
+  maxHealth: 630
+  armor: 10
+  resistances: []
+  moveSpeed: 3.2
+  aggroRange: 10
+  leashRange: 28
+  relentless: 0
+  packAlertRadius: 12
+  isRanged: 0
+  attackType: 0
+  attackDamage: 45
+  attackRange: 1.4
+  windup: 0.7
+  recovery: 0.5
+  attackCooldown: 1.8
+  knockback: 1
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 2
+  auraRadius: 9
+  auraDamageBonus: 0.2
+  auraSpeedBonus: 0.2
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 180
+  masteryKills: 15
+  lootTable: {fileID: 11400000, guid: 9fe77878894f71544b489df0e2c673a0, type: 2}
+  visualPrefab: {fileID: 7562630572391176556, guid: 0978e873ab96a064ab6bfb3f52e34331, type: 3}
+  visualTint: {r: 0.6, g: 0.62, b: 0.72, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.7, g: 0.65, b: 0.5, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 1.2

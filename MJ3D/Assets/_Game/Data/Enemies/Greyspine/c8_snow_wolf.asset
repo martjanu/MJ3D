@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_snow_wolf
   displayName: Snow Wolf
   tags: 0
-  maxHealth: 95
+  maxHealth: 199
   armor: 0
   resistances: []
   moveSpeed: 5.4
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 10
   isRanged: 0
   attackType: 0
-  attackDamage: 13
+  attackDamage: 25
   attackRange: 1.2
   windup: 0.55
   recovery: 0.45

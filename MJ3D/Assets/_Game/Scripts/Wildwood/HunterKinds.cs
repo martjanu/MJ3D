@@ -7,7 +7,9 @@ namespace Ashvale.Wildwood
     /// Append only (saved in scene markers).</summary>
     public enum HunterKind { Adventurer, Archer, Volunteer, Guard, Tracker, Hound, Traveller,
         // the Wildwood's animals (step C9): not hunters; they attack anyone (WildAnimal)
-        Wolf, Bear, Boar, Snake, Spider }
+        Wolf, Bear, Boar, Snake, Spider,
+        // Chapter IX: the government's army (the flight home)
+        Soldier, ArmyArcher, BattleMage }
 
     /// <summary>One kind's enemy and how it hunts.</summary>
     [Serializable]
@@ -39,9 +41,37 @@ namespace Ashvale.Wildwood
         /// <summary>At this many stars a pair is posted to watch the way out of the region; they go when the stars are
         /// back down to <see cref="ExitWatchUntil"/> (balance, 2026-10-29: a hunted man doesn't just walk off the map).</summary>
         public const int ExitWatchFrom = 4, ExitWatchUntil = 2;
-        public static HunterKind[] ExitWatch(int region) => region == WildwoodStory.Road ? new[] { HunterKind.Guard, HunterKind.Guard } : new[] { HunterKind.Adventurer, HunterKind.Archer };
+        public static HunterKind[] ExitWatch(int region) => WildwoodStory.Ch9 ? ExitWatchNine(region)
+            : region == WildwoodStory.Road ? new[] { HunterKind.Guard, HunterKind.Guard } : new[] { HunterKind.Adventurer, HunterKind.Archer };
 
-        public static HunterKind[] Party(int region, int index)
+        /// <summary>Chapter IX: the road wardens watch the way to Ashvale; in the flight the army holds the way out.</summary>
+        public static HunterKind[] ExitWatchNine(int region) => region < Homecoming.HomecomingStory.Woods
+            ? new[] { HunterKind.Guard, HunterKind.Guard } : new[] { HunterKind.Soldier, HunterKind.ArmyArcher };
+
+        public static HunterKind[] Party(int region, int index) => WildwoodStory.Ch9 ? PartyNine(region, index) : PartySeven(region, index);
+
+        /// <summary>Chapter IX's parties: wardens and volunteers in the meadows, wardens and bounty hunters among the empty
+        /// farms; in the flight the army's squads, the trackers with their dogs, and the bounty hunters after the price.</summary>
+        public static HunterKind[] PartyNine(int region, int index)
+        {
+            switch (region)
+            {
+                case Homecoming.HomecomingStory.Meadows:
+                    return index % 2 == 0 ? new[] { HunterKind.Guard, HunterKind.Volunteer } : new[] { HunterKind.Volunteer, HunterKind.Volunteer };
+                case Homecoming.HomecomingStory.Farmsteads:
+                    return index % 2 == 0 ? new[] { HunterKind.Guard, HunterKind.Guard } : new[] { HunterKind.Adventurer, HunterKind.Archer };
+                default:
+                    switch (index % 4)
+                    {
+                        case 0: return new[] { HunterKind.Soldier, HunterKind.Soldier, HunterKind.ArmyArcher };
+                        case 1: return new[] { HunterKind.Tracker, HunterKind.Hound };
+                        case 2: return new[] { HunterKind.BattleMage, HunterKind.Soldier };
+                        default: return new[] { HunterKind.Adventurer, HunterKind.Archer };
+                    }
+            }
+        }
+
+        static HunterKind[] PartySeven(int region, int index)
         {
             switch (region)
             {

@@ -45,7 +45,7 @@ namespace Ashvale.Mountain
             if (s.Quests.StateOf(GreyspineStory.QuestCrossing) != Quests.QuestState.TurnedIn) s.CompleteQuest(GreyspineStory.QuestCrossing);
             s.SaveAtChapterEnd();
             var edge = FindFirstObjectByType<FinalDescent>();
-            Cinematics.DescentScene.Play(edge != null ? edge.transform : null);   // then Ashvale burned, then the card
+            Cinematics.DescentScene.Play(edge != null ? edge.transform : null);   // then "Time to Go Home", then the card
         }
     }
 }

@@ -74,6 +74,20 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void Potions_HealTheLargerOfFlatAndShare()
+        {
+            var potion = Def("potion");
+            potion.restoreHealth = 40f; potion.restoreHealthShare = 0.15f;
+            potion.restoreMana = 30f; potion.restoreManaShare = 0.15f;
+            Assert.AreEqual(40f, potion.HealthFor(100f), 0.001f, "a young hero: the flat 40 is more than 15 %");
+            Assert.AreEqual(271.65f, potion.HealthFor(1811f), 0.01f, "level 90: 15 % of 1811");
+            Assert.AreEqual(313.35f, potion.ManaFor(2089f), 0.01f);
+            var food = Def("food"); food.restoreHealth = 40f;
+            Assert.AreEqual(40f, food.HealthFor(1811f), 0.001f, "no share set: the flat amount only");
+            Object.DestroyImmediate(potion); Object.DestroyImmediate(food);
+        }
+
+        [Test]
         public void Stacks_FillExistingFirst_ThenNewSlots()
         {
             var potion = Def("potion", maxStack: 10, weight: 0.5f);

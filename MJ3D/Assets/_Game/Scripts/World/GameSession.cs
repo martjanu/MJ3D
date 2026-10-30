@@ -53,6 +53,8 @@ namespace Ashvale.World
         public const string WildwoodScene = "Wildwood", ArriveChapter7 = "chapter7";
         /// <summary>Chapter VIII: the Greyspine (four mountain regions, both ways; <see cref="Mountain.GreyspineManager"/>).</summary>
         public const string GreyspineScene = "Greyspine", ArriveChapter8 = "chapter8";
+        /// <summary>Chapter IX: the roads west of the Greyspine (to Ashvale, and the flight home), damaged Ashvale.</summary>
+        public const string WestlandsScene = "Westlands", ArriveChapter9 = "chapter9", AshvaleRuinsScene = "AshvaleRuins";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -86,6 +88,8 @@ namespace Ashvale.World
 
         /// <summary>Mossfang Hollow for this game (created on first visit, kept between visits).</summary>
         public DungeonState Dungeon { get; private set; }
+        /// <summary>Chapter IX: the Hollow starts over from its Chapter I seed (the same maps; everything down there again).</summary>
+        public void ReplaceDungeon(DungeonState state) => Dungeon = state;
         /// <summary>Chapter IV: the galleon's hold, kept between visits (a cleared deck stays cleared).</summary>
         public DungeonState Hold { get; set; }
         /// <summary>Chapter VIII: what's drawn on the miner's chart of the old mine (only the explored cells are used).</summary>
@@ -342,7 +346,9 @@ namespace Ashvale.World
             if (City.DuelController.Active) return "Not during a duel.";
             if (City.CityChase.Active) return "Not now — the whole city is after you!";
             if (Flags.Has(City.RulersDay.CaughtFlag) && !Flags.Has(Pit.PitStory.Started)) return "The chapter is over — your game was saved at its end.";
-            if (Flags.Has(Wildwood.WildwoodStory.Done)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Wildwood.WildwoodStory.Done) && !Flags.Has(Mountain.GreyspineStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Mountain.GreyspineStory.Done) && !Flags.Has(Homecoming.HomecomingStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Homecoming.AshvaleAssault.InProgress || Homecoming.HerFight.InProgress) return "Not now — the army is in the streets!";
             if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
             if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return "Not while riding the platform.";

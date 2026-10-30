@@ -250,4 +250,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Mountain.PoisonWater
   radius: 4
-  poisonPerSecond: 5
+  poisonPerSecond: 10

@@ -34,6 +34,10 @@ namespace Ashvale.AI
                 case "enemy_cursed_skeleton": e.gameObject.AddComponent<ArcherSkills>(); break;
                 case TombWardenId: e.gameObject.AddComponent<ArcherSkills>().warden = true; break;
                 case "enemy_fishman": case "enemy_fishman_deep": e.gameObject.AddComponent<FishmanSkills>(); break;
+                // Chapter IX: the government's army, and her
+                case "c9_battle_mage": e.gameObject.AddComponent<BattleMageSkills>(); break;
+                case "c9_commander": e.gameObject.AddComponent<CommanderSkills>(); break;
+                case "c9_her_elin": case "c9_her_lira": e.gameObject.AddComponent<HerSkills>(); break;
             }
         }
 

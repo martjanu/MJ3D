@@ -160,11 +160,13 @@ namespace Ashvale.Audio
             bool dayParity = s != null && s.Clock != null && (s.Clock.Day % 2 == 0);
             if (scene == GameSession.DungeonScene) { m = bossFight ? MusicKind.Boss : (currentFloor >= 3 ? MusicKind.CaveDeep : MusicKind.Cave); a = AmbienceKind.Cave; }
             else if (scene == GameSession.TownScene) { m = night ? MusicKind.TownNight : (dayParity ? MusicKind.TownDay2 : MusicKind.TownDay); a = night ? AmbienceKind.Night : AmbienceKind.Village; }
+            else if (scene == GameSession.AshvaleRuinsScene) { m = MusicKind.AshvaleRuined; a = AmbienceKind.Night; }   // Chapter IX: Ashvale's own tune, broken, over an empty town (no voices)
             else if (scene == GameSession.TitleScene)
             {
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
-                m = TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                // (Chapter IX: damaged Ashvale in the evening — Ashvale's own tune, its night version, slow and sad)
+                m = TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
@@ -217,13 +219,13 @@ namespace Ashvale.Audio
                 m = pit != null && pit.Escaping ? MusicKind.PitEscape : pit != null && pit.World != null && pit.HeroFloor >= pit.World.Bottom ? MusicKind.PitBottom : MusicKind.Pit;
                 a = AmbienceKind.Pit;
             }
-            else if (scene == World.GameSession.WildwoodScene)
+            else if (scene == World.GameSession.WildwoodScene || scene == World.GameSession.WestlandsScene)
             {
                 // Chapter VII: the forest's music rises with the search stars (and Varek's fight); in the hamlet under
                 // the hill only its calm part. The rain is heard over everything
                 var ww = Wildwood.WildwoodManager.Current;
                 bool wet = ww != null && ww.Rain > 0.2f;
-                bool hamlet = ww != null && ww.Region >= Wildwood.WildwoodStory.Village;
+                bool hamlet = ww != null && !Wildwood.WildwoodStory.Ch9 && ww.Region >= Wildwood.WildwoodStory.Village;
                 int stars = ww != null && ww.Search != null && !hamlet ? ww.Search.Stars : 0;
                 int layer = forestMusic.Update(stars, ww != null && ww.BossFight, Time.unscaledTime - lastDecide);
                 m = layer == Wildwood.WildwoodMusic.Hunt ? MusicKind.WildwoodHunt : layer == Wildwood.WildwoodMusic.Tense ? MusicKind.WildwoodTense : MusicKind.Wildwood;
@@ -252,8 +254,9 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine, titleAshvale;
         bool TitleIsGreyspine() { TitleIsDesert(); return titleGreyspine; }
+        bool TitleIsAshvale() { TitleIsDesert(); return titleAshvale; }
         bool TitleIsWildwood() { TitleIsDesert(); return titleWildwood; }
         bool TitleIsPit() { TitleIsDesert(); return titlePit; }
         bool TitleIsHomestead() { TitleIsDesert(); return titleHomestead; }
@@ -263,7 +266,7 @@ namespace Ashvale.Audio
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); titleAshvale = World.TitleScene.SaveInChapter9(); }
             return titleDesert;
         }
 

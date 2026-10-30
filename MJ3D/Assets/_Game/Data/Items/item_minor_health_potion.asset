@@ -38,6 +38,8 @@ MonoBehaviour:
   restoreHealth: 40
   restoreMana: 0
   restoreStamina: 0
+  restoreHealthShare: 0.15
+  restoreManaShare: 0
   restoreHunger: 0
   overSeconds: 0
   teachesSkill: {fileID: 0}
@@ -64,3 +66,5 @@ MonoBehaviour:
   rainHat: 0
   rainCoat: 0
   fishingRod: 0
+  firestarter: 0
+  cannotRemove: 0

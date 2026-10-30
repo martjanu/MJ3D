@@ -173296,6 +173296,11 @@ MonoBehaviour:
   CellarRoof: {fileID: 505794862}
   enemyPrefab: {fileID: 1090750295442053728, guid: 46baa50c507c95d40a78653166733929, type: 3}
   wolf: {fileID: 11400000, guid: 2ef176b765ed60e41a8e999f29b6fb8e, type: 2}
+  ezraBase: {fileID: 11400000, guid: d2d33ab708df7df46930cb47a410fa54, type: 2}
+  nyxBase: {fileID: 11400000, guid: 0d056402a3f4c4e4692e279c9a203b3c, type: 2}
+  vaelorBase: {fileID: 11400000, guid: 8960146df9b4280468ccef786ced7ffe, type: 2}
+  vaelorDuel: {fileID: 11400000, guid: 28e38c27342962c49a6ff6241f910b69, type: 2}
+  illusion: {fileID: 11400000, guid: 772c30ccd6a35e04a8064c42616a0fa7, type: 2}
 --- !u!4 &2012138102
 Transform:
   m_ObjectHideFlags: 0

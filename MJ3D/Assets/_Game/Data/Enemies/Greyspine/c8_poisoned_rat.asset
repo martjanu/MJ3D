@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_poisoned_rat
   displayName: Poisoned Rat
   tags: 4
-  maxHealth: 40
+  maxHealth: 84
   armor: 0
   resistances: []
   moveSpeed: 4.2
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 9
+  attackDamage: 17
   attackRange: 0.9
   windup: 0.4
   recovery: 0.4

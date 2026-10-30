@@ -129,8 +129,9 @@ namespace Ashvale.Player
         bool ConsumeCore(ItemInstance it, System.Func<bool> takeOne)
         {
             var d = it.Definition;
-            bool useful = (d.restoreHealth > 0f && hero.Damageable.Health.Ratio < 1f) ||
-                          (d.restoreMana > 0f && hero.Mana.Ratio < 1f) ||
+            float hp = d.HealthFor(hero.Damageable.Health.Max), mana = d.ManaFor(hero.Mana.Max);
+            bool useful = (hp > 0f && hero.Damageable.Health.Ratio < 1f) ||
+                          (mana > 0f && hero.Mana.Ratio < 1f) ||
                           (d.restoreStamina > 0f && hero.Stamina.Ratio < 1f) || d.overSeconds > 0f;
             var survival = GetComponent<Survival.HeroSurvival>();
             bool food = d.restoreHunger > 0f && survival != null;
@@ -148,11 +149,11 @@ namespace Ashvale.Player
             if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }
             Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);
             if (d.overSeconds > 0f)
-                overTime.Add(new OverTime { hp = d.restoreHealth, mana = d.restoreMana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
+                overTime.Add(new OverTime { hp = hp, mana = mana, stamina = d.restoreStamina, secondsLeft = d.overSeconds });
             else
             {
-                if (d.restoreHealth > 0f) hero.Damageable.Heal(d.restoreHealth);
-                if (d.restoreMana > 0f) hero.Mana.Restore(d.restoreMana);
+                if (hp > 0f) hero.Damageable.Heal(hp);
+                if (mana > 0f) hero.Mana.Restore(mana);
                 if (d.restoreStamina > 0f) hero.Stamina.Restore(d.restoreStamina);
             }
             return true;

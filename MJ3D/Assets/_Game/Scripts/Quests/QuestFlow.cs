@@ -28,7 +28,8 @@ namespace Ashvale.Quests
         {
             "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village", Ghost.HolyBomb.QuestId,
             Ghost.Seals.QuestId, Ghost.Escape.EscortQuest, Ghost.Escape.BoatQuest,
-            Mountain.GreyspineStory.QuestManifest, Mountain.GreyspineStory.QuestMedallion,   // Chapter VIII: done the moment the list is complete / the medallion is in Wren's hands
+            Mountain.GreyspineStory.QuestManifest, Mountain.GreyspineStory.QuestMedallion,
+            Homecoming.HomecomingStory.QuestHome, Homecoming.HomecomingStory.QuestBelow, Homecoming.HomecomingStory.QuestEscape, Homecoming.HomecomingStory.QuestTraining,   // Chapter IX: done = handed in   // Chapter VIII: done the moment the list is complete / the medallion is in Wren's hands
         };
 
         public static bool CanStart(QuestDefinition d)

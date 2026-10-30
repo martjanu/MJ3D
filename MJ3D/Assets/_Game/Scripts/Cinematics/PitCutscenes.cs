@@ -46,7 +46,8 @@ namespace Ashvale.Cinematics
         {
             var h = Hero.Current;
             if (h != null) { heroWasInvulnerable = h.Damageable.Invulnerable; h.Damageable.Invulnerable = true; }
-            foreach (var e in AI.EnemyAI.All)
+            // a copy: switching an enemy off takes it out of EnemyAI.All
+            foreach (var e in new List<AI.EnemyAI>(AI.EnemyAI.All))
             {
                 if (e == null || e.IsDead || !e.enabled) continue;
                 if (!HoldStaff && e.GetComponent<PitPrisoner>() == null && PM != null && Mathf.Abs(e.transform.position.y - PM.FloorCenter(0).y) < 2f) continue;

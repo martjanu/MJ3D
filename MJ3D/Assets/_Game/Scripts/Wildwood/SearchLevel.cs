@@ -22,6 +22,15 @@ namespace Ashvale.Wildwood
         float unseen;
 
         public float Value { get; private set; }
+        /// <summary>It can't fall below this (Chapter IX's flight: five stars, always, until the river). 0 = none.</summary>
+        public float Floor { get; private set; }
+
+        /// <summary>Hold the level at <paramref name="floor"/> or above (raised to it now); 0 lets it fall freely again.</summary>
+        public void Pin(float floor)
+        {
+            Floor = Mathf.Clamp(floor, 0f, WildwoodTuning.MaxStars);
+            if (Value < Floor) Raise(Floor - Value);
+        }
         /// <summary>Whole stars shown (a part-star rounds down, but anything above zero shows at least one).</summary>
         public int Stars => Value <= 0.001f ? 0 : Mathf.Clamp(Mathf.FloorToInt(Value + 0.0001f), 1, (int)WildwoodTuning.MaxStars);
         /// <summary>The highest this region went (for "Nobody saw": a region cleared at zero).</summary>
@@ -68,7 +77,7 @@ namespace Ashvale.Wildwood
         /// <summary>A new region: half of it comes along, and the region's peak starts again from there.</summary>
         public void NewRegion()
         {
-            Value *= t.regionKeep;
+            Value = Mathf.Max(Floor, Value * t.regionKeep);
             if (Value < 0.05f) Value = 0f;
             RegionPeak = Value;
         }
@@ -93,8 +102,8 @@ namespace Ashvale.Wildwood
 
         void Lower(float by)
         {
-            if (by <= 0f || Value <= 0f) return;
-            Value = Mathf.Max(0f, Value - by);
+            if (by <= 0f || Value <= Floor) return;
+            Value = Mathf.Max(Floor, Value - by);
             if (Value < 0.01f)
             {
                 Value = 0f;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_poisoned_mouse
   displayName: Poisoned Mountain Mouse
   tags: 4
-  maxHealth: 30
+  maxHealth: 63
   armor: 0
   resistances: []
   moveSpeed: 4.2
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 7
+  attackDamage: 13
   attackRange: 0.9
   windup: 0.4
   recovery: 0.4

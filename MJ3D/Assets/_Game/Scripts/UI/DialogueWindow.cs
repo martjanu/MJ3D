@@ -95,7 +95,7 @@ namespace Ashvale.UI
             speaker.text = npc.DisplayName;
             string what = string.IsNullOrEmpty(npc.Activity.activity) ? "" : " · " + npc.Activity.activity;
             title.text = (npc.Definition.title ?? "") + what;
-            fullLine = r.Node.line.Replace("{name}", GameSessionName());
+            fullLine = Fill(r.Node.line);
             shownChars = 0f; lastChar = 0; line.text = "";
             voicePitch = VoicePitch(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
             accent = Audio.VoiceAccent.ForSpeaker(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
@@ -106,13 +106,15 @@ namespace Ashvale.UI
                 bool used = i < n || (n == 0 && i == 0);
                 answers[i].gameObject.SetActive(used);
                 if (!used) continue;
-                string text = n == 0 ? "Farewell" : r.Choices[i].text.Replace("{name}", GameSessionName());
+                string text = n == 0 ? "Farewell" : Fill(r.Choices[i].text);
                 answers[i].SetPlainText((i + 1) + ".  " + text);
             }
             group.SelectFirst();
         }
 
         static string GameSessionName() => World.GameSession.Current != null ? World.GameSession.Current.HeroName : "Adventurer";
+        /// <summary>A line's names: {name} the hero, {love} the girl he loved in Chapter I (Elin or Lira).</summary>
+        static string Fill(string text) => text == null ? "" : text.Replace("{name}", GameSessionName()).Replace("{love}", Cinematics.Romance.Name);
 
         void Pick(int i)
         {

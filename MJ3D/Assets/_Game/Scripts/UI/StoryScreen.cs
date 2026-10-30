@@ -390,7 +390,7 @@ namespace Ashvale.UI
             if (screen != null) screen.ShowEnding8();
         }
 
-        /// <summary>Chapter VIII's card: over the Greyspine, down Vaelor's line, and Ashvale far below.</summary>
+        /// <summary>Chapter VIII's card: over the Greyspine, down Vaelor's line, and the way home ahead.</summary>
         public void ShowEnding8()
         {
             var s = GameSession.Current;
@@ -405,9 +405,36 @@ namespace Ashvale.UI
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
             Show("CHAPTER VIII · COMPLETE", "THE GREYSPINE", "Over the mountains",
                 "Snow and silence, a village of mages with its lamps lit against the winter, a mine that tried to bury you, and a sister who trusted you with her brother's secrets. " +
-                "You came down the far face on Vaelor's line, hand under hand. Below, where Ashvale should be, there is only smoke.",
+                "You came down the far face on Vaelor's line, hand under hand. Now his map points west, over the meadows: two days to Ashvale. Time to go home.",
                 lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("IX"); } });
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.WestlandsScene)) GameSession.Current?.BeginChapter9(); else ShowToBeContinued("IX"); } });
+        }
+
+        public static void ShowChapterNineEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding9();
+        }
+
+        /// <summary>Chapter IX's card: home, betrayed, hunted, and home again, with three "villains" at the table.</summary>
+        public void ShowEnding9()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row(Homecoming.HomecomingStory.HerName, s.Flags.Has(Homecoming.HomecomingStory.HerDead) ? "fallen" : "—", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER IX · COMPLETE", "ASHVALE AGAIN", "The fourth villain",
+                "You came home to a broken town and the girl you'd missed, and found the Traveller digging at the bottom of the Hollow. Your medallion stopped the fight: it was his mother's. " +
+                "She had been the government's all along. Ashvale burned around you while you cut your way out, and three days of hunters chased you to your own front door, " +
+                "where Ezra had his feet on your table. Now there is an army to raise.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("X"); } });
         }
 
         public void ShowEnding7()
@@ -436,7 +463,7 @@ namespace Ashvale.UI
 
         void ShowToBeContinued(string next)
         {
-            string prev = next == "VIII" ? "VII" : next == "VII" ? "VI" : "V";
+            string prev = next == "X" ? "IX" : next == "IX" ? "VIII" : next == "VIII" ? "VII" : next == "VII" ? "VI" : "V";
             Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter " + next + " — coming soon",
                 "Your game is saved at the end of Chapter " + prev + ". Loading it brings you back here, to wait for the next chapter.",
                 null, new[] { "Quit to title" }, new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });

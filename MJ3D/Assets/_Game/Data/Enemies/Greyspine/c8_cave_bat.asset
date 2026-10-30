@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_cave_bat
   displayName: Cave Bat
   tags: 4
-  maxHealth: 35
+  maxHealth: 74
   armor: 0
   resistances: []
   moveSpeed: 4.2
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 8
+  attackDamage: 15
   attackRange: 0.9
   windup: 0.4
   recovery: 0.4

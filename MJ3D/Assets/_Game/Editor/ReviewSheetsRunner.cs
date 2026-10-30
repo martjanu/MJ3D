@@ -375,6 +375,30 @@ namespace Ashvale.EditorTools
             var story = Object.FindAnyObjectByType<StoryScreen>();
             if (story != null) { story.ShowEnding(); yield return new WaitForSecondsRealtime(1.5f); yield return Capture("Story screens", "Chapter I ending", "ending1"); story.Close(); }
             yield return new WaitForSecondsRealtime(0.5f);
+            // the later chapters' cards (2026-10-30)
+            if (story != null)
+            {
+                System.Action[] cards = { StoryScreen.ShowChapterSevenEnding, StoryScreen.ShowChapterEightEnding, StoryScreen.ShowChapterNineEnding };
+                string[] names = { "VII", "VIII", "IX" };
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    cards[i]();
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    if (StoryScreen.IsOpen) yield return Capture("Story screens", "Chapter " + names[i] + " ending", "ending" + (7 + i));
+                    story.Close();
+                    yield return new WaitForSecondsRealtime(0.4f);
+                }
+            }
+            // Chapter IX's talk round the table: the topics, then a line being said
+            var talk = TableTalkWindow.Show(Homecoming.TableTalk.Topics, null, Homecoming.TableTalk.Colours, null, null);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Capture("Panels", "Table talk (Chapter IX): the topics", "table_talk");
+            typeof(TableTalkWindow).GetMethod("Take", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(talk, new object[] { Homecoming.TableTalk.Topics[2] });
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Capture("Panels", "Table talk (Chapter IX): a line", "table_talk_line");
+            if (talk != null) Object.Destroy(talk.gameObject);
+            yield return new WaitForSecondsRealtime(0.4f);
 
             // last: the title screen
             s.QuitToTitle();

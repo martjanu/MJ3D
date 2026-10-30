@@ -60,7 +60,7 @@ namespace Ashvale.Dungeon
                 PropFactory.Primitive(PrimitiveType.Cube, "Pillar L", down.transform, new Vector3(-1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
                 PropFactory.Primitive(PrimitiveType.Cube, "Pillar R", down.transform, new Vector3(1.7f, 1.8f, 0f), new Vector3(0.8f, 3.6f, 0.8f), new Color(0.3f, 0.28f, 0.3f));
                 var webMat = Core.RuntimeAssetOwner.Own(propsRoot.gameObject, new Material(VFX.VfxAssets.Mat("vfx_web", VFX.VfxBlend.Alpha, 0.85f))); AI.BossTelegraphs.NoSoft(webMat);
-                foreach (var w in BossFloor.WebCells)
+                foreach (var w in Ninth ? new Vector2Int[0] : BossFloor.WebCells)   // (Chapter IX: the nest burnt and buried)
                 {
                     var web = GameObject.CreatePrimitive(PrimitiveType.Quad);
                     Destroy(web.GetComponent<Collider>());
@@ -72,7 +72,7 @@ namespace Ashvale.Dungeon
                     web.AddComponent<WebPatch>();
                     web.AddComponent<BurnableWeb>();
                 }
-                BossArena.Dress(propsRoot, Layout);
+                if (!Ninth) BossArena.Dress(propsRoot, Layout);
             }
 
             // Chests (loot rolled from the seed, so a chest holds the same thing every time until looted)
@@ -100,8 +100,8 @@ namespace Ashvale.Dungeon
                 // a vault's chests (behind its door, the key from the floor below): never traps, the richer haul when there is one
                 bool vault = c.id >= FloorFeatures.VaultChestId;
                 if (vault) { trap = false; locked = false; rich = fs.lockedChestLoot != null; }
-                loot.Fill(trap ? null : rich ? fs.lockedChestLoot : fs.chestLoot, vault ? "Vault Chest" : locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
-                if (vault) loot.AddRoll(rich ? fs.lockedChestLoot : fs.chestLoot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/vault:" + c.id).Raw);
+                loot.Fill(trap ? null : NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), vault ? "Vault Chest" : locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                if (vault) loot.AddRoll(NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/vault:" + c.id).Raw);
                 if (!trap) plainChests.Add(loot);
                 if (trap)
                 {

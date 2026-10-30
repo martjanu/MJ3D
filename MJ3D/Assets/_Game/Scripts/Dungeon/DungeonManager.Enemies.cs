@@ -214,7 +214,7 @@ namespace Ashvale.Dungeon
                 if (diff.killed.Contains(s.id) || s.enemy == null) continue;
                 var cell = s.cell;
                 if (moved.TryGetValue(s.pack, out var off)) cell = NearestOpen(s.cell + off, s.cell);
-                var e = EnemyFactory.Spawn(enemyPrefab, s.enemy, Layout.CellToWorld(cell), yaw, enemiesRoot, staging);
+                var e = EnemyFactory.Spawn(enemyPrefab, ForChapter(s.enemy), Layout.CellToWorld(cell), yaw, enemiesRoot, staging);
                 int id = s.id;
                 e.Damageable.Died += () => State.MarkKilled(floor, id, Today);
             }

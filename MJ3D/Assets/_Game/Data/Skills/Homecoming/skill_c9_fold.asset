@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a69961872cf1cfd4c9620dd074539a07, type: 3}
+  m_Name: skill_c9_fold
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Skills.SkillDefinition
+  id: skill_c9_fold
+  displayName: Fold the Air
+  description: "Vaelor's own trick: fold the air between here and there. A second
+    after you cast it you stand where you pointed \u2014 anywhere you could have
+    walked to. It drinks a great deal of mana."
+  shortLabel: FA
+  color: {r: 0.72, g: 0.45, b: 1, a: 1}
+  kind: 17
+  element: 6
+  manaCost: 300
+  cooldown: 6
+  castTime: 0.2
+  baseDamage: 0
+  range: 22
+  radius: 0
+  critChance: 0
+  knockback: 0
+  projectileSpeed: 16
+  projectileRadius: 0.3
+  projectileScale: 0.45
+  chainJumps: 0
+  chainRange: 6
+  chainFalloff: 0.75
+  stunSeconds: 0
+  rootSeconds: 0
+  slowFactor: 1
+  slowSeconds: 0
+  healAmount: 0
+  damagesTags: 3
+  delay: 1
+  drainShare: 0.5
+  style: 0
+  manaPerSecond: 0
+  poisonCure: 0
+  hungerCost: 0
+  duration: 0

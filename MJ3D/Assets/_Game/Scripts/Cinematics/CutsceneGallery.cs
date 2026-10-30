@@ -69,8 +69,21 @@ namespace Ashvale.Cinematics
             { "Into the Mountains", "Into the Mountains" }, { "First Snow", "First Snow" }, { "Emberfall", "Emberfall" },
             { "The Crystal Golem", "The Crystal Golem" }, { "The Cave-in", "The Cave-in" }, { "The Waterfall", "The Waterfall" },
             { "The Secret Room", "The Secret Room" }, { "Leaving Emberfall", "Leaving Emberfall" }, { "The Way Down", "The Way Down" },
-            { "Ashvale Burned", "Ashvale Burned" },
-            { "Chapter VIII ending screen", "Ashvale Burned" },
+            { "Time to Go Home", "Time to Go Home" },
+            { "Chapter VIII ending screen", "Time to Go Home" },
+            { "The Fourth Villain", "The Fourth Villain" },
+            { "The News Goes Round", "The News Goes Round" },
+            { "Ashvale Again", "Ashvale Again" },
+            { "At the Hollow's Mouth", "At the Hollow's Mouth" },
+            { "The One Who Digs", "The One Who Digs" },
+            { "The Medallion", "The Medallion" },
+            { "Thank You, Hero", "Thank You, Hero" },
+            { "She Stands in the Way", "She Stands in the Way" },
+            { "Vane Sees Everything", "Vane Sees Everything" },
+            { "The Invitation", "The Invitation" },
+            { "Home, Sweet Base", "Home, Sweet Base" },
+            { "Feet on the Table", "Feet on the Table" },
+            { "The Horizon", "The Horizon" },
         };
 
         /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
@@ -94,7 +107,7 @@ namespace Ashvale.Cinematics
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
             "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
-            "The Greyspine · over the mountains in winter", "", "", "", "" };   // (IX–XII: their lines come with their chapters; until then "? ? ?")
+            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "", "", "" };   // (X–XII: their lines come with their chapters; until then "? ? ?")
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -331,8 +344,97 @@ namespace Ashvale.Cinematics
             Add("The Secret Room", "Emberfall · his house", "Under the boards, Vaelor's room: the truth about the Three, and his map of the way down", () => OnGreyspine(Mountain.GreyspineStory.Plateau, null, () => SecretRoomScene.Play()));
             Add("Leaving Emberfall", "The Greyspine · the way up to the crossing", "A last look back at the town's lights", () => OnGreyspine(Mountain.GreyspineStory.Plateau, () => NearEmberfall(60f), () => LeaveEmberfallScene.Play(null)));
             Add("The Way Down", "The Greyspine · the far edge", "Ropes and pitons, and down Vaelor's line into the cloud", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => DescentScene.Play(Edge())));
-            Add("Ashvale Burned", "Below the Greyspine", "Out of the cloud: the valley, and smoke where Ashvale should be", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => AshvaleBurnedScene.Play()));
+            Add("Time to Go Home", "Below the Greyspine", "Down at last: Vaelor's map, and the long way west to Ashvale", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => TimeToGoHomeScene.Play()));
             Add("Chapter VIII ending screen", "The Greyspine", "Statistics card at the end of the chapter", EndingScreen8);
+
+            chapterOf = 9;
+            Add("The Fourth Villain", "A hall far from anywhere", "The council names him before the world, and has a plan for the Traveller", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => CouncilNineScene.Play()));
+            Add("The News Goes Round", "Vellmark · the Wildwood · Emberfall · Saltreach · Sunwell", "The posters go up, and everyone who knew him has something to say", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => FourthVillainMontage.Play()));
+            Add("Ashvale Again", "Ashvale · the south gate", "Home after two days on the road: half the roofs gone, and nobody answers", () => OnAshvaleRuins(() => AshvaleArrivalScene.Play()));
+            Add("At the Hollow's Mouth", "Ashvale · the way down", "She stayed behind; someone's been digging at the bottom", () => OnAshvaleRuins(() => MeetHerScene.Play()));
+            Add("The One Who Digs", "Mossfang Hollow · the collapsed hall", "Aldric, of all people, and he doesn't want to talk", () => OnHollowNine(() => TravellerIntroScene.Play()));
+            Add("The Medallion", "Mossfang Hollow · the collapsed hall", "A silver medallion on the stones, and the fight stops", () => OnHollowNine(() => MedallionScene.Play()));
+            Add("Thank You, Hero", "Ashvale · the Hollow's mouth", "The army all round, and her laughing", () => OnAshvaleRuins(() => BetrayalScene.Play()));
+            Add("She Stands in the Way", "Ashvale · the south gate", "The army breaks; she doesn't, and the chains come out", () => OnAshvaleRuins(() => { GameSession.PlaceHero(new Vector3(24f, 0f, -27f), 180f); InTheWayScene.Play(); }));
+            Add("Vane Sees Everything", "Ashvale · the south gate", "Proud to the last", () => OnAshvaleRuins(() => { GameSession.PlaceHero(new Vector3(24f, 0f, -35f), 180f); HerDeathScene.Play(new Vector3(24f, 0f, -37f)); }));
+            Add("The Invitation", "Ashvale · the south gate", "An old house past the farms, three days on foot, and the whole country after them", () => OnAshvaleRuins(() => InvitationScene.Play()));
+            Add("Home, Sweet Base", "The homestead", "Sacks on his fence, crates in his yard, and a map on his table", () => OnHomeBase(() => HomeArrivalScene.Play(false)));
+            Add("Feet on the Table", "The homestead · inside", "Ezra's boots on the table, and a pair of eyes in the dark", () => OnHomeBase(() => FeetOnTheTableScene.Play()));
+            Add("The Horizon", "The homestead · the road", "All four out through the gate; Vaelor's circle, and the horizon", () => OnHomeBase(() => HorizonScene.Play()));
+        }
+
+        /// <summary>To Chapter IX's Ashvale (nothing saved, nobody's scene starting on its own), then the scene.</summary>
+        IEnumerator OnAshvaleRuins(System.Action play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.AshvaleRuinsScene)) { Status("Ashvale in ruins isn't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            SetFlags(Homecoming.HomecomingStory.Started, Homecoming.HomecomingStory.ReachedAshvale, Homecoming.HomecomingStory.MetHer);
+            gs.Flags.Set(Homecoming.HomecomingStory.Betrayed, false);
+            if (SceneManager.GetActiveScene().name != GameSession.AshvaleRuinsScene || gs.IsTraveling) yield return Go(GameSession.AshvaleRuinsScene, "gallery_ashvale_ruins");
+            for (float t = 0f; t < 8f && Homecoming.AshvaleRuins.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.6f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Homecoming.HomecomingStory.Started, false);   // (the Hollow stays Chapter I's for the other entries)
+        }
+
+        /// <summary>To the homestead as Chapter IX's base (nothing saved, nobody's scene starting on its own), then the scene.</summary>
+        IEnumerator OnHomeBase(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            SetFlags(Homecoming.HomecomingStory.Started, Homecoming.HomecomingStory.ReachedHome);
+            if (SceneManager.GetActiveScene().name != GameSession.HomesteadScene || gs.IsTraveling || Homecoming.HomeBase.Current == null) yield return Go(GameSession.HomesteadScene, "gallery_homestead");
+            for (float t = 0f; t < 8f && Homecoming.HomeBase.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Homecoming.HomecomingStory.Started, false);   // (Chapter 0's homestead stays its own for the other entries)
+        }
+
+        /// <summary>To the Hollow's collapsed fifth floor in Chapter IX, the Traveller there and not yet fought, then the scene.</summary>
+        IEnumerator OnHollowNine(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            SetFlags(Homecoming.HomecomingStory.Started);
+            gs.Flags.Set(Homecoming.HomecomingStory.MedallionFell, false);
+            yield return Go(GameSession.DungeonScene, GameSession.ArriveDungeonTop);
+            var dm = DungeonManager.Current;
+            for (float t = 0f; t < 10f && (dm == null || dm.IsLoading || dm.CurrentFloor < 1); t += Time.unscaledDeltaTime) { dm = DungeonManager.Current; yield return null; }
+            if (dm == null) { Status("The dungeon didn't load."); gs.Flags.Set(Homecoming.HomecomingStory.Started, false); yield break; }
+            yield return dm.StartCoroutine(dm.EnterFloorForTest(DungeonManager.BossFloorNumber));
+            yield return new WaitForSecondsRealtime(0.5f);
+            var fight = Homecoming.TravellerFight.Current;
+            if (fight == null || fight.Boss == null) { Status("The Traveller didn't spawn."); gs.Flags.Set(Homecoming.HomecomingStory.Started, false); yield break; }
+            Vector3 look = fight.Home - fight.Entry;
+            GameSession.PlaceHero(fight.Entry + look.normalized * 6f, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            yield return new WaitForSecondsRealtime(0.6f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Homecoming.HomecomingStory.Started, false);
+        }
+
+        /// <summary>To Chapter IX's roads at <paramref name="region"/> (nothing saved, the opening not chained), then the scene.</summary>
+        IEnumerator OnWestlands(int region, System.Action play)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.WestlandsScene)) { Status("The Westlands aren't built yet."); yield break; }
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            gs.Flags.Set(Homecoming.HomecomingStory.Done, false);
+            gs.Flags.Set(Homecoming.HomecomingStory.SawOpening, true);   // the roads don't start the opening on their own
+            var wm = Wildwood.WildwoodManager.Current;
+            if (SceneManager.GetActiveScene().name != GameSession.WestlandsScene || gs.IsTraveling || wm == null || wm.Region != region)
+            {
+                gs.Flags.SetNumber(Homecoming.HomecomingStory.RegionKey, region);
+                yield return Go(GameSession.WestlandsScene, GameSession.ArriveChapter9);
+            }
+            for (float t = 0f; t < 8f && (Wildwood.WildwoodManager.Current == null || Wildwood.WildwoodManager.Current.ActiveRegion == null); t += Time.unscaledDeltaTime) yield return null;
+            if (Wildwood.WildwoodManager.Current == null) { Status("The Westlands didn't load."); yield break; }
+            yield return new WaitForSecondsRealtime(0.5f);
+            play();
+            yield return WaitForCutscene(3f);
         }
 
         /// <summary>To the Greyspine at <paramref name="region"/> (nothing saved), the hero placed, then the scene.</summary>

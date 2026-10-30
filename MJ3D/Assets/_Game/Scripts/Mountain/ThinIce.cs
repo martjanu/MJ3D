@@ -61,7 +61,7 @@ namespace Ashvale.Mountain
             Audio.AudioDirector.Play(Audio.SfxKind.Splash, 1f, 0.8f, hero.transform.position);
             VFX.WaterVfx.Splash(hero.transform.position, 1.4f);
             if (hero.TryGetComponent(out Survival.HeroWetness w)) w.Soak(1f);
-            hero.Damageable.ApplyDamage(Combat.DamageInfo.Simple(8f, Combat.DamageType.Ice, gameObject));
+            hero.Damageable.ApplyDamage(Combat.DamageInfo.Simple(15f, Combat.DamageType.Ice, gameObject));
             UIMessageEvent.Warn("The ice gives way! You go through into water so cold it knocks the breath out of you. Get out, and get to a fire.");
         }
 

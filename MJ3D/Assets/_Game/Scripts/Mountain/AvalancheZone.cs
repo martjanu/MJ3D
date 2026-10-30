@@ -58,7 +58,7 @@ namespace Ashvale.Mountain
                 Vector3 l = transform.InverseTransformPoint(hero.transform.position);
                 if (Mathf.Abs(l.x) < length * 0.5f + halfWidth && Mathf.Abs(l.z) < halfWidth)
                 {
-                    var info = Combat.DamageInfo.Simple(30f, Combat.DamageType.Ice, gameObject);
+                    var info = Combat.DamageInfo.Simple(57f, Combat.DamageType.Ice, gameObject);
                     info.stunSeconds = 1.5f; info.slowFactor = 0.4f; info.slowSeconds = 5f; info.hitPoint = hero.transform.position;
                     hero.Damageable.ApplyDamage(info);
                     if (hero.TryGetComponent(out Survival.HeroWetness w)) w.Soak(0.4f);

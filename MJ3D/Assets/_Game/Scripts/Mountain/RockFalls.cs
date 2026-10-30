@@ -47,7 +47,7 @@ namespace Ashvale.Mountain
             var hero = Hero.Current;
             if (hero != null && hero.IsAlive && (hero.transform.position - at).sqrMagnitude < Radius * Radius)
             {
-                var info = DamageInfo.Simple(28f, DamageType.Physical, gameObject);
+                var info = DamageInfo.Simple(55f, DamageType.Physical, gameObject);
                 info.hitPoint = at; info.stunSeconds = 0.8f;
                 hero.Damageable.ApplyDamage(info);
                 Core.UIMessageEvent.Warn("Rock from the roof! It catches you on the shoulder.");

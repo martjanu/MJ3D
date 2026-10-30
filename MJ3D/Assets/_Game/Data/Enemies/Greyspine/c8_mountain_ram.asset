@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_mountain_ram
   displayName: Mountain Ram
   tags: 0
-  maxHealth: 110
+  maxHealth: 231
   armor: 0
   resistances: []
   moveSpeed: 5.6
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 10
   isRanged: 0
   attackType: 0
-  attackDamage: 14
+  attackDamage: 27
   attackRange: 1.2
   windup: 0.55
   recovery: 0.45

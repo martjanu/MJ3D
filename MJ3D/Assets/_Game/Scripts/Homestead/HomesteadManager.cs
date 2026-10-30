@@ -47,6 +47,9 @@ namespace Ashvale.Homestead
         public GameObject CellarRoof;
         public AI.EnemyAI enemyPrefab;
         public AI.EnemyDefinition wolf;
+        [Header("Chapter IX: the revolutionaries' base")]
+        public Npc.NpcDefinition ezraBase, nyxBase, vaelorBase;
+        public AI.EnemyDefinition vaelorDuel, illusion;
 
         GameSession S => GameSession.Current;
         bool ready, inCellar;
@@ -89,6 +92,12 @@ namespace Ashvale.Homestead
             yield return null;
             if (TitleScene.Active) yield break;   // scenery behind the title menu
             var s = S;
+            if (s != null && Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.Started))
+            {
+                // Chapter IX: not the tutorial — the house as somebody's base
+                gameObject.AddComponent<Homecoming.HomeBase>().Configure(ezraBase, nyxBase, vaelorBase, enemyPrefab, vaelorDuel, illusion);
+                yield break;
+            }
             string id = s != null && !string.IsNullOrEmpty(s.ArrivalId) ? s.ArrivalId : GameSession.ArriveChapter0;
             bool first = s != null && !s.Flags.Has(FArrived) && !Cinematics.CutsceneGallery.Testing;
             if (s != null && id == GameSession.ArriveLoad) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);

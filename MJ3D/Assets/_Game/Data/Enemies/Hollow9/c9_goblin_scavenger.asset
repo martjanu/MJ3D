@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c9_goblin_scavenger
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c9_goblin_scavenger
+  displayName: Goblin Scavenger
+  tags: 4
+  maxHealth: 140
+  armor: 1
+  resistances: []
+  moveSpeed: 4.4
+  aggroRange: 11
+  leashRange: 40
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 17
+  attackRange: 1.1
+  windup: 0.4
+  recovery: 0.3
+  attackCooldown: 1.4
+  knockback: 0.2
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 1
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 8
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 30
+  masteryKills: 25
+  lootTable: {fileID: 11400000, guid: 9023ed7de6c8c2b408df18cbe7a54eb7, type: 2}
+  visualPrefab: {fileID: 4015023953583107049, guid: 08f3b1e2bdf3c354d93fe12a03081c94, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.45, g: 0.6, b: 0.25, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 0.7

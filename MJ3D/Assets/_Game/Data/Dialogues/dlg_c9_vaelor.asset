@@ -1,0 +1,287 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c9_vaelor
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c9_vaelor
+  nodes:
+  - id: set_off
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch9_reached_home
+      value: 0
+    - kind: 0
+      key: ch9_train_course
+      value: 0
+    - kind: 0
+      key: ch9_train_duel
+      value: 0
+    - kind: 0
+      key: ch9_train_focus
+      value: 0
+    line: "That's all three. You're strong enough now \u2014 are we going?"
+    choices:
+    - text: Let's go.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c9_setoff
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: lessons
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch9_table_talk
+      value: 0
+    line: "Which one, then? Mind \u2014 no one's dying in my yard, but you'll wish
+      you had."
+    choices:
+    - text: The fold course.
+      next: 
+      conditions:
+      - kind: 1
+        key: ch9_train_course
+        value: 0
+      effects:
+      - kind: 11
+        key: c9_course
+        value: 0
+    - text: A duel with you.
+      next: 
+      conditions:
+      - kind: 1
+        key: ch9_train_duel
+        value: 0
+      effects:
+      - kind: 11
+        key: c9_duel
+        value: 0
+    - text: Holding my focus.
+      next: 
+      conditions:
+      - kind: 1
+        key: ch9_train_focus
+        value: 0
+      effects:
+      - kind: 11
+        key: c9_focus
+        value: 0
+    onEnter: []
+  - id: table
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch9_reached_home
+      value: 0
+    line: Sit down. We were just getting to the interesting part.
+    choices:
+    - text: Sit with them.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c9_table
+        value: 0
+    - text: In a moment.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch9_talked_vaelor
+      value: 0
+    line: "Ready? She'll be waiting at the top. Lead the way \u2014 I'm right behind
+      you."
+    choices:
+    - text: Let's go up.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Ask, then. My mana's spent and it comes back slowly; we've a little time.
+    choices:
+    - text: What are you digging for down here?
+      next: dig
+      conditions:
+      - kind: 1
+        key: ch9_vaelor_dig
+        value: 0
+      effects:
+      - kind: 0
+        key: ch9_vaelor_dig
+        value: 0
+    - text: Why Ashvale? Why "Aldric"?
+      next: aldric
+      conditions:
+      - kind: 1
+        key: ch9_vaelor_aldric
+        value: 0
+      effects:
+      - kind: 0
+        key: ch9_vaelor_aldric
+        value: 0
+    - text: And {love}? She's with you?
+      next: her
+      conditions:
+      - kind: 1
+        key: ch9_vaelor_her
+        value: 0
+      effects:
+      - kind: 0
+        key: ch9_vaelor_her
+        value: 0
+    - text: Is there anything you can teach me?
+      next: teach
+      conditions:
+      - kind: 0
+        key: ch9_vaelor_dig
+        value: 0
+      - kind: 0
+        key: ch9_vaelor_aldric
+        value: 0
+      - kind: 0
+        key: ch9_vaelor_her
+        value: 0
+      effects: []
+    - text: The posters say you're a villain.
+      next: posters
+      conditions:
+      - kind: 0
+        key: ch9_vaelor_dig
+        value: 0
+      - kind: 0
+        key: ch9_vaelor_aldric
+        value: 0
+      - kind: 0
+        key: ch9_vaelor_her
+        value: 0
+      effects: []
+    onEnter: []
+  - id: dig
+    entry: 0
+    entryConditions: []
+    line: "The thing that came up out of this hole in the spring wasn't born here.
+      Something under the old queen's nest broke open when the ceiling came down.
+      I came back to see what \u2014 and to be sure the government doesn't find it
+      first."
+    choices:
+    - text: And have you found it?
+      next: dig2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: dig2
+    entry: 0
+    entryConditions: []
+    line: Not yet. Stone by stone, a hand's width a night. ...Ask me something else.
+    choices:
+    - text: All right.
+      next: hello
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: aldric
+    entry: 0
+    entryConditions: []
+    line: Ashvale was the quietest place in the world to hide. A tired old man at
+      the guild, signing up farm boys. Nobody looks twice at Aldric. I liked him,
+      to be honest.
+    choices:
+    - text: You signed me up.
+      next: aldric2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: aldric2
+    entry: 0
+    entryConditions: []
+    line: I did. I remember thinking you'd not last a week. Shows what I know.
+    choices:
+    - text: Thanks, I think.
+      next: hello
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: her
+    entry: 0
+    entryConditions: []
+    line: "My apprentice. The day the ceiling came down I saw what she has in her
+      \u2014 more than she knew herself. I've been teaching her ever since. She'll
+      come with us when we go."
+    choices:
+    - text: She sent me down here.
+      next: her2
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: her2
+    entry: 0
+    entryConditions: []
+    line: Did she? ...It was her that told me my medallion might be down here, in
+      the rubble. Funny, the way things turn out. Well. She's been right before.
+    choices:
+    - text: Funny.
+      next: hello
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: posters
+    entry: 0
+    entryConditions: []
+    line: So do yours, these days. A fourth villain, they're calling you. Welcome.
+      The company's better than the pay.
+    choices:
+    - text: Wonderful.
+      next: hello
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: teach
+    entry: 0
+    entryConditions: []
+    line: "One thing, for the road. My own trick: fold the air between here and there,
+      and step through. It drinks mana like a horse drinks water \u2014 mind that."
+    choices:
+    - text: Thank you, Vaelor.
+      next: after2
+      conditions: []
+      effects:
+      - kind: 4
+        key: item_book_skill_c9_fold
+        value: 0
+      - kind: 0
+        key: ch9_talked_vaelor
+        value: 0
+    onEnter: []
+  - id: after2
+    entry: 0
+    entryConditions: []
+    line: "Read it when you've a quiet minute. Now \u2014 up. She'll be worried."
+    choices:
+    - text: Let's go.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

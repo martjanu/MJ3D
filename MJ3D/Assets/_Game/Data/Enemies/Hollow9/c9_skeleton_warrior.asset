@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c9_skeleton_warrior
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c9_skeleton_warrior
+  displayName: Skeleton Warrior
+  tags: 1
+  maxHealth: 217
+  armor: 10
+  resistances:
+  - type: 7
+    multiplier: 1.5
+  - type: 5
+    multiplier: 0.5
+  moveSpeed: 3
+  aggroRange: 9
+  leashRange: 25
+  relentless: 0
+  packAlertRadius: 8
+  isRanged: 0
+  attackType: 0
+  attackDamage: 28
+  attackRange: 1.1
+  windup: 0.7
+  recovery: 0.6
+  attackCooldown: 1.8
+  knockback: 1
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 36
+  masteryKills: 30
+  lootTable: {fileID: 11400000, guid: d713a2c2cda713b448f9cf372aaabd0a, type: 2}
+  visualPrefab: {fileID: 234477166831821538, guid: a33ebcb56e568d24d997f5a4017df5b6, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.86, g: 0.84, b: 0.76, a: 1}
+  bodyMaterial: {fileID: 2100000, guid: 96edf4c5537c19541b7b1fd84d3fafb2, type: 2}
+  scale: 1

@@ -41,7 +41,9 @@ namespace Ashvale.Skills
         /// <summary>Hail on the spot under the cursor for <c>duration</c> seconds: damage and slow in <c>radius</c>.</summary>
         Hailstorm,
         /// <summary>Chapter VIII (Emberfall's mages): a glow round the caster that keeps the cold off and dries wet clothes, like a campfire, for <c>duration</c> seconds.</summary>
-        WarmthAura
+        WarmthAura,
+        /// <summary>Chapter IX (Vaelor's teleport): after <c>delay</c> seconds the caster stands at the cursor, within <c>range</c>, only on walkable ground he could reach.</summary>
+        Fold
     }
 
     /// <summary>How an advanced spell looks different from its basic form (appended values only: saved in assets).</summary>

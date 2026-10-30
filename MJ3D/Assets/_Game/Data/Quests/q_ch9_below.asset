@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch9_below
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch9_below
+  title: Someone Below
+  description: Someone has been at the bottom of the Mossfang Hollow for days, digging
+    through the rubble where the ceiling came down. She wants to know who.
+  main: 0
+  giver: 
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch9_talked_vaelor
+    count: 1
+    text: Find out who is digging at the bottom of the Hollow
+  reward:
+    gold: 0
+    xp: 1500
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 0
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

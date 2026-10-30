@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_prisoner_shade
   displayName: Shade of a Prisoner
   tags: 3
-  maxHealth: 110
+  maxHealth: 231
   armor: 0
   resistances:
   - type: 0
@@ -27,7 +27,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 6
-  attackDamage: 16
+  attackDamage: 30
   attackRange: 1.2
   windup: 0.6
   recovery: 0.5

@@ -3487,3 +3487,372 @@ Compared the build plan with what's built. Added what was missing:
   - the broadsword in the hand from the side and the front (rendered); the knife is gone;
   - the yeti (1300/36) with the broadsword: −40 HP/s for it, −15 HP/s for the hero, so about 32 s and about half his HP (with Maren's sabre it was about 45 s and 66 %).
 - EditMode **243/243**. The Title scene is open.
+
+## 2026-10-29: Chapter IX planned with the user (no code)
+- **The base and the answers:** `Docs/Ashvale/ashvale-chapter9-design.md`.
+  - The council scene and the "fourth villain" montage, the road to a damaged Ashvale, the love interest (Elin or Lira, as in the save) as the Traveller's apprentice and a government spy;
+  - the Hollow again (Chapter I's layout, far stronger, level 5 collapsed); the Traveller as a boss (the medallion falls at 30 % of his HP);
+  - the betrayal and a big, clever army assault, then her chain-magic fight; a 3-day flight at 5 stars;
+  - the hero's home as the revolutionaries' base, a four-way group dialogue, mage training, the teleport to the horizon.
+- **The build plan:** `Docs/Ashvale/ashvale-chapter9-build-plan.md`. **Not started: the user says when.**
+- **Queue from Chapter VIII** (in the build plan, step 0):
+  1. **The last scene changed to "Time to Go Home"** (no burned Ashvale). Written into `GreyspineJourneyScenes.cs` (`TimeToGoHomeScene`), `CutsceneGallery.cs` and a comment in `FinalDescent.cs`, but **not compiled or tested**. The user then said to fix nothing for now.
+  2. **Chapter VIII balance:** the user expects a hero of about **level 90** in Chapter VIII (the measurements were at 45), so it needs redoing.
+- `ashvale-world-story.md` IX row updated; memory: the IX base is given, X+ waits.
+
+## 2026-10-30: Chapter VIII queue done (the last scene, the level-90 balance)
+- **"Time to Go Home"** (`TimeToGoHomeScene`) replaces "Ashvale Burned" as Chapter VIII's last scene: at the foot of the face he unrolls Vaelor's map and looks west, "Time to go home." Then the card. The gallery entry is renamed.
+  - Checked in play: it runs and leads into the card; the camera was pulled back so the head doesn't fill the frame.
+- **Rebalanced for a hero of about level 90:**
+  - **Measured** (`BossTest.SetLevel` curve), level 90 against 45: HP 1811 against 956 (×1.9), damage per second ×2.1 (sabre 89 against 42; broadsword 126 against 61).
+  - **Every Chapter VIII enemy:** `GreyspineBuilder` `HeroLevelHp = 2.1`, `HeroLevelDamage = 1.9`, rounded. E.g. snow wolf 199/25, grey bear 882/53, yeti 2730/68, golem 4200/72.
+  - **The hazards ×1.9:** rock fall 55, avalanche 57, gas 13/s, poisoned water 10/s, thin ice 15.
+  - **Checked:** a level-90 hero with the broadsword against the yeti: about 30 s, about 40 % of his HP lost (at level 45 it was about half).
+
+## 2026-10-30: Chapter IX started: the frame, the opening, the Westlands roads
+- **The frame:**
+  - `HomecomingStory` holds the ids: flags, quests `q_ch9_home/below/escape/training`, the regions, the arrivals.
+  - `GameSession.BeginChapter9`, the title's chapter check, StoryScreen's VIII→IX→X links, SelfHandIn for the four quests.
+  - The save list labels saves "Chapter VIII" and "Chapter IX". Chapter VIII saves used to show "Chapter VII".
+- **Data** (menu "Ashvale/Chapter 9/Build data"): the four quests and Vaelor's **Fold the Air**.
+  - `SkillKind.Fold` and `FoldSpell`: about a second after casting, he stands at the cursor, but only on ground he could walk to.
+  - Cost: 90 mana, 6 s cooldown, 22 m range. Its book is `item_book_skill_c9_fold`.
+  - **Not play-tested yet.**
+- **The opening** (`HomecomingScenes.cs`):
+  - "The Fourth Villain": the council names him publicly and has a plan for the Traveller.
+  - "The News Goes Round": the montage through Vellmark, the crossroads with Maren, Emberfall (Bram and Wren), the Saltreach lighthouse and Sunwell rebuilt.
+  - It plays once, on the first arrival in the meadows. Both scenes are on the gallery's Chapter IX page.
+- **The Westlands** (`WildwoodBuilder.Westlands.cs`, menu "Ashvale/Chapter 9/Build Westlands (scene)"): Chapter VII's systems in chapter-9 mode (`WildwoodManager.chapter = 9`), with five regions:
+  1. **The Western Meadows:** the cart road, a wardens' post with a poster, volunteers, refugees and their camp.
+  2. **The Empty Farmsteads:** three abandoned farms with fields, wells and carts. The exit leads to `AshvaleRuins`; until that scene exists, a message says so.
+  3. **The Ashwood:** dense, with army sweeps.
+  4. **The Long River:** a wide wadeable river across the region, and a bridge held by soldiers.
+  5. **The Lake Shore:** a lake to the east. The exit leads home (Homestead, `ch9_home`).
+- **Hunters, level 80–90** (`Data/Enemies/Westlands`):
+  - Chapter VII's kinds ×2.1 HP and ×1.9 damage. The road warden is 500/53.
+  - New `HunterKind`s (appended): Soldier 560/55, ArmyArcher 300/46, BattleMage 380/60 (fire).
+  - `SearchParties.PartyNine`/`ExitWatchNine`: wardens and volunteers to Ashvale; army squads, trackers with hounds and bounty hunters in the flight.
+  - The animals use Chapter VIII's numbers.
+  - **The army uses stand-in looks** (V5_guard, V5_warrior_m, V5_mage_m) until step 15's models.
+- **Region-5 guards:** Chapter VII's region 5 is the hamlet, but in IX it is the lake shore. ForestSounds, the weather and the music now check `WildwoodStory.Ch9`. The music reuses the Wildwood's tracks until step 14.
+- **Checked in play** (slot 4, saves byte-identical, `seen_cutscenes.json` restored):
+  - The council and the montage play.
+  - The NavMesh runs from start to exit in all five regions.
+  - The regions use the `c9_` definitions.
+  - The flight pins five stars.
+  - Wading the river at 23:00 sets `ch9_lost_them` and unpins the stars.
+- **Fixed after the test:**
+  - The farmsteads' wardens and the refugees started right beside the hero's start, so the stars rose at once. They now start mid-road.
+  - Vellmark and the lighthouse shots were re-framed; the blocky stand-in villagers became V5_commoner models.
+- EditMode **244/244** (new: `SearchParties_ChapterNine_WardensWestThenTheArmyInTheFlight`). The Title scene is open.
+- **Still to do for IX:**
+  - the title backdrop;
+  - `AshvaleRuins` with her, the Hollow revisit and the Traveller boss;
+  - the betrayal and the assault, her fight;
+  - the Traveller as a companion in the flight;
+  - home as the base;
+  - music, models, balance and a full run-through.
+
+## 2026-10-30: Chapter IX: damaged Ashvale, the Hollow again, the Traveller
+- **Ashvale in ruins** (`HomecomingBuilder.Ruins.cs`, menu "Ashvale/Chapter 9/Build Ashvale in ruins (scene)"): `Scenes/Chapter9 Ashvale/AshvaleRuins.unity` is built from a copy of Chapter I's Town scene.
+  - **Damage:**
+    - nobody lives there: no residents, spots or trade;
+    - the house name signs are hidden, and the market stalls knocked over;
+    - four buildings have fallen in (House 1, House 3, Hobb's Barn, General Trader): wall stumps, burnt beams, rubble, ash, smoke (`RuinSmoke`);
+    - the standing buildings are scorched.
+  - **Supplies:** four "left behind" crates (`HutStash`, ids `c9_ashvale_*`) with food, water, potions and torches.
+  - **The Hollow's mouth:** half buried. It opens on `ch9_down_hollow`.
+  - **The south gate** shows a message only.
+- **`AshvaleRuins`** (the scene's manager):
+  - places the hero for each arrival (`ch9_from_road`, `dungeon_path`, a load); hunger and thirst are on;
+  - she stands at the Hollow (`npc_c9_elin`/`npc_c9_lira`, by the save's romance) until the betrayal;
+  - story saves: on arrival, and after she sends him down.
+  - Music: Ashvale's own tune, no voices.
+- **Scenes** (`AshvaleAgainScenes.cs`, all in the gallery):
+  - "Ashvale Again": the arrival, the camera over the fallen houses;
+  - "At the Hollow's Mouth": meeting her; she sends him down. Her quest `q_ch9_below` starts.
+  - "The One Who Digs": the Traveller's intro;
+  - "The Medallion": at 30 % of his HP lost, the medallion falls and Vaelor knows his mother's medallion from Wren.
+- **The Hollow in IX** (`DungeonManager.Ninth.cs`):
+  - the same five floors from Chapter I's seed, everything there again (the state starts over once: `ch9_hollow_fresh`);
+  - Chapter I's monsters as `c9_*`: ×3.5 HP, ×2.8 damage, ×3 XP (e.g. rat 112, captain 630, golem 1820);
+  - on floors 1–4: the hero's memory lines, and the Traveller's cold camp with a note (`HollowTrace`);
+  - floor 5: the collapsed hall (rubble, lights, no webs);
+  - up: to AshvaleRuins. A death in the dungeon leads back there too.
+- **The Traveller** (`TravellerFight` + `TravellerSkills`; `c9_traveller` has 4,000 HP and fire bolts):
+  - **fire geysers:** 5 circles, 2 s, 420 damage;
+  - **"Closer!":** pulls the hero into a circle at 1.15 s;
+  - **the shield:** 16,000 for 10 s, shown on the boss bar;
+  - **teleport:** 1 s.
+  - **The medallion** falls at 70 % of his HP: Vaelor (`npc_c9_vaelor`, Aldric's look) then stands there to talk.
+  - **Dying in his fight:** back at the arena's mouth, "Prepare yourself", a 60-second countdown, the fight again.
+- **Vaelor's talk** (`dlg_c9_vaelor`):
+  - what he's digging for, Aldric, his apprentice (her medallion hint), the posters;
+  - then he teaches **Fold the Air**: the book is given and `ch9_talked_vaelor` is set.
+  - The dialogue window shows three answers at most, so each question disappears once asked.
+- **Dialogue text** now accepts `{love}` (Elin or Lira).
+- **The new tier for levels 80–90** (`HomecomingBuilder.Hollow.cs`, menu "Ashvale/Chapter 9/Build the Hollow (data)"):
+  - Runeblade of the Deep, Mossfang, Bone Golem Maul, Rootheart Staff;
+  - the Deepguard helm, hauberk, gauntlets and boots; the Rootweave Robe.
+  - They appear in the `c9` loot and the chests (`Loot_c9_Chest`, `Loot_c9_ChestRich`).
+  - Stand-in icons and no held models yet (step 15).
+- **Checked in play** (slot 4, level 90, saves byte-identical, `seen_cutscenes.json` restored):
+  - the road arrival, the meeting, her quest and save;
+  - floor 1's `c9` monsters and its camp;
+  - floor 5: the intro, the geysers, the shield on the bar, "Prepare yourself" after dying, the medallion at 30 %;
+  - Vaelor's whole talk gives the book;
+  - the way up returns to the ruins with her there.
+  - Fixes after the test: the meeting's camera (side two-shots), the hall lit from the front, no webs, the intro's camera.
+- EditMode **246/246** (new: `HomecomingTests`). The Title scene is open.
+- **Not yet:**
+  - the betrayal and the assault (step 7), her fight (8), the Traveller as a companion in the flight;
+  - home as the base (10), the title backdrop, music, models;
+  - the fight's balance with real gear (the test hero had starter gear: the geysers hurt a lot when you stand still).
+
+## 2026-10-30: Chapter IX: the betrayal, the assault, her fight, into the flight
+- **The flow** (`AshvaleRuins`): back up from the Hollow with Vaelor (`VaelorCompanion` joins).
+  1. "Thank You, Hero" (the betrayal; `ch9_betrayed`);
+  2. the assault (`AshvaleAssault`; `ch9_broke_out`);
+  3. "She Stands in the Way", then her fight (`HerFight`);
+  4. "Vane Sees Everything" (`ch9_her_dead`);
+  5. "The Invitation" (`ch9_invited`, quest `q_ch9_escape`): to the Westlands (`ch9_flight`, region 3, five stars), with Vaelor beside him in regions 3–5.
+  - Each step resumes where it was after a load. No saving during the assault or her fight; the last save is Vaelor's talk.
+- **The assault** (`AshvaleAssault`):
+  - 100 men come in squads (3 soldiers in front, 2 archers behind, a mage on a flank every second squad) by the way in farthest from the hero, at most 22 alive at once;
+  - the boss bar shows the count down;
+  - the commander (`c9_commander`, 3,500 HP, Captain rally aura) holds the south gate with 3 guards;
+  - with him dead, enemy damage ×0.85 ("no clear orders");
+  - with him dead and 60 down, the far ones fall back and leave and the near ones fight on; when none are left, her scene.
+  - Dying: back at the Hollow's mouth, everything again in 3 s.
+- **`BattleMageSkills`** (friendly fire):
+  - a fireball (3 m, 1.3 s) only when no army soldier is within 4.5 m of the hero; otherwise they heal their worst-hurt (25 %).
+  - The fireball hurts everyone: the hero, Vaelor, their own men.
+- **`CommanderSkills`:** leap and slam (stun 1.2 s), a horn (heals his men 20 %), a shield wall (6 s; nothing from in front gets through).
+- **`BurningHouse`** (on every standing building in the ruins):
+  - a fireball on a house sets it alight for 50 s: flames, light, crackling, smoke;
+  - it hurts everyone in or against it (28 per 0.5 s), then the house stands charred.
+- **Her fight** (`c9_her_elin` / `c9_her_lira`, 6,000 HP, holy bolts; `HerSkills`):
+  - a light blast;
+  - from 40 % of her HP lost: chain magic — golden chains along the ground (root 2.6 s), a chain lash, a 2,500 light shield.
+  - Dying: her scene and her fight again.
+- **`VaelorCompanion`:**
+  - follows; fire bolts (95, every 1.3 s); a geyser every 11 s under a knot of enemies (260);
+  - he can't die: down 5 s, then up at half HP; the army doesn't aim at him, but fire hurts him.
+- **Found in passing and fixed:** the save check refused every save once `chapter7_done` was set. That would have blocked all of Chapter VIII and IX. Now it applies only until the next chapter starts (the same for `chapter8_done`).
+- **The gallery:** 4 new scenes.
+- **Checked in play** (slot 4, level 90, saves byte-identical, `seen_cutscenes.json` restored):
+  - the betrayal, the assault running (squads, the commander's horn), death → the assault restarts;
+  - the commander dead + 60 → the retreat → her scene → her fight, chain magic at 40 %;
+  - her death → the invitation → the Westlands region 3 at five stars with Vaelor.
+  - Also: a fireball on the inn sets it burning and the flames hurt.
+  - Fixed after the test: two cameras that were too close.
+- **Not checked:** the balance of a whole assault fought by hand (only forced through), the mages' fireball timing in a real fight, Vaelor's fighting in the flight.
+- EditMode **248/248**. The Title scene is open.
+
+## 2026-10-30: Chapter IX people models (army, her battle-mage look); awaiting the user's approval
+- **`Blender/tools/ch9_people.py`** (on ch7_people.py's tools, run headless with `Blender/Nyx.blend`). The sheet is `Blender/previews/ch9_people.png`.
+  - `c9_soldier` (warrior_m): a white surcoat with a gold hem, and Vane's eye in a ring on the breast.
+  - `c9_army_archer` (rogue_f): the same surcoat, a longbow and a quiver.
+  - `c9_battle_mage` (mage_m): a long white robe, a white-and-gold collar, the eye.
+  - `c9_commander` (warrior_m): the surcoat, a long gold cape, a white plume.
+  - `c9_elin_mage` / `c9_lira_mage` (Chapter I's Elin / Lira): the basket, scarf or ledger dropped; white over the palette, a long white cape, golden chains of light on both forearms, the eye at the throat.
+- **Exported** to `Art/Chapter5/V_c9_*.fbx` + `Textures/vm_c9_*.png`. The `.fbm` folders Blender wrote were removed.
+- **Prefabs:** `Prefabs/Resources/Visuals/V5_c9_*` (menu "Ashvale/Chapter 9/Build Chapter IX people").
+- **In use:**
+  - the Westlands' army definitions;
+  - the commander and her fight;
+  - the betrayal scene's soldiers;
+  - "She Stands in the Way": the girl swaps to the battle-mage model when she throws off her cloak; her death scene uses it too.
+- **Still in step 15:** the ruin pieces, the base's props, held models and icons for the 80–90 tier.
+
+## 2026-10-30: Chapter IX: home as the base, the table talk, the lessons, the end
+- **The homestead in a Chapter IX save:** `HomesteadManager` hands the scene to `Homecoming.HomeBase` (Chapter 0's tutorial stays out).
+  - Arrival `ch9_home`, at the road. `ch9_reached_home` completes `q_ch9_escape`. Saved on arrival.
+  - The dressing: `Blender/tools/base_props.py` → `Art/Resources/HomeBase/HB_*`.
+    - a map spread on the kitchen table, with a candle light;
+    - a map board with letters and red string on the wall;
+    - crates inside and in the yard, sacks by the fence, someone's bedroll on his bed.
+  - Ezra (`npc_c9_ezra`), Nyx (`npc_c9_nyx`) and Vaelor at the table. Ezra and Nyx have short talks.
+- **Scenes** (in the gallery):
+  - "Home, Sweet Base": sacks on his fence; "you'll know where the good cups are"; "sit down, we can talk".
+  - "Feet on the Table": Ezra leaning back, Nyx's eyes in the dark corner, "Hello, farm boy".
+  - "The Horizon": all four out through the gate, Vaelor's circle, the white light, the empty road.
+- **The table talk** (`UI.TableTalkWindow`, a new window; lines in `Homecoming.TableTalk`):
+  - topics: who the revolutionaries are, the government, how Ezra and Nyx were caught;
+  - "What happens now?" opens after the first two; "I'm with you." closes it, sets `ch9_table_talk` and starts `q_ch9_training`.
+  - Each topic is a flag, so a load resumes. The talk can be reopened through Vaelor ("Sit with them.").
+- **Vaelor's lessons** (`VaelorLessons`; picked through his talk). The hero can't drop below 1 HP; a failed lesson starts over; each pass saves.
+  - **The fold course:** 5 marks round the homestead, in order. The clock is 72 % of the running time along the NavMesh, so the hero has to fold. It needs Fold the Air learned.
+  - **The duel:** Vaelor (`c9_vaelor_duel`, 4,000 HP, his geysers, shield and blinks) on the road; the hero wins at half his HP.
+  - **Focus:** a 6 m ring between the fire pit and the pond, 45 s, 5 illusions (`c9_illusion`, the ghost's look). Their blows drain mana instead of HP. Fail if mana drops under 3 % or he steps out.
+  - After all three: "Let's go" → "The Horizon" → `ch9_teleported`, `chapter9_done`, `SaveAtChapterEnd`, the Chapter IX card (text corrected).
+- **The title for a Chapter IX save:** AshvaleRuins as the backdrop in the evening, the camera circling the square and the fallen houses; Ashvale's night tune.
+  - The title menu's chapter line now knows VII, VIII and IX. Before this, VII and VIII showed "Chapter I".
+- **Checked in play** (slot 4, saves byte-identical, `seen_cutscenes.json` restored, the remembered slot back to 1):
+  - the arrival, the table scene, all six topics of the talk to the training quest;
+  - the duel won at half; focus failing when he steps out;
+  - the course: all 5 marks reachable, passed;
+  - set off → the horizon → the card; the title backdrop with the Chapter IX save.
+- **Not checked:** the lessons played by hand (the course's clock, the focus balance at level 90: about 2,000 mana against 27 per illusion hit).
+- EditMode **250/250**. The Title scene is open.
+
+## 2026-10-30: Chapter IX models: Ashvale's ruin pieces, the 80–90 weapons and their icons
+- **`Blender/tools/ruin_pieces.py`** → `Art/Props/Ashvale/Ruins/`:
+  - `AVR_WallStump` / `AVR_WallStumpLow`: 2 m runs of stone wall broken off ragged, soot on the top blocks, fallen blocks at the foot;
+  - `AVR_BurntBeam`: a charred beam with a splintered end;
+  - `AVR_Rubble`: a heap of blocks, roof tiles and a snapped plank;
+  - `AVR_CharredPost`: a burnt corner post with a crossbeam stub.
+  - `HomecomingBuilder.Ruins` now builds the fallen houses from them, with colliders, instead of cut-down town walls and forest logs.
+- **`Blender/tools/ch9_weapons.py`** (`Blender/Ch9_Weapons.blend`). Held models are in `Art/Resources/HeldWeapons/item_c9_*.fbx` and picked up by `HeldGear` by item id.
+  - Runeblade of the Deep (glowing blue runes), Mossfang (a curved tooth, moss in its groove), Bone Golem Maul, Rootheart Staff (a green crystal in root tendrils; a green light in the hand).
+  - `HeldGear`: the knife held at 70°, the maul at 30°.
+- **Icons:** `icons()` renders each weapon as the game's white silhouette with a dark outline (128 px) → `Art/Resources/Icons/item_c9_*.png`. The data builder imports them as sprites and the four items use them.
+  - The Deepguard armour and the Rootweave Robe keep the existing armour icons (no worn models for this tier).
+- Previews: `Blender/previews/ruin_pieces.png`, `ch9_weapons.png`. The ruins, and the weapons in the hand, were checked in Unity.
+- EditMode **250/250**. The Title scene is open.
+
+## 2026-10-30: Chapter IX music, balance, review sheets
+- **Music** (`SynthClips`, appended `MusicKind`s):
+  - `AshvaleRuined`: Ashvale's day tune in C minor at half the pace, for the ruined town and the Chapter IX title.
+  - `Assault`: drums under a hard minor line, for the assault, the Traveller and her fight.
+  - Both rendered with real instruments (`Tools/render_music.py`, FluidSynth + FluidR3Mono as before): `AshvaleRuined` with strings and a warm pad under an oboe; `Assault` with strings and brass, taiko on the beats, a trumpet lead. Written to `Resources/Audio/Music/AshvaleRuined|Assault/`.
+  - The rest by reuse, as the design asked:
+    - the roads: the Wildwood's layers by the stars (calm at 0, the hunt at 5 in the flight);
+    - the Hollow: Chapter I's cave music;
+    - the homestead camp: Chapter 0's.
+- **Balance, measured at level 90 with the Greyspine broadsword:**
+  - **The Traveller** (the hero standing still, hitting him): after 28 s he had lost 680 of the 1,200 the medallion needs, and the hero was down to 13 %. Too punishing. Now:
+    - a geyser is ×4.5 his bolt (was ×6), `TravellerSkills.GeyserShare`;
+    - his bolts are 60 (were 70);
+    - he blinks away every 6 s when you're close (was 4).
+  - **Her** (with Vaelor fighting too): she would have fallen in about 35 s and hardly hurt the hero. Now 9,000 HP and 85 damage (were 6,000 / 70).
+  - The commander and the assault as a whole were not measured by hand.
+- **Review sheets rebuilt** ("Ashvale/Build Review Sheets", `Docs/Ashvale/Sheets/`). Now included:
+  - every `c9_*` enemy (the army, the Hollow's monsters, the Traveller, her, the duel's Vaelor, the illusions);
+  - the Chapter IX people (Vaelor, Ezra and Nyx at the base, Elin/Lira) and the Deepguard/Rootweave gear on the hero;
+  - in models.html: the ruin pieces (AVR_*), the base's props (HB_*) and the four weapons.
+- **Chapter IX is complete as built.** Not done: a single full run-through by hand (3–4 h). The pieces were play-tested section by section, mostly forced through.
+- EditMode **250/250**. The Title scene is open.
+
+## 2026-10-30: Chapter IX checks: Fold the Air, the assault, the Hollow
+- **Fold the Air, play-tested:**
+  - learnt and put on Q; cast 15 m ahead in the ruined square, and about 1 s later the hero stood 15.7 m on, mana spent;
+  - a spot past the town wall is refused ("The air won't fold to there...") at no cost.
+  - Its cost is now **300 mana** (was 90, only 4 % of a level-90 hero's 2,089; the design says it drinks a lot).
+- **The assault, measured** (level 90, the broadsword, the nearest soldier as target, the hero kept at 1 HP):
+  - **As built:** about 115 damage a second at the hero from ~20 at once, one kill in 13 s. Hopeless.
+  - **Now:**
+    - at most **10 alive** (was 22), a squad every **5 s** (was 3);
+    - each squad: 3 soldiers, **1 archer** (was 2), a mage **every third** squad (was every second);
+    - the army's blows **×0.45** while the commander lives and **×0.35** after (was 1 and 0.85; `AshvaleAssault.Ordered`/`Broken`);
+    - soldier 380 HP, army archer 240, battle mage 300 (were 560/300/380; the flight's squads share these).
+  - **Result:** the sword alone, no spells or potions, about 45 HP a second lost (70 when crowded), a kill every 6–7 s. Hard; a player using area spells, potions, Vaelor and the houses should break them in about 5–6 minutes. Worth checking in the user's own play-through.
+- **The Hollow, floor 3:** a pack of 3 takes about 50 HP a second; a skeleton warrior (217) falls in two swings; the ghost ignores the sword (as in Chapter I: it needs magic). Left as it is.
+- EditMode **250/250**. The Title scene is open; saves byte-identical, the remembered slot 1.
+
+## 2026-10-30: Chapter IX checks: the opening montage, the flight
+- **The montage re-watched** (all five places):
+  - Vellmark: the crier by the poster, the townsfolk listening, framed well now.
+  - **The crossroads:** the shot of Maren was from behind her head. She now turns toward the camera with the notice.
+  - Emberfall: fine.
+  - The lighthouse: framed well now (the tower behind them, the sea).
+  - **Sunwell:** its villagers wore Ashvale's clothes. They now wear the desert robes and head-wraps (`DesertPeople`), as Chapter II's people do.
+- **The flight checked** (Westlands region 3 straight from the invitation, level 90, the broadsword):
+  - five stars pinned; the army's squads, trackers and hounds; Vaelor follows and fights (a hound and two others down in the first ~20 s).
+  - At full strength a squad of 4–5 took about 65 HP a second from the hero (dead in under 30 s), with three regions of it ahead.
+  - Now `WildwoodManager.FlightDamage` = **×0.6** on the enemies' blows while the five stars are pinned. It ends with the river by night, on leaving the scene and outside the flight.
+- **Not checked:** the road wardens of regions 1–2 against level 90 (Chapter VII's hunters ×2.1 HP / ×1.9 damage, the same scaling as Chapter VIII's beasts).
+- EditMode **250/250**. The Title scene is open; saves byte-identical, the remembered slot 1.
+- **Road wardens checked** (region 1, level 90, the broadsword): a warden (500 HP) falls in about 8 s and costs the hero ~170 HP. The fight raised the stars to 2. On the road the danger is the search that follows, as in Chapter VII. Left as it is.
+- **Montage, re-watched:**
+  - Sunwell's people in head-wraps and robes, confirmed.
+  - Maren's shot was still unreadable: the camera was 2.6 m from her with a narrow lens, so her head filled the frame. Now a wider shot from about 4.5 m, low on her and the notice. (Not re-watched after this last change.)
+- EditMode **250/250**. The Title scene is open; saves byte-identical, the remembered slot 1.
+
+## 2026-10-30: older open items, review sheets
+- **Review sheets:** `ReviewSheetsRunner` now also captures the Chapter VII, VIII and IX ending cards (`ui/ending7-9.jpg`) and the table talk window (`ui/table_talk.jpg`, `ui/table_talk_line.jpg`). The sheets were rebuilt; models.html already had all of IX's models.
+- **Closed old items:**
+  - The Pit's music gets quieter the deeper you go: already done (`AudioDirector.SceneMusicGain`, set by `Pit.PitScenes`).
+  - The coast rain after the Chapter VII refactor: `RainParticles` has the same numbers as the old `CoastWeather.EnsureParticles`, line for line.
+  - The marsh fog was checked in play (test slot 4): region 3 gets grey-green fog (StormFog 0.75, overcast 0.5, fog end about 56 m).
+- **Still open (needs the user):**
+  - Steam achievements for Chapters VIII and IX (names, and adding them on Steamworks).
+  - The sight cones were never checked on a real screen.
+- User saves byte-identical; the test slot was deleted; the slot is 1.
+
+## 2026-10-30: Steam achievements for Chapters VIII and IX
+- The user chose the names; all are hidden until earned, like VI and VII. Ten new entries in `Platform/Achievements.cs`:
+  - **Chapter VIII:**
+    - `ACH_PACKED` "Packed for the Peak" (`ch8_manifest_done`)
+    - `ACH_EMBERFALL` "Emberfall" (`ch8_reached_emberfall`)
+    - `ACH_SILENT_MINE` "The Silent Mine" (`ch8_mine_cleared`)
+    - `ACH_GOLEM_KEPT` "What the Golem Kept" (`ch8_medallion_brought`)
+    - `ACH_CHAPTER_8` "The Greyspine" (`chapter8_done`)
+  - **Chapter IX:**
+    - `ACH_RECOGNISED` "Recognised" (`ch9_medallion_fell`)
+    - `ACH_BROKE_THROUGH` "Broke Through" (`ch9_broke_out`)
+    - `ACH_LOST_AT_RIVER` "Lost Them at the River" (`ch9_lost_them`)
+    - `ACH_VAELORS_PUPIL` "Vaelor's Pupil" (a new flag `ch9_trained_all`, set by `HomeBase.Passed` with the third lesson)
+    - `ACH_CHAPTER_9` "Ashvale Again" (`chapter9_done`)
+  - Her death at the gate deliberately has no achievement.
+- **Icons:** `Blender/tools/achievement_icons.py` has new enamels (8: Greyspine ice slate; 10: Chapter IX ash and ember) and these new pieces:
+  - an `amulet` symbol (Vaelor's medallion with its chain broken)
+  - a `bowlfire` extra (flames in Emberfall's brazier)
+  - Rendered to `Blender/previews/achievements/` (`sheet_ch8_9.png`). **Approved by the user**; exported with `export_steam()` to `Steam/AchievementIcons` (earned and `_locked` JPGs, 256 px).
+- **The user still has to** create the ten achievements on Steamworks with the same API names.
+- EditMode **250/250**.
+
+## 2026-10-30: balance with real Chapter IX gear; potions by share of max
+- **Measured** (level 90, the Runeblade and the full Deepguard set: hit 79 against the broadsword's 59, armour 24 = −32 % physical damage; slot 4, the same driver as before):
+  - **The assault:** about 50 HP a second lost with 8 soldiers around him (most of it physical; the mages' fire is small). A soldier (380 HP, 16 armour) falls in about 3.5 s of swinging.
+  - **The flight** (region 3, ×0.6 while pinned, with Vaelor): a squad of about 9 went down for 283 HP. Fine.
+  - **The real problem was healing:** at level 90 it didn't grow with the hero. The health potion gave 40 HP (of 1,811), the regen draught 60, natural regeneration 3.6 a second. Only Life Drain and Mending Rain (× spell power) scale.
+- **Fixed (the user chose "potions by % of max HP"):**
+  - `ItemDefinition.restoreHealthShare` / `restoreManaShare` (new fields) and `HealthFor` / `ManaFor`: a potion restores the larger of its flat amount and its share of the max.
+  - Used by `HeroInventory.ConsumeCore` (instant and over time) and shown in `ItemTooltip` for the current hero.
+  - Shares set: minor health potion **15 %**, minor mana potion **15 %**, regen draught **20 %** over 10 s.
+  - Results: level 1 = 40 HP (as before), level 10 = 44, level 25 = 86, level 90 = 272 (draught 362, mana potion 313).
+  - Food and other items are unchanged. Old saves are unaffected (item ids are unchanged).
+- Checked in play: a level-90 hero at 500 HP drinks a potion and has 772.
+- New test `Potions_HealTheLargerOfFlatAndShare`; EditMode **251/251**. Saves byte-identical; slot 1; Title open.
+- **Pitfall for probes:** destroying a meter object while its `Damaged` lambda is still subscribed throws inside the event and stops later handlers. Guard the lambda (`if (meter == null) return;`) and never destroy it mid-test.
+
+## 2026-10-30: release build check
+- `Ashvale/Build/Windows Release` → `Builds/Windows/Ashvale.exe`: **23 scenes, 1,127 MB, 3.7 min**, no build errors. All story scenes are in Build Settings, including Westlands and AshvaleRuins.
+- Launched three times, up to the title only (no clicks; saves byte-identical after; the process was killed, so nothing was saved on quit). It shows the save's chapter (Chapter IV · The Galleon, level 44). `Player.log` has no errors (only "[Steam] Not running through Steam").
+- **Colours inverted under DirectX 12 (fixed below).** With Unity 6's default (automatic, D3D12) the whole picture, UI included, came out as a negative: gold text blue, the dark panel pale, the night sea sand-coloured. This showed in two kinds of screenshot. With `-force-d3d11` it is correct.
+  - Nothing in the project inverts colours (`SanityScreen` only darkens, warps and blurs). The 10-28 build was correct on D3D12 on the same PC.
+  - The Windows Magnifier was running (full-screen mode, 100 %) and is the main suspect.
+  - **Fixed (the user chose "make DX11 default"):** Player Settings → Windows graphics APIs are no longer automatic. **Direct3D 11 first, Direct3D 12 as fallback** (`ProjectSettings.asset`).
+  - Rebuilt (23 scenes, 1,127 MB, 1.4 min) and launched with no flags: Direct3D 11.0, correct colours, the log clean, saves byte-identical. The Magnifier was left as it was.
+- `Builds/Windows/Ashvale_BurstDebugInformation_DoNotShip` must not be uploaded to Steam.
+
+## 2026-10-30: smoke test of every story scene (1 fix)
+- **The test:** in the editor (slot 4, the hero invulnerable after the first scenes), each story scene was loaded in turn at its chapter's arrival, cutscenes skipped, about 8 s each, catching every error and exception.
+  - Scenes: Homestead, Town, Dungeon, Desert, Coast, Voyage, GhostShip, ShipHold, Vellmark, Pit, Wildwood, Greyspine, Westlands, AshvaleRuins.
+  - Only the Pit had errors.
+- **Fixed: Pit cutscenes threw "Collection was modified"** (`PitScene.Start`, `PitCutscenes.cs`).
+  - The loop that holds the creatures still switched each one off, and switching an enemy off removes it from `EnemyAI.All`. So the loop broke after the first creature, and the rest kept moving through the scene.
+  - It now loops over a copy. Checked: the arrival scene holds all 3 creatures, no errors.
+  - The other 23 loops over `EnemyAI.All` were checked: none switches an enemy off inside the loop (`Destroy` is deferred, so it's safe).
+- **Not a bug:** dying on the Coast after a bare travel from the Desert woke the hero in Sunwell. That's the Chapter II checkpoint; in real play `BeginChapter3` clears it.
+- EditMode **251/251**. Saves byte-identical; slot 1; Title open.
+
+## 2026-10-30 · Chapters XI–XII planning: the Capital's island map (approved)
+- Story change (world-story rows X–XII): X = the Revolutionary Camp; XI = the assault part one (infiltration and taking positions through three walls, each better guarded with stronger enemies); XII = the governors, their lieutenants, and the final fight with the true ruler, a woman (Aurelian Vane is a puppet).
+- **Approved by the user:** the hand-drawn island map `Docs/Ashvale/Maps/capital_island_map.png` (+ `.svg`; drawn by `Maps/capital_map.py`, stdlib Python, rendered with headless Chrome). It is drawn so the game can use it as its in-game map.
+  - An island about 600 m across (smaller than Vellmark) in a lake, reachable only by boat (the Ferry Landing → the harbour, the Barge Quay → the Supply Gate).
+  - Ring I, the city (the Harbour Wall; Water Gate S, Supply Gate E): Market Square, Temple of the Dawn, Warehouses, Fish Market, Harbour, four districts.
+  - Ring II, the garrison (the Iron Wall; Iron Gate S): Barracks, Mage Towers, Arsenal, Kennels, Prison, Drill Yard, Stables.
+  - Ring III, the gardens (the Golden Wall; Golden Gate S): Hedge Maze, Fountains, Chapel, an avenue to the Keep.
+  - Patrols and guard posts get denser towards the centre.
+  - Names are placeholders (The Capital, the Crown Mere, the districts).
+- **Approved:** the keep's floors, from the bottom:
+  - cisterns and canals
+  - the great hall
+  - floor 1, the war governor
+  - floor 2, the treasury and law governor
+  - floor 3, the magic governor
+  - the throne hall
+- **Proposed lieutenants:** champion knight, inquisitor, battle-mage.
+- **Still to plan:** Chapter X (the camp), the enemies of each ring, and the design doc. The build happens in the other session once the user says planning is done.

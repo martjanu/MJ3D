@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_rock_crawler
   displayName: Rock Crawler
   tags: 4
-  maxHealth: 95
+  maxHealth: 199
   armor: 2
   resistances:
   - type: 1
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 15
+  attackDamage: 28
   attackRange: 1.1
   windup: 0.45
   recovery: 0.4

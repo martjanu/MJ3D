@@ -12,7 +12,7 @@ namespace Ashvale.Mountain
     public class PoisonWater : MonoBehaviour
     {
         public float radius = 4f;
-        public float poisonPerSecond = 5f;
+        public float poisonPerSecond = 10f;
 
         float nextTick;
         bool warned;

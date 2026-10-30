@@ -41,7 +41,10 @@ namespace Ashvale.Audio
         // Chapter VII, the Wildwood (2026-10-29, append only): one piece in three layers rising with the search stars
         Wildwood, WildwoodTense, WildwoodHunt,
         // Chapter VIII, the Greyspine (2026-10-29, append only): calm, open mountain music by day and by night
-        Greyspine, GreyspineNight }
+        Greyspine, GreyspineNight,
+        // Chapter IX, Ashvale Again (2026-10-30, append only): the town's own tune in a minor key, slow, for the ruined town
+        // and its title; a driving piece with drums for the assault and the chapter's boss fights
+        AshvaleRuined, Assault }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -399,6 +402,12 @@ namespace Ashvale.Audio
                     "72:1,76:1,79:2,76:1,72:1,69:2,65:1,69:1,72:2,74:1,72:1,71:2,67:1,71:1,74:2,72:1,71:1,67:2", 3);
                 case MusicKind.TownDay2: return Pad("music_town2", new[] { "62,65,69", "58,62,65", "55,58,62", "57,60,64", "62,65,69", "60,64,67", "57,60,64", "57,61,64" }, 3.6f, 0.28f, 0.1f, 1,
                     "69:1.5,74:0.5,72:1,69:1,65:2,67:1,69:1,70:2,69:1,67:1,65:2,62:1,65:1,67:2,69:1,67:1,65:2,64:1,65:1,69:2,72:1,69:1,67:2,65:1,64:1,62:2,64:1,65:1,64:2,61:1,64:1", 0);
+                // Chapter IX: Ashvale's day tune again, in C minor, half the pace: the same town, broken and empty
+                case MusicKind.AshvaleRuined: return Pad("music_ashvale_ruined", new[] { "60,63,67", "56,60,63", "53,56,60", "55,59,62" }, 6.5f, 0.24f, 0f, 0,
+                    "72:2,75:2,79:4,75:2,72:2,68:4,65:2,68:2,72:4,74:2,72:2,71:4,67:2,71:2,74:4,72:2,71:2,67:4", 3);
+                // Chapter IX: the army in Ashvale's streets, the Traveller, her chains: drums under a hard minor line
+                case MusicKind.Assault: return Pad("music_assault", new[] { "36,48,51,55", "32,44,48,51", "34,46,50,53", "31,43,47,50", "36,48,51,55", "39,51,55,58", "38,50,53,57", "31,43,47,50" }, 1.4f, 0.36f, 0.5f, 2,
+                    "72:0.5,72:0.5,75:1,74:0.5,72:0.5,70:1,72:2,67:0.5,68:0.5,70:1,72:1,75:2,74:0.5,72:0.5,70:0.5,68:0.5,67:2,72:0.5,72:0.5,75:1,79:1,78:0.5,75:0.5,74:2,72:1,70:1,67:2", 3);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
                 case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
                 case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);

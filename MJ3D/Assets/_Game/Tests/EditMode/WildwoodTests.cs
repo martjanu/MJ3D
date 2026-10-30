@@ -155,6 +155,23 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void SearchParties_ChapterNine_WardensWestThenTheArmyInTheFlight()
+        {
+            CollectionAssert.Contains(SearchParties.PartyNine(Ashvale.Homecoming.HomecomingStory.Meadows, 0), HunterKind.Guard);
+            for (int r = Ashvale.Homecoming.HomecomingStory.Meadows; r <= Ashvale.Homecoming.HomecomingStory.Farmsteads; r++)
+                for (int i = 0; i < 4; i++)
+                    foreach (var k in SearchParties.PartyNine(r, i))
+                        Assert.That(k != HunterKind.Soldier && k != HunterKind.ArmyArcher && k != HunterKind.BattleMage, "no army before the betrayal");
+            bool soldiers = false, dogs = false, mages = false;
+            for (int i = 0; i < 4; i++)
+                foreach (var k in SearchParties.PartyNine(Ashvale.Homecoming.HomecomingStory.River, i))
+                { soldiers |= k == HunterKind.Soldier; dogs |= k == HunterKind.Hound; mages |= k == HunterKind.BattleMage; }
+            Assert.IsTrue(soldiers && dogs && mages, "the flight: soldiers, trackers' dogs and battle mages");
+            CollectionAssert.Contains(SearchParties.ExitWatchNine(Ashvale.Homecoming.HomecomingStory.Woods), HunterKind.Soldier);
+            CollectionAssert.Contains(SearchParties.Party(WildwoodStory.Road, 0), HunterKind.Guard, "Chapter VII's parties unchanged outside chapter 9");
+        }
+
+        [Test]
         public void Rain_ComesInSeededSpells_NeverAtTheChaptersStart()
         {
             int wet = 0, total = 0;

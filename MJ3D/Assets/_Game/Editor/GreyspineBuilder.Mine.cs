@@ -51,6 +51,10 @@ namespace Ashvale.EditorTools
             yaws[2] = yaw; reg.entryYaws = yaws.ToArray();
         }
 
+        /// <summary>The numbers below were tuned in fights with a level-45 hero; the hero reaches Chapter VIII at about
+        /// level 90 (the user, 2026-10-29), who has ×1.9 the HP and ×2.1 the damage (measured with the same weapons).</summary>
+        const float HeroLevelHp = 2.1f, HeroLevelDamage = 1.9f;
+
         static EnemyDefinition Enemy(string id, string from, string name, float hp, float dmg, int xp, CreatureKind kind, Color color, float scale, LootTable loot, float poison = 0f)
         {
             if (!AssetDatabase.IsValidFolder(EnemyDir)) AssetDatabase.CreateFolder("Assets/_Game/Data/Enemies", "Greyspine");
@@ -58,7 +62,7 @@ namespace Ashvale.EditorTools
             var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
             var src = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/" + from + ".asset");
             if (d == null) { d = src != null ? Object.Instantiate(src) : ScriptableObject.CreateInstance<EnemyDefinition>(); AssetDatabase.CreateAsset(d, path); }
-            d.name = id; d.id = id; d.displayName = name; d.maxHealth = hp; d.attackDamage = dmg; d.xp = xp;
+            d.name = id; d.id = id; d.displayName = name; d.maxHealth = Mathf.Round(hp * HeroLevelHp); d.attackDamage = Mathf.Round(dmg * HeroLevelDamage); d.xp = xp;
             d.creature = kind; d.color = color; d.scale = scale; d.lootTable = loot;
             d.poisonPerSecond = poison; d.poisonSeconds = poison > 0f ? 5f : 0f;
             EditorUtility.SetDirty(d);
@@ -166,7 +170,7 @@ namespace Ashvale.EditorTools
             var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
             var src = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Game/Data/Enemies/" + from + ".asset");
             if (d == null) { d = src != null ? Object.Instantiate(src) : ScriptableObject.CreateInstance<EnemyDefinition>(); AssetDatabase.CreateAsset(d, path); }
-            d.name = id; d.id = id; d.displayName = name; d.maxHealth = hp; d.attackDamage = dmg; d.xp = xp;
+            d.name = id; d.id = id; d.displayName = name; d.maxHealth = Mathf.Round(hp * HeroLevelHp); d.attackDamage = Mathf.Round(dmg * HeroLevelDamage); d.xp = xp;
             d.visualTint = tint; d.color = tint; d.scale = scale; d.lootTable = loot;
             d.poisonPerSecond = poison; d.poisonSeconds = poison > 0f ? 5f : 0f;
             EditorUtility.SetDirty(d);

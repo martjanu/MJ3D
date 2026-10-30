@@ -62,6 +62,9 @@ namespace Ashvale.World
             if (Desert.VillageSiege.HandleDeath()) yield break;    // the stand at Sunwell restarts too
             if (Cinematics.BossTest.HandleDeath()) yield break;    // a boss test scene: just back on your feet
             if (Homestead.WolvesAtDusk.HandleDeath()) yield break; // Chapter 0: the wolves at dusk start over
+            if (Homecoming.TravellerFight.HandleDeath()) yield break;   // Chapter IX: "Prepare yourself", and the Traveller again
+            if (Homecoming.AshvaleAssault.HandleDeath()) yield break;   // Chapter IX: the assault starts over at the Hollow's mouth
+            if (Homecoming.HerFight.HandleDeath()) yield break;         // Chapter IX: her fight again, from her scene
 
             // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
             if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)
@@ -84,7 +87,7 @@ namespace Ashvale.World
                 Flags.Restore(snap.flags);
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
-                Travel(TownScene, ArriveFromDungeon);
+                Travel(DungeonManager.Current.Ninth ? AshvaleRuinsScene : TownScene, ArriveFromDungeon);   // (Chapter IX: back in ruined Ashvale)
                 yield break;
             }
             // Chapter II: died out in the Sunscar (dunes, temple, canyon) — wake in Sunwell, as you were when you left it

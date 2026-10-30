@@ -12,7 +12,8 @@ SIZE = 512
 METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.95, 0.68, 0.22)}
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
           4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 7: (0.06, 0.14, 0.09),
-          9: (0.12, 0.12, 0.14)}   # 6: the Pit, wet slate; 7: the Wildwood, deep pine
+          8: (0.10, 0.17, 0.26), 9: (0.12, 0.12, 0.14), 10: (0.26, 0.11, 0.07)}
+# 6: the Pit, wet slate; 7: the Wildwood, deep pine; 8: the Greyspine, ice slate; 9: levels; 10: Chapter IX, ash and ember
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -52,6 +53,16 @@ ICONS = [
     ("ACH_BOUNTY_HUNTER", "Chapter5/V_varek.fbx",                        7, "silver", 25, 5, 1.1, None),      # Varek Thorne
     ("ACH_THROUGH_FIRE",  "ForestKit/FK_DeadTree.fbx",                   7, "silver", 20, 5, 1.0, "blaze"),   # the fen fire: a dead tree in flames
     ("ACH_CHAPTER_7",     "ForestKit/FK_AncientTree.fbx",                7, "gold",   20, 5, 1.0, None),      # the Wildwood: an ancient of the old wood
+    ("ACH_PACKED",        "GreyspineKit/GK_Pack.fbx",                    8, "bronze", 30, 15, 1.0, None),      # Bram's manifest: the pack, full
+    ("ACH_EMBERFALL",     "GreyspineKit/GK_Brazier.fbx",                 8, "bronze", 30, 15, 1.0, "bowlfire"),    # Emberfall: a brazier burning in the snow
+    ("ACH_SILENT_MINE",   "GreyspineKit/GK_MineCart.fbx",                8, "silver", 35, 20, 1.0, None),      # the silent mine
+    ("ACH_GOLEM_KEPT",    "Resources/Creatures/Golem.fbx",               8, "silver", 25, 5, 1.1, None),       # what the golem kept
+    ("ACH_CHAPTER_8",     "GreyspineKit/GK_SnowPine.fbx",                8, "gold",   20, 5, 1.0, "moon"),     # the Greyspine: a snowed pine under the moon
+    ("ACH_RECOGNISED",    "amulet",                                      10, "silver", 0, 0, 1.0, None),      # the medallion falls
+    ("ACH_BROKE_THROUGH", "Chapter5/V_c9_soldier.fbx",                   10, "silver", 25, 5, 1.1, None),     # the army at Ashvale
+    ("ACH_LOST_AT_RIVER", "Resources/Creatures/Hound.fbx",               10, "silver", 35, 10, 1.0, "waves"), # the dogs lose the scent at the river
+    ("ACH_VAELORS_PUPIL", "Props/Homestead/Dummy.fbx",                   10, "silver", 25, 5, 1.0, None),     # Vaelor's three lessons
+    ("ACH_CHAPTER_9",     "Props/Ashvale/Ruins/AVR_WallStump.fbx",       10, "gold",   30, 15, 1.0, "blaze"), # Ashvale again: its walls burning
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),
@@ -271,6 +282,26 @@ def build_symbol(kind, c, chapter):
         # the tip knocked a little off the line of the blade, a gap at the break
         tip.rotation_euler = (0, math.radians(-31), 0); tip.location = (0.5 - 0.09, -0.5, -1.45 + 0.12)
         return None
+    if kind == "amulet":
+        # Recognised: Vaelor's medallion falling, its chain broken, the rune on it lit
+        rune = mat("ACH_Rune", (0.7, 0.6, 1.0), 0.4, 0, (0.6, 0.5, 1.0), 6.0)
+        bm = bmesh.new()
+        vs = bmesh.ops.create_cone(bm, cap_ends=True, segments=48, radius1=0.6, radius2=0.6, depth=0.12)["verts"]
+        bmesh.ops.rotate(bm, cent=Vector((0, 0, 0)), matrix=Matrix.Rotation(math.radians(90), 4, 'X'), verts=vs)
+        d = mesh_ob("Disc", bm, c, gold); d.location = (0, -0.4, -0.2); d.rotation_euler = (0, math.radians(-15), 0)
+        d.modifiers.new("b", 'BEVEL').width = 0.03
+        bm = bmesh.new()
+        for i in range(3):   # a three-armed rune
+            a = i * math.tau / 3 + math.radians(90)
+            bm_box(bm, (math.cos(a) * 0.2, 0, math.sin(a) * 0.2), (0.07, 0.04, 0.42), Matrix.Rotation(-a + math.radians(90), 4, 'Y'))
+        r = mesh_ob("Rune", bm, c, rune); r.location = (0, -0.48, -0.2); r.rotation_euler = (0, math.radians(-15), 0)
+        for k in range(9):   # the broken chain trailing up
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=12, radius1=0.09, radius2=0.09, depth=0.03)
+            l = mesh_ob("Link", bm, c, gold)
+            l.location = (0.12 + k * 0.08 + math.sin(k * 0.9) * 0.05, -0.4, 0.5 + k * 0.13)
+            l.rotation_euler = (math.radians(90) if k % 2 else 0, 0, math.radians(30))
+            l.modifiers.new("w", 'WIREFRAME').thickness = 0.04
+        return None
     if kind == "ledger":
         # the guild's register, open, with the quill laid across it
         cover = mat("ACH_Cover", (0.35, 0.12, 0.08), 0.6); page = mat("ACH_Page", (0.92, 0.88, 0.76), 0.8)
@@ -362,6 +393,12 @@ def extras(kind, c):
         for i, (x, h) in enumerate(((-0.25, 0.9), (0.1, 1.25), (0.35, 0.8))):
             bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.22, radius2=0.0, depth=h)
             f = mesh_ob("Flame", bm, c, fl); f.location = (x, -1.2, -0.15 + h / 2); f.rotation_euler = (math.radians(90 - 90), 0, 0)
+    elif kind == "bowlfire":
+        # flames standing up out of a brazier's bowl (Emberfall)
+        fl = mat("ACH_BowlFire", (1, 0.55, 0.15), 0.5, 0, (1, 0.4, 0.08), 8.0)
+        for i, (x, h) in enumerate(((-0.3, 0.7), (-0.02, 1.1), (0.3, 0.8), (0.14, 0.5), (-0.17, 0.5))):
+            bm = bmesh.new(); bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.2, radius2=0.0, depth=h)
+            f = mesh_ob("Flame", bm, c, fl); f.location = (x, -2.0, 0.85 + h / 2)
     elif kind == "blaze":
         # the fen fire round a tree's foot: tongues of flame of all sizes, the tallest licking up the trunk, sparks over
         fl = mat("ACH_Blaze", (1, 0.42, 0.06), 0.5, 0, (1, 0.3, 0.03), 5.0)

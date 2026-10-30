@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_mountain_cat
   displayName: Mountain Cat
   tags: 4
-  maxHealth: 85
+  maxHealth: 178
   armor: 4
   resistances:
   - type: 1
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 15
+  attackDamage: 28
   attackRange: 1.3
   windup: 0.35
   recovery: 0.4

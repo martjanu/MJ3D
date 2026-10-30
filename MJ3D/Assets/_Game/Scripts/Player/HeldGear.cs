@@ -176,7 +176,7 @@ namespace Ashvale.Player
         }
 
         /// <summary>How far a modelled weapon tips forward in the fist (staffs and long hafts stand up straighter).</summary>
-        static float ModelPitch(string id) => id.Contains("staff") ? 8f : id.Contains("axe") ? 30f : id.Contains("pickaxe") ? 35f : id.Contains("sabre") ? 45f : 50f;
+        static float ModelPitch(string id) => id.Contains("staff") ? 8f : id.Contains("axe") || id.Contains("maul") ? 30f : id.Contains("pickaxe") ? 35f : id.Contains("sabre") ? 45f : id.Contains("mossfang") ? 70f : 50f;
 
         static float Build(ItemDefinition d, Transform grip, bool right)
         {
@@ -189,6 +189,11 @@ namespace Ashvale.Player
                 var g = Object.Instantiate(model, grip);
                 g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity;
                 foreach (var c in g.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+                if (id.Contains("rootheart"))
+                {
+                    var l = new GameObject("Crystal Glow").AddComponent<Light>(); l.transform.SetParent(g.transform, false); l.transform.localPosition = new Vector3(0f, 1.4f, 0f);
+                    l.type = LightType.Point; l.color = new Color(0.45f, 1f, 0.55f); l.range = 3f; l.intensity = 1.1f; l.shadows = LightShadows.None;
+                }
                 if (id.Contains("crystal"))
                 {
                     var l = new GameObject("Crystal Glow").AddComponent<Light>(); l.transform.SetParent(g.transform, false); l.transform.localPosition = new Vector3(0f, 1.47f, 0f);

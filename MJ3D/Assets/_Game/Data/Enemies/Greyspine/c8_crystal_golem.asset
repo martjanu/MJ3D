@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_crystal_golem
   displayName: The Crystal Golem
   tags: 1
-  maxHealth: 2000
+  maxHealth: 4200
   armor: 16
   resistances:
   - type: 7
@@ -27,7 +27,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 38
+  attackDamage: 72
   attackRange: 1.8
   windup: 1.3
   recovery: 0.9

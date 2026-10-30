@@ -54,6 +54,9 @@ ARR = {
     "HomesteadDay":   dict(pads=[SLOW_STR], pulse=None, lead=FLUTE),
     "HomesteadNight": dict(pads=[WARM_PAD], lead=FLUTE),
     "TitleHomestead": dict(pads=[SLOW_STR], lead=HARP),
+    # Chapter IX (2026-10-30): Ashvale's tune in a minor key for the ruined town; the assault's drums
+    "AshvaleRuined":  dict(pads=[SLOW_STR, WARM_PAD], lead=OBOE),
+    "Assault":        dict(pads=[STRINGS, BRASS], pulse=TAIKO, lead=TRUMPET),
 }
 
 PAD_RE = re.compile(r'case MusicKind\.(\w+):\s*return Pad\("([^"]+)",\s*new\[\]\s*\{([^}]*)\},\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d)'

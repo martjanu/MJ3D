@@ -54,24 +54,7 @@ namespace Ashvale.EditorTools
             var dir = mgr.gameObject.AddComponent<SearchDirector>();
             mgr.gameObject.AddComponent<WildwoodWeather>();
             mgr.gameObject.AddComponent<ForestSounds>();
-            var dso = new SerializedObject(dir);
-            dso.FindProperty("enemyPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
-            var sp = dso.FindProperty("specs");
-            sp.arraySize = specs.Count;
-            for (int i = 0; i < specs.Count; i++)
-            {
-                var e = sp.GetArrayElementAtIndex(i); var s = specs[i];
-                e.FindPropertyRelative("kind").enumValueIndex = (int)s.kind;
-                e.FindPropertyRelative("def").objectReferenceValue = s.def;
-                e.FindPropertyRelative("sight").floatValue = s.sight;
-                e.FindPropertyRelative("torch").boolValue = s.torch;
-                e.FindPropertyRelative("nose").boolValue = s.nose;
-                e.FindPropertyRelative("caller").boolValue = s.caller;
-                e.FindPropertyRelative("peaceful").boolValue = s.peaceful;
-                e.FindPropertyRelative("knockoutXp").intValue = s.knockoutXp;
-                e.FindPropertyRelative("animal").boolValue = s.animal;
-            }
-            dso.ApplyModifiedPropertiesWithoutUndo();
+            WireDirector(dir, specs);
             var surfaces = new List<NavMeshSurface>();
             for (int r = WildwoodStory.Road; r <= WildwoodStory.Village; r++) surfaces.Add(Region(mgr.transform, r));
 
@@ -93,6 +76,29 @@ namespace Ashvale.EditorTools
             EditorBuildSettings.scenes = scenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("[Wildwood] scene built: " + ScenePath);
+        }
+
+        /// <summary>The search director's enemy prefab and the hunters' specs.</summary>
+        static void WireDirector(SearchDirector dir, List<HunterSpec> specs)
+        {
+            var dso = new SerializedObject(dir);
+            dso.FindProperty("enemyPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
+            var sp = dso.FindProperty("specs");
+            sp.arraySize = specs.Count;
+            for (int i = 0; i < specs.Count; i++)
+            {
+                var e = sp.GetArrayElementAtIndex(i); var s = specs[i];
+                e.FindPropertyRelative("kind").enumValueIndex = (int)s.kind;
+                e.FindPropertyRelative("def").objectReferenceValue = s.def;
+                e.FindPropertyRelative("sight").floatValue = s.sight;
+                e.FindPropertyRelative("torch").boolValue = s.torch;
+                e.FindPropertyRelative("nose").boolValue = s.nose;
+                e.FindPropertyRelative("caller").boolValue = s.caller;
+                e.FindPropertyRelative("peaceful").boolValue = s.peaceful;
+                e.FindPropertyRelative("knockoutXp").intValue = s.knockoutXp;
+                e.FindPropertyRelative("animal").boolValue = s.animal;
+            }
+            dso.ApplyModifiedPropertiesWithoutUndo();
         }
 
         public const string TitleScenePath = SceneDir + "/WildwoodTitle.unity";
@@ -1012,6 +1018,8 @@ namespace Ashvale.EditorTools
         // ================================================================= hunters
 
         const string EnemyDir = "Assets/_Game/Data/Enemies/Wildwood";
+        /// <summary>Where <see cref="Person"/> keeps its definitions (Chapter IX's roads have their own, stronger).</summary>
+        static string enemyDir = EnemyDir;
 
         // (balance, 2026-10-29: the hunters' damage ×1.4, the hounds faster and harder, Varek 1000 HP and his hound 200)
         /// <summary>The hunters' enemy definitions (stand-in looks from the Vellmark people until step C8 makes their
@@ -1061,7 +1069,7 @@ namespace Ashvale.EditorTools
 
         static EnemyDefinition Person(string id, string name, string visual, float hp, float dmg, float speed, float armor, int xp)
         {
-            string path = EnemyDir + "/" + id + ".asset";
+            string path = enemyDir + "/" + id + ".asset";
             var d = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(path);
             if (d == null) { d = ScriptableObject.CreateInstance<EnemyDefinition>(); AssetDatabase.CreateAsset(d, path); }
             d.id = id; d.displayName = name;
@@ -1140,11 +1148,11 @@ namespace Ashvale.EditorTools
             twin.SetActive(false);
         }
 
-        static void Trees(Transform parent, int index, List<Vector3[]> paths, List<Vector4> keepClear)
+        static void Trees(Transform parent, int index, List<Vector3[]> paths, List<Vector4> keepClear, int count = 0)
         {
             var f = new GameObject("Trees").transform; f.SetParent(parent, false);
             var rng = new System.Random(7000 + index);
-            int want = index == WildwoodStory.Marsh ? 420 : index == WildwoodStory.Village ? 260 : index == WildwoodStory.OldForest ? 520 : 700, n = 0;
+            int want = count > 0 ? count : index == WildwoodStory.Marsh ? 420 : index == WildwoodStory.Village ? 260 : index == WildwoodStory.OldForest ? 520 : 700, n = 0;
             for (int i = 0; i < want * 6 && n < want; i++)
             {
                 var p = new Vector3((float)(rng.NextDouble() * 2 - 1) * (Half - 3f), 0f, (float)(rng.NextDouble() * 2 - 1) * (Half - 3f));

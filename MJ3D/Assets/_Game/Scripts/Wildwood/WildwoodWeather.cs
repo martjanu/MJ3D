@@ -58,7 +58,7 @@ namespace Ashvale.Wildwood
             float now = AbsHour(s);
             if (s != null && !s.Flags.HasNumber(StartHourKey)) s.Flags.SetNumber(StartHourKey, Mathf.FloorToInt(now));
             float start = s != null ? s.Flags.Number(StartHourKey) : 0f;
-            bool under = wm != null && wm.Region >= WildwoodStory.Village;   // the hamlet is under the hill
+            bool under = wm != null && !WildwoodStory.Ch9 && wm.Region >= WildwoodStory.Village;   // the hamlet is under the hill
             bool raining = !Cinematics.Cutscene.Active && !under && RainAt(s != null ? s.WorldSeed : 7, now, start);
             RainStrength = Mathf.MoveTowards(RainStrength, raining ? 1f : 0f, Time.deltaTime * 0.12f);
             if (wm != null) wm.Rain = RainStrength;

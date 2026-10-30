@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_crystal_beetle
   displayName: Crystal Beetle
   tags: 4
-  maxHealth: 90
+  maxHealth: 189
   armor: 6
   resistances:
   - type: 1
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 12
+  attackDamage: 23
   attackRange: 1
   windup: 0.3
   recovery: 0.4

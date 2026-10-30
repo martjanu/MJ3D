@@ -33,6 +33,7 @@ namespace Ashvale.Skills
                 case SkillKind.WardOfThorns: WildSpells.WardOfThorns(s, hero); break;
                 case SkillKind.Hailstorm: hero.StartCoroutine(WildSpells.Hailstorm(s, hero, aim)); break;
                 case SkillKind.WarmthAura: WarmthAura(s, hero); break;
+                case SkillKind.Fold: hero.StartCoroutine(FoldSpell.Cast(s, hero, aim)); break;
             }
         }
 
@@ -46,7 +47,7 @@ namespace Ashvale.Skills
         }
 
         /// <summary>Why this can't be cast right now (said, and no mana is spent), or null.</summary>
-        public static string CantCast(SkillDefinition s, Hero hero, Vector3 aim) => PitSpells.CantCast(s, hero, aim);
+        public static string CantCast(SkillDefinition s, Hero hero, Vector3 aim) => s.kind == SkillKind.Fold ? FoldSpell.CantCast(s, hero, aim) : PitSpells.CantCast(s, hero, aim);
 
         static DamageInfo Damage(SkillDefinition s, Hero hero, float multiplier = 1f)
         {

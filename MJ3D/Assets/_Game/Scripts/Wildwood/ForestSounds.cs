@@ -36,7 +36,7 @@ namespace Ashvale.Wildwood
             var hero = Hero.Current;
             if (wm == null || hero == null || Cinematics.Cutscene.Active) return;
             Vector3 h = hero.transform.position;
-            if (wm.Region >= WildwoodStory.Village) { Murmur(h); return; }
+            if (!WildwoodStory.Ch9 && wm.Region >= WildwoodStory.Village) { Murmur(h); return; }
             var s = GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             bool night = Stealth.Daylight(hour) < 0.6f, wet = wm.Rain > 0.2f;

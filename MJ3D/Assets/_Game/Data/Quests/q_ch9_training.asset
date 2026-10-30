@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch9_training
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch9_training
+  title: Vaelor's Lessons
+  description: 'Vaelor won''t take you anywhere until you can keep up. Three lessons:
+    the fold, a duel, and holding your focus while the air fights you.'
+  main: 0
+  giver: npc_c9_vaelor
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch9_train_course
+    count: 1
+    text: Run the teleport course
+  - kind: 5
+    key: ch9_train_duel
+    count: 1
+    text: Duel Vaelor
+  - kind: 5
+    key: ch9_train_focus
+    count: 1
+    text: Hold your focus
+  reward:
+    gold: 0
+    xp: 2000
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 0
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

@@ -92,6 +92,10 @@ namespace Ashvale.Items
         [Min(0)] public float restoreHealth;
         [Min(0)] public float restoreMana;
         [Min(0)] public float restoreStamina;
+        [Tooltip("Potions: at least this share of max health (0.15 = 15%); the larger of this and restoreHealth heals, so they keep up at high levels.")]
+        [Range(0f, 1f)] public float restoreHealthShare;
+        [Tooltip("Potions: at least this share of max mana; the larger of this and restoreMana restores.")]
+        [Range(0f, 1f)] public float restoreManaShare;
         [Tooltip("Food: share of the hunger bar restored (0.35 = 35%).")]
         [Range(0f, 1f)] public float restoreHunger;
         [Tooltip("0 = instant; otherwise the restore is spread over this many seconds.")]
@@ -202,6 +206,11 @@ namespace Ashvale.Items
         public bool IsEquippable => slot != EquipSlot.None;
         public bool IsStackable => maxStack > 1;
         public bool IsConsumable => category == ItemCategory.Consumable;
+
+        /// <summary>What a restore gives a pool of <paramref name="max"/>: the flat amount or the share of the max, whichever is larger.</summary>
+        public static float Restore(float flat, float share, float max) => Mathf.Max(flat, share * Mathf.Max(0f, max));
+        public float HealthFor(float maxHealth) => Restore(restoreHealth, restoreHealthShare, maxHealth);
+        public float ManaFor(float maxMana) => Restore(restoreMana, restoreManaShare, maxMana);
         public bool Breakable => maxDurability > 0f;
     }
 }

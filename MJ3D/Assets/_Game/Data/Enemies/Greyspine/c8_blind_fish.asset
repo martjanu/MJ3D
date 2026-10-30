@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_blind_fish
   displayName: Blind Cave Fish
   tags: 4
-  maxHealth: 55
+  maxHealth: 115
   armor: 0
   resistances: []
   moveSpeed: 4.2
@@ -25,7 +25,7 @@ MonoBehaviour:
   packAlertRadius: 8
   isRanged: 0
   attackType: 0
-  attackDamage: 12
+  attackDamage: 23
   attackRange: 0.9
   windup: 0.4
   recovery: 0.4

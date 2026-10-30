@@ -156,5 +156,19 @@ namespace Ashvale.World
             Flags.SetNumber(Mountain.GreyspineStory.RegionKey, Mountain.GreyspineStory.Foothills);
             Travel(GreyspineScene, ArriveChapter8);
         }
+
+        /// <summary>Chapter IX: Ashvale again (right after Chapter VIII's card, or Continue on a save made at its end). The
+        /// quest log starts clean except what carries on; the meadows at the foot of the Greyspine, no stars yet.</summary>
+        public void BeginChapter9()
+        {
+            Flags.Set(Homecoming.HomecomingStory.Started, true);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch9"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Flags.SetNumber(Homecoming.HomecomingStory.RegionKey, Homecoming.HomecomingStory.Meadows);
+            Flags.SetNumber(Homecoming.HomecomingStory.StarsKey, 0);
+            Flags.SetNumber(Homecoming.HomecomingStory.PeakKey, 0);
+            Travel(WestlandsScene, ArriveChapter9);
+        }
     }
 }

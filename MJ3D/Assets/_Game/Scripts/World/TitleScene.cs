@@ -45,6 +45,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter9()) return 9;
             if (SaveInChapter8()) return 8;
             if (SaveInChapter7()) return 7;
             if (SaveInChapter6()) return 6;
@@ -124,10 +125,26 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
-        /// <summary>The saved game has reached Chapter VIII (the Greyspine).</summary>
+        /// <summary>The saved game has reached Chapter IX (Ashvale again).</summary>
+        public static bool SaveInChapter9()
+        {
+            if (DebugChapter > 0) return DebugChapter == 9;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.WestlandsScene || d.scene == GameSession.AshvaleRuinsScene
+                    || (d.flags != null && d.flags.Contains(Homecoming.HomecomingStory.Started));
+            }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>The saved game has reached Chapter VIII (the Greyspine) and not gone on to IX.</summary>
         public static bool SaveInChapter8()
         {
             if (DebugChapter > 0) return DebugChapter == 8;
+            if (SaveInChapter9()) return false;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -142,7 +159,7 @@ namespace Ashvale.World
         public static bool SaveInChapter7()
         {
             if (DebugChapter > 0) return DebugChapter == 7;
-            if (SaveInChapter8()) return false;
+            if (SaveInChapter8() || SaveInChapter9()) return false;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -190,6 +207,13 @@ namespace Ashvale.World
                 // Chapter 0: the homestead in the forest on a soft morning, the camera circling the house
                 DayNightLighting.PreviewHour = 7.5f;
                 yield return StartCoroutine(LoadHomestead());
+                yield break;
+            }
+            if (SaveInChapter9() && Application.CanStreamedLevelBeLoaded(GameSession.AshvaleRuinsScene))
+            {
+                // Chapter IX: Ashvale damaged, in the evening, a little smoke still rising
+                DayNightLighting.PreviewHour = 18.6f;
+                yield return StartCoroutine(LoadAshvaleRuins());
                 yield break;
             }
             if (SaveInChapter8())
@@ -327,6 +351,20 @@ namespace Ashvale.World
             foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
             center = Homestead.HomesteadMap.House + Vector3.up * 2f;
             radius = 34f; height = 12f; sideOffset = 6f;
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>Chapter IX: ruined Ashvale behind the menu — a slow circle over the square, the fallen houses and the smoke.</summary>
+        IEnumerator LoadAshvaleRuins()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.AshvaleRuinsScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            center = new Vector3(-6f, 3f, -10f);
+            radius = 44f; height = 20f; sideOffset = 8f;
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

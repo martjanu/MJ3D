@@ -30,6 +30,9 @@ namespace Ashvale.EditorTools
             "varek", "maren", "rogue_runner", "rogue_archer", "rogue_thief", "council", "messenger" };
         /// <summary>Chapter VIII's people (Blender/tools/ch8_people.py, 2026-10-29): Wren Morne, Vaelor's sister.</summary>
         public static readonly string[] Chapter8 = { "wren" };
+        /// <summary>Chapter IX's people (Blender/tools/ch9_people.py, 2026-10-30): the government's army in white and gold
+        /// (soldier, archer, battle mage, commander) and the two girls as the government's battle mage.</summary>
+        public static readonly string[] Chapter9 = { "c9_soldier", "c9_army_archer", "c9_battle_mage", "c9_commander", "c9_elin_mage", "c9_lira_mage" };
         /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
         public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
             "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
@@ -47,6 +50,8 @@ namespace Ashvale.EditorTools
             ["ww_guard"] = "2H_Melee_Attack_Stab", ["ww_tracker"] = "1H_Melee_Attack_Chop", ["varek"] = "1H_Ranged_Shoot", ["maren"] = "1H_Melee_Attack_Stab",
             ["rogue_runner"] = "Dualwield_Melee_Attack_Slice", ["rogue_archer"] = "1H_Ranged_Shoot", ["rogue_thief"] = "1H_Melee_Attack_Stab",
             ["wren"] = "Spellcast_Shoot",
+            ["c9_soldier"] = "1H_Melee_Attack_Slice_Diagonal", ["c9_army_archer"] = "1H_Ranged_Shoot", ["c9_battle_mage"] = "Spellcast_Shoot",
+            ["c9_commander"] = "1H_Melee_Attack_Chop", ["c9_elin_mage"] = "Spellcast_Shoot", ["c9_lira_mage"] = "Spellcast_Shoot",
         };
 
         [MenuItem("Ashvale/Build Chapter VII people (hunters, Varek, the hamlet, the council)")]
@@ -61,6 +66,13 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
             BuildSome(Chapter8);
+        }
+
+        [MenuItem("Ashvale/Chapter 9/Build Chapter IX people (the army, her battle-mage look)")]
+        public static void BuildChapter9()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Chapter9);
         }
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>

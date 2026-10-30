@@ -71,6 +71,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter8 Greyspine/GreyspineCaves.unity
     guid: 1f295fa7da4cb10479db721a95146839
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter9 Ashvale/Westlands.unity
+    guid: 6e43e55fd82c83f42aafacffcf53d242
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter9 Ashvale/AshvaleRuins.unity
+    guid: 2c2bf1fe5f1540c46a7c89b2ffb223c0
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

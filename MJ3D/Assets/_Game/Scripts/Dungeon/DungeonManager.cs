@@ -139,6 +139,7 @@ namespace Ashvale.Dungeon
             bool loading = session != null && session.ArrivalId == GameSession.ArriveLoad;
             bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
             if (IsHollow) State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
+            if (IsHollow && Ninth && session != null) State = NinthState(session);
             else
             {
                 // expeditions: generated once per new game from the world seed, always the same layout afterwards
@@ -183,7 +184,7 @@ namespace Ashvale.Dungeon
             }
             if (target < 1)
             {
-                if (GameSession.Current != null) GameSession.Current.Travel(IsHollow ? GameSession.TownScene : exitScene, IsHollow ? GameSession.ArriveFromDungeon : exitArrival);
+                if (GameSession.Current != null) GameSession.Current.Travel(IsHollow ? (Ninth ? GameSession.AshvaleRuinsScene : GameSession.TownScene) : exitScene, IsHollow ? GameSession.ArriveFromDungeon : exitArrival);
                 else UIMessageEvent.Show("There is no town in this test scene.");
                 return;
             }
@@ -296,7 +297,8 @@ namespace Ashvale.Dungeon
                 if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
                 else diff.totalEnemies = Layout.enemies.Count;
                 if (!IsBossFloor) EnsureQuestEnemies(diff);
-                if (IsBossFloor) SpawnBoss(diff); else if (!Handmade(floor)) SpawnEnemies(diff);
+                if (IsBossFloor) { if (Ninth) SpawnTraveller(); else SpawnBoss(diff); } else if (!Handmade(floor)) SpawnEnemies(diff);
+                if (Ninth) NinthDress(floor, first);
                 if (IsHold) HoldStage(floor);
                 if (!IsHollow && floor == LastFloor) { SpawnExpeditionBoss(); PlaceLastFloorFind(); }
                 if (!IsHollow && miniBoss != null && floor == miniBossFloor) TempleFeatures.SpawnWarden(enemyPrefab, miniBoss, Layout, enemiesRoot, staging);

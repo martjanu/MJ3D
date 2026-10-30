@@ -12,7 +12,7 @@ namespace Ashvale.Mountain
     public class GasPocket : MonoBehaviour
     {
         public float radius = 4f;
-        public float poisonPerSecond = 7f;
+        public float poisonPerSecond = 13f;
 
         static readonly Color Haze = new Color(0.62f, 0.66f, 0.38f, 0.32f);
         float nextHiss, nextTick;

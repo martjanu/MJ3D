@@ -25,6 +25,12 @@ namespace Ashvale.Wildwood
         public const string HideSleepService = "c7_hide_sleep";
 
         [SerializeField] WildwoodTuning tuning = new WildwoodTuning();
+        [Tooltip("7: the Wildwood. 9: Chapter IX's roads (the Westlands: west to Ashvale, then the flight home).")]
+        [SerializeField] int chapter = 7;
+        [Tooltip("Chapter IX: Vaelor, at the hero's side through the flight.")]
+        [SerializeField] Npc.NpcDefinition companion;
+        public int Chapter => chapter;
+        bool Ninth => chapter == 9;
         public WildwoodTuning Tuning => tuning;
         public SearchLevel Search { get; private set; }
         public int Region => WildwoodStory.Region;
@@ -72,6 +78,7 @@ namespace Ashvale.Wildwood
         {
             if (Current == this) Current = null;
             Survival.HeroDesertNeeds.ThirstOnly = false;
+            AI.EnemyAI.GlobalDamageMultiplier = 1f;
         }
 
         IEnumerator Start()
@@ -83,11 +90,19 @@ namespace Ashvale.Wildwood
             Search = new SearchLevel(tuning, f != null ? f.Number(WildwoodStory.StarsKey) / 100f : 0f,
                 f != null ? f.Number(WildwoodStory.PeakKey) / 100f : 0f, WildwoodStory.Has(WildwoodStory.AtFive));
             Search.ShookThemOff += () => WildwoodStory.Mark(WildwoodStory.ShookFive);
-            Activate(Region);
             bool loading = s != null && s.ArrivalId == GameSession.ArriveLoad;
+            if (Ninth && s != null && s.ArrivalId == Homecoming.HomecomingStory.ArriveFlight)
+            {
+                // out of Ashvale at last: the flight begins at the Ashwood's edge, five stars and the army behind
+                s.Flags.SetNumber(Homecoming.HomecomingStory.RegionKey, Homecoming.HomecomingStory.Woods);
+                Search = new SearchLevel(tuning, WildwoodTuning.MaxStars, WildwoodTuning.MaxStars, true);
+                Search.ShookThemOff += () => WildwoodStory.Mark(WildwoodStory.ShookFive);
+            }
+            Activate(Region);
             if (loading) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
             else PlaceAtStart();
             if (s == null) yield break;
+            if (Ninth) { yield return StartNinth(s, loading); yield break; }
             if (WildwoodStory.Has(WildwoodStory.Done)) { UI.StoryScreen.ShowChapterSevenEnding(); yield break; }   // a save made at the chapter's end
             if (s.Quests.StateOf(WildwoodStory.QuestVillage) == Quests.QuestState.Unavailable) s.StartQuest(WildwoodStory.QuestVillage);
             if (Region >= WildwoodStory.Village) HamletStory.Reached();   // its people came out before the quest log was ready
@@ -97,6 +112,43 @@ namespace Ashvale.Wildwood
             if (!loading) { yield return null; SaveHere(Region * 10); }   // the region's story save (the chapter's first)
             if (Region == WildwoodStory.Road) Cinematics.WildwoodScenes.Opening();   // once a game: the council, the posters, the river, Nyx
         }
+
+        /// <summary>Chapter IX's roads: the quests, the first story save, the opening (once), the flight's five stars.</summary>
+        IEnumerator StartNinth(GameSession s, bool loading)
+        {
+            Survival.HeroDesertNeeds.ThirstOnly = true;
+            bool flight = Homecoming.HomecomingStory.InFlight;
+            string q = flight ? Homecoming.HomecomingStory.QuestEscape : Homecoming.HomecomingStory.QuestHome;
+            if (s.Quests.StateOf(q) == Quests.QuestState.Unavailable) s.StartQuest(q);
+            PinFlight();
+            Companion();
+            s.Arrived(flight ? "The Flight" : "West of the Greyspine", WildwoodStory.RegionName(Region));
+            if (!loading) { yield return null; SaveHere(Region * 10); }
+            if (!Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.SawOpening) && Region == Homecoming.HomecomingStory.Meadows)
+                Cinematics.HomecomingScenes.Opening();
+        }
+
+        /// <summary>Chapter IX's flight: Vaelor beside the hero (brought out, or brought along into the next region).</summary>
+        void Companion()
+        {
+            if (!Ninth || !Homecoming.HomecomingStory.InFlight || Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.ReachedHome)) return;
+            Homecoming.VaelorCompanion.Join(companion, ActiveRegion != null ? ActiveRegion.transform : transform);
+        }
+
+        /// <summary>The flight (regions 3–5): five stars and no let-up until the river by night breaks the dogs' trail.</summary>
+        void PinFlight()
+        {
+            if (Search == null) return;
+            bool pinned = Ninth && Homecoming.HomecomingStory.InFlight && !Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.LostThem);
+            if (pinned && Search.Floor < WildwoodTuning.MaxStars) Search.Pin(WildwoodTuning.MaxStars);
+            else if (!pinned && Search.Floor > 0f) Search.Pin(0f);
+            // the flight is fought, not hidden from: their blows are eased while the five stars hold (balance, 2026-10-30:
+            // a squad at full strength took a level-90 hero in under 30 s, and three regions of it lie ahead)
+            AI.EnemyAI.GlobalDamageMultiplier = pinned ? FlightDamage : 1f;
+        }
+
+        /// <summary>The army's and hunters' blows in the flight (five stars pinned).</summary>
+        public const float FlightDamage = 0.6f;
 
         /// <summary>One of a story item into the bag, unless he has it already.</summary>
         static void Give(string id)
@@ -169,7 +221,19 @@ namespace Ashvale.Wildwood
                 }
             }
             seenFlag = false; firstSightFlag = false; InCover = false;
+            if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
             if (Time.frameCount % 15 == 0) Persist();
+        }
+
+        /// <summary>Chapter IX: wading the long river by night throws the dogs off; from then on the stars can fall.</summary>
+        void RiverByNight(GameSession s)
+        {
+            if (Region != Homecoming.HomecomingStory.River || Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.LostThem)) return;
+            if (s == null || !s.Clock.IsNight || !WildwoodWater.HeroIn) return;
+            Homecoming.HomecomingStory.Mark(Homecoming.HomecomingStory.LostThem);
+            Trail.Break();
+            PinFlight();
+            UIMessageEvent.Show("Through the black water, waist-deep, in the dark. Behind you the dogs run up and down the bank, baying at nothing. They've lost you.", new Color(0.75f, 0.85f, 1f));
         }
 
         /// <summary>The stars into the story flags (only when they changed), so any save carries them.</summary>
@@ -219,8 +283,26 @@ namespace Ashvale.Wildwood
         /// <summary>The hero walked out of <paramref name="from"/>: on to the next region (once; never back).</summary>
         public void LeaveRegion(WildwoodRegion from)
         {
-            if (changing || from == null || from.index != Region || Region >= WildwoodStory.Village) return;
+            if (changing || from == null || from.index != Region) return;
+            if (Ninth)
+            {
+                if (Region == Homecoming.HomecomingStory.Farmsteads) { LeaveFor(GameSession.AshvaleRuinsScene, Homecoming.HomecomingStory.ArriveFromRoad); return; }
+                if (Region == Homecoming.HomecomingStory.LakeShore) { LeaveFor(GameSession.HomesteadScene, Homecoming.HomecomingStory.ArriveHome); return; }
+                StartCoroutine(NextRegion(Region + 1));
+                return;
+            }
+            if (Region >= WildwoodStory.Village) return;
             StartCoroutine(NextRegion(Region + 1));
+        }
+
+        /// <summary>Chapter IX: off the roads into another scene (Ashvale; home), saved where he stands first.</summary>
+        void LeaveFor(string scene, string arrival)
+        {
+            if (!Application.CanStreamedLevelBeLoaded(scene)) { UIMessageEvent.Show("The way on isn't built yet.", new Color(0.9f, 0.8f, 0.6f)); return; }
+            changing = true;
+            Persist();
+            var s = GameSession.Current;
+            if (s != null) s.Travel(scene, arrival);
         }
 
         IEnumerator NextRegion(int next)
@@ -247,9 +329,11 @@ namespace Ashvale.Wildwood
             if (hero != null) hero.Movement.AcceptInput = true;
             EventBus.Publish(new FadeRequestEvent { dark = false });
             changing = false;
-            if (s != null) s.Arrived("The Wildwood", WildwoodStory.RegionName(next));
+            if (s != null) s.Arrived(Ninth ? (Homecoming.HomecomingStory.InFlight ? "The Flight" : "West of the Greyspine") : "The Wildwood", WildwoodStory.RegionName(next));
+            PinFlight();
+            Companion();
             SaveHere(next * 10);
-            if (next >= WildwoodStory.Pines && next <= WildwoodStory.OldForest) Cinematics.RegionScene.Play(next);   // and Varek behind him
+            if (!Ninth && next >= WildwoodStory.Pines && next <= WildwoodStory.OldForest) Cinematics.RegionScene.Play(next);   // and Varek behind him
         }
     }
 }

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c8_cave_spider
   displayName: Mine Spider
   tags: 4
-  maxHealth: 70
+  maxHealth: 147
   armor: 2
   resistances:
   - type: 1
@@ -29,7 +29,7 @@ MonoBehaviour:
   packAlertRadius: 9
   isRanged: 0
   attackType: 0
-  attackDamage: 12
+  attackDamage: 23
   attackRange: 1.1
   windup: 0.45
   recovery: 0.4

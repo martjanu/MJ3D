@@ -9,8 +9,7 @@ using UnityEngine;
 namespace Ashvale.Cinematics
 {
     // Chapter VIII's way through the mountains (ashvale-chapter8-design.md, "Cutscenes"): the way in, the first snow,
-    // Emberfall and Wren, the golem waking, the cave-in, the waterfall, leaving Emberfall, the way down and Ashvale
-    // burned. The secret room is in GreyspineCutscenes.cs.
+    // Emberfall and Wren, the golem waking, the cave-in, the waterfall, leaving Emberfall, the way down and time to go home. The secret room is in GreyspineCutscenes.cs.
 
     /// <summary>8.1 Into the mountains: from behind him on the last of the road, up and out over the foothills to the
     /// snow on the peaks.</summary>
@@ -276,7 +275,7 @@ namespace Ashvale.Cinematics
     }
 
     /// <summary>8.8 The way down (the far edge, with ropes, pitons and Vaelor's map): a piton hammered in, the rope over,
-    /// and down the face along the line on his map into the cloud. Then Ashvale (<see cref="AshvaleBurnedScene"/>).</summary>
+    /// and down the face along the line on his map into the cloud. Then the last look west (<see cref="TimeToGoHomeScene"/>).</summary>
     public class DescentScene : GreyScene
     {
         static Transform edgeAt;
@@ -310,15 +309,16 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
-            if (!CutsceneGallery.Active) AshvaleBurnedScene.Play();
+            if (!CutsceneGallery.Active) TimeToGoHomeScene.Play();
         }
     }
 
-    /// <summary>8.9 Ashvale burned (the chapter's last scene): out of the cloud on the far side, the valley opens below,
-    /// and where Ashvale should be there's smoke. Then the chapter's card.</summary>
-    public class AshvaleBurnedScene : GreyScene
+    /// <summary>8.9 Time to go home (the chapter's last scene; the user, 2026-10-29): at the foot of the face, out of the
+    /// cloud, he unrolls Vaelor's map and looks out over the meadows to the west. Ashvale is somewhere out there, two
+    /// days off. Then the chapter's card. (What has become of Ashvale is Chapter IX's to show.)</summary>
+    public class TimeToGoHomeScene : GreyScene
     {
-        public static void Play() => Launch<AshvaleBurnedScene>("Ashvale Burned");
+        public static void Play() => Launch<TimeToGoHomeScene>("Time to Go Home");
 
         protected override IEnumerator Run()
         {
@@ -329,39 +329,19 @@ namespace Ashvale.Cinematics
             var edge = Object.FindFirstObjectByType<FinalDescent>();
             Vector3 e = edge != null ? edge.transform.position : hero.position;
             Vector3 f = edge != null ? Flat(edge.transform.forward) : Flat(hero.forward), r = Vector3.Cross(Vector3.up, f);
-            // on a ledge below the cloud, the valley far out ahead: the smoke of a burned town
-            Vector3 ledge = e + f * 9f + Up(-30f);
-            if (Physics.Raycast(e + f * 9f + Up(5f), Vector3.down, out var ground, 200f, ~0, QueryTriggerInteraction.Ignore)) ledge = ground.point;   // the foot of the face
-            hero.position = ledge; Face(hero, ledge + f * 10f);
-            Vector3 town = ledge + f * 120f + r * -30f + Up(-12f);
-            for (int i = 0; i < 5; i++) Smoke(town + new Vector3(Random.Range(-30f, 30f), 0f, Random.Range(-20f, 20f)), 1f + i * 0.2f);
-            var embers = new GameObject("Embers").AddComponent<Light>(); embers.transform.SetParent(actors, false); embers.transform.position = town + Up(8f);
-            embers.type = LightType.Point; embers.range = 120f; embers.intensity = 6f; embers.color = new Color(1f, 0.45f, 0.15f); embers.shadows = LightShadows.None;
-            StartCoroutine(cs.Shot(() => ledge - f * 3f + r * 1.5f + Up(2f), () => ledge - f * 4f + r * 2f + Up(3f), () => Head(hero), () => town + Up(30f), 44f, 34f, 10f, 0.003f));
+            Vector3 foot = e + f * 9f + Up(-30f);
+            if (Physics.Raycast(e + f * 9f + Up(5f), Vector3.down, out var ground, 200f, ~0, QueryTriggerInteraction.Ignore)) foot = ground.point;   // the foot of the face
+            hero.position = foot; Face(hero, foot + f * 10f);
+            // behind him, low, looking past him out over the open country
+            StartCoroutine(cs.Shot(() => foot - f * 5f + r * 2.4f + Up(3f), () => foot - f * 4.2f + r * 2f + Up(2.4f), () => foot + Up(1f), () => foot + f * 60f + Up(4f), 50f, 44f, 9f, 0.003f));
             yield return cs.Fade(Color.white, 0f, 2f);
-            yield return Cutscene.Wait(1.5f);
-            yield return cs.Say(heroName, "Out of the cloud. The valley. The road along the river, and the bridge, and—", HeroPitch, 0.6f);
-            yield return cs.Say(heroName, "That smoke. That's where Ashvale is.", HeroPitch, 0.8f);
-            StartCoroutine(cs.Shot(() => ledge + f * 3f + r * 1f + Up(1.6f), () => ledge + f * 2.5f + r * 0.8f + Up(1.6f), () => Head(hero), () => Head(hero), 36f, 32f, 6f, 0.002f));
-            yield return cs.Say(heroName, "Who did this?", HeroPitch, 1.4f);
+            yield return cs.Say(heroName, "Down. Every bone I've got aches... but I'm down.", HeroPitch, 0.6f);
+            var anim = Anim(hero); if (anim != null) anim.SetTrigger("Interact");   // the map out of his pack, unrolled
+            AudioDirector.Play(SfxKind.Pickup, 0.5f, 0.7f, hero.position);
+            yield return cs.Say(heroName, "Vaelor's line runs on from here. West, over the meadows, by the little roads.", HeroPitch, 0.6f);
+            StartCoroutine(cs.Shot(() => foot + f * 2.8f + r * 1f + Up(1.6f), () => foot + f * 2.4f + r * 0.8f + Up(1.6f), () => Head(hero), () => Head(hero), 36f, 32f, 6f, 0.002f));
+            yield return cs.Say(heroName, "Two days to Ashvale, maybe. ...All right. Time to go home.", HeroPitch, 1.4f);
             yield return cs.Fade(Color.black, 1f, 1.5f);
-        }
-
-        void Smoke(Vector3 at, float size)
-        {
-            var ps = new GameObject("Smoke").AddComponent<ParticleSystem>();
-            ps.transform.SetParent(actors, false); ps.transform.position = at;
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = ps.main; m.loop = true; m.startLifetime = 14f; m.startSpeed = new ParticleSystem.MinMaxCurve(4f, 7f) ; m.startSize = new ParticleSystem.MinMaxCurve(14f * size, 26f * size);
-            m.startColor = new Color(0.16f, 0.15f, 0.15f, 0.55f); m.maxParticles = 400; m.simulationSpace = ParticleSystemSimulationSpace.World; m.prewarm = true;
-            var em = ps.emission; em.rateOverTime = 14f;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12f; sh.radius = 6f;
-            sh.rotation = new Vector3(-90f, 0f, 0f);
-            var sz = ps.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.2f));
-            var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World; vel.x = new ParticleSystem.MinMaxCurve(2f, 4f);
-            var pr = ps.GetComponent<ParticleSystemRenderer>(); pr.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Smoke, VFX.VfxBlend.Alpha, 1f);
-            pr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            ps.Play();
         }
 
         protected override void Finish()
