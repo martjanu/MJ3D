@@ -994,7 +994,6 @@ namespace Ashvale.EditorTools
                     if (pass == 1 && tier == "house") { w = Rf(4f, 5f); dep = Rf(4.5f, 5.5f); floors = 2; }
                     float yaw = Mathf.Atan2(-toStreet.x, -toStreet.y) * Mathf.Rad2Deg;
                     // try the street-facing yaw, then the grid-aligned ones
-                    bool placed = false;
                     foreach (var y2 in new[] { yaw, 0f, 90f, 180f, 270f })
                     {
                         if (!Clear(c, w, dep, y2, d, 0.3f)) continue;
@@ -1002,7 +1001,7 @@ namespace Ashvale.EditorTools
                         if (tier == "manor") kit.Manor(parent, pos, y2, w, dep, floors, rng.NextDouble() < 0.3, "Manor");
                         else if (tier == "shack") kit.Shack(parent, pos, y2, w, dep);
                         else kit.BrickHouse(parent, pos, y2, w, dep, floors);
-                        boxes.Add((c, w, dep, y2)); houses++; placed = true;
+                        boxes.Add((c, w, dep, y2)); houses++;
                         foreach (var (at, _) in kit.doors) { var wp = pos + Quaternion.Euler(0, y2, 0) * at; spots.Add(("vm_door_" + d + "_" + houses, new Vector3(wp.x, HeightAt(wp.x, wp.z), wp.z), y2 + 180f, false)); }
                         break;
                     }

@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_aldren
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_aldren
+  nodes:
+  - id: meet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_met_aldren
+      value: 0
+    line: 'I wore that uniform for eleven years. I know what a spy looks like: he
+      looks like a hero. Prove you''re not one. Take this to Merrow. Don''t lose
+      it.'
+    choices:
+    - text: All right.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch10_note
+        value: 0
+      - kind: 4
+        key: item_c10_sealed_note
+        value: 0
+      - kind: 0
+        key: ch10_met_aldren
+        value: 0
+    onEnter: []
+  - id: news1
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_news
+      value: 2
+    - kind: 1
+      key: ch10_news_1
+      value: 0
+    line: Bram wants my notes moving. Here. Patrols on the Water Gate, the watch
+      change, the dark stretch of the lake inlet. Fenn next.
+    choices:
+    - text: To Fenn.
+      next: 
+      conditions: []
+      effects:
+      - kind: 4
+        key: item_c10_patrol_notes
+        value: 0
+      - kind: 0
+        key: ch10_news_1
+        value: 0
+    onEnter: []
+  - id: cold
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_note_opened
+      value: 0
+    - kind: 1
+      key: ch10_phase3
+      value: 0
+    line: Merrow told me. You opened it. ...At least you're bad at being a spy.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: warm
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_note_delivered
+      value: 0
+    line: Merrow says the seal was whole. All right. All right. You're one of us,
+      then. I deserted the day they burned a village for hiding a man they never
+      found.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: wait
+    entry: 1
+    entryConditions: []
+    line: Merrow. The note.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

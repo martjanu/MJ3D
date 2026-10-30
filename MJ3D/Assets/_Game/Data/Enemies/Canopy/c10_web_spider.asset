@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c10_web_spider
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c10_web_spider
+  displayName: Web Spider
+  tags: 0
+  maxHealth: 430
+  armor: 0
+  resistances: []
+  moveSpeed: 4.6
+  aggroRange: 8
+  leashRange: 35
+  relentless: 0
+  packAlertRadius: 10
+  isRanged: 0
+  attackType: 0
+  attackDamage: 40
+  attackRange: 1.2
+  windup: 0.55
+  recovery: 0.45
+  attackCooldown: 1.3
+  knockback: 0.6
+  poisonPerSecond: 10
+  poisonSeconds: 5
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 160
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: eb786f179aa14b34a888aac438de4d1e, type: 2}
+  visualPrefab: {fileID: 0}
+  visualTint: {r: 0.25, g: 0.22, b: 0.2, a: 1}
+  creature: 2
+  creatureModel: Spider
+  color: {r: 0.25, g: 0.22, b: 0.2, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 1.6

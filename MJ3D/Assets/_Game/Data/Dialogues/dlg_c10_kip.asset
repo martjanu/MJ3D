@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_kip
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_kip
+  nodes:
+  - id: meet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_met_kip
+      value: 0
+    line: You're HIM. The fourth villain! Can you really fold the air? Can you do
+      it now? ...Later? Promise?
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_met_kip
+        value: 0
+    onEnter: []
+  - id: news
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_news
+      value: 2
+    line: You're running the news? I'm the runner! ...Fine, you run it, I'll run
+      next to you. Faster than you, though.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: I've been down to the deep branches twice. Three times. Don't tell Bram.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

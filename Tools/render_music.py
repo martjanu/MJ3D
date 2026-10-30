@@ -21,6 +21,7 @@ NYLON, AC_BASS, ACCORDION, VIOLIN, CLARINET, OBOE, BASSOON = 24, 32, 21, 40, 71,
 FLUTE, RECORDER, PANFLUTE, SHAKUHACHI, WHISTLE = 73, 74, 75, 77, 78
 TRUMPET, TROMBONE, BRASS, HARPSICHORD, TUBULAR, ORGAN = 56, 57, 61, 6, 14, 19
 SITAR, SHANAI, TAIKO, WARM_PAD, CHOIR = 104, 111, 116, 89, 52
+MARIMBA, MELODIC_TOM = 12, 117
 
 # per track: pads (list), pulse (bass on the beats), lead (melody)
 ARR = {
@@ -57,6 +58,12 @@ ARR = {
     # Chapter IX (2026-10-30): Ashvale's tune in a minor key for the ruined town; the assault's drums
     "AshvaleRuined":  dict(pads=[SLOW_STR, WARM_PAD], lead=OBOE),
     "Assault":        dict(pads=[STRINGS, BRASS], pulse=TAIKO, lead=TRUMPET),
+    # Chapter X (2026-10-30; the user: warm and hopeful): the camp by day (hand drums, flute, strings), the campfire at
+    # night (nylon guitar, recorder, a warm pad), the low branches, the fire
+    "Canopy":         dict(pads=[SLOW_STR], pulse=MELODIC_TOM, lead=FLUTE),
+    "CanopyNight":    dict(pads=[WARM_PAD], pulse=NYLON, lead=RECORDER),
+    "LowBranches":    dict(pads=[STRINGS], pulse=TAIKO, lead=BASSOON),
+    "TreeFall":       dict(pads=[STRINGS, BRASS], pulse=TAIKO, lead=TRUMPET),
 }
 
 PAD_RE = re.compile(r'case MusicKind\.(\w+):\s*return Pad\("([^"]+)",\s*new\[\]\s*\{([^}]*)\},\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d)'

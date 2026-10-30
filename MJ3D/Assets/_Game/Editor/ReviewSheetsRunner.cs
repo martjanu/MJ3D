@@ -229,6 +229,8 @@ namespace Ashvale.EditorTools
 
         static string GroupFor(string id, string folder)
         {
+            if (id.Contains("_c10_") || id.StartsWith("c10_") || folder.Contains("Canopy")) return "Chapter X · the camp in the canopy";
+            if (id.Contains("_c9_") || id.StartsWith("c9_") || folder.Contains("Homecoming") || folder.Contains("Hollow9") || folder.Contains("Westlands")) return "Chapter IX · Ashvale again";
             if (id.Contains("_c8_") || id.StartsWith("c8_") || folder.Contains("Greyspine")) return "Chapter VIII · the Greyspine";
             if (id.StartsWith("npc_hamlet") || id.Contains("_c7_") || folder.Contains("Wildwood")) return "Chapter VII · the Wildwood";
             if (id.Contains("_c6_") || folder.Contains("Pit")) return "Chapter VI · the Pit";
@@ -310,6 +312,8 @@ namespace Ashvale.EditorTools
             if (d.Contains("pitkit")) return "Chapter VI · the Pit (" + dir + ")";
             if (d.Contains("forestkit")) return "Chapter VII · the Wildwood (" + dir + ")";
             if (d.Contains("greyspinekit")) return "Chapter VIII · the Greyspine (" + dir + ")";
+            if (d.Contains("ruins") || d.Contains("homebase")) return "Chapter IX · Ashvale again (" + dir + ")";
+            if (d == "canopy" || d.Contains("resources/keep")) return "Chapter X · the canopy and the Keep (" + dir + ")";
             if (d.Contains("remesh")) return "Shared · remeshed props (" + dir + ")";
             return "Shared · " + dir;
         }
@@ -317,7 +321,7 @@ namespace Ashvale.EditorTools
         static int ModelOrder(string dir)
         {
             string g = ModelGroup(dir);
-            string[] order = { "Chapter 0", "Chapter I ", "Chapter II ", "Chapter III", "Chapter IV", "Chapter V ", "Chapter VI ", "Chapter VII ", "Chapter VIII", "Shared" };
+            string[] order = { "Chapter 0", "Chapter I ", "Chapter II ", "Chapter III", "Chapter IV", "Chapter V ", "Chapter VI ", "Chapter VII ", "Chapter VIII", "Chapter IX", "Chapter X ", "Shared" };
             for (int i = 0; i < order.Length; i++) if (g.StartsWith(order[i])) return i;
             return order.Length;
         }
@@ -378,8 +382,8 @@ namespace Ashvale.EditorTools
             // the later chapters' cards (2026-10-30)
             if (story != null)
             {
-                System.Action[] cards = { StoryScreen.ShowChapterSevenEnding, StoryScreen.ShowChapterEightEnding, StoryScreen.ShowChapterNineEnding };
-                string[] names = { "VII", "VIII", "IX" };
+                System.Action[] cards = { StoryScreen.ShowChapterSevenEnding, StoryScreen.ShowChapterEightEnding, StoryScreen.ShowChapterNineEnding, StoryScreen.ShowChapterTenEnding };
+                string[] names = { "VII", "VIII", "IX", "X" };
                 for (int i = 0; i < cards.Length; i++)
                 {
                     cards[i]();

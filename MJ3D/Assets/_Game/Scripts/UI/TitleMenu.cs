@@ -76,7 +76,7 @@ namespace Ashvale.UI
             logo.fontStyle = FontStyle.Bold;
             MenuStyle.At(logo, X - 2f, 120f, 400f, 70f);
             MenuStyle.Ornament(panel, X, 198f, ColW, MenuStyle.GoldLine);
-            var sub = MenuStyle.Label("Subtitle", panel, World.TitleScene.SaveInChapter9() ? "Chapter IX · Ashvale Again" : World.TitleScene.SaveInChapter8() ? "Chapter VIII · The Greyspine" : World.TitleScene.SaveInChapter7() ? "Chapter VII · The Wildwood" : World.TitleScene.SaveInChapter0() ? "Chapter 0 · The Quiet Life" : World.TitleScene.SaveInChapter6() ? "Chapter VI · The Pit" : World.TitleScene.SaveInChapter5() ? "Chapter V · Vellmark" : World.TitleScene.SaveInChapter4() ? "Chapter IV · The Galleon" : World.TitleScene.SaveInChapter3() ? "Chapter III · Saltreach" : World.TitleScene.SaveInChapter2() ? "Chapter II · The Sunscar" : "Chapter I · The Mossfang Hollow", MenuStyle.BodyItalic, 22, MenuStyle.TextBody);
+            var sub = MenuStyle.Label("Subtitle", panel, World.TitleScene.SaveInChapter10() ? "Chapter X · The Camp in the Canopy" : World.TitleScene.SaveInChapter9() ? "Chapter IX · Ashvale Again" : World.TitleScene.SaveInChapter8() ? "Chapter VIII · The Greyspine" : World.TitleScene.SaveInChapter7() ? "Chapter VII · The Wildwood" : World.TitleScene.SaveInChapter0() ? "Chapter 0 · The Quiet Life" : World.TitleScene.SaveInChapter6() ? "Chapter VI · The Pit" : World.TitleScene.SaveInChapter5() ? "Chapter V · Vellmark" : World.TitleScene.SaveInChapter4() ? "Chapter IV · The Galleon" : World.TitleScene.SaveInChapter3() ? "Chapter III · Saltreach" : World.TitleScene.SaveInChapter2() ? "Chapter II · The Sunscar" : "Chapter I · The Mossfang Hollow", MenuStyle.BodyItalic, 22, MenuStyle.TextBody);
             MenuStyle.At(sub, X, 210f, ColW, 34f);
 
             var version = MenuStyle.Label("Version", panel, "Version " + Application.version, MenuStyle.Body, 15, MenuStyle.TextMuted);
@@ -286,6 +286,7 @@ namespace Ashvale.UI
         static string ChapterName(SaveData d)
         {
             bool F(string f) => d.flags != null && d.flags.Contains(f);
+            if (d.scene == GameSession.CanopyScene || F(Canopy.CanopyStory.Started)) return "Chapter X";
             if (d.scene == GameSession.WestlandsScene || d.scene == GameSession.AshvaleRuinsScene || F(Homecoming.HomecomingStory.Started)) return "Chapter IX";
             if (d.scene == GameSession.GreyspineScene || F(Mountain.GreyspineStory.Started)) return "Chapter VIII";
             if (d.scene == GameSession.WildwoodScene || F(Wildwood.WildwoodStory.Started)) return "Chapter VII";

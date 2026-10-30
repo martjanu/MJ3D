@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_bram
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_bram
+  nodes:
+  - id: start
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_introduce
+      value: 0
+    line: "So. The fourth villain, a kilometre up a tree. Welcome to the camp. Nobody
+      here knows you, and half of them think you're a story. Go round and introduce
+      yourself to everyone. And the smith at the armoury's been asking after you
+      \u2014 says he knows you."
+    choices:
+    - text: I'll go round.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch10_introduce
+        value: 0
+      - kind: 7
+        key: q_ch10_garrick
+        value: 0
+      - kind: 0
+        key: ch10_met_bram
+        value: 0
+    onEnter: []
+  - id: news4
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_news_3
+      value: 0
+    - kind: 1
+      key: ch10_news_done
+      value: 0
+    line: Vaelor's timing, Fenn's boats, Aldren's patrols. Ha. For the first time
+      this looks like a plan and not a wish.
+    choices:
+    - text: All of it's in.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_news_done
+        value: 0
+      - kind: 5
+        key: item_c10_patrol_notes
+        value: 1
+    onEnter: []
+  - id: council
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_phase3
+      value: 0
+    - kind: 1
+      key: ch10_war_council_held
+      value: 0
+    line: 'Everyone at the table at dusk, and we lay it out: the island, the walls,
+      the way in. Tell me when you''re ready and I''ll call them.'
+    choices:
+    - text: Call the council.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c10_council
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: gate
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_war_council_held
+      value: 0
+    - kind: 1
+      key: ch10_gate_aldren
+      value: 0
+    - kind: 1
+      key: ch10_gate_fenn
+      value: 0
+    - kind: 1
+      key: ch10_gate_bram
+      value: 0
+    line: 'One more thing before anyone sleeps. Someone has to lead the noise at
+      the Water Gate: the fire, the horns, every eye on the island pulled south.
+      Who?'
+    choices:
+    - text: Aldren. He knows the guards.
+      next: gate_a
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_gate_aldren
+        value: 0
+    - text: Fenn. He knows the water.
+      next: gate_f
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_gate_fenn
+        value: 0
+    - text: You, Bram. They'll follow you.
+      next: gate_b
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_gate_bram
+        value: 0
+    onEnter: []
+  - id: gate_a
+    entry: 0
+    entryConditions: []
+    line: Aldren it is. He'll know half the faces on that wall, and they'll know
+      his. That'll hurt. Good.
+    choices:
+    - text: Good night, Bram.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: gate_f
+    entry: 0
+    entryConditions: []
+    line: 'Fenn, then. Forty years on that lake: he''ll bring the boats in where
+      the watch can''t see them burn.'
+    choices:
+    - text: Good night, Bram.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: gate_b
+    entry: 0
+    entryConditions: []
+    line: Me. Ha. Then I'd better be loud. Go on, sleep.
+    choices:
+    - text: Good night, Bram.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_war_council_held
+      value: 0
+    line: Dawn, then. Eat something, sleep in your hammock. Nobody sleeps much the
+      night before, but try.
+    choices:
+    - text: Good night, Bram.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: idle
+    entry: 1
+    entryConditions: []
+    line: Talk to people. Run their errands. The camp trusts what it sees, not what
+      it hears.
+    choices:
+    - text: Who still needs me?
+      next: who
+      conditions: []
+      effects: []
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: who
+    entry: 0
+    entryConditions: []
+    line: Dora's always hungry, Aldren's always suspicious, Fenn's always short of
+      something. And Vaelor's been staring at those plans like they owe him money.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

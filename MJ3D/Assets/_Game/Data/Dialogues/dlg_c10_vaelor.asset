@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_vaelor
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_vaelor
+  nodes:
+  - id: meet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_met_vaelor
+      value: 0
+    line: The table's set. The island, the walls, the Keep, floor by floor. I keep
+      looking for the mistake in them, and I can't find it. That frightens me more
+      than finding one.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_met_vaelor
+        value: 0
+    onEnter: []
+  - id: news3
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_news_2
+      value: 0
+    - kind: 1
+      key: ch10_news_3
+      value: 0
+    line: 'Four boats? Then by night, two crossings each, and the Water Gate burning
+      before the second. Tell Bram: the moon''s dark in three days. That''s our night.'
+    choices:
+    - text: I'll tell him.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_news_3
+        value: 0
+    onEnter: []
+  - id: fungus
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_ember
+      value: 2
+    - kind: 4
+      key: item_c10_glow_fungus
+      value: 3
+    - kind: 1
+      key: ch10_ember_given
+      value: 0
+    line: "You have them? Good. Hold still \u2014 no, not you, the fungus. ...There.
+      Read it, and then go and light the dark storeroom by the lift. I want to know
+      it works."
+    choices:
+    - text: Thank you.
+      next: 
+      conditions: []
+      effects:
+      - kind: 5
+        key: item_c10_glow_fungus
+        value: 3
+      - kind: 4
+        key: item_book_skill_c10_ember
+        value: 0
+      - kind: 0
+        key: ch10_fungus_brought
+        value: 0
+      - kind: 0
+        key: ch10_ember_given
+        value: 0
+    onEnter: []
+  - id: why
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_ember_tested
+      value: 0
+    line: It works? Of course it works. ...Why do you need it? You'll see. It's part
+      of the plan.
+    choices:
+    - text: That's all I get?
+      next: why2
+      conditions: []
+      effects: []
+    - text: Spar with me?
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c10_spar_vaelor
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: why2
+    entry: 0
+    entryConditions: []
+    line: That's all you get. Trust me a little longer.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: ask
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_phase2
+      value: 0
+    - kind: 5
+      key: q_ch10_ember
+      value: 0
+    line: 'I need something from the deep branches: glow-fungus, three caps of it.
+      It grows where the light doesn''t. Take a torch: you''ll want one down there.'
+    choices:
+    - text: Glow-fungus. Three.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch10_ember
+        value: 0
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Not now. I'm counting walls.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

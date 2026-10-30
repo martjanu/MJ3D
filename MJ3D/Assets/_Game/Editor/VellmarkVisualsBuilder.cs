@@ -33,6 +33,7 @@ namespace Ashvale.EditorTools
         /// <summary>Chapter IX's people (Blender/tools/ch9_people.py, 2026-10-30): the government's army in white and gold
         /// (soldier, archer, battle mage, commander) and the two girls as the government's battle mage.</summary>
         public static readonly string[] Chapter9 = { "c9_soldier", "c9_army_archer", "c9_battle_mage", "c9_commander", "c9_elin_mage", "c9_lira_mage" };
+        public static readonly string[] Chapter10 = { "c10_dora", "c10_aldren", "c10_fenn", "c10_merrow", "c10_kip", "c10_stroud", "c10_graive", "c10_mire", "c10_silhouette" };
         /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
         public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
             "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
@@ -73,6 +74,13 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
             BuildSome(Chapter9);
+        }
+
+        [MenuItem("Ashvale/Chapter 10/Build Chapter X people (the camp, the governors)")]
+        public static void BuildChapter10()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Chapter10);
         }
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>

@@ -92,7 +92,7 @@ namespace Ashvale.UI
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
-                && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
+                && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -216,6 +216,24 @@ namespace Ashvale.UI
                         camp ? "You bank a tiny fire behind the stones and lie down beside it..." : "You curl up out of sight and close your eyes...",
                         camp ? "You wake by the embers. Nobody came." : "You wake stiff and cold, still hidden."));
                     if (camp) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    break;
+                }
+                case Canopy.CanopyStory.HammockService:
+                {
+                    // Chapter X: his hammock in the camp, under the thatch on the Sleeping Tree (safe; it saves)
+                    Title.text = "Your Hammock";
+                    description.text = "A rope hammock under the thatch, between Ezra's and a stack of oars. It swings when the wind does.";
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    bool night = HeroRest.IsNightHour(now);
+                    Vector3 at = openedAt;
+                    // the night after the war council: nobody sleeps through it (the fire comes before midnight)
+                    bool eve = Canopy.CanopyStory.Has(Canopy.CanopyStory.CouncilHeld) && !Canopy.CanopyStory.Has(Canopy.CanopyStory.FireNight);
+                    if (eve)
+                        ShowSleep("Try to sleep", HeroRest.HoursUntil(now, Canopy.FireNight.StartHour + 0.1f), true, (h, nap) => rest.SleepHidden(at, h, true,
+                            "You climb into the hammock. Nobody sleeps much the night before...", "Something wakes you. A horn, far below."));
+                    else
+                        ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, true,
+                            "You climb into the hammock. It sways, and the rain ticks on the thatch...", "You wake swaying, high in the green."));
                     break;
                 }
                 case Mountain.GreyspineStory.HouseBedService:

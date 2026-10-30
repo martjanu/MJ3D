@@ -16,9 +16,20 @@ namespace Ashvale.Player
             var it = Bag[index];
             var skill = it != null ? it.Definition.teachesSkill : null;
             if (skill == null || !TryGetComponent(out Skills.SkillCaster caster)) return false;
+            // Chapter X: Vaelor's Ember book, read by someone who already has Ember from the Pit, makes it better instead
+            if (caster.Knows(skill) && it.Definition.id == Canopy.CanopyStory.EmberBook && !Canopy.CanopyStory.Has(Canopy.CanopyStory.EmberUpgraded))
+            {
+                if (!Bag.RemoveAt(index, 1)) return false;
+                Canopy.CanopyStory.Mark(Canopy.CanopyStory.EmberUpgraded);
+                Canopy.CanopyStory.Mark(Canopy.CanopyStory.EmberLearned);
+                UIMessageEvent.Show("Vaelor's pages fold into what you already know: your Ember burns wider now, and drinks less mana.", new Color(1f, 0.8f, 0.5f));
+                return true;
+            }
             if (caster.Knows(skill)) { UIMessageEvent.Show("You already know " + skill.displayName + "."); return false; }
+            string bookId = it.Definition.id;
             if (!Bag.RemoveAt(index, 1)) return false;
             caster.Learn(skill);
+            if (bookId == Canopy.CanopyStory.EmberBook) Canopy.CanopyStory.Mark(Canopy.CanopyStory.EmberLearned);
             // straight onto the first free key, if there is one
             int free = -1;
             for (int s = 0; s < Skills.SkillCaster.SlotCount; s++) if (caster.GetSlot(s) == null) { free = s; break; }

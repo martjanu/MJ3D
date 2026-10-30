@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02adbd80aae2d54aafba23a73012813, type: 3}
+  m_Name: npc_c10_bram
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
+  id: npc_c10_bram
+  displayName: Bram Coldwater
+  title: Leader of the camp
+  personality: 
+  bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
+  height: 1
+  visualPrefab: {fileID: 8703214593511967132, guid: 9289de73ee9eaf447bcbe78337a5b1d0, type: 3}
+  dialogue: {fileID: 11400000, guid: 47bff93a2032efe46bbf52954a562296, type: 2}
+  schedule:
+  - startHour: 6
+    spot: c10_bram_platform
+    activity: running the camp
+  - startHour: 17
+    spot: c10_plans_table
+    activity: over the plans
+  - startHour: 22
+    spot: c10_huts
+    activity: asleep
+  runsService: 
+  appearsWithFlag: 
+  goneWithFlag: 

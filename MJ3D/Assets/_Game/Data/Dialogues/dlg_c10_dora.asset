@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_dora
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_dora
+  nodes:
+  - id: meet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_met_dora
+      value: 0
+    line: New face. Hungry people don't talk, and I don't talk to people who haven't
+      fed my kitchen. There are climbing boars in the branches below. Five haunches.
+    choices:
+    - text: Five. Right.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch10_meat
+        value: 0
+      - kind: 0
+        key: ch10_met_dora
+        value: 0
+    onEnter: []
+  - id: meat
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_meat
+      value: 2
+    - kind: 4
+      key: item_c10_boar_meat
+      value: 5
+    line: "That's five. Look at that, you can hunt. Fine. You're fed from now on
+      \u2014 and I'll tell you this: I left Lowtown because the Governor's men took
+      my brother for a song he sang. Sit."
+    choices:
+    - text: Thank you, Dora.
+      next: 
+      conditions: []
+      effects:
+      - kind: 5
+        key: item_c10_boar_meat
+        value: 5
+      - kind: 0
+        key: ch10_meat_brought
+        value: 0
+    onEnter: []
+  - id: wait
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_meat_brought
+      value: 0
+    line: Five haunches. I can count.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Eat. More meat's always welcome.
+    choices:
+    - text: What's cooking?
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: shop_c10_kitchen
+        value: 0
+    - text: Here's another haunch.
+      next: 
+      conditions:
+      - kind: 4
+        key: item_c10_boar_meat
+        value: 1
+      effects:
+      - kind: 5
+        key: item_c10_boar_meat
+        value: 1
+      - kind: 3
+        key: 
+        value: 30
+      - kind: 9
+        key: 
+        value: 120
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

@@ -3856,3 +3856,92 @@ Compared the build plan with what's built. Added what was missing:
   - the throne hall
 - **Proposed lieutenants:** champion knight, inquisitor, battle-mage.
 - **Still to plan:** Chapter X (the camp), the enemies of each ring, and the design doc. The build happens in the other session once the user says planning is done.
+
+## 2026-10-30: compiler warnings cleaned up
+- **The build's warnings:**
+  - `KeyBindings`: obsolete `Key.IMESelected` (still skipped while rebinding, inside `#pragma warning disable CS0618`).
+  - Unused fields removed: `MapWindow.mapScale`, `AudioDirector.musicTarget`, `BossBar.shownPhase`.
+- **The full compile's warnings:**
+  - `PlacedLight.light` hid `Component.light`; renamed to `lamp` (private, not serialized).
+  - `TempleStairsPass` no longer sets the obsolete `NavigationStatic`; the NavMeshSurface collects by layer.
+  - `VellmarkBuilder`: an unused `placed` variable removed.
+- The project now compiles with no warnings; EditMode **251/251**.
+- **2026-10-30, the Keep's sketches (approved by the user):** `Maps/Keep/plan_0..5_*.png` (floor plans) and `view_0..5_*.png` (eye-level ink views), drawn by `Maps/keep_plans.py` and `Maps/keep_views.py` (shared helpers in `Maps/sketch_kit.py`). The levels, from the bottom:
+  - the cisterns: a quiet way in through the lake inlet
+  - the Great Hall: the Great Doors, or up from the Kitchens
+  - the War floor: the Champion Knight in the Hall of Banners, the War Governor at the council table
+  - the Law floor: the Inquisitor in Interrogation, the Archives' maze, the governor in the Courtroom, an optional Vault behind a secret door
+  - the Magic floor: the Battle-Mage in the Crystal Chamber, the governor in the Observatory
+  - the Throne Hall: Aurelian Vane, then the true ruler from the Sanctum behind the throne
+- **2026-10-30, Chapter X planned with the user:** `ashvale-chapter10-design.md`.
+  - **The camp:** a jungle camp about 1 km up in the trees, led by Bram Coldwater, with the Three and eight rebels.
+  - **The planning, played:**
+    - 3 phases, about 10 errands;
+    - Vaelor's Ember quest (an upgrade for those who already have Ember);
+    - spars with the Three (whoever loses 50 % HP first);
+    - the plans table, a book of the `Maps/` sheets.
+  - **The end:** the night of the fire, then a hard 2–3 min fall, then a river.
+  - **Also decided:** the governors' and lieutenants' names; the government scene goes before Chapter IX's teleport.
+  - **Not built yet.**
+
+## 2026-10-30: Chapter X build started (step 0, the frame, the canopy scene)
+- **The build plan:** `Docs/Ashvale/ashvale-chapter10-build-plan.md`, **approved by the user**. Also answered: the spider and the bat reuse Chapter I's and VI's models; Aldren's note can be opened (at a cost); the Blender models get one batched approval at the end (stand-ins until then).
+- **Step 0, Chapter IX's War Council** (`Cinematics/WarCouncilScene.cs`, set in `KeepWarSet.cs`):
+  - Stroud, Graive, Mire, a messenger and the silent woman's silhouette at the Keep's War floor table (stand-in looks: `V5_c9_commander`, `V5_official`, `V5_c9_battle_mage`, `V5_messenger`, `V5_noble_f` in shadow; the set uses `Resources/Keep/KW_*` once modelled).
+  - Plays from `HomeBase.SetOff` before "The Horizon" (flag `ch10_war_council_seen`); a save that ended IX first sees it at Chapter X's start. In the gallery's Chapter IX page. Checked in the gallery (cameras reframed twice; `cs.SpeakersKeepFacing` so nobody turns to the absent hero).
+- **The frame:** `Canopy/CanopyStory.cs` (all ids), `GameSession.BeginChapter10`, `CanopyScene = "Canopy"`; the IX card's Continue goes to X; a save at IX's end shows the IX card again on load; saving is blocked between IX's end and X's start and after X's end; the title knows Chapter X (`TitleScene.SaveInChapter10`, the subtitle, the save list).
+- **The scene** (menu "Ashvale/Chapter 10/Build Canopy (scene)", `Editor/CanopyBuilder.cs`, layout in `Canopy/CanopyMap.cs`): six camp trees with decks at y 1000, 8 rope bridges (`BridgeSway`: they roll with the wind and slow the hero to ×0.65 in a gale, via `Hero` speed), the lookout at 1026 by a ladder, the rope lift to the middle branches (958), the dark storeroom (`DarkRoom`), the deep band (914) down a vine ladder, 70 far trees and the floor 1 km down. Stand-in shapes (art rule: replaced by the Blender kit).
+  - `LinkJumper` crosses the links by name: "Jump" (an arc over a branch gap, can't miss), "Ladder", "Lift".
+  - `CanopyManager`: arrival, story saves, the camera's far plane 2,600 m, the light falling with depth (`DayNightLighting.Underground` from `CanopyMap.Shade`).
+  - `CanopyWeather`: six-hour blocks of rain (up to very heavy) and wind from the seed; no fog; `ForceStorm` for the fire night. The audio director plays the rain over the forest there (music is a stand-in until the music step).
+  - `CanopyBuilder.CheckReach()`: every camp deck, the lookout, the lift foot, the storeroom, the ape/boar/bat trees, the Hollow middle and deep: all reachable.
+- Checked in play (slot 4): the scene loads, the hero stands on the Command deck. Saves byte-identical (the gallery run had marked `seen_cutscenes.json`; restored from the backup).
+- EditMode **251/251**.
+- **Next:** people and routines, services, the plans book; the errands; Ember; creatures; spars; the fire night and the fall; cutscenes; the Blender batch; music, title backdrop, achievements; balance and the full run.
+
+## 2026-10-30: Chapter X, the camp played end to end (stand-in looks)
+- **People** (`Editor/CanopyBuilder.People.cs`, menu "Ashvale/Chapter 10/Build data"; the scene builder runs it too): Bram, the Three, Garrick, Dora, Aldren, Fenn, Merrow, Kip, Tomas, Agna (`npc_c10_*`), each with a routine on the day clock (spots in `CanopyBuilder.Camp.cs`), lines and stories (Claude's, for the user to correct). Stand-in looks from existing models until the Blender batch.
+- **The errands** (`Canopy/CanopyErrands.cs`): 11 quests `q_ch10_*` (all self hand-in), 3 phases.
+  - Phase 1: meet everyone (`ch10_met_<name>`), Dora's five boar haunches, Aldren's sealed note to Merrow (it can be broken open from the bag: `ch10_note_opened`, Merrow notices, Aldren stays cold), Garrick ("You're Alive").
+  - Phase 2: Fenn's resin (a pickup on the howler tree) and Tomas's rope; Agna's three bat wings → her charm; the news chain Aldren → Fenn → Vaelor → Bram; Vaelor's three glow-fungus (pickups in the deep band) → the Ember book → light the dark storeroom for 3 s.
+  - Phase 3: Bram calls the council (before dusk the clock moves to 17:30) → "The Plan" (the plan pages shown over the scene) → the evening.
+  - Each phase starts with a save.
+- **Ember:** `item_book_skill_c10_ember` teaches the Pit's `skill_pit_ember`; read by someone who knows it, it sets `ch10_ember_upgraded` (`HeroEmber`: light 7 → 11 m, singe 2.2 → 3 m, mana ×0.6).
+- **The plans table** (`PlansTable`, `UI/PlansBookWindow`): the 13 approved sheets, copied to `Art/Resources/Plans`.
+- **Services:** Garrick's armoury (the IX tier; repairs and upgrades), Merrow's potions, Dora's kitchen, the hammock (sleep and save; on the night after the council it sleeps only until the horn).
+- **Creatures** (`CanopyBuilder.Creatures.cs`, `Canopy/CanopyCreatures.cs`): climbing boar, tree viper, howler ape (throws), giant bird, giant bat (night), web spider (poison), giant moth; 9 dens that fill out of sight and stay emptied for the day. Stand-in models (the spider and bat reused, as the user chose).
+- **Spars** (`Canopy/Spar.cs`): conditions per person and once a day; they walk to the ring, "Prepare yourself" 15 s, then a fight to 50 % on either side (`HealthFloor`); a win gives 2,500 XP and `ch10_spar_won_*`.
+- **The fire night** (`Canopy/FireNight.cs`, `Cinematics/FireNightScenes.cs`): from 23:00 after the council: "The Night" (a forced storm dying down) → about a minute through the burning camp to the Training Tree (flames hurt 5 %/0.5 s, burning boards) → "The Tree Leans" (checkpoint `ch10_fall_started`, saved) → **the fall** (`Canopy/TreeFall.cs`): the lean with crates in lanes, then branches that glow for 1.2 s (time ×0.35) and must be clicked, ropes to grab and let go, debris rings, the low canopy (0.95 s windows), the river; the Three jump on their own; a miss or the fire = the fall starts over. → "The River" → `chapter10_done`, the Chapter X card ("to be continued in Chapter XI").
+- **Gallery:** Chapter X's page (6 scenes) and the War Council on IX's page.
+- **Checked in play** (slot 4, saves byte-identical after): one run from BeginChapter10 through every phase, the council, the fire night, the fall (test autopilot `TreeFall.AutoPlay`), the river and the card. Fixed after it: the dark storeroom (bounds check, fully dark inside), the plan pages over the scene, the fall lit by the fire (no depth shade), the river scene's light, the fall lengthened to about 2½ minutes.
+- EditMode **257/257** (new `CanopyTests`).
+
+## 2026-10-30: Chapter X models, first pass (awaiting the user's one batched approval; nothing exported)
+- `Blender/tools/canopy_kit.py` (`Blender/CanopyKit.blend`): 29 canopy pieces (CK_*: trunk, crowns, branch, burnt branch, vines, glow-fungus, web, deck, rail, rope bridge, ladder, lift basket, huts, mess hall, lookout, brazier, thatch, plans table, hammock, kitchen fire, armoury rack, healer's shelf, boat hull, rope coil, resin pot, rain barrel, lantern) and 8 Keep War-floor pieces (KW_*). Sheets: `Blender/previews/forestkit_canopy_tree|camp|props|deck.png`, `forestkit_keep.png`. Export goes to `Art/Canopy` and `Art/Resources/Keep` (the War Council set picks KW_* up by itself).
+- `Blender/tools/ch10_people.py` (on ch9_people.py, run with `Blender/Nyx.blend`): Dora, Aldren, Fenn, Merrow, Kip, Stroud, Graive, Mire, the silhouette. Sheet `Blender/previews/ch10_people.png`. Known: Merrow's veil doesn't show yet.
+- `Blender/tools/ch10_animals.py` (`Blender/Ch10_Animals.blend`): HowlerApe, GiantMoth. Sheet `Blender/previews/ch10_animals.png`. The boar, viper, bird, bat and spider reuse existing models.
+- Also fixed: the river scene (a burning tree line across the water, front light, reframed shots).
+
+## 2026-10-30: Chapter X finished as built (models in, music, title, achievements)
+- **Models approved by the user (one batch) and exported:** `Art/Canopy/CK_*` (29), `Art/Resources/Keep/KW_*` (8), people `Art/Chapter5/V_c10_*` → prefabs `V5_c10_*` (menu "Ashvale/Chapter 10/Build Chapter X people"), creatures `Creatures/HowlerApe`, `GiantMoth`.
+  - `Editor/CanopyKitSetup.cs` makes the kit's materials from the scripts' colour tables (the FBX colours came in washed out) and remaps; the scene builder runs it.
+  - `CanopyBuilder` lays the kit over its collider shapes (the shapes stay as colliders, hidden): trunks, decks, rails, bridges, branches, crowns, lookout, ladder, lift basket, vines, fungus, the storeroom and Vaelor's hut, the camp's props, the far jungle. Roofs (thatch, mess hall) have Wall-layer colliders for the camera's fader. `CheckReach()` all ok, every spot on the NavMesh.
+  - The NPCs, the War Council (Stroud, Graive, Mire, the silhouette) and "The Plan" use the new people; the ape and moth their own models.
+- **Music** (user: four new tracks): `MusicKind.Canopy` (marimba and flute over strings), `CanopyNight` (pan flute over a warm pad), `LowBranches` (strings, taiko, bassoon), `TreeFall` (strings, brass, taiko, trumpet); tunes in `SynthClips`, rendered by `Tools/render_music.py` (FluidSynth 2.6.1 + FluidR3Mono_GM.sf3, downloaded with the user's OK to `C:\Tools\music`, outside the repo). The audio director plays the camp's by day/night, the low branches' below the decks, the fall's from the fire night to the river. `Tools/listen_music.html` regenerated. **The user hasn't listened yet.**
+- **Title backdrop** (user: camp at dusk in rain): `TitleScene.LoadCanopy`, the camera circling the Command deck at 18:24, rain forced at 0.6; music Canopy, rain ambience. Title debug chapter 10 is now Chapter X (the homestead moved to 100).
+- **Achievements:** six added first, then replaced by the final design's five (see the next section).
+- Review sheets: IX and X now have their own sections (IX's people had been filed under Chapter I); models.html lists the canopy kit and the Keep pieces; the Chapter X card is captured.
+- EditMode **257/257**.
+- **Not done / not checked:** a full hand-played run (everything was driven, the fall by the test autopilot); balance at level 90–95 by hand (numbers set from Chapter VIII/IX's scaling, the spars and fall damage untuned); the achievement icons; `CityChase` still has its own link crossing (the plan's shared `LinkJumper` refactor was skipped to leave Chapter V untouched).
+
+## 2026-10-30: Chapter X, the final design's changes ("Answers, part 4"; build plan §15, approved by the user)
+- (A hold came from the planning session mid-build; the user then declared the design final. Everything built before
+  the hold was kept; §15 lists what the final design changed, and the user approved building it.)
+- **Ways between levels:** spiral stairs outside the Command and Mess decks down to their rings (`CanopyBuilder.Ways.cs`, about 26°, kit tread `CK_StairStep`), a rope ladder down the Armoury trunk, and two one-way zip lines (Mess → Bat Tree, Training → Old Fig; "Zip" links, `LinkJumper` rides them, anchor `CK_ZipAnchor`). Both new pieces approved and exported. Play-checked: a zip ride lands in the low branches; both stairs walkable top to bottom.
+- **The Water Gate choice:** after "The Plan" Bram asks who leads the distraction: `ch10_gate_aldren` / `ch10_gate_fenn` / `ch10_gate_bram` (for Chapter XI). The evening quest and the fire night wait for it. Play-checked.
+- **Spars at full power:** Ezra 14,000 HP / 125, Nyx 10,500 / 95 (poison 22/s), Vaelor `c10_spar_vaelor` 9,000 / 80 with his duel skills. XP only. Not measured by hand.
+- **Arrival at dusk:** `BeginChapter10` moves the clock to 18:30.
+- **Achievements, five:** `ACH_ONE_OF_US` "One of Us" (`ch10_phase2`), `ACH_BESTED_VILLAIN` "Bested a Villain" (`ch10_spar_won_any`), `ACH_LIGHT_IN_DARK` "Light in the Dark" (`ch10_ember_learned`, set when Vaelor's book teaches or upgrades Ember), `ACH_LONG_WAY_DOWN` "Long Way Down" (`ch10_fall_done`), `ACH_CHAPTER_10` "The Camp in the Canopy". Icons (enamel 11, canopy green) **approved**, exported to `Steam/AchievementIcons`. **The user still has to add the five on Steamworks.**
+- **Music, warm:** day = melodic toms (hand drums), flute, strings; night = a campfire tune (nylon guitar, recorder, warm pad); the fire and the low branches as before. Re-rendered. **Not listened to yet** (`Tools/listen_music.html`).
+- **Title:** the camp at dusk, dry (no rain), forest ambience.
+- EditMode **257/257**. Saves byte-identical (the remembered slot 1).

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch10_meat
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch10_meat
+  title: Hungry People Don't Talk
+  description: 'Dora Quell runs the camp''s kitchen, and she won''t talk to anyone
+    who hasn''t fed it. Climbing boars live in the branches below: bring her five
+    haunches.'
+  main: 0
+  giver: Dora Quell
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch10_meat_brought
+    count: 1
+    text: Bring Dora five boar haunches
+  reward:
+    gold: 0
+    xp: 900
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 0
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

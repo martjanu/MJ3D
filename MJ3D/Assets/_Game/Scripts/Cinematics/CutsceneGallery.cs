@@ -83,7 +83,10 @@ namespace Ashvale.Cinematics
             { "The Invitation", "The Invitation" },
             { "Home, Sweet Base", "Home, Sweet Base" },
             { "Feet on the Table", "Feet on the Table" },
+            { "The War Council", "The War Council" },
             { "The Horizon", "The Horizon" },
+            { "Into the Canopy", "Into the Canopy" }, { "You're Alive", "You're Alive" }, { "The Plan", "The Plan" },
+            { "The Night", "The Night" }, { "The Tree Leans", "The Tree Leans" }, { "The River", "The River" },
         };
 
         /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
@@ -107,7 +110,7 @@ namespace Ashvale.Cinematics
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
             "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
-            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "", "", "" };   // (X–XII: their lines come with their chapters; until then "? ? ?")
+            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "The camp in the canopy · a kilometre up", "", "" };   // (X–XII: their lines come with their chapters; until then "? ? ?")
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -360,7 +363,16 @@ namespace Ashvale.Cinematics
             Add("The Invitation", "Ashvale · the south gate", "An old house past the farms, three days on foot, and the whole country after them", () => OnAshvaleRuins(() => InvitationScene.Play()));
             Add("Home, Sweet Base", "The homestead", "Sacks on his fence, crates in his yard, and a map on his table", () => OnHomeBase(() => HomeArrivalScene.Play(false)));
             Add("Feet on the Table", "The homestead · inside", "Ezra's boots on the table, and a pair of eyes in the dark", () => OnHomeBase(() => FeetOnTheTableScene.Play()));
+            Add("The War Council", "The Keep · level 1", "The governors close the book on Ashvale, and a messenger opens it again", () => OnHomeBase(() => WarCouncilScene.Play()));
             Add("The Horizon", "The homestead · the road", "All four out through the gate; Vaelor's circle, and the horizon", () => OnHomeBase(() => HorizonScene.Play()));
+
+            chapterOf = 10;
+            Add("Into the Canopy", "The camp · the Command Tree", "Out of the white onto a deck in the trees, and a kilometre of jungle underneath", () => OnCanopy(() => IntoTheCanopyScene.Play()));
+            Add("You're Alive", "The camp · the armoury", "The smith from Ashvale, a kilometre up a tree", () => OnCanopy(() => YoureAliveScene.Play()));
+            Add("The Plan", "The camp · the plans table", "The island, the walls, the cisterns, and dawn", () => OnCanopy(() => ThePlanScene.Play()));
+            Add("The Night", "The camp · the Sleeping Tree", "A storm, a horn far below, saws, and fire climbing the trunks", () => OnCanopy(() => TheNightScene.Play(null)));
+            Add("The Tree Leans", "The camp · the Training Tree", "The trunk cracks, and the whole crown goes over", () => OnCanopy(() => TreeLeansScene.Play(null)));
+            Add("The River", "Under the trees · the river bank", "The plan's ash. So they go now", () => OnCanopy(() => RiverScene.Play(null)));
         }
 
         /// <summary>To Chapter IX's Ashvale (nothing saved, nobody's scene starting on its own), then the scene.</summary>
@@ -377,6 +389,21 @@ namespace Ashvale.Cinematics
             play();
             yield return WaitForCutscene(3f);
             gs.Flags.Set(Homecoming.HomecomingStory.Started, false);   // (the Hollow stays Chapter I's for the other entries)
+        }
+
+        /// <summary>To Chapter X's camp in the canopy (nothing saved, the opening not playing), then the scene.</summary>
+        IEnumerator OnCanopy(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.CanopyScene)) { Status("The canopy isn't built yet."); yield break; }
+            SetFlags(Canopy.CanopyStory.Started, Canopy.CanopyStory.Arrived);
+            if (SceneManager.GetActiveScene().name != GameSession.CanopyScene || gs.IsTraveling || Canopy.CanopyManager.Current == null) yield return Go(GameSession.CanopyScene, "gallery_canopy");
+            for (float t = 0f; t < 8f && Canopy.CanopyManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Canopy.CanopyStory.Started, false);
         }
 
         /// <summary>To the homestead as Chapter IX's base (nothing saved, nobody's scene starting on its own), then the scene.</summary>

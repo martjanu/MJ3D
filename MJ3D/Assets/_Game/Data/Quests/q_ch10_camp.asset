@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch10_camp
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch10_camp
+  title: The Camp in the Canopy
+  description: A kilometre up in the jungle, every rebel who means to march on the
+    Capital. Earn their trust, carry their news, sit at the war council.
+  main: 1
+  giver: Bram Coldwater
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: chapter10_done
+    count: 1
+    text: Live through what comes
+  reward:
+    gold: 0
+    xp: 4000
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 0
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

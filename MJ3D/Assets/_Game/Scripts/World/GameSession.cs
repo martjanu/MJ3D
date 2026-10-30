@@ -55,6 +55,8 @@ namespace Ashvale.World
         public const string GreyspineScene = "Greyspine", ArriveChapter8 = "chapter8";
         /// <summary>Chapter IX: the roads west of the Greyspine (to Ashvale, and the flight home), damaged Ashvale.</summary>
         public const string WestlandsScene = "Westlands", ArriveChapter9 = "chapter9", AshvaleRuinsScene = "AshvaleRuins";
+        /// <summary>Chapter X: the camp in the canopy, 1 km up in the jungle.</summary>
+        public const string CanopyScene = "Canopy";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -348,6 +350,8 @@ namespace Ashvale.World
             if (Flags.Has(City.RulersDay.CaughtFlag) && !Flags.Has(Pit.PitStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Wildwood.WildwoodStory.Done) && !Flags.Has(Mountain.GreyspineStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Mountain.GreyspineStory.Done) && !Flags.Has(Homecoming.HomecomingStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Homecoming.HomecomingStory.Done) && !Flags.Has(Canopy.CanopyStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Canopy.CanopyStory.Done)) return "The chapter is over — your game was saved at its end.";
             if (Homecoming.AshvaleAssault.InProgress || Homecoming.HerFight.InProgress) return "Not now — the army is in the streets!";
             if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";

@@ -33,7 +33,7 @@ namespace Ashvale.UI
         bool mine;
         readonly RawImage[] images = new RawImage[FloorCount];
         readonly RectTransform[] pivots = new RectTransform[FloorCount];   // rotates with the camera
-        float mapAngle, mapScale = 1f;
+        float mapAngle;
         readonly Text[] labels = new Text[FloorCount];
         readonly Image[] frames = new Image[FloorCount], backs = new Image[FloorCount];
         readonly Texture2D[] textures = new Texture2D[FloorCount];

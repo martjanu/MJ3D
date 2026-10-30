@@ -434,7 +434,36 @@ namespace Ashvale.UI
                 "She had been the government's all along. Ashvale burned around you while you cut your way out, and three days of hunters chased you to your own front door, " +
                 "where Ezra had his feet on your table. Now there is an army to raise.",
                 lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("X"); } });
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.CanopyScene)) GameSession.Current?.BeginChapter10(); else ShowToBeContinued("X"); } });
+        }
+
+        public static void ShowChapterTenEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding10();
+        }
+
+        /// <summary>Chapter X's card: a camp a kilometre up, a plan for the Capital, and a night of fire.</summary>
+        public void ShowEnding10()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            int spars = 0;
+            foreach (var who in new[] { "ezra", "nyx", "vaelor" }) if (s.Flags.Has(Canopy.CanopyStory.SparWonPrefix + who)) spars++;
+            var lines =
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Spars won", spars + " of 3", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER X · COMPLETE", "THE CAMP IN THE CANOPY", "A kilometre up",
+                "Every rebel who meant to march on the Capital, in a camp a kilometre up in the jungle. You earned their trust one errand at a time, carried their news, and sat at their war council: " +
+                "boats by night, the cisterns, the Water Gate burning at dawn. The government found the camp first. It burned, the tree went over with the four of you on it, " +
+                "and the river carried you out. No boats now, no army. Only the four of you, and the Capital.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("XI"); } });
         }
 
         public void ShowEnding7()

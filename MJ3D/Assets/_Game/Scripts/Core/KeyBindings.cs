@@ -125,7 +125,9 @@ namespace Ashvale.Core
             if (k.escapeKey.wasPressedThisFrame) return Key.Escape;
             foreach (Key key in Enum.GetValues(typeof(Key)))
             {
+#pragma warning disable CS0618   // IMESelected is obsolete, but Enum.GetValues still yields it: skip it, never bind it
                 if (key == Key.None || key == Key.IMESelected || key == Key.Escape || key == Key.Enter || key == Key.NumpadEnter) continue;
+#pragma warning restore CS0618
                 KeyControl c;
                 try { c = k[key]; } catch { continue; }
                 if (c != null && c.wasPressedThisFrame) return key;

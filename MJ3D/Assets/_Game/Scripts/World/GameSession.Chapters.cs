@@ -170,5 +170,18 @@ namespace Ashvale.World
             Flags.SetNumber(Homecoming.HomecomingStory.PeakKey, 0);
             Travel(WestlandsScene, ArriveChapter9);
         }
+
+        /// <summary>Chapter X: the camp in the canopy (right after Chapter IX's card, or Continue on a save made at its end).
+        /// The quest log starts clean except what carries on; out of Vaelor's teleport onto the camp's deck.</summary>
+        public void BeginChapter10()
+        {
+            Flags.Set(Canopy.CanopyStory.Started, true);
+            // the user: the arrival is at dusk, the lanterns coming on
+            if (Clock != null) Clock.AdvanceHours((18.5f - Clock.Hour + 24f) % 24f);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch10"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Travel(CanopyScene, Canopy.CanopyStory.ArriveCamp);
+        }
     }
 }

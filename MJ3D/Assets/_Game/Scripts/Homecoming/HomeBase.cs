@@ -65,6 +65,8 @@ namespace Ashvale.Homecoming
             s.Arrived("The Homestead", first ? "Home... more or less" : "The base");
             if (id != GameSession.ArriveLoad && !Cinematics.CutsceneGallery.Testing) { yield return null; if (s.SaveGame()) UIMessageEvent.Show("Game saved", new Color(0.8f, 0.9f, 0.7f)); }
             if (Cinematics.CutsceneGallery.Testing) yield break;
+            // a save made at the chapter's end: its card again, whose Continue goes on to Chapter X
+            if (HomecomingStory.Has(HomecomingStory.Done) && !HomecomingStory.Has(Canopy.CanopyStory.Started)) { UI.StoryScreen.ShowChapterNineEnding(); yield break; }
             if (!HomecomingStory.Has(HomecomingStory.Talked))
             {
                 if (first) Cinematics.HomeArrivalScene.Play();   // then the table, then the talk
@@ -160,8 +162,13 @@ namespace Ashvale.Homecoming
             if (s != null && !Cinematics.CutsceneGallery.Testing && s.SaveGame()) UIMessageEvent.Show("Game saved", new Color(0.8f, 0.9f, 0.7f));
         }
 
-        /// <summary>Ready: the last scene (out through the gate, Vaelor's circle, the horizon), then the Chapter IX card.</summary>
-        public void SetOff() => Cinematics.HorizonScene.Play();
+        /// <summary>Ready: the government at its War Council (once), then the last scene (out through the gate, Vaelor's
+        /// circle, the horizon), then the Chapter IX card.</summary>
+        public void SetOff()
+        {
+            if (HomecomingStory.Has(Cinematics.WarCouncilScene.SeenFlag)) Cinematics.HorizonScene.Play();
+            else Cinematics.WarCouncilScene.Play(Cinematics.HorizonScene.Play);
+        }
 
         /// <summary>The last scene's end: the chapter is done and saved at its end; the card.</summary>
         public static void EndChapter()

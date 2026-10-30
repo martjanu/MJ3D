@@ -14,6 +14,9 @@ namespace Ashvale.Skills
     public class HeroEmber : MonoBehaviour
     {
         public const float Radius = 2.2f, LightRange = 7f, TickSeconds = 0.5f;
+        /// <summary>Chapter X: Vaelor's book read on top of the Pit's Ember: a wider light and singe, less mana.</summary>
+        public const float UpgradedRadius = 3f, UpgradedLightRange = 11f, UpgradedManaShare = 0.6f;
+        public static bool Upgraded => Canopy.CanopyStory.Has(Canopy.CanopyStory.EmberUpgraded);
         public bool Lit { get; private set; }
 
         Hero hero;
@@ -53,6 +56,7 @@ namespace Ashvale.Skills
                 m.SetColor("_BaseColor", new Color(1f, 0.55f, 0.2f, 0.9f));
                 r.sharedMaterial = m;
             }
+            glow.range = Upgraded ? UpgradedLightRange : LightRange;
             glow.gameObject.SetActive(true);
             nextTick = Time.time + TickSeconds;
             Audio.AudioDirector.Play(Audio.SfxKind.Fire, 0.5f, 1.3f);
@@ -73,9 +77,9 @@ namespace Ashvale.Skills
             if (glow != null) glow.intensity = 2.2f + Mathf.Sin(Time.time * 11f) * 0.25f + Mathf.Sin(Time.time * 4.3f) * 0.15f;
             if (Time.time < nextTick) return;
             nextTick = Time.time + TickSeconds;
-            if (!hero.Mana.Spend(spell.manaPerSecond * TickSeconds)) { PutOut(true); return; }
+            if (!hero.Mana.Spend(spell.manaPerSecond * TickSeconds * (Upgraded ? UpgradedManaShare : 1f))) { PutOut(true); return; }
             // it singes whoever stands close
-            var near = CombatQuery.InSphere(transform.position, Radius, Layers.EnemyMask);
+            var near = CombatQuery.InSphere(transform.position, Upgraded ? UpgradedRadius : Radius, Layers.EnemyMask);
             var info = DamageInfo.Simple(spell.baseDamage * hero.SpellPower * TickSeconds, DamageType.Fire, gameObject);
             for (int i = 0; i < near.Count; i++) near[i].ApplyDamage(info);
         }

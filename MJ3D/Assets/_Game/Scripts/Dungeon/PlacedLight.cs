@@ -12,7 +12,7 @@ namespace Ashvale.Dungeon
     {
         public ItemInstance Item { get; private set; }
         public int Floor { get; private set; }
-        Light light;
+        Light lamp;
 
         public float InteractRange => 1.8f;
         public Vector3 InteractPoint => transform.position;
@@ -28,9 +28,9 @@ namespace Ashvale.Dungeon
             var lg = new GameObject("Light");
             lg.transform.SetParent(transform, false);
             lg.transform.localPosition = new Vector3(0f, 0.9f, 0f);
-            light = lg.AddComponent<Light>();
-            light.type = LightType.Point; light.shadows = LightShadows.None;
-            light.range = d.lightRange; light.intensity = d.lightIntensity; light.color = d.lightColor;
+            lamp = lg.AddComponent<Light>();
+            lamp.type = LightType.Point; lamp.shadows = LightShadows.None;
+            lamp.range = d.lightRange; lamp.intensity = d.lightIntensity; lamp.color = d.lightColor;
             gameObject.layer = Layers.Interactable;
             var col = gameObject.AddComponent<BoxCollider>();
             col.center = new Vector3(0f, 0.35f, 0f); col.size = new Vector3(0.5f, 0.7f, 0.5f);

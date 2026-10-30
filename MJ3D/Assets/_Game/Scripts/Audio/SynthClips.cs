@@ -44,7 +44,9 @@ namespace Ashvale.Audio
         Greyspine, GreyspineNight,
         // Chapter IX, Ashvale Again (2026-10-30, append only): the town's own tune in a minor key, slow, for the ruined town
         // and its title; a driving piece with drums for the assault and the chapter's boss fights
-        AshvaleRuined, Assault }
+        AshvaleRuined, Assault,
+        // Chapter X, the camp in the canopy (2026-10-30, append only): the camp by day and by night, the low branches, the fall
+        Canopy, CanopyNight, LowBranches, TreeFall }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -408,6 +410,16 @@ namespace Ashvale.Audio
                 // Chapter IX: the army in Ashvale's streets, the Traveller, her chains: drums under a hard minor line
                 case MusicKind.Assault: return Pad("music_assault", new[] { "36,48,51,55", "32,44,48,51", "34,46,50,53", "31,43,47,50", "36,48,51,55", "39,51,55,58", "38,50,53,57", "31,43,47,50" }, 1.4f, 0.36f, 0.5f, 2,
                     "72:0.5,72:0.5,75:1,74:0.5,72:0.5,70:1,72:2,67:0.5,68:0.5,70:1,72:1,75:2,74:0.5,72:0.5,70:0.5,68:0.5,67:2,72:0.5,72:0.5,75:1,79:1,78:0.5,75:0.5,74:2,72:1,70:1,67:2", 3);
+                // Chapter X: the camp a kilometre up, bright and quick; the camp at night, sparse; the low branches, dark
+                // and close; the fire night and the fall, hard and fast
+                case MusicKind.Canopy: return Pad("music_canopy", new[] { "62,66,69", "59,62,66", "55,59,62", "57,61,64", "62,66,69", "64,67,71", "55,59,62", "57,61,64" }, 3f, 0.24f, 0.25f, 1,
+                    "74:1,76:1,78:2,76:1,74:1,71:2,69:1,71:1,74:2,76:2,78:1,81:1,78:2,76:1,74:1,73:2,74:4", 1);
+                case MusicKind.CanopyNight: return Pad("music_canopy_night", new[] { "50,57,62,65", "46,53,58,62", "48,55,60,64", "45,52,57,61" }, 6f, 0.2f, 0.15f, 1,
+                    "69:2,72:2,74:4,72:2,69:2,67:4,69:2,72:2,74:2,77:2,76:4,74:4,72:2,69:2,67:2,69:2,62:4,0:4", 3);
+                case MusicKind.LowBranches: return Pad("music_low_branches", new[] { "40,47,52,55", "41,48,53,56", "40,47,52,55", "38,45,50,53", "36,43,48,52", "41,48,53,56", "40,47,52,55", "35,42,47,50" }, 4f, 0.26f, 0.35f, 2,
+                    "64:2,65:2,64:4,0:2,67:1,65:1,64:4,62:2,64:2,0:4", 3);
+                case MusicKind.TreeFall: return Pad("music_tree_fall", new[] { "38,50,53,57", "34,46,50,53", "36,48,52,55", "33,45,49,52", "38,50,53,57", "41,53,57,60", "40,52,55,59", "33,45,49,52", "34,46,50,53", "36,48,52,55", "38,50,53,57", "33,45,49,52", "31,43,46,50", "33,45,49,52", "34,46,50,53", "33,45,49,52" }, 1.2f, 0.38f, 0.55f, 2,
+                    "74:0.5,74:0.5,77:1,76:0.5,74:0.5,72:1,74:2,69:0.5,70:0.5,72:1,74:1,77:2,76:0.5,74:0.5,73:0.5,70:0.5,69:2", 3);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
                 case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
                 case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);

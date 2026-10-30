@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c10_agna
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c10_agna
+  nodes:
+  - id: meet
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch10_met_agna
+      value: 0
+    line: Two years in that mine, digging their crystal. Then you and Vaelor's sister's
+      people got us out. I'm not thanking you. I'm telling you I remember.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects:
+      - kind: 0
+        key: ch10_met_agna
+        value: 0
+    onEnter: []
+  - id: ask
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch10_phase2
+      value: 0
+    - kind: 5
+      key: q_ch10_charm
+      value: 0
+    line: 'Everyone here has fought for us one way or another. You? Prove it. The
+      giant bats in the low branches: three wings, and I''ll make you something so
+      they all know.'
+    choices:
+    - text: Three wings.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch10_charm
+        value: 0
+    onEnter: []
+  - id: charm
+    entry: 1
+    entryConditions:
+    - kind: 5
+      key: q_ch10_charm
+      value: 2
+    - kind: 4
+      key: item_c10_bat_wing
+      value: 3
+    line: Three. Hold still. ...There. Wear it. Now they'll know.
+    choices:
+    - text: Thank you, Agna.
+      next: 
+      conditions: []
+      effects:
+      - kind: 5
+        key: item_c10_bat_wing
+        value: 3
+      - kind: 4
+        key: item_c10_bat_charm
+        value: 0
+      - kind: 0
+        key: ch10_charm_given
+        value: 0
+    onEnter: []
+  - id: hello
+    entry: 1
+    entryConditions: []
+    line: Hm.
+    choices:
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

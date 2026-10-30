@@ -11,7 +11,6 @@ namespace Ashvale.UI
         UIBar bar;
         Text name_;
         SpiderQueen boss;
-        int shownPhase;
 
         void Start()
         {
@@ -31,7 +30,7 @@ namespace Ashvale.UI
 
         void OnBoss(BossEvent e)
         {
-            if (e.what == "wake") { boss = e.boss; shownPhase = 0; }
+            if (e.what == "wake") boss = e.boss;
             if (e.what == "dead" || e.what == "gone") boss = null;
         }
 

@@ -45,6 +45,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter10()) return 10;
             if (SaveInChapter9()) return 9;
             if (SaveInChapter8()) return 8;
             if (SaveInChapter7()) return 7;
@@ -114,7 +115,7 @@ namespace Ashvale.World
         /// <summary>The saved game is still in Chapter 0 (the homestead): started there and not yet left for Ashvale.</summary>
         public static bool SaveInChapter0()
         {
-            if (DebugChapter > 0) return DebugChapter == 10;   // (debug 10 = the homestead)
+            if (DebugChapter > 0) return DebugChapter == 100;   // (debug 100 = the homestead; 10 is Chapter X)
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -125,10 +126,27 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
-        /// <summary>The saved game has reached Chapter IX (Ashvale again).</summary>
-        public static bool SaveInChapter9()
+        /// <summary>The saved game has reached Chapter X (the camp in the canopy).</summary>
+        public static bool SaveInChapter10()
         {
-            if (DebugChapter > 0) return DebugChapter == 9;
+            if (DebugChapter > 0) return DebugChapter == 10;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                if (d == null) return false;
+                return d.scene == GameSession.CanopyScene || (d.flags != null && d.flags.Contains(Canopy.CanopyStory.Started));
+            }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>The saved game is in Chapter IX (Ashvale again) and not gone on to X.</summary>
+        public static bool SaveInChapter9() => (DebugChapter > 0 ? DebugChapter == 9 : ReachedChapter9() && !SaveInChapter10());
+
+        /// <summary>The saved game has reached Chapter IX or later (the earlier chapters' checks step aside for it).</summary>
+        static bool ReachedChapter9()
+        {
+            if (DebugChapter > 0) return DebugChapter >= 9;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -144,7 +162,7 @@ namespace Ashvale.World
         public static bool SaveInChapter8()
         {
             if (DebugChapter > 0) return DebugChapter == 8;
-            if (SaveInChapter9()) return false;
+            if (ReachedChapter9()) return false;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -159,7 +177,7 @@ namespace Ashvale.World
         public static bool SaveInChapter7()
         {
             if (DebugChapter > 0) return DebugChapter == 7;
-            if (SaveInChapter8() || SaveInChapter9()) return false;
+            if (SaveInChapter8() || ReachedChapter9()) return false;
             try
             {
                 if (!Save.SaveSystem.Exists()) return false;
@@ -207,6 +225,13 @@ namespace Ashvale.World
                 // Chapter 0: the homestead in the forest on a soft morning, the camera circling the house
                 DayNightLighting.PreviewHour = 7.5f;
                 yield return StartCoroutine(LoadHomestead());
+                yield break;
+            }
+            if (SaveInChapter10() && Application.CanStreamedLevelBeLoaded(GameSession.CanopyScene))
+            {
+                // Chapter X: the camp in the canopy at dusk in the rain, the camera circling the Command deck
+                DayNightLighting.PreviewHour = 18.4f;
+                yield return StartCoroutine(LoadCanopy());
                 yield break;
             }
             if (SaveInChapter9() && Application.CanStreamedLevelBeLoaded(GameSession.AshvaleRuinsScene))
@@ -357,6 +382,22 @@ namespace Ashvale.World
         }
 
         /// <summary>Chapter IX: ruined Ashvale behind the menu — a slow circle over the square, the fallen houses and the smoke.</summary>
+        IEnumerator LoadCanopy()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.CanopyScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            Canopy.CanopyWeather.ForceStorm = 0f;   // the user: the camp at dusk, dry (bridges swaying in a light wind)
+            center = Canopy.CanopyMap.Command.Deck + Vector3.up * 2f;
+            radius = 34f; height = 12f; sideOffset = 6f;
+            var cam = Camera.main;
+            if (cam != null) cam.farClipPlane = 2600f;
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
         IEnumerator LoadAshvaleRuins()
         {
             var op = SceneManager.LoadSceneAsync(GameSession.AshvaleRuinsScene, LoadSceneMode.Additive);

@@ -12,8 +12,10 @@ SIZE = 512
 METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.95, 0.68, 0.22)}
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
           4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 7: (0.06, 0.14, 0.09),
-          8: (0.10, 0.17, 0.26), 9: (0.12, 0.12, 0.14), 10: (0.26, 0.11, 0.07)}
-# 6: the Pit, wet slate; 7: the Wildwood, deep pine; 8: the Greyspine, ice slate; 9: levels; 10: Chapter IX, ash and ember
+          8: (0.10, 0.17, 0.26), 9: (0.12, 0.12, 0.14), 10: (0.26, 0.11, 0.07),
+          11: (0.09, 0.24, 0.13)}
+# 6: the Pit, wet slate; 7: the Wildwood, deep pine; 8: the Greyspine, ice slate; 9: levels; 10: Chapter IX, ash and ember;
+# 11: Chapter X, canopy green
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -63,6 +65,11 @@ ICONS = [
     ("ACH_LOST_AT_RIVER", "Resources/Creatures/Hound.fbx",               10, "silver", 35, 10, 1.0, "waves"), # the dogs lose the scent at the river
     ("ACH_VAELORS_PUPIL", "Props/Homestead/Dummy.fbx",                   10, "silver", 25, 5, 1.0, None),     # Vaelor's three lessons
     ("ACH_CHAPTER_9",     "Props/Ashvale/Ruins/AVR_WallStump.fbx",       10, "gold",   30, 15, 1.0, "blaze"), # Ashvale again: its walls burning
+    ("ACH_ONE_OF_US",     "Canopy/CK_MessHall.fbx",                      11, "bronze", 30, 18, 1.0, None),    # one of us: a place at the camp's table
+    ("ACH_BESTED_VILLAIN", "swords",                                     11, "silver", 0, 0, 1.0, None),      # a spar won against one of the Three
+    ("ACH_LIGHT_IN_DARK", "Canopy/CK_Lantern.fbx",                       11, "silver", 25, 5, 1.0, "glow"),   # Vaelor's Ember: light in the dark
+    ("ACH_LONG_WAY_DOWN", "Canopy/CK_BranchBurnt.fbx",                   11, "silver", 40, 25, 1.0, "blaze"), # the fall: a burning branch
+    ("ACH_CHAPTER_10",    "Canopy/CK_HutRound.fbx",                      11, "gold",   30, 15, 1.0, "blaze"), # the camp in the canopy, burning
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),

@@ -91,7 +91,7 @@ namespace Ashvale.EditorTools
                 s.transform.localScale = new Vector3(Width, top, depth);
                 if (mat != null) s.GetComponent<Renderer>().sharedMaterial = mat;
                 s.layer = layer;
-                GameObjectUtility.SetStaticEditorFlags(s, StaticEditorFlags.BatchingStatic | StaticEditorFlags.NavigationStatic);
+                GameObjectUtility.SetStaticEditorFlags(s, StaticEditorFlags.BatchingStatic);   // the NavMeshSurface collects it by layer (NavigationStatic is obsolete)
             }
         }
 
