@@ -4051,3 +4051,13 @@ Compared the build plan with what's built. Added what was missing:
   - Fixed on the way: the timber yard used the kit's snowed-on woodpiles; the burial pit's bones were too small.
 - The old `Mine_Barracks` prefab is no longer used (kept). The cave-in after the golem (`MineIncident`) is unchanged.
 - EditMode **263/263**. Saves byte-identical; slot 1; Title open.
+
+## 2026-10-30: Chapter XI planned (design + build plan; nothing built)
+- `ashvale-chapter11-design.md`: the whole chapter agreed with the user in question rounds. It covers:
+  - the government scene with the ruler's face, and the dead (Dora, Tomas, Agna, Merrow);
+  - the river, two jungle days, the ridge, the reed camp, a scouting day;
+  - the assault at dusk in the rain: four timed missions (Nyx, Ezra, Vaelor, the hero) with rewinds and crossings;
+  - the Iron Gate, and the 4-against-3 wardens' fight with switching. XI ends at the Golden Gate.
+  - Also agreed: music, the title backdrop, achievements, gear, saves.
+- `ashvale-chapter11-build-plan.md`: the build plan, **approved by the user 2026-10-30** (with its Proposed items). The new systems built
+  first: `PartyControl` (playing as the Three), `MissionClock`, `NightRewind`.

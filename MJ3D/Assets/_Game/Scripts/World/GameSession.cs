@@ -301,6 +301,7 @@ namespace Ashvale.World
         public SaveData CaptureState()
         {
             var data = GameStateMapper.Capture(Hero.Current, Clock, Dungeon, Statistics);
+            Assault.PartyControl.PatchCapture(data);   // one of the Three played (Chapter XI): the hero's own state, never the kit
             data.hold = GameStateMapper.CaptureDungeon(Hold);
             data.mineChart = GameStateMapper.CaptureDungeon(MineChart);
             data.worldSeed = WorldSeed;
@@ -355,6 +356,7 @@ namespace Ashvale.World
             if (Homecoming.AshvaleAssault.InProgress || Homecoming.HerFight.InProgress) return "Not now — the army is in the streets!";
             if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
+            if (Assault.PartyControl.Lent) return "Not during the assault. The game saves after each part of it.";
             if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return "Not while riding the platform.";
             if (!hero.IsAlive || handlingDeath) return "You can't save while dead.";
             if (IsTraveling || (DungeonManager.Current != null && DungeonManager.Current.IsLoading)) return "You can't save while travelling.";
@@ -483,6 +485,7 @@ namespace Ashvale.World
         void ApplyHeroState(SaveData data)
         {
             Services.TryGet(out GameDatabase db);
+            Assault.PartyControl.Forget();   // the save is the hero's own state
             GameStateMapper.ApplyHero(data, Hero.Current, db);
         }
 
