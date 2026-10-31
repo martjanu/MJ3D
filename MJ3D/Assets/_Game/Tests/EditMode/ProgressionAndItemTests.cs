@@ -74,6 +74,20 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void PouringOutALantern_GivesItsWholeFlasks()
+        {
+            var lamp = Def("item_storm_lantern");
+            lamp.lightRange = 14f; lamp.maxDurability = 100f; lamp.burnSeconds = 1800f;   // as the game's storm lantern: 30 flasks full
+            Assert.AreEqual(30, Ashvale.UI.BuddyCraftWindow.Flasks(new ItemInstance(lamp, 1, Rarity.Common, null, 100f)), "full");
+            Assert.AreEqual(15, Ashvale.UI.BuddyCraftWindow.Flasks(new ItemInstance(lamp, 1, Rarity.Common, null, 50f)), "half");
+            Assert.AreEqual(1, Ashvale.UI.BuddyCraftWindow.Flasks(new ItemInstance(lamp, 1, Rarity.Common, null, 5f)), "a flask and a half: the half stays behind");
+            Assert.AreEqual(0, Ashvale.UI.BuddyCraftWindow.Flasks(new ItemInstance(lamp, 1, Rarity.Common, null, 3f)), "less than a flask");
+            var stone = Def("stone");
+            Assert.AreEqual(0, Ashvale.UI.BuddyCraftWindow.Flasks(new ItemInstance(stone)), "not a lamp");
+            Object.DestroyImmediate(lamp); Object.DestroyImmediate(stone);
+        }
+
+        [Test]
         public void Potions_HealTheLargerOfFlatAndShare()
         {
             var potion = Def("potion");

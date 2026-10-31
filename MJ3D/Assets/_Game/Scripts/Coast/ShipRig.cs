@@ -82,7 +82,7 @@ namespace Ashvale.Coast
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Deco_HullRot")) { Galleon = true; break; }
             if (ghost && !Galleon) MakeGhost();
             Sails(ghost ? SailSet.Torn : SailSet.Furled);
-            if (Galleon) AddGalleonLamps(); else AddLamps(ghost);
+            if (Galleon) { AddGalleonLamps(); AddDeckSeams(); } else AddLamps(ghost);
         }
 
         public void Sails(SailSet s)
@@ -283,6 +283,73 @@ namespace Ashvale.Coast
 
         /// <summary>The ghost galleon (its own model, already rotten and glowing): no ship's lamps, a cold green glow.</summary>
         public bool Galleon { get; private set; }
+
+        /// <summary>
+        /// The galleon's deck seams over every deck she has (2026-10-31, the user: planks only showed in the middle). The
+        /// model's own seams (in Deco_Fronts) are flat strips at one height, and the main deck curves up toward bow and
+        /// stern, so they sank under the boards everywhere but amidships, and the castles had none. These follow each
+        /// deck's real surface, in the same lanes (every 0.75 m across) and the same black.
+        /// </summary>
+        void AddDeckSeams()
+        {
+            Material black = null;
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("Deco_Fronts") && r.sharedMaterials.Length > 0) { black = r.sharedMaterials[0]; break; }
+            if (black == null) return;
+            const float Lane = 0.75f, Step = 0.35f, Half = 0.02f, Lift = 0.025f;
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            var temps = new List<Collider>();
+            foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
+            {
+                string n = mf.name;
+                if (!(n.StartsWith("Walk_MainDeck") || n.StartsWith("Walk_Forecastle") || n.StartsWith("Walk_Poop") || n.StartsWith("Walk_SternCastle"))) continue;
+                var col = mf.GetComponent<MeshCollider>();
+                if (col == null)   // a ship that isn't walked on (the full-moon cutscene): a collider just to find the boards
+                {
+                    col = mf.gameObject.AddComponent<MeshCollider>();
+                    col.sharedMesh = UpFacing(mf.sharedMesh, Quaternion.Inverse(transform.rotation) * mf.transform.rotation);
+                    temps.Add(col);
+                }
+                Physics.SyncTransforms();
+                var b = col.bounds;
+                Vector3 lo = transform.InverseTransformPoint(b.min), hi = transform.InverseTransformPoint(b.max);
+                float x0 = Mathf.Min(lo.x, hi.x), x1 = Mathf.Max(lo.x, hi.x), z0 = Mathf.Min(lo.z, hi.z), z1 = Mathf.Max(lo.z, hi.z), top = Mathf.Max(lo.y, hi.y) + 5f;
+                for (float x = Mathf.Ceil(x0 / Lane) * Lane; x <= x1; x += Lane)
+                {
+                    Vector3? prev = null;
+                    for (float z = z0; z <= z1 + Step * 0.5f; z += Step)
+                    {
+                        var ray = new Ray(transform.TransformPoint(new Vector3(x, top, Mathf.Min(z, z1))), -transform.up);
+                        Vector3? here = null;
+                        if (col.Raycast(ray, out var hit, 20f)) here = transform.InverseTransformPoint(hit.point) + Vector3.up * Lift;
+                        if (here.HasValue && prev.HasValue && Mathf.Abs(here.Value.y - prev.Value.y) < 0.25f)
+                        {
+                            // both faces, each on its own four vertices: faces sharing vertices would average their
+                            // normals to zero, and the lighting's NaN whites the whole screen out through the bloom
+                            for (int side = 0; side < 2; side++)
+                            {
+                                int i = verts.Count;
+                                verts.Add(prev.Value + Vector3.left * Half); verts.Add(prev.Value + Vector3.right * Half);
+                                verts.Add(here.Value + Vector3.right * Half); verts.Add(here.Value + Vector3.left * Half);
+                                if (side == 0) tris.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                                else tris.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                            }
+                        }
+                        prev = here;
+                    }
+                }
+            }
+            foreach (var c in temps) { if (Application.isPlaying) Destroy(c); else DestroyImmediate(c); }
+            if (verts.Count == 0) return;
+            var mesh = new Mesh { name = "Deck Seams" };
+            if (verts.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            var normals = new List<Vector3>(verts.Count);
+            for (int i = 0; i < verts.Count; i++) normals.Add(Vector3.up);   // lit like the deck under them, from either side
+            mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetTriangles(tris, 0); mesh.RecalculateBounds();
+            var go = new GameObject("Deck Seams");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = black; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
 
         void AddGalleonLamps()
         {

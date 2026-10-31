@@ -7,7 +7,7 @@
 #              low tubular bells
 #   Temple     D hijaz: a choir drone, tubular bells, a shakuhachi (ney) wandering the scale, harp
 #   Canyon     A aeolian: low strings, distant taiko, a pan flute over the wind
-#   GhostShip  D: drone with a sour rub, tremolo-string chords (the synth's eight), the out-of-tune music box tune and
+#   GhostShip  D: a soft string drone (no rub since 2026-10-31), tremolo-string chords (the synth's eight), the out-of-tune music box tune and
 #              two far-off wailing voices
 # Rendered like render_music.py (FluidSynth + FluidR3Mono, three passes, keep the middle one) to
 #   MJ3D/Assets/_Game/Resources/Audio/Music/<MusicKind>/<clip name>.ogg
@@ -148,13 +148,15 @@ def canyon():
 def ghost():
     L = 64.0
     p = Piece(L)
-    p.channel(0, CONTRABASS, 80, 56); p.channel(1, CONTRABASS, 80, 72)
-    p.channel(2, CELLO, 40, 80); p.channel(8, CELLO, 40, 48)
+    # (2026-10-31, the user: "a very annoying buzzing") the drone was a contrabass on D1 (37 Hz, mostly rasp) with a
+    # cello a semitone above D2 beating against it; now slow strings on D2 and D3 under a warm pad, no rub
+    p.channel(0, SLOW_STR, 70, 56); p.channel(1, SLOW_STR, 70, 72)
+    p.channel(2, WARM_PAD, 46, 80); p.channel(8, WARM_PAD, 46, 48)
     p.channel(3, TREMOLO, 60, 50, 100); p.channel(10, TREMOLO, 60, 78, 100)
     p.channel(4, MUSICBOX, 96, 76, 110); p.channel(5, MUSICBOX, 96, 76, 110)
     p.channel(6, OOHS, 70, 30, 127, bend_range=12); p.channel(7, OOHS, 70, 100, 127, bend_range=12)
-    p.drone(0, 1, [26, 38], 66, 16.0)
-    p.drone(2, 8, [39], 36, 16.0)                                              # the minor second rubbing above
+    p.drone(0, 1, [38, 50], 52, 16.0)
+    p.drone(2, 8, [50, 57], 40, 16.0)                                          # an open fifth above, soft
     chords = ["50,53,57,63", "49,52,55,58", "46,50,53,57", "45,52,57,58", "50,53,56,60", "48,51,54,57", "46,49,53,58", "45,51,57,61"]
     for c, ch in enumerate(chords):
         for k in ch.split(","): p.note(3 if c % 2 == 0 else 10, c * 8.0, 8.6, int(k), 42)   # alternate, so shared notes overlap

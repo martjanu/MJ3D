@@ -428,9 +428,13 @@ namespace Ashvale.UI
                                        "     Salt on the cloth: " + saltReady + " / " + Ghost.GhostShipManager.FilterSaltMax +
                                        (clogged ? "\nThe cloth is caked solid with salt — nothing gets through. Scrape it off." : "") +
                                        (skins == 0 ? "\nYou have nothing to carry water in." : "");
-                    actions.Add(new Action { label = clogged ? "Pour in seawater (clogged with salt)" : buckets > 0 ? "Pour in seawater (+" + Ghost.GhostShipManager.BucketDrinks + ")" : "Pour in seawater (no full bucket)",
-                        enabled = buckets > 0 && !clogged && stored < Ghost.GhostShipManager.FilterMax, run = () =>
+                    // (2026-10-31, the user) a full barrel still takes seawater, for the salt: the clean water runs over the
+                    // top, the salt stays on the cloth
+                    bool barrelFull = stored >= Ghost.GhostShipManager.FilterMax;
+                    actions.Add(new Action { label = clogged ? "Pour in seawater (clogged with salt)" : buckets == 0 ? "Pour in seawater (no full bucket)" : barrelFull ? "Pour in seawater (barrel full: for the salt)" : "Pour in seawater (+" + Ghost.GhostShipManager.BucketDrinks + ")",
+                        enabled = buckets > 0 && !clogged, run = () =>
                         {
+                            bool overflow = sess.Flags.Number(WKey, 0) >= Ghost.GhostShipManager.FilterMax;
                             if (!bag.RemoveItems(sea, 1)) return;
                             if (pail != null) bag.Bag.Add(new Items.ItemInstance(pail, 1));
                             sess.Flags.SetNumber(WKey, Mathf.Min(Ghost.GhostShipManager.FilterMax, sess.Flags.Number(WKey, 0) + Ghost.GhostShipManager.BucketDrinks));
@@ -440,6 +444,8 @@ namespace Ashvale.UI
                             Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.4f, 1.3f);
                             UIMessageEvent.Show(salt >= Ghost.GhostShipManager.FilterSaltMax
                                 ? "You tip the bucket in. The water barely seeps through — the cloth is crusted grey with salt. Scrape it before the next bucket."
+                                : overflow
+                                ? "You tip the bucket in. The barrel's already full, and the clean water runs over the rim onto the deck, but it leaves " + left + " pinch" + (left == 1 ? "" : "es") + " of salt on the cloth. You keep the empty bucket."
                                 : "You tip the bucket into the filter. Clean drops start to fall into the barrel, and it leaves " + left + " pinch" + (left == 1 ? "" : "es") + " of salt on the cloth. You keep the empty bucket.", new Color(0.6f, 0.85f, 1f));
                         } });
                     actions.Add(new Action { label = saltReady > 0 ? "Scrape off the salt (" + saltReady + ")" : "Scrape off the salt (none yet)", enabled = saltReady > 0 && saltDef != null, run = () =>

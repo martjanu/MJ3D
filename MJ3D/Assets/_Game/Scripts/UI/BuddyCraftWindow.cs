@@ -164,6 +164,15 @@ namespace Ashvale.UI
                     r.needs.Add(new Need { item = Def(HolyBomb.BottleId), count = 1 });
                     recipes.Add(r);
                 }
+                // (2026-10-31, the user) a lantern poured out: it's gone, and you get the oil that was in it, flask by flask
+                var lamp = FullestLantern(inv, out int flasks);
+                if (lamp != null && oil != null && flasks >= 1)
+                {
+                    var r = new Recipe { key = DrainKey, title = "Lantern Oil (pour out a lantern)", result = oil, resultCount = flasks,
+                        line = "\"Give it here. I'll tip what's left in it into flasks for you — the lamp's no good to me after, mind; the glass is cracked and the wick's burnt down to nothing.\" (" + flasks + (flasks == 1 ? " flask" : " flasks") + " from your fullest lantern; the lantern is gone.)" };
+                    r.needs.Add(new Need { item = lamp.Definition, count = 1 });
+                    recipes.Add(r);
+                }
                 var tallow = Def("item_tallow");
                 if (tallow != null && oil != null)
                 {
@@ -256,9 +265,54 @@ namespace Ashvale.UI
             }
         }
 
+        const string DrainKey = "drainlantern";
+
+        /// <summary>The oil lamp with the most oil, in the bag or in hand, and how many whole flasks it holds.</summary>
+        static ItemInstance FullestLantern(HeroInventory inv, out int flasks)
+        {
+            flasks = 0;
+            if (inv == null) return null;
+            ItemInstance best = null;
+            void Consider(ItemInstance it) { if (it != null && it.Definition.IsOilLamp && (best == null || it.Durability > best.Durability)) best = it; }
+            for (int i = 0; i < inv.Bag.Capacity; i++) Consider(inv.Bag[i]);
+            Consider(inv.CarriedLight);
+            if (best == null) return null;
+            flasks = Flasks(best);
+            return best;
+        }
+
+        /// <summary>Whole flasks of oil in a lamp (one flask is <see cref="ItemDefinition.OilSeconds"/> of light, as when refilling).</summary>
+        public static int Flasks(ItemInstance lamp)
+        {
+            if (lamp == null || !lamp.Definition.IsOilLamp || lamp.Definition.burnSeconds <= 0f) return 0;
+            float perFlask = lamp.MaxDurability * ItemDefinition.OilSeconds / lamp.Definition.burnSeconds;
+            return perFlask <= 0f ? 0 : Mathf.FloorToInt(lamp.Durability / perFlask + 0.001f);
+        }
+
+        /// <summary>Pour out the fullest lantern: it's taken away, its oil comes back as flasks.</summary>
+        void DrainLantern()
+        {
+            var lamp = FullestLantern(inv, out int flasks);
+            var oil = Def("item_lantern_oil");
+            if (lamp == null || oil == null || flasks < 1) { Say("You haven't got a lantern with oil in it.", true); return; }
+            if (inv.Bag.SpaceFor(new ItemInstance(oil, flasks)) < flasks) { Say("No room in your bags.", true); return; }
+            bool gone = false;
+            if (lamp == inv.CarriedLight) gone = inv.TakeHeldLantern() != null;
+            else
+                for (int i = 0; i < inv.Bag.Capacity && !gone; i++)
+                    if (inv.Bag[i] == lamp) gone = inv.Bag.RemoveAt(i, 1);
+            if (!gone) return;
+            inv.Add(new ItemInstance(oil, flasks));
+            inv.NotifyChanged();
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 0.7f);
+            Say(Who + " tips the " + lamp.Definition.displayName + " into " + (flasks == 1 ? "a flask" : flasks + " flasks") + ". The lamp goes over the side.", false);
+            Refresh();
+        }
+
         int CanMake(Recipe r)
         {
             if (r.infoOnly || inv == null) return 0;
+            if (r.key == DrainKey) { FullestLantern(inv, out int f); return f >= 1 ? 1 : 0; }
             int can = int.MaxValue;
             foreach (var n in r.needs)
             {
@@ -340,6 +394,7 @@ namespace Ashvale.UI
             var hungry = GhostShipManager.Current != null ? GhostShipManager.Current.Life : null;
             if (hungry != null && hungry.Hungry) { Say(Who + ": \"Not on an empty belly. Feed me till I'm full first.\"", true); return; }
             var r = recipes[Mathf.Clamp(selected, 0, recipes.Count - 1)];
+            if (r.key == DrainKey) { DrainLantern(); return; }
             int can = CanMake(r);
             if (can <= 0) { Say("You haven't got what it takes.", true); return; }
             int n = all ? can : 1, made = 0;

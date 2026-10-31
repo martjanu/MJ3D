@@ -4124,5 +4124,51 @@ Compared the build plan with what's built. Added what was missing:
 - Checked in play: the jungle (all 6,902 pieces and 2,026 occlusion groups back, the grass), the Capital (558 bank
   meshes, the stone and normal maps right, the missions' stages, guards and the wardens' rewards; Nyx's mission run
   through), the XI title on the shore. EditMode **276/276**. Saves unchanged; editor on Title.
-- **Note:** the packed pieces are no longer static-batched (they're placed at load); not measured yet:
-  check the jungle's frame rate in a build.
+- **Measured (editor, play mode, 150 frames at four spots on day 1's route):** the packed pieces are no longer
+  static-batched. As they are now: render 6.6–7.7 ms a frame, 620–860 batches. The same moment with the pieces
+  static-batched as before (`StaticBatchingUtility.Combine` at runtime): render 8.4–12.4 ms, 560–600 batches. So the
+  new way is a little faster (the SRP batcher and GPU instancing handle the many identical kit pieces better than the
+  combined meshes). Not measured in a standalone build.
+
+## 2026-10-31: Chapters X and XI: scene check and release build
+- **The scene check** (editor, test slot 4, the hero invulnerable, every error and exception caught). Clean in every scene:
+  - **Canopy:** the arrival on the Command deck, then the middle branches (lift foot) and the deep band (the Dark Hollow): 20 creatures in their dens.
+  - **Jungle:** ashore on the sandbank (river arrival), then along day 1's route: 18 creatures.
+  - **Shore:** the reed camp.
+  - **Capital:** the split.
+- **Release build** (`Ashvale/Build/Windows Release`): **27 scenes, 1,257 MB, 2.5 min**, no build errors. Launched with no flags up to the title (Direct3D 11): no errors in `Player.log`, closed by killing the process (nothing saved).
+  - The log has one renderer note: "A non-multisampled texture being bound to a multisampled sampler". Not an error, and nothing visible at the title. Not looked into.
+- **About the DirectX 12 "negative" of 2026-10-30:** today the Windows Magnifier was on and a computer-use screenshot of the whole desktop came out colour-inverted too. So the inverted DX12 picture was most likely the Magnifier's invert reaching the captures, not the game. Direct3D 11 stays the default (it does no harm).
+- Saves byte-identical; slot 1; Title open. Unity had been closed; it was reopened on MJ3D for this (the user clicked the "running as administrator" dialog).
+- **Still not done for XI:** a run by hand (everything so far was driven), and frame timing in a standalone build.
+
+## 2026-10-31: Chapter IV fixes: the galleon's music and her deck planks
+- **Music (the user: "a very annoying buzzing"):** the GhostShip track (galleon, hold, IV title and scenes, `Tools/render_dark_music.py` `ghost()`) had a contrabass drone on D1 (MIDI 26, about 37 Hz, mostly rasp through the soundfont) and a cello a semitone above D2 beating against it.
+  - Now slow strings on D2 and D3, with a soft warm pad an open fifth above, and no rub.
+  - The tremolo chords, the out-of-tune music box and the far wails are unchanged.
+  - Re-rendered to `Resources/Audio/Music/GhostShip/music_ghost_ship.ogg` (FluidSynth in `C:\Tools\music`). **The user hasn't listened yet** (`Tools/listen_music.html`).
+- **Deck planks only amidships (the user):**
+  - Cause: the model's seams (`Deco_Fronts`, 19 strips every 0.75 m) are flat at one height (1.61 m). The main deck has a sheer that curves up toward bow and stern, so the strips sank under the boards except in the low middle. The forecastle, stern castle and poop had none.
+  - Fix: `ShipRig.AddDeckSeams` (galleon only). When the ship is set up it casts rays down every 0.35 m along the same lanes onto each walkable deck (main deck, forecastle, stern castle, poop). It lays strips 4 cm wide that follow the real surface, in the model's black. The model itself is unchanged.
+  - Each face has its own vertices with an up normal. A first try shared them between both faces: the normals cancelled to zero and the NaN lighting whited out the whole title through the bloom.
+- Checked in play on the IV title: seams over every deck, seen from above and from the title camera.
+- EditMode **276/276**. Saves byte-identical; slot 1; Title open.
+
+## 2026-10-31: Chapter IV: the buddy pours out a lantern
+- **The user:** with a lantern, the buddy can turn it into lantern oil, as much as was in it, and the lantern is gone.
+- `BuddyCraftWindow`: a new recipe "Lantern Oil (pour out a lantern)" (key `drainlantern`).
+  - It shows only while you carry an oil lamp holding at least one whole flask (in the bag or in hand).
+  - He takes the fullest one, and you get its whole flasks of `item_lantern_oil`. One flask is `ItemDefinition.OilSeconds` (60 s) of light, the same measure as refilling.
+  - The lantern is gone, with any part of a flask left in it. No bottles are needed. Not while he's hungry (like his other work).
+  - A full storm lantern (1,800 s) gives 30 flasks.
+- Test `PouringOutALantern_GivesItsWholeFlasks`. Checked in play on the galleon: a half-full storm lantern → 15 flasks, the lantern gone.
+- **The test overwrote the user's slot 1** (15:28): slot 4 had been set in the first call after Play, before the Title finished, and the galleon's arrival save went to slot 1. Restored at once from the backup (`ashvale_save.json` and `.bak` byte-identical again, original dates kept). The overwritten copy is kept in the session's scratchpad. The play-test rule in memory now says: re-check `ActiveSlot == 4` in the same call as every travel.
+- EditMode **277/277**. Slot 1 remembered; Title open.
+
+## 2026-10-31: Chapter IV: the water filter takes seawater when full
+- **The user:** filter seawater even when the filter is full, to get the salt.
+- `ServiceWindow` (the Water Filter): "Pour in seawater" now works with the barrel full (8/8 drinks): "(barrel full: for the salt)".
+  - The clean water runs over the rim and stays at 8, while the bucket's 1–5 pinches of salt still settle on the cloth. You keep the empty bucket.
+  - Only a cloth clogged with salt (40) still stops it.
+- Checked in play on the galleon (slot 4, the user's slot 1 files set read-only during the test): with 8/8 water the action is enabled; after it, water 8, salt 5, the bucket used.
+- **Slot 1 changes earlier today (15:28 and 15:40):** both times the written game was the user's own (level 44, the clock 8–9 game hours past the 10-24 save), not the test session. Most likely the user was playing Chapter IV in the same editor. The files were reverted to the 10-24 backup before this was understood; both written versions are kept in the session scratchpad (`overwritten_by_test_20261031`, `…b`). **The user chose the 15:40 version: slot 1 and its `.bak` are that game again** (original dates kept; it may hold one seawater bucket the test added).
