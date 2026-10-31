@@ -98,6 +98,7 @@ namespace Ashvale.UI
         static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage)
                               || InSaltreachSquare || Voyage.VoyageManager.Current != null   // ...and aboard the Kittiwake
                               || Ghost.GhostShipManager.Current != null                      // Chapter IV: the galleon's deck
+                              || (City.VellmarkManager.Current != null && City.CityChase.Current == null)   // Chapter V: anywhere in Vellmark, not on the run (2026-10-31)
                               || (Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold && Player.Hero.Current != null && Player.Hero.Current.InSafeZone);   // ...and the hold's safe corners
 
         /// <summary>Saltreach (Chapter III): spells can be changed anywhere in the town.</summary>
@@ -154,7 +155,7 @@ namespace Ashvale.UI
         void Assign(int key, SkillDefinition s)
         {
             if (Caster == null || key < 0) return;
-            if (!InTown) { UIMessageEvent.Warn(Coast.CoastManager.Current != null ? "You can only change your spells in the town square (behind the walls)." : "You can only change your spells in town (Ashvale or Sunwell)."); return; }
+            if (!InTown) { UIMessageEvent.Warn(Coast.CoastManager.Current != null ? "You can only change your spells in the town square (behind the walls)." : "You can only change your spells in a town or a safe place."); return; }
             caster.Assign(key, s);
             Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.5f, 1.1f);
             Refresh();

@@ -30,9 +30,18 @@ namespace Ashvale.Economy
         /// <summary>Luck price multiplier for buying, repairs, upgrades and fees (selling divides by it).</summary>
         public float PriceFactor => Pricing.LuckFactor(config, hero.Stats.Get(Stat.Luck), hero.Config.startingAttribute);
 
-        public int BuyPrice(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor);
-        public int SellPrice(ItemInstance it) => Pricing.SellPrice(config, it, PriceFactor);
-        public int RepairCost(ItemInstance it) => Pricing.RepairCost(config, it, PriceFactor);
+        /// <summary>What you pay: the trader's price plus, in Vellmark, the city's tax on it (<see cref="CityTax"/>).</summary>
+        public int BuyPrice(ItemInstance it) { int b = BuyBase(it); return b + CityTax.Amount(b, CityTax.OnBuy(it.Definition)); }
+        /// <summary>What you get: the trader's price less, in Vellmark, the Trade Levy.</summary>
+        public int SellPrice(ItemInstance it) { int b = SellBase(it); return b - Mathf.Min(b, CityTax.Amount(b, CityTax.TradeLevy)); }
+        public int RepairCost(ItemInstance it) { int b = RepairBase(it); return b + CityTax.Amount(b, CityTax.WorksTax); }
+        /// <summary>The trader's own prices, before any tax.</summary>
+        public int BuyBase(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor);
+        public int SellBase(ItemInstance it) => Pricing.SellPrice(config, it, PriceFactor);
+        public int RepairBase(ItemInstance it) => Pricing.RepairCost(config, it, PriceFactor);
+        /// <summary>"Buy for 34 g (30 g + 4 g Food Duty)" — the tax always written out in the city.</summary>
+        public string BuyLabel(ItemInstance it) => CityTax.BuyLabel(BuyBase(it), CityTax.OnBuy(it.Definition));
+        public string SellLabel(ItemInstance it) => CityTax.SellLabel(SellBase(it));
 
         // ---------------- buy / sell ----------------
 
@@ -127,6 +136,7 @@ namespace Ashvale.Economy
         {
             if (!Pricing.NextUpgrade(config, it, out tier, out gold, PriceFactor))
                 return Pricing.CanUpgrade(it) ? "Already at the highest upgrade." : "This can't be upgraded.";
+            gold += CityTax.Amount(gold, CityTax.WorksTax);   // the city's cut of the smith's work
             if (inventory.Bag.Gold < gold) return "Not enough gold.";
             if (tier.materials != null)
                 foreach (var m in tier.materials)

@@ -120,6 +120,7 @@ namespace Ashvale.UI
                 else if (Coast.CoastManager.Current != null) SketchMap.Toggle();
                 else if (Wildwood.WildwoodManager.Current != null) NyxMap.Toggle();
                 else if (Voyage.VoyageManager.Current != null) WorldMap.Toggle();
+                else if (City.VellmarkManager.Current != null) VellmarkMapWindow.Toggle();   // the Map of Vellmark (2026-10-31)
                 else UIMessageEvent.Show("The map only makes sense underground.");
             }
             else if (IsOpen) GameWindow.HandleEsc();

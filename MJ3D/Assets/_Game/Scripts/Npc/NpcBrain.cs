@@ -49,7 +49,12 @@ namespace Ashvale.Npc
 
         public float InteractRange => 4f;   // generous: some NPCs stand behind counters
         public Vector3 InteractPoint => transform.position;
-        public bool CanInteract => definition != null && definition.dialogue != null && !talking && !Inside;
+        public bool CanInteract => definition != null && (definition.dialogue != null || FallbackTalk != null) && !talking && !Inside;
+        /// <summary>A talk for people without a scripted one (Vellmark's townsfolk, <see cref="City.TownTalk"/>): set while
+        /// that place is loaded, null elsewhere.</summary>
+        public static System.Func<NpcBrain, Dialogue.DialogueGraph> FallbackTalk;
+        /// <summary>The talk this NPC has right now: its own, or the place's fallback.</summary>
+        public Dialogue.DialogueGraph Talk => definition == null ? null : definition.dialogue != null ? definition.dialogue : FallbackTalk != null ? FallbackTalk(this) : null;
 
         /// <summary>A story script is moving this NPC (the keeper's walk to town, a ship's crew): no schedule, no bed, no doors.</summary>
         public bool Directed { get; private set; }
@@ -376,6 +381,6 @@ namespace Ashvale.Npc
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => All.Clear();
+        static void ResetStatics() { All.Clear(); FallbackTalk = null; }
     }
 }

@@ -71,7 +71,7 @@ namespace Ashvale.UI
             var h = Hero.Current;
             if (h == null || e.npc == null || !h.TryGetComponent(out hero)) return;
             hero.Runner.ServiceId = e.npc.Definition.runsService;
-            if (!hero.Runner.Start(e.npc.Definition.dialogue))
+            if (!hero.Runner.Start(e.npc.Talk))
             {
                 UIMessageEvent.Show(e.npc.DisplayName + " has nothing to say right now.");
                 return;

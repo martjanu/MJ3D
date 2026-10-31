@@ -46,10 +46,10 @@ MonoBehaviour:
   - id: fee
     entry: 1
     entryConditions: []
-    line: "Hold there! Fresh off a boat? Harbour fee: 10 gold. And 5 for the city
+    line: "Hold there! Fresh off a boat? Harbour fee: 10 gold, and 5 in Harbour Dues for the city
       \u2014 everyone pays the city."
     choices:
-    - text: Pay (15 g).
+    - text: "Pay (15 g: 10 g + 5 g Harbour Dues)."
       next: paid
       conditions:
       - kind: 2
@@ -83,7 +83,7 @@ MonoBehaviour:
     line: "The Ruler's statue. The Ruler's festival. The Ruler's roads. Mostly the
       Ruler. Now \u2014 15 gold."
     choices:
-    - text: Pay (15 g).
+    - text: "Pay (15 g: 10 g + 5 g Harbour Dues)."
       next: paid
       conditions:
       - kind: 2

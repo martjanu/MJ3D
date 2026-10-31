@@ -455,7 +455,7 @@ namespace Ashvale.Cinematics
         }
 
         /// <summary>The sailor who came across, as the Chapter III flag records him (npc_voy_x → npc_c4_x), or null.</summary>
-        static string SavedBuddyId(GameSession s)
+        internal static string SavedBuddyId(GameSession s)
         {
             if (s == null) return null;
             foreach (var f in s.Flags.ToList())
@@ -467,7 +467,7 @@ namespace Ashvale.Cinematics
             return null;
         }
 
-        static NpcDefinition FindBuddy(string id)
+        internal static NpcDefinition FindBuddy(string id)
         {
             var c = AI.Chapter4Content.Get();
             if (c == null) return null;

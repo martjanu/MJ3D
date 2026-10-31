@@ -201,16 +201,16 @@ namespace Ashvale.UI
                 rowLabels[i].text = it.Name + (it.Definition.Breakable ? "  (" + Mathf.RoundToInt(it.Durability01 * 100f) + "%)" : "");
                 rowLabels[i].color = it.NameColor;
                 int cost = trading.RepairCost(it);
-                rowRepairLabel[i].text = cost > 0 ? "Repair " + cost + " g" : "Not damaged";
+                rowRepairLabel[i].text = cost > 0 ? "Repair " + CityTax.BuyLabel(trading.RepairBase(it), CityTax.WorksTax) : "Not damaged";
                 rowRepair[i].interactable = cost > 0 && inv.Bag.Gold >= cost;
                 string blocked = trading.UpgradeBlocked(it, out var tier, out int g);
                 bool atMax = !Pricing.NextUpgrade(trading.Config, it, out _, out _, trading.PriceFactor);
                 rowUpgradeLabel[i].text = atMax ? (Pricing.CanUpgrade(it) ? "Fully upgraded" : "Can't be upgraded")
-                                                : "Upgrade to +" + (it.Upgrade + 1) + ": " + g + " g" + Materials(tier);
+                                                : "Upgrade to +" + (it.Upgrade + 1) + ": " + g + " g" + (CityTax.Active ? " incl. " + CityTax.WorksTax.name : "") + Materials(tier);
                 rowUpgrade[i].interactable = blocked == null;
             }
             int all = trading.RepairAllCost();
-            repairAll.GetComponentInChildren<Text>().text = all > 0 ? "Repair everything (" + all + " g)" : "Nothing needs repairing";
+            repairAll.GetComponentInChildren<Text>().text = all > 0 ? "Repair everything (" + all + " g" + (CityTax.Active ? " incl. " + CityTax.WorksTax.name : "") + ")" : "Nothing needs repairing";
             repairAll.interactable = all > 0 && inv.Bag.Gold >= all;
             info.text = "Upgrades add 10% damage or armor per level and need materials from the dungeon.";
         }
@@ -292,7 +292,7 @@ namespace Ashvale.UI
             var it = state.Items[i];
             int price = trading.BuyPrice(it);
             bool afford = inv.Bag.Gold >= price;
-            info.text = it.Name + ": buy for " + price + " g" + (afford ? "" : "  (not enough gold)");
+            info.text = it.Name + ": buy for " + trading.BuyLabel(it) + (afford ? "" : "  (not enough gold)");
             info.color = afford ? new Color(1f, 0.92f, 0.75f) : new Color(1f, 0.5f, 0.45f);
         }
 
@@ -302,7 +302,7 @@ namespace Ashvale.UI
             var it = bi >= 0 ? inv.Bag[bi] : null;
             if (it == null) { info.text = ""; return; }
             bool buys = def.Buys(it.Definition);
-            info.text = buys ? it.Name + ": sell for " + trading.SellPrice(it) + " g" : def.keeper + " doesn't buy " + it.Name + ".";
+            info.text = buys ? it.Name + ": sell for " + trading.SellLabel(it) : def.keeper + " doesn't buy " + it.Name + ".";
             info.color = buys ? new Color(1f, 0.92f, 0.75f) : new Color(1f, 0.5f, 0.45f);
         }
     }

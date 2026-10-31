@@ -65,10 +65,10 @@ MonoBehaviour:
     - kind: 5
       key: q_ch5_rank_e
       value: 4
-    line: 'Rank E means rats in cellars. Want better? Pay for a trial: 30 gold, 10
-      for the city. Beat an examiner one on one and you skip straight to C.'
+    line: 'Rank E means rats in cellars. Want better? Pay for a trial: 30 gold, and 10 Trial
+      Levy for the city. Beat an examiner one on one and you skip straight to C.'
     choices:
-    - text: Pay for the trial (40 g).
+    - text: "Pay for the trial (40 g: 30 g + 10 g Trial Levy)."
       next: paid
       conditions:
       - kind: 2

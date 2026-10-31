@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_vm_stall_3
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_vm_stall_3
+  shopName: Isolde Crane's Remedies
+  keeper: Isolde Crane
+  greeting: Tonics, draughts and herbs. The Physic Duty's the city's; the cure's
+    mine.
+  buys: 0300000004000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 92bab623d26455042bb49866953b535c, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 2934d590380ebe1459d8288c04ef7c5b, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: c427722ce60beea45821ef6fff70b3cb, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  refreshDays: 2
+  repairs: 0

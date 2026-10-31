@@ -188,7 +188,7 @@ namespace Ashvale.UI
                 }
             }
             notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: " + (s.Flags.Has(RulersDay.SpeechFlag) ? "20 000 gold (doubled by the Governor)" : "10 000 gold") + ". By order of the Governor.\n" +
-                           "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry " + RulersDay.EntryFee + " gold, plus " + RulersDay.EntryTax + " city tax." + FestivalLine(s);
+                           "<b>RULER'S DAY TOURNAMENT</b> in the Arena. Rank A only. The winner becomes the city's only rank S. Entry " + Economy.CityTax.FeeLabel(RulersDay.EntryFee, RulersDay.EntryTax, Economy.CityTax.ArenaLevy) + "." + FestivalLine(s);
             bool canEnter = s.Flags.Has(GuildJobs.RankAFlag) && !RulersDay.Entered;
             entryButton.gameObject.SetActive(canEnter);
         }

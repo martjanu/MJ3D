@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
   id: npc_c5_merchant_4
   displayName: Pell Marrow
-  title: Merchant
+  title: Tinker
   personality: 
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
   height: 1
@@ -27,6 +27,6 @@ MonoBehaviour:
   - startHour: 20
     spot: vm_door_OldTown_276
     activity: at home
-  runsService: 
+  runsService: shop_vm_stall_4
   appearsWithFlag: 
   goneWithFlag: 

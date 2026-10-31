@@ -4234,3 +4234,36 @@ The user fed Jory, but Ezra (a separate hunger system, `EzraLife` in `Ghost/Ship
   - the feed window lists his own things too ("his: N").
 - **Hal's catch** (`BuddyFisher.Land`, `BuddyLife.Caught` event, fired only for catches under 30 game min old): the float bobs and goes under, he strikes, the fish (`FishingGame.BuildFish`, now public static) arcs from the water into his hands, flaps, and goes into his basket. No catch scene while he's away (cooking, a stroll, bed).
 - Play-tested the trade window, self-feeding and the catch on slot 4. EditMode 277/277.
+
+## 2026-10-31: Chapter V: the parting, the city's taxes, townsfolk you can talk to, the market and the Map of Vellmark
+- **The parting** (`Cinematics/PartingCutscene.cs`, "Separate Ways", in the Gallery as "Separate ways"):
+  - plays on arriving in Vellmark for a game that came through Chapter IV (`Escape.EscapedFlag`) and hasn't seen it (new flag `ch5_parted`): the first arrival, or the next load for a game already in the city (the user, 2026-10-31). Started from `VellmarkManager.Start`, before the first save.
+  - The crewmate (named from the save, e.g. Hal) is done with the sea and wants a desk (a clerk, a civil servant). Ezra has a hundred years of unfinished business, but first wants to enjoy being free. They row on together in the boat; you stay on the pier.
+  - **The crewmate comes back in Chapter XII** (the user, 2026-10-31; how is not planned yet).
+- **Taxes, Vellmark only** (`Economy/CityTax.cs`, `CityTax.Active` set by `VellmarkManager`):
+  - buying: Food Duty 8 %, Physic Duty 10 %, Arms Levy 18 %, Book Excise 25 %, Market Toll 12 %;
+  - repairs and upgrades: Works Tax 10 %; selling: Trade Levy 30 % off the top;
+  - always written out, e.g. "33 g (30 g + 3 g Food Duty)" or "9 g (14 g − 5 g Trade Levy 30%)";
+  - the flat fees now name their tax: Harbour Dues, Lodging Tax, Trial Levy, Arena Levy, Amusement Tax (dialogue assets and `VellmarkAct1` patched).
+  - `HeroTrading.BuyPrice` / `SellPrice` / `RepairCost` include the tax; `BuyBase` / `SellBase` / `RepairBase` are the trader's own prices.
+- **Townsfolk** (`City/TownTalk.cs`):
+  - every Vellmark NPC without a scripted talk can be spoken to (`NpcBrain.FallbackTalk` and `NpcBrain.Talk`; `DialogueWindow` uses `npc.Talk`);
+  - each has a stable manner: Silent (walks on), Curt, Helpful, MapMarker, Unhelpful. Guards always answer and know the way; visitors rarely do;
+  - "Can you tell me the way?" is paged over four nodes: an inn (the nearest), the Guild, where my quest wants me (Talk objective or giver), the market and the map seller, the Arena, a smithy, the harbour, the Cathedral and Magistracy;
+  - answers give a compass direction, paces, "past the statue" and the district, or "don't know" / "won't help"; map-markers pin it on your map (flags `vm_pin_<place>`, `_x`, `_z`);
+  - "What's the news in town?" gives one of 10 rumours, changing by day.
+- **The market** (`Editor/VellmarkMarket.cs`, menu "Ashvale/Chapter 5/Build the market stalls", run it again after "Build Vellmark"): the 7 stallholders get titles and shops `shop_vm_stall_0..6`:
+  - 0 Hob Pennywort, Cartographer: the Map of Vellmark;
+  - 1 Marla Finch, Greengrocer;
+  - 2 Dorrin Vale, Rag-and-Bone Man: buys anything;
+  - 3 Isolde Crane, Herbalist;
+  - 4 Pell Marrow, Tinker;
+  - 5 Wenna Tallow, Chandler;
+  - 6 Gaspard Rook, Second-hand Arms.
+- **The Map of Vellmark** (`item_vellmark_map`, off hand, 100 g + 12 g Market Toll):
+  - `City/VellmarkChart.cs` paints the chart from `VellmarkMap`; the editor bakes it to `Art/Resources/Maps/Vellmark.png`;
+  - `UI/VellmarkMapWindow.cs` (Tab in the city) shows the landmarks, districts, gates, you and the pins;
+  - the minimap has a city mode while the map is held.
+- **Spells** can be changed anywhere in Vellmark except during the chase (`SkillAssignPanel.InTown`, the user's request).
+- Tests: `VellmarkCityTests` (5). EditMode 282/282.
+- Play-tested on slot 4: the parting, silent and helpful townsfolk, pins, stall taxes on buying and selling, the map, the minimap, spell swapping. Ezra's close-up was re-aimed after the test (Hal blocked it) and not re-checked on screen.

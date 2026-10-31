@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_vm_stall_5
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_vm_stall_5
+  shopName: Wenna Tallow's Lights
+  keeper: Wenna Tallow
+  greeting: "Candles, oil and storm lanterns. They taxed the oil again \u2014 light's
+    a luxury in this city."
+  buys: 0400000007000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: 82b38a72a21308047864aee6323bc237, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: d923c418d096757479bd51b9ab288788, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f92a3ff32151be34d91e8847a0fea019, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  refreshDays: 2
+  repairs: 0

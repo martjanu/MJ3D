@@ -36,13 +36,15 @@ namespace Ashvale.City
         void Awake()
         {
             Current = this; OcclusionFader.OnlyMarked = true; VellmarkStory.Register();
+            Economy.CityTax.Active = true;   // every price in the city carries its tax (2026-10-31)
+            TownTalk.Register();
             Dialogue.DialogueActions.Register(RulersDay.NextFightAction, RulersDay.NextFight);
             FestivalGames.Register();
             // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
             gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
             gameObject.AddComponent<LedgerJob>(); gameObject.AddComponent<MissingJob>(); gameObject.AddComponent<GreyWagonsJob>(); gameObject.AddComponent<UnbeatenJob>();
         }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
-        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); } }
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Economy.CityTax.Active = false; TownTalk.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); } }
 
         static Vector3 Ground(Vector3 p)
         {
@@ -69,6 +71,15 @@ namespace Ashvale.City
             bool first = session != null && !session.Flags.Has(ArrivedFlag);
             if (session != null) session.Arrived("Vellmark", first ? "The City of Adventurers" : VellmarkMap.DistrictName(DistrictOf(Hero.Current)));
             if (session != null) session.Flags.Set(ArrivedFlag, true);
+            // straight off the boat from the galleon: the three of you part on the pier first (2026-10-31). A game that
+            // was already in the city before this scene existed sees it once on its next load (the user, 2026-10-31).
+            if (Cinematics.PartingCutscene.Wanted(session))
+            {
+                yield return new WaitForSeconds(0.4f);
+                Cinematics.PartingCutscene.Play();
+                yield return null;
+                while (Cinematics.Cutscene.Active) yield return null;
+            }
             VellmarkStory.OnArrived();
             HeroDistrict = DistrictOf(Hero.Current);
             if (HeroDistrict != VellmarkMap.District.None) MusicDistrict = HeroDistrict;   // arriving: the music of where you stand, no wait

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
   id: npc_c5_merchant_6
   displayName: Gaspard Rook
-  title: Merchant
+  title: Second-hand Arms
   personality: 
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
   height: 1
@@ -27,6 +27,6 @@ MonoBehaviour:
   - startHour: 20
     spot: vm_door_OldTown_259
     activity: at home
-  runsService: 
+  runsService: shop_vm_stall_6
   appearsWithFlag: 
   goneWithFlag: 

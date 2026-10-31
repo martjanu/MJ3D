@@ -40,7 +40,7 @@ namespace Ashvale.City
             var hero = Player.Hero.Current;
             if (hero == null || !hero.TryGetComponent(out Player.HeroInventory inv) || !inv.Bag.SpendGold(Fee + FeeTax))
             {
-                UIMessageEvent.Warn("A go costs " + Fee + " gold, plus " + FeeTax + " city tax.");
+                UIMessageEvent.Warn("A go costs " + Economy.CityTax.FeeLabel(Fee, FeeTax, Economy.CityTax.AmusementTax) + ".");
                 return false;
             }
             return true;

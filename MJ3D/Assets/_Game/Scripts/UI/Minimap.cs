@@ -19,7 +19,8 @@ namespace Ashvale.UI
         const float CellPixels = 6.5f;              // ~17 cells around the hero underground
 
         static Minimap instance;
-        RectTransform root, spin, desertMap, cave;
+        RectTransform root, spin, desertMap, cave, cityMap;
+        const float CityPixelsPerMetre = 1.6f;   // ~70 m around the hero in Vellmark
         RawImage desertImage, caveImage;
         Image heroArrow;
         Text northMark;
@@ -51,7 +52,7 @@ namespace Ashvale.UI
             var off = inv != null ? inv.Gear[WornSlot.OffHand] : null;
             if (off == null || off.Definition == null) return null;
             var d = off.Definition;
-            return d.revealsMap || d.id == DesertMap.MapItemId ? d : null;
+            return d.revealsMap || d.id == DesertMap.MapItemId || d.id == City.VellmarkChart.MapItemId ? d : null;
         }
 
         void Awake()
@@ -75,6 +76,11 @@ namespace Ashvale.UI
             desertImage.texture = Resources.Load<Texture2D>("Maps/Sunscar");
             desertImage.color = desertImage.texture != null ? Color.white : new Color(0.75f, 0.6f, 0.4f);
             desertImage.raycastTarget = false;
+
+            cityMap = UIFactory.Rect("Vellmark", spin, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(City.VellmarkChart.Width, City.VellmarkChart.Height) * CityPixelsPerMetre);
+            var cityImage = cityMap.gameObject.AddComponent<RawImage>();
+            cityImage.raycastTarget = false;
+            cityMap.gameObject.SetActive(false);
 
             cave = UIFactory.Rect("Cave", spin, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
             caveImage = cave.gameObject.AddComponent<RawImage>();
@@ -122,8 +128,11 @@ namespace Ashvale.UI
             var hero = Hero.Current;
             bool desert = Desert.DesertManager.Current != null;
             var dm = DungeonManager.Current;
-            bool show = hero != null && HeldMap() != null && (desert || (dm != null && dm.Layout != null))
-                        && !World.TitleScene.Active && !Cinematics.Cutscene.Active && !DesertMap.IsOpen && !MapWindow.IsOpen
+            var held = HeldMap();
+            // Vellmark: only the city's own map (2026-10-31)
+            bool city = City.VellmarkManager.Current != null && held != null && held.id == City.VellmarkChart.MapItemId;
+            bool show = hero != null && held != null && (city || (held.id != City.VellmarkChart.MapItemId && (desert || (dm != null && dm.Layout != null))))
+                        && !World.TitleScene.Active && !Cinematics.Cutscene.Active && !DesertMap.IsOpen && !MapWindow.IsOpen && !VellmarkMapWindow.IsOpen
                         && !(World.GameSession.Current != null && World.GameSession.Current.IsTraveling);
             if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
             if (!show) return;
@@ -135,10 +144,18 @@ namespace Ashvale.UI
             // the hero arrow points where the hero faces, relative to the camera
             heroArrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, yaw - hero.transform.eulerAngles.y);
 
-            desertMap.gameObject.SetActive(desert);
-            cave.gameObject.SetActive(!desert);
+            desertMap.gameObject.SetActive(desert && !city);
+            cave.gameObject.SetActive(!desert && !city);
+            cityMap.gameObject.SetActive(city);
             Vector3 p = hero.transform.position;
-            if (desert)
+            if (city)
+            {
+                var img = cityMap.GetComponent<RawImage>();
+                if (img.texture == null) img.texture = City.VellmarkChart.Texture;
+                cityMap.anchoredPosition = -(new Vector2(p.x, p.z) - City.VellmarkChart.Centre) * CityPixelsPerMetre;
+                northMark.rectTransform.anchoredPosition = Vector2.up * (Diameter * 0.5f - 14f);
+            }
+            else if (desert)
             {
                 Vector2 at = new Vector2(p.x, p.z) * DesertPixelsPerMetre;
                 desertMap.anchoredPosition = -at;

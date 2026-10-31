@@ -117,10 +117,10 @@ namespace Ashvale.City
             if (s == null || hero == null) return "";
             if (!Has(GuildJobs.RankAFlag)) return "Rank A only.";
             if (Entered) return "You're already on the lists.";
-            if (!hero.TryGetComponent(out Player.HeroInventory inv) || inv.Bag.Gold < EntryFee + EntryTax) return "The entry is " + EntryFee + " gold, plus " + EntryTax + " city tax.";
-            if (!inv.Bag.SpendGold(EntryFee + EntryTax)) return "The entry is " + EntryFee + " gold, plus " + EntryTax + " city tax.";
+            if (!hero.TryGetComponent(out Player.HeroInventory inv) || inv.Bag.Gold < EntryFee + EntryTax) return "The entry is " + Economy.CityTax.FeeLabel(EntryFee, EntryTax, Economy.CityTax.ArenaLevy) + ".";
+            if (!inv.Bag.SpendGold(EntryFee + EntryTax)) return "The entry is " + Economy.CityTax.FeeLabel(EntryFee, EntryTax, Economy.CityTax.ArenaLevy) + ".";
             VellmarkStory.Mark(EnteredFlag);
-            UIMessageEvent.Show("Your name goes on the lists: " + EntryFee + " gold, and " + EntryTax + " for the city. Sixteen fighters. Day 2, at the Arena.", new Color(0.95f, 0.85f, 0.55f));
+            UIMessageEvent.Show("Your name goes on the lists: " + Economy.CityTax.FeeLabel(EntryFee, EntryTax, Economy.CityTax.ArenaLevy) + ". Sixteen fighters. Day 2, at the Arena.", new Color(0.95f, 0.85f, 0.55f));
             return null;
         }
 

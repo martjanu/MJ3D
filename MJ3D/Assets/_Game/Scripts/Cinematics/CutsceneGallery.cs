@@ -55,7 +55,7 @@ namespace Ashvale.Cinematics
             { "Taken down with her", "Taken Down With Her" }, { "She goes down", "The Kittiwake Goes Down" },
             { "Adrift", "Adrift" }, { "He collapses", "He Collapses" }, { "Ezra collapses", "Ezra Collapses" }, { "Alone", "Alone" }, { "The Chained Hall", "The Chained Hall" },
             { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
-            { "The City of Adventurers", "The City of Adventurers" },
+            { "The City of Adventurers", "The City of Adventurers" }, { "Separate ways", "Separate Ways" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
             { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
             { "The Pit", "The Pit" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
@@ -302,6 +302,7 @@ namespace Ashvale.Cinematics
             chapterOf = 5;
             // arriving in Vellmark opens Chapter V's page (the user, 2026-10-28)
             Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city", () => OnVellmark(() => HarbourCutscene.Play()));
+            Add("Separate ways", "Vellmark · the arrival pier", "Ashore at last: your crewmate wants a desk, Ezra his unfinished business — they row on without you", () => OnVellmark(() => PartingCutscene.Play()));
             Add("Ruler's Day", "Vellmark · Lantern Way and the square", "The first morning: bunting, stalls, and the herald calling the lists", () => OnVellmark(() => FestivalOpeningCutscene.Play()));
             Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(() => GovernorSpeechCutscene.Play()));
             Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(() => KaelTauntCutscene.Play()));
