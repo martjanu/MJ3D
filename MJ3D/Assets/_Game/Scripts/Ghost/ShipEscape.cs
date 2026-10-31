@@ -249,19 +249,31 @@ namespace Ashvale.Ghost
 
     /// <summary>
     /// Ezra up on the galleon's deck eats like your crewmate: his food runs down by the hour. Low, he says so; at nothing
-    /// he collapses, and two hours after that, unfed, he dies — and without him there's no leaving (a death: you reload).
+    /// he collapses, and eight hours after that (two until 2026-10-31), unfed, he dies — and without him there's no leaving
+    /// (a death: you reload, and he then has at least an hour left, like your crewmate).
     /// You feed him from your bags by talking to him ("c4_ezra_eat"): he eats until he's full.
     /// </summary>
     public static class EzraLife
     {
-        public const string FoodKey = "c4_efood", TimeKey = "c4_etime", DownKey = "c4_edown", DeadFlag = "c4_ezra_dead";
-        const float FoodPerHour = 0.045f, DeathHours = 2f;
+        public const string FoodKey = "c4_efood", TimeKey = "c4_etime", DownKey = "c4_edown", DeadFlag = "c4_ezra_dead",
+                            FaintSeenKey = "c4_efaint_seen",   // the collapse scene played for this collapse (its stamp)
+                            DownFlag = "c4_ezra_down",          // set while he lies there: his talk is only "Feed him..." (2026-10-31)
+                            FeedService = "c4_ezra_feed";
+        const float FoodPerHour = 0.045f, DeathHours = 8f, MercyMinutes = 60f;
+        /// <summary>Set when his death killed you: the save that loads next leaves him at least <see cref="MercyMinutes"/> (it used to
+        /// load him with minutes left, and he died again, 2026-10-31).</summary>
+        public static bool MercyAfterReload;
 
         static GameSession S => GameSession.Current;
         public static float Food => S != null ? S.Flags.Number(FoodKey, 700) / 1000f : 1f;
         public static bool Down => S != null && S.Flags.Number(DownKey, -1) >= 0;
         public static bool Dead => S != null && S.Flags.Has(DeadFlag);
         static double Now => S != null && S.Clock != null ? S.Clock.TotalMinutes : 0.0;
+        /// <summary>Game minutes he has left lying there (0 if he's up).</summary>
+        public static int MinutesLeft => Down ? Mathf.Max(0, Mathf.RoundToInt(DeathHours * 60f - ((float)Now - S.Flags.Number(DownKey, (int)Now)))) : 0;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { MercyAfterReload = false; warnedAt = -1f; }
 
         /// <summary>Starts his clock the first time he's on deck.</summary>
         public static void Begin()
@@ -284,6 +296,13 @@ namespace Ashvale.Ghost
             if (now <= last) return false;
             float food = Food;
             int down = s.Flags.Number(DownKey, -1);
+            SyncDownFlag(s, down >= 0);
+            if (MercyAfterReload)
+            {
+                MercyAfterReload = false;
+                int latest = now - Mathf.RoundToInt(DeathHours * 60f - MercyMinutes);
+                if (down >= 0 && down < latest) { down = latest; s.Flags.SetNumber(DownKey, down); }
+            }
             if (down >= 0)
             {
                 s.Flags.SetNumber(TimeKey, now);
@@ -293,6 +312,8 @@ namespace Ashvale.Ghost
             food = Mathf.Max(0f, food - FoodPerHour * (now - last) / 60f);
             s.Flags.SetNumber(FoodKey, Mathf.RoundToInt(food * 1000f));
             s.Flags.SetNumber(TimeKey, now);
+            // hungry, he eats what he carries (what you handed him), like your crewmate (2026-10-31)
+            if (food <= HungryAt && EatOwn(false) > 0) food = Food;
             if (food <= 0.3f && food > 0f && (warnedAt < 0f || Time.time - warnedAt > 240f))
             {
                 warnedAt = Time.time;
@@ -301,7 +322,96 @@ namespace Ashvale.Ghost
             if (food <= 0f)
             {
                 s.Flags.SetNumber(DownKey, now);
-                UIMessageEvent.Warn("Ezra has collapsed by the deckhouse. He hasn't eaten — two hours, and he won't get up again.");
+                SyncDownFlag(s, true);
+                // on deck his collapse plays as a scene (GhostShipManager); below decks you're told here
+                if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == GameSession.HoldScene)
+                    UIMessageEvent.Warn("Up on deck, Ezra has collapsed by the deckhouse — nothing left to eat. Get food into him within eight hours, or he won't get up again.");
+            }
+            return false;
+        }
+
+        public const float HungryAt = 0.6f;
+
+        /// <summary>He eats from his own things until he's full (cooked first; raw fish he roasts). Returns how many he
+        /// ate; any food at all gets him up off the deck.</summary>
+        public static int EatOwn(bool say)
+        {
+            var s = S;
+            if (s == null || Dead) return 0;
+            float food = Food;
+            int ate = 0;
+            var list = WorldStash.Ezra;
+            for (int pass = 0; pass < 2 && food < 0.98f; pass++)
+                for (int i = list.Count - 1; i >= 0 && food < 0.98f; i--)
+                {
+                    var it = list[i];
+                    if (it == null || Nourishes(it.Definition) <= 0f) continue;
+                    bool cooked = it.Definition.cooksInto == null;
+                    if (pass == 0 && !cooked) continue;   // cooked things first
+                    while (it.Count > 0 && food < 0.98f) { food = Mathf.Min(1f, food + Nourishes(it.Definition)); it.Count--; ate++; }
+                    if (it.Count <= 0) list.RemoveAt(i);
+                }
+            if (ate == 0) return 0;
+            s.Flags.SetNumber(FoodKey, Mathf.RoundToInt(food * 1000f));
+            bool wasDown = Down;
+            s.Flags.SetNumber(DownKey, -1);
+            SyncDownFlag(s, false);
+            if (say || wasDown)
+                UIMessageEvent.Show(wasDown ? "Ezra stirs, chews, and sits up. \"...Thank you. Not yet, then.\" (" + Mathf.RoundToInt(food * 100f) + "%)"
+                                            : "Ezra eats. (" + Mathf.RoundToInt(food * 100f) + "%)", new Color(0.78f, 0.85f, 0.95f));
+            return ate;
+        }
+
+        static void SyncDownFlag(GameSession s, bool down) { if (s.Flags.Has(DownFlag) != down) s.Flags.Set(DownFlag, down); }
+
+        /// <summary>How much one of these feeds him (raw fish he roasts first, and loses a little).</summary>
+        public static float Nourishes(ItemDefinition d)
+        {
+            if (d == null || !BuddyLife.IsFood(d)) return 0f;
+            return d.cooksInto == null ? Mathf.Max(0.15f, BuddyLife.Nourishes(d)) : Mathf.Max(0.15f, BuddyLife.Nourishes(d.cooksInto)) * 0.9f;
+        }
+
+        /// <summary>The feed window: one of these goes into him — from your bags (<paramref name="from"/> null), or from a
+        /// list of things (what your crewmate carries, what he carries himself); any food at all gets him up off the deck.</summary>
+        public static bool Feed(ItemDefinition d, List<ItemInstance> from = null)
+        {
+            var hero = Hero.Current;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            var s = S;
+            if (inv == null || s == null || Dead || Nourishes(d) <= 0f) return false;
+            if (!TakeOne(d, inv, from)) return false;
+            {
+                float food = Mathf.Min(1f, Food + Nourishes(d));
+                s.Flags.SetNumber(FoodKey, Mathf.RoundToInt(food * 1000f));
+                bool wasDown = Down;
+                s.Flags.SetNumber(DownKey, -1);
+                SyncDownFlag(s, false);
+                UIMessageEvent.Show(wasDown ? "Ezra stirs, chews, and sits up. \"...Thank you. Not yet, then.\" (" + Mathf.RoundToInt(food * 100f) + "%)"
+                                            : "Ezra eats it slowly, eyes closed. (" + Mathf.RoundToInt(food * 100f) + "%)", new Color(0.78f, 0.85f, 0.95f));
+                return true;
+            }
+        }
+
+        static bool TakeOne(ItemDefinition d, HeroInventory inv, List<ItemInstance> list)
+        {
+            if (list != null)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    var it = list[i];
+                    if (it == null || it.Definition != d) continue;
+                    if (it.Count > 1) it.Count--; else list.RemoveAt(i);
+                    return true;
+                }
+                return false;
+            }
+            for (int i = 0; i < inv.Bag.Capacity; i++)
+            {
+                var it = inv.Bag[i];
+                if (it == null || it.Definition != d) continue;
+                inv.Bag.RemoveAt(i, 1);
+                inv.NotifyChanged();
+                return true;
             }
             return false;
         }
@@ -336,6 +446,7 @@ namespace Ashvale.Ghost
             s.Flags.SetNumber(FoodKey, Mathf.RoundToInt(food * 1000f));
             bool wasDown = s.Flags.Number(DownKey, -1) >= 0;
             s.Flags.SetNumber(DownKey, -1);
+            SyncDownFlag(s, false);
             UIMessageEvent.Show(wasDown ? "Ezra stirs, chews, and sits up. \"...Thank you. Not yet, then.\" (" + Mathf.RoundToInt(food * 100f) + "%)"
                                         : "Ezra eats like a man who hasn't in a hundred years. (" + Mathf.RoundToInt(food * 100f) + "%)", new Color(0.78f, 0.85f, 0.95f));
         }

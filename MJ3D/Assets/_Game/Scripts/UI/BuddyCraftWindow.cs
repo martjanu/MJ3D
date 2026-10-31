@@ -36,6 +36,7 @@ namespace Ashvale.UI
         readonly List<Recipe> recipes = new List<Recipe>();
         readonly List<Button> listButtons = new List<Button>();
         RectTransform listRoot, detail;
+        int listHeightFor = -1;   // the list's scrolled height is set when the number of recipes changes (not on every refresh, which would jump to the top)
         ItemSlotView resultSlot;
         Text title, line, info, empty;
         readonly List<ItemSlotView> needSlots = new List<ItemSlotView>();
@@ -78,7 +79,8 @@ namespace Ashvale.UI
             var hint = UIFactory.Text("Hint", content, "Bring him what a thing takes and he'll make it. What you can't make yet shows what's missing in red.", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, W - 40f, 24f);
-            listRoot = UIFactory.Rect("List", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -32f), new Vector2(ListW, 400f));
+            // the list scrolls: with a chart for every deck it ran out of the window (2026-10-31, the user)
+            listRoot = UIScroll.Create(content, 0f, 32f, ListW, 292f);   // (his lines show below it, at 330)
             var sep = UIFactory.Image("Sep", content, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             UIFactory.TopLeft(sep.rectTransform, ListW + 12f, 32f, 1f, 390f);
             detail = UIFactory.Rect("Detail", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(ListW + 28f, -32f), new Vector2(W - ListW - 60f, 400f));
@@ -337,9 +339,10 @@ namespace Ashvale.UI
             {
                 int idx = listButtons.Count;
                 var b = UIFactory.Button("Recipe " + idx, listRoot, "", 15, () => { selected = idx; selectedKey = idx < recipes.Count ? recipes[idx].key : null; Refresh(); });
-                UIFactory.TopLeft((RectTransform)b.transform, 0f, idx * 38f, ListW, 34f);
+                UIFactory.TopLeft((RectTransform)b.transform, 0f, idx * 38f, ListW - UIScroll.BarW - 8f, 34f);
                 listButtons.Add(b);
             }
+            if (recipes.Count != listHeightFor) { listHeightFor = recipes.Count; UIScroll.SetHeight(listRoot, recipes.Count * 38f); }
             for (int i = 0; i < listButtons.Count; i++)
             {
                 bool on = i < recipes.Count;

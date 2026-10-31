@@ -18,6 +18,9 @@ namespace Ashvale.UI
         static readonly Color DangerColor = new Color(0.9f, 0.15f, 0.1f);
 
         RoundGauge food, fatigue, water, temp, sanity, poison, search, thermo, wet;
+        /// <summary>Chapter IV: Ezra's food, from the moment you free him (2026-10-31: you couldn't see him starve), with his name over it.</summary>
+        RoundGauge ezra;
+        Text ezraName;
         /// <summary>Chapter VIII: the outside temperature (°C) and how wet he is, after the body gauge.</summary>
         static readonly Color ThermoColor = new Color(0.62f, 0.8f, 0.95f), ThermoColdColor = new Color(0.35f, 0.5f, 1f), WetColor = new Color(0.4f, 0.7f, 0.85f);
         int shownCelsius = int.MinValue;
@@ -57,6 +60,12 @@ namespace Ashvale.UI
             wet = new RoundGauge("Wet", root, new Vector2(28f + step * 5f, y), WetColor, "hud_wet");
             water.SetVisible(false); temp.SetVisible(false); sanity.SetVisible(false); poison.SetVisible(false); search.SetVisible(false);
             thermo.SetVisible(false); wet.SetVisible(false);
+            ezra = new RoundGauge("Ezra Food", root, new Vector2(28f + step * 4f, y), FoodColor, "hud_food");
+            ezraName = UIFactory.Text("Ezra Name", root, "Ezra", 15, new Color(0.78f, 0.85f, 0.95f), TextAnchor.LowerCenter);
+            var en = ezraName.rectTransform;
+            en.anchorMin = en.anchorMax = Vector2.zero; en.pivot = new Vector2(0.5f, 0f);
+            en.anchoredPosition = new Vector2(28f + step * 4f + RoundGauge.Size * 0.5f, y + RoundGauge.Size + 24f); en.sizeDelta = new Vector2(90f, 20f);
+            ezra.SetVisible(false); ezraName.gameObject.SetActive(false);
 
             clock = UIFactory.Text("Clock", root, "", 18, new Color(1f, 0.92f, 0.75f), TextAnchor.UpperRight);
             var cr = clock.rectTransform;
@@ -145,6 +154,18 @@ namespace Ashvale.UI
                 else search.FillImage.fillAmount = lvl.Value / Wildwood.WildwoodTuning.MaxStars;
                 var c = Color.Lerp(SearchColor, SearchHotColor, Mathf.Clamp01((lvl.Value - 1f) / 3f));
                 search.FillImage.color = wm.SeenNow ? Color.Lerp(c, DangerColor, pulse) : c;
+            }
+
+            var gs = GameSession.Current;   // from the moment his last chain falls until you're off the ship, always
+            bool showEzra = gs != null && gs.Flags.Has(Ghost.Escape.FreeFlag) && !gs.Flags.Has(Ghost.Escape.EscapedFlag) && !Ghost.EzraLife.Dead;
+            ezra.SetVisible(showEzra);
+            if (ezraName.gameObject.activeSelf != showEzra) ezraName.gameObject.SetActive(showEzra);
+            if (showEzra)
+            {
+                float f = Ghost.EzraLife.Food;
+                bool down = Ghost.EzraLife.Down;
+                ezra.Set(f, down ? "DOWN" : Pct(f));
+                ezra.FillImage.color = down || f <= 0.3f ? Color.Lerp(FoodColor, DangerColor, pulse) : FoodColor;
             }
 
             var s = GameSession.Current;

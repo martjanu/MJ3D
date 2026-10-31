@@ -7,6 +7,8 @@ namespace Ashvale.Ghost
     /// <summary>
     /// The survivor at the starboard rail with his rod, all day and all night: his line goes down into the fog to a
     /// float on the water, and now and then he flicks it out again. Talking turns him round; then he goes back to it.
+    /// When he lands one (<see cref="BuddyLife.Caught"/>) you see it: the float goes under, he strikes, and the fish
+    /// leaps out of the fog in an arc into his hands, flapping, before it goes into his basket (2026-10-31).
     /// </summary>
     public class BuddyFisher : MonoBehaviour
     {
@@ -23,6 +25,62 @@ namespace Ashvale.Ghost
             npc = GetComponent<NpcBrain>();
             anim = GetComponent<CharacterAnimator>();
         }
+
+        void OnEnable() => BuddyLife.Caught += OnCaught;
+
+        bool landing;
+        float dip;
+
+        void OnCaught(string id)
+        {
+            if (!fishing || landing || lying || away || fainting || npc == null || npc.Talking || bobber == null || !isActiveAndEnabled) return;
+            StartCoroutine(Land(id));
+        }
+
+        System.Collections.IEnumerator Land(string id)
+        {
+            landing = true;
+            Vector3 Float() => bobber != null ? bobber.position : transform.position + transform.forward * 6.5f;
+            // the float bobs, then goes under
+            for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+            {
+                dip = t < 0.6f ? Mathf.Abs(Mathf.Sin(t * 16f)) * 0.08f : Mathf.Lerp(0.08f, 0.3f, (t - 0.6f) / 0.3f);
+                yield return null;
+            }
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.45f, 1.5f, Float());   // the bite
+            // he strikes: the rod snaps up
+            if (anim == null) anim = GetComponent<CharacterAnimator>();
+            if (anim != null) anim.Interact();
+            yield return new WaitForSeconds(0.15f);
+            Vector3 from = Float();
+            dip = 0f;
+            var fish = Coast.FishingGame.BuildFish(id, transform.parent);
+            fish.transform.localScale = Vector3.one * 1.8f;   // readable from the game camera
+            VFX.SpellVfx.Burst(from + Vector3.up * 0.1f, 0.9f, new Color(0.8f, 0.92f, 1f));
+            Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.6f, 1.35f, from);   // out of the water
+            const float flight = 0.7f;
+            for (float t = 0f; t < flight && fish != null; t += Time.deltaTime)
+            {
+                float k = t / flight;
+                Vector3 to = Hands();
+                fish.transform.position = Vector3.Lerp(from, to, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 2.6f;
+                fish.transform.rotation = Quaternion.LookRotation((to - from).normalized + Vector3.up * 0.0001f) * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 40f) * 35f);
+                yield return null;
+            }
+            // held up, still flapping
+            for (float t = 0f; t < 0.8f && fish != null; t += Time.deltaTime)
+            {
+                fish.transform.position = Hands();
+                fish.transform.rotation = Quaternion.LookRotation(transform.right) * Quaternion.Euler(0f, 0f, Mathf.Sin(t * 30f) * 20f * (1f - t / 0.8f));
+                yield return null;
+            }
+            if (fish != null) Destroy(fish);
+            Audio.AudioDirector.Play(Audio.SfxKind.Place, 0.6f, 1.2f, transform.position);   // into the basket at his feet
+            nextCast = Time.time + Random.Range(1.5f, 3f);   // and the line goes out again
+            landing = false;
+        }
+
+        Vector3 Hands() => transform.position + transform.forward * 0.45f + Vector3.up * 1.25f;
 
         public void Fishing(Vector3 at, Vector3 seaward)
         {
@@ -254,7 +312,7 @@ namespace Ashvale.Ghost
             {
                 if (outboard.sqrMagnitude > 0.01f)
                     transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(outboard), Time.deltaTime * 3f);
-                if (Time.time >= nextCast)
+                if (Time.time >= nextCast && !landing)
                 {
                     nextCast = Time.time + Random.Range(8f, 15f);
                     if (anim == null) anim = GetComponent<CharacterAnimator>();
@@ -263,7 +321,7 @@ namespace Ashvale.Ghost
             }
             if (bobber != null)
             {
-                Vector3 b = spot + outboard * 6.5f; b.y = Coast.SaltreachMap.SeaLevel + 0.05f + Mathf.Sin(Time.time * 1.7f) * 0.05f;
+                Vector3 b = spot + outboard * 6.5f; b.y = Coast.SaltreachMap.SeaLevel + 0.05f + Mathf.Sin(Time.time * 1.7f) * 0.05f - dip;
                 bobber.position = b;
                 bobber.gameObject.SetActive(!talking);
                 if (line != null)
@@ -275,7 +333,12 @@ namespace Ashvale.Ghost
             }
         }
 
-        void OnDisable() { if (bobber != null) bobber.gameObject.SetActive(false); }
+        void OnDisable()
+        {
+            BuddyLife.Caught -= OnCaught;
+            landing = false; dip = 0f;
+            if (bobber != null) bobber.gameObject.SetActive(false);
+        }
         void OnDestroy() { if (bobber != null) Destroy(bobber.gameObject); }
     }
 }

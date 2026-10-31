@@ -9,7 +9,9 @@
         "mcpforunityserver==10.2.0",
         "mcp-for-unity",
         "--transport",
-        "stdio"
+        "stdio",
+        "--default-instance",
+        "MJ3D"
       ],
       "env": {}
     }

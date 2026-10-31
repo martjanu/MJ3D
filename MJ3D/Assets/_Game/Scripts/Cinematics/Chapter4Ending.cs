@@ -512,4 +512,102 @@ namespace Ashvale.Cinematics
             UI.StoryScreen.ShowChapterFourEnding();
         }
     }
+    /// <summary>
+    /// Chapter IV: Ezra has had nothing to eat — by the deckhouse he sways, the knees go and he falls back onto the deck
+    /// (or, if it happened while you were below, you find him lying there). Then: feed him in time, or he dies. Played
+    /// once each time he goes down (<see cref="EzraLife.FaintSeenKey"/>), with an autosave after it like your crewmate's.
+    /// </summary>
+    public class EzraFaintCutscene : StoryScene
+    {
+        bool live; int minutes;
+        /// <summary>While it plays, the deck leaves his live body alone (it's hidden; the actor falls).</summary>
+        public static bool Playing { get; private set; }
+
+        public static void Play(bool live, int minutesLeft)
+        {
+            var c = Launch<EzraFaintCutscene>("Ezra Collapses");
+            c.live = live; c.minutes = minutesLeft;
+            Playing = true;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Playing = false;
+
+        Player.Hero hidden;
+        GameObject hiddenEzra;
+
+        protected override IEnumerator Run()
+        {
+            yield return null;
+            var m = GhostShipManager.Current;
+            if (m == null || m.Ship == null) yield break;
+            var ship = m.Ship.transform;
+            hidden = Player.Hero.Current;
+            if (hidden != null) hidden.gameObject.SetActive(false);
+            Vector3 at = m.OnDeck(GhostShipManager.EzraDeckSpot);
+            Vector3 face = at + ship.TransformDirection(Vector3.right) * 4f;
+            if (m.Ezra != null) { at = m.Ezra.transform.position; face = at + m.Ezra.transform.forward * 4f; hiddenEzra = m.Ezra.gameObject; hiddenEzra.SetActive(false); }
+            var ezra = Ch4End.Stand(Ch4End.EzraDef, actors, at, face);
+            if (ezra == null) yield break;
+            Carry(ezra, ship);
+            cs.Letterbox(true);
+            AudioDirector.MusicOverride = MusicKind.GhostShip;
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
+            float ep = Pitch(Ch4End.EzraId);
+            Vector3 head = Head(ezra);
+            Vector3 side = ezra.right * 3.4f + ezra.forward * 1.6f + Vector3.up * 0.9f;
+            Quaternion up = ezra.localRotation, lying = up * Quaternion.Euler(-80f, 0f, 0f);
+            if (live)
+            {
+                yield return cs.Shot(() => head + side, () => head + side * 0.85f, () => head, () => head, 38f, 34f, 1.4f, 0.003f);
+                yield return cs.Say(Ch4End.Ezra, "A hundred years with nothing in me, and it never mattered. Now my legs... they've remembered they're legs.", ep, 1.1f);
+                Vector3 body = ezra.position + Vector3.up * 0.8f;
+                StartCoroutine(cs.Shot(() => head + side, () => body + side * 1.25f + Vector3.up * 0.6f, () => head, () => body, 34f, 40f, 1.9f, 0.003f));
+                // he sways, then goes over backwards onto the boards
+                for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+                {
+                    ezra.localRotation = up * Quaternion.Euler(Mathf.Sin(t * 9f) * 6f * (1f - t), 0f, Mathf.Sin(t * 6f) * 5f);
+                    yield return null;
+                }
+                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
+                {
+                    ezra.localRotation = Quaternion.Slerp(up, lying, t * t);
+                    yield return null;
+                }
+                ezra.localRotation = lying;
+                AudioDirector.Play(SfxKind.Thud, 0.9f, 0.8f, ezra.position);
+                Vector3 low = ezra.position + Vector3.up * 0.3f;
+                yield return cs.Shot(() => low + side * 0.9f + Vector3.up * 1.6f, () => low + side * 0.7f + Vector3.up * 1.2f, () => low, () => low, 40f, 36f, 2.2f, 0.004f);
+            }
+            else
+            {
+                ezra.localRotation = lying;
+                Vector3 low = ezra.position + Vector3.up * 0.3f;
+                yield return cs.Shot(() => low + side + Vector3.up * 2.4f, () => low + side * 0.8f + Vector3.up * 1.6f, () => low, () => low, 42f, 36f, 2.6f, 0.003f);
+            }
+            int h = Mathf.Max(1, Mathf.CeilToInt(minutes / 60f));
+            yield return cs.Say(heroName, live ? "Ezra! ...Out cold. There's nothing left of him under that coat." : "Ezra? He's lying by the deckhouse, barely breathing.", HeroPitch, 1.0f);
+            yield return cs.Say(heroName, "He hasn't eaten. If I don't get food into him in the next " + (h == 1 ? "hour" : h + " hours") + ", he won't get up again — and nobody else knows the way off her.", HeroPitch, 1.5f);
+            yield return cs.Fade(Color.black, 1f, 0.8f);
+        }
+
+        protected override void Finish()
+        {
+            Playing = false;
+            AudioDirector.MusicOverride = null;
+            if (hiddenEzra != null) hiddenEzra.SetActive(true);
+            if (hidden != null) hidden.gameObject.SetActive(true);
+            UIMessageEvent.Warn("Ezra has collapsed by the deckhouse. Feed him — talk to him with food in your bag.");
+            if (!CutsceneGallery.Testing && hidden != null) hidden.StartCoroutine(SaveHere());
+        }
+
+        static IEnumerator SaveHere()
+        {
+            yield return null;
+            var s = World.GameSession.Current;
+            if (s == null) yield break;
+            if (s.SaveGame()) UIMessageEvent.Show("Game saved.", new Color(0.8f, 0.85f, 0.9f));
+            else Debug.LogWarning("[Ashvale] The autosave after Ezra's collapse didn't happen: " + s.SaveBlockedReason());
+        }
+    }
 }

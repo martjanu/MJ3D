@@ -4172,3 +4172,65 @@ Compared the build plan with what's built. Added what was missing:
   - Only a cloth clogged with salt (40) still stops it.
 - Checked in play on the galleon (slot 4, the user's slot 1 files set read-only during the test): with 8/8 water the action is enabled; after it, water 8, salt 5, the bucket used.
 - **Slot 1 changes earlier today (15:28 and 15:40):** both times the written game was the user's own (level 44, the clock 8–9 game hours past the 10-24 save), not the test session. Most likely the user was playing Chapter IV in the same editor. The files were reverted to the 10-24 backup before this was understood; both written versions are kept in the session scratchpad (`overwritten_by_test_20261031`, `…b`). **The user chose the 15:40 version: slot 1 and its `.bak` are that game again** (original dates kept; it may hold one seawater bucket the test added).
+
+## 2026-10-31: Chapter IV bug: holy bombs never went off under the Chaplain
+- **The user (playing the Still Hall):** the boss walked straight over the bombs.
+- **Cause:** `HolyBomb.Update` only set itself off for `EnemyAI`s tagged Ghost and for `SilentGhost`s. The great ghost (`GreatGhost`) is neither, so a bomb under him never fired. The blast itself does hit him (`Detonate` → `GreatGhost.Hit`), so he could only be hurt by a bomb some other spirit had set off.
+- **Fix:** the bomb also checks `GreatGhost.Current`, within `HolyBomb.BossTrigger` = 2 m (his radius added to the 1.1 m trigger).
+- While the user was still playing, a temporary in-session hook (no recompile) did the same; it gave the user's game its first hit (1/5).
+- Checked in play (slot 4; the user's slot files read-only during the test, byte-identical after): floor 8, a bomb set before him, he drifts onto it → it goes off by itself, hits 1.
+- EditMode **277/277**. Slot 1 remembered; Title open.
+
+## 2026-10-31: Chapter IV: the crewmate's collapse (four changes the user asked for)
+1. **Collapse while you're in the hold:** his life used to stop while you were below and be caught up on your return, so he could faint and die unnoticed.
+   - Now a `BuddyLife` in "below decks" mode is added to the hold scene (`sceneLoaded`, `ShipHold`, once the camp is up). It runs his life on, and when he collapses it warns you down there: "Up on deck, your crewmate has collapsed … about X h Y min before it's too late" (once per collapse, `c4_bfaint_warned`).
+   - The faint scene plays when you're back on deck, as before.
+2. **Much more time:** `DeathHours` 2 → **8** game hours before he dies unfed. The mercy after his death scene's reload is 30 → 60 min.
+3. **Faster bites while he's down:** `FishingGame.CrewmateStarving`. While he lies unfed the wait for a bite is 1.2–3 s (was 2.5–8 s × how fished-out the spot is). The day's catch limit and the "wary fish" note don't apply.
+4. **Food handed to him while he's down was stuck:** it went into his pack, and the feed window only offered your bag.
+   - Now food handed over in the trade window while he's down goes straight into him (`BuddyLife.FeedFromHisThings`).
+   - The feed window also lists the food he carries: "(his: N)".
+- Checked in play (slot 4, the user's slot files read-only, byte-identical after):
+  - starved, he collapsed with 7.5 h left and the faint scene played;
+  - the bites were fast;
+  - the feed window listed "Grilled Herring (his: 1)";
+  - feeding from his things worked;
+  - in the hold the below-decks life started and the warning came.
+- EditMode **277/277**. Slot 1 remembered; Title open.
+
+## 2026-10-31: Chapter IV: the crewmate's craft list scrolls; the boat quest explained
+- **The user:** with many maps to make, the craft list ran down out of the window.
+  - `BuddyCraftWindow`'s recipe list is now a `UIScroll` (292 px high, his lines below it at 330). The scrolled height is set only when the number of recipes changes, so clicking a recipe doesn't jump back to the top.
+  - Checked in play: with 14 recipes the list stays in the window, scrolls to the last chart, and the gold scrollbar shows.
+- **"The boat quest isn't given":** the user's save already has `q_c4_boat` active (the fog scene seen, Ezra on deck). What the user was missing:
+  - 10 planks, pried from the 3 chalk-marked loose-plank spots on deck;
+  - 3 more sailcloth (has 3 of 6; from the hold's dead and chests);
+  - pitch: 11 in the deck chests, 0 in the bag.
+  - The recipe "A Boat with Oars" is in the crewmate's Make list.
+- EditMode **277/277**. Saves byte-identical; slot 1; Title open.
+
+## 2026-10-31: Chapter IV: Ezra's hunger (he died even after being "fed")
+The user fed Jory, but Ezra (a separate hunger system, `EzraLife` in `Ghost/ShipEscape.cs`) was the one dying, with no gauge and no warning below decks.
+- `EzraLife`: death 8 h after he collapses (was 2 h), `MercyAfterReload` (the save loaded after his death leaves him at least 1 h), `MinutesLeft`, `FaintSeenKey = "c4_efaint_seen"` (new flag; no ids renamed).
+- His hunger runs below decks too (`BuddyLife.UpdateAway` simulates him); his collapse is told in the hold and his death kills you there.
+- New `Cinematics.EzraFaintCutscene` ("Ezra Collapses", `Chapter4Ending.cs`): he sways and falls by the deckhouse (or is found lying there), then an autosave. Played by `GhostShipManager.EzraFaintScene` once per collapse. In the Cutscene Gallery as "Ezra collapses".
+- HUD (`UI/SurvivalHud.cs`): an "Ezra" food gauge from his escort on (it shows DOWN while he's collapsed).
+- `FishingGame.CrewmateStarving` also counts Ezra down (faster bites).
+- Follow-up (same day, from the user's play): collapsed, Ezra still talked normally and couldn't be fed.
+  - New flag `c4_ezra_down` (kept in step with `c4_edown` by `EzraLife`). `dlg_c4_ezra` has a new first entry node, `down`: "Feed him... / Not now."
+  - New service `c4_ezra_feed` (`ServiceWindow`) lists food from your bag and from what the crewmate carries (`EzraLife.Feed(def, fromCrewmate)`). "Here — eat something." opens it too; the `c4_ezra_eat` action stays registered.
+  - The HUD gauge shows from `c4_ezra_free` until `c4_escaped`.
+  - Play-tested on slot 4; EditMode 277/277.
+- Second follow-up: `Ghost/BuddyNeedsPanel` also shows Ezra at the top of the screen (name, food, "collapsed — feed him! (time left)") while you talk to him, or stand by him when he's down. The corner HUD gauge was hidden under the dialogue window.
+
+## 2026-10-31: Chapter IV: the Chaplain kills, the rosary wakes him, Ezra's things, Hal's catch you can see
+- **The Chaplain** (`Ghost/GreatGhost.cs`): standing in his light drains sanity as before. Once sanity is gone (`HeroSanity.Broken`), it drains HP: `LightKillPerSecond = 0.1` of max HP per second (about 10 s), with a warning every 4 s.
+- **The rosary**: `RelicPedestal` lets you take it while he walks, and `GreatGhost.Charge()` sends him straight at you. Play-tested on hold floor 8 (slot 4): HP fell ~9.5 % a second at 0 sanity, and lifting the rosary sent him 38 m across the hall to catch you.
+- **Ezra's things**:
+  - new `WorldStash.Ezra` and `SaveData.ezraItems` (empty in older saves);
+  - `BuddyTradeWindow` serves `c4_ezra_trade` ("What have you got on you?" in `dlg_c4_ezra`'s deck node), with his food gauge only;
+  - food handed over while he's hungry (≤ `EzraLife.HungryAt` 0.6) or down is eaten at once, otherwise stored;
+  - `EzraLife.EatOwn` makes him eat his own things in `Simulate` when hungry;
+  - the feed window lists his own things too ("his: N").
+- **Hal's catch** (`BuddyFisher.Land`, `BuddyLife.Caught` event, fired only for catches under 30 game min old): the float bobs and goes under, he strikes, the fish (`FishingGame.BuildFish`, now public static) arcs from the water into his hands, flaps, and goes into his basket. No catch scene while he's away (cooking, a stroll, bed).
+- Play-tested the trade window, self-feeding and the catch on slot 4. EditMode 277/277.

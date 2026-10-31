@@ -26,6 +26,8 @@ namespace Ashvale.World
         /// <summary>The Chapter IV crewmate's own things (<see cref="Ghost.BuddyLife"/>), saved with the game.</summary>
         public static readonly List<ItemInstance> Buddy = new List<ItemInstance>();
         public const int BuddySlots = 12;
+        /// <summary>Chapter IV: Ezra's own things up on deck (<see cref="Ghost.EzraLife"/>), the same 12 slots.</summary>
+        public static readonly List<ItemInstance> Ezra = new List<ItemInstance>();
         /// <summary>Chapter IV: the two sea-chests in the galleon's deckhouse, 4×3 slots each — safe for good.</summary>
         public static readonly List<ItemInstance>[] DeckChests = { new List<ItemInstance>(), new List<ItemInstance>() };
         public const int DeckChestSlots = 12;
@@ -46,7 +48,7 @@ namespace Ashvale.World
         static bool skipSnapshot;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); Confiscated.Clear(); ConfiscatedGold = 0; piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
+        static void Reset() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); Confiscated.Clear(); ConfiscatedGold = 0; piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded -= OnSceneLoaded; SceneManager.sceneLoaded += OnSceneLoaded; }
@@ -56,7 +58,7 @@ namespace Ashvale.World
         /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
         public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene;
 
-        public static void Clear() { Storage.Clear(); Buddy.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); }
+        public static void Clear() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); }
 
         // ---------------- storage ----------------
 
@@ -128,6 +130,9 @@ namespace Ashvale.World
             if (data.buddyItems == null) data.buddyItems = new List<ItemData>();
             data.buddyItems.Clear();
             foreach (var it in Buddy) data.buddyItems.Add(GameStateMapper.ToData(it));
+            if (data.ezraItems == null) data.ezraItems = new List<ItemData>();
+            data.ezraItems.Clear();
+            foreach (var it in Ezra) data.ezraItems.Add(GameStateMapper.ToData(it));
             if (data.deckChestA == null) data.deckChestA = new List<ItemData>();
             if (data.deckChestB == null) data.deckChestB = new List<ItemData>();
             data.deckChestA.Clear(); data.deckChestB.Clear();
@@ -158,6 +163,9 @@ namespace Ashvale.World
             Buddy.Clear();
             if (data.buddyItems != null)
                 foreach (var d in data.buddyItems) { var it = GameStateMapper.FromData(d, db); if (it != null) Buddy.Add(it); }
+            Ezra.Clear();
+            if (data.ezraItems != null)
+                foreach (var d in data.ezraItems) { var it = GameStateMapper.FromData(d, db); if (it != null) Ezra.Add(it); }
             for (int c = 0; c < DeckChests.Length; c++)
             {
                 DeckChests[c].Clear();

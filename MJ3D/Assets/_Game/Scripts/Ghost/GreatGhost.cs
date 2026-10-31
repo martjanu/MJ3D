@@ -133,9 +133,37 @@ namespace Ashvale.Ghost
                 UIMessageEvent.Warn("He has seen you. RUN.");
                 return;
             }
-            // his light is a warning: standing in it wears at you
-            if (dist < lamp.range * 0.6f) { var mind = hero.GetComponent<HeroSanity>(); if (mind != null) mind.Drain(0.8f); }
+            // his light is a warning: standing in it wears at your mind, and once that's gone it starts on your body
+            // (2026-10-31: about ten seconds from full HP to dead, time to get out of it)
+            if (dist < lamp.range * 0.6f)
+            {
+                var mind = hero.GetComponent<HeroSanity>();
+                if (mind != null) mind.Drain(0.8f);
+                if (mind != null && mind.Broken)
+                {
+                    hero.Damageable.Health.Drain(hero.Damageable.Health.Max * LightKillPerSecond * Time.deltaTime);
+                    if (Time.time >= nextColdWarn) { nextColdWarn = Time.time + 4f; UIMessageEvent.Warn("The cold of his light goes into you. Get out of it!"); AudioDirector.Play(SfxKind.HurtHero, 0.6f, 0.7f); }
+                }
+            }
             Rounds();
+        }
+
+        /// <summary>Share of max HP his light takes each second once your sanity is gone.</summary>
+        public const float LightKillPerSecond = 0.1f;
+        float nextColdWarn;
+
+        /// <summary>Something woke him (the rosary lifted off his dais): he knows where you are and comes for you.</summary>
+        public void Charge()
+        {
+            if (Dead || charging) return;
+            Awareness = 1f;
+            Stealth.Awareness = 1f;
+            charging = true;
+            agent.speed = 7f;
+            Stealth.Chasers++;
+            restUntil = 0f;
+            AudioDirector.Play(SfxKind.BossRoar, 0.8f, 1.4f, transform.position);
+            UIMessageEvent.Warn("The Chaplain turns. He knows. RUN.");
         }
 
         void Rounds()
@@ -188,7 +216,8 @@ namespace Ashvale.Ghost
         }
     }
 
-    /// <summary>The dais at the far end of the Still Hall, and the rosary on it (takeable once the Chaplain is gone).</summary>
+    /// <summary>The dais at the far end of the Still Hall, and the rosary on it: takeable any time, but while the Chaplain
+    /// walks, lifting it sends him straight at you.</summary>
     public class RelicPedestal : MonoBehaviour, IInteractable
     {
         public string relicId, takenFlag, guardedBy;
@@ -201,7 +230,8 @@ namespace Ashvale.Ghost
             var s = World.GameSession.Current;
             if (hero == null || s == null) return;
             if (s.Flags.Has(takenFlag)) { UIMessageEvent.Show("Nothing here now but dust.", new Color(0.8f, 0.8f, 0.75f)); return; }
-            if (!string.IsNullOrEmpty(guardedBy) && !s.Flags.Has(guardedBy)) { UIMessageEvent.Warn("It lies within his light. Reach for it and he'll know."); var mind = hero.GetComponent<HeroSanity>(); if (mind != null) mind.Fright(5f, null); return; }
+            // still guarded: you can take it (2026-10-31), but he knows the moment it leaves his dais
+            bool wakes = !string.IsNullOrEmpty(guardedBy) && !s.Flags.Has(guardedBy) && GreatGhost.Current != null && !GreatGhost.Current.Dead;
             if (!Services.TryGet(out GameDatabase db)) return;
             var d = db.FindItem(relicId);
             var inv = hero.GetComponent<HeroInventory>();
@@ -211,6 +241,7 @@ namespace Ashvale.Ghost
             foreach (Transform c in transform) if (c.name == "Relic") c.gameObject.SetActive(false);
             AudioDirector.Play(SfxKind.QuestDone, 0.8f, 1f, transform.position);
             UIMessageEvent.Show("You take the " + d.displayName + ". It is cold, and heavier than it looks.", new Color(0.95f, 0.9f, 0.75f));
+            if (wakes) GreatGhost.Current.Charge();
         }
 
         public static RelicPedestal Make(Transform parent, Vector3 at, string relicId, string takenFlag, string guardedBy, Color glow)

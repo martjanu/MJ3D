@@ -8,6 +8,7 @@ namespace Ashvale.Ghost
     /// <summary>
     /// While you talk to the survivor (or stand over him when he's collapsed): his name and two round gauges at the
     /// top of the screen — his food and his energy, like your own — and how many fish he has to spare.
+    /// The same for Ezra up on deck (2026-10-31): talking to him, or by him when he's collapsed — his name and his food.
     /// </summary>
     public class BuddyNeedsPanel : MonoBehaviour
     {
@@ -36,18 +37,40 @@ namespace Ashvale.Ghost
             var m = GhostShipManager.Current;
             var hero = Hero.Current;
             bool show = false;
-            if (m != null && m.Buddy != null && m.Life != null && hero != null && !m.Life.Dead && m.Buddy.gameObject.activeInHierarchy && !Cinematics.Cutscene.Active)
+            bool ezra = false;
+            if (m != null && m.Ezra != null && hero != null && !EzraLife.Dead && m.Ezra.gameObject.activeInHierarchy && !Cinematics.Cutscene.Active)
+            {
+                float d = (hero.transform.position - m.Ezra.transform.position).magnitude;
+                ezra = m.Ezra.Talking || (EzraLife.Down && d < 6f) || (DialogueWindow.IsOpen && d < 4f);
+            }
+            if (!ezra && m != null && m.Buddy != null && m.Life != null && hero != null && !m.Life.Dead && m.Buddy.gameObject.activeInHierarchy && !Cinematics.Cutscene.Active)
             {
                 float d = (hero.transform.position - m.Buddy.transform.position).magnitude;
                 show = m.Buddy.Talking || (m.Life.Down && d < 6f) || (DialogueWindow.IsOpen && d < 4f);
             }
+            show |= ezra;
             if (show && root == null) Build();
             if (root == null) return;
             if (root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
             if (!show) return;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
+            energy.SetVisible(!ezra);
+            if (ezra)
+            {
+                // his food alone, in the middle
+                title.text = "Ezra";
+                food.MoveTo(new Vector2(54f, 22f));
+                float f = EzraLife.Food;
+                bool down = EzraLife.Down;
+                food.Set(f, down ? "0%" : Mathf.RoundToInt(f * 100f) + "%");
+                food.FillImage.color = down || f < 0.3f ? Color.Lerp(FoodColor, Danger, pulse) : FoodColor;
+                int left = EzraLife.MinutesLeft;
+                note.text = down ? "collapsed — feed him! (" + (left >= 60 ? left / 60 + " h " + left % 60 + " min" : left + " min") + ")" : f < 0.3f ? "hungry" : "fed";
+                return;
+            }
+            food.MoveTo(new Vector2(4f, 22f));
             var life = m.Life;
             title.text = m.BuddyName;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f);
             food.Set(life.Food, Mathf.RoundToInt(life.Food * 100f) + "%");
             energy.Set(life.Energy, Mathf.RoundToInt(life.Energy * 100f) + "%");
             food.FillImage.color = life.Food < 0.2f ? Color.Lerp(FoodColor, Danger, pulse) : FoodColor;

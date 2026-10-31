@@ -14,6 +14,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
   id: dlg_c4_ezra
   nodes:
+  - id: down
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: c4_ezra_down
+      value: 0
+    line: "He's lying by the deckhouse in his rotten coat, grey as the planks, barely
+      breathing. He hasn't eaten — he needs food, now."
+    choices:
+    - text: Feed him...
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c4_ezra_feed
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: deck
     entry: 1
     entryConditions:
@@ -27,8 +48,15 @@ MonoBehaviour:
       next: 
       conditions: []
       effects:
-      - kind: 11
-        key: c4_ezra_eat
+      - kind: 6
+        key: c4_ezra_feed
+        value: 0
+    - text: What have you got on you?
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c4_ezra_trade
         value: 0
     - text: How do we get off her?
       next: boat

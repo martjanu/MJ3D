@@ -13,7 +13,7 @@ namespace Ashvale.Ghost
     /// look in with "What have you got on you?" and take what you like). Hungry, he eats cooked food from them — yours
     /// first, if you gave him some — and when he's down to fewer than three cooked he takes his raw fish to the roaster
     /// and cooks them himself. Out of food altogether he collapses at the rail: feed him,
-    /// and an hour later he's back on his feet. Two hours on the deck unfed and he dies — and with him your way off
+    /// and an hour later he's back on his feet. Eight hours on the deck unfed and he dies (two until 2026-10-31) — and with him your way off
     /// this ship: a short scene, and it counts as your own death (back to the last save, with at least half an hour
     /// left to feed him). His collapse plays a scene too (<see cref="Cinematics.BuddyFaintCutscene"/>).
     /// Numbers live in the save's story flags; his things in the save's buddy list.
@@ -32,7 +32,7 @@ namespace Ashvale.Ghost
         /// <summary>Set when he cooked during live play (not catch-up): the manager walks him to the roaster.</summary>
         public static bool CookedJustNow;
         const float FoodPerHour = 0.045f, EnergyPerHour = 0.06f, EnergyBackPerHour = 0.125f, FishFills = 0.22f;
-        const float EatBelow = 0.65f, EatUntil = 1f, CollapseAt = 0.01f, DeathHours = 2f, RecoverHours = 1f;
+        const float EatBelow = 0.65f, EatUntil = 1f, CollapseAt = 0.01f, DeathHours = 8f, RecoverHours = 1f;   // (the user, 2026-10-31: two hours left no time to fish him a meal)
 
         public const string FaintSeenKey = "c4_bfaint_seen";
         /// <summary>He got hungry (60 % or less): no making things for you until he's been fed full again (100 %).</summary>
@@ -75,10 +75,10 @@ namespace Ashvale.Ghost
         public static bool DeathPending;
         /// <summary>Set by the death scene: the reload that follows gives at least half an hour to feed him.</summary>
         public static bool MercyAfterReload;
-        const float MercyMinutes = 30f;
+        const float MercyMinutes = 60f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { DeathPending = false; MercyAfterReload = false; CookedJustNow = false; }
+        static void ResetStatics() { DeathPending = false; MercyAfterReload = false; CookedJustNow = false; Caught = null; }
 
         /// <summary>Game minutes he has left lying there unfed (0 if he isn't down, or someone fed him).</summary>
         public int MinutesLeft => Down && !Fed ? Mathf.Max(0, Mathf.RoundToInt(DeathHours * 60f - ((float)Now - Num(DownKey, (int)Now)))) : 0;
@@ -133,8 +133,51 @@ namespace Ashvale.Ghost
             started = true;
         }
 
+        /// <summary>Below decks in the hold: his life runs on (nothing to show), and his collapse is told to you down there;
+        /// its scene plays once you're back on deck (the user, 2026-10-31).</summary>
+        bool away;
+        const string WarnedKey = "c4_bfaint_warned";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void HookHold()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            if (scene.name != GameSession.HoldScene || S == null || !S.Flags.Has(GhostShipManager.CampFlag)) return;
+            var go = new GameObject("Buddy Life (below decks)");
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+            go.AddComponent<BuddyLife>().away = true;
+        }
+
+        void UpdateAway()
+        {
+            if (S == null || S.IsTraveling || Cinematics.Cutscene.Active) return;
+            if (EzraLife.Simulate())   // Ezra's hunger runs on below decks too (2026-10-31), and his death is yours
+            {
+                UIMessageEvent.Warn("Up on deck, Ezra is dead. Without him, there's no leaving this ship.");
+                EzraLife.MercyAfterReload = true;
+                var hero = Hero.Current;
+                if (hero != null && hero.IsAlive) hero.Damageable.Kill();
+                return;
+            }
+            if (S.Flags.Number(TimeKey, -1) < 0) return;   // his clock never started (the camp scene hasn't run)
+            Simulate();
+            if (Dead || !Down || Fed) return;
+            int stamp = Num(DownKey, -1);
+            if (stamp < 0 || Num(WarnedKey, -1) == stamp) return;
+            SetNum(WarnedKey, stamp);
+            int left = MinutesLeft;
+            UIMessageEvent.Warn("Up on deck, your crewmate has collapsed at the rail — nothing left to eat. Get food into him: about " + (left >= 60 ? Mathf.FloorToInt(left / 60f) + " h " + (left % 60) + " min" : left + " min") + " before it's too late.");
+            Audio.AudioDirector.Play(Audio.SfxKind.Whisper, 0.6f, 0.8f);
+        }
+
         void Update()
         {
+            if (away) { UpdateAway(); return; }
             var m = M;
             if (m == null || !m.CampUp || S == null) return;
             if (!started) Begin();
@@ -294,8 +337,12 @@ namespace Ashvale.Ghost
             {
                 var d = db.FindItem(FishKinds[rng.Next(FishKinds.Length)]);
                 if (d == null || !AddTo(WorldStash.Buddy, new ItemInstance(d, 1))) break;
+                if (Now - at < 30.0 && Caught != null) Caught(d.id);   // just now, not caught up from hours ago: he lands it in front of you
             }
         }
+
+        /// <summary>He's just landed a fish (the item id): <see cref="BuddyFisher"/> plays it at the rail.</summary>
+        public static event System.Action<string> Caught;
 
         /// <summary>Cook up to n of his raw fish into cooked ones. Returns how many he cooked.</summary>
         static int Cook(int n)
@@ -351,6 +398,28 @@ namespace Ashvale.Ghost
             if (d.restoreHunger > 0f) return d.restoreHunger;
             if (d.cooksInto != null && d.cooksInto.restoreHunger > 0f) return d.cooksInto.restoreHunger * 0.7f;
             return 0f;
+        }
+
+        /// <summary>Feed him one of these from what he carries (food you handed him while he was down — it used to sit
+        /// there, out of reach, 2026-10-31): an hour later he's back on his feet.</summary>
+        public bool FeedFromHisThings(ItemDefinition d)
+        {
+            if (!Down || Fed || Dead) return false;
+            float f = Nourishes(d);
+            if (f <= 0f) return false;
+            var list = WorldStash.Buddy;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var it = list[i];
+                if (it == null || it.Definition != d) continue;
+                if (it.Count > 1) it.Count--; else list.RemoveAt(i);
+                SetNum(FoodKey, Mathf.RoundToInt(Mathf.Clamp01(Food + f) * 1000f));
+                S.Flags.Set(FedFlag, true);
+                SetNum(RecoverKey, (int)Now + Mathf.RoundToInt(RecoverHours * 60f));
+                UIMessageEvent.Show("You get some " + d.displayName.ToLowerInvariant() + " into " + (M != null ? M.BuddyName : "him") + ". He chews slowly, eyes half-closed. Give him an hour.", new Color(0.75f, 0.9f, 0.8f));
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Feed him one of these while he's down: an hour later he's back on his feet.</summary>

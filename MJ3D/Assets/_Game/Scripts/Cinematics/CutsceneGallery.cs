@@ -53,7 +53,7 @@ namespace Ashvale.Cinematics
             { "The full moon", "The Full Moon" }, { "Homeward", "Homeward" }, { "A ship!", "The Ship" }, { "Farewell", "Farewell" },
             { "The ghost ship", "The Ghost Ship" }, { "The Moonbound", "The Moonbound" }, { "The kraken", "The Kraken" }, { "Abandon ship", "Abandon Ship" },
             { "Taken down with her", "Taken Down With Her" }, { "She goes down", "The Kittiwake Goes Down" },
-            { "Adrift", "Adrift" }, { "He collapses", "He Collapses" }, { "Alone", "Alone" }, { "The Chained Hall", "The Chained Hall" },
+            { "Adrift", "Adrift" }, { "He collapses", "He Collapses" }, { "Ezra collapses", "Ezra Collapses" }, { "Alone", "Alone" }, { "The Chained Hall", "The Chained Hall" },
             { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
             { "The City of Adventurers", "The City of Adventurers" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
@@ -295,6 +295,7 @@ namespace Ashvale.Cinematics
             Add("The Chained Hall", "The hold · the Chained Hall", "Down out of the hold: the four seals, the chains, and Ezra Holloway hanging in them", ChainedHallScene);
             Add("A Seal Breaks", "The hold · the Chained Hall", "A relic pressed to a seal: the runes blaze, and the chain snaps off the pillar", SealBreakScene);
             Add("Free", "The hold · the Chained Hall", "The last chain falls: Ezra stands up out of it — and doesn't know the way out", FreedScene);
+            Add("Ezra collapses", "The ghost galleon · the deckhouse", "Nothing to eat: Ezra goes down by the deckhouse — eight hours to feed him", () => OnDeck(() => EzraFaintCutscene.Play(true, 480)));
             Add("Clear Water", "The ghost galleon · the deck", "Up on deck with Ezra: the fog is gone, and a boat is the only way off — by a full moon", () => OnDeck(() => DeckClearCutscene.Play()));
             Add("By Moonlight", "The ghost galleon · the port rail", "The boat goes down, the three of you row away from her — and on to the harbour", () => OnDeck(() => LowerBoatCutscene.Play()));
 

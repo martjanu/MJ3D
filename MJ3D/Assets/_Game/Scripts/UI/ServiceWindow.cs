@@ -91,7 +91,7 @@ namespace Ashvale.UI
         void OnRequested(ServiceRequestedEvent e)
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
-                && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
+                && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService && e.serviceId != Ghost.EzraLife.FeedService
                 && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
             point = e.point;
@@ -392,6 +392,10 @@ namespace Ashvale.UI
                     var bag = hero.GetComponent<HeroInventory>();
                     var kinds = new List<Items.ItemDefinition>();
                     if (bag != null) foreach (var it in bag.AllItems()) if (Ghost.BuddyLife.Nourishes(it.Definition) > 0f && !kinds.Contains(it.Definition)) kinds.Add(it.Definition);
+                    // and what he has on him (food you handed him, his own catch): yours to give him too
+                    var his = new List<Items.ItemDefinition>();
+                    foreach (var it in World.WorldStash.Buddy) if (it != null && Ghost.BuddyLife.Nourishes(it.Definition) > 0f && !his.Contains(it.Definition)) his.Add(it.Definition);
+                    foreach (var d in his) if (!kinds.Contains(d)) kinds.Add(d);
                     kinds.Sort((a, b) => Ghost.BuddyLife.Nourishes(b).CompareTo(Ghost.BuddyLife.Nourishes(a)));
                     description.text = life == null || !life.Down ? "He's on his feet." : life.Fed ? "He's eating already. Give him an hour." :
                         kinds.Count == 0 ? "He's lying on the deck, barely breathing. You have nothing he could eat — find food, fast." :
@@ -401,9 +405,42 @@ namespace Ashvale.UI
                         {
                             var d = kinds[k];
                             int have = 0; foreach (var it in bag.AllItems()) if (it.Definition == d) have += it.Count;
-                            actions.Add(new Action { label = d.displayName + " (" + have + ")  +" + Mathf.RoundToInt(Ghost.BuddyLife.Nourishes(d) * 100f) + "% food", enabled = true,
-                                run = () => { if (life.Feed(d)) Close(); } });
+                            int hisCount = 0; foreach (var it in World.WorldStash.Buddy) if (it != null && it.Definition == d) hisCount += it.Count;
+                            string from = have > 0 ? "(" + have + ")" : "(his: " + hisCount + ")";
+                            actions.Add(new Action { label = d.displayName + " " + from + "  +" + Mathf.RoundToInt(Ghost.BuddyLife.Nourishes(d) * 100f) + "% food", enabled = true,
+                                run = () => { if (have > 0 ? life.Feed(d) : life.FeedFromHisThings(d)) Close(); } });
                         }
+                    break;
+                }
+                case Ghost.EzraLife.FeedService:
+                {
+                    Title.text = "Feed Ezra";
+                    var bag = hero.GetComponent<HeroInventory>();
+                    var kinds = new List<Items.ItemDefinition>();
+                    if (bag != null) foreach (var it in bag.AllItems()) if (Ghost.EzraLife.Nourishes(it.Definition) > 0f && !kinds.Contains(it.Definition)) kinds.Add(it.Definition);
+                    // and what your crewmate carries (his catch, food you gave him): his to share
+                    var crew = Ghost.GhostShipManager.Current;
+                    bool crewAlive = crew != null && crew.Life != null && !crew.Life.Dead;
+                    if (crewAlive) foreach (var it in World.WorldStash.Buddy) if (it != null && Ghost.EzraLife.Nourishes(it.Definition) > 0f && !kinds.Contains(it.Definition)) kinds.Add(it.Definition);
+                    foreach (var it in World.WorldStash.Ezra) if (it != null && Ghost.EzraLife.Nourishes(it.Definition) > 0f && !kinds.Contains(it.Definition)) kinds.Add(it.Definition);
+                    kinds.Sort((a, b) => Ghost.EzraLife.Nourishes(b).CompareTo(Ghost.EzraLife.Nourishes(a)));
+                    bool down = Ghost.EzraLife.Down;
+                    int left = Ghost.EzraLife.MinutesLeft;
+                    description.text = (down ? "He's lying by the deckhouse, barely breathing. About " + (left >= 60 ? left / 60 + " h " + left % 60 + " min" : left + " min") + " left to get food into him."
+                                             : "He's on his feet. Food: " + Mathf.RoundToInt(Ghost.EzraLife.Food * 100f) + "%.") +
+                                       (kinds.Count == 0 ? "\nNeither you nor your crewmate has anything he could eat. Fish, cooked or raw — catch some at the rail." : "\nChoose what to give him:");
+                    for (int k = 0; k < kinds.Count && k < MaxActions; k++)
+                    {
+                        var d = kinds[k];
+                        int have = 0; foreach (var it in bag.AllItems()) if (it.Definition == d) have += it.Count;
+                        int hisCount = 0; if (crewAlive) foreach (var it in World.WorldStash.Buddy) if (it != null && it.Definition == d) hisCount += it.Count;
+                        int ownCount = 0; foreach (var it in World.WorldStash.Ezra) if (it != null && it.Definition == d) ownCount += it.Count;
+                        // yours first, then his own, then your crewmate's
+                        var src = have > 0 ? null : ownCount > 0 ? World.WorldStash.Ezra : World.WorldStash.Buddy;
+                        string from = have > 0 ? "(" + have + ")" : ownCount > 0 ? "(his: " + ownCount + ")" : "(" + crew.BuddyName + "'s: " + hisCount + ")";
+                        actions.Add(new Action { label = d.displayName + " " + from + "  +" + Mathf.RoundToInt(Ghost.EzraLife.Nourishes(d) * 100f) + "% food", enabled = Ghost.EzraLife.Food < 0.98f,
+                            run = () => { if (Ghost.EzraLife.Feed(d, src)) Close(); } });
+                    }
                     break;
                 }
                 case ServicePoint.WaterFilter:

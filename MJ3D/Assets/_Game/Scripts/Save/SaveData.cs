@@ -28,6 +28,8 @@ namespace Ashvale.Save
         public List<ItemData> storage = new List<ItemData>();
         /// <summary>What the Chapter IV crewmate carries (his waterskin, cooked fish, what you hand him). Empty in old saves.</summary>
         public List<ItemData> buddyItems = new List<ItemData>();
+        /// <summary>What Ezra carries up on the galleon's deck (food you hand him). Empty in older saves (2026-10-31).</summary>
+        public List<ItemData> ezraItems = new List<ItemData>();
         /// <summary>Chapter IV: the two sea-chests in the galleon's deckhouse (12 slots each). Empty in older saves.</summary>
         public List<ItemData> deckChestA = new List<ItemData>(), deckChestB = new List<ItemData>();
         /// <summary>Chapter V's end: everything taken from the hero when he was caught (gear, bag, gold), kept for

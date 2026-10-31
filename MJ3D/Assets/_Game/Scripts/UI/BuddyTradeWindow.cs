@@ -12,10 +12,14 @@ namespace Ashvale.UI
     /// Chapter IV: "What have you got on you?" — the crewmate's things on the left (click = take), yours on the right
     /// (click = hand him one, Shift+click = the whole stack). Cooked food you give him he eats when he's hungry; his waterskin lives here.
     /// Opened from his dialogue (service "c4_trade"); closes if you walk off.
+    /// The same window for Ezra up on deck (service "c4_ezra_trade", 2026-10-31): his things, his food gauge; hungry, he eats
+    /// what you hand him (<see cref="Ghost.EzraLife.EatOwn"/>).
     /// </summary>
     public class BuddyTradeWindow : GameWindow
     {
-        public const string ServiceId = "c4_trade";
+        public const string ServiceId = "c4_trade", EzraServiceId = "c4_ezra_trade";
+        bool ezra;
+        List<ItemInstance> List => ezra ? WorldStash.Ezra : WorldStash.Buddy;
         const int Columns = 6;
         const float Slot = 52f, Gap = 6f, RightX = 440f, GridY = 30f;
 
@@ -37,7 +41,7 @@ namespace Ashvale.UI
         void OnEnable() => EventBus.Subscribe<ServiceRequestedEvent>(OnRequested);
         void OnDisable() => EventBus.Unsubscribe<ServiceRequestedEvent>(OnRequested);
 
-        static string Who => Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.BuddyName : "He";
+        string Who => ezra ? "Ezra" : Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.BuddyName : "He";
 
         void Bind()
         {
@@ -50,7 +54,8 @@ namespace Ashvale.UI
 
         void OnRequested(ServiceRequestedEvent e)
         {
-            if (e.serviceId != ServiceId) return;
+            if (e.serviceId != ServiceId && e.serviceId != EzraServiceId) return;
+            ezra = e.serviceId == EzraServiceId;
             Bind();
             openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;
             Open();
@@ -60,6 +65,9 @@ namespace Ashvale.UI
         {
             base.Open();
             if (Title != null) Title.text = Who + "'s things";
+            if (hint != null) hint.text = (ezra ? "Hand him food and he'll eat it when he's hungry — raw fish he'll roast. Whatever he carries is his to keep — or to give back. "
+                                                : "Hand him cooked food and he'll eat it when he's hungry. Whatever he carries is his to keep — or to give back. ") + StackMove.Hint;
+            if (energyGauge != null) energyGauge.SetVisible(!ezra);
             var bag = FindFirstObjectByType<InventoryWindow>();
             if (bag != null) bag.Close();
             Say("", false);
@@ -141,10 +149,18 @@ namespace Ashvale.UI
             Bind();
             if (inv == null || his == null) return;
             EnsureCarried();
-            var list = WorldStash.Buddy;
+            var list = List;
             for (int i = 0; i < his.Length; i++) his[i].Set(i < list.Count ? list[i] : null);
             for (int i = 0; i < carried.Length; i++) carried[i].Set(i < carriedIndex.Count ? inv.Bag[carriedIndex[i]] : null);
             leftTitle.text = Who + " carries (" + list.Count + " / " + WorldStash.BuddySlots + "): click to take";
+            if (ezra)
+            {
+                float pulse0 = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 6f), f = Ghost.EzraLife.Food;
+                foodGauge.Set(f, Pct(f));
+                foodGauge.FillImage.color = f < 0.3f || Ghost.EzraLife.Down ? Color.Lerp(FoodColor, Danger, pulse0) : FoodColor;
+                status.text = Ghost.EzraLife.Down ? "Collapsed — hand him food and he'll eat it" : f <= Ghost.EzraLife.HungryAt ? "Hungry" : "";
+                return;
+            }
             var life = Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.Life : null;
             if (life != null)
             {
@@ -166,6 +182,7 @@ namespace Ashvale.UI
             var it = inv.Bag[bi];
             if (it == null) return;
             if (it.Definition.IsBoundQuestItem) { Say("That's yours to carry.", true); return; }
+            if (ezra) { GiveEzra(bi, it); return; }
             var life = Ghost.GhostShipManager.Current != null ? Ghost.GhostShipManager.Current.Life : null;
             bool food = Ghost.BuddyLife.IsFood(it.Definition);
             if (!food && life != null && life.Hungry) { Say(Who + " pushes it back. \"Food first, friend. Something to eat — raw fish will do, I'll cook it.\"", true); return; }
@@ -173,6 +190,12 @@ namespace Ashvale.UI
             if (!Ghost.BuddyLife.AddTo(WorldStash.Buddy, taken)) { inv.Add(taken); Say(Who + " has no room for more.", true); return; }
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.9f);
+            if (food && life != null && life.Down && !life.Fed && !life.Dead)
+            {
+                // he's lying at the rail: what you hand him goes into him, not into his pack (2026-10-31: it used to sit
+                // there out of reach while the feeding window only offered what was in your bag)
+                if (life.FeedFromHisThings(taken.Definition)) { Say("You get it into " + Who + ". He swallows, eyes half-closed. Give him an hour.", false); Refresh(); return; }
+            }
             if (food && life != null && life.Hungry)
             {
                 // he's starving: he eats it there and then (raw fish he cooks first)
@@ -184,9 +207,26 @@ namespace Ashvale.UI
             Refresh();
         }
 
+        void GiveEzra(int bi, ItemInstance it)
+        {
+            bool food = Ghost.EzraLife.Nourishes(it.Definition) > 0f;
+            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack)
+            if (!Ghost.BuddyLife.AddTo(WorldStash.Ezra, taken)) { inv.Add(taken); Say("Ezra has no room for more.", true); return; }
+            inv.NotifyChanged();
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.6f, 0.9f);
+            if (food && (Ghost.EzraLife.Down || Ghost.EzraLife.Food <= Ghost.EzraLife.HungryAt))
+            {
+                bool wasDown = Ghost.EzraLife.Down;
+                int ate = Ghost.EzraLife.EatOwn(false);
+                Say(ate > 0 ? (wasDown ? "You get it into Ezra. He chews, and sits up. (" + Pct(Ghost.EzraLife.Food) + ")" : "Ezra eats it there and then. (" + Pct(Ghost.EzraLife.Food) + ")") : "You hand Ezra the " + taken.Name + ".", false);
+            }
+            else Say(food ? "Ezra tucks the " + taken.Name.ToLowerInvariant() + " into his coat: \"For when I'm hungry. Thank you.\"" : "You hand Ezra the " + taken.Name + ".", false);
+            Refresh();
+        }
+
         void Take(int i)
         {
-            var list = WorldStash.Buddy;
+            var list = List;
             if (i >= list.Count) return;
             var it = list[i];
             int added = StackMove.ToHero(list, i, inv);

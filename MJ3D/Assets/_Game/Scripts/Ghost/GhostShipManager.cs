@@ -703,12 +703,27 @@ namespace Ashvale.Ghost
                 var vis = Ezra.transform.Find("Visual");
                 if (vis != null) vis.localRotation = EzraLife.Down ? Quaternion.Euler(-80f, 0f, 0f) : Quaternion.identity;
             }
+            EzraFaintScene(S);
             if (!Cinematics.Cutscene.Active && EzraLife.Simulate())
             {
                 UIMessageEvent.Warn("Ezra is dead. Without him, there's no leaving this ship.");
+                EzraLife.MercyAfterReload = true;   // the save you wake in leaves him at least an hour
                 var hero = Hero.Current;
                 if (hero != null && hero.IsAlive) hero.Damageable.Kill();
             }
+        }
+
+        /// <summary>His collapse plays as a scene once each time he goes down (2026-10-31), like your crewmate's.</summary>
+        void EzraFaintScene(GameSession s)
+        {
+            if (s == null || Cinematics.Cutscene.Active || s.IsTraveling || Time.timeSinceLevelLoad < 2.5f || !EzraLife.Down || EzraLife.Dead) return;
+            var hero = Hero.Current;
+            if (hero == null || !hero.IsAlive || (hero.TryGetComponent(out Survival.HeroRest rest) && rest.IsBusy)) return;
+            int stamp = s.Flags.Number(EzraLife.DownKey, -1);
+            if (stamp < 0 || s.Flags.Number(EzraLife.FaintSeenKey, -1) == stamp) return;
+            s.Flags.SetNumber(EzraLife.FaintSeenKey, stamp);
+            double now = s.Clock != null ? s.Clock.TotalMinutes : stamp;
+            Cinematics.EzraFaintCutscene.Play(now - stamp < 15.0, EzraLife.MinutesLeft);
         }
 
         IEnumerator ReturnHoldLanternsSoon(GameSession session)

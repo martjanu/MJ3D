@@ -135,7 +135,7 @@ namespace Ashvale.Coast
                     yield return null;
                 }
                 first = false;
-                if (OnGalleon && GalleonCaughtToday() >= GalleonQuota())
+                if (OnGalleon && GalleonCaughtToday() >= GalleonQuota() && !CrewmateStarving)
                 {
                     UIMessageEvent.Show("Nothing's biting any more today. The fog sits flat on the water. Try again tomorrow.", new Color(0.7f, 0.85f, 0.95f));
                     break;
@@ -145,8 +145,8 @@ namespace Ashvale.Coast
                 var c = Roll();
                 // waiting: small nibbles now and then; striking early scares the fish off. Fished out here? Longer.
                 float load = Load(spot.BobberPoint);
-                float wait = Random.Range(2.5f, 8f) * (1f + 0.7f * load), t = 0f, nextNibble = Random.Range(0.8f, 2.2f);
-                if (load >= 3f && !toldWary) { toldWary = true; UIMessageEvent.Show("The fish here are getting wary. Try another spot — or come back later.", new Color(0.7f, 0.85f, 0.95f)); }
+                float wait = CrewmateStarving ? Random.Range(1.2f, 3f) : Random.Range(2.5f, 8f) * (1f + 0.7f * load), t = 0f, nextNibble = Random.Range(0.8f, 2.2f);
+                if (load >= 3f && !toldWary && !CrewmateStarving) { toldWary = true; UIMessageEvent.Show("The fish here are getting wary. Try another spot — or come back later.", new Color(0.7f, 0.85f, 0.95f)); }
                 bool early = false;
                 Prompt("Wait for a bite...   (right-click: stop)");
                 while (t < wait)
@@ -206,6 +206,16 @@ namespace Ashvale.Coast
 
         // ---- Chapter IV, the galleon: what you can pull up in a day (10–20, more than your crewmate's 0–5 at the rail)
         static bool OnGalleon => Ghost.GhostShipManager.Current != null;
+        /// <summary>Your crewmate (or Ezra) is lying unfed: the fish bite quickly, wherever you cast and however many you've
+        /// had today (the user, 2026-10-31 — there was time for one fish before he died).</summary>
+        static bool CrewmateStarving
+        {
+            get
+            {
+                var m = Ghost.GhostShipManager.Current;
+                return m != null && ((m.Life != null && m.Life.Down && !m.Life.Fed && !m.Life.Dead) || (Ghost.Escape.EzraOnDeck && Ghost.EzraLife.Down && !Ghost.EzraLife.Dead));   // Ezra too
+            }
+        }
         const string GalleonDayKey = "c4_hero_fish_day", GalleonCountKey = "c4_hero_fish_n";
         public const int GalleonMinPerDay = 10, GalleonMaxPerDay = 20;
 
@@ -340,7 +350,7 @@ namespace Ashvale.Coast
         /// <summary>The catch leaps out of the water in an arc into the hero's hands, is held up a moment, then bagged.</summary>
         IEnumerator FlyToHands(Catch c)
         {
-            var fishGo = BuildFish(c.id);
+            var fishGo = BuildFish(c.id, transform);
             fishGo.transform.localScale = Vector3.one * 1.8f;   // readable from the game camera
             Prompt(c.id == "item_pearl" ? "Something in the shell..." : c.junk ? "...Oh. That's not a fish." : "Got it!");
             Vector3 from = spot.BobberPoint;
@@ -371,10 +381,11 @@ namespace Ashvale.Coast
 
         Vector3 Hands() => hero.transform.position + hero.transform.forward * 0.45f + Vector3.up * 1.25f;
 
-        GameObject BuildFish(string id)
+        /// <summary>A caught fish (or the junk) to throw about: also your crewmate's catch at the galleon's rail.</summary>
+        public static GameObject BuildFish(string id, Transform parent)
         {
             var root = new GameObject("Caught " + id);
-            root.transform.SetParent(transform, false);
+            root.transform.SetParent(parent, false);
             if (id.StartsWith("item_junk_"))
             {
                 var j = GameObject.CreatePrimitive(id.Contains("bottle") ? PrimitiveType.Capsule : id.Contains("driftwood") ? PrimitiveType.Cylinder : PrimitiveType.Cube);

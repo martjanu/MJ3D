@@ -27,6 +27,8 @@ namespace Ashvale.Ghost
         public const string QuestId = "q_c4_holy_bombs", HintFlag = "c4_bomb_hint", AskedFlag = "c4_bomb_asked", MadeFlag = "c4_bomb_made";
         /// <summary>Radius: other bombs in it are doused. BlastRadius: every spirit the burst reaches is destroyed.</summary>
         public const float Radius = 2.6f, BlastRadius = 5.5f, Trigger = 1.1f;
+        /// <summary>How close the great ghost must drift to set a bomb off (his own radius added to <see cref="Trigger"/>).</summary>
+        public const float BossTrigger = 2.0f;
         /// <summary>One recipe at the crewmate's makes this many.</summary>
         public const int PerCraft = 3;
         public static readonly List<HolyBomb> All = new List<HolyBomb>();
@@ -91,6 +93,14 @@ namespace Ashvale.Ghost
                 if (g == null || g.Gone) continue;
                 Vector3 d = g.transform.position - transform.position; d.y = 0f;
                 if (d.sqrMagnitude <= Trigger * Trigger) { Detonate(); return; }
+            }
+            // the Chaplain (the Still Hall's great ghost) isn't one of the above: without this he drifted straight over
+            // the bombs (2026-10-31, the user). He's three times a man's size, so his reach is wider.
+            var boss = GreatGhost.Current;
+            if (boss != null && !boss.Dead)
+            {
+                Vector3 d = boss.transform.position - transform.position; d.y = 0f;
+                if (d.sqrMagnitude <= BossTrigger * BossTrigger) { Detonate(); return; }
             }
         }
 
