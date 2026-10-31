@@ -36,15 +36,19 @@ namespace Ashvale.Assault
                                                     : m == PartyMember.Ezra ? "item_champions_greatsword"
                                                     : m == PartyMember.Vaelor ? "item_c9_rootheart_staff" : null;
 
-        /// <summary>The four skills on Q W E R ("" = not made yet: Ezra's charge, war cry and slam; Nyx's poison cut and
-        /// smoke; Vaelor's shield come in a later step).</summary>
+        /// <summary>The Three's own skills (Chapter XI's kit assets).</summary>
+        public const string Charge = "skill_c11_charge", WarCry = "skill_c11_war_cry", GroundSlam = "skill_c11_ground_slam",
+                            PoisonCut = "skill_c11_poison_cut", Smoke = "skill_c11_smoke", PortalShield = "skill_c11_portal_shield";
+
+        /// <summary>The skills on Q W E R ("" an empty slot): Ezra charge, war cry, ground slam; Nyx shadowstep, poison
+        /// cut, smoke; Vaelor fire bolt, geyser, fold, his portal shield.</summary>
         public static string[] Skills(PartyMember m)
         {
             switch (m)
             {
-                case PartyMember.Nyx: return new[] { "skill_pit_shadowstep", "", "", "" };
-                case PartyMember.Ezra: return new[] { "", "", "", "" };
-                case PartyMember.Vaelor: return new[] { "skill_fireball_2", "skill_geyser", "skill_c9_fold", "" };
+                case PartyMember.Nyx: return new[] { "skill_pit_shadowstep", PoisonCut, Smoke, "" };
+                case PartyMember.Ezra: return new[] { Charge, WarCry, GroundSlam, "" };
+                case PartyMember.Vaelor: return new[] { "skill_fireball_2", "skill_geyser", "skill_c9_fold", PortalShield };
                 default: return new[] { "", "", "", "" };
             }
         }

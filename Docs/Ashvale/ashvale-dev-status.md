@@ -4061,3 +4061,68 @@ Compared the build plan with what's built. Added what was missing:
   - Also agreed: music, the title backdrop, achievements, gear, saves.
 - `ashvale-chapter11-build-plan.md`: the build plan, **approved by the user 2026-10-30** (with its Proposed items). The new systems built
   first: `PartyControl` (playing as the Three), `MissionClock`, `NightRewind`.
+
+## 2026-10-30: Chapter XI, build step 1 (the assault's new systems, on a test map)
+- New `Scripts/Assault/`:
+  - `AssaultStory` (ids);
+  - `PartyKit` and `PartyControl` (playing as the Three by lending the hero's body; the save never holds a kit);
+  - `StageClock` and `MissionClock` (the stage clock);
+  - `MissionRun` (timed stages, a restart on a time-out, death or being seen, a save after each mission);
+  - `ReachPoint`;
+  - `AssaultNight`, `AssaultNightRunner` and `NightRewind` (the four missions in order, the rewind and its cards).
+- `GameSession`: saving is refused while one of the Three is played; the captured state is always the hero's own;
+  loading drops a lent state; a death in a mission restarts its stage.
+- Test map: `Scenes/Tests/AssaultTest.unity` (menu "Ashvale/Chapter 11/Build Assault Test (scene)"). Driven end to
+  end; the saves were unchanged.
+- Details: build plan §17. **Review stop for the user** before step 2.
+
+## 2026-10-30: Chapter XI, build step 2 (the chapter's frame)
+- `AssaultStory` arrivals; `GameSession` Jungle / Shore / Capital scene names and `BeginChapter11` (23:30, `q_ch11`).
+- Chapter X's card continues into XI once the Jungle scene exists; until then "To be continued", as before. Fixed: the
+  "saved at the end of Chapter …" line named V for chapter XI.
+- Chapter XI's card (`ShowEnding11`), the title's "Chapter XI · The Assault" label and slot label, the gallery's line,
+  and the end-of-chapter save block.
+- Details: build plan §18.
+
+## 2026-10-31: Chapter XI built end to end (steps 3–12; models approved by the user)
+- **Steps 3–8** (build plan §19–§23): the government scenes ("My Lady", "The Bell"); the Jungle (two regions, the
+  march clock, fever, camps and camp talk, dens, the ridge); the Shore (the cold camp, three spyglass spots, far wall
+  patrols); the Capital (`CapitalShape`, the sewer, Nyx's, Ezra's, Vaelor's and the hero's missions, the Iron Gate,
+  the Bell, the wardens' fight, the Golden Gate, the XI card). Scenes in `Scenes/Chapter11 Jungle/`. 14 gallery scenes.
+- **Steps 9–11** (build plan §24): 12 people, 7 creatures, 4 weapons and a spyglass in Blender; the Capital gear tier
+  (9 items, loot on the guards; the wardens drop the cuirass, the staff and the needle); the XI title backdrop (the
+  shore at dusk in the rain, no music); 6 achievements with icons; the music listening page.
+- **Fixed for every chapter:** `CreatureVisual` now finds Blender-numbered parts ("Body.006"). Nine creature models had
+  never appeared in play (XI's seven; X's giant moth and howler ape): primitive stand-ins, or nothing for the
+  bat/centipede kinds. Test `EveryCreatureModel_HasABodyTheVisualFinds_EvenWithBlendersNumbering`.
+- **Tested:** all flows driven in play earlier (jungle → shore → the four missions → the wardens → the card); this
+  pass also checked the new flags (Nyx seen/unseen, the Three clean, the sewer slow/swift), the wardens' three drops,
+  the shore's tripods, the XI title. Review sheets rebuilt (no problems apart from the old Killer/Prisoner entries).
+  EditMode **275/275**. Saves byte-identical (md5); editor left on Title.
+- **Approved by the user (2026-10-31, one batch):** `Blender/previews/ch11_people.png`, `ch11_animals.png`,
+  `ch11_weapons.png`, `ch11_props.png`, `achievements/sheet_ch11.png`. Still the user's: the Steamworks achievement entries.
+- **Stand-ins / known limits:** no jungle or sewer kit (Wildwood kit, boxes, city kit); the Three's skills on existing
+  spell kinds; the archer drops a rogue's needle, not a bow (no hero bow exists); in the wardens' fight 1/2 switch
+  people, so potions on 1/2 aren't usable there.
+
+## 2026-10-31: Chapter XI's scenes made committable (every new file under 10 MB)
+- The user couldn't commit: Capital.unity was 110 MB, Jungle.unity 107 MB, Shore.unity 70 MB (GitHub's limit is
+  100 MB; the user's rule since today: **new files under 10 MB**; older big files stay as they are).
+- Why: the Capital's generated city meshes were stored inside each scene; the jungle's ~6,900 kit pieces and its
+  140,000 grass spots too.
+- Fix, in the builders (rebuilt all three scenes):
+  - `Editor/MeshBank.cs`: the city kit's combined meshes go into `<Scene>-Meshes-N.asset` files, a new file before
+    one passes 7 MB; each mesh is packed first (half-precision normals and tangents, no second UV set — nothing is
+    lightmapped — 16-bit indices when they fit). `CapitalShape.Bank` is set by the Jungle, Shore and Capital builders.
+  - `Editor/ScenePacker.cs` + `World/ScatterData.cs` + `World/SceneScatter.cs`: the plain kit pieces (a model placed as
+    it is, nothing referring to it) go into `<Scene>-Scatter.asset` and are laid back out on load (execution order
+    -10000, before anything else's Awake), with their OcclusionGroup and collider children. In the editor they show as
+    a preview that is never saved. Pieces anything refers to stay in the scene.
+  - `Wildwood/GrowthPlants.cs`: the jungle's grass lists in `Jungle-Growth-N.asset` (`GroundGrowth.source`).
+- Now: Capital.unity 3.0 MB, Jungle.unity 3.7 MB, Shore.unity 1.7 MB; the biggest new file 7.4 MB. Test
+  `ChapterElevensSceneFiles_StayUnderTenMegabytes`.
+- Checked in play: the jungle (all 6,902 pieces and 2,026 occlusion groups back, the grass), the Capital (558 bank
+  meshes, the stone and normal maps right, the missions' stages, guards and the wardens' rewards; Nyx's mission run
+  through), the XI title on the shore. EditMode **276/276**. Saves unchanged; editor on Title.
+- **Note:** the packed pieces are no longer static-batched (they're placed at load); not measured yet:
+  check the jungle's frame rate in a build.

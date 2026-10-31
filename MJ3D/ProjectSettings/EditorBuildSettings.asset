@@ -80,6 +80,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter10 Canopy/Canopy.unity
     guid: 08d3081d2d2a8594982cdd7c9cca7d9d
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter11 Jungle/Jungle.unity
+    guid: 0cf3a2800d2ab1846ba77bfc3f187206
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter11 Jungle/Shore.unity
+    guid: 2ea74a5e16f980543aa292439bc7aca1
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter11 Jungle/Capital.unity
+    guid: 9808c531016390a4185b0c02e6b61827
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -463,7 +463,34 @@ namespace Ashvale.UI
                 "boats by night, the cisterns, the Water Gate burning at dawn. The government found the camp first. It burned, the tree went over with the four of you on it, " +
                 "and the river carried you out. No boats now, no army. Only the four of you, and the Capital.",
                 lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("XI"); } });
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.JungleScene)) GameSession.Current?.BeginChapter11(); else ShowToBeContinued("XI"); } });
+        }
+
+        public static void ShowChapterElevenEnding()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEnding11();
+        }
+
+        /// <summary>Chapter XI's card: two days through the jungle, one night, four missions, two walls, and the Golden Gate.</summary>
+        public void ShowEnding11()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            var st = s.Statistics;
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            var lines =
+                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
+                Row("Walls behind you", "2 of 3", soft, gold) +
+                Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
+            Show("CHAPTER XI · COMPLETE", "THE ASSAULT", "Four against the walls",
+                "Out of the river with nothing but the four of you. Two days through the jungle, a ridge over the lake, a cold night in the reeds. " +
+                "Then dusk, the rain, and one night played four times: the bell silenced, the Water Gate broken, the ward undone, the Iron Gate opened from below. " +
+                "Three wardens stood at the last wall, and fell. The gardens are open, and the Keep is waiting.",
+                lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("XII"); } });
         }
 
         public void ShowEnding7()
@@ -492,7 +519,7 @@ namespace Ashvale.UI
 
         void ShowToBeContinued(string next)
         {
-            string prev = next == "X" ? "IX" : next == "IX" ? "VIII" : next == "VIII" ? "VII" : next == "VII" ? "VI" : "V";
+            string prev = next == "XII" ? "XI" : next == "XI" ? "X" : next == "X" ? "IX" : next == "IX" ? "VIII" : next == "VIII" ? "VII" : next == "VII" ? "VI" : "V";
             Show("THE STORY CONTINUES", "TO BE CONTINUED", "Chapter " + next + " — coming soon",
                 "Your game is saved at the end of Chapter " + prev + ". Loading it brings you back here, to wait for the next chapter.",
                 null, new[] { "Quit to title" }, new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });

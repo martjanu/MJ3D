@@ -30,7 +30,10 @@ namespace Ashvale.Audio
         // tree crashing down, wood snapping in the heat
         FireRoar, FireCrackle, TreeCreak, TreeFall, WoodSnap,
         // 2026-10-29 (append only), the Greyspine: a boot crunching into snow
-        StepSnow
+        StepSnow,
+        // 2026-10-30 (append only), Chapter XI's jungle: a big cat's growl, a mosquito's whine, a frog's croak, a monkey's
+        // whooping call, a jungle bird's call
+        Growl, Buzz, Croak, MonkeyCall, Birdcall
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -46,12 +49,18 @@ namespace Ashvale.Audio
         // and its title; a driving piece with drums for the assault and the chapter's boss fights
         AshvaleRuined, Assault,
         // Chapter X, the camp in the canopy (2026-10-30, append only): the camp by day and by night, the low branches, the fall
-        Canopy, CanopyNight, LowBranches, TreeFall }
+        Canopy, CanopyNight, LowBranches, TreeFall,
+        // Chapter XI, the assault (2026-10-30, append only): the night camp's quiet guitar; one tense piece for each of the
+        // four missions (Nyx shadowy, Ezra fighting, Vaelor puzzle-like, the hero a sewer's dungeon sound); the wardens' fight
+        JungleCamp, MissionNyx, MissionEzra, MissionVaelor, MissionHero, Wardens }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
         // Chapter VII (append only): the Wildwood by day (wind in the leaves, birds, a stream) and by night (owls, crickets)
-        Forest, ForestNight }
+        Forest, ForestNight,
+        // Chapter XI (append only): the jungle by day (insects' drone, many birds, wind in big leaves) and by night (frogs,
+        // crickets, a whole wall of insects)
+        Jungle, JungleNight }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -273,6 +282,12 @@ namespace Ashvale.Audio
                 case SfxKind.TreeCreak: return Sfx(SfxKind.Creak);
                 case SfxKind.TreeFall: return Make("sfx_tree_fall", 1.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.6f, 0.4f, 0.05f, 0.4f, 0.3f); NoiseBurst(d, r, rng, 0.7f, 0.8f, 1f, 0.004f, 0.5f, 0.15f); Tone(d, r, 0.7f, 0.6f, 70f, 0.7f, 0.004f, 0.4f, 0, -0.6f); return d; });
                 case SfxKind.WoodSnap: return Sfx(SfxKind.TwigSnap);
+                // Chapter XI's jungle
+                case SfxKind.Growl: return Make("sfx_growl", 1.4f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.05f; float env = Mathf.Clamp01(t * 3f) * Mathf.Clamp01((1.4f - t) * 2f); d[i] += y * 0.9f * env * (0.6f + 0.4f * Mathf.Sin(t * 6.2831853f * 22f)); } Tone(d, r, 0f, 1.3f, 62f, 0.45f, 0.2f, 0.5f, 2, -0.2f); return d; });
+                case SfxKind.Buzz: return Make("sfx_buzz", 1.2f, (d, r, rng) => { Tone(d, r, 0f, 1.2f, 620f, 0.16f, 0.15f, 0.3f, 2, 0.06f); Tone(d, r, 0f, 1.2f, 1240f, 0.05f, 0.15f, 0.3f, 2, 0.06f); return d; });
+                case SfxKind.Croak: return Make("sfx_croak", 0.5f, (d, r, rng) => { for (int k = 0; k < 3; k++) Tone(d, r, k * 0.12f, 0.1f, 180f, 0.4f, 0.005f, 0.06f, 2, -0.8f); return d; });
+                case SfxKind.MonkeyCall: return Make("sfx_monkey", 2f, (d, r, rng) => { for (int k = 0; k < 5; k++) { float t0 = k * 0.32f; Tone(d, r, t0, 0.28f, 520f + k * 60f, 0.35f, 0.03f, 0.12f, 3, 1.6f); Tone(d, r, t0 + 0.12f, 0.16f, 900f + k * 80f, 0.15f, 0.02f, 0.08f, 0, -1.2f); } return d; });
+                case SfxKind.Birdcall: return Make("sfx_birdcall", 1.1f, (d, r, rng) => { float hz = 1800f + (float)rng.NextDouble() * 1400f; Tone(d, r, 0f, 0.22f, hz, 0.3f, 0.01f, 0.08f, 0, 1.4f); Tone(d, r, 0.28f, 0.22f, hz * 1.2f, 0.3f, 0.01f, 0.08f, 0, -1.4f); Tone(d, r, 0.6f, 0.4f, hz * 0.9f, 0.25f, 0.01f, 0.2f, 0, 0.5f); return d; });
                 case SfxKind.Gather: return Make("sfx_gather", 0.3f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.25f, 0.5f, 0.01f, 0.07f, 0.3f); Tone(d, r, 0.05f, 0.15f, 900f, 0.2f, 0.005f, 0.04f, 1); return d; });
                 default: return Make("sfx_eat", 0.35f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.1f, 0.4f, 0.01f, 0.03f, 0.3f); NoiseBurst(d, r, rng, 0.15f, 0.12f, 0.35f, 0.01f, 0.03f, 0.3f); return d; });
             }
@@ -420,6 +435,21 @@ namespace Ashvale.Audio
                     "64:2,65:2,64:4,0:2,67:1,65:1,64:4,62:2,64:2,0:4", 3);
                 case MusicKind.TreeFall: return Pad("music_tree_fall", new[] { "38,50,53,57", "34,46,50,53", "36,48,52,55", "33,45,49,52", "38,50,53,57", "41,53,57,60", "40,52,55,59", "33,45,49,52", "34,46,50,53", "36,48,52,55", "38,50,53,57", "33,45,49,52", "31,43,46,50", "33,45,49,52", "34,46,50,53", "33,45,49,52" }, 1.2f, 0.38f, 0.55f, 2,
                     "74:0.5,74:0.5,77:1,76:0.5,74:0.5,72:1,74:2,69:0.5,70:0.5,72:1,74:1,77:2,76:0.5,74:0.5,73:0.5,70:0.5,69:2", 3);
+                // Chapter XI (fallbacks under the recorded tracks): the night camp's quiet guitar; the missions, tense with a
+                // ticking pulse, each its own (Nyx shadowy, Ezra fighting, Vaelor puzzle-like, the hero the sewer's dungeon
+                // sound); the wardens' fight, full and heroic
+                case MusicKind.JungleCamp: return Pad("music_jungle_camp", new[] { "52,59,64,67", "48,55,60,64", "50,57,62,65", "47,54,59,62" }, 5f, 0.18f, 0.12f, 1,
+                    "71:2,72:1,71:1,67:4,69:2,71:2,72:4,71:2,69:2,67:4,0:4", 1);
+                case MusicKind.MissionNyx: return Pad("music_mission_nyx", new[] { "45,52,57,60", "44,51,56,59", "45,52,57,60", "41,48,53,57", "43,50,55,59", "44,51,56,59", "41,48,53,57", "40,47,52,56" }, 2.4f, 0.22f, 0.45f, 1,
+                    "69:1,0:1,72:0.5,71:0.5,69:2,0:2,68:1,0:1,69:0.5,71:0.5,72:2,0:2", 3);
+                case MusicKind.MissionEzra: return Pad("music_mission_ezra", new[] { "38,50,53,57", "36,48,52,55", "34,46,50,53", "33,45,49,52", "38,50,53,57", "41,53,57,60", "40,52,55,59", "33,45,49,52", "34,46,50,53", "36,48,52,55", "38,50,53,57", "33,45,49,52", "31,43,46,50", "33,45,49,52", "34,46,50,53", "33,45,49,52" }, 1.2f, 0.36f, 0.6f, 2,
+                    "74:0.5,74:0.5,74:1,77:1,76:0.5,74:0.5,72:1,74:2,69:1,72:1,74:2", 3);
+                case MusicKind.MissionVaelor: return Pad("music_mission_vaelor", new[] { "50,57,62,66", "52,59,64,67", "47,54,59,62", "49,56,61,64", "50,57,62,66", "55,62,67,71", "54,61,66,69", "49,56,61,64" }, 2f, 0.22f, 0.4f, 1,
+                    "74:0.5,78:0.5,81:0.5,78:0.5,76:0.5,79:0.5,83:0.5,79:0.5,74:0.5,78:0.5,81:1,0:1", 1);
+                case MusicKind.MissionHero: return Pad("music_mission_hero", new[] { "40,47,52,55", "41,48,53,56", "38,45,50,53", "40,47,52,55", "36,43,48,52", "38,45,50,53", "41,48,53,56", "35,42,47,50" }, 2.6f, 0.26f, 0.45f, 2,
+                    "64:1,0:1,65:1,64:1,0:2,62:1,0:1,64:2,0:2,67:1,65:1,64:2,0:2", 3);
+                case MusicKind.Wardens: return Pad("music_wardens", new[] { "38,50,57,62", "41,53,57,60", "43,55,59,62", "45,57,61,64", "38,50,57,62", "46,58,62,65", "45,57,61,64", "45,57,61,64", "41,53,57,60", "43,55,59,62", "38,50,57,62", "45,57,61,64", "46,58,62,65", "43,55,59,62", "45,57,61,64", "38,50,57,62" }, 1.6f, 0.38f, 0.5f, 2,
+                    "74:1,76:0.5,77:0.5,79:2,77:1,76:1,74:2,72:1,74:1,76:2,81:2,79:1,77:1,76:4", 3);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
                 case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
                 case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);
@@ -715,6 +745,42 @@ namespace Ashvale.Audio
                             lo += (n - lo) * (0.01f + 0.015f * gust); hi += (n - hi) * 0.3f;
                             d[i] = lo * 1.4f * gust + hi * 0.035f * gust * gust;
                         }
+                        return d;
+                    });
+                case AmbienceKind.Jungle:
+                    return Make("amb_jungle", 20f, (d, r, rng) =>
+                    {
+                        // a warm wind bed, the cicadas' rising and falling drone, and many birds: trills, whistles, a far whoop
+                        float y = 0f;
+                        for (int i = 0; i < d.Length; i++)
+                        {
+                            float t = i / (float)r;
+                            y += (Noise(rng) - y) * 0.018f;
+                            float drone = Noise(rng) * 0.05f * (0.55f + 0.45f * Mathf.Sin(t * 0.8f)) * (0.6f + 0.4f * Mathf.Sin(t * 6.2831853f * 38f));
+                            d[i] = y * 0.3f + drone;
+                        }
+                        for (int k = 0; k < 26; k++)
+                        {
+                            float t = (float)rng.NextDouble() * 19f, hz = 1600f + (float)rng.NextDouble() * 2600f;
+                            int n = 2 + rng.Next(5);
+                            for (int j = 0; j < n; j++) Tone(d, r, t + j * 0.09f, 0.07f, hz * (1f + 0.1f * ((j % 2) * 2 - 1)), 0.1f, 0.006f, 0.03f, 0, 2f);
+                        }
+                        for (int k = 0; k < 3; k++) { float t = (float)rng.NextDouble() * 17f; for (int j = 0; j < 4; j++) Tone(d, r, t + j * 0.35f, 0.3f, 480f + j * 50f, 0.08f, 0.04f, 0.15f, 3, 1.5f); }
+                        return d;
+                    });
+                case AmbienceKind.JungleNight:
+                    return Make("amb_jungle_night", 16f, (d, r, rng) =>
+                    {
+                        // a whole wall of insects, frogs croaking in the wet, a cricket's fast trains
+                        float y = 0f;
+                        for (int i = 0; i < d.Length; i++)
+                        {
+                            float t = i / (float)r;
+                            y += (Noise(rng) - y) * 0.012f;
+                            d[i] = y * 0.24f + Noise(rng) * 0.04f * (0.7f + 0.3f * Mathf.Sin(t * 6.2831853f * 52f));
+                        }
+                        for (int k = 0; k < 30; k++) { float t = (float)rng.NextDouble() * 15.5f; for (int j = 0; j < 3; j++) Tone(d, r, t + j * 0.11f, 0.09f, 170f + (k % 4) * 30f, 0.18f, 0.005f, 0.05f, 2, -0.8f); }
+                        for (int k = 0; k < 14; k++) { float t = (float)rng.NextDouble() * 15f; for (int j = 0; j < 8; j++) Tone(d, r, t + j * 0.06f, 0.03f, 4600f, 0.05f, 0.004f, 0.01f); }
                         return d;
                     });
                 case AmbienceKind.Rain:

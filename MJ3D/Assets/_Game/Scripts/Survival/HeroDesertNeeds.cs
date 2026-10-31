@@ -87,6 +87,7 @@ namespace Ashvale.Survival
 
         void Update()
         {
+            if (SurvivalNeeds.Paused && hero.IsAlive) return;   // Chapter XI's night of the assault: thirst stands still
             if (!Active || !hero.IsAlive) { if (slowApplied) { hero.Stats.RemoveModifiersFrom(slowSource); slowApplied = false; } return; }
             var climate = DesertClimate.Current;
             var mountain = Mountain.MountainClimate.Current;

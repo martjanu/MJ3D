@@ -64,6 +64,15 @@ ARR = {
     "CanopyNight":    dict(pads=[WARM_PAD], pulse=NYLON, lead=RECORDER),
     "LowBranches":    dict(pads=[STRINGS], pulse=TAIKO, lead=BASSOON),
     "TreeFall":       dict(pads=[STRINGS, BRASS], pulse=TAIKO, lead=TRUMPET),
+    # Chapter XI (2026-10-30; the user: the jungle has no music; four intense mission pieces): the night camp's quiet
+    # guitar; Nyx shadowy (clarinet over plucked strings), Ezra fighting (drums, brass), Vaelor puzzle-like (harp over
+    # plucked strings), the hero the sewer's dungeon sound (low strings, timpani, a tubular bell); the wardens, heroic
+    "JungleCamp":     dict(pads=[WARM_PAD], pulse=NYLON, lead=NYLON),
+    "MissionNyx":     dict(pads=[SLOW_STR], pulse=PIZZ, lead=CLARINET),
+    "MissionEzra":    dict(pads=[STRINGS, BRASS], pulse=TAIKO, lead=TROMBONE),
+    "MissionVaelor":  dict(pads=[STRINGS], pulse=PIZZ, lead=HARP),
+    "MissionHero":    dict(pads=[SLOW_STR, WARM_PAD], pulse=TIMPANI, lead=TUBULAR),
+    "Wardens":        dict(pads=[STRINGS, BRASS], pulse=TIMPANI, lead=TRUMPET),
 }
 
 PAD_RE = re.compile(r'case MusicKind\.(\w+):\s*return Pad\("([^"]+)",\s*new\[\]\s*\{([^}]*)\},\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d)'

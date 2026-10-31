@@ -87,6 +87,11 @@ namespace Ashvale.Cinematics
             { "The Horizon", "The Horizon" },
             { "Into the Canopy", "Into the Canopy" }, { "You're Alive", "You're Alive" }, { "The Plan", "The Plan" },
             { "The Night", "The Night" }, { "The Tree Leans", "The Tree Leans" }, { "The River", "The River" },
+            { "My Lady", "My Lady" }, { "The Bell", "The Bell" },
+            { "Out of the River", "Out of the River" }, { "Vaelor Keeps His Word", "Vaelor Keeps His Word" }, { "The Ridge", "The Ridge" },
+            { "The Rain", "The Rain" }, { "The Split", "The Split" }, { "The Bell Guard", "The Bell Guard" }, { "In the Reeds", "In the Reeds" },
+            { "The Pull", "The Pull" }, { "Pulled Out", "Pulled Out" }, { "Through the Iron Gate", "Through the Iron Gate" },
+            { "The Wardens", "The Wardens" }, { "The Golden Gate", "The Golden Gate" },
         };
 
         /// <summary>Chapter VI has no scenes of its own yet (the user's notes come later): its card, once shown in a game, opens its page.</summary>
@@ -110,7 +115,7 @@ namespace Ashvale.Cinematics
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
             "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
-            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "The camp in the canopy · a kilometre up", "", "" };   // (X–XII: their lines come with their chapters; until then "? ? ?")
+            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "The camp in the canopy · a kilometre up", "The assault · four against the walls", "" };   // (XII: its line comes with its chapter; until then "? ? ?")
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -373,6 +378,21 @@ namespace Ashvale.Cinematics
             Add("The Night", "The camp · the Sleeping Tree", "A storm, a horn far below, saws, and fire climbing the trunks", () => OnCanopy(() => TheNightScene.Play(null)));
             Add("The Tree Leans", "The camp · the Training Tree", "The trunk cracks, and the whole crown goes over", () => OnCanopy(() => TreeLeansScene.Play(null)));
             Add("The River", "Under the trees · the river bank", "The plan's ash. So they go now", () => OnCanopy(() => RiverScene.Play(null)));
+
+            chapterOf = 11;
+            Add("My Lady", "The Keep · level 1", "The dead counted, and the woman past the lamp steps into its light", () => OnHomeBase(() => MyLadyScene.Play()));
+            Add("Out of the River", "The jungle · a sandbank", "Four heads come up out of the black water; far upstream, the canopy still burns", () => OnJungle(Assault.AssaultStory.Lowlands, () => OutOfTheRiverScene.Play()));
+            Add("Vaelor Keeps His Word", "The jungle · the march", "Dusk, and no camp: a portal over your head, and a stone", () => OnJungle(Assault.AssaultStory.Lowlands, () => VaelorKeepsHisWordScene.Play()));
+            Add("The Ridge", "The high forest · the ridge", "The Crown Mere, the island, three walls and the Keep", () => OnJungle(Assault.AssaultStory.HighForest, () => RidgeScene.Play()));
+            Add("The Rain", "The shore · the old pier", "Dusk on the third day, and the rain comes in over the lake", () => OnShore(() => TheRainScene.Play()));
+            Add("The Split", "The Capital · the outfall", "The hero lowered into the shaft; the others go their own ways", () => OnCapital(() => TheSplitScene.Play(Assault.PartyMember.Hero)));
+            Add("In the Reeds", "The Capital · the Water Gate", "Ezra in the reeds: the tremor under the water, and a wave from the wall", () => OnCapital(() => { PlaceHere(Assault.CapitalLayout.Polar(246f, 174f)); InTheReedsScene.Play(); }));
+            Add("The Bell Guard", "The Capital · the bell tower", "Her hand over his mouth, and the rope caught before it sways", () => OnCapital(() => { BellGuardScene.At = Assault.CapitalLayout.Polar(Assault.CapitalLayout.HarbourR, 160f) + Vector3.up * 10.2f; BellGuardScene.Play(); }));
+            Add("The Pull", "The Capital · a drain in Ring II", "Vaelor opens a portal down into the flooding tunnel", () => OnCapital(() => { ThePullScene.At = new Vector3(100f, 0f, -62f); ThePullScene.Play(); }));
+            Add("Pulled Out", "The Capital · under the streets", "The water over his head, a violet light, a hand", () => OnCapital(() => { PulledOutScene.At = new Vector3(60f, -30f, -118f); PulledOutScene.To = null; PulledOutScene.Play(); }));
+            Add("Through the Iron Gate", "The Capital · the Iron Gate", "Ezra in the wreck, Nyx off the wall, Vaelor out of the air, and the gate dropped behind them", () => OnCapital(() => ThroughTheIronGateScene.Play()));
+            Add("The Wardens", "The Capital · the Golden Gate", "Three come out of the last gate to meet them", () => OnCapital(() => TheWardensScene.Play()));
+            Add("The Golden Gate", "The Capital · the gardens", "The last gate pushed open, and a woman at a high window", () => OnCapital(() => TheGoldenGateScene.Play()));
         }
 
         /// <summary>To Chapter IX's Ashvale (nothing saved, nobody's scene starting on its own), then the scene.</summary>
@@ -405,6 +425,54 @@ namespace Ashvale.Cinematics
             yield return WaitForCutscene(3f);
             gs.Flags.Set(Canopy.CanopyStory.Started, false);
         }
+
+        /// <summary>To Chapter XI's jungle at <paramref name="region"/> (nothing saved, the opening not playing), then the scene.</summary>
+        IEnumerator OnJungle(int region, System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.JungleScene)) { Status("The jungle isn't built yet."); yield break; }
+            SetFlags(Assault.AssaultStory.Started, Assault.AssaultStory.CouncilSeen, Assault.JungleManager.CampMadeFlag);
+            gs.Flags.SetNumber(Assault.AssaultStory.RegionKey, region);
+            yield return Go(GameSession.JungleScene, "gallery_jungle");
+            for (float t = 0f; t < 8f && Assault.JungleManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Assault.AssaultStory.Started, false);
+        }
+
+        /// <summary>To Chapter XI's shore (the third day), then the scene.</summary>
+        IEnumerator OnShore(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.ShoreScene)) { Status("The shore isn't built yet."); yield break; }
+            SetFlags(Assault.AssaultStory.Started, Assault.AssaultStory.ReedNightDone);
+            yield return Go(GameSession.ShoreScene, "gallery_shore");
+            for (float t = 0f; t < 8f && Assault.ShoreManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Assault.AssaultStory.Started, false);
+        }
+
+        /// <summary>To Chapter XI's Capital on the night of the assault (the night not starting), then the scene.</summary>
+        IEnumerator OnCapital(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.CapitalScene)) { Status("The Capital isn't built yet."); yield break; }
+            SetFlags(Assault.AssaultStory.Started);
+            yield return Go(GameSession.CapitalScene, "gallery_capital");
+            for (float t = 0f; t < 8f && Assault.CapitalManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Assault.AssaultStory.Started, false);
+        }
+
+        static void PlaceHere(Vector3 at) { if (Hero.Current != null) GameSession.PlaceHero(at, 0f); }
 
         /// <summary>To the homestead as Chapter IX's base (nothing saved, nobody's scene starting on its own), then the scene.</summary>
         IEnumerator OnHomeBase(System.Action play)

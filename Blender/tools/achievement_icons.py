@@ -13,9 +13,9 @@ METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
           4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 7: (0.06, 0.14, 0.09),
           8: (0.10, 0.17, 0.26), 9: (0.12, 0.12, 0.14), 10: (0.26, 0.11, 0.07),
-          11: (0.09, 0.24, 0.13)}
+          11: (0.09, 0.24, 0.13), 12: (0.05, 0.17, 0.16)}
 # 6: the Pit, wet slate; 7: the Wildwood, deep pine; 8: the Greyspine, ice slate; 9: levels; 10: Chapter IX, ash and ember;
-# 11: Chapter X, canopy green
+# 11: Chapter X, canopy green; 12: Chapter XI, jungle teal
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -70,6 +70,12 @@ ICONS = [
     ("ACH_LIGHT_IN_DARK", "Resources/Canopy/CK_Lantern.fbx",                       11, "silver", 25, 5, 1.0, "glow"),   # Vaelor's Ember: light in the dark
     ("ACH_LONG_WAY_DOWN", "Resources/Canopy/CK_BranchBurnt.fbx",                   11, "silver", 40, 25, 1.0, "blaze"), # the fall: a burning branch
     ("ACH_CHAPTER_10",    "Resources/Canopy/CK_HutRound.fbx",                      11, "gold",   30, 15, 1.0, "blaze"), # the camp in the canopy, burning
+    ("ACH_JUNGLE_UNHARMED", "Resources/Creatures/Jaguar.fbx",           12, "bronze", 35, 10, 1.0, None),     # not a scratch: past the jaguar
+    ("ACH_THREE_CLEAN",   "swords",                                      12, "silver", 0, 0, 1.0, None),      # like clockwork: the Three's missions
+    ("ACH_SEWER_SWIFT",   "Resources/Creatures/SewerCrawler.fbx",        12, "silver", 30, 20, 1.0, "waves"), # ahead of the flood, under the streets
+    ("ACH_UNSEEN_NYX",    "Chapter5/V_nyx.fbx",                          12, "silver", 25, 5, 1.1, "moon"),   # never there: Nyx on the wall by night
+    ("ACH_WARDENS",       "Chapter5/V_c11_warden_knight.fbx",            12, "silver", 25, 5, 1.1, None),     # the gate falls: the Golden Knight
+    ("ACH_CHAPTER_11",    "Chapter5/V_c11_ruler.fbx",                    12, "gold",   20, 5, 1.1, "moon"),   # the assault: the woman at the high window
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),

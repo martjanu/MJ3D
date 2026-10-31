@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3788295e121de4459e537706e6e29d3, type: 3}
+  m_Name: item_c11_white_robe
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
+  id: item_c11_white_robe
+  displayName: White Robe of the Capital
+  description: A battle-mage's robe, white with a gold collar. Light, and it steadies
+    a spell.
+  shortLabel: IT
+  icon: {fileID: 21300000, guid: 902464ed292fd25428d8fb879f9d4abf, type: 3}
+  iconColor: {r: 0.95, g: 0.93, b: 0.85, a: 1}
+  category: 1
+  slot: 4
+  weight: 2
+  value: 1150
+  maxStack: 1
+  canRollRarity: 1
+  maxRarity: 2
+  role: 0
+  requirements:
+  - stat: 2
+    minimum: 30
+  bonuses:
+  - stat: 16
+    flat: 0
+    percent: 0.2
+  - stat: 8
+    flat: 70
+    percent: 0
+  damage: 0
+  damageType: 0
+  attackInterval: 1
+  range: 1.4
+  twoHanded: 0
+  armor: 6.5
+  maxDurability: 100
+  restoreHealth: 0
+  restoreMana: 0
+  restoreStamina: 0
+  restoreHealthShare: 0
+  restoreManaShare: 0
+  restoreHunger: 0
+  overSeconds: 0
+  teachesSkill: {fileID: 0}
+  teleportsToTown: 0
+  lightRange: 0
+  lightIntensity: 1.2
+  lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
+  burnSeconds: 0
+  placeable: 0
+  revealsMap: 0
+  bagSlots: 0
+  bagWeightFactor: 1
+  bagNoGear: 0
+  heatProtection: 0
+  coldProtection: 0
+  travelGear: 0
+  stormProtection: 0
+  restoreWater: 0
+  bodyTemperature: 0
+  refillable: 0
+  refuelLight: 0
+  cooksInto: {fileID: 0}
+  restoreSanity: 0
+  rainHat: 0
+  rainCoat: 0
+  fishingRod: 0
+  firestarter: 0
+  cannotRemove: 0
+  curesFever: 0

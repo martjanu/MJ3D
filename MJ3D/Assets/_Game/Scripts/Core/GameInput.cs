@@ -46,10 +46,14 @@ namespace Ashvale.Core
         public static bool ShiftHeld => K != null && (K.leftShiftKey.isPressed || K.rightShiftKey.isPressed);
         public static bool RunHeld => K != null && !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Held(GameAction.Run);
 
+        /// <summary>Chapter XI's wardens' fight: keys 1–4 and Tab switch between the four (the user, 2026-10-30), so they
+        /// don't use the quick slots or open the map while it lasts (the slots can still be clicked).</summary>
+        public static bool PartySwitching { get; set; }
+
         /// <summary>Quick slot 1 / 2 (keys 1 and 2): use a potion or food from the bags.</summary>
         public static bool QuickUsePressed(int q)
         {
-            if (K == null || GameplayBlocked || q < 0 || q > 1 || UI.KeyRebindButton.Listening || UI.DialogueWindow.IsOpen) return false;
+            if (K == null || PartySwitching || GameplayBlocked || q < 0 || q > 1 || UI.KeyRebindButton.Listening || UI.DialogueWindow.IsOpen) return false;
             return KeyBindings.Pressed(q == 0 ? GameAction.QuickSlot1 : GameAction.QuickSlot2);
         }
 
@@ -61,7 +65,7 @@ namespace Ashvale.Core
         public static bool PlaceLightPressed => !GameplayBlocked && KeyBindings.Pressed(GameAction.PlaceLight);
         /// <summary>Use the Blue Flame Rune (works during the boss's slow motion even though gameplay input is otherwise free).</summary>
         public static bool UseRunePressed => !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.UseRune);
-        public static bool MapPressed => !GameplayBlocked && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Map);
+        public static bool MapPressed => !GameplayBlocked && !PartySwitching && !UI.KeyRebindButton.Listening && KeyBindings.Pressed(GameAction.Map);
         // Menus (title screen, pause menu): not blocked by GameplayBlocked.
         public static bool MenuUpPressed => K != null && (K.upArrowKey.wasPressedThisFrame || K.wKey.wasPressedThisFrame);
         public static bool MenuDownPressed => K != null && (K.downArrowKey.wasPressedThisFrame || K.sKey.wasPressedThisFrame);

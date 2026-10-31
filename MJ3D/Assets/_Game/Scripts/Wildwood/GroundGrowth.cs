@@ -29,6 +29,8 @@ namespace Ashvale.Wildwood
         public Kind[] kinds = new Kind[0];
         /// <summary>The plants, <see cref="Stride"/> floats each, in the region's local space (the ground is y = 0).</summary>
         public float[] plants = new float[0];
+        /// <summary>Or the plants in their own asset (read into <see cref="plants"/> on load).</summary>
+        public GrowthPlants source;
         const float chunk = 24f;   // metres a side of a drawn (and culled) piece
 
         class Chunk
@@ -46,7 +48,11 @@ namespace Ashvale.Wildwood
         Vector2 min;
         Plane[] planes = new Plane[6];
 
-        void Awake() => Build();
+        void Awake()
+        {
+            if (source != null) plants = source.plants;
+            Build();
+        }
 
         void Build()
         {

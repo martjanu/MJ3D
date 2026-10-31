@@ -64,12 +64,15 @@ namespace Ashvale.Assault
         }
 
         /// <summary>A save being written: the hero's own state, never the kit (a no-op while the hero is himself).</summary>
-        public static void PatchCapture(SaveData d)
+        public static void PatchCapture(SaveData d) => PatchCapture(d, own);
+
+        /// <summary>The rule itself: <paramref name="d"/> gets <paramref name="ownState"/>'s hero, bag and needs (null: kept).</summary>
+        public static void PatchCapture(SaveData d, SaveData ownState)
         {
-            if (own == null || d == null) return;
-            d.hero = own.hero;
-            d.inventory = own.inventory;
-            d.survival = own.survival;
+            if (ownState == null || d == null) return;
+            d.hero = ownState.hero;
+            d.inventory = ownState.inventory;
+            d.survival = ownState.survival;
         }
 
         /// <summary>A save is being loaded onto the hero: drop the lent state (the load is the truth) and the model.</summary>

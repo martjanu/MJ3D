@@ -57,6 +57,8 @@ namespace Ashvale.World
         public const string WestlandsScene = "Westlands", ArriveChapter9 = "chapter9", AshvaleRuinsScene = "AshvaleRuins";
         /// <summary>Chapter X: the camp in the canopy, 1 km up in the jungle.</summary>
         public const string CanopyScene = "Canopy";
+        /// <summary>Chapter XI: the jungle on foot (two days), the shore of the Crown Mere, the Capital (the assault).</summary>
+        public const string JungleScene = "Jungle", ShoreScene = "Shore", CapitalScene = "Capital";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -145,9 +147,13 @@ namespace Ashvale.World
             Clock = new GameClock(survivalConfig.dayLengthSeconds, survivalConfig.startHour, survivalConfig.dayStartHour, survivalConfig.nightStartHour);
         }
 
+        /// <summary>How fast the game clock runs against its normal speed (Chapter XI's march: a slower day). Set by a
+        /// scene's manager and put back to 1 when it goes.</summary>
+        public static float ClockSpeed { get; set; } = 1f;
+
         void Update()
         {
-            PublishNewDays(Clock.Tick(Time.deltaTime));
+            PublishNewDays(Clock.Tick(Time.deltaTime * ClockSpeed));
             if (Hero.Current != null && Time.timeScale > 0f) Statistics.PlaySeconds += Time.deltaTime;
             ChapterItems.Tick(this);   // a new chapter leaves the old one's quest items and maps behind
         }
@@ -352,7 +358,8 @@ namespace Ashvale.World
             if (Flags.Has(Wildwood.WildwoodStory.Done) && !Flags.Has(Mountain.GreyspineStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Mountain.GreyspineStory.Done) && !Flags.Has(Homecoming.HomecomingStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Homecoming.HomecomingStory.Done) && !Flags.Has(Canopy.CanopyStory.Started)) return "The chapter is over — your game was saved at its end.";
-            if (Flags.Has(Canopy.CanopyStory.Done)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Canopy.CanopyStory.Done) && !Flags.Has(Assault.AssaultStory.Started)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Assault.AssaultStory.Done)) return "The chapter is over — your game was saved at its end.";
             if (Homecoming.AshvaleAssault.InProgress || Homecoming.HerFight.InProgress) return "Not now — the army is in the streets!";
             if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";

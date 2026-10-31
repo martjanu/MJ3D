@@ -23,6 +23,8 @@ namespace Ashvale.Survival
 
         /// <summary>Cheat (Ctrl+Shift+F): hunger never drops and the bar stays full.</summary>
         public static bool CheatNoHunger;
+        /// <summary>Chapter XI's night of the assault: hunger, thirst and fatigue stand still (the user, 2026-10-30).</summary>
+        public static bool Paused;
 
         /// <summary>
         /// Advance by real seconds. <paramref name="hungerRate"/> / <paramref name="fatigueRate"/> multiply the

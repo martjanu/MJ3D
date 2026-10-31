@@ -101,11 +101,21 @@ namespace Ashvale.AI
             return n.StartsWith("Fur") || n.StartsWith("Chitin") || n.StartsWith("Stone") || n.StartsWith("Ecto") || n.StartsWith("Hide") || n.StartsWith("Pivot");
         }
 
+        /// <summary>The part called <paramref name="name"/>, or Blender's numbered copy of it ("Body.006": several creatures
+        /// built in one .blend export their parts with a suffix).</summary>
         static Transform Find(Transform t, string name)
         {
-            if (t.name == name) return t;
+            if (IsPart(t.name, name)) return t;
             foreach (Transform c in t) { var f = Find(c, name); if (f != null) return f; }
             return null;
+        }
+
+        public static bool IsPart(string have, string name)
+        {
+            if (have == name) return true;
+            if (have.Length <= name.Length + 1 || !have.StartsWith(name) || have[name.Length] != '.') return false;
+            for (int i = name.Length + 1; i < have.Length; i++) if (!char.IsDigit(have[i])) return false;
+            return true;
         }
 
         void BuildRat(Color c)

@@ -69,7 +69,7 @@ namespace Ashvale.Survival
             if (!hero.IsAlive || IsUnconscious || Paused) return;
             // the Cutscene Gallery and the boss tests stand outside the game: no hunger, no fatigue (a gallery hero
             // starved after twelve minutes of watching, and the death fell back to loading the save)
-            if (Cinematics.CutsceneGallery.Testing) return;
+            if (Cinematics.CutsceneGallery.Testing || SurvivalNeeds.Paused) return;
             // fatigue only comes down in town or by a campfire; underground it keeps building
             // Saltreach: you tire wherever you are — only a night's sleep (the tent, the lighthouse) gives it back
             // the galleon (Chapter IV) is the same: you tire on her deck, only the tent gives it back

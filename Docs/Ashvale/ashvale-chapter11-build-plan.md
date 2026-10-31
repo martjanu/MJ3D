@@ -1,7 +1,7 @@
 # Ashvale – Chapter XI build plan: The Assault, part one (2026-10-30)
 
 From `ashvale-chapter11-design.md`. Everything marked agreed there is binding.
-**Approved by the user, 2026-10-30 ("Approve it"), with its Proposed items. Nothing is built yet.**
+**Approved by the user, 2026-10-30 ("Approve it"), with its Proposed items. Building started 2026-10-30: steps 1–8 are done (§17–§23).**
 Items marked **Proposed** are Claude's choices for the user to confirm or change.
 The hero is about level 95–100 here (the end of X).
 
@@ -389,3 +389,269 @@ Three new scenes, each built by its own builder (menu "Ashvale/Chapter 11/…"):
 - **The jaguar:** a growl and rustling leaves before the pounce; a dodge in time makes it miss.
 - **Ember in the sewer** costs mana as now; the blind crawlers don't notice it, but the lantern patrols see its glow
   from afar.
+
+## 17. Step 1 built (2026-10-30): the new systems, on a test map
+- **How playing as the Three works (`PartyControl`):** the hero's own body is lent out.
+  - `Become(member)` copies the hero's state the way a save does (`GameStateMapper.Capture`), then puts the member's
+    kit on him with the same code that loads a save (`ApplyHero`). The kit is built by `PartyKit.Build` as a
+    `SaveData`. He is dressed in the member's model (`Resources/Visuals`: V5_nyx, C4_Ezra, V5_c1_aldric).
+  - `ReturnToHero()` loads the copy back.
+  - The camera, the HUD, the enemies and the 191 files that use `Hero.Current` work as they are.
+  - **The save never holds a kit:**
+    - saving is refused while a member is played ("Not during the assault…");
+    - `GameSession.CaptureState` always writes the hero's own state (`PatchCapture`);
+    - loading a save drops the lent state (`Forget`).
+  - **For the wardens' fight (step 8)** the same lending is switched between the four bodies.
+- **The kits (`PartyKit`):**
+  - the hero's level, with attributes shared out per member: Ezra strength, Nyx dexterity, Vaelor intelligence;
+  - one weapon (stand-ins: the rondel dagger, the champion's greatsword, the rootheart staff);
+  - 3 healing potions on quick slot 1; no bag, no gold.
+  - Skills so far: Nyx shadowstep; Vaelor fireball II, geyser, fold. Ezra's three, Nyx's poison cut and smoke, and
+    Vaelor's shield come with their missions.
+  - Kills and XP made as one of the Three don't stay with the hero (his state is loaded back).
+- **The missions (`MissionRun`):**
+  - stages with a goal, a time and a start point;
+  - each stage starts from a copy of the body as the stage found it, so a restart puts health and potions back as
+    they were;
+  - a time-out, a death (`GameSession`'s death handling asks `MissionRun.HandleDeath`) or `FailStage` (being seen)
+    restarts the stage;
+  - the last stage sets the flag, gives the hero back and saves.
+  - `ReachPoint`: a lit place-goal.
+- **The clock (`StageClock` + `MissionClock`):** top centre, with the member's name and the goal; red under 30 s,
+  with ticking. It holds while paused, while a window, dialogue or cutscene is open, and while the body is down.
+- **The night (`AssaultNight` + `AssaultNightRunner` + `NightRewind`):**
+  - Nyx → Ezra → Vaelor → the hero, resuming at the first mission not done;
+  - between missions: dark, "Earlier that evening…" with the clock running back T+18 → T+0, then the name card
+    with the goal. The split cutscene slots in between (step 9).
+- **The test map:** `Scenes/Tests/AssaultTest.unity` (menu "Ashvale/Chapter 11/Build Assault Test (scene)"), with
+  four corners and two short stages each.
+- **Driven in play:**
+  - Nyx's look, kit and clock;
+  - goal → stage 2 at its own start;
+  - a death → that stage again, still Nyx;
+  - a time-out → that stage again, a full clock;
+  - the rewind and Ezra's card;
+  - Ezra, Vaelor (his kit on Q W E) and the hero in turn;
+  - the hero's own skills back after each;
+  - all four done, no errors.
+  - The saves were byte-identical after; the slot was still 1.
+- **Seen, for later:** Ezra's Chapter IV model reads smaller than Nyx's next to the hero; to compare when the models
+  are done.
+- **Tests:** `AssaultTests` (the ids, the clock, the night's order and resume, the kits, the save always the hero's).
+
+## 18. Step 2 built (2026-10-30): the chapter's frame
+- **Ids (`AssaultStory`):**
+  - arrivals: `ch11_river` (the sandbank), `ch11_camp1` (the river bank, night 0), `ch11_camp2` (the end of the
+    lowlands, night 1), `ch11_reeds` (the reed camp, night 2), `ch11_at_split`, `ch11_golden_gate`;
+  - the reed night's flag is `ch11_reed_night_done`.
+- **Scenes:** `GameSession.JungleScene` / `ShoreScene` / `CapitalScene` ("Jungle", "Shore", "Capital"), not built
+  yet (steps 4–6).
+- **`GameSession.BeginChapter11`:** the flag set, the clock to 23:30 (ashore a little before midnight), the quest log
+  cleared except `q_ch11`, travel to the Jungle at `ch11_river`.
+- **Chapter X's card:** Continue starts XI once the Jungle scene exists. Until then it shows "To be continued ·
+  Chapter XI", as before. Its "saved at the end of Chapter …" line now names X correctly; before, it said V.
+- **Chapter XI's card** (`StoryScreen.ShowEnding11`): "THE ASSAULT · Four against the walls", enemies slain, deaths,
+  walls behind you (2 of 3), level; Continue → "To be continued · Chapter XII".
+- **The title:**
+  - a save in XI (one of its scenes, or its flag) reads "Chapter XI · The Assault" and "Chapter XI" in the slot list;
+  - Chapter X and IX checks now leave XI saves out;
+  - until XI's own backdrop is built (step 11), an XI save shows the canopy at dusk, with its music.
+- **Saving:** a save at X's end stays "the chapter is over" until XI starts; XI's end blocks saves the same way.
+- **The gallery:** Chapter XI's line is "The assault · four against the walls" (its scenes come with step 9).
+- **Tests:** arrivals distinct, and a save counts as XI by its scene or its flag (a save at X's end does not).
+
+## 19. Step 3 built (2026-10-30): the government scenes
+- `Cinematics/AssaultGovernmentScenes.cs`:
+  - **"My Lady"** (`MyLadyScene`): Stroud reports the camp burned; Graive names the dead (Dora Quell, Tomas and Agna,
+    Merrow), the rest alive and scattered, none of the four among them. Stroud wants the army in the jungle. She steps
+    out of the dark into a warm light ("Don't be foolish"), then: the jungle swallows an army, four people it lets
+    through; there is only one place they can go, here; keep the walls, keep the gates, let them come. "Yes, my lady."
+    Sets `ch11_council_seen`.
+  - **"The Bell"** (`TheBellScene`): rain on the windows; three strokes of the Keep's bell; a runner says the Iron
+    Gate is open. A greatsword broke the Water Gate and the garrison ran south; Mire says the Traveller undid the ward
+    from the Mage Tower; Graive notes the Harbour Wall's bell never rang. Stroud would go himself. She: "You'll stay
+    where you are", and sends for the three wardens of the Golden Gate. Sets `ch11_alarm_seen`.
+  - She wears the silhouette's model until her own is approved (`GovernmentLooks.Ruler` picks `V5_c11_ruler` once it
+    exists).
+- Both are on the gallery's Chapter XI page. They were played there: the set, the actors and the shots work; the reveal
+    and close-up shots were moved off Stroud's head after the first runs.
+
+## 20. Step 4 in progress (2026-10-30): the jungle's runtime (written, compiles)
+- `Scripts/Assault/`:
+  - `JungleManager`: regions, the opening (My Lady → Out of the River), the first camp made on dry ground (save),
+    the dawn start of each march, the ridge, the exits (the next camp at dusk + a save; day 2 → the Shore scene);
+  - `JungleRegion` (camp, exit, ridge, route, sandbank, camp spots);
+  - `JungleWalker`: the Three walk the route, wait over 26 m, grumble, kill what comes, march talk in bubbles;
+    Vaelor's bolts come out of a portal (`PortalCast`);
+  - `JungleDay` + `MarchDay`: a 25-minute day via `GameSession.ClockSpeed`; warnings at 85 % and 95 %; the stone at
+    dusk ("Vaelor Keeps His Word");
+  - `JungleCamp`: the service window's "Camp": talk, sleep to first light (saves), cook, brew the draught, sharpen
+    (+10 % until the next camp);
+  - `CampTalk` (the river-bank night and the reed night) and `MarchTalk` (15 exchanges); `SpeechBubble`;
+  - `HeroFever` + `FeverMeter` (bites, the fever, green swimming edges, slow stamina; cured by `curesFever` items or
+    any healing potion);
+  - `JungleDens`, `JungleCreature` (crocodile, mosquito, leech + `LeechDrain`, constrictor, jaguar, beetle, crawler);
+  - `JungleFind`, `JungleCompass` (arrow, distance, dawn–dusk sun bar with the camp's mark), `AssaultRain`.
+- `Cinematics/AssaultMarchScenes.cs`: "Out of the River", "The Ridge", "Vaelor Keeps His Word".
+- Audio:
+  - new SFX kinds Growl, Buzz, Croak, MonkeyCall and Birdcall; ambience Jungle and JungleNight;
+  - music kinds JungleCamp, MissionNyx, MissionEzra, MissionVaelor, MissionHero and Wardens, with synth fallbacks,
+    rendered with FluidSynth (`Tools/render_music.py`);
+  - the jungle plays no music, only its sounds (the camp at night plays its guitar).
+- Engine hooks: `Hero.StaminaRegenMultiplier`, `ItemDefinition.curesFever`, `GameSession.ClockSpeed`.
+- Next: `WildwoodBuilder.Jungle.cs` (the scene, the items, the quests, the creatures' definitions), tests, a driven run.
+
+## 21. Step 4 built (2026-10-30): the Jungle scene
+- `Editor/WildwoodBuilder.Jungle.cs` (menu "Ashvale/Chapter 11/Build Jungle (scene)") →
+  `Scenes/Chapter11 Jungle/Jungle.unity`:
+  - two 660 m regions 2 km apart (`JungleMap`), each a ~2.5 km zig-zag route;
+  - about 1,300–1,500 trees each, including ~400 jungle giants built from the canopy kit's trunk, crowns and vines;
+  - undergrowth models, and ~70k GPU-instanced ground plants per region.
+  - Day 1: the river on the west edge (too deep to cross), the sandbank, six swamp pools with reeds and lilypads.
+  - Day 2: four ruins of the older kingdom (the Keep's columns, fallen and standing), rubbings, chests, the ridge
+    stop.
+- **Data:**
+  - items: Fever Leaf (cures the fever; brewed into the Fever Draught), crocodile hide, jaguar pelt, beetle shell, two
+    rubbings, the Capital's Plans;
+  - quests: "Out of the River" (make camp) and "To the Capital" (the shore by the second dusk);
+  - creatures: crocodile, mosquito, leech, constrictor, jaguar, beetle, at level 95–100, in Chapter X's numbers a step
+    up. They have stand-in looks by kind until the Blender models (Crocodile, GiantMosquito, Leech, Constrictor, Jaguar,
+    GiantBeetle in Resources/Creatures).
+- **Driven in play:**
+  - the opening (My Lady → Out of the River);
+  - the sandbank at night; the walk to dry ground; the camp made, with the fire, the quest and the Three seated;
+  - the talk window;
+  - dawn: the march, the slowed clock, the Three on the route, the compass and sun bar;
+  - the exit → camp at dusk in the high forest;
+  - day 2: the ridge (the maps book given);
+  - dusk short of the camp: Vaelor's stone (a death).
+  - The saves were byte-identical after.
+- **Fixed after the run:** the ridge's rock moved out of the view; the fog lifts for the ridge shot.
+- **Still to come:** the Capital's distance model in the ridge view (with step 6).
+
+## 22. Step 5 built (2026-10-30): the Shore, and the Capital's shape
+- **`CapitalLayout`** (runtime): the approved map in metres (910 px = 600 m):
+  - the Harbour Wall r 227, the Iron Wall r 146, the Golden Wall r 87;
+  - every gate at 180° (south), the Supply Gate at 90°;
+  - the bell tower at 162° on the Harbour Wall; the Mage Tower at 49°, r 119;
+  - `Polar`, `RingOf`.
+- **`Editor/CapitalShape.cs`**: the Capital in Vellmark's approved city style (`VellmarkBuilder.MakeKit`; a gold
+  stone for the Golden Wall):
+  - ring walls with towers, the gatehouses, the bell tower, two Mage Towers;
+  - Ring II's halls (barracks, arsenal, stables, prison, guard hall);
+  - Ring I's houses (140 far, 260 full), the gardens' trees, and the Keep (a hall and three towers, the spire 58 m).
+  - The jungle's ridge now looks at it across the lake (the island 28 m below, the fog lifted and the far clip
+    raised for the shot).
+- **`Editor/WildwoodBuilder.Shore.cs`** → `Scenes/Chapter11 Jungle/Shore.unity`:
+  - the jungle's edge, the reeds, the cold camp (`JungleCamp` talk 2, cold: no fire, no cooking);
+  - three spyglass spots, each with a `FarPatrol` on the Harbour Wall (lantern, guard's model);
+  - the outfall culvert, and the Capital 650 m across the Crown Mere.
+- **Runtime:**
+  - `ShoreManager`: the night in the reeds (Nyx's brew cures the fever; a save), day 3 at first light, dusk →
+    "The Rain" → the Capital scene (`ch11_at_split`);
+  - `Spyglass`: a 4.5° view with an eyepiece mask; 7 s on a patrol → `ch11_scouted_patrol_N` and a line about its
+    round;
+  - `SmallTalk` (three lines each); `AssaultWeather` (`AssaultRain` + rain particles + the rain's sound);
+  - the camp's "Wait for dusk" on day 3; quest "The Night of the Assault" (`q_ch11_night`).
+- **Driven in play:** the reed camp; a spyglass view of the Harbour Wall. The far guards were made larger, so they show
+  over the merlons. The saves were unchanged.
+
+## 23. Steps 6–8 built (2026-10-31): the Capital, the four missions, the wardens
+- **`Editor/WildwoodBuilder.Capital.cs`** (menu "Ashvale/Chapter 11/Build Capital (scene)") →
+  `Scenes/Chapter11 Jungle/Capital.unity`:
+  - the island and the full Capital (`CapitalShape`): no towers on Nyx's stretch of the Harbour Wall (128°–175°), a
+    flat roof on the Mage Tower, the streets kept clear of houses;
+  - the harbour shore and the outfall at 196°;
+  - the sewer 30 m down along five points (stand-in brick: boxes in the city stone until the sewer kit);
+  - lamps up the gate street and through Ring II, braziers on the wall walk; a moonlit night ambient.
+- **The missions:**
+  - **Nyx:** shore → Vaelor's fold onto the wall at 132° (a crossing) → the wall top, past two `WatchGuard`s and a
+    shore patrol (sight cones shrunk by the rain; being seen restarts the stage; takedowns from behind tip the body off
+    the wall) → the bell guard → "The Bell Guard" → the wave.
+  - **Ezra:**
+    - "In the Reeds" (the tremor, Nyx's wave);
+    - the Water Gate's bars (9,000 HP);
+    - the holdout, four waves (spears; crossbows; a mixed rush; a sergeant and shields), with the rebels out of the
+      reeds (`RebelAlly`, X's people);
+    - the violet flash;
+    - the gate street's knights, and the Iron Gate's captain (26,000 HP, the boss bar). His death ends the mission.
+  - **Vaelor:**
+    - five flat roofs with `FoldPoint`s (70 m reach, 14 % of his mana a fold, two `ManaCrystal`s), the fold that
+      lifts Nyx;
+    - over the Iron Wall to the dusty drain: "The Pull", then the signal;
+    - the Mage Tower's roof: three ward stones (4 s each) while battle-mages come in pairs. The ward over the Iron Gate
+      goes out.
+  - **The hero:**
+    - the shaft, the sewer's blind crawlers, the smugglers' keg → the rusted grate lit with Ember (the tremor);
+    - the flood (`RisingWater`): two valves, the jam, the water to the chin, "Pulled Out" onto a Ring II street;
+    - Ring II's back streets to the winch house;
+    - the winch crew, the bar, holding the door 25 s, the ward breaking, the winch.
+  - Every mission starts at dusk (18:40): time goes back to the split.
+- **The end of the night:**
+  - "Through the Iron Gate" (Ezra in the wreck, Nyx drops from the wall, Vaelor folds in, Ezra drops the gate), then
+    "The Bell", then "The Wardens";
+  - the fight (`WardensFight`, at night 20:30, pouring rain): the Golden Knight, the Lightbinder and the Gatewatch,
+    42,000 HP each, with `WardenSkills` (sweep, shield charge; light lances, chains, a flare, stepping between
+    posts; a pinning bolt, a volley, smoke and away);
+  - switching with 1–4 / Tab (`PartyBody` AI bodies; `GameInput.PartySwitching` keeps 1/2 off the quick slots and
+    Tab off the map), the shared bar, the Three going down and up, the hero's fall restarting the fight;
+  - the win: 60,000 XP and the Golden Gate (the ruler at the window), the chapter's end save, the card.
+  - The Three's own skills: Charge, War Cry, Ground Slam, Poison Cut, Smoke, Portal Shield, made on the existing spell
+    kinds as stand-ins (`Data/Skills/Capital`).
+- **Music:** each mission plays its own track, the wardens' fight its own; the shore plays the camp guitar at night,
+  the jungle's sounds by day.
+- **Driven end to end in play:**
+  - Nyx (being seen → restart; the bell guard);
+  - Ezra (the gate, the four waves, the flash, the captain);
+  - Vaelor (folds, the Nyx fold, the pull, the signal, the stones; a death → restart);
+  - the hero (the keg and grate, valves, the pull, the winch house);
+  - the Iron Gate, the Bell, the Wardens, switching to Ezra and back, the fight's loss → restart, the win, the
+    Golden Gate, the Chapter XI card.
+  - The saves were unchanged.
+- **Fixed after the run:**
+  - the outfall's culvert was too big (it filled the view);
+  - the clock ran into full night, so each mission now starts back at dusk;
+  - waves are cleared when a mission ends;
+  - the hero's stage-3 goal was missing;
+  - the Mage Tower's spire covered the roof;
+  - it was raining in the sewer;
+  - the bell guard's shot was too tight;
+  - one story for the outfall (under the Harbour Wall, crossed in the old fisherman's boat).
+
+## 24. Steps 9–11 built (2026-10-31): the models, the gear tier, the title, the achievements
+- **The user approved every render in one batch (2026-10-31).**
+- **People (Blender, `Blender/tools/ch11_people.py`):** 12 people on X's tools (the ruler, four kinds of guard, a
+  knight, a battle-mage, the Iron Gate's captain, the three wardens, the runner) → `Art/Chapter5/V_c11_*.fbx` →
+  prefabs `V5_c11_*`. `CapitalLooks` and `GovernmentLooks` pick them up by themselves; the shore's far wall patrols
+  wear the crossbowman. Preview `Blender/previews/ch11_people.png`.
+- **Creatures (`Blender/tools/ch11_animals.py`, `Blender/Ch11_Animals.blend`):** crocodile, giant mosquito, leech,
+  constrictor, jaguar, giant beetle, sewer crawler → `Art/Resources/Creatures`. Preview `ch11_animals.png`.
+- **Fixed on the way (all chapters):** `CreatureVisual` looked for a part called exactly "Body"; models built
+  several to a .blend export "Body.006" and so on, and fell back to a primitive stand-in (or, for bats and centipedes,
+  to nothing at all). It now accepts Blender's numbering (`CreatureVisual.IsPart`). That brings in nine models never
+  seen in play until now: XI's seven, and X's giant moth and howler ape. A test checks every creature model has a body.
+- **The gear tier (§10), `Editor/WildwoodBuilder.CapitalGear.cs` → `Data/Items/Capital`:**
+  - Capital Longsword (Str 34, 30 dmg), Garrison War Axe (two hands, Str 38, 42 dmg), Lightbinder's Staff (Int 34,
+    +65 % spell power, +80 mana), Gatewatch's Needle (rogue, Dex 34, +9 % crit);
+  - the guard's helm, gauntlets and boots, the Golden Cuirass (14 armour, +120 health), the White Robe of the Capital.
+  - Held models and icons: `Blender/tools/ch11_weapons.py` (reuses ch9's render/export/icons) →
+    `Art/Resources/HeldWeapons`, `Art/Resources/Icons`. Preview `ch11_weapons.png`.
+  - Loot (`Data/Loot/Capital`): guards 4 %, sergeants and knights 12 %, the captain 50 %.
+  - **The wardens' drops:** the knight the Golden Cuirass, the mage the Lightbinder's Staff, the archer the
+    **Gatewatch's Needle instead of a bow** (the game has no bow for the hero: ranged weapons would need a new attack).
+- **Props:** `Blender/tools/ch11_props.py`: Vaelor's spyglass on a tripod (`CutsceneProps/CP_Spyglass`), beside each
+  of the shore's three spyglass spots. The maps book and the fever leaf are inventory items (icons reused).
+- **The title (§12):** an XI save shows the shore at the jungle's edge at dusk (19:24) in the rain, the Capital across
+  the water; a still view with a slow sway (`TitleScene.LoadJungleEdge`); no music, the rain over the jungle.
+- **Achievements (6, hidden):** "Not a Scratch" (to the Crown Mere without dying), "Like Clockwork" (the Three's
+  missions without a restart), "Ahead of the Flood" (every sewer stage with 30 s left), "Never There" (Nyx unseen),
+  "The Gate Falls" (the wardens), "The Assault" (the chapter). Bookkeeping flags in `AssaultStory`; judged in
+  `MissionRun.Achieved`, `ShoreManager`, `GameSession.Death`. Icons: `achievement_icons.py` (enamel 12, jungle teal)
+  → `Blender/previews/achievements/sheet_ch11.png`, `Steam/AchievementIcons`. **The Steamworks entries are the
+  user's to add.**
+- `Tools/listen_music.html` regenerated (55 tracks, XI's six included).
+- Review sheets rebuilt (Chapter XI group, the XI card); models.html current.
+
+**Not done / stand-ins left:** the jungle and sewer kits (the jungle uses the Wildwood kit; the sewer and parts of the
+Capital are boxes and city-kit pieces); the Three's six skills are made on existing spell kinds; in the wardens'
+fight 1/2 switch people, so the potion quick slots 1/2 can't be used there.

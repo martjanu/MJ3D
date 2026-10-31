@@ -92,7 +92,7 @@ namespace Ashvale.UI
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService
-                && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
+                && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -234,6 +234,48 @@ namespace Ashvale.UI
                     else
                         ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, true,
                             "You climb into the hammock. It sways, and the rain ticks on the thatch...", "You wake swaying, high in the green."));
+                    break;
+                }
+                case Assault.AssaultStory.CampService:
+                {
+                    // Chapter XI: a camp on the way to the Capital — the talk round the fire, sleep until first light (it
+                    // saves), cooking, a whetstone, the fever herb brewed. The reeds' camp is cold: no fire, no cooking
+                    var camp = Assault.JungleCamp.Current;
+                    bool cold = camp != null && camp.cold;
+                    Title.text = cold ? "Cold Camp" : "Camp";
+                    description.text = cold ? "A hollow in the reeds out of sight of the walls. No fire tonight: they'd see it from the island."
+                                            : "A small fire on dry ground, the Three round it. The jungle loud all around.";
+                    if (camp != null && camp.Topics != null && !camp.TalkDone)
+                        actions.Add(new Action { label = "Sit with the Three and talk", enabled = true, run = () => { Close(); camp.OpenTalk(); } });
+                    float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
+                    bool night = HeroRest.IsNightHour(now) || now >= Assault.MarchDay.Dusk;
+                    Vector3 at = openedAt;
+                    bool talkFirst = camp != null && camp.Topics != null && !camp.TalkDone;
+                    if (night)
+                        ShowSleep("Until first light", HeroRest.HoursUntil(now, Assault.MarchDay.Dawn), !talkFirst, (h, nap) => rest.SleepHidden(at, h, true,
+                            cold ? "You curl up in the reeds, wet and cold, and close your eyes anyway..." : "You lie down by the fire. The jungle never goes quiet...",
+                            cold ? "You wake stiff and damp. Grey light over the water." : "Grey light through the leaves. Vaelor is already up."));
+                    else if (Assault.ShoreManager.Current != null && Assault.ShoreManager.Day3)
+                        ShowSleep("Wait for dusk", HeroRest.HoursUntil(now, Assault.ShoreManager.DuskHour + 0.05f), true, (h, nap) => rest.SleepHidden(at, h, false,
+                            "You lie low in the reeds and watch the light go...", "The sun's gone behind the island. The wind changes."));
+                    if (talkFirst) description.text += "\nThe Three are waiting to talk before anyone sleeps.";
+                    if (!cold)
+                    {
+                        actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                        var bag = hero.GetComponent<HeroInventory>();
+                        Items.ItemDefinition herb = null, draught = null;
+                        if (Core.Services.TryGet(out Items.GameDatabase gdb)) { herb = gdb.FindItem(Assault.AssaultStory.JungleHerb); draught = gdb.FindItem(Assault.AssaultStory.FeverDraught); }
+                        int herbs = bag != null && herb != null ? bag.CountOf(herb) : 0;
+                        actions.Add(new Action { label = "Brew the herb into a fever draught (" + herbs + ")", enabled = herbs > 0 && draught != null, run = () =>
+                        {
+                            if (bag == null || !bag.RemoveItems(herb, 1)) return;
+                            bag.Add(new Items.ItemInstance(draught, 1));
+                            Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 0.8f);
+                            Core.UIMessageEvent.Show("You steep the leaves until the water goes green and bitter. A draught that keeps.", new Color(0.8f, 0.9f, 0.7f));
+                        } });
+                    }
+                    bool armed = hero.TryGetComponent(out HeroInventory inv2) && inv2.Gear != null && inv2.Gear.Weapon != null;
+                    actions.Add(new Action { label = Assault.JungleCamp.Sharpened ? "Your edge is keen (until the next camp)" : "Sharpen your weapon", enabled = armed && !Assault.JungleCamp.Sharpened, run = () => Assault.JungleCamp.Sharpen(hero) });
                     break;
                 }
                 case Mountain.GreyspineStory.HouseBedService:

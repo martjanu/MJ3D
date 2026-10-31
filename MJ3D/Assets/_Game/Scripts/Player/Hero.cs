@@ -51,6 +51,8 @@ namespace Ashvale.Player
 
         /// <summary>Multiplier for HP/mana/stamina regen (town and safe zones use higher values).</summary>
         public float RegenMultiplier { get; set; } = 1f;
+        /// <summary>Multiplier for stamina coming back (Chapter XI: a fever slows it).</summary>
+        public float StaminaRegenMultiplier { get; set; } = 1f;
         float baseAcceleration;
 
         /// <summary>Resting by a dungeon campfire: the one place underground where HP regenerates.</summary>
@@ -145,7 +147,7 @@ namespace Ashvale.Player
             Mana.Tick(dt, RegenMultiplier);
             UpdateRunning(dt);
             UpdateBreath();
-            if (!IsRunning && !OutOfBreath) Stamina.Tick(dt, 1f);   // a steady 2 a second, wherever you are; no breath comes back while you run
+            if (!IsRunning && !OutOfBreath) Stamina.Tick(dt, StaminaRegenMultiplier);   // a steady 2 a second, wherever you are; no breath comes back while you run
             float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
             Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
                                   * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow

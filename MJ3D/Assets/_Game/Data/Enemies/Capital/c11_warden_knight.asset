@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c11_warden_knight
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c11_warden_knight
+  displayName: The Golden Knight
+  tags: 8
+  maxHealth: 42000
+  armor: 140
+  resistances: []
+  moveSpeed: 3.4
+  aggroRange: 40
+  leashRange: 80
+  relentless: 1
+  packAlertRadius: 18
+  isRanged: 0
+  attackType: 0
+  attackDamage: 170
+  attackRange: 2.8
+  windup: 0.55
+  recovery: 0.45
+  attackCooldown: 1.3
+  knockback: 2.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 0.9, g: 0.85, b: 0.7, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 0
+  masteryKills: 40
+  lootTable: {fileID: 0}
+  visualPrefab: {fileID: 6935774678810545833, guid: db77fc6578280e74584a0a170fc9d6ae, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 1.35

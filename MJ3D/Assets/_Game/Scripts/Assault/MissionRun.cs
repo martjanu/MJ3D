@@ -95,6 +95,7 @@ namespace Ashvale.Assault
         public void CompleteStage()
         {
             if (!Running || restarting) return;
+            if (member == PartyMember.Hero && Clock.Left < StageClock.WarnSeconds) AssaultStory.Mark(AssaultStory.SewerSlow);
             if (StageIndex + 1 < stages.Count) { StartStage(StageIndex + 1); return; }
             Finish();
         }
@@ -122,6 +123,7 @@ namespace Ashvale.Assault
             EventBus.Publish(new FadeRequestEvent { dark = true });
             yield return new WaitForSeconds(dark);
             Restarts++;
+            AssaultStory.Mark(AssaultStory.RestartedKey(member));
             var hero = Hero.Current;
             if (hero != null && stageSnap != null)
             {
@@ -133,14 +135,26 @@ namespace Ashvale.Assault
             EventBus.Publish(new FadeRequestEvent { dark = false });
         }
 
+        /// <summary>The night's achievements, judged as each mission ends (the flags remember slips across loads).</summary>
+        void Achieved()
+        {
+            if (member == PartyMember.Nyx && !AssaultStory.Has(AssaultStory.NyxSeen)) AssaultStory.Mark(AssaultStory.NyxUnseen);
+            if (member == PartyMember.Hero && !AssaultStory.Has(AssaultStory.SewerSlow)) AssaultStory.Mark(AssaultStory.SewerSwift);
+            bool allDone = AssaultStory.Has(AssaultStory.MissionNyx) && AssaultStory.Has(AssaultStory.MissionEzra) && AssaultStory.Has(AssaultStory.MissionVaelor);
+            if (allDone && !AssaultStory.Has(AssaultStory.RestartedKey(PartyMember.Nyx)) && !AssaultStory.Has(AssaultStory.RestartedKey(PartyMember.Ezra))
+                && !AssaultStory.Has(AssaultStory.RestartedKey(PartyMember.Vaelor))) AssaultStory.Mark(AssaultStory.ThreeClean);
+        }
+
         void Finish()
         {
+            foreach (var w in GetComponentsInChildren<MissionWaves>()) w.Clear();   // nobody of this part of the night left about
             Clock.Stop();
             MissionClock.Hide();
             StageIndex = -1;
             Current = null;
             PartyControl.ReturnToHero();
             if (!string.IsNullOrEmpty(doneFlag)) AssaultStory.Mark(doneFlag);
+            Achieved();
             if (GameSession.Current != null) GameSession.Current.SaveGame();
             Finished?.Invoke();
         }

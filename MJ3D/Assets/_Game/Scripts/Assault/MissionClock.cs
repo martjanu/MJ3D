@@ -32,9 +32,11 @@ namespace Ashvale.Assault
 
         public static void Hide() { if (instance != null) { instance.clock = null; instance.gameObject.SetActive(false); } }
 
-        /// <summary>The clock holds still: paused, a window open, a cutscene or dialogue playing.</summary>
+        /// <summary>The clock holds still: paused, a window open, a cutscene or dialogue playing, or the body down (the
+        /// death screen, before the stage starts again).</summary>
         public static bool Held => PauseMenu.IsOpen || GameWindow.AnyOpen || MapWindow.IsOpen || QuestWindow.IsOpen || DialogueWindow.IsOpen
-                                   || StoryScreen.IsOpen || Cinematics.Cutscene.Active;
+                                   || StoryScreen.IsOpen || Cinematics.Cutscene.Active
+                                   || (Player.Hero.Current != null && !Player.Hero.Current.IsAlive);
 
         static MissionClock Build()
         {

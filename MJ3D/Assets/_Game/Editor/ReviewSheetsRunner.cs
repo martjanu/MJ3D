@@ -229,6 +229,7 @@ namespace Ashvale.EditorTools
 
         static string GroupFor(string id, string folder)
         {
+            if (id.Contains("_c11_") || id.StartsWith("c11_") || folder.Contains("Jungle") || folder.Contains("Capital")) return "Chapter XI · the assault";
             if (id.Contains("_c10_") || id.StartsWith("c10_") || folder.Contains("Canopy")) return "Chapter X · the camp in the canopy";
             if (id.Contains("_c9_") || id.StartsWith("c9_") || folder.Contains("Homecoming") || folder.Contains("Hollow9") || folder.Contains("Westlands")) return "Chapter IX · Ashvale again";
             if (id.Contains("_c8_") || id.StartsWith("c8_") || folder.Contains("Greyspine")) return "Chapter VIII · the Greyspine";
@@ -321,7 +322,7 @@ namespace Ashvale.EditorTools
         static int ModelOrder(string dir)
         {
             string g = ModelGroup(dir);
-            string[] order = { "Chapter 0", "Chapter I ", "Chapter II ", "Chapter III", "Chapter IV", "Chapter V ", "Chapter VI ", "Chapter VII ", "Chapter VIII", "Chapter IX", "Chapter X ", "Shared" };
+            string[] order = { "Chapter 0", "Chapter I ", "Chapter II ", "Chapter III", "Chapter IV", "Chapter V ", "Chapter VI ", "Chapter VII ", "Chapter VIII", "Chapter IX", "Chapter X ", "Chapter XI", "Shared" };
             for (int i = 0; i < order.Length; i++) if (g.StartsWith(order[i])) return i;
             return order.Length;
         }
@@ -382,8 +383,8 @@ namespace Ashvale.EditorTools
             // the later chapters' cards (2026-10-30)
             if (story != null)
             {
-                System.Action[] cards = { StoryScreen.ShowChapterSevenEnding, StoryScreen.ShowChapterEightEnding, StoryScreen.ShowChapterNineEnding, StoryScreen.ShowChapterTenEnding };
-                string[] names = { "VII", "VIII", "IX", "X" };
+                System.Action[] cards = { StoryScreen.ShowChapterSevenEnding, StoryScreen.ShowChapterEightEnding, StoryScreen.ShowChapterNineEnding, StoryScreen.ShowChapterTenEnding, StoryScreen.ShowChapterElevenEnding };
+                string[] names = { "VII", "VIII", "IX", "X", "XI" };
                 for (int i = 0; i < cards.Length; i++)
                 {
                     cards[i]();

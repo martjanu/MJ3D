@@ -26,6 +26,8 @@ namespace Ashvale.World
         [SerializeField] Color treeColor = new Color(0.03f, 0.045f, 0.04f);
 
         float yaw;
+        // a still view instead of the circling one (Chapter XI: the jungle's edge), with a slow breath of sway
+        bool still; Vector3 stillAt, stillLook;
         Material treeMaterial;
 
         /// <summary>True once the village background has loaded (the menu fades in after this).</summary>
@@ -45,6 +47,7 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveInChapter11()) return 11;
             if (SaveInChapter10()) return 10;
             if (SaveInChapter9()) return 9;
             if (SaveInChapter8()) return 8;
@@ -135,13 +138,31 @@ namespace Ashvale.World
                 if (!Save.SaveSystem.Exists()) return false;
                 var d = Save.SaveSystem.Read();
                 if (d == null) return false;
-                return d.scene == GameSession.CanopyScene || (d.flags != null && d.flags.Contains(Canopy.CanopyStory.Started));
+                return (d.scene == GameSession.CanopyScene || (d.flags != null && d.flags.Contains(Canopy.CanopyStory.Started))) && !InChapter11(d);
             }
             catch (System.Exception) { return false; }
         }
 
+        /// <summary>The saved game has reached Chapter XI (the assault: the jungle, the shore, the Capital).</summary>
+        public static bool SaveInChapter11()
+        {
+            if (DebugChapter > 0) return DebugChapter == 11;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                return d != null && InChapter11(d);
+            }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>A save in Chapter XI: one of its scenes, or its start flag.</summary>
+        public static bool InChapter11(Save.SaveData d) =>
+            d.scene == GameSession.JungleScene || d.scene == GameSession.ShoreScene || d.scene == GameSession.CapitalScene
+            || (d.flags != null && d.flags.Contains(Assault.AssaultStory.Started));
+
         /// <summary>The saved game is in Chapter IX (Ashvale again) and not gone on to X.</summary>
-        public static bool SaveInChapter9() => (DebugChapter > 0 ? DebugChapter == 9 : ReachedChapter9() && !SaveInChapter10());
+        public static bool SaveInChapter9() => (DebugChapter > 0 ? DebugChapter == 9 : ReachedChapter9() && !SaveInChapter10() && !SaveInChapter11());
 
         /// <summary>The saved game has reached Chapter IX or later (the earlier chapters' checks step aside for it).</summary>
         static bool ReachedChapter9()
@@ -227,7 +248,14 @@ namespace Ashvale.World
                 yield return StartCoroutine(LoadHomestead());
                 yield break;
             }
-            if (SaveInChapter10() && Application.CanStreamedLevelBeLoaded(GameSession.CanopyScene))
+            if (SaveInChapter11() && Application.CanStreamedLevelBeLoaded(GameSession.ShoreScene))
+            {
+                // Chapter XI: the jungle's edge at dusk in the rain, the Capital far off across the water (a still view)
+                DayNightLighting.PreviewHour = 19.4f;
+                yield return StartCoroutine(LoadJungleEdge());
+                yield break;
+            }
+            if ((SaveInChapter10() || SaveInChapter11()) && Application.CanStreamedLevelBeLoaded(GameSession.CanopyScene))
             {
                 // Chapter X: the camp in the canopy at dusk in the rain, the camera circling the Command deck
                 DayNightLighting.PreviewHour = 18.4f;
@@ -398,6 +426,26 @@ namespace Ashvale.World
             Loaded = true;
         }
 
+        /// <summary>Chapter XI: from the reeds on the shore, through the last palms, to the island and its walls at dusk;
+        /// the rain coming in over the lake.</summary>
+        IEnumerator LoadJungleEdge()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.ShoreScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var weather = FindFirstObjectByType<Assault.AssaultWeather>();
+            if (weather != null) { weather.target = 0.7f; Assault.AssaultRain.Amount = 0.7f; }
+            still = true;
+            stillAt = new Vector3(-22f, 3.2f, 18f);
+            stillLook = new Vector3(0f, 16f, 650f);
+            var cam = Camera.main;
+            if (cam != null) cam.farClipPlane = 2600f;
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
         IEnumerator LoadAshvaleRuins()
         {
             var op = SceneManager.LoadSceneAsync(GameSession.AshvaleRuinsScene, LoadSceneMode.Additive);
@@ -550,6 +598,13 @@ namespace Ashvale.World
         void LateUpdate()
         {
             if (cam == null) return;
+            if (still)
+            {
+                float t = Time.unscaledTime;
+                cam.transform.position = stillAt + new Vector3(Mathf.Sin(t * 0.13f) * 0.35f, Mathf.Sin(t * 0.21f) * 0.12f, 0f);
+                cam.transform.LookAt(stillLook + new Vector3(Mathf.Sin(t * 0.09f) * 6f, 0f, 0f));
+                return;
+            }
             yaw += degreesPerSecond * Time.unscaledDeltaTime;
             var rot = Quaternion.Euler(0f, yaw, 0f);
             cam.transform.position = center + rot * new Vector3(0f, 0f, -radius) + Vector3.up * height;

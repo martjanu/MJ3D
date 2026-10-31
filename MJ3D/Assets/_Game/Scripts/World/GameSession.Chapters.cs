@@ -183,5 +183,19 @@ namespace Ashvale.World
             PitState = null;
             Travel(CanopyScene, Canopy.CanopyStory.ArriveCamp);
         }
+
+        /// <summary>Chapter XI: the assault, part one (right after Chapter X's card, or Continue on a save made at its end).
+        /// The quest log starts clean except what carries on; the night after the fall, out of the river (the governors'
+        /// scene plays first).</summary>
+        public void BeginChapter11()
+        {
+            Flags.Set(Assault.AssaultStory.Started, true);
+            // the river carried them out at night: they come ashore a little before midnight
+            if (Clock != null) Clock.AdvanceHours((23.5f - Clock.Hour + 24f) % 24f);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch11"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Travel(JungleScene, Assault.AssaultStory.ArriveRiver);
+        }
     }
 }

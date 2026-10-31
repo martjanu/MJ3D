@@ -165,8 +165,9 @@ namespace Ashvale.Audio
             {
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
                 // (Chapter IX: damaged Ashvale in the evening — Ashvale's own tune, its night version, slow and sad)
-                m = TitleIsCanopy() ? MusicKind.Canopy : TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsCanopy() ? AmbienceKind.Forest : TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                // (Chapter XI: the jungle's edge with no music, the user's rule for the jungle: only the rain and the jungle)
+                m = TitleIsJungle() ? MusicKind.None : TitleIsCanopy() ? MusicKind.Canopy : TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsJungle() ? AmbienceKind.Rain : TitleIsCanopy() ? AmbienceKind.Forest : TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
@@ -240,6 +241,32 @@ namespace Ashvale.Audio
                 m = Canopy.FireNight.Running || Canopy.TreeFall.Running ? MusicKind.TreeFall : below ? MusicKind.LowBranches : night ? MusicKind.CanopyNight : MusicKind.Canopy;
                 a = Canopy.CanopyWeather.Rain > 0.2f ? AmbienceKind.Rain : night ? AmbienceKind.ForestNight : AmbienceKind.Forest;
             }
+            else if (scene == World.GameSession.JungleScene)
+            {
+                // Chapter XI's jungle: no music at all (the user, 2026-10-30), only the jungle itself: insects and birds by
+                // day, frogs and insects by night, the rain over everything when it comes. The camps have their quiet guitar
+                m = Assault.JungleManager.AtCampByNight ? MusicKind.JungleCamp : MusicKind.None;
+                a = Assault.JungleManager.Raining ? AmbienceKind.Rain : night ? AmbienceKind.JungleNight : AmbienceKind.Jungle;
+            }
+            else if (scene == World.GameSession.ShoreScene)
+            {
+                // Chapter XI's shore: the jungle's sounds by day; the cold camp's quiet guitar at night
+                bool campNight = night && !Assault.AssaultStory.Has(Assault.AssaultStory.ReedNightDone);
+                m = campNight ? MusicKind.JungleCamp : MusicKind.None;
+                a = night ? AmbienceKind.JungleNight : AmbienceKind.Jungle;
+            }
+            else if (scene == World.GameSession.CapitalScene)
+            {
+                // Chapter XI's night: each mission its own tense piece (the user: Nyx shadowy, Ezra fighting, Vaelor
+                // puzzle-like, the hero a sewer's dungeon sound); the wardens' fight its heroic one. The rain over all of it
+                var run = Assault.MissionRun.Current;
+                var wf = Assault.WardensFight.Current;
+                m = wf != null && wf.Running ? MusicKind.Wardens
+                  : run == null ? MusicKind.None
+                  : run.member == Assault.PartyMember.Nyx ? MusicKind.MissionNyx : run.member == Assault.PartyMember.Ezra ? MusicKind.MissionEzra
+                  : run.member == Assault.PartyMember.Vaelor ? MusicKind.MissionVaelor : MusicKind.MissionHero;
+                a = AmbienceKind.Rain;
+            }
             else if (scene == World.GameSession.GreyspineScene)
             {
                 // Chapter VIII: calm open mountain music (night its own); the wind over everything, louder in the snow
@@ -263,10 +290,11 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine, titleAshvale, titleCanopy;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine, titleAshvale, titleCanopy, titleJungle;
         bool TitleIsGreyspine() { TitleIsDesert(); return titleGreyspine; }
         bool TitleIsAshvale() { TitleIsDesert(); return titleAshvale; }
         bool TitleIsCanopy() { TitleIsDesert(); return titleCanopy; }
+        bool TitleIsJungle() { TitleIsDesert(); return titleJungle && Application.CanStreamedLevelBeLoaded(GameSession.ShoreScene); }
         bool TitleIsWildwood() { TitleIsDesert(); return titleWildwood; }
         bool TitleIsPit() { TitleIsDesert(); return titlePit; }
         bool TitleIsHomestead() { TitleIsDesert(); return titleHomestead; }
@@ -276,7 +304,7 @@ namespace Ashvale.Audio
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); titleAshvale = World.TitleScene.SaveInChapter9(); titleCanopy = World.TitleScene.SaveInChapter10(); }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); titleAshvale = World.TitleScene.SaveInChapter9(); titleJungle = World.TitleScene.SaveInChapter11(); titleCanopy = World.TitleScene.SaveInChapter10() || titleJungle; }
             return titleDesert;
         }
 

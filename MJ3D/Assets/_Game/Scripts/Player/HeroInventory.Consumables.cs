@@ -153,9 +153,15 @@ namespace Ashvale.Player
             var sanity = GetComponent<Survival.HeroSanity>();
             float calm = sanity != null && Survival.HeroSanity.Active ? Survival.HeroSanity.Calming(d) : 0f;
             if (calm > 0f && d.restoreSanity > 0f && sanity.Value < Survival.HeroSanity.Max - 0.5f) useful = true;
+            // Chapter XI: the jungle's fever — the herb, the draught, or any healing potion clears it
+            var fever = GetComponent<Assault.HeroFever>();
+            bool cures = fever != null && fever.Sick && (d.curesFever || hp > 0f);
+            if (cures) useful = true;
+            if (!useful && d.curesFever) { UIMessageEvent.Show("You have no fever to treat."); return false; }
             if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : d.restoreSanity > 0f ? "Your mind is clear enough" : "Already full"); return false; }
             if (!takeOne()) return false;
             if (calm > 0f) sanity.Calm(calm, d.restoreSanity > 0f);
+            if (cures) fever.Cure();
             if (food) survival.Eat(d.restoreHunger);
             if (drink) { if (d.restoreWater > 0f) desert.Drink(d.restoreWater); if (Mathf.Abs(d.bodyTemperature) > 0.001f) desert.ChangeTemperature(d.bodyTemperature); }
             Audio.AudioDirector.Play(food ? Audio.SfxKind.Eat : Audio.SfxKind.Pickup, 0.7f, food ? 1f : 0.8f);
