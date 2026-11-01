@@ -21,6 +21,6 @@ MonoBehaviour:
   visualPrefab: {fileID: 7376102140158890120, guid: 551a8bd00d7774d4fa2345e8b8edc17d, type: 3}
   dialogue: {fileID: 11400000, guid: b029029c834de0447b5e912fe73eb164, type: 2}
   schedule: []
-  runsService: 
+  runsService: shop_folk_hilde
   appearsWithFlag: 
   goneWithFlag: 

@@ -222,7 +222,7 @@ namespace Ashvale.City
                 if (n != null && n.Definition != null && n.Definition.id == npcId)
                 {
                     // someone in this very room: right here (their position is the room's, not the city's)
-                    at = VellmarkInteriors.IsIndoors(n) ? VellmarkInteriors.Current.CityDoor : n.transform.position;
+                    at = VellmarkInteriors.IsIndoors(n) ? VellmarkInteriors.Current.CityDoorOf(n.transform.position) : n.transform.position;
                     what = n.DisplayName + (string.IsNullOrEmpty(n.Definition.title) ? "" : ", the " + n.Definition.title.ToLowerInvariant());
                     return true;
                 }

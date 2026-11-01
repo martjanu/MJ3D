@@ -38,6 +38,7 @@ namespace Ashvale.Audio
                 case SfxKind.ChainSnap: return 1.3f;
                 case SfxKind.Squeak: return 0.35f;   // qubodup's rat is mastered hot
                 case SfxKind.Cough: return 0.6f;
+                case SfxKind.Greet: case SfxKind.Laugh: return 0.7f;
                 case SfxKind.Coin: return 1.5f;
                 case SfxKind.Pickup: return 1.3f;
                 case SfxKind.UiTick: case SfxKind.UiClose: return 0.5f;

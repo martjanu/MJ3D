@@ -139,6 +139,7 @@ namespace Ashvale.Dungeon
             // The dungeon lives in the session so it stays the same between visits from town.
             bool loading = session != null && session.ArrivalId == GameSession.ArriveLoad;
             bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
+            bool lostState = false;   // a save from before expeditions kept their state: its spot may be behind a gate now shut
             if (IsHollow) State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
             if (IsHollow && Ninth && session != null) State = NinthState(session);
             else
@@ -152,6 +153,15 @@ namespace Ashvale.Dungeon
                     if (session.Hold == null || session.Hold.MasterSeed != es) session.Hold = new DungeonState(es, config.safeZoneCount);
                     State = session.Hold;
                     // a new trip down: the dead walk again (chests, doors and what you've seen stay as you left them)
+                    if (!loading) foreach (var kv in State.Floors) { kv.Value.killed.Clear(); kv.Value.cleared = false; kv.Value.clearedDay = -1; }
+                }
+                else if (session != null)
+                {
+                    // the other expeditions keep what you did too (a save made in the catacombs loads with its gates
+                    // open and its dead dead — it used to come back as new, the hero shut behind a locked gate, the user
+                    // 2026-11-01); a new trip down: the dead walk again, doors, keys and chests stay as you left them
+                    if (!session.Expeditions.TryGetValue(dungeonId, out var ex) || ex.MasterSeed != es) { session.Expeditions[dungeonId] = ex = new DungeonState(es, config.safeZoneCount); lostState = loading; }
+                    State = ex;
                     if (!loading) foreach (var kv in State.Floors) { kv.Value.killed.Clear(); kv.Value.cleared = false; kv.Value.clearedDay = -1; }
                 }
                 else State = new DungeonState(es, config.safeZoneCount);
@@ -168,7 +178,7 @@ namespace Ashvale.Dungeon
             int floor = loading ? Mathf.Clamp(session.LoadFloor, 1, LastFloor) : fromTown ? 1 : startFloor;
             if (IsHold && session != null && session.ArrivalId == GameSession.ArriveHoldHall) floor = ChainedHall.Floor;   // straight down to the hall
             yield return EnterFloor(floor, true, !loading);   // loading a save is not a new visit (no regrowth)
-            if (loading) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            if (loading && !lostState) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);   // (lost: left at the floor's stairs up)
             if (session != null) session.Arrived(null, null);
         }
 

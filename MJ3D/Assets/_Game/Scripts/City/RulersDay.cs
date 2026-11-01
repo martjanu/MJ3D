@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Core;
 using Ashvale.Quests;
 using Ashvale.World;
@@ -238,10 +239,25 @@ namespace Ashvale.City
             var s = S; if (s == null) return;
             if (!Has(CaughtFlag))
             {
-                if (Player.Hero.Current != null) WorldStash.Confiscate(Player.Hero.Current);
-                VellmarkStory.Mark(CaughtFlag);
-                s.SaveAtChapterEnd();
+                // before they strip him: up to five things hidden, for after the Pit (the user, 2026-11-01)
+                var hero = Player.Hero.Current;
+                if (hero != null && !Cinematics.CutsceneGallery.Testing && hero.TryGetComponent(out Player.HeroInventory inv))
+                {
+                    UI.KeepFiveWindow.Show(new List<Items.ItemInstance>(inv.AllItems()), kept => TakenAway(kept));
+                    return;
+                }
+                TakenAway(null);
+                return;
             }
+            ShowEnd();
+        }
+
+        static void TakenAway(ICollection<Items.ItemInstance> kept)
+        {
+            var s = S; if (s == null) return;
+            if (Player.Hero.Current != null) WorldStash.Confiscate(Player.Hero.Current, kept);
+            VellmarkStory.Mark(CaughtFlag);
+            s.SaveAtChapterEnd();
             ShowEnd();
         }
 

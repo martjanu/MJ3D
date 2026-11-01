@@ -570,12 +570,13 @@ namespace Ashvale.UI
             bool last = i >= NapHours.Length;
             float h = last ? sleepUntil : NapHours[i];
             if (!last && h >= sleepUntil - 0.25f) return;
-            if (sleepRun(h, !last)) Close();
+            if (sleepRun(h, !last)) { Audio.AudioDirector.Play(Audio.SfxKind.Sleep, 0.8f); Close(); }
         }
 
         void Run(int i)
         {
             if (i < 0 || i >= actions.Count || !actions[i].enabled) return;
+            Audio.AudioDirector.Play(Audio.WindowSounds.ForAction(actions[i].label), 0.8f);   // each choice its own sound
             actions[i].run();
             if (IsOpen) Refresh();
         }

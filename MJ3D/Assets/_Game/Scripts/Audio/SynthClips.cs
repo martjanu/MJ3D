@@ -33,7 +33,13 @@ namespace Ashvale.Audio
         StepSnow,
         // 2026-10-30 (append only), Chapter XI's jungle: a big cat's growl, a mosquito's whine, a frog's croak, a monkey's
         // whooping call, a jungle bird's call
-        Growl, Buzz, Croak, MonkeyCall, Birdcall
+        Growl, Buzz, Croak, MonkeyCall, Birdcall,
+        // 2026-11-01 (append only), the shop and service windows (the user): what you bought or did — food in paper, a
+        // glass set down, steel, leather and mail, a corked bottle, a book's pages, a refusal; sleep, a hot meal, feeding
+        // someone, salt scraped, a whetstone, water poured
+        ShopFood, ShopDrink, ShopSteel, ShopArmour, ShopPotion, ShopBook, Refuse, Sleep, HotFood, Feed, Salts, Whetstone, Pour,
+        // people (2026-11-01, append only): the "hm?" of someone you click, a laugh nearby
+        Greet, Laugh
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -58,7 +64,10 @@ namespace Ashvale.Audio
         // own theme, broken and fast) and silence at the last move; her past, slow and low; the ending: Ezra's death (the
         // Three's theme, slow: strings, a solo flute), the news (hopeful, the Canopy tune returning), the cemetery (piano
         // and strings), the cliff and the credits (the full title theme, warm)
-        Keep, KeepRising, KeepSummit, ShadowHost, Morwen, MorwenPast, EzraFarewell, Montage, Cemetery, FinalTheme }
+        Keep, KeepRising, KeepSummit, ShadowHost, Morwen, MorwenPast, EzraFarewell, Montage, Cemetery, FinalTheme,
+        // Vellmark's rooms (2026-11-01, append only; the user: each kind of building its own music): the inns, the Grand
+        // Hotel, the flophouse, the cathedral, the city hall and the magistracy, the smithy and the warehouses, the Guild
+        VmInn, VmHotel, VmFlophouse, VmCathedral, VmHall, VmWorks, VmGuildHall }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -66,7 +75,9 @@ namespace Ashvale.Audio
         Forest, ForestNight,
         // Chapter XI (append only): the jungle by day (insects' drone, many birds, wind in big leaves) and by night (frogs,
         // crickets, a whole wall of insects)
-        Jungle, JungleNight }
+        Jungle, JungleNight,
+        // the towns (2026-11-01, append only): a crowd's murmur in Vellmark's streets by day; voices in the inns
+        Crowd, Tavern }
 
     /// <summary>
     /// All sounds are synthesized at runtime (no licensed audio in the project): short SFX, generative
@@ -208,6 +219,21 @@ namespace Ashvale.Audio
                 case SfxKind.EnemyDie: return Make("sfx_enemydie", 0.5f, (d, r, rng) => { Tone(d, r, 0f, 0.45f, 240f, 0.6f, 0.01f, 0.15f, 2, -3f); NoiseBurst(d, r, rng, 0.05f, 0.3f, 0.5f, 0.01f, 0.1f, 0.2f); return d; });
                 case SfxKind.HeroDie: return Make("sfx_herodie", 1.4f, (d, r, rng) => { Tone(d, r, 0f, 1.3f, 220f, 0.6f, 0.02f, 0.5f, 1, -1.5f); Tone(d, r, 0.1f, 1.2f, 110f, 0.4f, 0.05f, 0.5f, 0, -1f); NoiseBurst(d, r, rng, 0f, 0.6f, 0.3f, 0.02f, 0.25f, 0.1f); return d; });
                 case SfxKind.Pickup: return Make("sfx_pickup", 0.25f, (d, r, rng) => { Tone(d, r, 0f, 0.1f, NoteHz(76), 0.5f, 0.005f, 0.05f, 3); Tone(d, r, 0.08f, 0.15f, NoteHz(83), 0.5f, 0.005f, 0.07f, 3); return d; });
+                case SfxKind.ShopFood: return Make("sfx_shop_food", 0.5f, (d, r, rng) => { for (int i = 0; i < 3; i++) NoiseBurst(d, r, rng, i * 0.09f, 0.08f, 0.45f, 0.004f, 0.03f, 0.55f); Tone(d, r, 0.3f, 0.15f, 150f, 0.45f, 0.002f, 0.05f, 0, -1.5f); return d; });
+                case SfxKind.ShopDrink: return Make("sfx_shop_drink", 0.6f, (d, r, rng) => { Tone(d, r, 0f, 0.4f, 2950f, 0.3f, 0.001f, 0.12f); Tone(d, r, 0f, 0.35f, 4120f, 0.2f, 0.001f, 0.09f); Tone(d, r, 0.16f, 0.3f, 3100f, 0.16f, 0.001f, 0.1f); Tone(d, r, 0f, 0.12f, 180f, 0.3f, 0.002f, 0.03f); return d; });
+                case SfxKind.ShopSteel: return Make("sfx_shop_steel", 0.9f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.22f, 0.35f, 0.02f, 0.08f, 0.85f); Tone(d, r, 0.18f, 0.7f, 1240f, 0.3f, 0.002f, 0.3f); Tone(d, r, 0.18f, 0.6f, 1870f, 0.22f, 0.002f, 0.22f); Tone(d, r, 0.18f, 0.5f, 2610f, 0.14f, 0.002f, 0.15f); return d; });
+                case SfxKind.ShopArmour: return Make("sfx_shop_armour", 0.7f, (d, r, rng) => { Tone(d, r, 0f, 0.25f, 190f, 0.35f, 0.02f, 0.1f, 1, 0.6f); NoiseBurst(d, r, rng, 0f, 0.2f, 0.3f, 0.02f, 0.08f, 0.3f); for (int i = 0; i < 6; i++) Tone(d, r, 0.18f + i * 0.05f, 0.12f, 3200f + (float)rng.NextDouble() * 1800f, 0.12f, 0.001f, 0.04f); return d; });
+                case SfxKind.ShopPotion: return Make("sfx_shop_potion", 0.55f, (d, r, rng) => { Tone(d, r, 0f, 0.06f, 420f, 0.6f, 0.001f, 0.02f, 0, 6f); NoiseBurst(d, r, rng, 0f, 0.04f, 0.5f, 0.001f, 0.012f, 0.6f); Tone(d, r, 0.14f, 0.35f, 2400f, 0.2f, 0.001f, 0.1f); Tone(d, r, 0.14f, 0.3f, 3550f, 0.12f, 0.001f, 0.08f); return d; });
+                case SfxKind.ShopBook: return Make("sfx_shop_book", 0.65f, (d, r, rng) => { for (int i = 0; i < 3; i++) NoiseBurst(d, r, rng, i * 0.16f, 0.13f, 0.4f, 0.03f, 0.06f, 0.7f); Tone(d, r, 0.5f, 0.12f, 130f, 0.35f, 0.002f, 0.04f); return d; });
+                case SfxKind.Refuse: return Make("sfx_refuse", 0.4f, (d, r, rng) => { Tone(d, r, 0f, 0.14f, 330f, 0.35f, 0.005f, 0.05f, 1); Tone(d, r, 0.16f, 0.2f, 220f, 0.35f, 0.005f, 0.08f, 1); return d; });
+                case SfxKind.Sleep: return Make("sfx_sleep", 1.8f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 1.1f, 0.22f, 0.45f, 0.5f, 0.12f); Tone(d, r, 0.2f, 1.4f, 220f, 0.18f, 0.3f, 0.7f, 0, -0.6f); Tone(d, r, 0.6f, 1.1f, NoteHz(64), 0.12f, 0.2f, 0.6f, 3); Tone(d, r, 0.9f, 0.9f, NoteHz(60), 0.1f, 0.2f, 0.6f, 3); return d; });
+                case SfxKind.HotFood: return Make("sfx_hot_food", 1.2f, (d, r, rng) => { for (int i = 0; i < 9; i++) NoiseBurst(d, r, rng, i * 0.11f, 0.16f, 0.3f + (float)rng.NextDouble() * 0.15f, 0.01f, 0.07f, 0.92f); Tone(d, r, 0.9f, 0.18f, 160f, 0.35f, 0.002f, 0.05f, 0, -1.5f); return d; });
+                case SfxKind.Feed: return Make("sfx_feed", 0.7f, (d, r, rng) => { for (int i = 0; i < 3; i++) { NoiseBurst(d, r, rng, i * 0.19f, 0.09f, 0.5f, 0.004f, 0.035f, 0.22f); Tone(d, r, i * 0.19f, 0.07f, 140f, 0.3f, 0.002f, 0.025f); } return d; });
+                case SfxKind.Salts: return Make("sfx_salts", 0.9f, (d, r, rng) => { for (int i = 0; i < 5; i++) NoiseBurst(d, r, rng, i * 0.13f, 0.12f, 0.4f, 0.004f, 0.05f, 0.75f); for (int i = 0; i < 7; i++) Tone(d, r, (float)rng.NextDouble() * 0.7f, 0.1f, 4200f + (float)rng.NextDouble() * 2400f, 0.08f, 0.001f, 0.03f); return d; });
+                case SfxKind.Whetstone: return Make("sfx_whetstone", 0.9f, (d, r, rng) => { for (int i = 0; i < 2; i++) { NoiseBurst(d, r, rng, i * 0.42f, 0.36f, 0.4f, 0.06f, 0.12f, 0.88f); Tone(d, r, i * 0.42f, 0.36f, 3000f, 0.06f, 0.06f, 0.12f, 0, 0.4f); } return d; });
+                case SfxKind.Greet: return Make("sfx_greet", 0.4f, (d, r, rng) => { Tone(d, r, 0f, 0.32f, 170f, 0.3f, 0.02f, 0.12f, 2, 0.35f); return d; });
+                case SfxKind.Laugh: return Make("sfx_laugh", 1.2f, (d, r, rng) => { for (int i = 0; i < 5; i++) { Tone(d, r, i * 0.2f, 0.12f, 230f - i * 8f, 0.25f, 0.01f, 0.06f, 2, -0.2f); NoiseBurst(d, r, rng, i * 0.2f, 0.08f, 0.15f, 0.005f, 0.04f, 0.3f); } return d; });
+                case SfxKind.Pour: return Make("sfx_pour", 1.1f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.95f, 0.35f, 0.08f, 0.25f, 0.35f); for (int i = 0; i < 6; i++) Tone(d, r, 0.1f + i * 0.14f, 0.1f, 380f + (float)rng.NextDouble() * 260f, 0.12f, 0.01f, 0.05f, 0, 2f); return d; });
                 case SfxKind.Coin: return Make("sfx_coin", 0.3f, (d, r, rng) => { Tone(d, r, 0f, 0.25f, 2200f, 0.4f, 0.002f, 0.08f); Tone(d, r, 0f, 0.25f, 3300f, 0.25f, 0.002f, 0.06f); return d; });
                 case SfxKind.LevelUp: return Make("sfx_levelup", 1.1f, (d, r, rng) => { int[] seq = { 60, 64, 67, 72 }; for (int i = 0; i < 4; i++) Tone(d, r, i * 0.14f, 0.6f, NoteHz(seq[i]), 0.45f, 0.01f, 0.2f, 3); Tone(d, r, 0.56f, 0.5f, NoteHz(76), 0.35f, 0.02f, 0.25f, 3); return d; });
                 case SfxKind.QuestDone: return Make("sfx_quest", 0.9f, (d, r, rng) => { Tone(d, r, 0f, 0.5f, NoteHz(67), 0.4f, 0.01f, 0.2f, 3); Tone(d, r, 0.18f, 0.6f, NoteHz(71), 0.4f, 0.01f, 0.25f, 3); Tone(d, r, 0.36f, 0.5f, NoteHz(74), 0.4f, 0.01f, 0.25f, 3); return d; });
@@ -562,6 +588,24 @@ namespace Ashvale.Audio
                     "69:2,72:1,74:1,76:2,74:1,72:1,71:2,69:2,0:2,76:2,77:1,76:1,74:2,72:1,71:1,69:4,0:4", 0);
                 case MusicKind.VmRookery: return Pad("music_vm_rookery", new[] { "40,47,52,55", "40,46,52,55", "36,43,48,52", "35,42,47,51" }, 4.5f, 0.17f, 0.3f, 2,
                     "64:0.5,0:1.5,67:0.5,0:1.5,66:0.5,0:0.5,64:0.5,0:2.5,71:0.5,0:1.5,70:0.5,0:0.5,67:1,0:4,64:0.5,63:0.5,64:1,0:6", 2);
+                // Vellmark's rooms, each kind of building its own air: the inns a warm jig in G (fiddle, accordion); the
+                // Grand Hotel a genteel F-major waltz (piano over strings); the flophouse a tired, sparse A minor; the
+                // cathedral slow D-minor chant (organ, choir); the city hall and the magistracy a stately B-flat (horn);
+                // the smithy and the warehouses a working E-minor beat; the Guild's hall a busy, friendly A major
+                case MusicKind.VmInn: return Pad("music_vm_inn", new[] { "43,50,55,59", "48,52,55,60", "50,54,57,62", "43,50,55,59", "40,47,52,55", "48,52,55,60", "50,54,57,62", "43,50,55,59" }, 2.4f, 0.22f, 0.2f, 1,
+                    "67:1,71:1,74:1,72:1,71:1,69:1,67:2,69:1,71:1,72:1,74:1,76:2,74:2,72:1,71:1,69:1,67:1,66:1,67:1,69:2,71:1,69:1,67:1,66:1,67:4", 3);
+                case MusicKind.VmHotel: return Pad("music_vm_hotel", new[] { "41,48,53,57", "38,45,50,53", "46,53,58,62", "48,55,60,64", "41,48,53,57", "45,52,57,60", "46,53,58,62", "48,52,55,60" }, 3f, 0.18f, 0.1f, 0,
+                    "72:2,76:1,77:1,79:2,77:2,76:3,74:1,72:4,0:2,74:2,76:2,77:2,79:2,81:4,79:2,77:2,76:4,0:4", 1);
+                case MusicKind.VmFlophouse: return Pad("music_vm_flophouse", new[] { "45,52,57,60", "38,45,50,53", "40,47,52,56", "45,52,57,60" }, 5f, 0.14f, 0f, 0,
+                    "69:2,0:2,72:1,71:1,69:2,68:2,0:4,64:2,65:1,64:1,62:2,64:6,0:6", 0);
+                case MusicKind.VmCathedral: return Pad("music_vm_cathedral", new[] { "38,50,57,62", "43,50,55,59", "41,48,53,57", "45,52,57,61" }, 7f, 0.2f, 0f, 0,
+                    "74:4,72:2,74:2,76:4,74:4,0:4,69:4,71:2,72:2,74:8,0:8", 0);
+                case MusicKind.VmHall: return Pad("music_vm_hall", new[] { "46,53,58,62", "51,58,63,67", "53,60,65,69", "46,53,58,62", "43,50,55,58", "51,58,63,67", "53,57,60,65", "46,53,58,62" }, 3.6f, 0.2f, 0.1f, 1,
+                    "70:2,74:1,77:1,75:2,74:2,72:3,70:1,69:4,0:2,74:2,75:2,77:2,79:2,77:2,75:2,74:4,72:4,70:4,0:4", 1);
+                case MusicKind.VmWorks: return Pad("music_vm_works", new[] { "40,47,52,55", "36,43,48,52", "38,45,50,54", "40,47,52,55", "45,52,57,60", "36,43,48,52", "35,42,47,51", "40,47,52,55" }, 2.2f, 0.22f, 0.4f, 2,
+                    "64:1,0:1,64:1,67:1,66:2,64:2,62:1,0:1,62:1,66:1,64:4,0:4,69:1,0:1,69:1,72:1,71:2,69:2,67:1,66:1,64:1,63:1,64:4,0:4", 2);
+                case MusicKind.VmGuildHall: return Pad("music_vm_guildhall", new[] { "45,52,57,61", "50,57,62,66", "52,59,64,68", "45,52,57,61", "42,49,54,57", "50,57,62,66", "52,59,64,68", "45,52,57,61" }, 3f, 0.2f, 0.15f, 1,
+                    "69:1,71:1,73:2,76:2,74:1,73:1,71:2,69:2,0:2,73:1,74:1,76:2,78:2,76:1,74:1,73:2,71:2,69:4,0:4", 1);
                 case MusicKind.TitleVellmark: return Pad("music_title_vellmark", new[] { "43,50,55,59,62", "48,52,55,60", "40,47,52,55,59", "50,54,57,62", "43,50,55,59,62", "45,52,57,60", "38,45,50,54,57", "43,50,55,59,62" }, 5f, 0.25f, 0f, 1,
                     "79:4,81:2,83:2,86:6,0:2,83:2,81:2,79:4,78:4,0:4,74:2,76:2,78:2,79:2,81:4,79:2,78:2,76:4,74:4,0:4,79:2,83:2,86:4,84:2,83:2,81:4,79:8", 1);
                 default: return null;
@@ -772,6 +816,14 @@ namespace Ashvale.Audio
                             lo += (n - lo) * (0.01f + 0.015f * gust); hi += (n - hi) * 0.3f;
                             d[i] = lo * 1.4f * gust + hi * 0.035f * gust * gust;
                         }
+                        return d;
+                    });
+                // the towns' people are recordings; the synth falls back to a low murmur (brown noise, slowly swelling)
+                case AmbienceKind.Crowd: case AmbienceKind.Tavern:
+                    return Make("amb_murmur", 12f, (d, r, rng) =>
+                    {
+                        float y = 0f, lfo = 0f;
+                        for (int i = 0; i < d.Length; i++) { lfo += 0.00011f; y += (Noise(rng) - y) * 0.035f; d[i] = y * (0.22f + 0.1f * Mathf.Sin(lfo) * Mathf.Sin(lfo * 2.3f)); }
                         return d;
                     });
                 case AmbienceKind.Jungle:

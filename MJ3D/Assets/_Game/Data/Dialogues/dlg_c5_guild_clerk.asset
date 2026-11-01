@@ -34,8 +34,9 @@ MonoBehaviour:
   - id: board
     entry: 0
     entryConditions: []
-    line: 'And now the board''s yours. In the yard, behind me: smugglers, gargoyles,
-      worse. The guild takes its cut, the city takes its tax, you take what''s left.'
+    line: 'And now the board''s yours. On the wall there, by the door to the yard:
+      smugglers, gargoyles, worse. The guild takes its cut, the city takes its tax,
+      you take what''s left.'
     choices:
     - text: I'll have a look.
       next: 
@@ -178,10 +179,10 @@ MonoBehaviour:
   - id: registered
     entry: 0
     entryConditions: []
-    line: "(Laughter from the benches.) Rank E. Don't mind them. The board's behind
-      me: Lord Vaelor's bounty is the big one \u2014 don't even look at it. And the
-      Ruler's Day tournament: rank A only. The winner becomes the city's only rank
-      S."
+    line: "(Laughter from the benches.) Rank E. Don't mind them. The board's on the
+      wall there: Lord Vaelor's bounty is the big one \u2014 don't even look at it.
+      And the Ruler's Day tournament: rank A only. The winner becomes the city's
+      only rank S."
     choices:
     - text: Rank A, then.
       next: offer_now

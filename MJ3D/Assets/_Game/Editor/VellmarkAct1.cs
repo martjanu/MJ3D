@@ -43,7 +43,8 @@ namespace Ashvale.EditorTools
                 // Hettie keeps the Drowned Gull from behind its counter, inside (VellmarkInteriors spawns her there; the user
                 // 2026-11-01: a quest's place always has its person)
                 Person("innkeeper", "Hettie Brine", "Keeper of the Drowned Gull", "commoner_f", Innkeeper(), VellmarkStory.InnService, 0f, VellmarkInteriors.InnCounterSpot, "keeping the Drowned Gull"),
-                Person("guild_clerk", "Odile Sparrow", "Clerk of the Adventurers' Guild", "official", Clerk(), null, 0f, spots[2], "at the Guild gate"),
+                // Odile keeps her desk inside the Guild's hall (VellmarkInteriors spawns her; the user, 2026-11-01)
+                Person("guild_clerk", "Odile Sparrow", "Clerk of the Adventurers' Guild", "official", Clerk(), null, 0f, VellmarkInteriors.GuildDeskSpot, "at her desk in the Guild hall"),
                 Person("pier_guard", "Guard", "Harbour Guard", "guard", PierGuard(), null, 0f, spots[4], "keeping the pier"),
                 Person("mira", "Mira Vesk", "B-rank Examiner", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_mira.prefab") != null ? "mira" : "warrior_f", Mira(), null, 0f, spots[3], "waiting at the arena"),
             };
@@ -71,14 +72,14 @@ namespace Ashvale.EditorTools
                     Obj(VellmarkStory.Registered, "Register with the guild clerk")),
                 // the guiding quests (2026-11-01): never left wondering where the next work is
                 Side(Quest(VellmarkStory.TalkTrialQuest, "The Trial, Later", VellmarkStory.Clerk,
-                    "You turned down the guild's trial for now. When you've the coin and the nerve, Odile Sparrow at the Guild gate will sign you up.",
+                    "You turned down the guild's trial for now. When you've the coin and the nerve, Odile Sparrow in the Guild's hall will sign you up.",
                     "Done.", null, Rw(0, 0), Talk(VellmarkStory.Clerk, "Talk to Odile Sparrow about the trial"))),
                 Side(Quest(VellmarkStory.BoardQuest, "The Job Board", VellmarkStory.Clerk,
                     "Rank C: the board in the Guild yard has work for you now. Every job pays, less the guild's cut.",
                     "Done.", null, Rw(0, 0), Obj(VellmarkStory.BoardSeen, "Read the job board in the Guild yard"))),
                 Side(Quest(VellmarkStory.SeeClerkQuest, "A Note on the Board", VellmarkStory.Clerk,
-                    "Nothing on the job board for you yet. The note says to see Odile Sparrow at the Guild gate.",
-                    "Done.", null, Rw(0, 0), Talk(VellmarkStory.Clerk, "See Odile Sparrow at the Guild gate"))),
+                    "Nothing on the job board for you yet. The note says to see Odile Sparrow in the Guild's hall.",
+                    "Done.", null, Rw(0, 0), Talk(VellmarkStory.Clerk, "See Odile Sparrow in the Guild's hall"))),
                 Side(Quest(VellmarkStory.SeeVesnaQuest, "The Levy", VellmarkStory.Vesna,
                     "No new jobs while the guild's levy is owing. Vesna Crane at the Guild gate collects it.",
                     "Done.", null, Rw(0, 0), Talk(VellmarkStory.Vesna, "See Vesna Crane about the levy"))),
@@ -182,7 +183,7 @@ namespace Ashvale.EditorTools
                     "Mira signed your card herself. Rank C. Half the hall bet against you — I'll be drinking for free tonight.",
                     new[] { Fx(EffectKind.CompleteQuest, tq, 0) }, Choice("Glad to help.", "board")),
                 Node("board", false, null,
-                    "And now the board's yours. In the yard, behind me: smugglers, gargoyles, worse. The guild takes its cut, the city takes its tax, you take what's left.",
+                    "And now the board's yours. On the wall there, by the door to the yard: smugglers, gargoyles, worse. The guild takes its cut, the city takes its tax, you take what's left.",
                     Choice("I'll have a look.", "", null, Fx(EffectKind.StartQuest, VellmarkStory.BoardQuest, 0))),
                 Node("trial_on", true, Cond(QS(tq, QuestState.Active)),
                     "The arena's east of here, {epithet}. Mira's waiting at the gate. Try not to bleed on the sand — it's freshly raked.",
@@ -211,7 +212,7 @@ namespace Ashvale.EditorTools
                     Choice("Sign me up.", "registered", null, Fx(EffectKind.StartQuest, rq, 0), Custom(VellmarkStory.RegisterAction), Fx(EffectKind.CompleteQuest, rq, 0)),
                     Choice("Not now.", "")),
                 Node("registered", false, null,
-                    "(Laughter from the benches.) Rank E. Don't mind them. The board's behind me: Lord Vaelor's bounty is the big one — don't even look at it. And the Ruler's Day tournament: rank A only. The winner becomes the city's only rank S.",
+                    "(Laughter from the benches.) Rank E. Don't mind them. The board's on the wall there: Lord Vaelor's bounty is the big one — don't even look at it. And the Ruler's Day tournament: rank A only. The winner becomes the city's only rank S.",
                     Choice("Rank A, then.", "offer_now")),
                 // straight on from registering: the way up (the user, 2026-11-01: the talk goes on to the next quest)
                 Node("offer_now", false, null,

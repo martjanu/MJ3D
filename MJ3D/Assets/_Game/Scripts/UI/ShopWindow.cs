@@ -273,7 +273,9 @@ namespace Ashvale.UI
         void Buy(int index)
         {
             if (state == null || index >= state.Items.Count) return;
-            if (trading.Buy(state, index)) { Refresh(); HoverStock(index); }
+            var bought = state.Items[index] != null ? state.Items[index].Definition : null;
+            if (trading.Buy(state, index)) { Audio.AudioDirector.Play(Audio.WindowSounds.ForItem(bought), 0.8f); Refresh(); HoverStock(index); }
+            else Audio.AudioDirector.Play(Audio.SfxKind.Refuse, 0.7f);   // not enough gold (or no room)
         }
 
         void Sell(int shown)
@@ -283,8 +285,8 @@ namespace Ashvale.UI
             if (trading.Sell(def, state, bagIndex)) { Refresh(); HoverBag(shown); }
         }
 
-        void RepairRow(int i) { if (i < rowItems.Count && trading.Repair(rowItems[i])) Refresh(); }
-        void UpgradeRow(int i) { if (i < rowItems.Count && trading.UpgradeItem(rowItems[i])) Refresh(); }
+        void RepairRow(int i) { if (i < rowItems.Count && trading.Repair(rowItems[i])) { Audio.AudioDirector.Play(Audio.SfxKind.Repair, 0.8f); Refresh(); } else Audio.AudioDirector.Play(Audio.SfxKind.Refuse, 0.7f); }
+        void UpgradeRow(int i) { if (i < rowItems.Count && trading.UpgradeItem(rowItems[i])) { Audio.AudioDirector.Play(Audio.SfxKind.Repair, 0.9f, 0.85f); Refresh(); } else Audio.AudioDirector.Play(Audio.SfxKind.Refuse, 0.7f); }
 
         void HoverStock(int i)
         {

@@ -19,7 +19,7 @@ MonoBehaviour:
     g, less the guild''s cut.)'
   main: 0
   giver: npc_c5_guild_clerk
-  turnInHint: Collect your pay at the job board in the Guild yard.
+  turnInHint: Odile Sparrow pays you at her desk in the Guild's hall.
   objectives:
   - kind: 5
     key: ch5_ledger_briefed

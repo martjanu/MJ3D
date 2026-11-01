@@ -172,8 +172,8 @@ namespace Ashvale.UI
                 string why = GuildJobs.CantTake(j);
                 rowText[i].text = "<color=#" + gold + "><b>" + j.title + "</b></color>  ·  " + j.district + "\n" + j.blurb +
                                   "\n<i>Pay " + j.pay + " g, guild cut " + j.cut + " g: you get " + j.Net + " g.</i>" + (why != null && st == QuestState.Unavailable ? "  <color=#E8A070>" + why + "</color>" : "");
-                rowLabel[i].text = st == QuestState.Unavailable ? "Take the job" : st == QuestState.Active ? "In progress" : st == QuestState.Complete ? "Collect pay" : "Done";
-                rowButton[i].interactable = (st == QuestState.Unavailable && why == null) || st == QuestState.Complete;
+                rowLabel[i].text = st == QuestState.Unavailable ? "Take the job" : st == QuestState.Active ? "In progress" : st == QuestState.Complete ? "See Odile" : "Done";
+                rowButton[i].interactable = st == QuestState.Unavailable && why == null;   // the pay comes from Odile Sparrow, not the board
             }
             var left = GuildJobs.Leftover();
             if (leftoverRow != null)
@@ -183,8 +183,8 @@ namespace Ashvale.UI
                 {
                     var lst = GuildJobs.State(left.Value);
                     leftoverText.text = "<i>Still in hand from rank C:</i> <b>" + left.Value.title + "</b> · " + left.Value.district + " · you get " + left.Value.Net + " g";
-                    leftoverLabel.text = lst == QuestState.Complete ? "Collect pay" : "In progress";
-                    leftoverButton.interactable = lst == QuestState.Complete;
+                    leftoverLabel.text = lst == QuestState.Complete ? "See Odile" : "In progress";
+                    leftoverButton.interactable = false;
                 }
             }
             notices.text = "<b>WANTED — LORD VAELOR MORNE.</b> Traitor, murderer, the last of the three. Alive: " + (s.Flags.Has(RulersDay.SpeechFlag) ? "20 000 gold (doubled by the Governor)" : "10 000 gold") + ". By order of the Governor.\n" +

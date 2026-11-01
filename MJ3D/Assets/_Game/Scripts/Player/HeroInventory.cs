@@ -464,6 +464,8 @@ namespace Ashvale.Player
 
         /// <summary>The light carried in the off-hand, if any.</summary>
         /// <summary>Drop the whole stack in a bag slot on the ground beside the hero (a sack you can loot back).</summary>
+        public const string PlankItemId = "item_ship_plank";
+
         public bool DropAt(int index)
         {
             var it = Bag[index];
@@ -484,6 +486,9 @@ namespace Ashvale.Player
                 Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.5f, 0.7f);
                 return true;
             }
+            // the galleon's planks don't go down in the hold: lost in the dark there (the user, 2026-11-01)
+            if (it.Definition.id == PlankItemId && Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold)
+            { UIMessageEvent.Warn("Not down here — a plank set down in this dark is a plank you'll never find again. Carry them up to the deck."); return false; }
             it = Bag.TakeAt(index);
             if (it == null) return false;
             Interaction.DroppedPile.Drop(transform.position, transform.forward, it);

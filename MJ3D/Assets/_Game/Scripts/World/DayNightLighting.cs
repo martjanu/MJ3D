@@ -189,6 +189,7 @@ namespace Ashvale.World
             if (RainBlind > 0f) { RenderSettings.ambientLight *= Mathf.Lerp(1f, 0.6f, Mathf.Clamp01(RainBlind)); sun.intensity *= Mathf.Lerp(1f, 0.55f, Mathf.Clamp01(RainBlind)); }
             var cam = Camera.main;
             if (cam != null && cam.clearFlags == CameraClearFlags.SolidColor) cam.backgroundColor = sky;
+            SkyDome.Apply(hour, day, height, glow, cloud, black, Mathf.Max(Mathf.Clamp01(StormFog), Mathf.Clamp01(RainBlind)));   // the HDRI sky over it all
 
             bool on = day < lampsOnBelow;
             if (on != lampsOn && lamps != null)

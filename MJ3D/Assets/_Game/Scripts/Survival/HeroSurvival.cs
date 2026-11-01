@@ -73,7 +73,10 @@ namespace Ashvale.Survival
             // fatigue only comes down in town or by a campfire; underground it keeps building
             // Saltreach: you tire wherever you are — only a night's sleep (the tent, the lighthouse) gives it back
             // the galleon (Chapter IV) is the same: you tire on her deck, only the tent gives it back
-            bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null) || hero.InSafeZone;
+            // Vellmark (Chapter V) too, streets and rooms: you tire as you walk the city, a night's sleep at an inn gives it
+            // back (the user, 2026-11-01)
+            bool city = City.VellmarkManager.Current != null || City.VellmarkInteriors.Current != null;
+            bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null && !city) || hero.InSafeZone;
             float fatigueRate = resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
             Needs.Tick(Time.deltaTime, HungerRate, fatigueRate);
             if (Needs.Fatigue > FatigueCap) Needs.SetFatigue(FatigueCap);
@@ -158,6 +161,9 @@ namespace Ashvale.Survival
             hero.Damageable.Kill();
         }
 
+        /// <summary>Waking from a collapse (fed, not a death): half your energy back (the user, 2026-11-01).</summary>
+        public const float CollapseWakeFatigue = 0.5f;
+
         IEnumerator Collapse()
         {
             IsUnconscious = true;
@@ -166,6 +172,17 @@ namespace Ashvale.Survival
             if (TryGetComponent(out PlayerInteraction pi)) pi.Cancel();
             if (TryGetComponent(out PlayerCombat pc)) pc.ClearTarget();
             UIMessageEvent.Warn("You pass out from exhaustion...");
+
+            // worn out on an empty stomach: you don't wake up (the user, 2026-11-01: it counts as dying)
+            if (Needs.Hungry)
+            {
+                yield return new WaitForSeconds(1f);
+                Needs.SetFatigue(config.fatigueAfterCollapse);
+                IsUnconscious = false;
+                UIMessageEvent.Warn("Starved and spent, you never woke from that sleep.");
+                hero.Damageable.Kill();
+                yield break;
+            }
 
             if (DungeonManager.Current != null && EnemyNear())
             {
@@ -185,9 +202,9 @@ namespace Ashvale.Survival
             float realSeconds = session != null ? session.Clock.RealSecondsFor(config.collapseHours) : config.collapseHours * 37.5f;
             if (session != null) session.SkipHours(config.collapseHours);
             Needs.Tick(realSeconds, HungerRate, 0f);
-            Needs.SetFatigue(config.fatigueAfterCollapse);
+            Needs.SetFatigue(CollapseWakeFatigue);   // fed enough: you wake where you fell, with half your energy
 
-            string msg = "You wake up hours later, still worn out.";
+            string msg = "You wake up hours later where you fell, still half spent.";
             if (TownManager.Current != null && inventory != null && Random.value < config.townRobberyChance) msg = Robbed();
 
             yield return new WaitForSeconds(0.8f);

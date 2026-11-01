@@ -122,13 +122,25 @@ namespace Ashvale.Player
         const float RunAgainAt = 0.25f;
         public bool IsRunning { get; private set; }
         bool winded;
+        /// <summary>Chapter IV's planks are heavy (the user, 2026-11-01): each one carried slows you 4 % (30 % at most),
+        /// and five or more and you can't run.</summary>
+        float loadSlow = 1f; bool loadNoRun; float nextLoad;
+
+        void UpdateLoad()
+        {
+            if (Time.time < nextLoad) return;
+            nextLoad = Time.time + 0.5f;
+            int planks = TryGetComponent(out HeroInventory inv) ? inv.CountMatching(HeroInventory.PlankItemId) : 0;
+            loadSlow = Mathf.Max(0.7f, 1f - 0.04f * planks);
+            loadNoRun = planks >= 5;
+        }
 
         /// <summary>Hold Run (Left Shift) while moving: faster, and stamina drains instead of coming back. Empty, you're winded.</summary>
         void UpdateRunning(float dt)
         {
             bool moving = Movement != null && Movement.Agent != null && Movement.Agent.enabled && Movement.Agent.hasPath && Movement.Agent.remainingDistance > 0.3f;
             if (winded && Stamina.Ratio >= RunAgainAt) winded = false;
-            bool want = GameInput.RunHeld && moving && !winded && !Status.IsRooted && !Status.IsFeared && !Cinematics.Cutscene.Active;
+            bool want = GameInput.RunHeld && moving && !winded && !loadNoRun && !Status.IsRooted && !Status.IsFeared && !Cinematics.Cutscene.Active;
             if (want)
             {
                 Stamina.Drain(RunStaminaPerSecond * dt);
@@ -145,11 +157,12 @@ namespace Ashvale.Player
             bool underground = Ashvale.Dungeon.DungeonManager.Current != null && !InSafeZone;
             Damageable.RegenMultiplier = underground ? 0f : RegenMultiplier;
             Mana.Tick(dt, RegenMultiplier);
+            UpdateLoad();
             UpdateRunning(dt);
             UpdateBreath();
             if (!IsRunning && !OutOfBreath) Stamina.Tick(dt, StaminaRegenMultiplier);   // a steady 2 a second, wherever you are; no breath comes back while you run
             float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
-            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
+            Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * loadSlow * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
                                   * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow
                                   * Mountain.MountainClimate.Slow * Canopy.BridgeSway.Slow;
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;

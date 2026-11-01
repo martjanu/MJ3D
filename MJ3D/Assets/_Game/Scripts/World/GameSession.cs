@@ -100,6 +100,8 @@ namespace Ashvale.World
         public DungeonState Hold { get; set; }
         /// <summary>Chapter VIII: what's drawn on the miner's chart of the old mine (only the explored cells are used).</summary>
         public DungeonState MineChart { get; set; }
+        /// <summary>The expedition dungeons' states by dungeon id (DungeonManager keeps them here, the save keeps them).</summary>
+        public readonly Dictionary<string, DungeonState> Expeditions = new Dictionary<string, DungeonState>();
         /// <summary>Where the hero should appear in the scene being loaded (null = scene default).</summary>
         public string ArrivalId { get; private set; }
         /// <summary>The arrival id of the most recent scene entry (kept after <see cref="Arrived"/>).</summary>
@@ -328,6 +330,7 @@ namespace Ashvale.World
             Assault.PartyControl.PatchCapture(data);   // one of the Three played (Chapter XI): the hero's own state, never the kit
             data.hold = GameStateMapper.CaptureDungeon(Hold);
             data.mineChart = GameStateMapper.CaptureDungeon(MineChart);
+            foreach (var kv in Expeditions) { data.expeditionIds.Add(kv.Key); data.expeditions.Add(GameStateMapper.CaptureDungeon(kv.Value)); }
             data.worldSeed = WorldSeed;
             data.heroName = HeroName;
             data.heroEpithet = Epithet;
@@ -449,6 +452,13 @@ namespace Ashvale.World
             Dungeon = GameStateMapper.RestoreDungeon(data.dungeon);
             Hold = GameStateMapper.RestoreDungeon(data.hold);
             MineChart = GameStateMapper.RestoreDungeon(data.mineChart);
+            Expeditions.Clear();
+            if (data.expeditionIds != null && data.expeditions != null)
+                for (int i = 0; i < data.expeditionIds.Count && i < data.expeditions.Count; i++)
+                {
+                    var ex = GameStateMapper.RestoreDungeon(data.expeditions[i]);
+                    if (ex != null && !string.IsNullOrEmpty(data.expeditionIds[i])) Expeditions[data.expeditionIds[i]] = ex;
+                }
             dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
             villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;

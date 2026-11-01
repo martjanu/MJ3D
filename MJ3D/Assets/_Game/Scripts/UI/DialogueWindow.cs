@@ -74,6 +74,7 @@ namespace Ashvale.UI
             var h = Hero.Current;
             if (h == null || e.npc == null || !h.TryGetComponent(out hero)) return;
             hero.Runner.ServiceId = e.npc.Definition.runsService;
+            hero.Runner.Folk = World.FolkTalk.Offers(e.npc) ? e.npc.Definition.id : null;   // the way and the news, in towns
             if (!hero.Runner.Start(e.npc.Talk))
             {
                 UIMessageEvent.Show(e.npc.DisplayName + " has nothing to say right now.");
@@ -81,6 +82,7 @@ namespace Ashvale.UI
             }
             npc = e.npc;
             npc.SetTalking(true);
+            Audio.PeopleSounds.Greet(npc);   // "hm?"
             if (World.GameSession.Current != null) World.GameSession.Current.Quests.OnKeyEvent(Quests.ObjectiveKind.Talk, e.npc.Definition.id);
             h.Movement.Stop();
             h.Movement.AcceptInput = false;

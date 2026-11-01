@@ -38,6 +38,9 @@ namespace Ashvale.Save
         /// <summary>Chapter V's end: everything taken from the hero when he was caught (gear, bag, gold), kept for
         /// Chapter VI to decide about. Empty in older saves.</summary>
         public List<ItemData> confiscated = new List<ItemData>();
+        /// <summary>Chapter V's end: the five things (at most) the hero hid when taken, given back after the Pit (2026-11-01).
+        /// Empty in older saves.</summary>
+        public List<ItemData> pitCache = new List<ItemData>();
         public int confiscatedGold;
         /// <summary>Sacks lying around in town / the desert (gone after a day: someone takes them).</summary>
         public List<PileData> piles = new List<PileData>();
@@ -54,6 +57,10 @@ namespace Ashvale.Save
         public DungeonData hold = new DungeonData();
         /// <summary>Chapter VIII: the miner's chart of the old mine (the cells drawn on it, per level). Empty in older saves.</summary>
         public DungeonData mineChart = new DungeonData();
+        /// <summary>The expedition dungeons (the catacombs, the temple, the canyon...): what you did down there, by
+        /// dungeon id, so a save made inside loads as you left it (2026-11-01). Empty in older saves.</summary>
+        public List<string> expeditionIds = new List<string>();
+        public List<DungeonData> expeditions = new List<DungeonData>();
         public StatisticsData statistics = new StatisticsData();
         /// <summary>
         /// When saved inside the dungeon: the state from just before entering it (JSON of a SaveData),

@@ -88,6 +88,16 @@ ARR = {
     "Montage":        dict(pads=[STRINGS], pulse=MELODIC_TOM, lead=FLUTE),
     "Cemetery":       dict(pads=[SLOW_STR], lead=PIANO),
     "FinalTheme":     dict(pads=[SLOW_STR, WARM_PAD], lead=HORN),
+    # Vellmark's rooms (2026-11-01; the user: each kind of building its own music): the inns (fiddle, accordion), the
+    # Grand Hotel (piano, strings), the flophouse (a lone clarinet), the cathedral (organ, choir), the hall and the court
+    # (horn), the smithy and the warehouses (marimba beat, bassoon), the Guild's hall (nylon guitar, harpsichord)
+    "VmInn":          dict(pads=[ACCORDION], pulse=AC_BASS, lead=VIOLIN),
+    "VmHotel":        dict(pads=[SLOW_STR], pulse=HARP, lead=PIANO),
+    "VmFlophouse":    dict(pads=[WARM_PAD], lead=CLARINET),
+    "VmCathedral":    dict(pads=[ORGAN, CHOIR], lead=ORGAN),
+    "VmHall":         dict(pads=[STRINGS], pulse=TIMPANI, lead=HORN),
+    "VmWorks":        dict(pads=[SLOW_STR], pulse=MARIMBA, lead=BASSOON),
+    "VmGuildHall":    dict(pads=[NYLON], pulse=AC_BASS, lead=HARPSICHORD),
 }
 
 PAD_RE = re.compile(r'case MusicKind\.(\w+):\s*return Pad\("([^"]+)",\s*new\[\]\s*\{([^}]*)\},\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d)'

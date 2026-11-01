@@ -24,6 +24,6 @@ MonoBehaviour:
   - startHour: 0
     spot: 
     activity: aboard the Kittiwake
-  runsService: 
+  runsService: shop_folk_pim
   appearsWithFlag: 
   goneWithFlag: 

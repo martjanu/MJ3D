@@ -40,14 +40,15 @@ namespace Ashvale.City
             TownTalk.Register();
             Dialogue.DialogueActions.Register(RulersDay.NextFightAction, RulersDay.NextFight);
             FestivalGames.Register();
-            MarketHours.Register();   // the stallholders keep their stalls (all of them in the festival)
+            MarketHours.Register();
+            BuildingVisits.Register();   // folk bound for an inn, the Cathedral... go in at the door   // the stallholders keep their stalls (all of them in the festival)
             // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
             gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
             gameObject.AddComponent<LedgerJob>(); gameObject.AddComponent<MissingJob>(); gameObject.AddComponent<GreyWagonsJob>(); gameObject.AddComponent<UnbeatenJob>();
             gameObject.AddComponent<HarbourGate>();   // no way off the arrival pier till the harbour fee is settled
             gameObject.AddComponent<UI.QuestCompass>();   // the arrows to the quests you track (J)
         }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
-        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Economy.CityTax.Active = false; TownTalk.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); MarketHours.Unregister(); } }
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Economy.CityTax.Active = false; TownTalk.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); MarketHours.Unregister(); BuildingVisits.Unregister(); } }
 
         static Vector3 Ground(Vector3 p)
         {

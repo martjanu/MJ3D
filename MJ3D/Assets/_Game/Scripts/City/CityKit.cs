@@ -415,22 +415,57 @@ namespace Ashvale.City
         }
 
         /// <summary>The arena: a ring of stone arches around a sand floor, with an opening to the street.</summary>
-        public GameObject Arena(Transform parent, Vector3 pos, float radius)
+        /// <summary>The arena: a ring of walls with seating, its gate at local +z; <paramref name="yaw"/> turns the gate to face its street.</summary>
+        public GameObject Arena(Transform parent, Vector3 pos, float radius, float yaw = 0f)
         {
             const int n = 18;
+            var solid = new List<(Vector3 c, Vector3 s, float yaw)>();   // turned with each wall piece (an axis-aligned box per piece left gaps you walked through)
             for (int i = 0; i < n; i++)
             {
-                if (i == 0 || i == n - 1) continue;   // the gap toward the street (−z)
+                if (i == 0 || i == n - 1) continue;   // the gap (+z, toward the Guild): the gate
                 float a = (i + 0.5f) / n * 360f + 90f;
                 var p = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * radius, 0, Mathf.Sin(a * Mathf.Deg2Rad) * radius);
                 Box(p + Vector3.up * 2.5f, new Vector3(radius * 0.33f, 5f, 1.4f), stone, new Vector3(0, -a + 90f, 0));
                 Box(p + Vector3.up * 5.4f, new Vector3(radius * 0.35f, 0.8f, 1.6f), trim, new Vector3(0, -a + 90f, 0));
                 Box(p * 0.97f + Vector3.up * 1.6f, new Vector3(1.4f, 3.2f, 0.4f), stoneDark, new Vector3(0, -a + 90f, 0));
-                colliders.Add((p + Vector3.up * 2.5f, new Vector3(radius * 0.3f, 5f, 1.4f)));
+                solid.Add((p + Vector3.up * 2.5f, new Vector3(radius * 0.37f, 5f, 1.6f), -a + 90f));
                 Box(p * 0.85f + Vector3.up * 0.6f, new Vector3(radius * 0.3f, 1.2f, 2.5f), stoneDark, new Vector3(0, -a + 90f, 0));   // seating tiers
             }
+            // the gate in the gap (the user, 2026-11-01): two pillars, a lintel with the city's banner, the iron leaves
+            // swung open inside — the one way in
+            float gapHalf = Mathf.Sin(360f / n * Mathf.Deg2Rad) * radius;   // half the gap's width at the wall line
+            float gz = radius * Mathf.Cos(360f / n * Mathf.Deg2Rad);   // the gap is at +z (the pieces skipped sit at 80–100°)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var pc = new Vector3(side * (gapHalf + 0.2f), 0f, gz);
+                Box(pc + Vector3.up * 3.2f, new Vector3(1.6f, 6.4f, 1.8f), stone);
+                Box(pc + Vector3.up * 6.6f, new Vector3(1.9f, 0.5f, 2.1f), trim);
+                solid.Add((pc + Vector3.up * 3.2f, new Vector3(1.6f, 6.4f, 1.8f), 0f));
+                // a leaf of iron bars, hung open against the inside of the wall
+                var hinge = pc + new Vector3(-side * 0.8f, 0f, -0.9f);   // on the inside face
+                float leafW = gapHalf - 0.6f;
+                var leafYaw = -side * 80f;   // swung in, toward the sand
+                var rot = Quaternion.Euler(0f, leafYaw, 0f);
+                for (int b = 0; b <= 5; b++)
+                {
+                    var bp = hinge + rot * new Vector3(-side * leafW * b / 5f, 0f, 0f);
+                    Box(bp + Vector3.up * 1.8f, new Vector3(0.12f, 3.6f, 0.12f), iron);
+                }
+                Box(hinge + rot * new Vector3(-side * leafW * 0.5f, 0f, 0f) + Vector3.up * 3.5f, new Vector3(leafW, 0.14f, 0.14f), iron, new Vector3(0f, leafYaw, 0f));
+                Box(hinge + rot * new Vector3(-side * leafW * 0.5f, 0f, 0f) + Vector3.up * 0.4f, new Vector3(leafW, 0.14f, 0.14f), iron, new Vector3(0f, leafYaw, 0f));
+            }
+            Box(new Vector3(0f, 6.9f, gz), new Vector3(gapHalf * 2f + 2f, 0.9f, 1.8f), stone);   // the lintel
+            Box(new Vector3(0f, 5.6f, gz + 0.95f), new Vector3(1.6f, 2.2f, 0.06f), bannerRed);   // the city's banner over the way in
             Cyl(new Vector3(0, 0.05f, 0), radius * 0.82f, 0.1f, canvas);
-            return Finish("Arena", parent, pos, 0f, Layers.Wall);
+            var go = Finish("Arena", parent, pos, yaw, Layers.Wall);
+            foreach (var (c, sz, pieceYaw) in solid)
+            {
+                var w = new GameObject("Wall Piece"); w.layer = Layers.Wall;
+                w.transform.SetParent(go.transform, false);
+                w.transform.localPosition = c; w.transform.localRotation = Quaternion.Euler(0f, pieceYaw, 0f);
+                w.AddComponent<BoxCollider>().size = sz;
+            }
+            return go;
         }
 
         // ---------------- fortifications ----------------

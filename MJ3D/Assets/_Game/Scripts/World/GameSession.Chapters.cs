@@ -30,6 +30,7 @@ namespace Ashvale.World
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
             Epithet = "";   // signed at the Vellmark guild (Chapter V)
             WorldStash.Clear();
+            Expeditions.Clear();
             PitState = null;
             villageExit = null; villageExitAtCamp = false; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple

@@ -90,7 +90,21 @@ namespace Ashvale.City
             if (g == null || mother == null || vm.enemyPrefab == null) { Debug.LogError("[BellTower] missing gargoyle definitions or the enemy prefab."); return; }
             foreach (var e in nest) if (e != null) Destroy(e.gameObject);
             nest.Clear();
-            for (int i = 0; i < 5; i++)
+            wave = 0;
+            SpawnWave(g, mother);
+            watching = true;
+        }
+
+        /// <summary>The nest comes at you in waves (two, two, then the mother), so there's room on the walk to fight
+        /// them (all five at once piled up and couldn't reach you, the user 2026-11-01).</summary>
+        static readonly int[][] Waves = { new[] { 0, 1 }, new[] { 2, 3 }, new[] { 4 } };
+        int wave;
+
+        void SpawnWave(AI.EnemyDefinition g, AI.EnemyDefinition mother)
+        {
+            var vm = VellmarkManager.Current;
+            if (vm == null || wave >= Waves.Length) return;
+            foreach (int i in Waves[wave])
             {
                 var perch = GameObject.Find(PerchPrefix + i);
                 if (perch == null) continue;
@@ -98,12 +112,19 @@ namespace Ashvale.City
                 if (i == 4) UI.BossBar.Expedition = e;
                 nest.Add(e);
             }
-            watching = true;
+            if (wave > 0) UIMessageEvent.Show(wave == Waves.Length - 1 ? "A shriek from the bell-loft. The nest-mother drops onto the walk." : "More wings in the dark above the bells...", new Color(0.9f, 0.8f, 0.6f));
+            wave++;
         }
 
         void Update()
         {
             if (!watching || nest.Count == 0 || Alive() > 0) return;
+            if (wave < Waves.Length)
+            {
+                var vm = VellmarkManager.Current;
+                SpawnWave(vm != null ? vm.JobEnemy(GargoyleId) : null, vm != null ? vm.JobEnemy(MotherId) : null);
+                return;
+            }
             watching = false;
             nest.Clear();
             UI.BossBar.Expedition = null;

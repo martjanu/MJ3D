@@ -49,6 +49,32 @@ namespace Ashvale.Dialogue
         public string ServiceId { get; set; }
         DialogueChoice tradeChoice, byeChoice;
 
+        /// <summary>
+        /// Who's talking, when they may also be asked about the way and the news (the user, 2026-11-01: people in every
+        /// town talk about your quests and where to find someone, and pass on rumours). Null: not offered. The answers
+        /// come from <see cref="FolkAnswer"/> (key "next" or "news", the speaker's id).
+        /// </summary>
+        public string Folk { get; set; }
+        public static System.Func<string, string, string> FolkAnswer { get; set; }
+        const string FolkAsk = "@folk", FolkNext = "@folk:next", FolkNews = "@folk:news";
+        DialogueNode folkReturn;
+
+        DialogueNode FolkNode(string id)
+        {
+            DialogueChoice C(string text, string next) => new DialogueChoice { text = text, next = next };
+            string back = folkReturn != null ? folkReturn.id : null;
+            switch (id)
+            {
+                case FolkAsk:
+                    return new DialogueNode { id = FolkAsk, line = "Hm? What is it?", choices = new[] { C("Where should I go next?", FolkNext), C("Heard any news?", FolkNews), C("Never mind.", back) } };
+                case FolkNext:
+                case FolkNews:
+                    string line = FolkAnswer != null ? FolkAnswer(id == FolkNext ? "next" : "news", Folk) : null;
+                    return new DialogueNode { id = id, line = string.IsNullOrEmpty(line) ? "Can't help you there." : line, choices = new[] { C("One more thing...", FolkAsk), C("Thanks.", null) } };
+            }
+            return null;
+        }
+
         public DialogueRunner(IDialogueWorld world) { this.world = world; }
 
         /// <summary>
@@ -92,6 +118,19 @@ namespace Ashvale.Dialogue
             if (n.choices != null)
                 foreach (var c in n.choices)
                     if (c != null && Passes(c.conditions) && !StartsBlockedQuest(c.effects) && available.Count < 3) available.Add(c);
+            // the way and the news: one more choice where the talk can end anyway (never in the middle of a story beat)
+            bool folkNode = n.id != null && n.id.StartsWith(FolkAsk);
+            if (!folkNode && !string.IsNullOrEmpty(Folk) && FolkAnswer != null && available.Count < 3)
+            {
+                bool canEnd = available.Count == 0;
+                foreach (var c in available) if (string.IsNullOrEmpty(c.next)) canEnd = true;
+                if (canEnd || n.entry)
+                {
+                    bool wasEmpty = available.Count == 0;
+                    folkReturn = n; available.Add(new DialogueChoice { text = "Something else...", next = FolkAsk });
+                    if (wasEmpty) { if (byeChoice == null) byeChoice = new DialogueChoice { text = "Farewell.", next = null }; available.Add(byeChoice); }
+                }
+            }
             if (!string.IsNullOrEmpty(ServiceId))
             {
                 foreach (var c in available)
@@ -116,7 +155,7 @@ namespace Ashvale.Dialogue
             if (i < 0 || i >= available.Count) return;
             var c = available[i];
             Apply(c.effects);
-            var next = Graph.Find(c.next);
+            var next = c.next != null && c.next.StartsWith(FolkAsk) ? FolkNode(c.next) : Graph.Find(c.next);
             if (next == null || !string.IsNullOrEmpty(RequestedService) || !string.IsNullOrEmpty(RequestedCutscene)) End();
             else Enter(next);
         }

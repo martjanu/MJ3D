@@ -34,6 +34,6 @@ MonoBehaviour:
   - startHour: 22
     spot: home_4
     activity: at home
-  runsService: 
+  runsService: shop_folk_elin
   appearsWithFlag: 
   goneWithFlag: 

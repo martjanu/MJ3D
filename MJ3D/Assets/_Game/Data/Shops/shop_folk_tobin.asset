@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_folk_tobin
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_folk_tobin
+  shopName: Tobin's Kitchen Door
+  keeper: Tobin
+  greeting: Marta doesn't need to know. Something hot?
+  buys: 03000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f502f25ec5133ff449429ccd6d2dcab6, type: 2}
+    min: 2
+    max: 5
+    chance: 1
+    always: 1
+  refreshDays: 2
+  repairs: 0

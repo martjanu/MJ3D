@@ -15,7 +15,7 @@ MonoBehaviour:
   id: q_ch5_see_clerk
   title: A Note on the Board
   description: Nothing on the job board for you yet. The note says to see Odile Sparrow
-    at the Guild gate.
+    in the Guild's hall.
   main: 0
   giver: npc_c5_guild_clerk
   turnInHint: Done.
@@ -23,7 +23,7 @@ MonoBehaviour:
   - kind: 3
     key: npc_c5_guild_clerk
     count: 1
-    text: See Odile Sparrow at the Guild gate
+    text: See Odile Sparrow in the Guild's hall
   reward:
     gold: 0
     xp: 0

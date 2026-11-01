@@ -18,6 +18,8 @@ namespace Ashvale.World
         public string targetScene;
         public string arrivalId;
         public float range = 2.5f;
+        [Tooltip("Only a click right on it counts (no near-miss forgiveness): a room's way out, where a click on the floor nearby must not leave.")]
+        public bool exactClickOnly;
         [Tooltip("Only usable once registered at the guild (the dungeon entrance).")]
         public bool requiresRegistration;
         [Tooltip("If set and this story flag is on, the open message is shown instead (the south gate after the chapter).")]

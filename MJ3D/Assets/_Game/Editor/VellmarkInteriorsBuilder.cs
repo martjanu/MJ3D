@@ -41,7 +41,7 @@ namespace Ashvale.EditorTools
             new Spec { id = "magistracy", kind = Kind.Court, w = 20f, d = 12f, floor = "VM Stone", wall = "VM Stone" },
             new Spec { id = "warehouses", kind = Kind.Warehouse, w = 24f, d = 10f, floor = "VM Planks Dark", wall = "VM Stone Dark" },
             new Spec { id = "smithy", kind = Kind.Smithy, w = 10f, d = 8f, floor = "VM Stone Dark", wall = "VM Brick Dark" },
-            new Spec { id = "guild", kind = Kind.Guild, w = 20f, d = 14f, floor = "VM Planks", wall = "VM Stone" },
+            new Spec { id = "guild", kind = Kind.Guild, w = 26f, d = 18f, floor = "VM Planks", wall = "VM Stone" },   // room to move (the user: a click kept catching the door)
         };
 
         [MenuItem("Ashvale/Chapter 5/Build the Vellmark interiors")]
@@ -84,7 +84,7 @@ namespace Ashvale.EditorTools
                 d.transform.position = Ground(doorAt);
                 d.transform.rotation = Quaternion.LookRotation(new Vector3(front.x, 0f, front.y));
                 var bc = d.AddComponent<BoxCollider>(); bc.size = new Vector3(2.6f, 3f, 1.2f); bc.center = new Vector3(0f, 1.5f, 0f);
-                var door = d.AddComponent<Doorway>(); door.kind = Doorway.Kind.Travel; door.range = 3.2f;
+                var door = d.AddComponent<Doorway>(); door.kind = Doorway.Kind.Travel; door.range = 3.2f; door.exactClickOnly = true;   // a near miss walks, not enters
                 door.targetScene = VellmarkInteriors.Scene; door.arrivalId = VellmarkInteriors.InArrival(s.id);
                 var sp = new GameObject("Spawn - " + VellmarkInteriors.OutArrival(s.id)); sp.transform.SetParent(parent, false);
                 sp.transform.position = Ground(outAt); sp.transform.rotation = Quaternion.LookRotation(new Vector3(front.x, 0f, front.y));
@@ -203,9 +203,12 @@ namespace Ashvale.EditorTools
             // the door: shut in its frame, a click takes you out
             var leaf = BuilderUtil.Shape(PrimitiveType.Cube, "Door Leaf", t, r.c + new Vector3(0f, DoorH / 2f, -hd), new Vector3(DoorW, DoorH, 0.12f), doorM, true); leaf.layer = Layers.Wall;
             var exit = new GameObject("Way Out"); exit.transform.SetParent(t, false); exit.layer = Layers.Interactable;
-            exit.transform.position = r.c + new Vector3(0f, 0f, -hd + 0.5f);
-            var bc = exit.AddComponent<BoxCollider>(); bc.size = new Vector3(DoorW + 0.2f, 3f, 0.6f); bc.center = new Vector3(0f, 1.5f, 0f);
-            var dw = exit.AddComponent<Doorway>(); dw.kind = Doorway.Kind.Travel; dw.range = 3f;
+            // a flat mat on the threshold beyond the door, not a box in the room: a box there caught every click on the floor
+            // near the door (the camera's ray passes through it on its way down); only a click right on the door leaves
+            exit.transform.position = r.c + new Vector3(0f, 0f, -hd - 0.75f);
+            var bc = exit.AddComponent<BoxCollider>(); bc.size = new Vector3(DoorW, 0.12f, 1.2f); bc.center = new Vector3(0f, 0.06f, 0f);
+            var dw = exit.AddComponent<Doorway>(); dw.kind = Doorway.Kind.Travel; dw.range = 3.2f; dw.exactClickOnly = true;
+            BuilderUtil.Shape(PrimitiveType.Cube, "Threshold", t, r.c + new Vector3(0f, 0.02f, -hd - 0.75f), new Vector3(DoorW, 0.04f, 1.2f), M("VM Stone Dark"), false);
             dw.targetScene = GameSession.VellmarkScene; dw.arrivalId = VellmarkInteriors.OutArrival(s.id);
             var sp = new GameObject("Spawn - " + VellmarkInteriors.InArrival(s.id)); sp.transform.SetParent(t, false);
             sp.transform.position = r.c + new Vector3(0f, 0f, -s.d / 2f + 1.6f); sp.AddComponent<SpawnPoint>().id = VellmarkInteriors.InArrival(s.id);
@@ -326,7 +329,8 @@ namespace Ashvale.EditorTools
                     Person(r, "smithy_apprentice", "Kit Ember", "Apprentice Smith", "smith", 0f, 0.2f, 0f, "minding the forge");
                     break;
                 case "guild":
-                    Person(r, "guild_steward", "Old Brannagh", "Hall Steward", "official", 0f, D - 1.15f, 180f, "keeping the hall");
+                    Spot(r, VellmarkInteriors.GuildDeskSpot, 0f, D - 1.15f, 180f);   // Odile Sparrow, behind the clerk's desk
+                    Person(r, "guild_steward", "Old Brannagh", "Hall Steward", "official", -W + 1.6f, D - 2.6f, 120f, "keeping the hall");
                     Person(r, "guild_sella", "Sella Quickfoot", "Adventurer", "rogue_f", 6.0f, -1.0f, 270f, "between jobs");
                     Person(r, "guild_borin", "Borin Ash", "Adventurer", "warrior_b", 0.4f, -2.7f, 90f, "between jobs");
                     break;
@@ -466,7 +470,16 @@ namespace Ashvale.EditorTools
                 case Kind.Guild:
                     // the clerk's long desk at the back, the job board, long tables for the parties, the guild's books
                     Put(r, "SR_Counter", -1.3f, D - 2.0f, 180f); Put(r, "SR_Counter", 1.3f, D - 2.0f, 180f);
-                    Put(r, "JobBoard", -W + 3.5f, D - 0.5f, 180f);
+                    // the job board, here in the hall where Odile sends you (the user, 2026-11-01: "I have to look at the
+                    // board, but there's no board"): the same board as the one in the yard
+                    var board = Put(r, "JobBoard", -W + 3.5f, D - 0.5f, 180f);
+                    if (board != null)
+                    {
+                        var click = new GameObject("Job Board"); click.transform.SetParent(r.t, false); click.layer = Layers.Interactable;
+                        click.transform.position = r.c + new Vector3(-W + 3.5f, 0f, D - 0.9f);
+                        var cc = click.AddComponent<BoxCollider>(); cc.size = new Vector3(2.4f, 2.6f, 0.6f); cc.center = new Vector3(0f, 1.3f, 0f);
+                        click.AddComponent<GuildBoard>();
+                    }
                     for (int i = 0; i < 2; i++)
                     {
                         float z = -1.0f - i * 3.4f;

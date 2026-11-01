@@ -66,8 +66,11 @@ namespace Ashvale.Player
             // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
             if (Dungeon.DungeonManager.Current.IsHold) session.Travel(World.GameSession.GhostShipScene, World.GameSession.ArriveScrollDeck);   // up to the tent on the galleon's deck
             else if (Dungeon.DungeonManager.Current.dungeonId == "mine") session.Travel(World.GameSession.GreyspineScene, Mountain.MineEntrance.ExitArrival);   // out to the mine's mouth, by Emberfall
+            // Vellmark's catacombs: up to the graveyard, in the city (it used to fall through to the Sunscar's Sunwell, the user 2026-11-01)
+            else if (Dungeon.DungeonManager.Current.exitScene == World.GameSession.VellmarkScene) session.Travel(World.GameSession.VellmarkScene, Dungeon.DungeonManager.Current.exitArrival);
             else if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);
-            else session.Travel(World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
+            // the Hollow: Ashvale — as the chapter has it (Chapter IX's ninth descent comes up in the ruins, as its stairs do)
+            else session.Travel(Dungeon.DungeonManager.Current.Ninth ? World.GameSession.AshvaleRuinsScene : World.GameSession.TownScene, World.GameSession.ArriveFromDungeon);
             return true;
         }
 

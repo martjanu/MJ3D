@@ -25,6 +25,8 @@ namespace Ashvale.Npc
         public static readonly List<NpcBrain> All = new List<NpcBrain>();
         /// <summary>A place's own say over the day's schedule (Vellmark's festival keeps the stallholders at their stalls).</summary>
         public static System.Func<NpcDefinition, float, ScheduleEntry, ScheduleEntry> AdjustSchedule;
+        /// <summary>A place's say over who goes in at a spot (Vellmark's big buildings: their rooms are another scene).</summary>
+        public static System.Func<NpcBrain, NpcSpot, bool> EntersBuilding;
 
         NavMeshAgent agent;
         NpcSpot spot;
@@ -181,9 +183,10 @@ namespace Ashvale.Npc
             }
             else stuckFor = 0f;
             if (AtSpot && spot.lieAt != null) { LieDown(); return; }
-            if (AtSpot && spot.home) GoInside(true);
+            bool goesIn = spot.home || (EntersBuilding != null && EntersBuilding(this, spot));
+            if (AtSpot && goesIn) GoInside(true);
             // the door spot itself may sit just off the NavMesh: close enough and stopped also counts
-            else if (spot.home && d < 1.8f && agent.isOnNavMesh && !agent.pathPending && agent.remainingDistance < 0.6f) GoInside(true);
+            else if (goesIn && d < 1.8f && agent.isOnNavMesh && !agent.pathPending && agent.remainingDistance < 0.6f) GoInside(true);
         }
 
         // ---------------- home ----------------
@@ -384,6 +387,6 @@ namespace Ashvale.Npc
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); FallbackTalk = null; AdjustSchedule = null; }
+        static void ResetStatics() { All.Clear(); FallbackTalk = null; AdjustSchedule = null; EntersBuilding = null; }
     }
 }

@@ -22,8 +22,8 @@ MonoBehaviour:
   dialogue: {fileID: 11400000, guid: 27375c922c8bbd844bbe4d0d50f6a908, type: 2}
   schedule:
   - startHour: 0
-    spot: vm_guild_clerk
-    activity: at the Guild gate
+    spot: vm_guild_desk
+    activity: at her desk in the Guild hall
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

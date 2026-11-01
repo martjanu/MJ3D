@@ -30,6 +30,7 @@ namespace Ashvale.Player
             {
                 var c = hits[i].collider;
                 if (c == null) continue;
+                if (c.TryGetComponent(out World.Doorway door) && door.exactClickOnly) continue;   // a way out: a near miss is a click on the floor
                 Vector3 centre = c.bounds.center;
                 float perp = Vector3.Cross(ray.direction, centre - ray.origin).magnitude;
                 float score = perp;

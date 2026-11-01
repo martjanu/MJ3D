@@ -31,6 +31,6 @@ MonoBehaviour:
   - startHour: 24
     spot: inn_kitchen
     activity: cooking
-  runsService: 
+  runsService: shop_folk_tobin
   appearsWithFlag: 
   goneWithFlag: 

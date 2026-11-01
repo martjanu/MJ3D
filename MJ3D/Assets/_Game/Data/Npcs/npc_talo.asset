@@ -25,6 +25,6 @@ MonoBehaviour:
   - startHour: 0
     spot: talo_pool
     activity: by the pool
-  runsService: 
+  runsService: shop_folk_talo
   appearsWithFlag: 
   goneWithFlag: 

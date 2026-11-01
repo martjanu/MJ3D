@@ -22,8 +22,9 @@ namespace Ashvale.City
         public static readonly System.Collections.Generic.Dictionary<string, string> IndoorHosts = new System.Collections.Generic.Dictionary<string, string>
         {
             { VellmarkStory.Innkeeper, "harbour_inn" },   // Hettie Brine, behind the Drowned Gull's counter
+            { VellmarkStory.Clerk, "guild" },             // Odile Sparrow, at the clerk's desk in the Guild's hall (the user: the guild is where you get work)
         };
-        public const string InnCounterSpot = "vm_inn_counter";
+        public const string InnCounterSpot = "vm_inn_counter", GuildDeskSpot = "vm_guild_desk";
 
         [System.Serializable]
         public struct Room { public string id, title; public Vector3 centre; public Vector2 size; public VellmarkMap.District district; }
@@ -32,6 +33,8 @@ namespace Ashvale.City
         public static VellmarkInteriors Current { get; private set; }
         /// <summary>The room the hero stands in (by position), or -1.</summary>
         public int RoomIndex { get; private set; } = -1;
+        /// <summary>The room the hero is in (<c>harbour_inn</c>, <c>cathedral</c>, ...), or null.</summary>
+        public string RoomId => RoomIndex >= 0 ? rooms[RoomIndex].id : null;
         public VellmarkMap.District District => RoomIndex >= 0 ? rooms[RoomIndex].district : VellmarkMap.District.OldTown;
 
         /// <summary>The city's people and where their spots are (baked by the builder from the Vellmark scene), so the
@@ -40,8 +43,10 @@ namespace Ashvale.City
         public string[] spotIds;
         public Vector3[] spotPositions;
 
-        void Awake() { Current = this; Economy.CityTax.Active = true; TownTalk.Register(); }   // still Vellmark: its taxes and its talk hold indoors
-        void OnDestroy() { if (Current == this) { Current = null; Economy.CityTax.Active = false; TownTalk.Unregister(); } }
+        // still Vellmark: its taxes, its talk and its story's dialogue actions hold indoors (Odile registers you in the
+        // Guild's hall: without them "Sign me up" did nothing, the user 2026-11-01)
+        void Awake() { Current = this; Economy.CityTax.Active = true; TownTalk.Register(); VellmarkStory.Register(); }
+        void OnDestroy() { if (Current == this) { Current = null; Economy.CityTax.Active = false; TownTalk.Unregister(); VellmarkStory.Unregister(); } }
 
         /// <summary>The door in the city of the building you're in (where directions are given from).</summary>
         public Vector3 CityDoor
@@ -73,6 +78,17 @@ namespace Ashvale.City
             return false;
         }
 
+        /// <summary>The city door of the room a point inside this scene belongs to.</summary>
+        public Vector3 CityDoorOf(Vector3 inside)
+        {
+            if (rooms != null)
+                foreach (var r in rooms)
+                    if (Mathf.Abs(inside.x - r.centre.x) <= r.size.x * 0.5f + 3f && Mathf.Abs(inside.z - r.centre.z) <= r.size.y * 0.5f + 3f)
+                        foreach (var l in VellmarkMap.Landmarks)
+                            if (l.id == r.id) { var e = VellmarkMap.Entrance(l, out _); return new Vector3(e.x, 0f, e.y); }
+            return CityDoor;
+        }
+
         /// <summary>Is this one of the room-keepers here (standing right by you, as far as directions go)?</summary>
         public static bool IsIndoors(Npc.NpcBrain n) => Current != null && n != null && n.gameObject.scene == Current.gameObject.scene;
 
@@ -90,10 +106,59 @@ namespace Ashvale.City
                 if (spawn != null) GameSession.PlaceHero(spawn.transform.position, spawn.transform.eulerAngles.y);
             }
             Track();
+            VellmarkStory.CatchUp();
             if (session != null) session.Arrived(RoomIndex >= 0 ? rooms[RoomIndex].title : "Vellmark", "Vellmark");
         }
 
-        void Update() => Track();
+        void Update()
+        {
+            Track();
+            if (Time.time >= nextVisits) { nextVisits = Time.time + 3f; Visits(); }
+        }
+
+        // ---------------------------------------------------------------- the city's people, come in
+
+        readonly System.Collections.Generic.Dictionary<string, Npc.NpcBrain> visitors = new System.Collections.Generic.Dictionary<string, Npc.NpcBrain>();
+        float nextVisits;
+
+        /// <summary>Whoever's day has them in one of these buildings right now is in its room (BuildingVisits); when it
+        /// takes them out again they go (and turn up in the street).</summary>
+        void Visits()
+        {
+            if (cityPeople == null || rooms == null || GameSession.Current == null) return;
+            float hour = GameSession.Current.Clock.Hour;
+            foreach (var d in cityPeople)
+            {
+                if (d == null) continue;
+                var entry = d.Current(hour);
+                if (Npc.NpcBrain.AdjustSchedule != null) entry = Npc.NpcBrain.AdjustSchedule(d, hour, entry);
+                string room = BuildingVisits.GoesIn(d, entry.spot, entry.activity) ? BuildingVisits.RoomOfDoor(entry.spot) : null;
+                visitors.TryGetValue(d.id, out var here);
+                if (room == null) { if (here != null) { Destroy(here.gameObject); visitors.Remove(d.id); } continue; }
+                if (here != null || !d.PresentNow(GameSession.Current.Flags)) continue;
+                int ri = System.Array.FindIndex(rooms, r => r.id == room);
+                if (ri < 0) continue;
+                visitors[d.id] = Npc.NpcSpawner.Spawn(d, transform, PlaceIn(rooms[ri], d.id), true);
+            }
+        }
+
+        /// <summary>A free place in the room for this person (the same each time: a hash of their id).</summary>
+        Vector3 PlaceIn(Room r, string id)
+        {
+            var rng = new System.Random(TownTalk.Hash(id));
+            Vector3 best = r.centre; float bestGap = -1f;
+            for (int k = 0; k < 24; k++)
+            {
+                var p = r.centre + new Vector3(((float)rng.NextDouble() - 0.5f) * r.size.x * 0.8f, 0f, ((float)rng.NextDouble() - 0.5f) * r.size.y * 0.6f);
+                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 0.8f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                // room to stand: as far as can be from everyone already here
+                float gap = float.MaxValue;
+                foreach (var n in Npc.NpcBrain.All) if (n != null && n.gameObject.scene == gameObject.scene) gap = Mathf.Min(gap, Vector3.Distance(n.transform.position, hit.position));
+                if (gap > 1.2f) return hit.position;
+                if (gap > bestGap) { bestGap = gap; best = hit.position; }
+            }
+            return best;
+        }
 
         void Track()
         {

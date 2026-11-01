@@ -116,6 +116,15 @@ namespace Ashvale.City
         }
 
         /// <summary>Collect a finished job's pay: the levy owed comes out of it, and the third job of a tier raises the rank.</summary>
+        /// <summary>Odile Sparrow pays every finished job when you speak to her (the user, 2026-11-01: the reward comes from
+        /// the guild's person, not the board). Returns how many were paid.</summary>
+        public static int CollectAll()
+        {
+            int n = 0;
+            foreach (var tier in new[] { TierC, TierB }) foreach (var j in tier) if (State(j) == QuestState.Complete && Collect(j)) n++;
+            return n;
+        }
+
         public static bool Collect(Job j)
         {
             var s = S; if (s == null || State(j) != QuestState.Complete) return false;

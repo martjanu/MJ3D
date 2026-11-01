@@ -29,7 +29,12 @@ namespace Ashvale.World
             { "item_hold_chart", 4 }, { "item_chart_leaf_f2", 4 }, { "item_chart_leaf_f3", 4 }, { "item_chart_leaf_f4", 4 }, { "item_chart_leaf_f5", 4 },
             { "item_chart_leaf_f6", 4 }, { "item_chart_leaf_f7", 4 }, { "item_chart_leaf_f8", 4 }, { "item_chart_leaf_f9", 4 }, { "item_chart_leaf_f10", 4 },
             { "item_chart_leaf_f11", 4 }, { "item_chart_leaf_f12", 4 },
+            // ...and what only the galleon needed (the user, 2026-11-01): the sanity tea, the holy bombs for its dead, the
+            // pitch and planks for the boat
+            { "item_salt_tea", 4 }, { "item_holy_bomb", 4 }, { "item_ship_pitch", 4 }, { "item_ship_plank", 4 },
         };
+        /// <summary>Raised when the list grows, so saves past a chapter's purge are cleaned again (v2: Chapter IV's consumables).</summary>
+        const int Version = 2;
 
         /// <summary>The chapter the save is in (by the chapter-start flags).</summary>
         public static int Current(Dialogue.StoryFlags f) =>
@@ -48,13 +53,20 @@ namespace Ashvale.World
             if (s == null || TitleScene.Active) return;
             var hero = Hero.Current;
             if (hero == null || !hero.TryGetComponent(out HeroInventory inv)) return;
+            // out of the Pit (Chapter VII on): the things hidden when he was taken come back
+            if (WorldStash.PitCache.Count > 0 && s.Flags.Has(Wildwood.WildwoodStory.Started) && !Cinematics.Cutscene.Active)
+            {
+                int back = WorldStash.ReturnPitCache(hero);
+                if (back > 0) Core.UIMessageEvent.Show("The things you hid when they took you are back in your hands (" + back + ").", new Color(0.95f, 0.85f, 0.55f));
+            }
             int ch = Current(s.Flags);
-            string flag = "items_purged_ch" + ch;
+            string flag = "items_purged_ch" + ch + (Version > 1 ? "_v" + Version : "");
             if (ch <= 1 || s.Flags.Has(flag)) return;
             int n = inv.RemoveWhere(d => Stale(d, ch));
             for (int i = WorldStash.Storage.Count - 1; i >= 0; i--)
                 if (Stale(WorldStash.Storage[i].Definition, ch)) { WorldStash.Storage.RemoveAt(i); n++; }
             s.Flags.Set(flag, true);
+            if (n > 0) Core.UIMessageEvent.Show("What belonged to the last chapter's journey is gone from your pack.", new Color(0.8f, 0.8f, 0.75f));
             if (n > 0) Debug.Log("[Chapter items] chapter " + ch + ": " + n + " item(s) from earlier chapters removed");
         }
     }

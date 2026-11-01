@@ -148,6 +148,7 @@ namespace Ashvale.Audio
                 var at = hero != null ? hero.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
                 FireSound.UpdateAll(at, GameSettings.MasterVolume * GameSettings.EffectsVolume);
                 WaterSound.UpdateAll(at, GameSettings.MasterVolume * GameSettings.EffectsVolume);   // and the running water
+                PeopleSounds.Tick(at, UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);   // someone laughs, someone coughs
             }
         }
 
@@ -205,7 +206,12 @@ namespace Ashvale.Audio
                     case City.VellmarkMap.District.Rookery: m = MusicKind.VmRookery; break;
                     default: m = night ? MusicKind.VellmarkNight : MusicKind.VellmarkDay; break;
                 }
-                a = indoors ? AmbienceKind.None : d == City.VellmarkMap.District.Harbour ? (night ? AmbienceKind.SeaNight : AmbienceKind.Sea) : night ? AmbienceKind.Night : AmbienceKind.Village;
+                if (indoors && City.VellmarkInteriors.Current != null) m = RoomMusic(City.VellmarkInteriors.Current.RoomId, m);   // each kind of building its own air
+                // indoors: voices in the inns, the flophouse and the Guild's hall; outdoors by day the crowd's murmur
+                // (the harbour keeps its sea)
+                string room = indoors && City.VellmarkInteriors.Current != null ? City.VellmarkInteriors.Current.RoomId : null;
+                bool voices = room == "harbour_inn" || room == "market_inn" || room == "guild_inn" || room == "flophouse" || room == "guild";
+                a = indoors ? (voices ? AmbienceKind.Tavern : AmbienceKind.None) : d == City.VellmarkMap.District.Harbour ? (night ? AmbienceKind.SeaNight : AmbienceKind.Sea) : night ? AmbienceKind.Night : AmbienceKind.Crowd;
             }
             else if (scene == "Temple" || scene == "Canyon" || scene == City.CatacombsJob.Scene)
             {
@@ -418,6 +424,22 @@ namespace Ashvale.Audio
             else if (e.what == "phase") Play(SfxKind.BossRoar, 0.8f, 1.15f);
             else if (e.what == "dead") { bossFight = false; nextCheck = 0f; Play(SfxKind.Victory); }
             else if (e.what == "gone") { bossFight = false; nextCheck = 0f; }   // it gave up (no victory fanfare)
+        }
+
+        /// <summary>A Vellmark room's own tune by the kind of building (the user, 2026-11-01); else <paramref name="fallback"/>.</summary>
+        public static MusicKind RoomMusic(string room, MusicKind fallback)
+        {
+            switch (room)
+            {
+                case "harbour_inn": case "market_inn": case "guild_inn": return MusicKind.VmInn;
+                case "grand_hotel": return MusicKind.VmHotel;
+                case "flophouse": return MusicKind.VmFlophouse;
+                case "cathedral": return MusicKind.VmCathedral;
+                case "cityhall": case "magistracy": return MusicKind.VmHall;
+                case "warehouses": case "smithy": return MusicKind.VmWorks;
+                case "guild": return MusicKind.VmGuildHall;
+                default: return fallback;
+            }
         }
     }
 }

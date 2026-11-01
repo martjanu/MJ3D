@@ -62,6 +62,15 @@ namespace Ashvale.City
             DialogueActions.Register(TrialLaterAction, () => Restart(TalkTrialQuest));   // "not now": the trial waits in the log
             DialogueActions.Register(TrialHeardAction, () => { });                        // (the talk quest closes itself as she speaks)
             EventBus.Unsubscribe<QuestUpdatedEvent>(OnQuest); EventBus.Subscribe<QuestUpdatedEvent>(OnQuest);
+            EventBus.Unsubscribe<Npc.TalkRequestedEvent>(OnTalk); EventBus.Subscribe<Npc.TalkRequestedEvent>(OnTalk);
+        }
+
+        /// <summary>Speak to Odile and she pays what the guild owes you for finished jobs, before anything else.</summary>
+        static void OnTalk(Npc.TalkRequestedEvent e)
+        {
+            if (e.npc == null || e.npc.Definition == null || e.npc.Definition.id != Clerk) return;
+            int n = GuildJobs.CollectAll();
+            if (n > 0) UIMessageEvent.Show("Odile counts out your pay" + (n > 1 ? " for " + n + " jobs" : "") + ", less the guild's cut.", new Color(1f, 0.85f, 0.35f));
         }
 
         /// <summary>The "talk to ..." quests hand themselves in as soon as they're done (talking to that person was the point).</summary>
@@ -89,7 +98,7 @@ namespace Ashvale.City
             if (s.Quests.StateOf(q) == QuestState.Active) return;
             Restart(q);
             UIMessageEvent.Show(q == SeeVesnaQuest ? "A note on the board, in red ink: \"Levy owing? See Vesna Crane at the Guild gate.\""
-                                                   : "A note pinned for you: \"Nothing here for you yet — see Odile Sparrow at the Guild gate.\"", new Color(0.95f, 0.85f, 0.55f));
+                                                   : "A note pinned for you: \"Nothing here for you yet — see Odile Sparrow in the Guild's hall.\"", new Color(0.95f, 0.85f, 0.55f));
         }
 
         public static void Unregister()
@@ -102,6 +111,7 @@ namespace Ashvale.City
             DialogueActions.Unregister(TrialLaterAction);
             DialogueActions.Unregister(TrialHeardAction);
             EventBus.Unsubscribe<QuestUpdatedEvent>(OnQuest);
+            EventBus.Unsubscribe<Npc.TalkRequestedEvent>(OnTalk);
         }
 
         /// <summary>Walking off the boat: the harbour's first demand is the first quest (once).</summary>
@@ -109,6 +119,15 @@ namespace Ashvale.City
         {
             var s = S; if (s == null) return;
             if (s.Quests.StateOf(SaltQuest) == QuestState.Unavailable) s.StartQuest(SaltQuest);
+            CatchUp();
+        }
+
+        /// <summary>A game that slept at the Drowned Gull before the chain existed (2026-11-01) still gets "Rank E".</summary>
+        public static void CatchUp()
+        {
+            var s = S; if (s == null) return;
+            if (s.Quests.StateOf(SaltQuest) == QuestState.TurnedIn && s.Quests.StateOf(RankQuest) == QuestState.Unavailable && !s.Flags.Has(Registered))
+                s.StartQuest(RankQuest);
         }
 
         /// <summary>With nothing on: who gives the next piece of work (the user, 2026-11-01: always make clear where the next
@@ -117,7 +136,7 @@ namespace Ashvale.City
         {
             var s = S;
             if (s != null && !s.Flags.Has(HarbourPaid)) { why = "Harbourmaster Quint on the arrival pier wants his fee"; return HarbourMaster; }
-            why = "Odile Sparrow at the Adventurers' Guild gate hands out the work";
+            why = "Odile Sparrow, at her desk in the Adventurers' Guild hall, hands out the work";
             return Clerk;
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: q_ch5_talk_trial
   title: The Trial, Later
   description: You turned down the guild's trial for now. When you've the coin and
-    the nerve, Odile Sparrow at the Guild gate will sign you up.
+    the nerve, Odile Sparrow in the Guild's hall will sign you up.
   main: 0
   giver: npc_c5_guild_clerk
   turnInHint: Done.

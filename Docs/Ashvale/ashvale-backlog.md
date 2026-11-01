@@ -3,6 +3,11 @@
 The work that is waiting. Gathered 2026-11-01 from the dev status and the plans. Newest first within each group.
 When a job is done, remove it here and add a dated section to `ashvale-dev-status.md`.
 
+**Rule (the user, 2026-11-01):**
+- Jobs in this backlog are **never taken up automatically**. A session starts a backlog job only when the user tells it
+  to.
+- Adding to the backlog, or asking questions about a job, is fine.
+
 ## Waiting for the user's go-ahead
 1. **Interiors: every chapter its own** (planned 2026-11-01): `ashvale-interiors-plan.md`.
    - Vellmark first: 11 buildings, each in its own gothic style, modelled in Blender. Today they use the Saltreach set.
@@ -11,6 +16,10 @@ When a job is done, remove it here and add a dated section to `ashvale-dev-statu
      tables.
    - Renders are approved in one batch at the end. **The user will say when to start.**
 2. **Voice-over** (memory rule): only at the very end, once the whole story's text is final. Kokoro TTS is recommended.
+
+## Done 2026-11-01
+Jobs 13–30 were done in one go (see the dev status, 2026-11-01). The user approved Nyx's wounded eye (16) and the room
+music (17) as they are. Still to see in a real play-through: the HDRI skies (18) and the people's sounds (20).
 
 ## For the user to do
 3. **Steamworks:** create the achievements made since the last upload: Chapters VIII–IX (10), X (5), XI (6) and XII (7),

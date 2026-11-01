@@ -33,6 +33,6 @@ MonoBehaviour:
   - startHour: 21.5
     spot: home_2
     activity: at home
-  runsService: 
+  runsService: shop_folk_hobb
   appearsWithFlag: 
   goneWithFlag: 

@@ -28,7 +28,7 @@ namespace Ashvale.City
             { "ch5_trial_won", "npc:" + VellmarkStory.Mira },
             // guild jobs
             { FogRunnersJob.Beaten, "spot:" + FogRunnersJob.LandingSpot },
-            { FogRunnersJob.Resolved, "npc:npc_c5_ada_rook" },
+            { FogRunnersJob.Resolved, "npc:npc_c5_ada_rook|spot:" + FogRunnersJob.LandingSpot },   // she's there only once her lookouts are down
             { BellTowerJob.Cleared, "site:" + BellTowerJob.DoorSite },
             { CatacombsJob.Cleared, "site:" + CatacombsJob.GateSite },
             { RiverJob.EelsDone, "spot:" + RiverJob.DockSpot },
@@ -44,7 +44,7 @@ namespace Ashvale.City
             { MissingJob.SentToYsolde, "npc:npc_c5_bettany" },
             { MissingJob.Heard, "npc:npc_c5_ysolde" },
             { GreyWagonsJob.Beaten, "site:" + GreyWagonsJob.WagonSite },
-            { GreyWagonsJob.Resolved, "npc:npc_c5_corra_flint" },
+            { GreyWagonsJob.Resolved, "npc:npc_c5_corra_flint|site:" + GreyWagonsJob.WagonSite },
             { Duels.KaelWonFlag, "npc:" + UnbeatenJob.Kael },
             // Ruler's Day
             { RulersDay.EnteredFlag, "npc:" + VellmarkStory.Clerk },
@@ -97,7 +97,20 @@ namespace Ashvale.City
             return Resolve(target, out at, out what);
         }
 
+        /// <summary>A target, or a few separated by '|' tried in turn (a person not there yet → their place).</summary>
         static bool Resolve(string target, out Vector3 at, out string what)
+        {
+            at = Vector3.zero; what = null;
+            if (string.IsNullOrEmpty(target)) return false;
+            if (target.IndexOf('|') >= 0)
+            {
+                foreach (var part in target.Split('|')) if (ResolveOne(part, out at, out what)) return true;
+                return false;
+            }
+            return ResolveOne(target, out at, out what);
+        }
+
+        static bool ResolveOne(string target, out Vector3 at, out string what)
         {
             at = Vector3.zero; what = null;
             if (string.IsNullOrEmpty(target)) return false;
@@ -111,7 +124,14 @@ namespace Ashvale.City
             {
                 case "npc":
                     foreach (var n in NpcBrain.All)
-                        if (n != null && n.isActiveAndEnabled && n.Definition != null && n.Definition.id == id) { at = n.transform.position; what = n.DisplayName; return true; }
+                        if (n != null && n.isActiveAndEnabled && n.Definition != null && n.Definition.id == id)
+                        {
+                            what = n.DisplayName;
+                            // gone into one of the big buildings: the middle of it (the way shown is its door)
+                            string room = n.Inside ? BuildingVisits.RoomOfDoor(n.Activity.spot) : null;
+                            if (room != null) foreach (var l in VellmarkMap.Landmarks) if (l.id == room) { at = Ground(l.at); return true; }
+                            at = n.transform.position; return true;
+                        }
                     // someone who keeps a room indoors: the middle of their building (the way shown is its door)
                     if (VellmarkInteriors.IndoorHosts.TryGetValue(id, out var building))
                         foreach (var l in VellmarkMap.Landmarks)
@@ -141,9 +161,25 @@ namespace Ashvale.City
             {
                 if (!VellmarkMap.InFootprint(l, t, 0.5f) || VellmarkMap.InFootprint(l, f, 1.5f)) continue;
                 entrance = true;
-                return Ground(VellmarkMap.Entrance(l, out _));   // its door, where its avenue starts
+                var door = Door(l.id);   // the building's own door (the Guild's hall stands back in its yard)
+                return door != null ? door.position : Ground(VellmarkMap.Entrance(l, out _));
             }
             return target;
+        }
+
+        static readonly Dictionary<string, Transform> doors = new Dictionary<string, Transform>();
+        static readonly HashSet<string> doorMisses = new HashSet<string>();
+
+        /// <summary>The door into a building's room ("Door &lt;landmark&gt;" under the city's Interior Doors), or null.</summary>
+        static Transform Door(string landmark)
+        {
+            if (doors.TryGetValue(landmark, out var t) && t != null) return t;
+            int scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            if (doorMisses.Contains(scene + "/" + landmark)) return null;   // looked already in this scene (a building with no room)
+            var go = GameObject.Find("Door " + landmark);
+            if (go == null) { doorMisses.Add(scene + "/" + landmark); return null; }
+            doors[landmark] = go.transform;
+            return go.transform;
         }
 
         static readonly List<JobSite> sites = new List<JobSite>();

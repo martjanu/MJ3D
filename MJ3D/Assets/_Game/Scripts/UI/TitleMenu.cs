@@ -115,6 +115,15 @@ namespace Ashvale.UI
             float y = 0f;
             continueItem = mainGroup.Add(MenuStyle.MenuItem(mainView, "Continue", 0f, y, ColW, OnContinue, 21));
             y += ItemH;
+            // a finished story can't be continued: the slot reads "Story complete" (the user, 2026-11-01)
+            if (save != null && Throne.GameEnd.IsComplete(save.flags))
+            {
+                continueItem.Interactable = false;
+                var done = MenuStyle.Label("Story Complete", mainView, "Story complete  ·  " + Played(save) + ". Start a new game, or delete the slot to free it.", MenuStyle.BodyItalic, 16, MenuStyle.TextMuted);
+                done.horizontalOverflow = HorizontalWrapMode.Wrap;
+                MenuStyle.At(done, 28f, y, ColW - 28f, 44f);
+                y += 52f;
+            }
             if (save == null)
             {
                 continueItem.Interactable = false;
@@ -208,8 +217,9 @@ namespace Ashvale.UI
                 bool full = d != null;
                 var item = slotsGroup.Add(MenuStyle.MenuItem(slotsView, "", 0f, y, full ? ColW - DeleteW - 6f : ColW, () => PickSlot(slot), 17, 38f));
                 item.SetPlainText("Slot " + slot + "  ·  " + (full ? (string.IsNullOrEmpty(d.heroName) ? "Adventurer" : d.heroName) : "empty"));
-                item.Interactable = full || forNew;
-                var info = MenuStyle.Label("Slot Info", slotsView, full ? "Level " + Mathf.Max(1, d.hero.level) + "  ·  " + ChapterName(d) + " · " + PlaceName(d) : forNew ? "A new adventure starts here." : "", MenuStyle.BodyItalic, 14, MenuStyle.TextMuted);
+                bool finished = full && Throne.GameEnd.IsComplete(d.flags);
+                item.Interactable = (full && (!finished || forNew)) || forNew;   // a finished story: can be overwritten or deleted, not loaded
+                var info = MenuStyle.Label("Slot Info", slotsView, finished ? "Story complete  ·  " + Played(d) + "  ·  Level " + Mathf.Max(1, d.hero.level) : full ? "Level " + Mathf.Max(1, d.hero.level) + "  ·  " + ChapterName(d) + " · " + PlaceName(d) : forNew ? "A new adventure starts here." : "", MenuStyle.BodyItalic, 14, MenuStyle.TextMuted);
                 info.horizontalOverflow = HorizontalWrapMode.Overflow;
                 MenuStyle.At(info, 28f, y + 38f, ColW - 28f, 22f);
                 if (full) slotsGroup.Add(MenuStyle.MenuItem(slotsView, "Delete", ColW - DeleteW, y, DeleteW, () => AskDelete(slot, d), 15, 38f));
@@ -225,6 +235,7 @@ namespace Ashvale.UI
             if (!slotsForNew)
             {
                 var d = SaveSystem.Read(path); if (d == null) return;
+                if (Throne.GameEnd.IsComplete(d.flags)) { Audio.AudioDirector.Play(Audio.SfxKind.Refuse, 0.7f); return; }   // the story is over
                 SaveSystem.ActiveSlot = slot;
                 StartCoroutine(StartGame(true, d.heroName));
                 return;
@@ -396,9 +407,17 @@ namespace Ashvale.UI
 
         void Back() => Show(mainView, mainGroup);
 
+        /// <summary>"12 h 40 min played".</summary>
+        static string Played(SaveData d)
+        {
+            float sec = d != null && d.statistics != null ? d.statistics.playSeconds : 0f;
+            int h = Mathf.FloorToInt(sec / 3600f), m = Mathf.FloorToInt(sec % 3600f / 60f);
+            return (h > 0 ? h + " h " : "") + m + " min played";
+        }
+
         void OnContinue()
         {
-            if (save == null) return;
+            if (save == null || Throne.GameEnd.IsComplete(save.flags)) return;
             StartCoroutine(StartGame(true, save.heroName));
         }
 

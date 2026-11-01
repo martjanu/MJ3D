@@ -35,20 +35,45 @@ namespace Ashvale.World
         public static readonly List<ItemInstance> Confiscated = new List<ItemInstance>();
         public static int ConfiscatedGold { get; private set; }
 
-        /// <summary>Take everything the hero has into the confiscated store (gone for the player, kept in the save).</summary>
-        public static int Confiscate(Player.Hero hero)
+        /// <summary>What the hero hid when taken (at most <see cref="PitCacheSize"/>): back in his hands after the Pit.</summary>
+        public static readonly List<ItemInstance> PitCache = new List<ItemInstance>();
+        public const int PitCacheSize = 5;
+
+        /// <summary>Take everything the hero has into the confiscated store (gone for the player, kept in the save) — but
+        /// the things in <paramref name="keep"/>, which go into the hidden cache instead (the user, 2026-11-01).</summary>
+        public static int Confiscate(Player.Hero hero, ICollection<ItemInstance> keep = null)
         {
             if (hero == null || !hero.TryGetComponent(out Player.HeroInventory inv)) return 0;
             var taken = inv.TakeEverything(out int gold);
-            Confiscated.AddRange(taken);
+            foreach (var it in taken)
+            {
+                bool hidden = false;
+                if (keep != null && PitCache.Count < PitCacheSize) foreach (var k in keep) if (ReferenceEquals(k, it)) { hidden = true; break; }
+                if (hidden) PitCache.Add(it); else Confiscated.Add(it);
+            }
             ConfiscatedGold += gold;
             return taken.Count;
+        }
+
+        /// <summary>Out of the Pit: the hidden things back in the bag (what won't fit is set down at his feet). Returns how many.</summary>
+        public static int ReturnPitCache(Player.Hero hero)
+        {
+            if (hero == null || PitCache.Count == 0 || !hero.TryGetComponent(out Player.HeroInventory inv)) return 0;
+            int n = 0;
+            foreach (var it in PitCache)
+            {
+                if (inv.Bag.CanAddAll(it)) inv.Add(it);
+                else Interaction.DroppedPile.Drop(hero.transform.position, hero.transform.forward, it);
+                n++;
+            }
+            PitCache.Clear();
+            return n;
         }
         static readonly List<PileData> piles = new List<PileData>();
         static bool skipSnapshot;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); Confiscated.Clear(); ConfiscatedGold = 0; piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
+        static void Reset() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); Confiscated.Clear(); ConfiscatedGold = 0; PitCache.Clear(); piles.Clear(); skipSnapshot = false; SceneManager.sceneLoaded -= OnSceneLoaded; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded -= OnSceneLoaded; SceneManager.sceneLoaded += OnSceneLoaded; }
@@ -56,7 +81,7 @@ namespace Ashvale.World
         public static double Now => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.TotalMinutes : 0d;
 
         /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
-        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene;
+        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene || scene == GameSession.GhostShipScene;
 
         public static void Clear() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); }
 
@@ -112,7 +137,9 @@ namespace Ashvale.World
                 if (p.scene != scene.name) continue;
                 piles.Remove(p);
                 bool lantern = p.title == GroundLantern.PileTitle;
-                if (!lantern && now - p.droppedAt >= PileLifetimeMinutes) continue;   // someone took it while you were away
+                // someone took it while you were away (not on the galleon: there's nobody aboard to take it — the planks you
+                // stacked on her deck stay put, the user 2026-11-01)
+                if (!lantern && p.scene != GameSession.GhostShipScene && now - p.droppedAt >= PileLifetimeMinutes) continue;
                 var items = new List<ItemInstance>();
                 foreach (var d in p.items) { var it = GameStateMapper.FromData(d, db); if (it != null) items.Add(it); }
                 if (items.Count == 0) continue;
@@ -142,6 +169,9 @@ namespace Ashvale.World
             data.confiscated.Clear();
             foreach (var it in Confiscated) data.confiscated.Add(GameStateMapper.ToData(it));
             data.confiscatedGold = ConfiscatedGold;
+            if (data.pitCache == null) data.pitCache = new List<ItemData>();
+            data.pitCache.Clear();
+            foreach (var it in PitCache) data.pitCache.Add(GameStateMapper.ToData(it));
             data.piles.Clear();
             data.piles.AddRange(piles);
             string scene = SceneManager.GetActiveScene().name;
@@ -175,6 +205,8 @@ namespace Ashvale.World
             Confiscated.Clear();
             if (data.confiscated != null) foreach (var d in data.confiscated) { var it = GameStateMapper.FromData(d, db); if (it != null) Confiscated.Add(it); }
             ConfiscatedGold = data.confiscatedGold;
+            PitCache.Clear();
+            if (data.pitCache != null) foreach (var d in data.pitCache) { var it = GameStateMapper.FromData(d, db); if (it != null) PitCache.Add(it); }
             piles.Clear();
             if (data.piles != null) piles.AddRange(data.piles);
             skipSnapshot = true;

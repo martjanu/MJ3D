@@ -98,7 +98,24 @@ namespace Ashvale.EditorTools
         {
             var g = Clone("RagMan", "Ghoul", "enemy_c5_ghoul", "Ghoul", new Color(0.55f, 0.58f, 0.5f), 430f, 5f, 4.0f, 36f, 1f, 185, CreatureTag.Undead);
             g.creature = CreatureKind.RagMan; g.creatureModel = "Ghoul"; g.attackType = DamageType.Necrotic; g.poisonPerSecond = 4f; g.poisonSeconds = 4f;
+            g.lootTable = GhoulLoot();   // its own: the Rag Man's (cloned with it) dropped the galleon's salt tea, pitch and ship's key
             EditorUtility.SetDirty(g); return g;
+        }
+
+        /// <summary>What the catacombs' ghouls carry: grave things and a delver's odds and ends, nothing of Chapter IV's
+        /// (the user, 2026-11-01: the sanity items and the galleon's drops belong to Chapter IV only).</summary>
+        public static LootTable GhoulLoot()
+        {
+            const string path = "Assets/_Game/Data/Loot/Loot_c5_Ghoul.asset";
+            var t = AssetDatabase.LoadAssetAtPath<LootTable>(path);
+            if (t == null) { t = ScriptableObject.CreateInstance<LootTable>(); AssetDatabase.CreateAsset(t, path); }
+            LootEntry E(string id, float chance, int min = 1, int max = 1) => new LootEntry { item = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/_Game/Data/Items/" + id + ".asset"), chance = chance, min = min, max = max };
+            t.goldMin = 3; t.goldMax = 14;
+            t.entries = new[] { E("item_bones", 0.5f), E("item_minor_health_potion", 0.25f), E("item_torch", 0.2f), E("item_tallow", 0.3f), E("item_empty_bottle", 0.15f), E("item_cave_herb", 0.15f, 1, 2), E("item_scroll_teleport", 0.05f) };
+            var plain = AssetDatabase.LoadAssetAtPath<LootTable>("Assets/_Game/Data/Loot/Loot_SkeletonCaptain.asset");   // the common gear any delver might carry
+            t.gearChance = 0.08f; t.gearPool = plain != null ? plain.gearPool : new ItemDefinition[0];
+            EditorUtility.SetDirty(t);
+            return t;
         }
 
         static EnemyDefinition Gravewight()
@@ -145,7 +162,7 @@ namespace Ashvale.EditorTools
             if (q == null) { q = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(q, path); }
             q.id = job.quest; q.title = job.title; q.main = false; q.giver = VellmarkStory.Clerk;
             q.description = job.district + ". " + job.blurb + " (Guild job: pay " + job.pay + " g, less the guild's cut.)";
-            q.turnInHint = "Collect your pay at the job board in the Guild yard.";
+            q.turnInHint = "Odile Sparrow pays you at her desk in the Guild's hall.";
             q.requires = VellmarkStory.TrialQuest; q.requiresFlag = null; q.endsChapter = false;
             q.reward = new QuestReward { gold = job.Net, xp = xp, rankPoints = 0, item = null, itemCount = 1 };
             q.objectives = objectives;
@@ -334,7 +351,7 @@ namespace Ashvale.EditorTools
             return c != null ? c.transform.TransformPoint(new Vector3(tx, 0f, 0f)) : Vector3.zero;
         }
 
-        const float BelfryY = 21f, TowerHalf = 5f, WalkWidth = 3.4f;
+        const float BelfryY = 21f, TowerHalf = 5f, WalkWidth = 5.5f;   // (was 3.4: the gargoyles piled up and couldn't reach you, the user 2026-11-01)
 
         /// <summary>A stone walk round the belfry, a parapet on its edge, its own NavMeshSurface; the arrival, five perches,
         /// the stair head, and where the stair comes out below.</summary>
