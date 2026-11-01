@@ -22,7 +22,7 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   schedule:
   - startHour: 3
-    spot: vm_door_Rookery_182
+    spot: vm_door_Rookery_77
     activity: gone to ground
   - startHour: 10
     spot: vm_blackmarket_door

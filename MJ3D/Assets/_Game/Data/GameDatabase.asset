@@ -385,6 +385,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d7882e2c144b6414fba3acf7046be1d7, type: 2}
   - {fileID: 11400000, guid: e8821b2bb680ffb4fb7cf6dee243dd3f, type: 2}
   - {fileID: 11400000, guid: 84c4d9cef2747934598d6850fcc30a4f, type: 2}
+  - {fileID: 11400000, guid: 32f9e092e9571ec4fb63060645712410, type: 2}
   residents:
   - {fileID: 11400000, guid: ce8929ef0d0525c4cb0752ddbfbbb684, type: 2}
   - {fileID: 11400000, guid: 110ae5a2100366c4cbccc6901f526be1, type: 2}

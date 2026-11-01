@@ -25,13 +25,13 @@ MonoBehaviour:
     spot: vm_lane_Harbour_1
     activity: on the quay
   - startHour: 13
-    spot: vm_door_Harbour_366
+    spot: vm_door_Harbour_8
     activity: at home
   - startHour: 15
     spot: vm_lane_Harbour_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_Harbour_366
+    spot: vm_door_Harbour_8
     activity: at home
   runsService: 
   appearsWithFlag: 

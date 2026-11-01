@@ -28,6 +28,7 @@ MonoBehaviour:
   canRollRarity: 0
   maxRarity: 2
   role: 0
+  bestAttribute: 0
   requirements: []
   bonuses: []
   damage: 0

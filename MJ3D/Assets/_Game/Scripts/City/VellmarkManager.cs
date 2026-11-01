@@ -40,11 +40,14 @@ namespace Ashvale.City
             TownTalk.Register();
             Dialogue.DialogueActions.Register(RulersDay.NextFightAction, RulersDay.NextFight);
             FestivalGames.Register();
+            MarketHours.Register();   // the stallholders keep their stalls (all of them in the festival)
             // Act 2's guild jobs (runtime parts: they watch the clock and the hero, nothing saved on them)
             gameObject.AddComponent<FogRunnersJob>(); gameObject.AddComponent<BellTowerJob>(); gameObject.AddComponent<RiverJob>(); gameObject.AddComponent<CatacombsJob>();
             gameObject.AddComponent<LedgerJob>(); gameObject.AddComponent<MissingJob>(); gameObject.AddComponent<GreyWagonsJob>(); gameObject.AddComponent<UnbeatenJob>();
+            gameObject.AddComponent<HarbourGate>();   // no way off the arrival pier till the harbour fee is settled
+            gameObject.AddComponent<UI.QuestCompass>();   // the arrows to the quests you track (J)
         }   // buildings stay solid in the city (turn the camera with Z / X); trees still ghost
-        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Economy.CityTax.Active = false; TownTalk.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); } }
+        void OnDestroy() { if (Current == this) { Current = null; OcclusionFader.OnlyMarked = false; VellmarkStory.Unregister(); Economy.CityTax.Active = false; TownTalk.Unregister(); Dialogue.DialogueActions.Unregister(RulersDay.NextFightAction); FestivalGames.Unregister(); MarketHours.Unregister(); } }
 
         static Vector3 Ground(Vector3 p)
         {
@@ -60,7 +63,17 @@ namespace Ashvale.City
             if (TitleScene.Active) yield break;
             var session = GameSession.Current;
             string id = session != null && !string.IsNullOrEmpty(session.ArrivalId) ? session.ArrivalId : GameSession.ArriveChapter5;
-            if (id == GameSession.ArriveLoad && session != null) GameSession.PlaceHero(session.LoadPosition, session.LoadYaw);
+            if (id == GameSession.ArriveLoad && session != null)
+            {
+                // a save from before the wide streets (2026-11-01) may have stood where a house stands now: the nearest street
+                var at = session.LoadPosition;
+                if (!UnityEngine.AI.NavMesh.SamplePosition(at, out _, 3f, UnityEngine.AI.NavMesh.AllAreas))
+                {
+                    if (UnityEngine.AI.NavMesh.SamplePosition(at, out var near, 25f, UnityEngine.AI.NavMesh.AllAreas)) at = near.position;
+                    else { var sp = SpawnPoint.Find(GameSession.ArriveChapter5); if (sp != null) at = Ground(sp.transform.position); }
+                }
+                GameSession.PlaceHero(at, session.LoadYaw);
+            }
             else
             {
                 var spawn = SpawnPoint.Find(id) ?? SpawnPoint.Find(GameSession.ArriveChapter5);

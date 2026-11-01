@@ -208,6 +208,7 @@ namespace Ashvale.EditorTools
             VellmarkAct1.Apply(root, spawner);   // after the bake: its spots stand on the NavMesh
             VellmarkAct2.Apply(root, spawner, mgr.GetComponent<VellmarkManager>());
             VellmarkAct2B.Apply(root, spawner, mgr.GetComponent<VellmarkManager>());
+            VellmarkInteriorsBuilder.AddDoors(root);   // the doors into the big buildings (their rooms: VellmarkInteriors)
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(s => s.path == ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
@@ -591,7 +592,7 @@ namespace Ashvale.EditorTools
                     li = 0;
                     if (d == District.LanternGardens) li = 1; else if (d == District.Rookery) li = 2; else if (d == District.CrownHill) li = 3;
                     if (VellmarkMap.Inside(VellmarkMap.MarketSquare, p)) li = 3;
-                    foreach (var s in VellmarkMap.MainStreets) if (VellmarkMap.DistToPolyline(s, p, out _, out _) < 5f) li = 0;
+                    foreach (var s in VellmarkMap.MainStreets) if (VellmarkMap.DistToPolyline(s, p, out _, out _) < MainHalfWidth + 1f) li = 0;
                 }
                 if (li == 1 && !VellmarkMap.Inside(VellmarkMap.Wall, p) && HeightAt(x, z) > 9f) li = 2;   // the mountains: bare earth and scree, not lawn
                 if (x < VellmarkMap.ShoreX + 6f || VellmarkMap.Inside(VellmarkMap.Bay, p)) li = 4;
@@ -778,7 +779,7 @@ namespace Ashvale.EditorTools
             taken.Add((c, 9f));
             // the great statue of Aurelian Vane on the fountain: a plinth now, the stone figure is set by BuildStatues
             // stalls around the square's edge, inside the line of the square
-            int n = 14;
+            int n = 14; bool foodStall = false;
             for (int i = 0; i < n; i++)
             {
                 float ang = i * 360f / n; var dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad));
@@ -786,6 +787,7 @@ namespace Ashvale.EditorTools
                 if (!VellmarkMap.Inside(sq, at)) continue;
                 kit.Stall(parent, G(at), -ang + 90f, i % 3 == 0 ? kit.bannerRed : i % 3 == 1 ? kit.canvas : kit.banner);
                 if (i % 2 == 0) Spot("vm_stall_" + (i / 2), G(c + dir * 21.8f), -ang - 90f, 1);
+                else if (!foodStall) { Spot("vm_stall_7", G(c + dir * 21.8f), -ang - 90f, 1); foodStall = true; }   // the cook's (hot food), at the first odd stall
                 taken.Add((at, 2.5f));
             }
             for (int i = 0; i < 6; i++) { float ang = i * 60f + 30f; var dir = new Vector2(Mathf.Cos(ang * Mathf.Deg2Rad), Mathf.Sin(ang * Mathf.Deg2Rad)); kit.Bench(parent, G(c + dir * 11f), -ang - 90f); }
@@ -886,21 +888,78 @@ namespace Ashvale.EditorTools
                 if (VellmarkMap.DistrictAt(p) != want || VellmarkMap.InWater(p) || VellmarkMap.Inside(VellmarkMap.MarketSquare, p)) return false;
                 if (VellmarkMap.RiverDist(p) < VellmarkMap.RiverWidth * 0.5f + 3f || Vector2.Distance(p, VellmarkMap.Pond) < VellmarkMap.PondRadius + 3f) return false;
                 if (VellmarkMap.DistToPolygonEdge(VellmarkMap.Wall, p) < 4f) return false;
-                foreach (var s in VellmarkMap.MainStreets) if (VellmarkMap.DistToPolyline(s, p, out _, out _) < 3.8f) return false;
+                foreach (var s in VellmarkMap.MainStreets) if (VellmarkMap.DistToPolyline(s, p, out _, out _) < MainHalfWidth) return false;
                 foreach (var s in VellmarkMap.Lanes) if (VellmarkMap.DistToPolyline(s, p, out _, out _) < 1.9f) return false;
+                foreach (var cap in caps) if (VellmarkMap.DistToPolyline(cap, p, out _, out _) < 2.6f) return false;   // a street's dead end stays open
                 foreach (var br in VellmarkMap.Bridges) if (Vector2.Distance(p, br) < 10f) return false;
                 foreach (var g in VellmarkMap.Gates) if (Vector2.Distance(p, g.at) < 16f) return false;
             }
             if (BoxHit(c, w, d, yaw, margin)) return false;
+            // the way to its own door stays open (no house built with its door against a neighbour's wall)
+            var front = DoorFront(c, d, yaw);
+            if (BoxHit(front, 2.4f, 3.2f, yaw, 0f)) return false;
             // round footprints (landmarks, trees, the square) — against the box's corners and centre
             foreach (var t in taken) { if (Vector2.Distance(t.c, c) < t.r + Mathf.Max(w, d) * 0.5f + margin) { foreach (var k in Corners(c, w, d, yaw)) if (Vector2.Distance(t.c, k) < t.r + margin) return false; if (Vector2.Distance(t.c, c) < t.r) return false; } }
             return true;
+        }
+
+        /// <summary>The chase houses (VellmarkAct4.RoofHouses), as the city had them before the wide streets (2026-11-01).</summary>
+        public static readonly (Vector2 c, float yaw, float w, float d)[] ChaseHouses =
+        {
+            (new Vector2(-43.972f, 58.933f), 350.54f, 7.104f, 9.040f), (new Vector2(-37.481f, 62.272f), 350.54f, 5.131f, 5.662f),
+            (new Vector2(-37.680f, 68.636f), 169.38f, 5.534f, 5.404f), (new Vector2(-38.808f, 79.143f), 169.38f, 5.893f, 6.157f),
+            (new Vector2(-40.918f, 84.706f), 349.38f, 4.845f, 5.381f),
+        };
+
+        /// <summary>Main streets' half width for houses (was 3.8 m: wider streets, the user 2026-11-01).</summary>
+        const float MainHalfWidth = 5f;
+        // a short stretch past every street's dead end, kept free of houses (so no lane runs into a wall)
+        static readonly List<Vector2[]> caps = new List<Vector2[]>();
+
+        /// <summary>The patch of street in front of a house's door (local -z), kept clear.</summary>
+        static Vector2 DoorFront(Vector2 c, float d, float yaw)
+        {
+            var f = Quaternion.Euler(0f, yaw, 0f) * Vector3.back;
+            return c + new Vector2(f.x, f.z) * (d / 2f + 1.7f);
+        }
+
+        /// <summary>Reserve the patch in front of a new house's door, so later houses keep off it.</summary>
+        static void KeepDoorClear(Vector2 c, float d, float yaw) => boxes.Add((DoorFront(c, d, yaw), 2.4f, 3.2f, yaw));
+
+        static void MakeCaps()
+        {
+            caps.Clear();
+            var all = new List<Vector2[]>(VellmarkMap.Lanes); all.AddRange(VellmarkMap.MainStreets);
+            for (int k = 0; k < all.Count; k++)
+            {
+                var line = all[k];
+                bool avenue = k >= VellmarkMap.Lanes.Length + VellmarkMap.RoadCount;
+                for (int end = 0; end < 2; end++)
+                {
+                    if (avenue && end == 0) continue;   // an avenue starts at a door: that end is meant to meet a wall
+                    Vector2 e = end == 0 ? line[0] : line[line.Length - 1], prev = end == 0 ? line[1] : line[line.Length - 2];
+                    bool joins = false;
+                    for (int j = 0; j < all.Count && !joins; j++) if (j != k && VellmarkMap.DistToPolyline(all[j], e, out _, out _) < 4f) joins = true;
+                    if (joins || !VellmarkMap.Inside(VellmarkMap.Wall, e)) continue;
+                    var dir = (e - prev).normalized;
+                    caps.Add(new[] { e, e + dir * 8f });
+                }
+            }
         }
 
         static void BuildDistricts()
         {
             var parent = new GameObject("Houses").transform; parent.SetParent(root, false);
             int houses = 0;
+            MakeCaps();
+            // the five houses The Fall's roof chase runs over (VellmarkAct4 gives them flat roofs): where and as they've
+            // always stood, put down first so the rest of the block fills round them
+            foreach (var h in ChaseHouses)
+            {
+                kit.BrickHouse(parent, G(h.c), h.yaw, h.w, h.d, 2);
+                boxes.Add((h.c, h.w, h.d, h.yaw)); KeepDoorClear(h.c, h.d, h.yaw); houses++;
+                foreach (var (at, _) in kit.doors) { var wp = G(h.c) + Quaternion.Euler(0, h.yaw, 0) * at; spots.Add(("vm_door_" + VellmarkMap.DistrictAt(h.c) + "_" + houses, new Vector3(wp.x, HeightAt(wp.x, wp.z), wp.z), h.yaw + 180f, false)); }
+            }
             var streets = new List<Vector2[]>(VellmarkMap.Lanes); streets.AddRange(VellmarkMap.MainStreets);
             foreach (var lane in streets)
             {
@@ -925,7 +984,7 @@ namespace Ashvale.EditorTools
                                 case District.Harbour: w = Rf(6f, 8f); dep = Rf(6.5f, 8.5f); floors = rng.Next(2, 4); tier = "house"; break;
                                 default: w = Rf(5.5f, 8f); dep = Rf(6.5f, 9f); floors = rng.Next(3, 5); tier = "house"; break;
                             }
-                            float setback = (main ? 5.5f : 3.6f) + dep / 2f;
+                            float setback = (main ? MainHalfWidth + 1.7f : 3.6f) + dep / 2f;
                             var c = edge + nrm * side * setback;
                             // front faces the lane: local −z toward the street → forward (+z) points away from the lane
                             Vector2 away = nrm * side; float yaw = Mathf.Atan2(away.x, away.y) * Mathf.Rad2Deg;
@@ -935,7 +994,7 @@ namespace Ashvale.EditorTools
                                 if (tier == "manor") kit.Manor(parent, pos, yaw, w, dep, floors, rng.NextDouble() < 0.4, "Manor");
                                 else if (tier == "shack") kit.Shack(parent, pos, yaw, w, dep);
                                 else kit.BrickHouse(parent, pos, yaw, w, dep, floors);
-                                boxes.Add((c, w, dep, yaw)); houses++;
+                                boxes.Add((c, w, dep, yaw)); KeepDoorClear(c, dep, yaw); houses++;
                                 // a spot by the door (home) for the people
                                 foreach (var (at, _) in kit.doors) { var wp = pos + Quaternion.Euler(0, yaw, 0) * at; spots.Add(("vm_door_" + d + "_" + houses, new Vector3(wp.x, HeightAt(wp.x, wp.z), wp.z), yaw + 180f, false)); }
                                 t += w + Rf(1.2f, 3.5f);
@@ -1001,7 +1060,7 @@ namespace Ashvale.EditorTools
                         if (tier == "manor") kit.Manor(parent, pos, y2, w, dep, floors, rng.NextDouble() < 0.3, "Manor");
                         else if (tier == "shack") kit.Shack(parent, pos, y2, w, dep);
                         else kit.BrickHouse(parent, pos, y2, w, dep, floors);
-                        boxes.Add((c, w, dep, y2)); houses++;
+                        boxes.Add((c, w, dep, y2)); KeepDoorClear(c, dep, y2); houses++;
                         foreach (var (at, _) in kit.doors) { var wp = pos + Quaternion.Euler(0, y2, 0) * at; spots.Add(("vm_door_" + d + "_" + houses, new Vector3(wp.x, HeightAt(wp.x, wp.z), wp.z), y2 + 180f, false)); }
                         break;
                     }
@@ -1139,6 +1198,11 @@ namespace Ashvale.EditorTools
 
         static readonly List<NpcDefinition> people = new List<NpcDefinition>();
 
+        /// <summary>A stallholder's two breaks: the first starts 7:30 + 37.5 min × the stall, the second five hours later;
+        /// each lasts 1 h 52 min, so three of eight are away at a time through the day.</summary>
+        public const float MarketBreakLength = 1.875f;
+        public static float MarketBreakA(int stall) => 7.5f + 0.625f * stall;
+
         static void BuildPeople()
         {
             people.Clear();
@@ -1156,7 +1220,7 @@ namespace Ashvale.EditorTools
             foreach (var kv in made)
             {
                 string p = kv.Key.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
-                if (p == kv.Key) continue;
+                if (p == kv.Key || p == "vm_stall_") continue;   // a stall is its keeper's own: no drifting to the next one (the user, 2026-11-01)
                 if (!clusters.TryGetValue(p, out var l)) { l = new List<NpcSpot>(); clusters[p] = l; }
                 l.Add(kv.Value);
             }
@@ -1194,7 +1258,21 @@ namespace Ashvale.EditorTools
             Add("guard_hill", "Guard", "City Guard", "guard", 8f, First("vm_lane_CrownHill_"), "patrolling", 20f, gyard, "off duty");
             foreach (var g in VellmarkMap.Gates) { var inside = VellmarkMap.Inside(VellmarkMap.Wall, g.at + new Vector2(0, 10f)); MakeSpot("gate_" + g.id + "_post", G(g.at + (g.id == "east" ? new Vector2(-9f, 3f) : g.id == "north" ? new Vector2(3f, -9f) : new Vector2(3f, 9f))), g.yaw + 180f); }
             // the square: merchants at stalls, townsfolk, the bard, an official, a priest
-            int stall = 0; foreach (var k in made.Keys) if (k.StartsWith("vm_stall_")) { Add("merchant_" + stall, new[] { "Hob Pennywort", "Marla Finch", "Dorrin Vale", "Isolde Crane", "Pell Marrow", "Wenna Tallow", "Gaspard Rook" }[stall % 7], "Merchant", stall % 2 == 0 ? "merchant" : "commoner_f", 7f, k, "selling", 20f, Pick(Doors(District.OldTown)), "at home"); stall++; }
+            // the stallholders: at their stall 7–20, each with two set breaks (fetching stock, then a bite at the Crown &
+            // Anchor), staggered so about five in eight are selling at any hour of the day (the user, 2026-11-01: "about
+            // 60 %"); never a random wander. In the festival everyone stays at the stall (MarketHours, at run time).
+            string[] keepers = { "Hob Pennywort", "Marla Finch", "Dorrin Vale", "Isolde Crane", "Pell Marrow", "Wenna Tallow", "Gaspard Rook", "Tilda Crumb" };
+            var stallIds = new List<string>(); foreach (var k in made.Keys) if (k.StartsWith("vm_stall_")) stallIds.Add(k);
+            stallIds.Sort((a, b) => int.Parse(a.Substring(9)).CompareTo(int.Parse(b.Substring(9))));
+            for (int i = 0; i < stallIds.Count; i++)
+            {
+                int idx = int.Parse(stallIds[i].Substring(9));
+                float a = MarketBreakA(idx), b = a + 5f, len = MarketBreakLength;
+                string home = Pick(Doors(District.OldTown));
+                Add("merchant_" + idx, keepers[idx % keepers.Length], "Merchant", idx % 2 == 0 ? "merchant" : "commoner_f",
+                    7f, stallIds[i], "selling", a, home, "fetching stock", a + len, stallIds[i], "selling",
+                    b, "vm_market_inn_door", "having a bite at the Crown & Anchor", b + len, stallIds[i], "selling", 20f, home, "at home");
+            }
             Add("bard", "Finnegan Lark", "Bard", "bard", 9f, "vm_bard_spot", "singing on the square", 21f, "vm_market_inn_door", "at the inn", 2f, Pick(Doors(District.Lowtown)), "asleep");
             Add("priest", "Father Orrin", "Priest of the Tides", "priest", 6f, "vm_cathedral_door", "at the cathedral", 22f, "vm_cathedral_door", "at prayer");
             Add("official", "Clerk Ambrose Pike", "Clerk of the Magistracy", "official", 8f, "vm_magistracy_door", "on the Magistracy's business", 12f, sq, "reading proclamations", 14f, "vm_magistracy_door", "at the Magistracy", 20f, Pick(Doors(District.CrownHill)), "at home");

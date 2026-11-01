@@ -35,6 +35,10 @@ namespace Ashvale.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => instance = null;
 
+        /// <summary>On screen now (the compass sits above it then).</summary>
+        public static bool Showing => instance != null && instance.root != null && instance.root.gameObject.activeSelf;
+        public const float TopEdge = Margin + Diameter;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Spawn()
         {

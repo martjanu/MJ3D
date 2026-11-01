@@ -9,7 +9,8 @@ namespace Ashvale.UI
 {
     /// <summary>
     /// Quest log (J) in the Gilded Dusk style: rank and progress at the top, then active quests (main
-    /// first) with their objectives, then finished ones. Hover an entry to read its description.
+    /// first) with their objectives, then finished ones. Hover an entry to read its description. Click an open quest
+    /// to track it (again to stop): an arrow at the screen's edge then points the way (<see cref="QuestCompass"/>).
     /// </summary>
     public class QuestWindow : MonoBehaviour
     {
@@ -19,6 +20,10 @@ namespace Ashvale.UI
         Text rank, body, empty;
         readonly System.Text.StringBuilder sb = new System.Text.StringBuilder();
         bool dirty = true;
+        // one clickable block per open quest (click = track / stop tracking), the finished list in `body` under them
+        readonly List<Image> blocks = new List<Image>();
+        readonly List<Text> blockTexts = new List<Text>();
+        readonly List<string> blockQuest = new List<string>();
 
         public static bool IsOpen { get; private set; }
         RectTransform scroll;
@@ -114,10 +119,14 @@ namespace Ashvale.UI
             active.Sort((a, b) => a.Def.main == b.Def.main ? string.CompareOrdinal(a.Def.title, b.Def.title) : (a.Def.main ? -1 : 1));
             empty.gameObject.SetActive(active.Count == 0 && done.Count == 0);
 
-            sb.Clear();
+            float y = 0f;
+            int used = 0;
             foreach (var q in active)
             {
+                sb.Clear();
+                bool tracked = City.QuestWaypoint.IsTracked(q.Def.id);
                 sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.Gold)).Append("><b>").Append(q.Def.title).Append("</b></color>");
+                sb.Append(tracked ? "  <color=#FFD040><b>◉ tracking</b></color>" : "  <color=#" + UIFactory.Hex(MenuStyle.TextMuted) + ">○ click to track</color>");
                 sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>").Append(q.Def.main ? "main quest" : "side quest").Append(" · ").Append(q.Def.giver).Append("</i></color>\n");
                 for (int i = 0; i < q.Counts.Length; i++)
                 {
@@ -134,18 +143,64 @@ namespace Ashvale.UI
                 }
                 if (q.State == QuestState.Complete) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextBright)).Append("><i>").Append(q.Def.turnInHint).Append("</i></color>\n");
                 string reward = RewardText(q.Def);
-                if (reward.Length > 0) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Reward: ").Append(reward).Append("</i></color>\n");
-                sb.Append('\n');
+                if (reward.Length > 0) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Reward: ").Append(reward).Append("</i></color>");
+                y += Block(used++, q.Def.id, sb.ToString().TrimEnd('\n'), tracked, y) + 12f;
             }
+            for (int i = used; i < blocks.Count; i++) blocks[i].gameObject.SetActive(false);
+            sb.Clear();
             if (done.Count > 0)
             {
                 sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Finished</i></color>\n");
                 foreach (var q in done) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append(">✓  ").Append(q.Def.title).Append("</color>\n");
             }
             body.text = sb.ToString();
-            float hgt = Mathf.Max(10f, body.preferredHeight + 12f);
-            body.rectTransform.sizeDelta = new Vector2(ColW, hgt);
-            UIScroll.SetHeight(scroll, hgt);
+            MenuStyle.At(body, 0f, y, ColW, 10f);
+            float bodyH = done.Count > 0 ? body.preferredHeight + 12f : 0f;
+            body.rectTransform.sizeDelta = new Vector2(ColW, Mathf.Max(10f, bodyH));
+            UIScroll.SetHeight(scroll, Mathf.Max(10f, y + bodyH));
+        }
+
+        /// <summary>Lay out open quest block <paramref name="i"/> at <paramref name="y"/>; returns its height.</summary>
+        float Block(int i, string questId, string text, bool tracked, float y)
+        {
+            while (blocks.Count <= i)
+            {
+                var bg = UIFactory.Image("Quest", scroll, Color.clear, true);
+                var t = MenuStyle.Label("Text", bg.transform, "", MenuStyle.Body, 18, MenuStyle.TextBody, TextAnchor.UpperLeft);
+                t.supportRichText = true; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
+                t.lineSpacing = 1.05f; t.raycastTarget = false;
+                int idx = blocks.Count;
+                var b = bg.gameObject.AddComponent<Button>(); b.targetGraphic = bg; b.transition = Selectable.Transition.None;
+                b.onClick.AddListener(() => Toggle(idx));
+                blocks.Add(bg); blockTexts.Add(t); blockQuest.Add(null);
+            }
+            var block = blocks[i]; var txt = blockTexts[i];
+            blockQuest[i] = questId;
+            block.gameObject.SetActive(true);
+            block.color = tracked ? new Color(1f, 0.8f, 0.25f, 0.05f) : new Color(1f, 1f, 1f, 0.001f);   // (near-clear still takes the click)
+            txt.text = text;
+            MenuStyle.At(txt, 8f, 4f, ColW - 16f, 10f);
+            float h = txt.preferredHeight + 8f;
+            txt.rectTransform.sizeDelta = new Vector2(ColW - 16f, h);
+            MenuStyle.At(block, 0f, y, ColW, h + 4f);
+            return h + 4f;
+        }
+
+        void Toggle(int i)
+        {
+            if (i < 0 || i >= blockQuest.Count || string.IsNullOrEmpty(blockQuest[i])) return;
+            string id = blockQuest[i];
+            bool on = !City.QuestWaypoint.IsTracked(id);
+            City.QuestWaypoint.SetTracked(id, on);
+            dirty = true;
+            if (!on) return;
+            // say when the arrow can't show (yet)
+            var s = GameSession.Current;
+            QuestProgress q = null;
+            if (s != null) foreach (var p in s.Quests.All) if (p.Def != null && p.Def.id == id) q = p;
+            if (City.VellmarkManager.Current == null) UIMessageEvent.Show("Tracking. For now the way is shown only in Vellmark, with a map of the city.", new Color(0.9f, 0.85f, 0.6f));
+            else if (!City.VellmarkChart.HeroHasMap()) UIMessageEvent.Show("Tracking. You need a map of Vellmark to see the way: Hob Pennywort sells them in the market square.", new Color(0.9f, 0.85f, 0.6f));
+            else if (q == null || !City.QuestWaypoint.Where(q, out _, out _)) UIMessageEvent.Show("Tracking. Nobody here can say where that is yet.", new Color(0.9f, 0.85f, 0.6f));
         }
 
         static string RewardText(QuestDefinition def)

@@ -24,8 +24,20 @@ MonoBehaviour:
   - startHour: 7
     spot: vm_stall_5
     activity: selling
+  - startHour: 10.625
+    spot: vm_door_OldTown_198
+    activity: fetching stock
+  - startHour: 12.5
+    spot: vm_stall_5
+    activity: selling
+  - startHour: 15.625
+    spot: vm_market_inn_door
+    activity: having a bite at the Crown & Anchor
+  - startHour: 17.5
+    spot: vm_stall_5
+    activity: selling
   - startHour: 20
-    spot: vm_door_OldTown_353
+    spot: vm_door_OldTown_198
     activity: at home
   runsService: shop_vm_stall_5
   appearsWithFlag: 

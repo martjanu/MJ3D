@@ -25,13 +25,13 @@ MonoBehaviour:
     spot: vm_square_1
     activity: at the market
   - startHour: 13
-    spot: vm_door_OldTown_350
+    spot: vm_door_OldTown_245
     activity: at home
   - startHour: 15
     spot: vm_square_1
     activity: about the lane
   - startHour: 20
-    spot: vm_door_OldTown_350
+    spot: vm_door_OldTown_245
     activity: at home
   runsService: 
   appearsWithFlag: 

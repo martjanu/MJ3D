@@ -22,7 +22,7 @@ MonoBehaviour:
   dialogue: {fileID: 0}
   schedule:
   - startHour: 6
-    spot: vm_door_Lowtown_120
+    spot: vm_door_Lowtown_53
     activity: asleep
   - startHour: 19
     spot: vm_square_1
@@ -31,7 +31,7 @@ MonoBehaviour:
     spot: vm_lane_Harbour_1
     activity: lighting the lamps
   - startHour: 22
-    spot: vm_door_Lowtown_327
+    spot: vm_door_Lowtown_230
     activity: at home
   runsService: 
   appearsWithFlag: 

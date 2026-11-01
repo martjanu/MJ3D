@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_vm_stall_7
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_vm_stall_7
+  shopName: Tilda's Hot Food
+  keeper: Tilda Crumb
+  greeting: "Hot off the griddle! Sausage, pie, a fish fresh off the boat. The Food
+    Duty's on top \u2014 eat first, curse the Magistracy after."
+  buys: 03000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 8a9afe48344deee409a8488158bf15de, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 95c4790ee1216934a87533937715114c, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 93245b7223585184d9f169bf03bae5d2, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 9fbade60faccfdf4888825cbceb37ae6, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: f502f25ec5133ff449429ccd6d2dcab6, type: 2}
+    min: 3
+    max: 8
+    chance: 1
+    always: 1
+  refreshDays: 2
+  repairs: 0

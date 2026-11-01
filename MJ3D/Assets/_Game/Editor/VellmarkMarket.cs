@@ -43,6 +43,9 @@ namespace Ashvale.EditorTools
                         buys = new[] { ItemCategory.Material, ItemCategory.Misc }, stock = new[] { "item_tallow", "item_lantern_oil", "item_storm_lantern", "item_torch", "item_sea_salt" } },
             new Stall { title = "Second-hand Arms", shopName = "Rook's Used Steel", greeting = "Every blade here's seen a fight, and lived. Mostly. The Arms Levy's on top, mind.",
                         buys = new[] { ItemCategory.Weapon, ItemCategory.Armor, ItemCategory.Accessory }, stock = new[] { "item_worn_shortsword", "item_rondel_dagger", "item_iron_mace", "item_wooden_shield", "item_leather_cap", "item_leather_gloves", "item_leather_boots", "item_padded_tunic", "item_chainmail" } },
+            // hot food off the griddle (the user, 2026-11-01: somebody has to sell food)
+            new Stall { title = "Cook", shopName = "Tilda's Hot Food", greeting = "Hot off the griddle! Sausage, pie, a fish fresh off the boat. The Food Duty's on top — eat first, curse the Magistracy after.",
+                        buys = new[] { ItemCategory.Consumable }, stock = new[] { "item_cooked_meat", "item_fest_spiced_sausage", "item_fest_fish_pie", "item_fish_cod_cooked", "item_fish_herring_cooked", "item_bread", "item_hot_tea" } },
         };
 
         [MenuItem("Ashvale/Chapter 5/Build the market stalls")]

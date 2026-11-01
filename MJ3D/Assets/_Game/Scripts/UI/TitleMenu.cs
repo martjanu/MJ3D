@@ -294,7 +294,7 @@ namespace Ashvale.UI
             if (d.scene == GameSession.GreyspineScene || F(Mountain.GreyspineStory.Started)) return "Chapter VIII";
             if (d.scene == GameSession.WildwoodScene || F(Wildwood.WildwoodStory.Started)) return "Chapter VII";
             if (d.scene == GameSession.PitScene || F(Pit.PitStory.Started)) return "Chapter VI";
-            if (d.scene == GameSession.VellmarkScene || d.scene == City.CatacombsJob.Scene || F("chapter5_started")) return "Chapter V";
+            if (d.scene == GameSession.VellmarkScene || d.scene == City.VellmarkInteriors.Scene || d.scene == City.CatacombsJob.Scene || F("chapter5_started")) return "Chapter V";
             if (d.scene == GameSession.GhostShipScene || d.scene == GameSession.HoldScene || F("chapter4_started")) return "Chapter IV";
             if (d.scene == GameSession.CoastScene || F("chapter3_started")) return "Chapter III";
             if (d.scene == GameSession.DesertScene || d.scene == "Temple" || d.scene == "Canyon" || F("chapter2_started") || F("ch2_arrived")) return "Chapter II";
@@ -366,6 +366,7 @@ namespace Ashvale.UI
                 case GameSession.GhostShipScene: return "The ghost galleon";
                 case GameSession.HoldScene: return "The galleon's hold, deck " + Mathf.Max(1, d.floor);
                 case GameSession.VellmarkScene: return "Vellmark";
+                case City.VellmarkInteriors.Scene: return "Vellmark, indoors";
                 case City.CatacombsJob.Scene: return "Vellmark's catacombs, level " + Mathf.Max(1, d.floor);
                 default: return "Ashvale";
             }

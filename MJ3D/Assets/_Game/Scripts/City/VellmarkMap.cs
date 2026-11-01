@@ -35,8 +35,14 @@ namespace Ashvale.City
         public static readonly Vector2 Pond = P(1170, 860); public const float PondRadius = 18f;
         public static readonly Vector2[] Bridges = { P(960,1030), P(1310,880), P(1460,800), P(640,1020) };   // (the park bridge moved upstream: where the river runs into the pond its north end landed in the water)   // Old Bridge, park bridge, High Ward bridge, Lowtown footbridge
 
-        /// <summary>Main streets (lamp-lit): polylines.</summary>
-        public static readonly Vector2[][] MainStreets =
+        /// <summary>Main streets (lamp-lit): the roads below, then an avenue from every big building's door out to the
+        /// nearest road (<see cref="Avenues"/>; the user, 2026-11-01: wide streets to the main buildings, no squeezing
+        /// between houses). Set in the static constructor, once the landmarks are known.</summary>
+        public static readonly Vector2[][] MainStreets;
+        /// <summary>How many of <see cref="MainStreets"/> are the old roads (the rest are the avenues).</summary>
+        public static readonly int RoadCount;
+
+        static readonly Vector2[][] Roads =
         {
             new[] { P(540,530), P(700,520), P(860,520) },                       // Lantern Way: arrival pier -> square
             new[] { P(930,420), P(900,300), P(880,120) },                       // North road -> North gate
@@ -97,6 +103,87 @@ namespace Ashvale.City
         public struct Gate { public string id; public Vector2 at; public float yaw; }
         public static readonly Gate[] Gates = { new Gate { id = "north", at = P(880,120), yaw = 0f }, new Gate { id = "east", at = P(1640,470), yaw = 90f }, new Gate { id = "south", at = P(1000,1210), yaw = 180f } };
         public static readonly Vector2 SeaGate = P(120, 530);
+
+        static VellmarkMap()
+        {
+            var all = new List<Vector2[]>(Roads);
+            RoadCount = all.Count;
+            all.AddRange(Avenues());
+            MainStreets = all.ToArray();
+        }
+
+        // ---------------- the big buildings' doors and their avenues ----------------
+
+        /// <summary>The ground just outside a big building's way in (as the builder makes it), and the way it faces.</summary>
+        public static Vector2 Entrance(Landmark l, out Vector2 front)
+        {
+            front = Vector2.down;   // the builder faces them south (local -z)
+            switch (l.id)
+            {
+                case "cathedral": return l.at + new Vector2(-l.size.x / 2f - 3.5f, -6f);   // the door at the bell tower's foot, west end
+                case "guild": return l.at + new Vector2(0f, -l.size.y / 2f - 2f);          // the yard gate
+                case "market_inn": front = Vector2.left; return l.at + new Vector2(-l.size.y / 2f - 1.5f, 0f);
+                case "garrison": front = Vector2.left; return l.at + new Vector2(-l.size.y / 2f - 2f, 0f);
+                case "arena":
+                    foreach (var g in Landmarks) if (g.id == "guild") front = (g.at - l.at).normalized;   // its gate faces the Guild
+                    return l.at + front * (l.size.x / 2f + 1.5f);
+                case "fishing_dock": return l.at + new Vector2(0f, -4f);
+                case "fishmarket": return l.at + new Vector2(0f, -5f);
+            }
+            return l.at + new Vector2(0f, -l.size.y / 2f - 1.5f);
+        }
+
+        /// <summary>Inside a landmark's footprint (plus a margin)?</summary>
+        public static bool InFootprint(Landmark l, Vector2 p, float margin)
+        {
+            float rad = l.yaw * Mathf.Deg2Rad, cs = Mathf.Cos(rad), sn = Mathf.Sin(rad);
+            Vector2 d = p - l.at;
+            float lx = d.x * cs + d.y * sn, ly = -d.x * sn + d.y * cs;
+            return Mathf.Abs(lx) <= l.size.x * 0.5f + margin && Mathf.Abs(ly) <= l.size.y * 0.5f + margin;
+        }
+
+        /// <summary>One avenue per big building: out of its door six metres, then straight to the nearest point of a road
+        /// that can be reached without crossing water or another building.</summary>
+        static List<Vector2[]> Avenues()
+        {
+            var list = new List<Vector2[]>();
+            foreach (var l in Landmarks)
+            {
+                var door = Entrance(l, out var front);
+                var step = door + front * 6f;
+                if (InWater(step)) continue;
+                Vector2 best = Vector2.zero; float bestD = float.MaxValue;
+                foreach (var road in Roads)
+                    for (int i = 0; i + 1 < road.Length; i++)
+                    {
+                        float L = Vector2.Distance(road[i], road[i + 1]);
+                        for (float t = 0f; t <= L; t += 3f)
+                        {
+                            var q = Vector2.Lerp(road[i], road[i + 1], t / L);
+                            float d = Vector2.Distance(step, q);
+                            if (d >= bestD || !OpenWay(step, q, l)) continue;
+                            best = q; bestD = d;
+                        }
+                    }
+                if (bestD == float.MaxValue) continue;
+                list.Add(bestD < 3f ? new[] { door, step } : new[] { door, step, best });
+            }
+            return list;
+        }
+
+        static bool OpenWay(Vector2 a, Vector2 b, Landmark self)
+        {
+            float L = Vector2.Distance(a, b);
+            for (float t = 0f; t <= L; t += 1.5f)
+            {
+                var p = Vector2.Lerp(a, b, L > 0f ? t / L : 0f);
+                if (InWater(p) && !NearBridge(p)) return false;
+                foreach (var o in Landmarks) if (o.id != self.id && o.id != "fishing_dock" && InFootprint(o, p, 1.5f)) return false;
+            }
+            return true;
+        }
+
+        static bool NearBridge(Vector2 p) { foreach (var br in Bridges) if (Vector2.Distance(p, br) < 6f) return true; return false; }
 
         // ---------------- geometry helpers ----------------
 

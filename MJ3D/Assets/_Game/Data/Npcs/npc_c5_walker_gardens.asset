@@ -28,7 +28,7 @@ MonoBehaviour:
     spot: vm_garden_1
     activity: walking
   - startHour: 21
-    spot: vm_door_OldTown_356
+    spot: vm_door_OldTown_174
     activity: at home
   runsService: 
   appearsWithFlag: 

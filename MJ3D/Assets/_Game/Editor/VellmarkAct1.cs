@@ -42,6 +42,7 @@ namespace Ashvale.EditorTools
                 Person("harbourmaster", "Harbourmaster Quint", "Harbourmaster", "official", HarbourMaster(), null, 0f, spots[0], "collecting fees", 21f, spots[0], "on the night watch"),
                 Person("innkeeper", "Hettie Brine", "Keeper of the Drowned Gull", "commoner_f", Innkeeper(), VellmarkStory.InnService, 0f, spots[1], "keeping the Drowned Gull"),
                 Person("guild_clerk", "Odile Sparrow", "Clerk of the Adventurers' Guild", "official", Clerk(), null, 0f, spots[2], "at the Guild gate"),
+                Person("pier_guard", "Guard", "Harbour Guard", "guard", PierGuard(), null, 0f, spots[4], "keeping the pier"),
                 Person("mira", "Mira Vesk", "B-rank Examiner", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_mira.prefab") != null ? "mira" : "warrior_f", Mira(), null, 0f, spots[3], "waiting at the arena"),
             };
             AddResidents(spawner, people);
@@ -96,6 +97,24 @@ namespace Ashvale.EditorTools
 
         // ---------------------------------------------------------------- talk
 
+        /// <summary>"15 g: 10 g + 5 g Harbour Dues", the way the choices spell a fee (as the dialogue assets have it).</summary>
+        static string Fee(int fee, int tax, string taxName) => (fee + tax) + " g: " + fee + " g + " + tax + " g " + taxName;
+
+        /// <summary>The harbour guard: nobody past him till Quint has had his fee (City.HarbourGate holds the line).</summary>
+        static DialogueGraph PierGuard()
+        {
+            return Graph("c5_pier_guard",
+                Node("settled", true, Cond(Is(VellmarkStory.HarbourPaid)),
+                    "Fee's settled, so on you go. Mind your purse past the quay — Vellmark's got more hands than pockets.",
+                    Choice("Thanks.", "")),
+                Node("stop", true, null,
+                    "Hold it. Nobody sets foot in the city till the harbour fee's settled. Harbourmaster Quint, back along the pier — pay him, or tell him you can't and he'll put it on the city's books.",
+                    Choice("And if I just walk past?", "past"), Choice("Fine.", "")),
+                Node("past", false, null,
+                    "Then you'll be the first. Quint. Back there. Go on.",
+                    Choice("Fine.", "")));
+        }
+
         static DialogueGraph HarbourMaster()
         {
             int fee = VellmarkStory.HarbourFee + VellmarkStory.HarbourTax;
@@ -107,13 +126,13 @@ namespace Ashvale.EditorTools
                     "Swords, scars, a story nobody believes. Vellmark's full of you. The city loves adventurers — they pay tax like everyone else.",
                     Choice("Farewell.", "")),
                 Node("fee", true, null,
-                    "Hold there! Fresh off a boat? Harbour fee: " + VellmarkStory.HarbourFee + " gold, and " + VellmarkStory.HarbourTax + " in Harbour Dues — everyone pays the city.",
-                    Choice("Pay (" + Economy.CityTax.FeeLabel(VellmarkStory.HarbourFee, VellmarkStory.HarbourTax, Economy.CityTax.HarbourDues) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Custom(VellmarkStory.HarbourAction)),
+                    "Hold there! Fresh off a boat? Harbour fee: " + VellmarkStory.HarbourFee + " gold, and " + VellmarkStory.HarbourTax + " in Harbour Dues for the city — everyone pays the city.",
+                    Choice("Pay (" + Fee(VellmarkStory.HarbourFee, VellmarkStory.HarbourTax, Economy.CityTax.HarbourDues) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Custom(VellmarkStory.HarbourAction)),
                     Choice("I've nothing to pay with.", "broke", Cond(Gold(ConditionKind.GoldBelow, fee)), Custom(VellmarkStory.HarbourOwedAction)),
                     Choice("A tax? For what?", "tax")),
                 Node("tax", false, null,
                     "The Ruler's statue. The Ruler's festival. The Ruler's roads. Mostly the Ruler. Now — " + fee + " gold.",
-                    Choice("Pay (" + Economy.CityTax.FeeLabel(VellmarkStory.HarbourFee, VellmarkStory.HarbourTax, Economy.CityTax.HarbourDues) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Custom(VellmarkStory.HarbourAction)),
+                    Choice("Pay (" + Fee(VellmarkStory.HarbourFee, VellmarkStory.HarbourTax, Economy.CityTax.HarbourDues) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Custom(VellmarkStory.HarbourAction)),
                     Choice("I've nothing to pay with.", "broke", Cond(Gold(ConditionKind.GoldBelow, fee)), Custom(VellmarkStory.HarbourOwedAction))),
                 Node("paid", false, null,
                     "Welcome to Vellmark, the City of Adventurers. A bed? The Drowned Gull, along the quay. Work? The Guild, up the north road.",
@@ -144,15 +163,15 @@ namespace Ashvale.EditorTools
                     "Mira signed your card herself. Rank C. Half the hall bet against you — I'll be drinking for free tonight.",
                     new[] { Fx(EffectKind.CompleteQuest, tq, 0) }, Choice("Glad to help.", "")),
                 Node("trial_on", true, Cond(QS(tq, QuestState.Active)),
-                    "The arena's east of here. Mira's waiting at the gate. Try not to bleed on the sand — it's freshly raked.",
+                    "The arena's east of here, {epithet}. Mira's waiting at the gate. Try not to bleed on the sand — it's freshly raked.",
                     Choice("On my way.", "")),
                 Node("after", true, Cond(QS(tq, QuestState.TurnedIn)),
-                    "Rank C. The board has work for you now — and the tournament wants rank A. Climb.",
+                    "{Epithet}. Rank C. The board has work for you now — and the tournament wants rank A. Climb.",
                     Choice("Farewell.", "")),
                 // registered: offer the trial
                 Node("offer", true, Cond(QS(rq, QuestState.TurnedIn)),
-                    "Rank E means rats in cellars. Want better? Pay for a trial: " + VellmarkStory.TrialFee + " gold, and " + VellmarkStory.TrialTax + " Trial Levy for the city. Beat an examiner one on one and you skip straight to C.",
-                    Choice("Pay for the trial (" + Economy.CityTax.FeeLabel(VellmarkStory.TrialFee, VellmarkStory.TrialTax, Economy.CityTax.TrialLevy) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Fx(EffectKind.SetFlag, VellmarkStory.TrialPaid, 0), Fx(EffectKind.StartQuest, tq, 0)),
+                    "{Epithet}. Rank E means rats in cellars. Want better? Pay for a trial: " + VellmarkStory.TrialFee + " gold, and " + VellmarkStory.TrialTax + " Trial Levy for the city. Beat an examiner one on one and you skip straight to C.",
+                    Choice("Pay for the trial (" + Fee(VellmarkStory.TrialFee, VellmarkStory.TrialTax, Economy.CityTax.TrialLevy) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Fx(EffectKind.SetFlag, VellmarkStory.TrialPaid, 0), Fx(EffectKind.StartQuest, tq, 0)),
                     Choice("I can't afford it.", "free", Cond(Gold(ConditionKind.GoldBelow, fee)), Fx(EffectKind.StartQuest, tq, 0)),
                     Choice("Not now.", "")),
                 Node("paid", false, null,
@@ -247,6 +266,8 @@ namespace Ashvale.EditorTools
                 Spot(parent, "vm_innkeeper", inn != null ? inn.position + inn.right * 1.6f : pier, inn != null ? inn.position + inn.forward * 4f : pier),
                 Spot(parent, "vm_guild_clerk", gate != null ? gate.position + gate.right * 3f : guild, gate != null ? gate.position - gate.forward * 6f : arena),
                 Spot(parent, "vm_arena_gate", arena + toGuild * 15f, arena),
+                // the harbour guard, beside his line across the arrival pier (City.HarbourGate), facing the boats
+                Spot(parent, "vm_pier_guard", City.HarbourGate.LinePoint + new Vector3(0.8f, 0f, 2.2f), City.HarbourGate.LinePoint + Vector3.left * 10f),
             };
         }
 

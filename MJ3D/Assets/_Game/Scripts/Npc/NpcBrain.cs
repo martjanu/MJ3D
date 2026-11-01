@@ -23,6 +23,8 @@ namespace Ashvale.Npc
         [SerializeField, Range(0.5f, 4f)] float walkSpeed = 1.9f;
 
         public static readonly List<NpcBrain> All = new List<NpcBrain>();
+        /// <summary>A place's own say over the day's schedule (Vellmark's festival keeps the stallholders at their stalls).</summary>
+        public static System.Func<NpcDefinition, float, ScheduleEntry, ScheduleEntry> AdjustSchedule;
 
         NavMeshAgent agent;
         NpcSpot spot;
@@ -334,6 +336,7 @@ namespace Ashvale.Npc
             float hour = session != null ? session.Clock.Hour : 12f;
             if (definition == null) return;
             var entry = definition.Current(hour);
+            if (AdjustSchedule != null) entry = AdjustSchedule(definition, hour, entry);
             Activity = entry;
             if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(spot.transform.position); return; }
             if (Inside) ComeOut();
@@ -381,6 +384,6 @@ namespace Ashvale.Npc
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); FallbackTalk = null; }
+        static void ResetStatics() { All.Clear(); FallbackTalk = null; AdjustSchedule = null; }
     }
 }

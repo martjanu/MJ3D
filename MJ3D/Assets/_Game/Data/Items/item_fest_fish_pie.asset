@@ -26,6 +26,7 @@ MonoBehaviour:
   canRollRarity: 0
   maxRarity: 2
   role: 0
+  bestAttribute: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -38,6 +39,8 @@ MonoBehaviour:
   restoreHealth: 60
   restoreMana: 0
   restoreStamina: 0
+  restoreHealthShare: 0
+  restoreManaShare: 0
   restoreHunger: 0.6
   overSeconds: 15
   teachesSkill: {fileID: 0}
@@ -64,3 +67,6 @@ MonoBehaviour:
   rainHat: 0
   rainCoat: 0
   fishingRod: 0
+  firestarter: 0
+  cannotRemove: 0
+  curesFever: 0

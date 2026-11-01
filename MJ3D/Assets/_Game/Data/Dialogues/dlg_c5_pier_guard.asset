@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_c5_pier_guard
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_c5_pier_guard
+  nodes:
+  - id: settled
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch5_harbour_paid
+      value: 0
+    line: "Fee's settled, so on you go. Mind your purse past the quay \u2014 Vellmark's
+      got more hands than pockets."
+    choices:
+    - text: Thanks.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: stop
+    entry: 1
+    entryConditions: []
+    line: "Hold it. Nobody sets foot in the city till the harbour fee's settled.
+      Harbourmaster Quint, back along the pier \u2014 pay him, or tell him you can't
+      and he'll put it on the city's books."
+    choices:
+    - text: And if I just walk past?
+      next: past
+      conditions: []
+      effects: []
+    - text: Fine.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: past
+    entry: 0
+    entryConditions: []
+    line: Then you'll be the first. Quint. Back there. Go on.
+    choices:
+    - text: Fine.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []

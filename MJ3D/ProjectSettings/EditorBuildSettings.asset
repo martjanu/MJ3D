@@ -95,6 +95,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter12 Keep/Epilogue.unity
     guid: e82e1502befd7274d96330122b8cf084
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter5 Vellmark/VellmarkInteriors.unity
+    guid: cc0857d2ebc5f4e4db5fc5876f7e4c44
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0
