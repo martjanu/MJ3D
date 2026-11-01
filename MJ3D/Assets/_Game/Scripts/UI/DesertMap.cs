@@ -137,6 +137,9 @@ namespace Ashvale.UI
             var hero = Hero.Current;
             if (hero != null) heroMark.anchoredPosition = ToMap(hero.transform.position);
             ApplyRotation();
+            // right-click a spot: walk there (MapWalk)
+            if (MapWalk.RightClicked(out var click) && MapWalk.Local((RectTransform)mapRect.parent, mapRect, click, out var local))
+                MapWalk.To(new Vector3(local.x / Size * WorldHalfSize * 2f, 0f, local.y / Size * WorldHalfSize * 2f));
             GameWindow.HandleEsc();
         }
     }

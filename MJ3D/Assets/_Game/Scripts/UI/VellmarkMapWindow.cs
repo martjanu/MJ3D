@@ -264,6 +264,12 @@ namespace Ashvale.UI
             heroDot.rectTransform.localScale = Vector3.one * (1f + 0.15f * Mathf.Sin(Time.unscaledTime * 5f));   // a slow pulse
             ApplyRotation();
             Hover();
+            // right-click a spot: walk there (MapWalk)
+            if (MapWalk.RightClicked(out var click) && MapWalk.Local((RectTransform)mapRect.parent, mapRect, click, out var local))
+            {
+                Vector2 w = local / scale + VellmarkChart.Centre;
+                MapWalk.To(new Vector3(w.x, 0f, w.y));
+            }
             GameWindow.HandleEsc();
         }
     }

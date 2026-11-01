@@ -127,6 +127,26 @@ namespace Ashvale.UI
             if (IsOpen && Time.unscaledTime >= nextRefresh) Refresh();
             if (IsOpen) ApplyRotation();
             if (IsOpen && DungeonManager.Current == null) Close();
+            if (IsOpen && MapWalk.RightClicked(out var click)) WalkTo(click);
+        }
+
+        /// <summary>Right-click on the floor he's on: walk there (MapWalk). Another floor's drawing only says so.</summary>
+        void WalkTo(Vector2 screen)
+        {
+            int cur = DungeonManager.Current.CurrentFloor - 1;
+            for (int i = 0; i < FloorCount; i++)
+            {
+                var img = images[i];
+                if (img == null || !img.gameObject.activeInHierarchy || layouts[i] == null) continue;
+                if (!MapWalk.Local(backs[i] != null ? backs[i].rectTransform : null, img.rectTransform, screen, out var local)) continue;
+                var size = img.rectTransform.rect.size;
+                float u = local.x / size.x + 0.5f, v = local.y / size.y + 0.5f;
+                if (u < 0f || u > 1f || v < 0f || v > 1f) continue;
+                if (i != cur) { UIMessageEvent.Show("That's another floor. Find the stairs."); return; }
+                var L = layouts[i];
+                MapWalk.To(new Vector3(u * L.width * L.cellSize, 0f, v * L.height * L.cellSize));
+                return;
+            }
         }
 
         public void Open()

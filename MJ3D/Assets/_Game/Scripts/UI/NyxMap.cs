@@ -150,7 +150,24 @@ namespace Ashvale.UI
             mapRect.anchoredPosition = -(Vector2)(mapRect.localRotation * new Vector3(c.x, c.y, 0f));
             var up = Quaternion.Euler(0f, 0f, -yaw);
             foreach (var r in upright) if (r != null) r.localRotation = up;
+            // right-click a spot: walk there (MapWalk) — or, in a part of the wood further on or behind, to this part's edge that way
+            if (MapWalk.RightClicked(out var click) && MapWalk.Local((RectTransform)mapRect.parent, mapRect, click, out var onSheet))
+            {
+                if (wm.Region >= WildwoodStory.Village) Core.UIMessageEvent.Show("Her map ends at the X. You're already there.");   // the hamlet is only a mark on it
+                else MapWalk.To(FromSheet(wm, new Vector2(onSheet.x / W + 0.5f, onSheet.y / H + 0.5f)));
+            }
             GameWindow.HandleEsc();
+        }
+
+        /// <summary>The world spot for a point on the sheet (the inverse of <see cref="OnSheet"/>), kept to the part of the wood the hero is in.</summary>
+        static Vector3 FromSheet(WildwoodManager wm, Vector2 sheet)
+        {
+            const float half = 120f;
+            float u = Mathf.Clamp01((sheet.x - 0.08f) / 0.84f);
+            float bands = (sheet.y - 0.03f) / 0.88f * 4f;
+            int cur = Mathf.Clamp(wm.Region, 1, 4);
+            float v = Mathf.Clamp(bands - (cur - 1), 0f, 1f);   // another band: this one's top or bottom edge
+            return wm.ActiveRegion.transform.TransformPoint(new Vector3(u * half * 2f - half, 0f, v * half * 2f - half));
         }
 
         // ------------------------------------------------------------------ the drawing

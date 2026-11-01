@@ -142,6 +142,9 @@ namespace Ashvale.UI
             if (hero != null) heroMark.localRotation = Quaternion.Euler(0f, 0f, yaw - hero.transform.eulerAngles.y);
             float pulse = 1f + Mathf.Sin(Time.unscaledTime * 4f) * 0.12f;
             ring.localScale = Vector3.one * pulse;
+            // right-click a spot: walk there (MapWalk)
+            if (MapWalk.RightClicked(out var click) && MapWalk.Local((RectTransform)turn.parent, mapRect, click, out var local))
+                MapWalk.To(new Vector3(X0 + (local.x + W * 0.5f) / W * (X1 - X0), 0f, Z0 + (local.y + H * 0.5f) / H * (Z1 - Z0)));
             GameWindow.HandleEsc();
         }
 

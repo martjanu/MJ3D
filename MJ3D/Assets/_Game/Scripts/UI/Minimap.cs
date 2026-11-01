@@ -69,7 +69,9 @@ namespace Ashvale.UI
             rim.transform.SetParent(root, false); rim.sprite = circle; rim.color = MenuStyle.GoldLine; rim.raycastTarget = false;
             Stretch(rim.rectTransform, 5f);
             var mask = new GameObject("Mask", typeof(RectTransform)).AddComponent<Image>();
-            mask.transform.SetParent(root, false); mask.sprite = circle; mask.color = new Color(0.05f, 0.045f, 0.06f, 1f); mask.raycastTarget = false;
+            mask.transform.SetParent(root, false); mask.sprite = circle; mask.color = new Color(0.05f, 0.045f, 0.06f, 1f);
+            mask.raycastTarget = true;   // the disc takes the clicks (a right-click on it walks there, not to the ground under it)
+            mask.alphaHitTestMinimumThreshold = 0.5f;   // only the round part
             Stretch(mask.rectTransform, 0f);
             mask.gameObject.AddComponent<Mask>().showMaskGraphic = true;
 
@@ -179,6 +181,12 @@ namespace Ashvale.UI
                 northMark.rectTransform.anchoredPosition = Vector2.up * (Diameter * 0.5f - 14f);
             }
             northMark.rectTransform.localRotation = upright;
+            // right-click a spot on the disc: walk there (MapWalk); the disc is centred on the hero
+            if (MapWalk.RightClicked(out var click) && MapWalk.Local(root, spin, click, out var local) && local.magnitude <= Diameter * 0.5f)
+            {
+                float metresPerPixel = city ? 1f / CityPixelsPerMetre : desert ? 1f / DesertPixelsPerMetre : caveLayout != null ? caveLayout.cellSize / CellPixels : 0f;
+                if (metresPerPixel > 0f) MapWalk.To(p + new Vector3(local.x, 0f, local.y) * metresPerPixel);
+            }
         }
 
         void BuildPois()

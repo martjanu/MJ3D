@@ -171,6 +171,22 @@ namespace Ashvale.UI
             if (!IsOpen) return;
             if (Time.unscaledTime >= nextRefresh && !turning) Refresh();
             ApplyRotation();
+            if (!turning && map != null && map.enabled && MapWalk.RightClicked(out var click)) WalkTo(click);
+        }
+
+        /// <summary>Right-click on the page of the deck he's on: walk there (MapWalk). Another deck's page only says so.</summary>
+        void WalkTo(Vector2 screen)
+        {
+            if (shown < 0 || shown >= pages.Count || !MapWalk.Local(null, map.rectTransform, screen, out var local)) return;
+            var size = map.rectTransform.rect.size;
+            float u = local.x / size.x + 0.5f, v = local.y / size.y + 0.5f;
+            if (u < 0f || u > 1f || v < 0f || v > 1f) return;
+            var dm = DungeonManager.Current;
+            int floor = pages[shown];
+            if (dm == null || !dm.IsHold) { UIMessageEvent.Show("That's below decks. Go down first."); return; }
+            if (floor != dm.CurrentFloor) { UIMessageEvent.Show("That's another deck. Find the way down or up."); return; }
+            var L = Layout(floor);
+            if (L != null) MapWalk.To(new Vector3(u * L.width * L.cellSize, 0f, v * L.height * L.cellSize));
         }
 
         /// <summary>The chart turns with the camera so up on the page is straight ahead on screen (world +Z is up at
