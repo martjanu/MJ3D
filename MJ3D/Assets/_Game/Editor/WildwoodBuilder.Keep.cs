@@ -387,7 +387,7 @@ namespace Ashvale.EditorTools
             var pay = new GameObject("Paymaster's Counter"); pay.transform.SetParent(marks, false); pay.transform.position = counter - new Vector3(1.4f, 0f, 0f); pay.layer = interactLayer;
             pay.AddComponent<SphereCollider>().radius = 1.2f;
             var sp = pay.AddComponent<ServicePoint>(); sp.serviceId = ThroneStory.PaymasterShop; sp.range = 3.2f; sp.needsKeeper = false;
-            var clerk = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/VillagerVisual.prefab");
+            var clerk = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_official.prefab");   // a Crown clerk
             if (clerk != null) { var c = (GameObject)PrefabUtility.InstantiatePrefab(clerk, g); c.name = "The Paymaster"; c.transform.position = counter + new Vector3(1.2f, 0f, 0f); c.transform.rotation = Quaternion.Euler(0f, 270f, 0f); }
             mgr.arrive[ThroneStory.Law] = Mark(marks, "Arrive: Law", o + new Vector3(0f, 0f, -18f), 0f);
             stairs.Add(StairsUp(g, marks, o + new Vector3(0f, 0f, 17f), 0f, ThroneStory.Magic));

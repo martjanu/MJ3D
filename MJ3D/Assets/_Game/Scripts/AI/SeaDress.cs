@@ -155,7 +155,7 @@ namespace Ashvale.AI
 
         static void Weedy(Transform vis, int strands)
         {
-            var body = Bone(vis, "torso") ?? Bone(vis, "body") ?? vis;
+            var body = Bone(vis, "torso") ?? Bone(vis, "chest") ?? Bone(vis, "body") ?? vis;
             var rng = new System.Random(vis.GetInstanceID());
             for (int i = 0; i < strands; i++)
             {
@@ -168,7 +168,7 @@ namespace Ashvale.AI
 
         static void Chain(Transform vis)
         {
-            var body = Bone(vis, "torso") ?? Bone(vis, "body");
+            var body = Bone(vis, "torso") ?? Bone(vis, "chest") ?? Bone(vis, "body");
             var at = body != null ? Mount(body, "Chain", new Vector3(0f, 0.25f, 0f)) : MountFree(vis, "Chain", new Vector3(0f, 1.4f, 0f));
             for (int i = 0; i < 9; i++)
             {

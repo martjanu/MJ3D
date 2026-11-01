@@ -200,7 +200,7 @@ namespace Ashvale.Cinematics
             Color[] cloth = { new Color(0.55f, 0.36f, 0.3f), new Color(0.35f, 0.45f, 0.6f), new Color(0.5f, 0.55f, 0.35f), new Color(0.65f, 0.55f, 0.4f),
                               new Color(0.45f, 0.35f, 0.55f), new Color(0.6f, 0.5f, 0.45f), new Color(0.4f, 0.5f, 0.5f), new Color(0.75f, 0.4f, 0.35f),
                               new Color(0.35f, 0.35f, 0.4f), new Color(0.85f, 0.85f, 0.8f), new Color(0.55f, 0.5f, 0.45f) };
-            string[] names = { "Hobb", "Odo", "Villager", "Villager", "Selwyn", "Villager", "Villager", "Marta", "Garrick", "Sister Elowen", "Old Fennick" };
+            string[] names = { "Hobb", "Odo", "Tobin", "Pip", "Selwyn", "Brannoc", "Ahrin", "Marta", "Garrick", "Sister Elowen", "Old Fennick" };   // Ashvale's own people, each in their own model
             var spots = Ring(orbG, names.Length, 7.2f, baseDeg - 65f, 130f);
             for (int i = 0; i < names.Length; i++)
             {

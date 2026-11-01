@@ -521,7 +521,7 @@ namespace Ashvale.EditorTools
             var list = new List<EnemyDefinition>();
             // the drowned crew: grey, waterlogged, slow and heavy-handed
             var deck = Clone("Fishman", "DrownedDeckhand", "enemy_drowned_deckhand", "Drowned Deckhand", new Color(0.46f, 0.55f, 0.52f), 380f, 6f, 2.6f, 34f, 1f, 140, lCommon, CreatureTag.Undead, 0.5f, 5f, SpookKind.None);
-            deck.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/VillagerVisual.prefab");
+            deck.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_sailor.prefab");   // a sailor of the drowned crew (SeaDress greys him and hangs the weed)
             deck.windup = 0.8f; deck.attackCooldown = 1.6f; deck.packAlertRadius = 9f; EditorUtility.SetDirty(deck); list.Add(deck);
             var corsair = Clone("SkeletonWarrior", "BoneCorsair", "enemy_bone_corsair", "Bone Corsair", new Color(0.8f, 0.78f, 0.7f), 330f, 4f, 4.2f, 30f, 1f, 150, lCommon, CreatureTag.Undead, 0.4f, 5f, SpookKind.None);
             corsair.windup = 0.45f; corsair.attackCooldown = 1.0f; EditorUtility.SetDirty(corsair); list.Add(corsair);
@@ -537,8 +537,10 @@ namespace Ashvale.EditorTools
             rag.resistances = new[] { new Resistance(DamageType.Fire, 1.5f) };   // sailcloth and straw
             EditorUtility.SetDirty(rag); list.Add(rag);
             var lurker = Clone("DeepFishman", "BilgeLurker", "enemy_bilge_lurker", "Bilge Lurker", new Color(0.14f, 0.24f, 0.22f), 460f, 8f, 3.8f, 45f, 1.05f, 220, lCommon, CreatureTag.Beast, 1f, 6f, SpookKind.Lurker);
+            lurker.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/AnglerVisual.prefab");   // the deep fishmen's own body
             lurker.relentless = true; EditorUtility.SetDirty(lurker); list.Add(lurker);
             var bosun = Clone("Fishman", "DrownedBosun", "enemy_drowned_bosun", "Drowned Bosun", new Color(0.38f, 0.45f, 0.5f), 1500f, 14f, 2.8f, 62f, 1.45f, 800, lElite, CreatureTag.Undead, 1.6f, 9f, SpookKind.None);
+            bosun.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_warrior_b.prefab");   // a big man drowned (SeaDress greys him, the weed and the chain)
             bosun.knockback = 2.5f; bosun.role = EnemyRole.Captain; bosun.auraRadius = 9f; bosun.auraDamageBonus = 0.2f; bosun.auraSpeedBonus = 0.1f; bosun.windup = 0.9f;
             EditorUtility.SetDirty(bosun); list.Add(bosun);
             var cshade = Clone("Ghost", "CaptainsShade", "enemy_captains_shade", "Captain's Shade", new Color(0.62f, 0.8f, 0.78f), 1100f, 0f, 2.6f, 48f, 1.5f, 750, lElite, CreatureTag.Ghost | CreatureTag.Undead, 2f, 10f, SpookKind.Shade);

@@ -15,9 +15,18 @@ namespace Ashvale.Cinematics
         protected static Vector3 At(Transform t, Vector3 fallback) => t != null ? t.position : fallback;
         protected float EzraPitch => Pitch(Ch4End.EzraId);
 
-        protected Transform Crowd(string name, Vector3 at, Color cloth, Vector3 face, float scale = 1f)
+        // each place's own people (never the tinted mini-villager): the looks its own scenes use
+        protected static readonly string[] VellmarkFolk = { "V5_commoner_m", "V5_commoner_f", "V5_merchant", "V5_lamplighter", "V5_bard", "V5_beggar" };
+        protected static readonly string[] Rebels = { "V5_ww_volunteer", "V5_ww_tracker", "V5_ww_archer", "V5_ww_adventurer", "V5_ww_traveller" };
+        protected static readonly string[] SaltreachFolk = { "V5_fisherman", "V5_sailor", "V5_commoner_f", "V5_fisherman", "V5_commoner_m", "V5_sailor", "V5_fisherman" };
+        protected static readonly string[] EmberfallFolk = { "V5_commoner_f", "V5_mage_m", "V5_commoner_m", "V5_mage_f", "V5_merchant", "V5_rogue_f" };
+        protected static readonly string[] Prisoners = { "V5_pr_worn_1", "V5_pr_beaten_2", "V5_pr_mad_3", "V5_pr_worn_4", "V5_pr_beaten_5", "V5_pr_mad_1" };
+        protected static readonly string[] SunwellFolk = { "V5_c2_talo", "V5_c2_yara", "V5_c2_mesa", "V5_c2_pell" };
+
+        /// <summary>One of a place's people, taken in turn from its looks, in their own colours.</summary>
+        protected Transform Crowd(string[] looks, int i, string name, Vector3 at, Vector3 face, float scale = 1f)
         {
-            var t = Actor("VillagerVisual", name, at + new Vector3(Random.Range(-0.3f, 0.3f), 0f, Random.Range(-0.3f, 0.3f)), cloth, scale);
+            var t = Actor(looks[i % looks.Length], name, at + new Vector3(Random.Range(-0.3f, 0.3f), 0f, Random.Range(-0.3f, 0.3f)), Color.white, scale);
             Face(t, face);
             return t;
         }
@@ -39,8 +48,6 @@ namespace Ashvale.Cinematics
     {
         public static void Play(System.Action next = null) { var s = Launch<TheNewsScene>("The News"); s.then = next; }
 
-        static readonly Color Cloth1 = new Color(0.55f, 0.45f, 0.35f), Cloth2 = new Color(0.4f, 0.45f, 0.55f), Cloth3 = new Color(0.6f, 0.35f, 0.3f), Grey = new Color(0.5f, 0.5f, 0.52f);
-
         protected override IEnumerator Run()
         {
             cs.SetVeil(Color.black, 1f);
@@ -56,10 +63,10 @@ namespace Ashvale.Cinematics
             yield return cs.Say("", "The Crown Council was finished.", 1f, 0.8f);
             // 2 — Vellmark: the believers weep; the statue comes down
             var mourners = new List<Transform>();
-            for (int i = 0; i < 6; i++) mourners.Add(Crowd("Townsfolk", v + new Vector3(-5f + i * 2f, 0f, -9f + (i % 2)), i % 2 == 0 ? Grey : Cloth2, v));
+            for (int i = 0; i < 6; i++) mourners.Add(Crowd(VellmarkFolk, i, "Townsfolk", v + new Vector3(-5f + i * 2f, 0f, -9f + (i % 2)), v));
             foreach (var m in mourners) { var a = Anim(m); if (a != null) a.SetTrigger("Interact"); }
             var pullers = new List<Transform>();
-            for (int i = 0; i < 5; i++) pullers.Add(Crowd("Rebel", v + new Vector3(8f + i * 1.2f, 0f, 2f - i * 0.6f), Cloth3, v + Vector3.left * 20f));
+            for (int i = 0; i < 5; i++) pullers.Add(Crowd(Rebels, i, "Rebel", v + new Vector3(8f + i * 1.2f, 0f, 2f - i * 0.6f), v + Vector3.left * 20f));
             Transform statue = E != null && E.vellmark != null ? E.vellmark.Find("Vane Statue") : null;
             StartCoroutine(cs.Shot(() => v + new Vector3(-6f, 3f, -16f), () => v + new Vector3(-4f, 3.4f, -14f), () => v + Up(5f), () => v + Up(6f), 44f, 40f, 9f, 0.001f));
             yield return cs.Say("", "In Vellmark, those who had believed in it wept in the square.", 1f, 0.5f);
@@ -78,14 +85,14 @@ namespace Ashvale.Cinematics
             // 3 — Saltreach and Emberfall
             yield return cs.Fade(Color.black, 1f, 0.6f);
             Vector3 sr = At(E != null ? E.saltreach : null, v + new Vector3(0f, 0f, 120f));
-            for (int i = 0; i < 7; i++) { var c = Crowd("Saltreach folk", sr + new Vector3(-6f + i * 2f, 0f, Random.Range(-2f, 2f)), i % 3 == 0 ? Cloth2 : Cloth1, sr + Vector3.forward * 10f); var a = Anim(c); if (a != null) a.SetTrigger("Attack"); }
+            for (int i = 0; i < 7; i++) { var c = Crowd(SaltreachFolk, i, "Saltreach folk", sr + new Vector3(-6f + i * 2f, 0f, Random.Range(-2f, 2f)), sr + Vector3.forward * 10f); var a = Anim(c); if (a != null) a.SetTrigger("Attack"); }
             StartCoroutine(cs.Shot(() => sr + new Vector3(4f, 3f, -10f), () => sr + new Vector3(2f, 2.6f, -8f), () => sr + Up(1.5f), () => sr + Up(1.5f), 44f, 40f, 6f, 0.001f));
             yield return cs.Fade(Color.black, 0f, 0.6f);
             AudioDirector.Play(SfxKind.Splash, 0.5f, 1f, sr + Vector3.forward * 8f);
             yield return cs.Say("", "Saltreach's fishermen heard it on the quay.", 1f, 0.5f);
             yield return cs.Fade(Color.black, 1f, 0.5f);
             Vector3 ef = At(E != null ? E.emberfall : null, v + new Vector3(120f, 0f, 120f));
-            for (int i = 0; i < 6; i++) Crowd("Emberfall folk", ef + new Vector3(-5f + i * 2f, 0f, Random.Range(-1.5f, 1.5f)), i % 2 == 0 ? new Color(0.45f, 0.35f, 0.5f) : Cloth1, ef + Vector3.forward * 6f);
+            for (int i = 0; i < 6; i++) Crowd(EmberfallFolk, i, "Emberfall folk", ef + new Vector3(-5f + i * 2f, 0f, Random.Range(-1.5f, 1.5f)), ef + Vector3.forward * 6f);
             StartCoroutine(cs.Shot(() => ef + new Vector3(-6f, 4f, -9f), () => ef + new Vector3(-4f, 3.4f, -7f), () => ef + Up(1.5f), () => ef + Up(1.5f), 44f, 40f, 6f, 0.001f));
             yield return cs.Fade(Color.black, 0f, 0.6f);
             yield return cs.Say("", "Up in Emberfall, in the snow, the mages' refugees opened their doors.", 1f, 0.5f);
@@ -93,7 +100,7 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 1f, 0.5f);
             Vector3 pt = At(E != null ? E.pit : null, v + new Vector3(240f, 0f, 0f));
             var walkers = new List<Transform>();
-            for (int i = 0; i < 6; i++) walkers.Add(Crowd("Prisoner", pt + new Vector3(-2f + (i % 3) * 2f, 0f, -2f - (i / 3) * 2f), new Color(0.42f, 0.4f, 0.36f), pt + Vector3.forward * 20f));
+            for (int i = 0; i < 6; i++) walkers.Add(Crowd(Prisoners, i, "Prisoner", pt + new Vector3(-2f + (i % 3) * 2f, 0f, -2f - (i / 3) * 2f), pt + Vector3.forward * 20f));
             StartCoroutine(cs.Shot(() => pt + new Vector3(5f, 2.6f, 10f), () => pt + new Vector3(4f, 2.4f, 8f), () => pt + Up(1.5f), () => pt + Vector3.forward * 4f + Up(1.5f), 42f, 38f, 8f, 0.001f));
             yield return cs.Fade(Color.black, 0f, 0.6f);
             AudioDirector.Play(SfxKind.ChainRattle, 0.8f, 0.7f, pt);
@@ -103,17 +110,18 @@ namespace Ashvale.Cinematics
             // 5 — Sunwell
             yield return cs.Fade(Color.black, 1f, 0.5f);
             Vector3 sw = At(E != null ? E.sunwell : null, v + new Vector3(240f, 0f, 120f));
-            for (int i = 0; i < 5; i++) Crowd("Sunwell folk", sw + new Vector3(-4f + i * 2f, 0f, Random.Range(-1f, 1f)), new Color(0.8f, 0.7f, 0.5f), sw + Vector3.forward * 6f);
+            for (int i = 0; i < 5; i++) Crowd(SunwellFolk, i, "Sunwell folk", sw + new Vector3(-4f + i * 2f, 0f, Random.Range(-1f, 1f)), sw + Vector3.forward * 6f);
             StartCoroutine(cs.Shot(() => sw + new Vector3(-8f, 3f, -8f), () => sw + new Vector3(-6f, 2.8f, -6f), () => sw + Up(1.5f), () => sw + Up(2f), 46f, 42f, 6f, 0.001f));
             yield return cs.Fade(Color.black, 0f, 0.6f);
             yield return cs.Say("", "Far out in the Sunscar, Sunwell heard it last, and danced longest.", 1f, 0.6f);
             // 6 — the rebels
             yield return cs.Fade(Color.black, 1f, 0.5f);
             Vector3 rb = At(E != null ? E.rebels : null, v + new Vector3(360f, 0f, 0f));
-            string[] looks = { "V5_c10_kip", "V5_c10_fenn", "V5_c10_aldren", "V5_c10_rebel_a" };
+            string[] looks = { "V5_c10_kip", "V5_c10_fenn", "V5_c10_aldren" };   // the named survivors, then the rest
             for (int i = 0; i < 8; i++)
             {
-                var r = i < looks.Length && Resources.Load<GameObject>("Visuals/" + looks[i]) != null ? Actor(looks[i], "Rebel", rb + new Vector3(-6f + i * 1.7f, 0f, Random.Range(-1f, 1f)), Color.white) : Crowd("Rebel", rb + new Vector3(-6f + i * 1.7f, 0f, Random.Range(-1f, 1f)), Cloth3, rb);
+                Vector3 p = rb + new Vector3(-6f + i * 1.7f, 0f, Random.Range(-1f, 1f));
+                var r = i < looks.Length ? Actor(looks[i], "Rebel", p, Color.white) : Crowd(Rebels, i, "Rebel", p, rb);
                 Face(r, rb + Vector3.forward * 3f);
                 var a = Anim(r); if (a != null) a.SetTrigger("Attack");
             }

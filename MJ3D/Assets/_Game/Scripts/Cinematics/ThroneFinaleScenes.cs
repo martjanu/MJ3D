@@ -237,9 +237,9 @@ namespace Ashvale.Cinematics
             yield return Fade();
             // 2 — the village
             girl.position = village - Vector3.right * 6f; Face(girl, village);
-            var taxman = Actor("VillagerVisual", "Tax Collector", village + Vector3.forward * 1.2f, new Color(0.45f, 0.4f, 0.35f));
-            var farmer = Actor("VillagerVisual", "Farmer", village - Vector3.forward * 1f, new Color(0.55f, 0.45f, 0.3f));
-            var child = Actor("VillagerVisual", "Child", village - Vector3.forward * 1.8f + Vector3.right * 1f, new Color(0.6f, 0.5f, 0.35f), 0.7f);
+            var taxman = Actor("V5_official", "Tax Collector", village + Vector3.forward * 1.2f, Color.white);
+            var farmer = Actor("V5_commoner_m", "Farmer", village - Vector3.forward * 1f, Color.white);
+            var child = Actor("V5_commoner_f", "Child", village - Vector3.forward * 1.8f + Vector3.right * 1f, Color.white, 0.7f);   // a child: smaller, as Morwen the girl is
             Face(taxman, farmer.position); Face(farmer, taxman.position); Face(child, farmer.position);
             StartCoroutine(cs.Shot(() => village + new Vector3(-8f, 2.6f, -5f), () => village + new Vector3(-7f, 2.4f, -4f), () => village + Up(1f), () => village + Up(1f), 42f, 38f, 9f, 0.001f));
             yield return cs.Fade(new Color(0.55f, 0.35f, 0.9f), 0f, 1.0f);
@@ -258,7 +258,7 @@ namespace Ashvale.Cinematics
             // 4 — the crypts: borrowed bones
             young.position = crypt; Face(young, crypt + Vector3.forward * 5f);
             var bones = new System.Collections.Generic.List<Transform>();
-            for (int i = 0; i < 4; i++) { var b = Actor("VillagerVisual", "Old Bones", crypt + Vector3.forward * 4f + Vector3.right * (-3f + i * 2f), new Color(0.82f, 0.8f, 0.72f)); Face(b, young.position); bones.Add(b); }
+            for (int i = 0; i < 4; i++) { var b = Actor(i % 2 == 0 ? "V5_skeleton_warrior" : "V5_skeleton_archer", "Old Bones", crypt + Vector3.forward * 4f + Vector3.right * (-3f + i * 2f), Color.white); Face(b, young.position); bones.Add(b); }
             StartCoroutine(cs.Shot(() => crypt + new Vector3(4f, 2.2f, -3f), () => crypt + new Vector3(3.4f, 2f, -2.4f), () => crypt + Vector3.forward * 3f + Up(1f), () => crypt + Vector3.forward * 3f + Up(1f), 42f, 38f, 9f, 0.001f));
             yield return cs.Fade(new Color(0.55f, 0.35f, 0.9f), 0f, 1.0f);
             VFX.SpellVfx.CastCharge(young, Combat.DamageType.Necrotic, 1.2f);
@@ -282,7 +282,7 @@ namespace Ashvale.Cinematics
             var her40 = Forty(hall - Vector3.forward * 4f);
             var vane = Actor(ThroneLooks.Vane, "Aurelian Vane", hall - Vector3.forward * 2f + Vector3.right * 1.6f, Color.white);
             var council = new System.Collections.Generic.List<Transform>();
-            for (int i = 0; i < 4; i++) { var c = Actor("VillagerVisual", "The Old Council", hall - Vector3.forward * (9f + i) + Vector3.right * (-3f + i * 2f), new Color(0.5f, 0.15f, 0.2f)); Face(c, her40.position); council.Add(c); }
+            for (int i = 0; i < 4; i++) { var c = Actor(i % 2 == 0 ? "V5_council" : (i == 1 ? "V5_noble_m" : "V5_noble_f"), "The Old Council", hall - Vector3.forward * (9f + i) + Vector3.right * (-3f + i * 2f), Color.white); Face(c, her40.position); council.Add(c); }
             Face(her40, council[0].position);
             StartCoroutine(cs.Shot(() => hall - Vector3.forward * 16f + Up(6f) + Vector3.right * 6f, () => hall - Vector3.forward * 14f + Up(5f) + Vector3.right * 4f, () => hall - Vector3.forward * 6f + Up(1.4f), () => hall - Vector3.forward * 5f + Up(1.4f), 46f, 42f, 10f, 0.001f));
             yield return cs.Fade(new Color(0.55f, 0.35f, 0.9f), 0f, 1.0f);

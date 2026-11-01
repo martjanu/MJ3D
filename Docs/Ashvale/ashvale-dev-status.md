@@ -4368,3 +4368,30 @@ The user fed Jory, but Ezra (a separate hunger system, `EzraLife` in `Ghost/Ship
   - Already exported and in the game; nothing left to swap.
 - EditMode **304/304**. Driven end to end on test slot 4; the user's saves were byte-identical, and the editor was left on Title.
 - **Still yours:** the Steamworks entries for the 7 achievements, and a run by hand.
+
+## 2026-11-01: Chapter XII: no blocky people left (the user)
+The user: no blocky stand-in person anywhere in the game, cutscenes especially; a place's people are that region's own models.
+The tinted Kenney mini-villager (`VillagerVisual`) is gone from every Chapter XII scene:
+- **The News** (`EpilogueScenes.cs`): `Crowd(looks, i, …)` now takes each place's own looks, untinted.
+  - Vellmark: commoners, the merchant, the lamplighter, the bard, the beggar.
+  - Rebels: the Wildwood `V5_ww_*` set. The missing `V5_c10_rebel_a` is no longer asked for.
+  - Saltreach: fishermen and sailors. Emberfall: commoners, mages, the merchant, `rogue_f`.
+  - The Pit: six of the `V5_pr_*` prisoners. Sunwell: `c2_talo/yara/mesa/pell`.
+- **Her past** (`ThroneFinaleScenes.cs`):
+  - the village: `V5_official` as the tax collector, `V5_commoner_m` as the farmer, `V5_commoner_f` at 0.7 as the child (shown smaller, as Morwen the girl is);
+  - the crypt's "old bones": `V5_skeleton_warrior/archer`;
+  - the old council: `V5_council` and `V5_noble_m/f`.
+- **The Keep**: the paymaster at the Counting House is `V5_official` (builder + the saved scene).
+- No new models were needed. EditMode 304/304. Checked in the gallery (Morwen, The News) on test slot 4; saves byte-identical, slot 1, Title open.
+
+## 2026-11-01: every chapter checked for blocky people (the user: "check the chapters")
+All scenes, prefabs and data were searched for the Kenney mini-figures (`VillagerVisual`, `HeroVisual`, `OrcVisual`, the raw `character-human/orc.fbx`). Every cutscene name passed to `Villager()` was resolved against the visuals table, and every NPC definition was checked.
+Named people, every NPC, the desert scenes (Sunwell's own people) and the Pit's prisoners already had real models. Fixed:
+- **Chapter I, the orb incident** (`IncidentCutscenes.cs`): the crowd's 4 nameless "Villager" mini-figures are now Ashvale's own Tobin, Pip, Brannoc and Ahrin.
+- **Enemies on the mini bodies** (data + `HoldBuilder` so a rebuild keeps them):
+  - Skeleton Captain (I/II; IX's copy too): `V5_skeleton_warrior`. Cursed Skeleton (II): `V5_skeleton_archer`, a light gold tint.
+  - Drowned Deckhand (IV): `V5_sailor`, greyed with weed by `SeaDress`. Plague Sailor (IV): `V5_sailor`, a light sick tint.
+  - Drowned Bosun (IV): `V5_warrior_b`, greyed, weed and chain. Bilge Lurker (IV): the fishmen's `AnglerVisual`.
+  - `SeaDress` now also finds the KayKit `chest` bone.
+- Left as they are (not people, or approved): the fishmen's `AnglerVisual` (orc rig under Blender angler parts) and the fallbacks in `NpcSpawner`/`PitLooks`/`CharacterVisuals`, which nothing reaches now.
+- EditMode 304/304. Checked in play: the incident from the gallery, a lineup of the six enemies. Saves byte-identical, slot 1, Title open.
