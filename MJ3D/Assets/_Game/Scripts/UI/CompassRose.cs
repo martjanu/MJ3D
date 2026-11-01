@@ -36,9 +36,12 @@ namespace Ashvale.UI
             Disc(root, "Face", Size - 8f, new Color(0.06f, 0.05f, 0.05f, 0.82f));
             ring.raycastTarget = false;
             dial = UIFactory.Rect("Dial", root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Size, Size));
-            // the needle: north half red, south half pale
-            Needle(dial, new Color(0.85f, 0.2f, 0.15f), 0f);
-            Needle(dial, new Color(0.85f, 0.8f, 0.7f), 180f);
+            // the needle: one red arrow pointing north (a pale south half read as an arrow to the south, the user
+            // 2026-11-01), with a short dark tail
+            Needle(dial, new Color(0.25f, 0.2f, 0.18f), 180f, 0.45f);
+            Needle(dial, new Color(0.9f, 0.18f, 0.12f), 0f, 1f);
+            var head = UIFactory.Rect("Arrowhead", dial, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, Size * 0.5f - 36f), new Vector2(22f, 22f));
+            var hi = head.gameObject.AddComponent<Image>(); hi.sprite = ArrowSprite(); hi.color = new Color(0.9f, 0.18f, 0.12f); hi.raycastTarget = false;
             string[] names = { "N", "E", "S", "W" };
             for (int i = 0; i < 4; i++)
             {
@@ -61,9 +64,29 @@ namespace Ashvale.UI
             return img;
         }
 
-        static void Needle(RectTransform dial, Color color, float rot)
+        static Sprite arrow;
+        /// <summary>A filled arrowhead pointing up.</summary>
+        static Sprite ArrowSprite()
         {
-            var arm = UIFactory.Rect("Needle", dial, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, Size * 0.5f - 34f));
+            if (arrow != null) return arrow;
+            const int N = 64;
+            var tex = new Texture2D(N, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float u = (x + 0.5f) / N * 2f - 1f, v = (y + 0.5f) / N;
+                    float d = 1f - v - Mathf.Abs(u);
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(d * N * 0.5f) * 255f));
+                }
+            tex.SetPixels32(px); tex.Apply();
+            arrow = Sprite.Create(tex, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), 100f);
+            return arrow;
+        }
+
+        static void Needle(RectTransform dial, Color color, float rot, float length)
+        {
+            var arm = UIFactory.Rect("Needle", dial, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(7f, (Size * 0.5f - 40f) * length));
             arm.pivot = new Vector2(0.5f, 0f); arm.anchoredPosition = Vector2.zero; arm.localRotation = Quaternion.Euler(0f, 0f, rot);
             var img = arm.gameObject.AddComponent<Image>(); img.color = color; img.raycastTarget = false;
         }

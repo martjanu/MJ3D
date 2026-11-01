@@ -40,12 +40,16 @@ namespace Ashvale.EditorTools
             var people = new List<NpcDefinition>
             {
                 Person("harbourmaster", "Harbourmaster Quint", "Harbourmaster", "official", HarbourMaster(), null, 0f, spots[0], "collecting fees", 21f, spots[0], "on the night watch"),
-                Person("innkeeper", "Hettie Brine", "Keeper of the Drowned Gull", "commoner_f", Innkeeper(), VellmarkStory.InnService, 0f, spots[1], "keeping the Drowned Gull"),
+                // Hettie keeps the Drowned Gull from behind its counter, inside (VellmarkInteriors spawns her there; the user
+                // 2026-11-01: a quest's place always has its person)
+                Person("innkeeper", "Hettie Brine", "Keeper of the Drowned Gull", "commoner_f", Innkeeper(), VellmarkStory.InnService, 0f, VellmarkInteriors.InnCounterSpot, "keeping the Drowned Gull"),
                 Person("guild_clerk", "Odile Sparrow", "Clerk of the Adventurers' Guild", "official", Clerk(), null, 0f, spots[2], "at the Guild gate"),
                 Person("pier_guard", "Guard", "Harbour Guard", "guard", PierGuard(), null, 0f, spots[4], "keeping the pier"),
                 Person("mira", "Mira Vesk", "B-rank Examiner", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_mira.prefab") != null ? "mira" : "warrior_f", Mira(), null, 0f, spots[3], "waiting at the arena"),
             };
+            people.RemoveAll(p => VellmarkInteriors.IndoorHosts.ContainsKey(p.id));   // the ones who live in a room: not in the street
             AddResidents(spawner, people);
+            DropResidents(spawner, VellmarkInteriors.IndoorHosts.Keys);
             AssetDatabase.SaveAssets();
             Debug.Log("[Vellmark] Act 1: " + quests.Count + " quests, " + people.Count + " people.");
         }
@@ -65,6 +69,19 @@ namespace Ashvale.EditorTools
                     "Register at the Adventurers' Guild in the Guild Quarter. Whatever you've done, whatever your level: everyone starts at rank E.",
                     "Talk to the clerk.", null, Rw(0, 80),
                     Obj(VellmarkStory.Registered, "Register with the guild clerk")),
+                // the guiding quests (2026-11-01): never left wondering where the next work is
+                Side(Quest(VellmarkStory.TalkTrialQuest, "The Trial, Later", VellmarkStory.Clerk,
+                    "You turned down the guild's trial for now. When you've the coin and the nerve, Odile Sparrow at the Guild gate will sign you up.",
+                    "Done.", null, Rw(0, 0), Talk(VellmarkStory.Clerk, "Talk to Odile Sparrow about the trial"))),
+                Side(Quest(VellmarkStory.BoardQuest, "The Job Board", VellmarkStory.Clerk,
+                    "Rank C: the board in the Guild yard has work for you now. Every job pays, less the guild's cut.",
+                    "Done.", null, Rw(0, 0), Obj(VellmarkStory.BoardSeen, "Read the job board in the Guild yard"))),
+                Side(Quest(VellmarkStory.SeeClerkQuest, "A Note on the Board", VellmarkStory.Clerk,
+                    "Nothing on the job board for you yet. The note says to see Odile Sparrow at the Guild gate.",
+                    "Done.", null, Rw(0, 0), Talk(VellmarkStory.Clerk, "See Odile Sparrow at the Guild gate"))),
+                Side(Quest(VellmarkStory.SeeVesnaQuest, "The Levy", VellmarkStory.Vesna,
+                    "No new jobs while the guild's levy is owing. Vesna Crane at the Guild gate collects it.",
+                    "Done.", null, Rw(0, 0), Talk(VellmarkStory.Vesna, "See Vesna Crane about the levy"))),
                 Quest(VellmarkStory.TrialQuest, "Prove It", VellmarkStory.Clerk,
                     "A paid trial: beat a guild examiner one on one and skip straight to rank C. The examiner is Mira Vesk, rank B — she enjoys this part.",
                     "Back to the guild clerk.", VellmarkStory.RankQuest, Rw(60, 250),
@@ -84,6 +101,8 @@ namespace Ashvale.EditorTools
         }
 
         static QuestObjective Obj(string flag, string text) => new QuestObjective { kind = ObjectiveKind.Flag, key = flag, count = 1, text = text };
+        static QuestObjective Talk(string npc, string text) => new QuestObjective { kind = ObjectiveKind.Talk, key = npc, count = 1, text = text };
+        static QuestDefinition Side(QuestDefinition q) { q.main = false; EditorUtility.SetDirty(q); return q; }
         static QuestReward Rw(int gold, int xp) => new QuestReward { gold = gold, xp = xp, rankPoints = 0, item = null, itemCount = 1 };
 
         static void RegisterQuest(QuestDefinition q)
@@ -161,7 +180,10 @@ namespace Ashvale.EditorTools
                 // the trial won: hand it in
                 NodeFx("trial_done", true, Cond(QS(tq, QuestState.Complete)),
                     "Mira signed your card herself. Rank C. Half the hall bet against you — I'll be drinking for free tonight.",
-                    new[] { Fx(EffectKind.CompleteQuest, tq, 0) }, Choice("Glad to help.", "")),
+                    new[] { Fx(EffectKind.CompleteQuest, tq, 0) }, Choice("Glad to help.", "board")),
+                Node("board", false, null,
+                    "And now the board's yours. In the yard, behind me: smugglers, gargoyles, worse. The guild takes its cut, the city takes its tax, you take what's left.",
+                    Choice("I'll have a look.", "", null, Fx(EffectKind.StartQuest, VellmarkStory.BoardQuest, 0))),
                 Node("trial_on", true, Cond(QS(tq, QuestState.Active)),
                     "The arena's east of here, {epithet}. Mira's waiting at the gate. Try not to bleed on the sand — it's freshly raked.",
                     Choice("On my way.", "")),
@@ -173,7 +195,10 @@ namespace Ashvale.EditorTools
                     "{Epithet}. Rank E means rats in cellars. Want better? Pay for a trial: " + VellmarkStory.TrialFee + " gold, and " + VellmarkStory.TrialTax + " Trial Levy for the city. Beat an examiner one on one and you skip straight to C.",
                     Choice("Pay for the trial (" + Fee(VellmarkStory.TrialFee, VellmarkStory.TrialTax, Economy.CityTax.TrialLevy) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Fx(EffectKind.SetFlag, VellmarkStory.TrialPaid, 0), Fx(EffectKind.StartQuest, tq, 0)),
                     Choice("I can't afford it.", "free", Cond(Gold(ConditionKind.GoldBelow, fee)), Fx(EffectKind.StartQuest, tq, 0)),
-                    Choice("Not now.", "")),
+                    Choice("Not now.", "later", null, Custom(VellmarkStory.TrialLaterAction))),
+                Node("later", false, null,
+                    "Suit yourself. The offer stands — come back when you've the coin and the nerve.",
+                    Choice("I will.", "")),
                 Node("paid", false, null,
                     "Paid and stamped. Your examiner is Mira Vesk, rank B. She's at the arena gate, east of here. She'll enjoy this more than you will.",
                     Choice("We'll see.", "")),
@@ -187,7 +212,13 @@ namespace Ashvale.EditorTools
                     Choice("Not now.", "")),
                 Node("registered", false, null,
                     "(Laughter from the benches.) Rank E. Don't mind them. The board's behind me: Lord Vaelor's bounty is the big one — don't even look at it. And the Ruler's Day tournament: rank A only. The winner becomes the city's only rank S.",
-                    Choice("Rank A, then.", "")));
+                    Choice("Rank A, then.", "offer_now")),
+                // straight on from registering: the way up (the user, 2026-11-01: the talk goes on to the next quest)
+                Node("offer_now", false, null,
+                    "Then don't waste a year on rats. Pay for a trial: " + VellmarkStory.TrialFee + " gold, and " + VellmarkStory.TrialTax + " Trial Levy for the city. Beat an examiner one on one and you skip straight to C.",
+                    Choice("Pay for the trial (" + Fee(VellmarkStory.TrialFee, VellmarkStory.TrialTax, Economy.CityTax.TrialLevy) + ").", "paid", Cond(Gold(ConditionKind.GoldAtLeast, fee)), Fx(EffectKind.SpendGold, null, fee), Fx(EffectKind.SetFlag, VellmarkStory.TrialPaid, 0), Fx(EffectKind.StartQuest, tq, 0)),
+                    Choice("I can't afford it.", "free", Cond(Gold(ConditionKind.GoldBelow, fee)), Fx(EffectKind.StartQuest, tq, 0)),
+                    Choice("Not now.", "later", null, Custom(VellmarkStory.TrialLaterAction))));
         }
 
         static DialogueGraph Mira()
@@ -282,6 +313,19 @@ namespace Ashvale.EditorTools
             Vector3 d = face - at; d.y = 0f;
             s.transform.rotation = d.sqrMagnitude > 0.01f ? Quaternion.LookRotation(d) : Quaternion.identity;
             return id;
+        }
+
+        static void DropResidents(NpcSpawner spawner, IEnumerable<string> ids)
+        {
+            var drop = new HashSet<string>(ids);
+            var so = new SerializedObject(spawner);
+            var arr = so.FindProperty("residents");
+            for (int i = arr.arraySize - 1; i >= 0; i--)
+            {
+                var d = arr.GetArrayElementAtIndex(i).objectReferenceValue as NpcDefinition;
+                if (d != null && drop.Contains(d.id)) { arr.GetArrayElementAtIndex(i).objectReferenceValue = null; arr.DeleteArrayElementAtIndex(i); }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void AddResidents(NpcSpawner spawner, List<NpcDefinition> people)

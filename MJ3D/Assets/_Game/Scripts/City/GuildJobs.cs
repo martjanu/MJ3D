@@ -88,6 +88,17 @@ namespace Ashvale.City
         public static int Done(Job[] tier) { int n = 0; foreach (var j in tier) if (State(j) == QuestState.TurnedIn) n++; return n; }
 
         /// <summary>Why the board won't give you this job now (null = it will).</summary>
+        /// <summary>Something on the board for you right now: a job you can take, one in hand, or pay waiting.</summary>
+        public static bool AnyToDo()
+        {
+            foreach (var j in CurrentTier)
+            {
+                var st = State(j);
+                if (st == QuestState.Complete || st == QuestState.Active || (st == QuestState.Unavailable && CantTake(j) == null)) return true;
+            }
+            return Leftover().HasValue;
+        }
+
         public static string CantTake(Job j)
         {
             if (!Open) return "Rank C and up only.";

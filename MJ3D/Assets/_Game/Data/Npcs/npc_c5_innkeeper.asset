@@ -22,7 +22,7 @@ MonoBehaviour:
   dialogue: {fileID: 11400000, guid: 961082e75a848c544a49da6c1664a082, type: 2}
   schedule:
   - startHour: 0
-    spot: vm_innkeeper
+    spot: vm_inn_counter
     activity: keeping the Drowned Gull
   runsService: vm_inn
   appearsWithFlag: 

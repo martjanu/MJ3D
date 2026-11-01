@@ -22,8 +22,9 @@ namespace Ashvale.City
         {
             // Act 1: arrival
             { VellmarkStory.HarbourPaid, "npc:" + VellmarkStory.HarbourMaster },
-            { VellmarkStory.InnNight, "inn" },
+            { VellmarkStory.InnNight, "npc:" + VellmarkStory.Innkeeper },   // Hettie rents the beds, inside the Drowned Gull
             { VellmarkStory.Registered, "npc:" + VellmarkStory.Clerk },
+            { VellmarkStory.BoardSeen, "board" },   // the job board in the Guild yard
             { "ch5_trial_won", "npc:" + VellmarkStory.Mira },
             // guild jobs
             { FogRunnersJob.Beaten, "spot:" + FogRunnersJob.LandingSpot },
@@ -102,6 +103,7 @@ namespace Ashvale.City
             if (string.IsNullOrEmpty(target)) return false;
             var hero = Player.Hero.Current;
             if (target == "inn") return TownTalk.Where(TownTalk.Inn, hero != null ? hero.transform.position : Vector3.zero, out at, out what);
+            if (target == "board") { if (GuildBoard.Current == null) return false; at = GuildBoard.Current.transform.position; what = "the job board"; return true; }
             if (target == "statue") { at = Ground(VellmarkMap.Statue); what = "the Market Square"; return true; }
             int c = target.IndexOf(':');
             string kind = target.Substring(0, c), id = target.Substring(c + 1);
@@ -110,6 +112,10 @@ namespace Ashvale.City
                 case "npc":
                     foreach (var n in NpcBrain.All)
                         if (n != null && n.isActiveAndEnabled && n.Definition != null && n.Definition.id == id) { at = n.transform.position; what = n.DisplayName; return true; }
+                    // someone who keeps a room indoors: the middle of their building (the way shown is its door)
+                    if (VellmarkInteriors.IndoorHosts.TryGetValue(id, out var building))
+                        foreach (var l in VellmarkMap.Landmarks)
+                            if (l.id == building) { at = Ground(l.at); what = l.name; return true; }
                     return false;
                 case "spot":
                     var spot = NpcSpot.Find(id);
@@ -147,8 +153,8 @@ namespace Ashvale.City
             for (int pass = 0; pass < 2; pass++)
             {
                 foreach (var j in sites) if (j != null && j.id == id) return j;
-                if (pass == 0)   // the scene changed or it's the first look: gather them again
-                {
+                if (pass == 0 && (sites.Count == 0 || sites[0] == null || sites[0].gameObject.scene != UnityEngine.SceneManagement.SceneManager.GetActiveScene()))
+                {   // the scene changed or it's the first look: gather them again (not on every miss: that scan is costly)
                     sites.Clear();
                     sites.AddRange(Object.FindObjectsByType<JobSite>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
                 }

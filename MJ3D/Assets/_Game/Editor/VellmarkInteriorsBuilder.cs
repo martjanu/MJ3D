@@ -115,6 +115,18 @@ namespace Ashvale.EditorTools
 
         public static void Build()
         {
+            // what the folk indoors need to know about the city: its people and where their spots stand
+            var cityPeople = new List<Npc.NpcDefinition>(); var spotIds = new List<string>(); var spotPos = new List<Vector3>();
+            {
+                var city = EditorSceneManager.OpenScene("Assets/_Game/Scenes/Chapter5 Vellmark/Vellmark.unity", OpenSceneMode.Single);
+                foreach (var sp in Object.FindObjectsByType<Npc.NpcSpawner>(FindObjectsSortMode.None))
+                {
+                    var so = new SerializedObject(sp); var arr = so.FindProperty("residents");
+                    for (int i = 0; i < arr.arraySize; i++) { var d = arr.GetArrayElementAtIndex(i).objectReferenceValue as Npc.NpcDefinition; if (d != null && !cityPeople.Contains(d)) cityPeople.Add(d); }
+                }
+                foreach (var spot in Object.FindObjectsByType<Npc.NpcSpot>(FindObjectsSortMode.None)) { spotIds.Add(spot.id); spotPos.Add(spot.transform.position); }
+            }
+            folk.Clear();
             var scene = BuilderUtil.NewEmptyScene();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.58f, 0.52f, 0.46f);
             RenderSettings.fog = false; RenderSettings.skybox = null;
@@ -134,11 +146,26 @@ namespace Ashvale.EditorTools
                 r.t = new GameObject("Room " + s.id).transform; r.t.SetParent(root.transform, false); r.t.position = r.c;
                 Shell(r);
                 Furnish(r);
+                People(r);
                 string title = s.id; VellmarkMap.District dist = VellmarkMap.District.OldTown;
                 foreach (var l in VellmarkMap.Landmarks) if (l.id == s.id) { title = l.name; dist = l.district; }
                 rooms.Add(new VellmarkInteriors.Room { id = s.id, title = title, centre = r.c, size = new Vector2(s.w, s.d), district = dist });
             }
             mgr.rooms = rooms.ToArray();
+            // the people who keep a room (the spots are in the rooms; they live here, not in the street)
+            var spawner = mgr.gameObject.AddComponent<Npc.NpcSpawner>();
+            var sso = new SerializedObject(spawner); sso.FindProperty("includeDatabaseResidents").boolValue = false;
+            var ra = sso.FindProperty("residents"); ra.arraySize = 0;
+            foreach (var d in folk) { ra.arraySize++; ra.GetArrayElementAtIndex(ra.arraySize - 1).objectReferenceValue = d; }
+            foreach (var id in VellmarkInteriors.IndoorHosts.Keys)
+            {
+                var def = AssetDatabase.LoadAssetAtPath<Npc.NpcDefinition>("Assets/_Game/Data/Npcs/" + id + ".asset");
+                if (def == null) { Debug.LogWarning("[Interiors] no " + id); continue; }
+                ra.arraySize++; ra.GetArrayElementAtIndex(ra.arraySize - 1).objectReferenceValue = def;
+            }
+            sso.ApplyModifiedPropertiesWithoutUndo();
+            mgr.cityPeople = cityPeople.ToArray(); mgr.spotIds = spotIds.ToArray(); mgr.spotPositions = spotPos.ToArray();
+            AssetDatabase.SaveAssets();
             Physics.SyncTransforms();
             surface.BuildNavMesh();
             string navPath = "Assets/_Game/Scenes/Chapter5 Vellmark/NavMesh-VellmarkInteriors.asset";
@@ -226,6 +253,86 @@ namespace Ashvale.EditorTools
             return go;
         }
 
+        static void Spot(Room r, string id, float x, float z, float yaw)
+        {
+            var go = new GameObject("Spot " + id); go.transform.SetParent(r.t, false);
+            go.transform.position = r.c + new Vector3(x, 0.05f, z); go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            go.AddComponent<Npc.NpcSpot>().id = id;
+        }
+
+        // ---------------------------------------------------------------- the people inside
+
+        static readonly List<Npc.NpcDefinition> folk = new List<Npc.NpcDefinition>();
+
+        /// <summary>Someone who's always in this room (the user, 2026-11-01: a building with nobody in it looks like a
+        /// scam). No script of their own: they speak through TownTalk, which indoors always helps and asks first where
+        /// you should go next. New ids only (npc_c5_in_*).</summary>
+        static void Person(Room r, string key, string name, string title, string visual, float x, float z, float yaw, string doing)
+        {
+            string id = "npc_c5_in_" + key, path = "Assets/_Game/Data/Npcs/" + id + ".asset";
+            var def = AssetDatabase.LoadAssetAtPath<Npc.NpcDefinition>(path);
+            if (def == null) { def = ScriptableObject.CreateInstance<Npc.NpcDefinition>(); AssetDatabase.CreateAsset(def, path); }
+            def.id = id; def.displayName = name; def.title = title; def.height = 1f; def.dialogue = null;
+            def.visualPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_" + visual + ".prefab");
+            string spotId = "vm_in_" + key;
+            def.schedule = new[] { new Npc.ScheduleEntry { startHour = 0f, spot = spotId, activity = doing } };
+            EditorUtility.SetDirty(def);
+            Spot(r, spotId, x, z, yaw);
+            folk.Add(def);
+        }
+
+        static void People(Room r)
+        {
+            float W = r.HalfW, D = r.HalfD;
+            switch (r.spec.id)
+            {
+                case "harbour_inn":   // Hettie herself is the keeper (IndoorHosts)
+                    Person(r, "gull_potboy", "Wat Mossley", "Pot-boy", "commoner_m", 1.6f, -1.1f, 200f, "clearing the tables");
+                    Person(r, "gull_sailor", "Old Harker", "Sailor", "sailor", -3.1f, -1.9f, 40f, "nursing a drink");
+                    break;
+                case "market_inn":
+                    Person(r, "anchor_keeper", "Agatha Brewer", "Landlady of the Crown & Anchor", "commoner_f", -1.5f, D - 1.15f, 180f, "behind the counter");
+                    Person(r, "anchor_traveller", "Tobias Wynn", "Traveller", "merchant", 1.6f, -1.1f, 200f, "waiting for his supper");
+                    break;
+                case "guild_inn":
+                    Person(r, "blade_keeper", "Grizel Hart", "Landlady of the Broken Blade", "warrior_f", -1.5f, D - 1.15f, 180f, "behind the counter");
+                    Person(r, "blade_veteran", "Dunmore", "Retired Adventurer", "warrior_m", -3.1f, -1.9f, 40f, "telling old stories");
+                    break;
+                case "grand_hotel":
+                    Person(r, "hotel_concierge", "Ellery Vance", "Concierge", "official", -W + 3.2f, D - 1.15f, 180f, "at the porter's desk");
+                    Person(r, "hotel_guest", "Lady Imelda Crowe", "Guest", "noble_f", W - 3.6f, 0.3f, 270f, "warming her hands");
+                    break;
+                case "flophouse":
+                    Person(r, "rest_keeper", "Mags", "Keeper of Rook's Rest", "beggar", 0.2f, D - 2.0f, 180f, "counting coppers");
+                    Person(r, "rest_lodger", "Nob", "Lodger", "commoner_m", -0.6f, -1.4f, 20f, "between cots");
+                    break;
+                case "cathedral":
+                    Person(r, "cath_acolyte", "Brother Anselm", "Acolyte", "priest", 0f, D - 1.0f, 180f, "tending the altar");
+                    Person(r, "cath_widow", "Widow Faye", "Worshipper", "commoner_f", 0f, D - 9.5f, 0f, "at prayer");
+                    break;
+                case "cityhall":
+                    Person(r, "hall_clerk", "Petronella Quayle", "Records Clerk", "official", 0f, 2.4f, 180f, "at the records");
+                    Person(r, "hall_petitioner", "Hobart Stone", "Petitioner", "commoner_m", -W + 1.4f, -2.2f, 90f, "waiting his turn");
+                    break;
+                case "magistracy":
+                    Person(r, "court_scribe", "Ottoline Marsh", "Court Scribe", "official", -W + 1.3f, 0.6f, 90f, "writing up the day's cases");
+                    Person(r, "court_bailiff", "Bailiff Rorke", "Bailiff", "guard", 2.2f, D - 3.4f, 180f, "keeping order");
+                    break;
+                case "warehouses":
+                    Person(r, "store_foreman", "Foreman Bruck", "Foreman", "warrior_b", -2.4f, 1.7f, 180f, "checking the tallies");
+                    Person(r, "store_porter", "Jeb Corder", "Porter", "commoner_m", -2.4f, -1.6f, 0f, "shifting crates");
+                    break;
+                case "smithy":
+                    Person(r, "smithy_apprentice", "Kit Ember", "Apprentice Smith", "smith", 0f, 0.2f, 0f, "minding the forge");
+                    break;
+                case "guild":
+                    Person(r, "guild_steward", "Old Brannagh", "Hall Steward", "official", 0f, D - 1.15f, 180f, "keeping the hall");
+                    Person(r, "guild_sella", "Sella Quickfoot", "Adventurer", "rogue_f", 6.0f, -1.0f, 270f, "between jobs");
+                    Person(r, "guild_borin", "Borin Ash", "Adventurer", "warrior_b", 0.4f, -2.7f, 90f, "between jobs");
+                    break;
+            }
+        }
+
         /// <summary>Against a wall, facing into the room: side 0 north, 1 west, 2 east. <paramref name="t"/> 0..1 along it.</summary>
         static GameObject AtWall(Room r, string name, int side, float t, float depth, bool solid = true)
         {
@@ -278,6 +385,7 @@ namespace Ashvale.EditorTools
                 case Kind.Inn:
                     // the counter at the back, the drink behind it, tables in the room, the hearth on one side
                     Put(r, "SR_Counter", -1.5f, D - 2.0f, 180f);
+                    if (r.spec.id == "harbour_inn") Spot(r, VellmarkInteriors.InnCounterSpot, -1.5f, D - 1.15f, 180f);   // Hettie, behind it
                     AtWall(r, "SR_WineRack", 0, 0.12f, 0.4f); AtWall(r, "SR_WineRack", 0, 0.42f, 0.4f);
                     Put(r, "SR_Barrel", 1.6f, D - 0.7f, 0f); Put(r, "SR_Barrel", 2.6f, D - 0.7f, 30f); Put(r, "SR_Barrel", 2.1f, D - 1.6f, 70f);
                     for (int i = 0; i < 3; i++) Put(r, "SR_Stool", -3f + i * 1.1f, D - 3.0f, 0f, false);

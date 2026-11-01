@@ -117,7 +117,10 @@ namespace Ashvale.UI
             var done = new List<QuestProgress>();
             foreach (var q in l.All) (q.State == QuestState.TurnedIn ? done : active).Add(q);
             active.Sort((a, b) => a.Def.main == b.Def.main ? string.CompareOrdinal(a.Def.title, b.Def.title) : (a.Def.main ? -1 : 1));
-            empty.gameObject.SetActive(active.Count == 0 && done.Count == 0);
+            // nothing on: say where the next work is (the user, 2026-11-01: always clear where the next quest is)
+            bool vellmark = s.Flags.Has("chapter5_started") && !s.Flags.Has(Pit.PitStory.Started);
+            string hint = vellmark && active.Count == 0 ? "<color=#" + UIFactory.Hex(MenuStyle.Gold) + "><b>Nothing on right now.</b></color>\nNext: " + NextLeadText() + ".\n\n" : "";
+            empty.gameObject.SetActive(active.Count == 0 && done.Count == 0 && hint.Length == 0);
 
             float y = 0f;
             int used = 0;
@@ -148,6 +151,7 @@ namespace Ashvale.UI
             }
             for (int i = used; i < blocks.Count; i++) blocks[i].gameObject.SetActive(false);
             sb.Clear();
+            sb.Append(hint);
             if (done.Count > 0)
             {
                 sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Finished</i></color>\n");
@@ -155,7 +159,7 @@ namespace Ashvale.UI
             }
             body.text = sb.ToString();
             MenuStyle.At(body, 0f, y, ColW, 10f);
-            float bodyH = done.Count > 0 ? body.preferredHeight + 12f : 0f;
+            float bodyH = done.Count > 0 || hint.Length > 0 ? body.preferredHeight + 12f : 0f;
             body.rectTransform.sizeDelta = new Vector2(ColW, Mathf.Max(10f, bodyH));
             UIScroll.SetHeight(scroll, Mathf.Max(10f, y + bodyH));
         }
@@ -202,6 +206,8 @@ namespace Ashvale.UI
             else if (!City.VellmarkChart.HeroHasMap()) UIMessageEvent.Show("Tracking. You need a map of Vellmark to see the way: Hob Pennywort sells them in the market square.", new Color(0.9f, 0.85f, 0.6f));
             else if (q == null || !City.QuestWaypoint.Where(q, out _, out _)) UIMessageEvent.Show("Tracking. Nobody here can say where that is yet.", new Color(0.9f, 0.85f, 0.6f));
         }
+
+        static string NextLeadText() { City.VellmarkStory.NextLead(out string why); return why; }
 
         static string RewardText(QuestDefinition def)
         {

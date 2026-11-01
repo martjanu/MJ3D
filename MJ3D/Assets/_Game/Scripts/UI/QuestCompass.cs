@@ -19,7 +19,7 @@ namespace Ashvale.UI
         const float Edge = 70f, Arrive = 4f, WalkArrive = 2.4f;
         static readonly Color Gold = new Color(1f, 0.8f, 0.25f);
 
-        class Pointer { public RectTransform root, arrow; public Text label; public string quest; }
+        class Pointer { public RectTransform root, arrow; public Text label; public string quest, shown; public int shownKey = -1; }
         struct Way { public string quest, title; public Vector3 show, target; public bool entrance; }
 
         RectTransform canvasRect;
@@ -163,7 +163,10 @@ namespace Ashvale.UI
                     used++;
                     p.quest = way.quest;
                     p.root.gameObject.SetActive(true);
-                    p.label.text = (walking == way.quest ? "» " : "") + way.title + "\n<size=18>" + Mathf.RoundToInt(dist) + " m" + (way.entrance ? " · the door" : "") + "</size>";
+                    // the name and distance: rebuilt only when they change (a new string and a text rebuild every frame made garbage)
+                    int metres = Mathf.RoundToInt(dist);
+                    int key = metres * 4 + (walking == way.quest ? 2 : 0) + (way.entrance ? 1 : 0);
+                    if (p.shown != way.quest || p.shownKey != key) { p.shown = way.quest; p.shownKey = key; p.label.text = (walking == way.quest ? "» " : "") + way.title + "\n<size=18>" + metres + " m" + (way.entrance ? " · the door" : "") + "</size>"; }
 
                     // over the person's head (or the door), as high as a head
                     Vector3 sp = cam.WorldToScreenPoint(way.show + Vector3.up * (way.entrance ? 3f : 2.3f));

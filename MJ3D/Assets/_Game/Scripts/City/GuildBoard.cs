@@ -24,12 +24,15 @@ namespace Ashvale.City
 
         public void Interact(Hero hero)
         {
+            VellmarkStory.Mark(VellmarkStory.BoardSeen);   // "read the job board" done
             if (!GuildJobs.Open)
             {
                 UIMessageEvent.Show("Jobs for rank C and up. Pinned over them: a bounty for Lord Vaelor Morne, 10 000 gold, and the Ruler's Day tournament — rank A only.", new Color(0.85f, 0.8f, 0.7f));
+                VellmarkStory.PinBoardNote();   // never an empty board: who to see next
                 return;
             }
             UI.JobBoardWindow.Show();
+            if (!GuildJobs.AnyToDo()) VellmarkStory.PinBoardNote();
         }
     }
 }

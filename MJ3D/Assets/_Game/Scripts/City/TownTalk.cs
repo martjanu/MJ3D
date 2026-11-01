@@ -87,7 +87,8 @@ namespace Ashvale.City
             if (last != null) Object.Destroy(last);
             var d = npc.Definition;
             string id = d.id, role = !string.IsNullOrEmpty(d.runsService) && d.runsService.StartsWith(StallShopPrefix) ? "Merchant" : d.title ?? "";
-            var manner = MannerOf(id, role);
+            bool indoors = VellmarkInteriors.IsIndoors(npc);   // the people in a building's room always help (the user, 2026-11-01)
+            var manner = indoors ? Manner.Helpful : MannerOf(id, role);
             var g = ScriptableObject.CreateInstance<DialogueGraph>();
             g.id = "towntalk_" + id;
             g.hideFlags = HideFlags.DontSave;
@@ -98,7 +99,13 @@ namespace Ashvale.City
                 g.nodes = nodes.ToArray();
                 return last = g;
             }
-            nodes.Add(Node("start", true, Greeting(id, role, manner),
+            nodes.Add(indoors
+                ? Node("start", true, Greeting(id, role, manner),
+                    Choice("Where should I go next?", "w_" + QuestPlace),
+                    Choice("Can you tell me the way?", "ways1"),
+                    Choice("What's the news in town?", "news"),
+                    Choice("Goodbye.", ""))
+                : Node("start", true, Greeting(id, role, manner),
                 Choice("Can you tell me the way?", "ways1"),
                 Choice("What's the news in town?", "news"),
                 Choice("Goodbye.", "")));
@@ -121,7 +128,7 @@ namespace Ashvale.City
                 Choice("The harbour.", "w_" + Harbour),
                 Choice("The Cathedral. Or the Magistracy.", "w_cathedral"),
                 Choice("Never mind.", "")));
-            var npcPos = npc.transform.position;
+            var npcPos = indoors ? VellmarkInteriors.Current.CityDoor : npc.transform.position;   // indoors: from the building's door
             foreach (var place in Places)
             {
                 if (place == "magistracy") continue;   // asked together with the Cathedral (one choice: both answered)
@@ -146,7 +153,7 @@ namespace Ashvale.City
             if (!Where(place, from, out var to, out string what))
                 return place == QuestPlace ? "Your errand? Couldn't say — you'd best tell me what you're after first. Try the Guild, they hand out the work."
                                            : "Couldn't tell you.";
-            if (!Knows(id, role, place)) return Pick(id + place, DontKnow).Replace("{what}", what);
+            if (!VellmarkInteriors.IsIndoors(npc) && !Knows(id, role, place)) return Pick(id + place, DontKnow).Replace("{what}", what);
             string way = Directions(from, to, what);
             if (manner == Manner.Curt) return Cap(way) + ".";
             if (manner == Manner.MapMarker)
@@ -196,19 +203,42 @@ namespace Ashvale.City
             QuestProgress pick = null;
             foreach (var q in s.Quests.All)
                 if (q.Def != null && (q.State == QuestState.Active || q.State == QuestState.Complete) && (pick == null || (q.Def.main && !pick.Def.main))) pick = q;
-            if (pick == null) return false;
-            string npcId = pick.Def.giver;
-            if (pick.State == QuestState.Active && pick.Def.objectives != null)
-                foreach (var o in pick.Def.objectives) if (o.kind == ObjectiveKind.Talk && !string.IsNullOrEmpty(o.key)) { npcId = o.key; break; }
+            // out in the city: the step itself (a person, a job's site, a spot), as the quest arrows have it
+            if (pick != null && VellmarkManager.Current != null && QuestWaypoint.Where(pick, out at, out what))
+            {
+                if (string.IsNullOrEmpty(what)) what = "the place for \"" + pick.Def.title + "\"";
+                return true;
+            }
+            string npcId;
+            if (pick != null)
+            {
+                npcId = pick.Def.giver;
+                if (pick.State == QuestState.Active && pick.Def.objectives != null)
+                    foreach (var o in pick.Def.objectives) if (o.kind == ObjectiveKind.Talk && !string.IsNullOrEmpty(o.key)) { npcId = o.key; break; }
+            }
+            else npcId = VellmarkStory.NextLead(out _);   // nothing on: whoever gives the next work
             if (string.IsNullOrEmpty(npcId)) return false;
             foreach (var n in NpcBrain.All)
                 if (n != null && n.Definition != null && n.Definition.id == npcId)
                 {
-                    at = n.transform.position;
+                    // someone in this very room: right here (their position is the room's, not the city's)
+                    at = VellmarkInteriors.IsIndoors(n) ? VellmarkInteriors.Current.CityDoor : n.transform.position;
                     what = n.DisplayName + (string.IsNullOrEmpty(n.Definition.title) ? "" : ", the " + n.Definition.title.ToLowerInvariant());
                     return true;
                 }
+            // indoors: the city's people, by their schedules
+            if (VellmarkInteriors.Current != null && VellmarkInteriors.Current.CityPosition(npcId, out at, out what)) return true;
+            if (VellmarkInteriors.IndoorHosts.TryGetValue(npcId, out var building))
+                foreach (var l in VellmarkMap.Landmarks) if (l.id == building) { at = new Vector3(l.at.x, 0f, l.at.y); what = l.name; return true; }
             return false;
+        }
+
+        /// <summary>Where directions are given from: the hero, or the door of the building they're inside.</summary>
+        static Vector3 Here()
+        {
+            if (VellmarkInteriors.Current != null) return VellmarkInteriors.Current.CityDoor;
+            var hero = Player.Hero.Current;
+            return hero != null ? hero.transform.position : Vector3.zero;
         }
 
         /// <summary>"head north-east, past the market square — two hundred paces or so, in the Guild Quarter".</summary>
@@ -243,7 +273,7 @@ namespace Ashvale.City
             var s = GameSession.Current;
             var hero = Player.Hero.Current;
             if (s == null) return;
-            if (!Where(place, hero != null ? hero.transform.position : Vector3.zero, out var at, out _)) return;
+            if (!Where(place, Here(), out var at, out _)) return;
             s.Flags.SetNumber(PinPrefix + place + "_x", Mathf.RoundToInt(at.x));
             s.Flags.SetNumber(PinPrefix + place + "_z", Mathf.RoundToInt(at.z));
             s.Flags.Set(PinPrefix + place, true);
