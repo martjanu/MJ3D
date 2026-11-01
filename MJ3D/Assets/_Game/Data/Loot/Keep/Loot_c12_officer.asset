@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
+  m_Name: Loot_c12_officer
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
+  goldMin: 160
+  goldMax: 280
+  entries: []
+  gearChance: 0.14
+  gearPool:
+  - {fileID: 11400000, guid: dcfccc3d9ca7c1140b085047cfdb4f67, type: 2}
+  - {fileID: 11400000, guid: 6861c7abfb4e6414fb4547e59f7ff03e, type: 2}
+  - {fileID: 11400000, guid: 75d4856369500674d87e7ccddf3a8d3e, type: 2}
+  - {fileID: 11400000, guid: 4ed97c087669a5542a2145c729868acf, type: 2}
+  - {fileID: 11400000, guid: f1dd4915295418c4a8bb64c4761ba625, type: 2}
+  - {fileID: 11400000, guid: 759d44deecee31f4cadc6b4a94bc8155, type: 2}
+  - {fileID: 11400000, guid: d4b04dc5e7189e849bbac6560a1a07d9, type: 2}
+  - {fileID: 11400000, guid: 4adc9cf37534f984ab5e32183cde7ab7, type: 2}
+  - {fileID: 11400000, guid: 013b21c4f630d7c4db5e52c4913d6335, type: 2}
+  luck: 0.12

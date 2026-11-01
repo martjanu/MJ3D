@@ -8,8 +8,8 @@ namespace Ashvale.Assault
     /// <summary>
     /// The Capital on the night of the assault (Scenes/Chapter11 Jungle/Capital.unity; design §4–§8): dusk into night, in
     /// the rain. Arriving at the split, the night's four missions play (<see cref="AssaultNightRunner"/>); a game loaded
-    /// half way picks up at the first one not done. All four done: "Through the Iron Gate", the governors' bell, the
-    /// three wardens and their fight (<see cref="WardensFight"/>); won: "The Golden Gate", the chapter's end and its card.
+    /// half way picks up at the first one not done. All four done: "Through the Iron Gate", Vaelor's death ("The
+    /// Traveller's Last Fold"), the governors' bell, the three wardens and their fight (<see cref="WardensFight"/>); won: "The Golden Gate", the chapter's end and its card.
     /// </summary>
     public class CapitalManager : MonoBehaviour
     {
@@ -65,8 +65,14 @@ namespace Ashvale.Assault
                 if (weather != null) weather.target = 1f;   // by now it pours
                 if (wardens != null) { wardens.Won += GoldenGate; wardens.Begin(); }
             };
-            if (AssaultStory.Has(AssaultStory.AlarmSeen)) { Cinematics.TheWardensScene.Play(fight); return; }
-            Cinematics.ThroughTheIronGateScene.Play(() => Cinematics.TheBellScene.Play(() => Cinematics.TheWardensScene.Play(fight)));
+            // a save made before the wardens skips the gate and the bell; one from before Vaelor's death (2026-10-31) sees it first
+            if (AssaultStory.Has(AssaultStory.AlarmSeen))
+            {
+                if (AssaultStory.Has(AssaultStory.VaelorFell)) Cinematics.TheWardensScene.Play(fight);
+                else Cinematics.TravellersLastFoldScene.Play(() => Cinematics.TheWardensScene.Play(fight));
+                return;
+            }
+            Cinematics.ThroughTheIronGateScene.Play(() => Cinematics.TravellersLastFoldScene.Play(() => Cinematics.TheBellScene.Play(() => Cinematics.TheWardensScene.Play(fight))));
         }
 
         void GoldenGate()

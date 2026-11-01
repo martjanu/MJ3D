@@ -90,7 +90,8 @@ namespace Ashvale.Cinematics
             { "My Lady", "My Lady" }, { "The Bell", "The Bell" },
             { "Out of the River", "Out of the River" }, { "Vaelor Keeps His Word", "Vaelor Keeps His Word" }, { "The Ridge", "The Ridge" },
             { "The Rain", "The Rain" }, { "The Split", "The Split" }, { "The Bell Guard", "The Bell Guard" }, { "In the Reeds", "In the Reeds" },
-            { "The Pull", "The Pull" }, { "Pulled Out", "Pulled Out" }, { "Through the Iron Gate", "Through the Iron Gate" },
+            { "The Pull", "The Pull" }, { "Pulled Out", "Pulled Out" }, { "Through the Iron Gate", "Through the Iron Gate" }, { "The Traveller's Last Fold", "The Traveller's Last Fold" },
+            { "Dawn in the Gardens", "Dawn in the Gardens" }, { "The Great Doors", "The Great Doors" }, { "The Marshal", "The Marshal" }, { "Ezra and Caddoc", "Ezra and Caddoc" }, { "The Archives", "The Archives" }, { "The Vault", "The Vault" }, { "The Court", "The Court" }, { "Nyx and Severine", "Nyx and Severine" }, { "The Stairs", "The Stairs" }, { "The Observatory", "The Observatory" }, { "The Face", "The Face" }, { "The Clerk", "The Clerk" }, { "The Ember of Night", "The Ember of Night" }, { "The Opening", "The Opening" }, { "Morwen", "Morwen" }, { "The Crown", "The Crown" }, { "Ezra", "Ezra" }, { "The News", "The News" }, { "The Cemetery", "The Cemetery" }, { "The Cliff", "The Cliff" },
             { "The Wardens", "The Wardens" }, { "The Golden Gate", "The Golden Gate" },
         };
 
@@ -115,7 +116,7 @@ namespace Ashvale.Cinematics
         static readonly string[] ChapterNames = { "CHAPTER 0", "CHAPTER I", "CHAPTER II", "CHAPTER III", "CHAPTER IV", "CHAPTER V", "CHAPTER VI", "CHAPTER VII",
             "CHAPTER VIII", "CHAPTER IX", "CHAPTER X", "CHAPTER XI", "CHAPTER XII" };
         static readonly string[] ChapterSubs = { "The homestead · the quiet life", "Ashvale · the Mossfang Hollow", "The Sunscar · Sunwell", "Saltreach · the coast", "The ghost galleon · the fog", "Vellmark · Ruler's Day", "The Pit · eighty floors down", "The Wildwood · hunted to the Greyspine",
-            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "The camp in the canopy · a kilometre up", "The assault · four against the walls", "" };   // (XII: its line comes with its chapter; until then "? ? ?")
+            "The Greyspine · over the mountains in winter", "Ashvale again · the fourth villain", "The camp in the canopy · a kilometre up", "The assault · four against the walls", "The throne · the Keep, and after" };
 
         readonly List<Entry> entries = new List<Entry>();
         Canvas canvas;
@@ -392,9 +393,32 @@ namespace Ashvale.Cinematics
             Add("The Bell Guard", "The Capital · the bell tower", "Her hand over his mouth, and the rope caught before it sways", () => OnCapital(() => { BellGuardScene.At = Assault.CapitalLayout.Polar(Assault.CapitalLayout.HarbourR, 160f) + Vector3.up * 10.2f; BellGuardScene.Play(); }));
             Add("The Pull", "The Capital · a drain in Ring II", "Vaelor opens a portal down into the flooding tunnel", () => OnCapital(() => { ThePullScene.At = new Vector3(100f, 0f, -62f); ThePullScene.Play(); }));
             Add("Pulled Out", "The Capital · under the streets", "The water over his head, a violet light, a hand", () => OnCapital(() => { PulledOutScene.At = new Vector3(60f, -30f, -118f); PulledOutScene.To = null; PulledOutScene.Play(); }));
-            Add("Through the Iron Gate", "The Capital · the Iron Gate", "Ezra in the wreck, Nyx off the wall, Vaelor out of the air, and the gate dropped behind them", () => OnCapital(() => ThroughTheIronGateScene.Play()));
+            Add("Through the Iron Gate", "The Capital · the Iron Gate", "Ezra in the wreck, Nyx off the wall, and no sign of the Traveller", () => OnCapital(() => ThroughTheIronGateScene.Play()));
+            Add("The Traveller's Last Fold", "The Capital · the Iron Gate", "Vaelor out of the air, burning; the ward's price, paid at a gate", () => OnCapital(() => TravellersLastFoldScene.Play()));
             Add("The Wardens", "The Capital · the Golden Gate", "Three come out of the last gate to meet them", () => OnCapital(() => TheWardensScene.Play()));
             Add("The Golden Gate", "The Capital · the gardens", "The last gate pushed open, and a woman at a high window", () => OnCapital(() => TheGoldenGateScene.Play()));
+
+            chapterOf = 12;
+            Add("Dawn in the Gardens", "The Keep · the gardens", "Through the Golden Gate as the rain stops; the Royal Guard forms on the avenue", () => OnKeep(Throne.ThroneStory.Gardens, () => DawnInTheGardensScene.Play()));
+            Add("The Great Doors", "The Keep · the Great Doors", "The captain down, and Ezra knocks", () => OnKeep(Throne.ThroneStory.Gardens, () => TheGreatDoorsScene.Play()));
+            Add("The Marshal", "The Keep · level 1", "The Marshal at his table; Ser Caddoc in the Hall of Banners", () => OnKeep(Throne.ThroneStory.War, () => TheWarCouncilScene.Play()));
+            Add("Ezra and Caddoc", "The Keep · the Hall of Banners", "The champion who never lost a duel", () => OnKeep(Throne.ThroneStory.War, () => EzraAndCaddocScene.Play()));
+            Add("The Archives", "The Keep · level 2", "A lamp among the shelves, an old crewmate at a desk, and a name", () => OnKeep(Throne.ThroneStory.Law, () => TheArchivesScene.Play()));
+            Add("The Vault", "The Keep · the wall of ledgers", "The Crown's purse, and every crate of crystal signed for", () => OnKeep(Throne.ThroneStory.Law, () => TheVaultScene.Play()));
+            Add("The Court", "The Keep · the courtroom", "The Chancellor passes sentence; Nyx sees an old friend", () => OnKeep(Throne.ThroneStory.Law, () => TheCourtScene.Play()));
+            Add("Nyx and Severine", "The Keep · the Interrogation rooms", "A brand returned", () => OnKeep(Throne.ThroneStory.Law, () => NyxAndSeverineScene.Play()));
+            Add("The Stairs", "The Keep · level 3", "Ezra and Nyx hold the stairs; the hero goes on alone", () => OnKeep(Throne.ThroneStory.Magic, () => TheStairsScene.Play()));
+            Add("The Observatory", "The Keep · under the dome", "The Archmagister, and light being patient", () => OnKeep(Throne.ThroneStory.Magic, () => TheObservatoryScene.Play()));
+            Add("The Face", "The Keep · the Throne Hall", "Aurelian Vane on his knees: only the face", () => OnKeep(Throne.ThroneStory.Throne, () => TheFaceScene.Play()));
+            Add("The Clerk", "The Keep · the Sanctum", "He goes in alone with a report; ten old enemies come up out of the floor", () => OnKeep(Throne.ThroneStory.Throne, () => TheClerkScene.Play()));
+            Add("The Ember of Night", "The Keep · the Throne Hall", "The last pillar down, and the amulet that doesn't let go", () => OnKeep(Throne.ThroneStory.Throne, () => EmberOfNightScene.Play()));
+            Add("The Opening", "The Keep · the Throne Hall", "A shadow strike, an eye, Ezra in the black fire — and Gravesong", () => OnKeep(Throne.ThroneStory.Throne, () => TheOpeningScene.Play()));
+            Add("Morwen", "The Keep · her past", "A palace in ruins, a village's bread, the crypts, the crystals, one night in this hall", () => OnKeep(Throne.ThroneStory.Throne, () => MorwenPastScene.Play()));
+            Add("The Crown", "The Keep · the Throne Hall", "The crown she never wore", () => OnKeep(Throne.ThroneStory.Throne, () => CrownScene.Play()));
+            Add("Ezra", "The Keep · the Throne Hall", "Thank you for the whole stupid road", () => OnKeep(Throne.ThroneStory.Throne, () => EzraScene.Play()));
+            Add("The News", "Aldane · everywhere", "Bells, a statue coming down, a door opening in the Pit", () => OnEpilogue(() => TheNewsScene.Play()));
+            Add("The Cemetery", "Aldane · the cemetery", "The named and the nameless; two graves apart; flowers", () => OnEpilogue(() => TheCemeteryScene.Play()));
+            Add("The Cliff", "Aldane · the mountains at sunset", "Stay a while", () => OnEpilogue(() => TheCliffScene.Play()));
         }
 
         /// <summary>To Chapter IX's Ashvale (nothing saved, nobody's scene starting on its own), then the scene.</summary>
@@ -822,6 +846,38 @@ namespace Ashvale.Cinematics
             yield return new WaitForSecondsRealtime(0.6f);
             var h = Hero.Current;
             if (h != null) { h.Damageable.Invulnerable = true; h.RestoreAll(); }
+        }
+
+        /// <summary>To Chapter XII's Keep at a level (nothing saved, the manager's own story off in the gallery), then the scene.</summary>
+        IEnumerator OnKeep(int level, System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.KeepScene)) { Status("The Keep isn't built yet."); yield break; }
+            SetFlags(Throne.ThroneStory.Started);
+            yield return Go(GameSession.KeepScene, LevelArrival(level));
+            for (float t = 0f; t < 8f && Throne.KeepManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
+            gs.Flags.Set(Throne.ThroneStory.Started, false);
+        }
+
+        static string LevelArrival(int level) => level == Throne.ThroneStory.Gardens ? Throne.ThroneStory.ArriveGardens : level == Throne.ThroneStory.GreatHall ? Throne.ThroneStory.ArriveGreatHall
+            : level == Throne.ThroneStory.War ? Throne.ThroneStory.ArriveWar : level == Throne.ThroneStory.Law ? Throne.ThroneStory.ArriveLaw
+            : level == Throne.ThroneStory.Magic ? Throne.ThroneStory.ArriveMagic : Throne.ThroneStory.ArriveThrone;
+
+        /// <summary>To the epilogue's sets (its story off in the gallery), then the scene.</summary>
+        IEnumerator OnEpilogue(System.Action play)
+        {
+            var gs = GameSession.Current;
+            if (gs == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.EpilogueScene)) { Status("The epilogue isn't built yet."); yield break; }
+            yield return Go(GameSession.EpilogueScene, Throne.ThroneStory.ArriveEpilogue);
+            for (float t = 0f; t < 8f && Throne.EpilogueManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            play();
+            yield return WaitForCutscene(3f);
         }
 
         IEnumerator OnHomestead(System.Action start)

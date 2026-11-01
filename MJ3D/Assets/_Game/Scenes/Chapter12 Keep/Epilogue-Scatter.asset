@@ -1,0 +1,1231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5444d6db8337fd441b1f302e0395328e, type: 3}
+  m_Name: Epilogue-Scatter
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.ScatterData
+  prefabs:
+  - {fileID: 919132149155446097, guid: 095703db9307b834381244e932e5365d, type: 3}
+  - {fileID: 919132149155446097, guid: 2e94087a1dfe71e408581aacfd8af530, type: 3}
+  - {fileID: 919132149155446097, guid: 223a951fe7b95084d913772a3267a3cd, type: 3}
+  - {fileID: 919132149155446097, guid: 425f03ae87a878149842ff6c3a342884, type: 3}
+  - {fileID: 919132149155446097, guid: 6e364f556a3eed94d9b5a7a8f1d86217, type: 3}
+  - {fileID: 919132149155446097, guid: 658255c755c9d3541827149dbf8734a9, type: 3}
+  - {fileID: 919132149155446097, guid: 4a108d52501d995409f515b908757d9b, type: 3}
+  - {fileID: 919132149155446097, guid: 7f402a738f9e7954d851c4dbf9192a98, type: 3}
+  - {fileID: 919132149155446097, guid: cfbad808378e4c14ba0e60013dd19b8a, type: 3}
+  - {fileID: 919132149155446097, guid: 727957cc9a3460445aea62d01978bb65, type: 3}
+  - {fileID: 919132149155446097, guid: aeabba8cdb45c3944bdbd84a5ec7a5a8, type: 3}
+  - {fileID: 919132149155446097, guid: 50416de4a3a521842b15cab830397ef0, type: 3}
+  - {fileID: 919132149155446097, guid: eba5bbf3bafef9f42bd65a085d1adca0, type: 3}
+  - {fileID: 919132149155446097, guid: 13b595f4f057ef148828330ae2157d6b, type: 3}
+  - {fileID: 919132149155446097, guid: a891468340bd5e14cb99fe32ec26fa3c, type: 3}
+  - {fileID: 919132149155446097, guid: 355fecdcbc320544b814a9af76ee7cf6, type: 3}
+  - {fileID: 919132149155446097, guid: 0f1330d7ed6efbc42b836f889f35826a, type: 3}
+  - {fileID: 919132149155446097, guid: 2bba41fc02c90834e8b1303acd4b242e, type: 3}
+  - {fileID: 919132149155446097, guid: c2d8a96ac653be640b2395753aa84991, type: 3}
+  - {fileID: 919132149155446097, guid: 9e22032064e0c8d49866deaf29a83f51, type: 3}
+  - {fileID: 919132149155446097, guid: d2bd1f88fde255848887e78be887f689, type: 3}
+  - {fileID: 919132149155446097, guid: 32f16a4851246ca49a8ab7acc89ddba1, type: 3}
+  - {fileID: 919132149155446097, guid: 06176fc661077534b916e183fa6aee6d, type: 3}
+  - {fileID: 919132149155446097, guid: ddbe12aabdbb0c746a598dd798f26956, type: 3}
+  - {fileID: 919132149155446097, guid: 87ce3ffb77c2c3e4c936bdb7102d8d83, type: 3}
+  - {fileID: 919132149155446097, guid: 2695ecb2b4b944649911f482036cb54f, type: 3}
+  pieces:
+  - prefab: 0
+    parent: 0
+    name: SR_Pier_Straight
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -10, y: 0, z: 129}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 1
+    parent: 0
+    name: SR_Pier_End
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 8, y: 0, z: 129}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 2
+    parent: 0
+    name: SR_Rowboat
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -6, y: -0.3, z: 134}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.25881907, z: -0, w: 0.9659259}
+    firstPart: 0
+    partCount: 0
+  - prefab: 3
+    parent: 0
+    name: SR_FishNet
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 4, y: 0, z: 124}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 4
+    parent: 0
+    name: SR_Barrel_Fish
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -2, y: 0, z: 123}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 5
+    parent: 0
+    name: SR_Lantern_Post
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 10, y: 0, z: 122}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 6
+    parent: 1
+    name: GK_House
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 108, y: 0, z: 130}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 6
+    parent: 1
+    name: GK_House
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 120, y: 0, z: 132}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 6
+    parent: 1
+    name: GK_House
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 132, y: 0, z: 129}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 7
+    parent: 1
+    name: GK_MageTower
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 138, y: 0, z: 136}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.9848078, z: -0, w: -0.17364821}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 1
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 96, y: 0, z: 140}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 9
+    parent: 1
+    name: GK_SnowPineYoung
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 101, y: 0, z: 142}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.28401536, z: -0, w: 0.95881975}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 1
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 106, y: 0, z: 144}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.54463905, z: -0, w: 0.83867055}
+    firstPart: 0
+    partCount: 0
+  - prefab: 9
+    parent: 1
+    name: GK_SnowPineYoung
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 111, y: 0, z: 140}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.76040596, z: -0, w: 0.64944804}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 1
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 116, y: 0, z: 142}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.9135455, z: -0, w: 0.4067366}
+    firstPart: 0
+    partCount: 0
+  - prefab: 9
+    parent: 1
+    name: GK_SnowPineYoung
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 121, y: 0, z: 144}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.9914449, z: -0, w: 0.13052626}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 1
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 126, y: 0, z: 140}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.98768836, z: -0, w: -0.15643445}
+    firstPart: 0
+    partCount: 0
+  - prefab: 9
+    parent: 1
+    name: GK_SnowPineYoung
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 131, y: 0, z: 142}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.90258527, z: -0, w: -0.43051112}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 1
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 136, y: 0, z: 144}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7431448, z: -0, w: -0.6691307}
+    firstPart: 0
+    partCount: 0
+  - prefab: 9
+    parent: 1
+    name: GK_SnowPineYoung
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 141, y: 0, z: 140}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.52249867, z: -0, w: -0.8526401}
+    firstPart: 0
+    partCount: 0
+  - prefab: 10
+    parent: 1
+    name: GK_LampPost
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 116, y: 0, z: 124}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 11
+    parent: 1
+    name: GK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 124, y: 0, z: 123}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 12
+    parent: 2
+    name: GK_MineMouth
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 240, y: 0, z: -4}
+    scale: {x: 1.8, y: 1.8, z: 1.8}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 13
+    parent: 2
+    name: GK_Gate
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 240, y: 0, z: -1}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 2
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 231, y: 0, z: -6}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.52249855, z: -0, w: 0.85264015}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 2
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 249, y: 0, z: -7}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.52249855, z: -0, w: 0.85264015}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 2
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 228, y: 0, z: 2}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.6691306, z: -0, w: 0.7431448}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 2
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 252, y: 0, z: 3}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.6691306, z: -0, w: 0.7431448}
+    firstPart: 0
+    partCount: 0
+  - prefab: 15
+    parent: 3
+    name: FK_Tent
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 230, y: 0, z: 129}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 15
+    parent: 3
+    name: FK_Tent
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 240, y: 0, z: 129}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 15
+    parent: 3
+    name: FK_Tent
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 250, y: 0, z: 129}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 16
+    parent: 3
+    name: pot_large
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 236, y: 0, z: 123}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.37460658, z: -0, w: 0.92718387}
+    firstPart: 0
+    partCount: 0
+  - prefab: 17
+    parent: 3
+    name: pot_small
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 237, y: 0, z: 124}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.28401536, z: -0, w: 0.95881975}
+    firstPart: 0
+    partCount: 0
+  - prefab: 18
+    parent: 3
+    name: cactus_tall
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 254, y: 0, z: 124}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.97437006, z: -0, w: 0.22495104}
+    firstPart: 0
+    partCount: 0
+  - prefab: 19
+    parent: 3
+    name: rock_largeA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 224, y: 0, z: 132}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.99939084, z: -0, w: 0.034899496}
+    firstPart: 0
+    partCount: 0
+  - prefab: 20
+    parent: 3
+    name: rock_largeC
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 258, y: 0, z: 133}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.98768836, z: -0, w: -0.15643445}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 360, y: 0, z: 16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 368, y: 0, z: 13.856406}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.26723838, z: -0, w: 0.96363044}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 373.8564, y: 0, z: 7.9999995}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.5150381, z: -0, w: 0.8571673}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 376, y: 0, z: -0.0000006993822}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.72537434, z: -0, w: 0.6883546}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 373.8564, y: 0, z: -8.000001}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.88294756, z: -0, w: 0.4694716}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 368, y: 0, z: -13.856406}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.976296, z: -0, w: 0.21643965}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 360, y: 0, z: -16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.9986295, z: -0, w: -0.05233594}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 352, y: 0, z: -13.856404}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.94832367, z: -0, w: -0.31730467}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 346.1436, y: 0, z: -7.9999986}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.8290376, z: -0, w: -0.55919284}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 344, y: 0, z: 0.00000019079809}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.64944804, z: -0, w: -0.760406}
+    firstPart: 0
+    partCount: 0
+  - prefab: 21
+    parent: 4
+    name: FK_Oak
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 346.1436, y: 0, z: 7.9999986}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.42261833, z: -0, w: -0.90630776}
+    firstPart: 0
+    partCount: 0
+  - prefab: 22
+    parent: 4
+    name: FK_Birch
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 352, y: 0, z: 13.856409}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.16504754, z: -0, w: -0.9862856}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: -6, z: 800}
+    scale: {x: 4.5, y: 4.5, z: 4.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 23
+    parent: 5
+    name: FK_Rock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: 0, z: 800.4}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.1736482, z: -0, w: 0.9848078}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -60, y: -40, z: 920}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -53, y: -46, z: 938}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.31730464, z: -0, w: 0.94832367}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -46, y: -52, z: 956}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.601815, z: -0, w: 0.79863554}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -39, y: -58, z: 974}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.8241262, z: -0, w: 0.56640625}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -32, y: -40, z: 992}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.9612617, z: -0, w: 0.2756374}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -25, y: -46, z: 920}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.99904823, z: -0, w: -0.043619424}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -18, y: -52, z: 938}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.93358046, z: -0, w: -0.35836795}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -11, y: -58, z: 956}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.77162457, z: -0, w: -0.6360783}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -4, y: -40, z: 974}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.5299193, z: -0, w: -0.84804803}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 3, y: -46, z: 992}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: 0.23344538, z: -0, w: -0.9723699}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 10, y: -52, z: 920}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.08715581, z: -0, w: -0.9961947}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 17, y: -58, z: 938}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.398749, z: -0, w: -0.91706014}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 24, y: -40, z: 956}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.6691306, z: -0, w: -0.7431448}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 31, y: -46, z: 974}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.8703557, z: -0, w: -0.4924235}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 38, y: -52, z: 992}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.9816272, z: -0, w: -0.19080885}
+    firstPart: 0
+    partCount: 0
+  - prefab: 24
+    parent: 5
+    name: GK_SnowRock
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 45, y: -58, z: 920}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.9914449, z: -0, w: 0.13052595}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 52, y: -40, z: 938}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.8987941, z: -0, w: 0.438371}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 59, y: -46, z: 956}
+    scale: {x: 2, y: 2, z: 2}
+    rotation: {x: -0, y: -0.7132505, z: -0, w: 0.7009092}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -320, y: -40, z: 1320}
+    scale: {x: 14, y: 14, z: 14}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -240, y: -40, z: 1360}
+    scale: {x: 17, y: 17, z: 17}
+    rotation: {x: -0, y: 0.3502074, z: -0, w: 0.9366722}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -160, y: -40, z: 1400}
+    scale: {x: 20, y: 20, z: 20}
+    rotation: {x: -0, y: 0.656059, z: -0, w: 0.7547096}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -80, y: -40, z: 1320}
+    scale: {x: 23, y: 23, z: 23}
+    rotation: {x: -0, y: 0.87881714, z: -0, w: 0.47715876}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: -40, z: 1360}
+    scale: {x: 14, y: 14, z: 14}
+    rotation: {x: -0, y: 0.9902681, z: -0, w: 0.13917312}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 80, y: -40, z: 1400}
+    scale: {x: 17, y: 17, z: 17}
+    rotation: {x: -0, y: 0.976296, z: -0, w: -0.21643962}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 160, y: -40, z: 1320}
+    scale: {x: 20, y: 20, z: 20}
+    rotation: {x: -0, y: 0.83867055, z: -0, w: -0.54463905}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 240, y: -40, z: 1360}
+    scale: {x: 23, y: 23, z: 23}
+    rotation: {x: -0, y: 0.5948229, z: -0, w: -0.8038568}
+    firstPart: 0
+    partCount: 0
+  - prefab: 14
+    parent: 5
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 320, y: -40, z: 1400}
+    scale: {x: 14, y: 14, z: 14}
+    rotation: {x: -0, y: 0.27563736, z: -0, w: -0.9612617}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -120, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -94, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.25038, z: -0, w: 0.96814764}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -68, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.4848096, z: -0, w: 0.8746197}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -42, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.68835455, z: -0, w: 0.7253744}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -16, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.8480481, z: -0, w: 0.52991927}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 10, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.95371693, z: -0, w: 0.30070582}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 36, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.9986295, z: -0, w: 0.052335974}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 62, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.97992474, z: -0, w: -0.19936791}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 88, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.89879405, z: -0, w: -0.43837112}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 114, y: -36, z: 940}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.76040596, z: -0, w: -0.64944804}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -120, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.57357645, z: -0, w: -0.81915206}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -94, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.35020742, z: -0, w: -0.93667215}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -68, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.104528494, z: -0, w: -0.9945219}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -42, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.14780937, z: -0, w: -0.9890159}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -16, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.3907311, z: -0, w: -0.92050487}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 10, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.60876137, z: -0, w: -0.7933534}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 36, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.7880107, z: -0, w: -0.6156615}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 62, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.9170601, z: -0, w: -0.3987491}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 88, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.98768836, z: -0, w: -0.15643454}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 114, y: -36, z: 980}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.9953962, z: -0, w: 0.0958457}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -120, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.9396927, z: -0, w: 0.34202012}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -94, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.82412624, z: -0, w: 0.5664062}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -68, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.6560591, z: -0, w: 0.75470954}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -42, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.44619787, z: -0, w: 0.89493436}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: -16, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: -0.20791176, z: -0, w: 0.97814757}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 10, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.043619316, z: -0, w: 0.99904823}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 36, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.29237163, z: -0, w: 0.9563048}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 62, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.5224985, z: -0, w: 0.8526402}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 88, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.7193397, z: -0, w: 0.69465846}
+    firstPart: 0
+    partCount: 0
+  - prefab: 8
+    parent: 5
+    name: GK_SnowPine
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 114, y: -36, z: 1020}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 0.87035567, z: -0, w: 0.49242362}
+    firstPart: 0
+    partCount: 0
+  - prefab: 25
+    parent: 6
+    name: Vane Statue
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: 2.9, z: 0}
+    scale: {x: 3, y: 3, z: 3}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  parts: []

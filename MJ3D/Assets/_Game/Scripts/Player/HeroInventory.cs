@@ -50,7 +50,16 @@ namespace Ashvale.Player
         /// <summary>Role of the equipped weapon (Any when unarmed).</summary>
         public GearRole WeaponRole => Gear.Weapon != null ? Gear.Weapon.Definition.role : GearRole.Any;
         /// <summary>Attribute that scales the equipped weapon's damage.</summary>
-        public Stat WeaponStat => Gear.Weapon != null ? Gear.Weapon.Definition.RoleStat : Stat.Strength;
+        public Stat WeaponStat => Gear.Weapon == null ? Stat.Strength : Gear.Weapon.Definition.bestAttribute ? BestAttribute() : Gear.Weapon.Definition.RoleStat;
+
+        /// <summary>The highest of the hero's three role attributes (a weapon that answers to whoever holds it).</summary>
+        Stat BestAttribute()
+        {
+            var st = TryGetComponent(out Hero h) ? h.Stats : null;
+            if (st == null) return Stat.Strength;
+            float s = st.Get(Stat.Strength), d = st.Get(Stat.Dexterity), i = st.Get(Stat.Intelligence);
+            return i > s && i > d ? Stat.Intelligence : d > s ? Stat.Dexterity : Stat.Strength;
+        }
 
         // ---------- bags (two bag slots; each worn bag adds its own section of slots) ----------
         public const int BagSlotCount = 2;

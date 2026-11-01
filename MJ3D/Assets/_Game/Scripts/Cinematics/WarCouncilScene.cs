@@ -59,7 +59,7 @@ namespace Ashvale.Cinematics
             Face(m, stroud.position);
             yield return cs.Say("Messenger", "My lords... Ashvale. The assault failed. The commander is dead, and so is your agent.", 1.08f, 0.8f);
             yield return cs.Say("Marshal Stroud", "Dead? A hundred men, and the Traveller still walks?", loud, 0.5f);
-            yield return cs.Say("Messenger", "He wasn't alone, my lord. The fourth one was with him. He stood between us and the Traveller, and he cut his way out.", 1.08f, 0.9f);
+            yield return cs.Say("Messenger", N("He wasn't alone, my lord. {Epithet} was with him. He stood between us and the Traveller, and he cut his way out."), 1.08f, 0.9f);
 
             // the table takes the fist
             StartCoroutine(cs.Shot(() => c + new Vector3(1.7f, 2.4f, -2.4f), () => c + new Vector3(1.4f, 2.3f, -2.0f), () => stroud.position + Up(1.3f), () => stroud.position + Up(1.2f), 36f, 33f, 3f, 0.002f));
@@ -75,7 +75,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(1.0f, 2.3f, -0.9f), () => c + new Vector3(0.6f, 2.2f, -0.5f), () => graive.position + Up(1.3f), () => graive.position + Up(1.25f), 40f, 38f, 6f, 0.002f));
             yield return cs.Say("Lord Chancellor Graive", "A hundred men. A commander. An agent years in the placing. That is the price of one afternoon in Ashvale.", cold, 1.0f);
             StartCoroutine(cs.Shot(() => c + new Vector3(-1.0f, 2.3f, -0.9f), () => c + new Vector3(-0.6f, 2.2f, -0.5f), () => mire.position + Up(1.3f), () => mire.position + Up(1.3f), 40f, 38f, 9f, 0.002f));
-            yield return cs.Say("Archmagister Mire", "The Sword. The Shadow. Now the Traveller. All three loose, and the fourth beside them.", quiet, 0.8f);
+            yield return cs.Say("Archmagister Mire", N("The Sword. The Shadow. Now the Traveller. All three loose, and {epithet} beside them."), quiet, 0.8f);
             yield return cs.Say("Archmagister Mire", "We don't know where they are. We don't know what they mean to do. I would be ready, my lords. We may be attacked.", quiet, 1.0f);
             yield return cs.Say("Marshal Stroud", "Let them come.", loud, 1.2f);
 

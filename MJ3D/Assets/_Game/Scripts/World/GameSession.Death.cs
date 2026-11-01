@@ -68,6 +68,7 @@ namespace Ashvale.World
             if (SceneManager.GetActiveScene().name == JungleScene) Mark(Assault.AssaultStory.JungleFell);   // (no "Not a Scratch")
             if (Assault.MissionRun.HandleDeath()) yield break;          // Chapter XI: that stage of the mission again
             if (Assault.WardensFight.HandleDeath()) yield break;        // Chapter XI: the wardens' fight again
+            if (Throne.ShadowHost.HandleDeath()) yield break;          // Chapter XII: that phase of Morwen's fight again
 
             // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
             if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)

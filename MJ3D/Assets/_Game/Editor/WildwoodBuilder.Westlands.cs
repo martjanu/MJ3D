@@ -327,7 +327,7 @@ namespace Ashvale.EditorTools
             Add(HunterKind.Hound, hound, 10f, nose: true, xp: 40);
             Add(HunterKind.Traveller, Person("c9_refugee", "Refugee", "V5_commoner_m", 105f, 6f, 3.4f, 0f, 0), 15f, peaceful: true, xp: 0);
             // the government's army (out after the betrayal: the flight)
-            Add(HunterKind.Soldier, Person("c9_soldier", "Government Soldier", "V5_c9_soldier", 380f, 55f, 4.0f, 16f, 130), 19f, xp: 100);
+            Add(HunterKind.Soldier, Person("c9_soldier", "Crown Soldier", "V5_c9_soldier", 380f, 55f, 4.0f, 16f, 130), 19f, xp: 100);
             Add(HunterKind.ArmyArcher, Ranged(Person("c9_army_archer", "Army Archer", "V5_c9_army_archer", 240f, 46f, 3.9f, 6f, 110), 16f, 24f, 1.9f), 21f, xp: 90);
             var mage = Ranged(Person("c9_battle_mage", "Battle Mage", "V5_c9_battle_mage", 300f, 60f, 3.8f, 4f, 140), 15f, 16f, 2.4f);
             mage.attackType = Combat.DamageType.Fire; mage.projectileColor = new Color(1f, 0.5f, 0.15f); EditorUtility.SetDirty(mage);

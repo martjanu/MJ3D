@@ -67,6 +67,8 @@ namespace Ashvale.Items
         [Header("Equipping")]
         [Tooltip("Build this gear is made for; a role weapon scales with that role's attribute.")]
         public GearRole role = GearRole.Any;
+        [Tooltip("Scales with whichever of Strength, Dexterity and Intelligence is highest (Gravesong: it has a will of its own).")]
+        public bool bestAttribute;
         public StatRequirement[] requirements;
         [Tooltip("Fixed bonuses every copy has.")]
         public StatBonus[] bonuses;

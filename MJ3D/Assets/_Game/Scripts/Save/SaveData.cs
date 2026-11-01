@@ -17,6 +17,9 @@ namespace Ashvale.Save
         public int version = CurrentVersion;
         public string savedAtUtc;
         public string heroName;
+        /// <summary>The hero's epithet word, signed at the Vellmark guild ("Wolf" = "the Wolf"). Empty in old saves and
+        /// before the guild (<see cref="World.HeroEpithet"/>).</summary>
+        public string heroEpithet;
         public string scene;
         /// <summary>Dungeon floor the hero is on (0 = not in the dungeon).</summary>
         public int floor;
@@ -193,5 +196,18 @@ namespace Ashvale.Save
         public bool ch2Set;
         public int ch2Kills, ch2Deaths, ch2Gold, ch2Day;
         public float ch2Seconds;
+        /// <summary>Each chapter's own numbers, 0 (the Quiet Life) to XII (2026-10-31; empty in older saves).</summary>
+        public ChapterStatsData[] chapters;
+    }
+
+    /// <summary>One chapter's record: the totals when it began, and what it came to when its card showed.</summary>
+    [System.Serializable]
+    public class ChapterStatsData
+    {
+        public bool started, ended;
+        /// <summary>Begun before chapters were recorded (an older save): counted only from the load that started it.</summary>
+        public bool partial;
+        public float startSeconds, seconds;
+        public int startKills, kills, startDeaths, deaths, startGold, gold, startDay, days, quests, questsTotal;
     }
 }

@@ -352,7 +352,7 @@ namespace Ashvale.Wildwood
             string who = Ai.Definition != null ? Ai.Definition.displayName : "Someone";
             string[] lines = fleeing
                 ? new[] { "It's him — the one on the posters! Guards! GUARDS!", "Murderer! He's here! Help!", "It's the Traveler! Run!" }
-                : new[] { "There! In the trees — that's him!", "Over here! I've got him!", "Wanted man! Take him!" };
+                : new[] { "There! In the trees — that's him!", "Over here! I've got him!", "Wanted man! Take him!", "It's " + World.HeroEpithet.Lower + "! Take him!" };
             return who + ": “" + lines[Random.Range(0, lines.Length)] + "”";
         }
 

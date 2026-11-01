@@ -89,6 +89,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Chapter11 Jungle/Capital.unity
     guid: 9808c531016390a4185b0c02e6b61827
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter12 Keep/Keep.unity
+    guid: 9a7bcb84f0fde4540be0b562fcef184f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Chapter12 Keep/Epilogue.unity
+    guid: e82e1502befd7274d96330122b8cf084
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

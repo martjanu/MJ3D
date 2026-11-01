@@ -132,7 +132,7 @@ namespace Ashvale.UI
                 string who = l.who == "{hero}" ? HeroName : l.who;
                 speaker.text = who;
                 speaker.color = colours.TryGetValue(l.who, out var c) ? c : MenuStyle.TextMuted;
-                line.text = l.text.Replace("{name}", HeroName).Replace("{love}", Cinematics.Romance.Name);
+                line.text = World.HeroEpithet.Fill(l.text.Replace("{name}", HeroName).Replace("{love}", Cinematics.Romance.Name));
                 Audio.AudioDirector.Play(Audio.SfxKind.UiTick, 0.4f, 1f, Vector3.zero);
                 return;
             }

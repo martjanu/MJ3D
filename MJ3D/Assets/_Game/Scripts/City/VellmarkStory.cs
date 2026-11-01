@@ -66,12 +66,14 @@ namespace Ashvale.City
         public static void SleptAtInn() { if (S != null && !S.Flags.Has(InnNight)) Mark(InnNight); }
 
         /// <summary>The clerk writes you down: rank E, whoever you are. Vellmark recognises no other guild's papers, so
-        /// what you earned before (Ashvale, the Sunscar) doesn't count here; banked points stay untouched in the save.</summary>
+        /// what you earned before (Ashvale, the Sunscar) doesn't count here; banked points stay untouched in the save.
+        /// Then the ledger: he signs his epithet (once, for good), with the talk held until he has.</summary>
         static void RegisterAtGuild()
         {
             var s = S; if (s == null || s.Flags.Has(Registered)) return;
             s.Quests.SetRank(Rank.E);
             Mark(Registered);
+            if (!HeroEpithet.Chosen) UI.EpithetWindow.Show();
         }
 
         /// <summary>Mira at the arena gate: the duel. She stands aside while it's fought (her duel body takes her place).</summary>

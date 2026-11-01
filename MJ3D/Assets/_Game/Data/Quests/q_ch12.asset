@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch12
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch12
+  title: The Throne
+  description: 'Through the gardens at dawn and up the Keep, floor by floor: the
+    War floor, Treasury and Law, the Magic floor, and the Throne. Whoever really
+    rules from it is up there.'
+  main: 1
+  giver: 
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch12_crown
+    count: 1
+    text: Take the Keep, floor by floor, to the throne
+  reward:
+    gold: 0
+    xp: 5000
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

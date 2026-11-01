@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: c9_soldier
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
   id: c9_soldier
-  displayName: Government Soldier
+  displayName: Crown Soldier
   tags: 0
   maxHealth: 380
   armor: 16

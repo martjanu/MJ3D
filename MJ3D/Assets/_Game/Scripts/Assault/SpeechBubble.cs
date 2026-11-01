@@ -22,7 +22,7 @@ namespace Ashvale.Assault
         public static SpeechBubble Say(Transform who, string name, string line, Color nameColour)
         {
             if (who == null || string.IsNullOrEmpty(line)) return null;
-            line = line.Replace("{name}", World.GameSession.Current != null ? World.GameSession.Current.HeroName : "you");
+            line = World.HeroEpithet.Fill(line.Replace("{name}", World.GameSession.Current != null ? World.GameSession.Current.HeroName : "you"));
             if (canvas == null)
             {
                 canvas = UIFactory.CreateCanvas("Speech Bubbles", 8);

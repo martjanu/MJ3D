@@ -26,6 +26,7 @@ MonoBehaviour:
   canRollRarity: 1
   maxRarity: 2
   role: 0
+  bestAttribute: 0
   requirements:
   - stat: 0
     minimum: 28

@@ -192,7 +192,7 @@ namespace Ashvale.Cinematics
             yield return cs.Title("Wanted", "Every road. Every post.", 1.2f);
             // from beside the board: the readers' faces, the notice, the warden behind them
             StartCoroutine(cs.Shot(() => p + front * 4.2f + side * 4.6f + Up(2.2f), () => p + front * 3.8f + side * 4.0f + Up(2.0f), () => p + front * 0.8f + Up(1.2f), () => p + front * 1.0f + Up(1.2f), 42f, 40f, 6f, 0.003f));
-            yield return cs.Say("Traveller", "That's him? Five hundred crowns, for one man...", 1.05f, 0.6f);
+            yield return cs.Say("Traveller", N("{Epithet}? Five hundred crowns, for one man..."), 1.05f, 0.6f);
             yield return cs.Say("Villager", "They say he walked the Governor's killer out of his chains with his own hands.", 0.95f, 0.6f);
             yield return cs.Say("Road Warden", "Move along. And keep your eyes open: he's out here somewhere, and the Shadow with him.", 0.85f, 1.0f);
             yield return cs.Fade(Color.black, 1f, 1.2f);
@@ -324,7 +324,7 @@ namespace Ashvale.Cinematics
                 ? new[] { "A man's weight, going north. He stopped here to listen... and here he ran.", "He's learning, Ash. Good. I like it when they learn." }
                 : ForRegion == WildwoodStory.Marsh
                 ? new[] { "Into the water. Clever. The dog loses him in water.", "But you can't walk a fen without bending the reeds. North-east, still." }
-                : new[] { "The old wood. Nobody walks into the old wood unless they're going somewhere.", "Where are you going, Traveler? ...We'll see." };
+                : new[] { "The old wood. Nobody walks into the old wood unless they're going somewhere.", N("Where are you going, {epithet}? ...We'll see.") };
             yield return cs.Say("Varek Thorne", lines[0], VarekPitch, 0.6f);
             AudioDirector.Play(SfxKind.VoiceU, 0.4f, 0.6f, dog.position);   // the dog whines
             yield return cs.Say("Varek Thorne", lines[1], VarekPitch, 1.0f);
@@ -448,7 +448,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => to + (hero.position - to).normalized * 3.8f + Up(1.8f) + Vector3.Cross(Vector3.up, hero.position - to).normalized * 1.2f,
                                    () => to + (hero.position - to).normalized * 3.3f + Up(1.75f) + Vector3.Cross(Vector3.up, hero.position - to).normalized * 1.0f,
                                    () => varek.position + Up(1.4f), () => varek.position + Up(1.4f), 34f, 32f, 6f, 0.002f));
-            yield return cs.Say("Varek Thorne", "There you are. Four regions of forest I've walked behind you, Traveler. You're good. Not good enough.", VarekPitch, 0.6f);
+            yield return cs.Say("Varek Thorne", N("There you are. Four regions of forest I've walked behind you, {epithet}. You're good. Not good enough."), VarekPitch, 0.6f);
             yield return cs.Say(heroName, "Who are you?", HeroPitch, 0.3f);
             yield return cs.Say("Varek Thorne", "Varek Thorne. Guild hunter. Your face is worth a thousand crowns, and I've never once come home without what I went for. Let's finish it here.", VarekPitch, 0.8f);
         }

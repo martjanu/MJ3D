@@ -208,7 +208,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say(who, text, pitch, hold);
         }
 
-        protected string N(string text) => text.Replace("{name}", heroName).Replace("{love}", Romance.Name);
+        protected string N(string text) => World.HeroEpithet.Fill(text.Replace("{name}", heroName).Replace("{love}", Romance.Name));
 
         /// <summary>A violet rune circle on the ground (teleport magic — the same violet as the orb's rim).</summary>
         protected static GameObject VioletCircle(Transform parent, Vector3 pos, float size)

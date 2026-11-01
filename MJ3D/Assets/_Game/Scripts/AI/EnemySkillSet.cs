@@ -38,6 +38,13 @@ namespace Ashvale.AI
                 case "c9_battle_mage": e.gameObject.AddComponent<BattleMageSkills>(); break;
                 case "c9_commander": e.gameObject.AddComponent<CommanderSkills>(); break;
                 case "c9_her_elin": case "c9_her_lira": e.gameObject.AddComponent<HerSkills>(); break;
+                // Chapter XII: the Keep's captain, the governors, Kestrel, Vane (the shadows and Morwen get theirs from the fight)
+                case "c12_guard_captain": e.gameObject.AddComponent<Throne.GuardCaptainSkills>(); break;
+                case "c12_stroud": e.gameObject.AddComponent<Throne.StroudSkills>(); break;
+                case "c12_graive": e.gameObject.AddComponent<Throne.GraiveSkills>(); break;
+                case "c12_kestrel": e.gameObject.AddComponent<Throne.KestrelSkills>(); break;
+                case "c12_mire": e.gameObject.AddComponent<Throne.MireSkills>(); break;
+                case "c12_vane": e.gameObject.AddComponent<Throne.VaneSkills>(); break;
             }
         }
 

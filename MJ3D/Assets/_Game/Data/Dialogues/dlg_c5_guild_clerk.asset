@@ -37,7 +37,7 @@ MonoBehaviour:
     - kind: 5
       key: q_ch5_prove_it
       value: 2
-    line: "The arena's east of here. Mira's waiting at the gate. Try not to bleed
+    line: "The arena's east of here, {epithet}. Mira's waiting at the gate. Try not to bleed
       on the sand \u2014 it's freshly raked."
     choices:
     - text: On my way.
@@ -51,7 +51,7 @@ MonoBehaviour:
     - kind: 5
       key: q_ch5_prove_it
       value: 4
-    line: "Rank C. The board has work for you now \u2014 and the tournament wants
+    line: "{Epithet}. Rank C. The board has work for you now \u2014 and the tournament wants
       rank A. Climb."
     choices:
     - text: Farewell.
@@ -65,7 +65,7 @@ MonoBehaviour:
     - kind: 5
       key: q_ch5_rank_e
       value: 4
-    line: 'Rank E means rats in cellars. Want better? Pay for a trial: 30 gold, and 10 Trial
+    line: '{Epithet}. Rank E means rats in cellars. Want better? Pay for a trial: 30 gold, and 10 Trial
       Levy for the city. Beat an examiner one on one and you skip straight to C.'
     choices:
     - text: "Pay for the trial (40 g: 30 g + 10 g Trial Levy)."

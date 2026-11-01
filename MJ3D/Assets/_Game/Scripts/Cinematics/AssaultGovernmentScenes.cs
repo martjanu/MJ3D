@@ -47,7 +47,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Lord Chancellor Graive", "Dora Quell, the cook out of Vellmark. Tomas and Agna, the two from Emberfall. And Merrow, the veiled woman from Saltreach.", cold, 0.9f);
             yield return cs.Say("Archmagister Mire", "And the rest?", quiet, 0.5f);
             yield return cs.Say("Lord Chancellor Graive", "Alive, by the tracks. Scattered. Nobody can say where.", cold, 0.7f);
-            yield return cs.Say("Lord Chancellor Graive", "And not one of the four was among the dead. Not the Sword, not the Shadow, not the Traveller. Not the fourth.", cold, 1.1f);
+            yield return cs.Say("Lord Chancellor Graive", N("And not one of the four was among the dead. Not the Sword, not the Shadow, not the Traveller. Not {epithet}."), cold, 1.1f);
 
             StartCoroutine(cs.Shot(() => c + new Vector3(1.7f, 2.4f, -2.4f), () => c + new Vector3(1.4f, 2.3f, -2.0f), () => stroud.position + Up(1.3f), () => stroud.position + Up(1.2f), 36f, 33f, 5f, 0.002f));
             AudioDirector.Play(SfxKind.Thud, 0.9f, 0.75f, stroud.position);
@@ -137,7 +137,8 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Marshal Stroud", "Open? Who opened it? Where's the garrison?", loud, 0.3f);
             yield return cs.Say("Runner", "Down at the Water Gate, my lord. A man with a greatsword broke it, and the whole garrison ran south to hold him.", 1.12f, 0.6f);
             StartCoroutine(cs.Shot(() => c + new Vector3(-1.0f, 2.3f, -0.9f), () => c + new Vector3(-0.6f, 2.2f, -0.5f), () => mire.position + Up(1.3f), () => mire.position + Up(1.3f), 40f, 38f, 7f, 0.002f));
-            yield return cs.Say("Archmagister Mire", "And the ward on the Iron Gate is gone. Undone from the Mage Tower's own roof. That was the Traveller.", quiet, 0.8f);
+            yield return cs.Say("Archmagister Mire", "And the ward on the Iron Gate is gone. Undone from the Mage Tower's own roof. That was the Traveller.", quiet, 0.6f);
+            yield return cs.Say("Archmagister Mire", "The Towers' ward burns whatever breaks it. The Traveller will not be folding anywhere again.", quiet, 0.8f);
             StartCoroutine(cs.Shot(() => c + new Vector3(1.0f, 2.3f, -0.9f), () => c + new Vector3(0.7f, 2.2f, -0.6f), () => graive.position + Up(1.3f), () => graive.position + Up(1.25f), 40f, 38f, 6f, 0.002f));
             yield return cs.Say("Lord Chancellor Graive", "The bell at the Harbour Wall never rang. Someone saw to that, too.", cold, 0.8f);
             StartCoroutine(cs.Shot(() => c + new Vector3(1.7f, 2.4f, -2.4f), () => c + new Vector3(1.4f, 2.3f, -2.0f), () => stroud.position + Up(1.3f), () => stroud.position + Up(1.2f), 36f, 33f, 4f, 0.002f));

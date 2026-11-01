@@ -9,6 +9,8 @@ The hero frees all three "villains" one by one, each locked away by the governme
 - Mage = **Vaelor Morne** ("Aldric" in Ch I; teleportation magic).
 - Supreme ruler of the World Government = **High Sovereign Aurelian Vane** (decided 2026-10-24). The hero kills him at the end of the game. His huge statue stands in Vellmark's Market Square and is pulled down when the city is freed.
 
+**Shown names (2026-10-31):** the game no longer shows "World Government". The land is **Aldane** (the Crown of Aldane), and its government is the **Crown Council**. Ids and earlier design text are unchanged.
+
 ## Chapters (0 + 12)
 | # | Chapter | Place | What happens |
 |---|---|---|---|
@@ -24,7 +26,7 @@ The hero frees all three "villains" one by one, each locked away by the governme
 | IX | Ashvale Again | Home, damaged | Planned with the user 2026-10-29: `ashvale-chapter9-design.md`, `ashvale-chapter9-build-plan.md`. The hero is named the fourth villain worldwide. Ashvale is damaged (not razed), empty but for the girl he loved. In the Hollow's collapsed bottom he meets the Traveller, and the medallion makes them friends. She (his apprentice, a government spy, chain magic) betrays them to the army. The big assault; she dies. A 3-day flight at 5 stars to the hero's own home, now the revolutionaries' base: Ezra and Nyx, a four-way talk, mage training, then Vaelor teleports all four toward X. **The Traveller is never captured.** |
 | X | The Revolutionary Camp | A jungle camp 1 km up in the trees (W of the Capital, NE of Ashvale) | Design: `ashvale-chapter10-design.md`. Changed by the user 2026-10-30: less "gathering", more the **revolutionaries' camp**: every revolutionary has gathered there, and from it they all march on the World Government. |
 | XI | The Assault, part one | The World Government's seat (outside, the three walls) | The user 2026-10-30: the first part of the attack: **infiltration and taking positions** (the complex has three defensive walls, each better guarded, with stronger enemies). Island map approved 2026-10-30: `Maps/capital_island_map.png` (three rings: city, garrison, gardens; the Keep in the centre). |
-| XII | The Assault, part two: The Throne | Inside the government building | The user 2026-10-30: the fight with **the governors themselves** and their very strong lieutenants, and at last the final scene and fight (High Sovereign Aurelian Vane). |
+| XII | The Assault, part two: The Throne | The gardens at dawn, the Keep, the Throne Hall | Design: `ashvale-chapter12-design.md` (2026-10-31): the governors, Vane the puppet, then **Morwen Aldane**, the true ruler (shadow bosses, Gravesong); **Vaelor dies in XI, Ezra after the final fight**; the hero takes the crown; the cemetery; the hero and Nyx on a cliff at sunset. Earlier note: The user 2026-10-30: the fight with **the governors themselves** and their very strong lieutenants, and at last the final scene and fight (High Sovereign Aurelian Vane). |
 
 ## Proposed ideas (not yet confirmed)
 - The government razed Ashvale; the orb/teleport incident was Vaelor evacuating the villagers just before the strike (and pulling the hero out of the Hollow).

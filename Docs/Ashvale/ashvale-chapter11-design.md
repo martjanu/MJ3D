@@ -433,5 +433,15 @@ Too many giant-mosquito bites give the hero a fever: blurred screen edges and sl
 - **Ember in the sewer** costs mana as now; the blind crawlers don't notice it, but the lantern patrols see its glow
   from afar.
 
+## 16. The user's change, 2026-10-31 (from Chapter XII's planning; replaces the conflicting parts above)
+- **Vaelor dies breaking the Iron Gate's ward.** The Mage Towers' ward burns him out as it breaks: violet fire in his
+  veins, his mana gone. He hides it ("It's done. Go.").
+- **The meeting at the Iron Gate:** he folds down to the gate one last time, lands badly, folds down onto the stones and
+  dies in their arms ("The Traveller's Last Fold"). Ezra drops the gate; Nyx lays his cloak over him in the gatehouse.
+- **Three fight the wardens** (the hero, Ezra, Nyx): keys 1–3 and Tab; the wardens' health 34,000 each (was 42,000).
+- **Three push the Golden Gate open**; the ruler at the window as before.
+- Old saves: a new flag `ch11_vaelor_fell`. A save made before the wardens sees his death first; a save at XI's end
+  sees it as a memory when Chapter XII opens.
+
 ## Open questions
 - None right now. The build plan is approved; its §16 lists the later answers.

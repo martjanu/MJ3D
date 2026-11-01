@@ -136,7 +136,7 @@ namespace Ashvale.UI
             foreach (var q in s.Quests.All) { total++; if (q.State == QuestState.TurnedIn) turnedIn++; }
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Days in Ashvale", s.Clock.Day.ToString(), soft, gold) +
+                TimeRow(1, true, turnedIn, total, soft, gold) + Row("Days in Ashvale", s.Clock.Day.ToString(), soft, gold) +
                 Row("Time played", PlayTime(st.PlaySeconds), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
@@ -182,7 +182,7 @@ namespace Ashvale.UI
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
                 Row("Days in the Sunscar", (s.Clock.Day - (b ? st.Ch2Day : 0) + (b ? 1 : 0)).ToString(), soft, gold) +
-                Row("Time played", PlayTime(st.PlaySeconds - (b ? st.Ch2Seconds : 0f)), soft, gold) +
+                TimeRow(2, true, turnedIn, total, soft, gold) +
                 Row("Enemies slain", (st.EnemiesKilled - (b ? st.Ch2Kills : 0)).ToString(), soft, gold) +
                 Row("Sandworms slain", worms.ToString(), soft, gold) +
                 Row("Guardians defeated", bosses + " of 3", soft, gold) + "|" +
@@ -223,7 +223,7 @@ namespace Ashvale.UI
             }
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Days in Saltreach", s.Clock.Day.ToString(), soft, gold) +
+                TimeRow(3, false, turnedIn, total, soft, gold) + Row("Days in Saltreach", s.Clock.Day.ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
@@ -257,7 +257,7 @@ namespace Ashvale.UI
             }
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Days in Saltreach and at sea", s.Clock.Day.ToString(), soft, gold) +
+                TimeRow(3, true, turnedIn, total, soft, gold) + Row("Days in Saltreach and at sea", s.Clock.Day.ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
@@ -295,7 +295,7 @@ namespace Ashvale.UI
             }
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Days on the galleon", s.Clock.Day.ToString(), soft, gold) +
+                TimeRow(4, true, turnedIn, total, soft, gold) + Row("Days on the galleon", s.Clock.Day.ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
@@ -331,7 +331,7 @@ namespace Ashvale.UI
             }
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Days in Vellmark", s.Clock.Day.ToString(), soft, gold) +
+                TimeRow(5, true, turnedIn, total, soft, gold) + Row("Days in Vellmark", s.Clock.Day.ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Quests finished", turnedIn + " of " + total, soft, gold) +
@@ -364,7 +364,7 @@ namespace Ashvale.UI
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             int days = s.PitState != null ? s.PitState.day : 0;
             var lines =
-                Row("Days in the Pit", days.ToString(), soft, gold) +
+                TimeRow(6, true, -1, -1, soft, gold) + Row("Days in the Pit", days.ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
@@ -399,7 +399,7 @@ namespace Ashvale.UI
             var st = s.Statistics;
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                TimeRow(8, true, -1, -1, soft, gold) + Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("The yeti", s.Flags.Has("ch8_killed_yeti") ? "slain" : "—", soft, gold) +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
@@ -425,7 +425,7 @@ namespace Ashvale.UI
             var st = s.Statistics;
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                TimeRow(9, true, -1, -1, soft, gold) + Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row(Homecoming.HomecomingStory.HerName, s.Flags.Has(Homecoming.HomecomingStory.HerDead) ? "fallen" : "—", soft, gold) +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
@@ -454,7 +454,7 @@ namespace Ashvale.UI
             int spars = 0;
             foreach (var who in new[] { "ezra", "nyx", "vaelor" }) if (s.Flags.Has(Canopy.CanopyStory.SparWonPrefix + who)) spars++;
             var lines =
-                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                TimeRow(10, true, -1, -1, soft, gold) + Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Spars won", spars + " of 3", soft, gold) +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
@@ -481,16 +481,16 @@ namespace Ashvale.UI
             var st = s.Statistics;
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             var lines =
-                Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
+                TimeRow(11, true, -1, -1, soft, gold) + Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Walls behind you", "2 of 3", soft, gold) +
                 Row("Level", Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?", soft, gold);
             Show("CHAPTER XI · COMPLETE", "THE ASSAULT", "Four against the walls",
                 "Out of the river with nothing but the four of you. Two days through the jungle, a ridge over the lake, a cold night in the reeds. " +
                 "Then dusk, the rain, and one night played four times: the bell silenced, the Water Gate broken, the ward undone, the Iron Gate opened from below. " +
-                "Three wardens stood at the last wall, and fell. The gardens are open, and the Keep is waiting.",
+                "The ward cost the Traveller everything he had; he died at the gate he opened. Three wardens stood at the last wall, and fell to the three of you. The gardens are open, and the Keep is waiting.",
                 lines, gallery ? new[] { "Back to the gallery" } : new[] { "Continue" },
-                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); ShowToBeContinued("XII"); } });
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); if (Application.CanStreamedLevelBeLoaded(GameSession.KeepScene)) GameSession.Current?.BeginChapter12(); else ShowToBeContinued("XII"); } });
         }
 
         public void ShowEnding7()
@@ -502,7 +502,7 @@ namespace Ashvale.UI
             string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
             bool varek = s.Flags.Has(Wildwood.WildwoodStory.VarekFled);
             var lines =
-                Row("Days in the Wildwood", Mathf.Max(1, s.Clock.Day - (s.Flags.Number(Wildwood.WildwoodWeather.StartHourKey) / 24)).ToString(), soft, gold) +
+                TimeRow(7, true, -1, -1, soft, gold) + Row("Days in the Wildwood", Mathf.Max(1, s.Clock.Day - (s.Flags.Number(Wildwood.WildwoodWeather.StartHourKey) / 24)).ToString(), soft, gold) +
                 Row("Enemies slain", st.EnemiesKilled.ToString(), soft, gold) +
                 Row("Deaths", st.Deaths.ToString(), soft, gold) + "|" +
                 Row("Varek Thorne", varek ? "driven off" : "—", soft, gold) +
@@ -532,6 +532,80 @@ namespace Ashvale.UI
 
         static string Row(string label, string value, string labelHex, string valueHex) =>
             "<color=#" + labelHex + ">" + label + "</color>   <color=#" + valueHex + "><b>" + value + "</b></color>\n";
+
+        /// <summary>The names the chapter cards give them, 0 (the Quiet Life) to XII.</summary>
+        public static readonly string[] ChapterNames =
+        {
+            "The Quiet Life", "Ashvale", "The Sunscar", "The Kittiwake", "The Ghost Galleon", "Vellmark", "The Pit of Ten Thousand Steps",
+            "The Wildwood", "The Greyspine", "Ashvale Again", "The Camp in the Canopy", "The Assault", "The Throne"
+        };
+        static readonly string[] Numerals = { "0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII" };
+
+        /// <summary>The end of the whole game (Chapter XII's last card calls this, 2026-10-31): every chapter's own numbers —
+        /// real time, enemies slain, deaths, quests — and the game's totals.</summary>
+        public static void ShowGameComplete()
+        {
+            var screen = FindFirstObjectByType<StoryScreen>();
+            if (screen != null) screen.ShowEndingGame();
+        }
+
+        public void ShowEndingGame()
+        {
+            var s = GameSession.Current;
+            if (s == null) return;
+            var st = s.Statistics;
+            if (!Cinematics.CutsceneGallery.Active)
+            {
+                int done = 0, all = 0;
+                foreach (var q in s.Quests.All) { all++; if (q.State == QuestState.TurnedIn || q.State == QuestState.Complete) done++; }
+                st.EndChapter(12, s.Clock.Day, done, all);
+            }
+            string gold = UIFactory.Hex(MenuStyle.Gold), soft = UIFactory.Hex(MenuStyle.TextSoft);
+            // the chapters in the two columns (0–V left, VI–XII right), two short lines each; the totals in the text above
+            var left = new System.Text.StringBuilder(); var right = new System.Text.StringBuilder();
+            int quests = 0, questsAll = 0;
+            for (int n = 0; n < Save.GameStatistics.ChapterCount; n++)
+            {
+                var c = st.Chapter(n);
+                if (c == null || !c.started) continue;
+                bool open = !c.ended;
+                int kills = open ? st.EnemiesKilled - c.startKills : c.kills, deaths = open ? st.Deaths - c.startDeaths : c.deaths;
+                if (c.quests > 0) quests += c.quests;
+                if (c.questsTotal > 0) questsAll += c.questsTotal;
+                var col = n <= 5 ? left : right;
+                col.Append("<color=#" + gold + "><b>" + Numerals[n] + "</b></color>  <color=#" + soft + ">" + ChapterNames[n] + "</color>   <color=#" + gold + "><b>" +
+                           PlayTime(st.ChapterSeconds(n)) + (c.partial ? "+" : "") + "</b></color>\n");
+                col.Append("<size=14><color=#" + soft + ">      " + kills + " slain · " + deaths + (deaths == 1 ? " death" : " deaths") +
+                           (c.questsTotal > 0 ? " · " + c.quests + "/" + c.questsTotal + " quests" : "") + "</color></size>\n");
+            }
+            string totals = "In all: " + PlayTime(st.PlaySeconds) + " played over " + s.Clock.Day + " days. " + st.EnemiesKilled + " enemies slain, " + st.Deaths +
+                            (st.Deaths == 1 ? " death" : " deaths") + ", " + st.GoldEarned + " gold earned, " + (questsAll > 0 ? quests + " of " + questsAll : quests.ToString()) +
+                            " quests finished. Level " + (Player.Hero.Current != null ? Player.Hero.Current.Stats.Level.ToString() : "?") + ".";
+            var lines = left.ToString() + "|" + right.ToString();
+            bool gallery = Cinematics.CutsceneGallery.Active;
+            Show("THE END", "ASHVALE", "Every chapter, as you played it", totals, lines,
+                gallery ? new[] { "Back to the gallery" } : new[] { "Quit to title" },
+                gallery ? new System.Action[] { () => { Close(); RestoreHero(); } } : new System.Action[] { () => { Close(); GameSession.Current?.QuitToTitle(); } });
+        }
+
+        /// <summary>"Time on this chapter": the real time played in it. On its closing card (<paramref name="end"/>) the
+        /// chapter's numbers are fixed in the statistics, once, with its quests (-1: not counted) — never from the gallery.
+        /// A "+" marks a chapter begun before chapters were recorded (counted only from that load on).</summary>
+        static string TimeRow(int chapter, bool end, int quests, int questsTotal, string soft, string gold)
+        {
+            var s = GameSession.Current;
+            if (s == null) return "";
+            var st = s.Statistics;
+            if (quests < 0)
+            {
+                // the log holds only this chapter's quests (each chapter clears the last one's)
+                quests = 0; questsTotal = 0;
+                foreach (var q in s.Quests.All) { questsTotal++; if (q.State == QuestState.TurnedIn || q.State == QuestState.Complete) quests++; }
+            }
+            if (end && !Cinematics.CutsceneGallery.Active) st.EndChapter(chapter, s.Clock.Day, quests, questsTotal);
+            var c = st.Chapter(chapter);
+            return Row("Time on this chapter", PlayTime(st.ChapterSeconds(chapter)) + (c != null && c.partial ? "+" : ""), soft, gold);
+        }
 
         static string PlayTime(float seconds)
         {

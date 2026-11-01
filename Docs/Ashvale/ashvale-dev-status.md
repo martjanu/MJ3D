@@ -4267,3 +4267,104 @@ The user fed Jory, but Ezra (a separate hunger system, `EzraLife` in `Ghost/Ship
 - **Spells** can be changed anywhere in Vellmark except during the chase (`SkillAssignPanel.InTown`, the user's request).
 - Tests: `VellmarkCityTests` (5). EditMode 282/282.
 - Play-tested on slot 4: the parting, silent and helpful townsfolk, pins, stall taxes on buying and selling, the map, the minimap, spell swapping. Ezra's close-up was re-aimed after the test (Hal blocked it) and not re-checked on screen.
+
+## 2026-10-31: Each chapter's own statistics, and the end-of-game screen
+- `Save/GameStatistics.cs` keeps a record for each chapter, 0 (the Quiet Life) to XII (`ChapterStatsData`, saved as `StatisticsData.chapters`; empty in older saves).
+  - `StartChapter(n)` in every `BeginChapterN`, plus Chapter I on a new game without the homestead. It closes any earlier chapter left open, such as 0, which has no card.
+  - `EndChapter(n, quests)` is called on the chapter's closing card, once, and never from the gallery.
+  - `ChapterSeconds(n)` is the real time played (the existing `PlaySeconds`, which counts while not paused).
+- Older saves: loading starts the current chapter's record at that moment (`partial`, shown with a "+"). Chapter II's old baseline (`Ch2*`) counts as its start.
+- `GameSession.CurrentChapter()` reads the chapter from the story flags.
+- **Every chapter card** (I–XI, and III's "to be continued") shows "Time on this chapter" (`StoryScreen.TimeRow`). Cards that didn't count quests now count the chapter's log.
+- **End of the game**: `StoryScreen.ShowGameComplete()`, which Chapter XII's last card must call.
+  - It closes XII and shows the totals (time, days, enemies, deaths, gold, quests, level) and every chapter's time, kills, deaths and quests in two columns.
+  - Checked on screen with sample numbers.
+- Tests: `ChapterStatsTests` (3). EditMode 285/285.
+
+## 2026-10-31: Chapter XII planned with the user (design only; nothing built)
+- `ashvale-chapter12-design.md`, in question rounds. The route:
+  1. the gardens at dawn (the Royal Guard, a captain at the doors);
+  2. the Great Hall in waves;
+  3. the War floor: Stroud solo, Ezra vs Caddoc in a cutscene;
+  4. the Law floor: the crewmate found in the archives, Graive solo, Nyx vs Severine;
+  5. the Magic floor: the hero vs Kestrel, then Mire;
+  6. the Throne: Vane falls; the crewmate opens the Sanctum alone and is burned to ash.
+- **The final fight, Morwen Aldane:**
+  - the Sceptre of Shades: ten shadow bosses from earlier chapters, all at once, each tied to a black-flame pillar that
+    shields her;
+  - phase 2: the Ember of Night amulet makes her monstrous;
+  - the setup scene: Nyx's strike, and she loses an eye; Ezra holds her in the black flames;
+  - the last move: the sword Gravesong accepts the hero; mash clicks through the amulet;
+  - her past seen through her hand on his head;
+  - the crown; Ezra dies;
+  - the news montage; the cemetery (named graves; Ezra, Vaelor, Wren there);
+  - the hero and Nyx on a cliff at sunset.
+- **Needs changes elsewhere:**
+  - Chapter XI (built): Vaelor dies breaking the Iron Gate ward, before the wardens;
+  - "World Government" becomes the Crown of Aldane / Crown Council in the shown text.
+- **2026-10-31, the hero's epithet (agreed with the user, not built):** chosen at the Vellmark guild registration.
+  - One word, free text; "the" is always added.
+  - It never changes; old saves get "the Fourth".
+  - It is used from Chapter V on: wanted posters and bounties, government scenes, NPC talk, story cards and the ending.
+  - Details are in `ashvale-chapter12-design.md` ("The hero's epithet"). It touches every chapter from V on.
+
+## 2026-10-31: Chapter XII build plan written (waiting for the user's approval; nothing built)
+- `ashvale-chapter12-build-plan.md`:
+  - **Part A:** Chapter XI's change. Vaelor is burned out by the ward and dies in "The Traveller's Last Fold" at the Iron Gate. Three fight the wardens (keys 1–3). Old saves get a new flag, `ch11_vaelor_fell`.
+  - **Part B:** Chapter XII. The Keep and Epilogue scenes; the gardens; the Great Hall; the three governors' floors; Vane; the Clerk; the ten shadow bosses tied to pillars; the Ember of Night; the Opening; Gravesong's mash; her past in 3D; the crown and Ezra; the montage, the cemetery and the cliff; the credits; the end of the save.
+  - It also covers music (7 tracks), the title backdrops, 7 achievements, the rename, and the epithet as a dependency.
+- The user answered the four open questions (all four recommendations): Level 4 at 1.6×, his death as a memory for saves at XI's end, the rename for proper names only, and the montage as sets in one scene. The whole plan still needs the user's approval.
+
+## 2026-10-31: The hero's epithet (game-wide; agreed with the user)
+- **Choosing it:** at the Vellmark guild, "Sign me up." registers him (rank E as before), then **The Guild Ledger** window
+  (`UI/EpithetWindow.cs`) opens: "the [____]", a live "Kael the Wolf" preview, and **Sign the ledger** (a second press
+  confirms; it can't be changed). The clerk's talk waits hidden behind it (`DialogueWindow` holds while
+  `EpithetWindow.Pending`). The window has no X, and Esc neither closes it nor pauses. Gameplay keys are blocked while typing.
+  Signing plays the pen.
+- **Rules** (`World/HeroEpithet.cs`): one word, letters A–Z only, 3–12. The first letter is made capital, the rest small.
+  A typed "the" is dropped. Refused: "the", the Three's names (Traveller/Traveler/Shadow/Sword), and a built-in word
+  list (whole words, plus a few unambiguous roots, so "Peacock" and "Assassin" pass).
+- **Save:** new `SaveData.heroEpithet` (the word alone), held in `GameSession.Epithet` (`SignEpithet`, set once).
+  On load, an empty one in a save past the Vellmark guild (`ch5_registered`, or chapter VI or later) becomes **"Fourth"**.
+  A new game starts empty.
+- **Tokens:** `{epithet}` = "the Wolf", `{Epithet}` = "The Wolf". They are filled everywhere `{name}` is:
+  `StoryScene.N`, `DialogueWindow.Fill` (lines and answers), `TableTalkWindow`, and `SpeechBubble`.
+  In code, use `HeroEpithet.Lower` / `Upper`. The Chapter XII session was told the token names.
+- **Lines rewritten** (approved by the user; "both": the government keeps "the fourth villain" as its label, and the
+  epithet is his name in it):
+  - V: the Ruler's Day herald ("Wanted — Kael, the Wolf, the Champion's Opponent…"), and the guild clerk greets him by it.
+  - VII: Varek's two "Traveler"s, the reader at the wanted post, and one hunter shout.
+  - IX: the council ("Name him. The Wolf. The fourth villain."), the crier, Maren, Bram, the lighthouse traveller,
+    Vaelor's "posters" line, and the War Council messenger and Mire.
+  - X: Bram's arrival scene and dialogue, and Kip.
+  - XI: Graive ("Not the Wolf.").
+  - Kept as they were: the gallery titles and keys "The Fourth Villain", IX's card subtitle, and the council member
+    speaking as "The fourth".
+- **Tests:** `HeroEpithetTests` (6 tests).
+- **Play-tested 2026-10-31** on a copy of the user's slot 1 (Vellmark, not yet registered) in slot 4:
+  - "Sign me up." opens the ledger over the hidden talk, with game keys blocked.
+  - "sword" and "ox" are refused; Close and Esc don't dismiss it.
+  - Two presses sign "Wolf"; a second signing is refused.
+  - The talk resumes, and the clerk greets "The Wolf. Rank E means…".
+  - The save writes `heroEpithet: "Wolf"`.
+  - With the field blanked, a registered save loads as "the Fourth", and the ledger doesn't reopen.
+  - Afterwards: slot 4 deleted, slot 1 and its `.bak` unchanged, `seen_cutscenes.json` restored, Title open.
+
+## 2026-11-01: Chapter XII built end to end, and Chapter XI's change (Vaelor dies at the Iron Gate)
+- **Approved by the user (2026-10-31, "Approve it").** Details: build plan §20.
+- **Chapter XI:**
+  - The ward burns Vaelor out. He dies in "The Traveller's Last Fold", a new gallery scene.
+  - Three fight the wardens (keys 1–3, 34,000 health each); three push the Golden Gate open.
+  - The new flag `ch11_vaelor_fell`. Old saves see his death before the wardens, or as a memory when XII opens.
+- **Chapter XII:**
+  - Two scenes, `Scenes/Chapter12 Keep/Keep.unity` and `Epilogue.unity`, from builders under the menu "Ashvale/Chapter 12".
+  - The route: the gardens at dawn, the Great Hall, then the War, Law and Magic floors and the Throne.
+  - Morwen Aldane's fight: ten shadow bosses tied to pillars, the Ember of Night, the Opening, Gravesong's mash.
+  - Her past in 3D, the crown, Ezra's death, the save before the epilogue.
+  - The epilogue: the news, the cemetery and the cliff, then the credits and the end screen.
+  - Also: 20 cutscenes in the gallery, 10 rendered music tracks, the title backdrops, 7 achievements and the rename.
+- **Blender: approved by the user (2026-11-01, "Approve the renders"):**
+  - `Blender/previews/ch12_people.png` (12 people), `ch12_props.png` (13 props and weapons), `achievements/sheet_ch12.png`.
+  - Already exported and in the game; nothing left to swap.
+- EditMode **304/304**. Driven end to end on test slot 4; the user's saves were byte-identical, and the editor was left on Title.
+- **Still yours:** the Steamworks entries for the 7 achievements, and a run by hand.

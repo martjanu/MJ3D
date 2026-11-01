@@ -272,5 +272,35 @@ namespace Ashvale.Tests
             // the wardens' own pieces: the knight's cuirass, the mage's staff, the archer's needle
             StringAssert.Contains("C11Cuirass, C11Staff, C11Needle", System.IO.File.ReadAllText("Assets/_Game/Editor/WildwoodBuilder.Capital.cs"));
         }
+        // ---------------- the user's change, 2026-10-31: Vaelor dies at the Iron Gate
+
+        [Test]
+        public void VaelorsDeath_HasItsOwnNewFlag()
+        {
+            StringAssert.StartsWith("ch11_", AssaultStory.VaelorFell);
+            foreach (var other in new[] { AssaultStory.Done, AssaultStory.AlarmSeen, AssaultStory.WardensWon, AssaultStory.MissionVaelor })
+                Assert.AreNotEqual(other, AssaultStory.VaelorFell);
+        }
+
+        [Test]
+        public void TheWardens_AreFoughtByThree_AndTheirHealthMatchesTheAssets()
+        {
+            CollectionAssert.AreEqual(new[] { PartyMember.Hero, PartyMember.Ezra, PartyMember.Nyx }, WardensFight.Order);
+            foreach (var n in new[] { "knight", "mage", "archer" })
+            {
+                var d = AssetDatabase.LoadAssetAtPath<Ashvale.AI.EnemyDefinition>("Assets/_Game/Data/Enemies/Capital/c11_warden_" + n + ".asset");
+                Assert.IsNotNull(d, n);
+                Assert.AreEqual(WardensFight.WardenHealth, d.maxHealth, 0.5f, n);
+            }
+        }
+
+        [Test]
+        public void OldSaves_SeeVaelorsDeath_BeforeTheWardens_AndAtChapterTwelve()
+        {
+            string capital = System.IO.File.ReadAllText("Assets/_Game/Scripts/Assault/CapitalManager.cs");
+            StringAssert.Contains("AssaultStory.Has(AssaultStory.VaelorFell)", capital);
+            StringAssert.Contains("TravellersLastFoldScene.Play(() => Cinematics.TheWardensScene.Play(fight))", capital);
+            StringAssert.Contains("ThroughTheIronGateScene.Play(() => Cinematics.TravellersLastFoldScene.Play(", capital);
+        }
     }
 }

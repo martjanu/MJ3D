@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54cda7def8ded574a93cc71686c03534, type: 3}
+  m_Name: c12_vane
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.AI.EnemyDefinition
+  id: c12_vane
+  displayName: High Sovereign Aurelian Vane
+  tags: 0
+  maxHealth: 6000
+  armor: 10
+  resistances: []
+  moveSpeed: 3.4
+  aggroRange: 18
+  leashRange: 60
+  relentless: 0
+  packAlertRadius: 18
+  isRanged: 1
+  attackType: 7
+  attackDamage: 60
+  attackRange: 10
+  windup: 0.55
+  recovery: 0.45
+  attackCooldown: 1.3
+  knockback: 0.5
+  poisonPerSecond: 0
+  poisonSeconds: 0
+  projectileSpeed: 14
+  projectileColor: {r: 1, g: 0.85, b: 0.45, a: 1}
+  role: 0
+  auraRadius: 8
+  auraDamageBonus: 0.25
+  auraSpeedBonus: 0.15
+  fleeSpeedMultiplier: 1.6
+  fleeSeconds: 7
+  fearAura: 0
+  fearRadius: 6
+  spook: 0
+  xp: 2000
+  masteryKills: 40
+  lootTable: {fileID: 11400000, guid: aaa9d28060406304bbc10d087b06989d, type: 2}
+  visualPrefab: {fileID: 1897114094874143105, guid: 0cea2e7d88783e547882b1fdfba7f556, type: 3}
+  visualTint: {r: 1, g: 1, b: 1, a: 1}
+  creature: 0
+  creatureModel: 
+  color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  bodyMaterial: {fileID: 0}
+  scale: 1

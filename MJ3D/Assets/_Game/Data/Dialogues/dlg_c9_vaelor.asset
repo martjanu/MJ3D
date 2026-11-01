@@ -250,8 +250,8 @@ MonoBehaviour:
   - id: posters
     entry: 0
     entryConditions: []
-    line: So do yours, these days. A fourth villain, they're calling you. Welcome.
-      The company's better than the pay.
+    line: "So do yours, these days. {Epithet}, the fourth villain, they're calling
+      you. Welcome. The company's better than the pay."
     choices:
     - text: Wonderful.
       next: hello

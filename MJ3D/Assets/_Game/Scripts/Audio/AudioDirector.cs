@@ -166,8 +166,8 @@ namespace Ashvale.Audio
                 // the rule: the title plays the chapter the save is in (Chapter IV: the galleon's own dirge over the sea)
                 // (Chapter IX: damaged Ashvale in the evening — Ashvale's own tune, its night version, slow and sad)
                 // (Chapter XI: the jungle's edge with no music, the user's rule for the jungle: only the rain and the jungle)
-                m = TitleIsJungle() ? MusicKind.None : TitleIsCanopy() ? MusicKind.Canopy : TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
-                a = TitleIsJungle() ? AmbienceKind.Rain : TitleIsCanopy() ? AmbienceKind.Forest : TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
+                m = TitleIsEnd() ? MusicKind.FinalTheme : TitleIsKeep() ? MusicKind.Keep : TitleIsJungle() ? MusicKind.None : TitleIsCanopy() ? MusicKind.Canopy : TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
+                a = TitleIsEnd() ? AmbienceKind.DesertWind : TitleIsKeep() ? AmbienceKind.Village : TitleIsJungle() ? AmbienceKind.Rain : TitleIsCanopy() ? AmbienceKind.Forest : TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
             else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
@@ -267,6 +267,17 @@ namespace Ashvale.Audio
                   : run.member == Assault.PartyMember.Vaelor ? MusicKind.MissionVaelor : MusicKind.MissionHero;
                 a = AmbienceKind.Rain;
             }
+            else if (scene == World.GameSession.KeepScene)
+            {
+                // Chapter XII: the Keep's music rises floor by floor (the manager sets it; the fight its own); morning outside
+                m = MusicKind.Keep;
+                a = AmbienceKind.Village;
+            }
+            else if (scene == World.GameSession.EpilogueScene)
+            {
+                m = MusicKind.Montage;   // (each part of the epilogue sets its own)
+                a = AmbienceKind.None;
+            }
             else if (scene == World.GameSession.GreyspineScene)
             {
                 // Chapter VIII: calm open mountain music (night its own); the wind over everything, louder in the snow
@@ -290,11 +301,13 @@ namespace Ashvale.Audio
         }
 
         // the title screen plays the chapter the saved game is in (read once per visit to the title)
-        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine, titleAshvale, titleCanopy, titleJungle;
+        string titleChecked; bool titleDesert, titleCoast, titleGalleon, titleVellmark, titleHomestead, titlePit, titleWildwood, titleGreyspine, titleAshvale, titleCanopy, titleJungle, titleKeep, titleEnd;
         bool TitleIsGreyspine() { TitleIsDesert(); return titleGreyspine; }
         bool TitleIsAshvale() { TitleIsDesert(); return titleAshvale; }
         bool TitleIsCanopy() { TitleIsDesert(); return titleCanopy; }
         bool TitleIsJungle() { TitleIsDesert(); return titleJungle && Application.CanStreamedLevelBeLoaded(GameSession.ShoreScene); }
+        bool TitleIsKeep() { TitleIsDesert(); return titleKeep && Application.CanStreamedLevelBeLoaded(GameSession.KeepScene); }
+        bool TitleIsEnd() { TitleIsDesert(); return titleEnd && Application.CanStreamedLevelBeLoaded(GameSession.EpilogueScene); }
         bool TitleIsWildwood() { TitleIsDesert(); return titleWildwood; }
         bool TitleIsPit() { TitleIsDesert(); return titlePit; }
         bool TitleIsHomestead() { TitleIsDesert(); return titleHomestead; }
@@ -304,7 +317,7 @@ namespace Ashvale.Audio
         bool TitleIsDesert()
         {
             string key = World.TitleScene.Loaded ? "loaded" : "loading";
-            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); titleAshvale = World.TitleScene.SaveInChapter9(); titleJungle = World.TitleScene.SaveInChapter11(); titleCanopy = World.TitleScene.SaveInChapter10() || titleJungle; }
+            if (titleChecked != key) { titleChecked = key; titleDesert = World.TitleScene.SaveInChapter2(); titleHomestead = World.TitleScene.SaveInChapter0(); titleCoast = World.TitleScene.SaveInChapter3(); titleGalleon = World.TitleScene.SaveInChapter4(); titleVellmark = World.TitleScene.SaveInChapter5(); titlePit = World.TitleScene.SaveInChapter6(); titleWildwood = World.TitleScene.SaveInChapter7(); titleGreyspine = World.TitleScene.SaveInChapter8(); titleAshvale = World.TitleScene.SaveInChapter9(); titleJungle = World.TitleScene.SaveInChapter11(); titleCanopy = World.TitleScene.SaveInChapter10() || titleJungle; titleKeep = World.TitleScene.SaveInChapter12(); titleEnd = World.TitleScene.SaveIsComplete(); }
             return titleDesert;
         }
 

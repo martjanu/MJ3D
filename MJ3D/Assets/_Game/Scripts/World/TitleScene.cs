@@ -47,6 +47,8 @@ namespace Ashvale.World
         public static int SavedChapter()
         {
             if (DebugChapter <= 0 && !Save.SaveSystem.Exists()) return -1;
+            if (SaveIsComplete()) return 13;   // the story over: every scene of XII unlocked
+            if (SaveInChapter12()) return 12;
             if (SaveInChapter11()) return 11;
             if (SaveInChapter10()) return 10;
             if (SaveInChapter9()) return 9;
@@ -138,7 +140,7 @@ namespace Ashvale.World
                 if (!Save.SaveSystem.Exists()) return false;
                 var d = Save.SaveSystem.Read();
                 if (d == null) return false;
-                return (d.scene == GameSession.CanopyScene || (d.flags != null && d.flags.Contains(Canopy.CanopyStory.Started))) && !InChapter11(d);
+                return (d.scene == GameSession.CanopyScene || (d.flags != null && d.flags.Contains(Canopy.CanopyStory.Started))) && !InChapter11(d) && !InChapter12(d);
             }
             catch (System.Exception) { return false; }
         }
@@ -156,13 +158,43 @@ namespace Ashvale.World
             catch (System.Exception) { return false; }
         }
 
-        /// <summary>A save in Chapter XI: one of its scenes, or its start flag.</summary>
+        /// <summary>A save in Chapter XI: one of its scenes, or its start flag (and not gone on to XII).</summary>
         public static bool InChapter11(Save.SaveData d) =>
-            d.scene == GameSession.JungleScene || d.scene == GameSession.ShoreScene || d.scene == GameSession.CapitalScene
-            || (d.flags != null && d.flags.Contains(Assault.AssaultStory.Started));
+            (d.scene == GameSession.JungleScene || d.scene == GameSession.ShoreScene || d.scene == GameSession.CapitalScene
+            || (d.flags != null && d.flags.Contains(Assault.AssaultStory.Started))) && !InChapter12(d);
+
+        /// <summary>A save in Chapter XII: the Keep, the epilogue, or its start flag.</summary>
+        public static bool InChapter12(Save.SaveData d) =>
+            d.scene == GameSession.KeepScene || d.scene == GameSession.EpilogueScene || (d.flags != null && d.flags.Contains(Throne.ThroneStory.Started));
+
+        /// <summary>The saved game has reached Chapter XII (the Keep, the throne).</summary>
+        public static bool SaveInChapter12()
+        {
+            if (DebugChapter > 0) return DebugChapter == 12 || DebugChapter == 13;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                return d != null && InChapter12(d);
+            }
+            catch (System.Exception) { return false; }
+        }
+
+        /// <summary>The saved game is finished: the credits seen, the slot reads "The End" (debug 13).</summary>
+        public static bool SaveIsComplete()
+        {
+            if (DebugChapter > 0) return DebugChapter == 13;
+            try
+            {
+                if (!Save.SaveSystem.Exists()) return false;
+                var d = Save.SaveSystem.Read();
+                return d != null && Throne.GameEnd.IsComplete(d.flags);
+            }
+            catch (System.Exception) { return false; }
+        }
 
         /// <summary>The saved game is in Chapter IX (Ashvale again) and not gone on to X.</summary>
-        public static bool SaveInChapter9() => (DebugChapter > 0 ? DebugChapter == 9 : ReachedChapter9() && !SaveInChapter10() && !SaveInChapter11());
+        public static bool SaveInChapter9() => (DebugChapter > 0 ? DebugChapter == 9 : ReachedChapter9() && !SaveInChapter10() && !SaveInChapter11() && !SaveInChapter12());
 
         /// <summary>The saved game has reached Chapter IX or later (the earlier chapters' checks step aside for it).</summary>
         static bool ReachedChapter9()
@@ -246,6 +278,20 @@ namespace Ashvale.World
                 // Chapter 0: the homestead in the forest on a soft morning, the camera circling the house
                 DayNightLighting.PreviewHour = 7.5f;
                 yield return StartCoroutine(LoadHomestead());
+                yield break;
+            }
+            if (SaveIsComplete() && Application.CanStreamedLevelBeLoaded(GameSession.EpilogueScene))
+            {
+                // the end: the cliff at sunset, the two small against the light
+                DayNightLighting.PreviewHour = 19.2f;
+                yield return StartCoroutine(LoadCliff());
+                yield break;
+            }
+            if (SaveInChapter12() && Application.CanStreamedLevelBeLoaded(GameSession.KeepScene))
+            {
+                // Chapter XII: the gardens at dawn, the Keep rising behind the avenue, the gold light coming up (a still view)
+                DayNightLighting.PreviewHour = 6.1f;
+                yield return StartCoroutine(LoadGardens());
                 yield break;
             }
             if (SaveInChapter11() && Application.CanStreamedLevelBeLoaded(GameSession.ShoreScene))
@@ -444,6 +490,55 @@ namespace Ashvale.World
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;
+        }
+
+        /// <summary>Chapter XII: from the Golden Gate up the gardens' avenue to the Keep, at dawn.</summary>
+        IEnumerator LoadGardens()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.KeepScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            foreach (var b in FindObjectsByType<Billboard>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) b.gameObject.SetActive(false);
+            var gate = SpawnPoint.Find(Throne.ThroneStory.ArriveGardens);
+            Vector3 g = gate != null ? gate.transform.position : Vector3.zero;
+            still = true;
+            stillAt = g + new Vector3(-7f, 4.2f, -6f);
+            stillLook = g + new Vector3(0f, 18f, 110f);
+            var cam = Camera.main;
+            if (cam != null) cam.farClipPlane = 1200f;
+            var light = FindFirstObjectByType<DayNightLighting>();
+            if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
+            Loaded = true;
+        }
+
+        /// <summary>The end of the story: the cliff at sunset (the epilogue's last scene), the land below.</summary>
+        IEnumerator LoadCliff()
+        {
+            var op = SceneManager.LoadSceneAsync(GameSession.EpilogueScene, LoadSceneMode.Additive);
+            while (op != null && !op.isDone) yield return null;
+            yield return null; yield return null;
+            var e = FindFirstObjectByType<Throne.EpilogueManager>();
+            Vector3 c = e != null && e.cliff != null ? e.cliff.position : Vector3.zero;
+            Vector3 view = e != null && e.cliffView != null ? e.cliffView.position : c + Vector3.forward * 200f;
+            Vector3 fwd = view - c; fwd.y = 0f; fwd.Normalize();
+            if (e != null) e.Light(new Color(1f, 0.62f, 0.35f), 1.4f, 6f, 250f);
+            if (e != null && e.cliff != null) TitleCouple(c, fwd);
+            still = true;
+            stillAt = c - fwd * 9f + Vector3.up * 3f + Vector3.Cross(Vector3.up, fwd) * 2f;
+            stillLook = view + Vector3.up * 8f;
+            var cam = Camera.main;
+            if (cam != null) cam.farClipPlane = 2600f;
+            Loaded = true;
+        }
+
+        /// <summary>The two of them on the rock, for the finished game's title (the hero in his own look, Nyx scarred).</summary>
+        static void TitleCouple(Vector3 c, Vector3 fwd)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, fwd);
+            var nyxSrc = Resources.Load<GameObject>("Visuals/" + Throne.ThroneLooks.NyxScarred);
+            var heroSrc = Player.CharacterVisuals.Hero;
+            if (heroSrc != null) { var h = Instantiate(heroSrc, c - right * 0.32f, Quaternion.LookRotation(fwd) * Quaternion.Euler(0f, 6f, 0f)); Player.KayKitRig.Ensure(h); Throne.ThroneProps.Wear(h.transform, Throne.ThroneProps.Crown); }
+            if (nyxSrc != null) { var n = Instantiate(nyxSrc, c + right * 0.32f, Quaternion.LookRotation(fwd) * Quaternion.Euler(0f, -10f, 3f)); Player.KayKitRig.Ensure(n); }
         }
 
         IEnumerator LoadAshvaleRuins()

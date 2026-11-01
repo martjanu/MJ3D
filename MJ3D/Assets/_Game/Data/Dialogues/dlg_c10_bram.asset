@@ -20,7 +20,7 @@ MonoBehaviour:
     - kind: 5
       key: q_ch10_introduce
       value: 0
-    line: "So. The fourth villain, a kilometre up a tree. Welcome to the camp. Nobody
+    line: "So. {Epithet}, a kilometre up a tree. Welcome to the camp. Nobody
       here knows you, and half of them think you're a story. Go round and introduce
       yourself to everyone. And the smith at the armoury's been asking after you
       \u2014 says he knows you."

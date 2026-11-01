@@ -28,13 +28,34 @@ namespace Ashvale.World
         public void BeginNewGame(string heroName)
         {
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
+            Epithet = "";   // signed at the Vellmark guild (Chapter V)
             WorldStash.Clear();
             PitState = null;
             villageExit = null; villageExitAtCamp = false; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
             if (Application.CanStreamedLevelBeLoaded(HomesteadScene)) { BeginChapter0(); return; }
+            Statistics.StartChapter(1, Clock.Day);
             Travel(TownScene, ArriveNewGame);
+        }
+
+        /// <summary>The chapter the game is in now, 0 (the Quiet Life) to XI, from the story flags (as the title's save list reads it).</summary>
+        public int CurrentChapter()
+        {
+            bool F(string f) => Flags.Has(f);
+            if (F(Throne.ThroneStory.Started)) return 12;
+            if (F(Assault.AssaultStory.Started)) return 11;
+            if (F(Canopy.CanopyStory.Started)) return 10;
+            if (F(Homecoming.HomecomingStory.Started)) return 9;
+            if (F(Mountain.GreyspineStory.Started)) return 8;
+            if (F(Wildwood.WildwoodStory.Started)) return 7;
+            if (F(Pit.PitStory.Started)) return 6;
+            if (F("chapter5_started")) return 5;
+            if (F("chapter4_started")) return 4;
+            if (F("chapter3_started")) return 3;
+            if (F("chapter2_started") || F("ch2_arrived")) return 2;
+            if (F("chapter0_started") && !F("chapter0_done")) return 0;
+            return 1;
         }
 
         /// <summary>Chapter 0 (the tutorial): a weaker hero — every attribute at 1 with the points to raise them all to 5,
@@ -42,7 +63,7 @@ namespace Ashvale.World
         /// Chapter I used to start him.</summary>
         public void BeginChapter0()
         {
-            Flags.Set("chapter0_started", true);
+            Flags.Set("chapter0_started", true); Statistics.StartChapter(0, Clock.Day);   // (each chapter's own time and numbers)
             var hero = Hero.Current;
             if (hero != null)
             {
@@ -62,7 +83,7 @@ namespace Ashvale.World
         /// <summary>Chapter 0 is over: the cart has left the homestead and Chapter I opens as it always did (the newcomer on the cart).</summary>
         public void BeginChapter1()
         {
-            Flags.Set("chapter0_done", true);
+            Flags.Set("chapter0_done", true); Statistics.StartChapter(1, Clock.Day);   // (each chapter's own time and numbers)
             var hero = Hero.Current;
             if (hero != null) hero.Stats.AttributeCap = 0;
             Quests.RemoveWhere(id => id.StartsWith("q_ch0"));
@@ -79,7 +100,7 @@ namespace Ashvale.World
         /// <summary>After the teleport incident: the hero wakes near a desert village far from home (Chapter II).</summary>
         public void BeginChapter2()
         {
-            Flags.Set("chapter2_started", true);
+            Flags.Set("chapter2_started", true); Statistics.StartChapter(2, Clock.Day);   // (each chapter's own time and numbers)
             // a new chapter starts with a clean quest log: everything from Ashvale is behind you
             Quests.RemoveWhere(id => !id.StartsWith("q_ch2") && !id.StartsWith("q_ch3"));
             Travel(DesertScene, ArriveChapter2);
@@ -88,7 +109,7 @@ namespace Ashvale.World
         /// <summary>The crossing is over: the hero comes over the last dune above Saltreach (Chapter III).</summary>
         public void BeginChapter3()
         {
-            Flags.Set("chapter3_started", true);
+            Flags.Set("chapter3_started", true); Statistics.StartChapter(3, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch3"));
             if (HasCamp) Desert.CampTent.PackUp();   // the kit back in the bag: in Saltreach it goes up in the town hall
             if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
@@ -99,7 +120,7 @@ namespace Ashvale.World
         /// <summary>Chapter IV: the morning after the Kittiwake went down, aboard the ghost galleon.</summary>
         public void BeginChapter4()
         {
-            Flags.Set("chapter4_started", true);
+            Flags.Set("chapter4_started", true); Statistics.StartChapter(4, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch4"));
             ClearCoastCheckpoint();
             // the night goes by in the fog: wake at eight the next morning
@@ -113,7 +134,7 @@ namespace Ashvale.World
         /// clock to that morning). The guild's rank points, banked or earned, go with you; the quest log starts clean.</summary>
         public void BeginChapter5()
         {
-            Flags.Set("chapter5_started", true);
+            Flags.Set("chapter5_started", true); Statistics.StartChapter(5, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch5"));
             villageExit = null; villageExitAtCamp = false;
             Travel(VellmarkScene, ArriveChapter5);
@@ -123,7 +144,7 @@ namespace Ashvale.World
         /// Pit; the quest log starts clean; the Pit itself takes his spells and puts him in the rags.</summary>
         public void BeginChapter6()
         {
-            Flags.Set(Pit.PitStory.Started, true);
+            Flags.Set(Pit.PitStory.Started, true); Statistics.StartChapter(6, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch6"));
             villageExit = null; villageExitAtCamp = false;
             PitState = null;
@@ -135,7 +156,7 @@ namespace Ashvale.World
         /// weapon stays in his hand, the bag is his again); the rags come off from here on; region 1, no stars.</summary>
         public void BeginChapter7()
         {
-            Flags.Set(Wildwood.WildwoodStory.Started, true);
+            Flags.Set(Wildwood.WildwoodStory.Started, true); Statistics.StartChapter(7, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch7"));
             villageExit = null; villageExitAtCamp = false;
             PitState = null;
@@ -149,7 +170,7 @@ namespace Ashvale.World
         /// The quest log starts clean except for what carries on; region 1, the grey foothills; nobody hunts him any more.</summary>
         public void BeginChapter8()
         {
-            Flags.Set(Mountain.GreyspineStory.Started, true);
+            Flags.Set(Mountain.GreyspineStory.Started, true); Statistics.StartChapter(8, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch8"));
             villageExit = null; villageExitAtCamp = false;
             PitState = null;
@@ -161,7 +182,7 @@ namespace Ashvale.World
         /// quest log starts clean except what carries on; the meadows at the foot of the Greyspine, no stars yet.</summary>
         public void BeginChapter9()
         {
-            Flags.Set(Homecoming.HomecomingStory.Started, true);
+            Flags.Set(Homecoming.HomecomingStory.Started, true); Statistics.StartChapter(9, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch9"));
             villageExit = null; villageExitAtCamp = false;
             PitState = null;
@@ -175,7 +196,7 @@ namespace Ashvale.World
         /// The quest log starts clean except what carries on; out of Vaelor's teleport onto the camp's deck.</summary>
         public void BeginChapter10()
         {
-            Flags.Set(Canopy.CanopyStory.Started, true);
+            Flags.Set(Canopy.CanopyStory.Started, true); Statistics.StartChapter(10, Clock.Day);   // (each chapter's own time and numbers)
             // the user: the arrival is at dusk, the lanterns coming on
             if (Clock != null) Clock.AdvanceHours((18.5f - Clock.Hour + 24f) % 24f);
             Quests.RemoveWhere(id => !id.StartsWith("q_ch10"));
@@ -189,13 +210,30 @@ namespace Ashvale.World
         /// scene plays first).</summary>
         public void BeginChapter11()
         {
-            Flags.Set(Assault.AssaultStory.Started, true);
+            Flags.Set(Assault.AssaultStory.Started, true); Statistics.StartChapter(11, Clock.Day);   // (each chapter's own time and numbers)
             // the river carried them out at night: they come ashore a little before midnight
             if (Clock != null) Clock.AdvanceHours((23.5f - Clock.Hour + 24f) % 24f);
             Quests.RemoveWhere(id => !id.StartsWith("q_ch11"));
             villageExit = null; villageExitAtCamp = false;
             PitState = null;
             Travel(JungleScene, Assault.AssaultStory.ArriveRiver);
+        }
+
+        /// <summary>Chapter XII: the assault, part two — the throne (right after Chapter XI's card, or Continue on a save made
+        /// at its end). The quest log starts clean except what carries on; dawn in the gardens, through the Golden Gate (a
+        /// save from before Vaelor's death sees it first, as a memory: <see cref="Throne.KeepManager"/>).</summary>
+        public void BeginChapter12()
+        {
+            Flags.Set(Throne.ThroneStory.Started, true); Statistics.StartChapter(12, Clock.Day);   // (each chapter's own time and numbers)
+            // the night and the rain end at dawn (the user): through the Golden Gate as it breaks
+            if (Clock != null) Clock.AdvanceHours((6.2f - Clock.Hour + 24f) % 24f);
+            Quests.RemoveWhere(id => !id.StartsWith("q_ch12"));
+            villageExit = null; villageExitAtCamp = false;
+            PitState = null;
+            Survival.SurvivalNeeds.Paused = false;
+            Flags.SetNumber(Throne.ThroneStory.LevelKey, Throne.ThroneStory.Gardens);
+            StartQuest(Throne.ThroneStory.QuestKeep);
+            Travel(KeepScene, Throne.ThroneStory.ArriveGardens);
         }
     }
 }

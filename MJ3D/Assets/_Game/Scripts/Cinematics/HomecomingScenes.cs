@@ -50,7 +50,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(2.8f, 2.2f, -2.4f), () => c + new Vector3(2.4f, 2.0f, -2.0f), () => rulers[2].position + Up(1.4f), () => rulers[2].position + Up(1.4f), 34f, 32f, 5f, 0.003f));
             yield return cs.Say("The fourth", "He is with them. Then let the world know it. Every board, every gate, every tavern wall.", sharp, 0.9f);
             StartCoroutine(cs.Shot(() => c + new Vector3(1.1f, 2.1f, -1.3f), () => c + new Vector3(0.9f, 2.0f, -0.9f), () => head.position + Up(1.4f), () => head.position + Up(1.4f), 34f, 32f, 6f, 0.003f));
-            yield return cs.Say("At the head of the table", "So be it. Name him. The fourth villain.", deep, 1.2f);
+            yield return cs.Say("At the head of the table", N("So be it. Name him. {Epithet}. The fourth villain."), deep, 1.2f);
             yield return cs.Say("A voice in the dark", "And the Traveler?", cold, 0.6f);
             yield return cs.Say("At the head of the table", "The Traveler goes home sooner or later. They all do. We have someone waiting for him in Ashvale.", deep, 0.8f);
             yield return cs.Say("Another", "Our agent in Ashvale. Patient, and very, very good.", dry, 0.9f);
@@ -103,7 +103,7 @@ namespace Ashvale.Cinematics
                 StartCoroutine(cs.Shot(() => c + new Vector3(2.6f, 2.3f, -6.5f), () => c + new Vector3(1.8f, 2.0f, -5.4f), () => c + new Vector3(-1.2f, 1.4f, 0f), () => c + new Vector3(-1.2f, 1.3f, 0f), 44f, 40f, 7f, 0.003f));
                 yield return cs.Fade(Color.black, 0f, 1f);
                 AudioDirector.Play(SfxKind.Bell, 0.6f, 1f, crier.position);
-                yield return cs.Say("Town Crier", "By order of the World Government! Wanted, alive or dead: " + hero + ", the fourth villain, who freed the Sword and walked the Shadow out of the Pit!", 0.95f, 0.6f);
+                yield return cs.Say("Town Crier", "By order of the Crown Council! Wanted, alive or dead: " + hero + ", " + World.HeroEpithet.Lower + ", the fourth villain, who freed the Sword and walked the Shadow out of the Pit!", 0.95f, 0.6f);
                 yield return cs.Say("Townsman", "The one from Ruler's Day? I watched him fight.", 1.0f, 0.5f);
                 yield return cs.Fade(Color.black, 1f, 0.5f);
             }
@@ -121,7 +121,7 @@ namespace Ashvale.Cinematics
                 var maren = Actor("V5_maren", "Maren Grau", c + new Vector3(8f, 0f, 2f), Color.white);
                 Face(maren, maren.position + new Vector3(2.4f, 0f, 3.9f));   // toward the camera, the notice in her hands
                 StartCoroutine(cs.Shot(() => maren.position + new Vector3(2.6f, 1.8f, 4.2f), () => maren.position + new Vector3(2.2f, 1.7f, 3.6f), () => maren.position + Up(1.1f), () => maren.position + Up(1.2f), 42f, 38f, 4f, 0.002f));
-                yield return cs.Say("Maren Grau", "The fourth villain. Hm. Whether he likes it or not, he's one of us now.", Pitch(Wildwood.HamletStory.MarenNpc), 0.8f);
+                yield return cs.Say("Maren Grau", N("{Epithet}. Hm. Whether he likes it or not, he's one of us now."), Pitch(Wildwood.HamletStory.MarenNpc), 0.8f);
                 yield return cs.Fade(Color.black, 1f, 0.5f);
             }
             // Emberfall: Bram and Wren with the notice, laughing
@@ -134,7 +134,7 @@ namespace Ashvale.Cinematics
                 Face(bram, wren.position); Face(wren, bram.position);
                 StartCoroutine(cs.Shot(() => c + new Vector3(0f, 1.8f, -4f), () => c + new Vector3(0f, 1.6f, -3.2f), () => c + Up(1.4f), () => c + Up(1.4f), 40f, 36f, 6f, 0.003f));
                 yield return cs.Fade(Color.black, 0f, 0.6f);
-                yield return cs.Say("Bram Coldwater", "Ha! Over the high crossing in winter, and now this. The fourth villain! He brought it on himself, that one.", 0.9f, 0.4f);
+                yield return cs.Say("Bram Coldwater", N("Ha! Over the high crossing in winter, and now this. {Epithet}, the fourth villain! He brought it on himself, that one."), 0.9f, 0.4f);
                 yield return cs.Say("Wren Morne", "He'll be all right. He's got the medallion... and my brother's map.", Pitch(Mountain.GreyspineStory.WrenNpc), 0.8f);
                 yield return cs.Fade(Color.black, 1f, 0.5f);
             }
@@ -149,7 +149,7 @@ namespace Ashvale.Cinematics
                 StartCoroutine(cs.Shot(() => c + new Vector3(1.2f, 2.4f, -7.5f), () => c + new Vector3(0.8f, 2.1f, -6.2f), () => c + new Vector3(0f, 2.2f, 1f), () => c + new Vector3(0f, 1.8f, 0.5f), 46f, 40f, 6f, 0.003f));
                 yield return cs.Fade(Color.black, 0f, 0.6f);
                 AudioDirector.Play(SfxKind.Splash, 0.25f, 0.6f, c);   // the sea at the rocks below
-                yield return cs.Say("A Traveller", "You remember the one who mended your lamp? They're calling him the fourth villain now. Posters in every port.", 1.0f, 0.4f);
+                yield return cs.Say("A Traveller", N("You remember the one who mended your lamp? They're calling him {epithet} now. The fourth villain. Posters in every port."), 1.0f, 0.4f);
                 yield return cs.Say("Tobias Wren", "Hah! Good lad. Anybody the government hangs a name like that on is worth knowing.", Pitch("npc_keeper"), 0.8f);
                 yield return cs.Fade(Color.black, 1f, 0.5f);
             }

@@ -59,6 +59,8 @@ namespace Ashvale.World
         public const string CanopyScene = "Canopy";
         /// <summary>Chapter XI: the jungle on foot (two days), the shore of the Crown Mere, the Capital (the assault).</summary>
         public const string JungleScene = "Jungle", ShoreScene = "Shore", CapitalScene = "Capital";
+        /// <summary>Chapter XII: the Keep (the gardens at dawn, the Great Hall, the four levels), and the epilogue (the news, the cemetery, the cliff).</summary>
+        public const string KeepScene = "Keep", EpilogueScene = "Epilogue";
         /// <summary>Chapter IV: straight down the black stairs to the Chained Hall; a teleport scroll back up to the deck tent.</summary>
         public const string ArriveHoldHall = "hold_hall", ArriveScrollDeck = "scroll_deck";
         public const string ArriveChapter4 = "chapter4";
@@ -105,6 +107,22 @@ namespace Ashvale.World
         public bool IsTraveling { get; private set; }
         /// <summary>The name the player gave the hero (New Game).</summary>
         public string HeroName { get; set; } = "Adventurer";
+        /// <summary>The epithet word he signed at the Vellmark guild (empty until then; see <see cref="HeroEpithet"/>). Never changes once set.</summary>
+        public string Epithet { get; private set; } = "";
+
+        /// <summary>The guild's ledger: signs the epithet once (an already signed one stays).</summary>
+        public bool SignEpithet(string raw)
+        {
+            if (!string.IsNullOrEmpty(Epithet) || HeroEpithet.Check(raw, out string word) != null) return false;
+            Epithet = word;
+            return true;
+        }
+
+        /// <summary>A loaded save's epithet; one already past the Vellmark guild (or in a later chapter) without one gets the default.</summary>
+        void RestoreEpithet(string saved)
+        {
+            Epithet = HeroEpithet.FromSave(saved, Flags.Has(City.VellmarkStory.Registered) || CurrentChapter() >= 6);
+        }
         /// <summary>Story flags (guild registration, who you met...). Saved; reverted by the death reset like everything else.</summary>
         public StoryFlags Flags { get; private set; } = new StoryFlags();
 
@@ -312,6 +330,7 @@ namespace Ashvale.World
             data.mineChart = GameStateMapper.CaptureDungeon(MineChart);
             data.worldSeed = WorldSeed;
             data.heroName = HeroName;
+            data.heroEpithet = Epithet;
             data.flags = Flags.ToList();
             Quests.Capture(data.questIds, data.questStates, data.questCounts, out data.rankPoints);
             data.pendingRankPoints = Quests.PendingRankPoints;
@@ -359,7 +378,8 @@ namespace Ashvale.World
             if (Flags.Has(Mountain.GreyspineStory.Done) && !Flags.Has(Homecoming.HomecomingStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Homecoming.HomecomingStory.Done) && !Flags.Has(Canopy.CanopyStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Flags.Has(Canopy.CanopyStory.Done) && !Flags.Has(Assault.AssaultStory.Started)) return "The chapter is over — your game was saved at its end.";
-            if (Flags.Has(Assault.AssaultStory.Done)) return "The chapter is over — your game was saved at its end.";
+            if (Flags.Has(Assault.AssaultStory.Done) && !Flags.Has(Throne.ThroneStory.Started)) return "The chapter is over — your game was saved at its end.";
+            { var end = Throne.GameEnd.SaveBlockedReason(Flags.ToList()); if (end != null) return end; }   // Chapter XII: the story is over
             if (Homecoming.AshvaleAssault.InProgress || Homecoming.HerFight.InProgress) return "Not now — the army is in the streets!";
             if (Flags.Has(Pit.PitStory.Done) && !Flags.Has(Wildwood.WildwoodStory.Started)) return "The chapter is over — your game was saved at its end.";
             if (Ghost.BuddyLife.DeathPending) return "Not now.";
@@ -412,6 +432,7 @@ namespace Ashvale.World
             if (data.worldSeed != 0) WorldSeed = data.worldSeed;
             if (!string.IsNullOrEmpty(data.heroName)) HeroName = data.heroName;
             Flags.Restore(data.flags);
+            RestoreEpithet(data.heroEpithet);
             RestoreQuests(data);
             shops.Clear();
             Services.TryGet(out GameDatabase shopDb);
@@ -435,6 +456,7 @@ namespace Ashvale.World
             PitState = data.pit != null && data.pit.started ? data.pit : null;
             ApplyHeroState(data);
             ApplyChapterRules();
+            Statistics.StartChapter(CurrentChapter(), Clock.Day, true);   // a save from before chapters were recorded: its chapter counts from here
             HandInSelfHandIns();
             Platform.Achievements.Sync(Flags, Hero.Current != null ? Hero.Current.Stats.Level : 1);
             LoadPosition = new Vector3(data.posX, data.posY, data.posZ);

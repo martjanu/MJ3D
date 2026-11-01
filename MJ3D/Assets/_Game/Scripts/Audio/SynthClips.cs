@@ -52,7 +52,13 @@ namespace Ashvale.Audio
         Canopy, CanopyNight, LowBranches, TreeFall,
         // Chapter XI, the assault (2026-10-30, append only): the night camp's quiet guitar; one tense piece for each of the
         // four missions (Nyx shadowy, Ezra fighting, Vaelor puzzle-like, the hero a sewer's dungeon sound); the wardens' fight
-        JungleCamp, MissionNyx, MissionEzra, MissionVaelor, MissionHero, Wardens }
+        JungleCamp, MissionNyx, MissionEzra, MissionVaelor, MissionHero, Wardens,
+        // Chapter XII, the throne (2026-10-31, append only): the Keep's floors, grand and tense (organ, low choir, timpani) in
+        // three layers rising floor by floor; the final fight in two parts (the shadow host: a dark choir and drums; her
+        // own theme, broken and fast) and silence at the last move; her past, slow and low; the ending: Ezra's death (the
+        // Three's theme, slow: strings, a solo flute), the news (hopeful, the Canopy tune returning), the cemetery (piano
+        // and strings), the cliff and the credits (the full title theme, warm)
+        Keep, KeepRising, KeepSummit, ShadowHost, Morwen, MorwenPast, EzraFarewell, Montage, Cemetery, FinalTheme }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -450,6 +456,27 @@ namespace Ashvale.Audio
                     "64:1,0:1,65:1,64:1,0:2,62:1,0:1,64:2,0:2,67:1,65:1,64:2,0:2", 3);
                 case MusicKind.Wardens: return Pad("music_wardens", new[] { "38,50,57,62", "41,53,57,60", "43,55,59,62", "45,57,61,64", "38,50,57,62", "46,58,62,65", "45,57,61,64", "45,57,61,64", "41,53,57,60", "43,55,59,62", "38,50,57,62", "45,57,61,64", "46,58,62,65", "43,55,59,62", "45,57,61,64", "38,50,57,62" }, 1.6f, 0.38f, 0.5f, 2,
                     "74:1,76:0.5,77:0.5,79:2,77:1,76:1,74:2,72:1,74:1,76:2,81:2,79:1,77:1,76:4", 3);
+                // Chapter XII (synth fallbacks; the rendered tracks in Resources/Music replace them)
+                case MusicKind.Keep: return Pad("music_keep", new[] { "38,45,50,57", "36,43,48,55", "34,41,46,53", "33,40,45,52", "38,45,50,57", "41,48,53,60", "40,47,52,59", "33,40,45,52" }, 2.8f, 0.3f, 0.35f, 2,
+                    "62:2,64:1,65:1,64:2,62:2,60:2,62:4,0:2", 3);
+                case MusicKind.KeepRising: return Pad("music_keep_rising", new[] { "38,45,50,57,62", "36,43,48,55,60", "34,41,46,53,58", "33,40,45,52,57", "38,45,50,57,62", "41,48,53,60,65", "43,50,55,62,67", "45,52,57,64,69" }, 2.2f, 0.34f, 0.45f, 2,
+                    "69:1,67:1,65:1,64:1,65:2,67:2,69:2,72:2,70:2,69:4", 3);
+                case MusicKind.KeepSummit: return Pad("music_keep_summit", new[] { "38,50,57,62", "41,53,60,65", "43,55,62,67", "45,57,64,69", "46,58,65,70", "45,57,64,69", "43,55,62,67", "45,57,61,64" }, 1.6f, 0.4f, 0.55f, 2,
+                    "74:1,74:0.5,76:0.5,77:2,76:1,74:1,72:2,74:2,77:2,81:2,79:4", 3);
+                case MusicKind.ShadowHost: return Pad("music_shadow_host", new[] { "38,45,50,53", "37,44,49,52", "38,45,50,53", "34,41,46,49", "36,43,48,51", "37,44,49,52", "34,41,46,49", "33,40,45,48" }, 1.4f, 0.4f, 0.65f, 2,
+                    "62:1,0:1,61:1,62:1,0:2,65:1,64:1,62:2,0:2,58:2,57:2", 3);
+                case MusicKind.Morwen: return Pad("music_morwen", new[] { "40,47,52,55", "41,48,53,56", "39,46,51,54", "40,47,52,55", "36,43,48,51", "38,45,50,53", "35,42,47,50", "36,43,48,51" }, 1.0f, 0.42f, 0.7f, 2,
+                    "76:0.5,75:0.5,76:0.5,79:0.5,76:1,72:0.5,71:0.5,72:1,75:1,76:0.5,79:0.5,83:1,79:1", 3);
+                case MusicKind.MorwenPast: return Pad("music_morwen_past", new[] { "52,55,59,64", "48,52,55,60", "50,53,57,62", "47,50,54,59" }, 5f, 0.18f, 0.1f, 1,
+                    "76:3,75:1,76:2,79:2,76:4,0:4", 1);
+                case MusicKind.EzraFarewell: return Pad("music_ezra_farewell", new[] { "45,52,57,60", "41,48,53,57", "43,50,55,59", "40,47,52,55" }, 5.5f, 0.2f, 0.1f, 1,
+                    "69:3,67:1,65:2,64:2,62:4,64:2,65:2,64:4,0:4", 1);
+                case MusicKind.Montage: return Pad("music_montage", new[] { "62,66,69", "59,62,66", "55,59,62", "57,61,64", "62,66,69", "64,67,71", "55,59,62", "57,61,64" }, 3.4f, 0.3f, 0.2f, 1,
+                    "74:1,76:1,78:2,76:1,74:1,71:2,69:1,71:1,74:2,76:2,78:1,81:1,78:2,76:1,74:1,73:2,74:4", 1);
+                case MusicKind.Cemetery: return Pad("music_cemetery", new[] { "50,57,62,65", "46,53,58,62", "48,55,60,64", "45,52,57,60" }, 5f, 0.18f, 0.05f, 0,
+                    "74:2,72:2,70:2,69:2,67:4,69:2,70:2,69:4,0:4", 1);
+                case MusicKind.FinalTheme: return Pad("music_final_theme", new[] { "57,60,64", "53,57,60", "55,59,62", "52,55,59", "57,60,64", "53,57,60", "55,59,62", "52,55,59" }, 5.5f, 0.3f, 0.1f, 1,
+                    "76:2,72:1,74:1,77:2,72:2,74:2,71:1,74:1,76:4,81:2,79:1,76:1,77:2,76:1,72:1,74:3,71:1,72:4", 1);
                 case MusicKind.TownNight: return Pad("music_night", new[] { "57,60,64", "52,55,59", "53,57,60", "55,59,62" }, 6f, 0.22f, 0f, 0);
                 case MusicKind.Cave: return Cave("music_cave2", 50, new[] { 0, 1, 3, 5, 7, 8, 10 }, 36f, false);
                 case MusicKind.CaveDeep: return Cave("music_cave_deep2", 45, new[] { 0, 1, 3, 6, 7, 8, 11 }, 40f, true);

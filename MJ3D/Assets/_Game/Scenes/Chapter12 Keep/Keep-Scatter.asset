@@ -1,0 +1,2209 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5444d6db8337fd441b1f302e0395328e, type: 3}
+  m_Name: Keep-Scatter
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.World.ScatterData
+  prefabs:
+  - {fileID: 919132149155446097, guid: 7b7c70fcf1f5a2842aec9abbab88373f, type: 3}
+  - {fileID: 919132149155446097, guid: 5621b280c3a7b864a836d378d4d58ba8, type: 3}
+  - {fileID: 919132149155446097, guid: 7683c301f4ac1eb4badd5a17bd78324f, type: 3}
+  - {fileID: 919132149155446097, guid: 0d6e70c394e2d7c44bf202ed7de3a0c2, type: 3}
+  - {fileID: 919132149155446097, guid: 1dbf733060ce27e4b87e19947e297683, type: 3}
+  - {fileID: 919132149155446097, guid: c16a9a0ed963e1644b9fa00daf4b5f1a, type: 3}
+  - {fileID: 919132149155446097, guid: 201f1c85bcfa4ae489b974f73c9b4b7b, type: 3}
+  - {fileID: 919132149155446097, guid: 5cdf663aa12fc3b44a1cf483f45c4ed4, type: 3}
+  - {fileID: 919132149155446097, guid: 8935945b02b7827448e841d40c8d6bbf, type: 3}
+  - {fileID: 919132149155446097, guid: 1ce6b7b9d27e7c94492d0e3c08786e24, type: 3}
+  - {fileID: 919132149155446097, guid: 21442a484bfc05f4dba3abe345bbaf4b, type: 3}
+  - {fileID: 919132149155446097, guid: bd15088b4d723014983af5326bd2c605, type: 3}
+  - {fileID: 919132149155446097, guid: 4908031f78aa48b4589831ed8074124d, type: 3}
+  - {fileID: 919132149155446097, guid: b6eb07ba6253ee84db979094e36700a7, type: 3}
+  - {fileID: 919132149155446097, guid: bd03780b4591908488f4533f2cc8f753, type: 3}
+  - {fileID: 919132149155446097, guid: 7f8a33e18f7685a46aac89fa2591baa8, type: 3}
+  - {fileID: 919132149155446097, guid: 531f061c573ddd248b523eafc1ab315a, type: 3}
+  - {fileID: 919132149155446097, guid: 980c4e9860229a94cbfce2925e18603c, type: 3}
+  - {fileID: 919132149155446097, guid: 2f07b64ded3ea1e4bbf34dafcfea69e8, type: 3}
+  - {fileID: 919132149155446097, guid: ff78cd860494a824b9c1b787baf64285, type: 3}
+  - {fileID: 919132149155446097, guid: f340c9d4e47ef0b40b797fa464376a87, type: 3}
+  - {fileID: 919132149155446097, guid: a3052506ffd51f0419b5715d6bc1ba6e, type: 3}
+  - {fileID: 919132149155446097, guid: 92eec7a15e954404daa41784d1129082, type: 3}
+  - {fileID: 919132149155446097, guid: f2812d7c8721f2142875394afef84ffe, type: 3}
+  - {fileID: 919132149155446097, guid: cbc5c98fe09cc0f4380312bac5ae6340, type: 3}
+  - {fileID: 919132149155446097, guid: 17872c0640e19ba4197778cbc7484a6c, type: 3}
+  - {fileID: 919132149155446097, guid: 543533b2f1a598945970ca0ee01052a1, type: 3}
+  - {fileID: 919132149155446097, guid: a891468340bd5e14cb99fe32ec26fa3c, type: 3}
+  pieces:
+  - prefab: 0
+    parent: 0
+    name: KP_GreatDoors
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 1
+    parent: 1
+    name: KP_GreatDoorsBroken
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+    firstPart: 0
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 211, y: 0, z: -16}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 0
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 205.4, y: 2.4, z: -16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 1
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 229, y: 0, z: -16}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 1
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 234.6, y: 2.4, z: -16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 2
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 211, y: 0, z: -8}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 2
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 205.4, y: 2.4, z: -8}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 3
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 229, y: 0, z: -8}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 3
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 234.6, y: 2.4, z: -8}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 4
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 211, y: 0, z: 0}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 4
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 205.4, y: 2.4, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 5
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 229, y: 0, z: 0}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 5
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 234.6, y: 2.4, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 6
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 211, y: 0, z: 8}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 6
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 205.4, y: 2.4, z: 8}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 7
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 229, y: 0, z: 8}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 7
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 234.6, y: 2.4, z: 8}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 8
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 211, y: 0, z: 16}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 8
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 205.4, y: 2.4, z: 16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 9
+    partCount: 0
+  - prefab: 2
+    parent: 2
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 229, y: 0, z: 16}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 9
+    partCount: 1
+  - prefab: 3
+    parent: 2
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 234.6, y: 2.4, z: 16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 10
+    partCount: 0
+  - prefab: 4
+    parent: 2
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 215, y: 0, z: -18}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 10
+    partCount: 1
+  - prefab: 4
+    parent: 2
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 215, y: 0, z: 16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 11
+    partCount: 1
+  - prefab: 4
+    parent: 2
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 225, y: 0, z: -18}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 12
+    partCount: 1
+  - prefab: 4
+    parent: 2
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 225, y: 0, z: 16}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 13
+    partCount: 1
+  - prefab: 5
+    parent: 2
+    name: stairs
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 220, y: 0, z: 20}
+    scale: {x: 3.4, y: 3.4, z: 3.4}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 14
+    partCount: 0
+  - prefab: 6
+    parent: 3
+    name: KW_Table
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 440, y: 0, z: 3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 14
+    partCount: 1
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 441.063, y: 0, z: 5.912055}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.17410813, z: -0, w: 0.98472655}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 442.68613, y: 0, z: 4.547491}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.5004044, z: -0, w: 0.8657918}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 443.0524, y: 0, z: 2.458839}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7663446, z: -0, w: 0.64242977}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 441.99042, y: 0, z: 0.6234021}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.93985224, z: -0, w: 0.34158123}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 439.9971, y: 0, z: -0.09999871}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.9999999, z: -0, w: -0.00046710568}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 438.00513, y: 0, z: 0.627125}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.93953276, z: -0, w: -0.34245908}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 436.9466, y: 0, z: 2.4645429}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.76574415, z: -0, w: -0.6431453}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 437.31677, y: 0, z: 4.5525084}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.49959528, z: -0, w: -0.8662589}
+    firstPart: 15
+    partCount: 0
+  - prefab: 7
+    parent: 3
+    name: KW_Stool
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 438.94247, y: 0, z: 5.9140368}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.17318808, z: -0, w: -0.9848888}
+    firstPart: 15
+    partCount: 0
+  - prefab: 8
+    parent: 3
+    name: KW_RingLamp
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 440, y: 4.2, z: 3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 15
+    partCount: 0
+  - prefab: 9
+    parent: 3
+    name: KW_WallMap
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 440, y: 2.3, z: 11.6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 15
+    partCount: 0
+  - prefab: 3
+    parent: 3
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 416.4, y: 2.4, z: -3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 15
+    partCount: 0
+  - prefab: 3
+    parent: 3
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 416.4, y: 2.4, z: 3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 15
+    partCount: 0
+  - prefab: 3
+    parent: 3
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 416.4, y: 2.4, z: 9}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 15
+    partCount: 0
+  - prefab: 10
+    parent: 3
+    name: KW_WeaponRack
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 432, y: 0, z: -12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 15
+    partCount: 1
+  - prefab: 10
+    parent: 3
+    name: KW_WeaponRack
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 448, y: 0, z: -12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 16
+    partCount: 1
+  - prefab: 11
+    parent: 3
+    name: AV_Blacksmith_ArmourStand
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 434, y: 0, z: -15}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 17
+    partCount: 0
+  - prefab: 4
+    parent: 3
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 423, y: 0, z: 9}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 17
+    partCount: 1
+  - prefab: 4
+    parent: 3
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 423, y: 0, z: -3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 18
+    partCount: 1
+  - prefab: 4
+    parent: 3
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 445, y: 0, z: -14}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 19
+    partCount: 1
+  - prefab: 5
+    parent: 3
+    name: stairs
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 440, y: 0, z: -18}
+    scale: {x: 2.2, y: 2.2, z: 2.2}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 20
+    partCount: 0
+  - prefab: 12
+    parent: 4
+    name: AV_Alchemist_BookshelfA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 639, y: 0, z: -3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 12
+    parent: 4
+    name: AV_Alchemist_BookshelfA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 645, y: 0, z: -3}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 13
+    parent: 4
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 639, y: 0, z: 1.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 13
+    parent: 4
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 645, y: 0, z: 1.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 12
+    parent: 4
+    name: AV_Alchemist_BookshelfA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 639, y: 0, z: 6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 12
+    parent: 4
+    name: AV_Alchemist_BookshelfA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 645, y: 0, z: 6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 13
+    parent: 4
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 639, y: 0, z: 10.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 13
+    parent: 4
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 645, y: 0, z: 10.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 20
+    partCount: 0
+  - prefab: 14
+    parent: 4
+    name: AV_AdventurersGuild_MapTable
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 647, y: 0, z: 12.8}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 20
+    partCount: 1
+  - prefab: 15
+    parent: 4
+    name: AV_AdventurersGuild_Ledgers
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 647.6, y: 0.9, z: 12.9}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 21
+    partCount: 0
+  - prefab: 4
+    parent: 4
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 654, y: 0, z: 10.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 21
+    partCount: 1
+  - prefab: 4
+    parent: 4
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 666, y: 0, z: 10.5}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 22
+    partCount: 1
+  - prefab: 12
+    parent: 5
+    name: AV_Alchemist_BookshelfA
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 0, y: 0, z: 0}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 23
+    partCount: 0
+  - prefab: 16
+    parent: 4
+    name: AV_GeneralTrader_CoinStack_12x4x12
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 676, y: 0, z: 10}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 23
+    partCount: 0
+  - prefab: 17
+    parent: 4
+    name: AV_GeneralTrader_Scales
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 679, y: 0, z: -11.4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: -0.7071068}
+    firstPart: 23
+    partCount: 1
+  - prefab: 5
+    parent: 4
+    name: stairs
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 660, y: 0, z: 17}
+    scale: {x: 2.2, y: 2.2, z: 2.2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 24
+    partCount: 0
+  - prefab: 13
+    parent: 6
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 860, y: 0, z: -4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 24
+    partCount: 0
+  - prefab: 13
+    parent: 6
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 860, y: 0, z: 1}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 24
+    partCount: 0
+  - prefab: 13
+    parent: 6
+    name: AV_Alchemist_BookshelfB
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 860, y: 0, z: 6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 24
+    partCount: 0
+  - prefab: 18
+    parent: 6
+    name: AV_Alchemist_EnchantingTable
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 880, y: 0, z: -15}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 24
+    partCount: 1
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 900.9087, y: 0, z: -3.4274426}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.99999267, z: -0, w: -0.003825699}
+    firstPart: 25
+    partCount: 0
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 902.3816, y: 0, z: 1.2337921}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.91949534, z: -0, w: 0.3931009}
+    firstPart: 25
+    partCount: 0
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 891.2262, y: 0, z: 6.0896506}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.46984762, z: -0, w: 0.88274753}
+    firstPart: 25
+    partCount: 0
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 902.438, y: 0, z: 1.9158945}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.2834323, z: -0, w: -0.95899224}
+    firstPart: 25
+    partCount: 0
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 890.95245, y: 0, z: -2.2749004}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.5001468, z: -0, w: 0.86594063}
+    firstPart: 25
+    partCount: 0
+  - prefab: 19
+    parent: 6
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 901.48, y: 0, z: -5.5463405}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: 0.29151306, z: -0, w: -0.9565669}
+    firstPart: 25
+    partCount: 0
+  - prefab: 5
+    parent: 6
+    name: stairs
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 880, y: 0, z: -20}
+    scale: {x: 2.2, y: 2.2, z: 2.2}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 25
+    partCount: 0
+  - prefab: 20
+    parent: 7
+    name: KP_Throne
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1100, y: 0.6, z: 25.6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 25
+    partCount: 0
+  - prefab: 21
+    parent: 7
+    name: KP_RoseWindow
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1100, y: 3.2, z: 31.2}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 25
+    partCount: 0
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: -15.6}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 25
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: -15.6}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 26
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: -9.400001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 27
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: -9.400001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 28
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: -3.2000003}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 29
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: -3.2000003}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 30
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: 3}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 31
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: 3}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 32
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: 9.200001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 33
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: 9.200001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 34
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: 15.400001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 35
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: 15.400001}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 36
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1093.344, y: 0, z: 21.6}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 37
+    partCount: 1
+  - prefab: 2
+    parent: 7
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1106.656, y: 0, z: 21.6}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 38
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1091.1, y: 0, z: -13.6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 39
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1108.9, y: 0, z: -13.6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 40
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1091.1, y: 0, z: -1.6000004}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 41
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1108.9, y: 0, z: -1.6000004}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 42
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1091.1, y: 0, z: 10.4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 43
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1108.9, y: 0, z: 10.4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 44
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1091.1, y: 0, z: 22.4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 45
+    partCount: 1
+  - prefab: 4
+    parent: 7
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1108.9, y: 0, z: 22.4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 46
+    partCount: 1
+  - prefab: 18
+    parent: 7
+    name: AV_Alchemist_EnchantingTable
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1100, y: 0, z: 36.6}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 1, z: -0, w: -0.00000004371139}
+    firstPart: 47
+    partCount: 1
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1994, y: 0, z: -12}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2006, y: 0, z: -12}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1992.5, y: 0.5, z: -6}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0.17979082, y: -0.18617883, z: 0.6709885, w: 0.69482887}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2006, y: 0, z: -6}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1994, y: 0, z: 0}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2007.5, y: 0.5, z: 0}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: 0.17979082, y: 0.18617883, z: 0.6709885, w: 0.69482887}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1994, y: 0, z: 6}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2006, y: 0, z: 6}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1992.5, y: 0.5, z: 12}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0.17979082, y: -0.18617883, z: 0.6709885, w: 0.69482887}
+    firstPart: 48
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2006, y: 0, z: 12}
+    scale: {x: 1.3, y: 1.3, z: 1.3}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 0
+  - prefab: 3
+    parent: 8
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1988.6, y: 2.4, z: -12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 48
+    partCount: 0
+  - prefab: 3
+    parent: 8
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1988.6, y: 2.4, z: -4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 48
+    partCount: 0
+  - prefab: 3
+    parent: 8
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1988.6, y: 2.4, z: 4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 48
+    partCount: 0
+  - prefab: 3
+    parent: 8
+    name: KW_Banner
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1988.6, y: 2.4, z: 12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 48
+    partCount: 0
+  - prefab: 22
+    parent: 8
+    name: CP_Debris_A
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2004, y: 0, z: 4}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.34202015, z: -0, w: 0.9396927}
+    firstPart: 48
+    partCount: 0
+  - prefab: 23
+    parent: 8
+    name: CP_Debris_B
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1997, y: 0, z: -6}
+    scale: {x: 1.5, y: 1.5, z: 1.5}
+    rotation: {x: -0, y: 0.9848078, z: -0, w: 0.17364824}
+    firstPart: 48
+    partCount: 0
+  - prefab: 4
+    parent: 8
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 1997, y: 0, z: 12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 48
+    partCount: 1
+  - prefab: 4
+    parent: 8
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2003, y: 0, z: 12}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 49
+    partCount: 1
+  - prefab: 24
+    parent: 8
+    name: cart
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2004, y: 0, z: 122.2}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+    firstPart: 50
+    partCount: 0
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2193, y: 0, z: 0}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 50
+    partCount: 0
+  - prefab: 4
+    parent: 8
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2196, y: 0, z: 4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 50
+    partCount: 1
+  - prefab: 2
+    parent: 8
+    name: KW_Column
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2207, y: 0, z: 0}
+    scale: {x: 0.9, y: 0.9, z: 0.9}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 51
+    partCount: 0
+  - prefab: 4
+    parent: 8
+    name: CK_Brazier
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2204, y: 0, z: 4}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 51
+    partCount: 1
+  - prefab: 25
+    parent: 8
+    name: GK_MineSupport
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2396, y: 0, z: -2}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 52
+    partCount: 0
+  - prefab: 25
+    parent: 8
+    name: GK_MineSupport
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2404, y: 0, z: -2}
+    scale: {x: 1.4, y: 1.4, z: 1.4}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 52
+    partCount: 0
+  - prefab: 26
+    parent: 8
+    name: GK_MineCart
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2406, y: 0, z: -5}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.25881907, z: -0, w: 0.9659259}
+    firstPart: 52
+    partCount: 0
+  - prefab: 27
+    parent: 8
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2392, y: 0, z: 6}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    rotation: {x: -0, y: -0.58778524, z: -0, w: 0.809017}
+    firstPart: 52
+    partCount: 0
+  - prefab: 27
+    parent: 8
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2408, y: 0, z: 7}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    rotation: {x: -0, y: 0.58778524, z: -0, w: 0.809017}
+    firstPart: 52
+    partCount: 0
+  - prefab: 27
+    parent: 8
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2390, y: 0, z: -4}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    rotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+    firstPart: 52
+    partCount: 0
+  - prefab: 27
+    parent: 8
+    name: FK_RockHill
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2411, y: 0, z: -2}
+    scale: {x: 1.1, y: 1.1, z: 1.1}
+    rotation: {x: -0, y: 0.76040596, z: -0, w: 0.64944804}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2394, y: 0, z: 3}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: -0, z: -0, w: 1}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2398, y: 0, z: 3}
+    scale: {x: 1.4000001, y: 1.4000001, z: 1.4000001}
+    rotation: {x: -0, y: 0.39874908, z: -0, w: 0.9170601}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2402, y: 0, z: 3}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.7313537, z: -0, w: 0.6819984}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2406, y: 0, z: 3}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.9426415, z: -0, w: 0.3338069}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2394, y: 0, z: 5.6}
+    scale: {x: 1.4000001, y: 1.4000001, z: 1.4000001}
+    rotation: {x: -0, y: 0.9975641, z: -0, w: -0.06975648}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2398, y: 0, z: 5.6}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: 0.8870108, z: -0, w: -0.46174866}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2402, y: 0, z: 5.6}
+    scale: {x: 1.2, y: 1.2, z: 1.2}
+    rotation: {x: -0, y: 0.6293205, z: -0, w: -0.77714586}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2406, y: 0, z: 5.6}
+    scale: {x: 1.4000001, y: 1.4000001, z: 1.4000001}
+    rotation: {x: -0, y: 0.26723844, z: -0, w: -0.96363044}
+    firstPart: 52
+    partCount: 0
+  - prefab: 19
+    parent: 8
+    name: MK_CrystalCluster
+    layer: 0
+    active: 1
+    occlusion: 0
+    position: {x: 2394, y: 0, z: 8.2}
+    scale: {x: 1.6, y: 1.6, z: 1.6}
+    rotation: {x: -0, y: -0.13917312, z: -0, w: -0.9902681}
+    firstPart: 52
+    partCount: 0
+  parts:
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 4.4, y: 1, z: 4.4}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 1, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.6, y: 2, z: 2.2}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 1, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.6, y: 2, z: 2.2}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 2, y: 1, z: 1.2}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1.6, y: 1, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 2, y: 1, z: 2}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 3, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 1, y: 6, z: 1}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.5, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 2, y: 1, z: 1.2}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0
+  - name: Block
+    layer: 9
+    position: {x: 0, y: 0.6, z: 0}
+    scale: {x: 1, y: 1, z: 1}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    shape: 0
+    trigger: 0
+    center: {x: 0, y: 0, z: 0}
+    size: {x: 0.8, y: 1.2, z: 0.8}
+    radius: 0
+    height: 0
+    direction: 0

@@ -36,6 +36,8 @@ namespace Ashvale.EditorTools
         public static readonly string[] Chapter10 = { "c10_dora", "c10_aldren", "c10_fenn", "c10_merrow", "c10_kip", "c10_stroud", "c10_graive", "c10_mire", "c10_silhouette" };
         public static readonly string[] Chapter11 = { "c11_ruler", "c11_guard_spear", "c11_guard_crossbow", "c11_guard_sergeant", "c11_guard_bell", "c11_knight",
                                                        "c11_battle_mage", "c11_iron_captain", "c11_warden_knight", "c11_warden_mage", "c11_warden_archer", "c11_runner" };
+        public static readonly string[] Chapter12 = { "c12_royal_guard", "c12_guard_captain", "c12_caddoc", "c12_severine", "c12_kestrel", "c12_vane", "c12_juror",
+                                                       "c12_morwen_ember", "c12_morwen_young", "c12_morwen_forty", "c12_morwen_girl", "c12_nyx_scarred" };
         /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
         public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
             "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
@@ -90,6 +92,13 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
             BuildSome(Chapter11);
+        }
+
+        [MenuItem("Ashvale/Chapter 12/Build Chapter XII people (the Royal Guard, the lieutenants, Vane, Morwen, Nyx scarred)")]
+        public static void BuildChapter12()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Chapter12);
         }
 
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>

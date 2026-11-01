@@ -79,6 +79,25 @@ namespace Ashvale.Assault
             if (ward != null) ward.SetActive(false);
             mages?.Clear();
             UIMessageEvent.Show("The last stone splits. Far to the south the shimmer over the Iron Gate goes out like a candle.", new Color(0.82f, 0.72f, 1f));
+            StartCoroutine(WardsPrice());
+        }
+
+        /// <summary>The ward's price (the user's change, 2026-10-31): the Towers' ward runs back up into him as it breaks —
+        /// violet fire in his veins, his mana burned away. He hides it, and the mission ends; he dies at the Iron Gate.</summary>
+        IEnumerator WardsPrice()
+        {
+            var hero = Hero.Current;
+            Vector3 at = hero != null ? hero.transform.position : transform.position;
+            yield return new WaitForSeconds(1.2f);
+            VFX.SpellVfx.Burst(at + Vector3.up * 1.1f, 1.6f, PortalCast.Fold);
+            Audio.AudioDirector.Play(Audio.SfxKind.FireRoar, 0.7f, 1.4f, at);
+            Audio.AudioDirector.Play(Audio.SfxKind.HurtHero, 0.8f, 0.8f, at);
+            if (CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.35f);
+            if (hero != null && hero.Mana != null) hero.Mana.SetCurrent(0f);
+            UIMessageEvent.Show("The broken ward runs back into him: violet fire up both arms. Vaelor staggers, and catches himself.", new Color(0.82f, 0.72f, 1f));
+            yield return new WaitForSeconds(2.6f);
+            UIMessageEvent.Show("Vaelor: \"It's done. Go.\"", new Color(0.82f, 0.72f, 1f));
+            yield return new WaitForSeconds(1.6f);
             run.CompleteStage();
         }
     }

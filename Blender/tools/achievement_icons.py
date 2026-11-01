@@ -13,9 +13,9 @@ METAL = {"bronze": (0.55, 0.33, 0.16), "silver": (0.72, 0.74, 0.78), "gold": (0.
 ENAMEL = {0: (0.16, 0.30, 0.14), 1: (0.10, 0.22, 0.20), 2: (0.45, 0.24, 0.10), 3: (0.08, 0.20, 0.34),
           4: (0.17, 0.12, 0.28), 5: (0.36, 0.08, 0.09), 6: (0.11, 0.13, 0.12), 7: (0.06, 0.14, 0.09),
           8: (0.10, 0.17, 0.26), 9: (0.12, 0.12, 0.14), 10: (0.26, 0.11, 0.07),
-          11: (0.09, 0.24, 0.13), 12: (0.05, 0.17, 0.16)}
+          11: (0.09, 0.24, 0.13), 12: (0.05, 0.17, 0.16), 13: (0.17, 0.07, 0.24)}
 # 6: the Pit, wet slate; 7: the Wildwood, deep pine; 8: the Greyspine, ice slate; 9: levels; 10: Chapter IX, ash and ember;
-# 11: Chapter X, canopy green; 12: Chapter XI, jungle teal
+# 11: Chapter X, canopy green; 12: Chapter XI, jungle teal; 13: Chapter XII, the shadows' violet
 
 # id: (model or builder, chapter, metal, yaw, pitch, scale, extra)
 ICONS = [
@@ -76,6 +76,13 @@ ICONS = [
     ("ACH_UNSEEN_NYX",    "Chapter5/V_nyx.fbx",                          12, "silver", 25, 5, 1.1, "moon"),   # never there: Nyx on the wall by night
     ("ACH_WARDENS",       "Chapter5/V_c11_warden_knight.fbx",            12, "silver", 25, 5, 1.1, None),     # the gate falls: the Golden Knight
     ("ACH_CHAPTER_11",    "Chapter5/V_c11_ruler.fbx",                    12, "gold",   20, 5, 1.1, "moon"),   # the assault: the woman at the high window
+    ("ACH_GREAT_DOORS",   "Resources/Keep/KP_GreatDoorsBroken.fbx",      13, "bronze", 25, 10, 1.0, None),     # uninvited: the Great Doors smashed
+    ("ACH_THREE_SEATS",   "Resources/Keep/KW_Table.fbx",                 13, "silver", 30, 25, 1.0, None),     # three empty seats: the council table
+    ("ACH_CROWNS_PURSE",  "Props/Ashvale/Interiors/AV_GeneralTrader_CoinStack_12x4x12.fbx", 13, "bronze", 30, 20, 1.0, "glow"),   # the Crown's purse
+    ("ACH_TEN_SHADOWS",   "Resources/Keep/KP_PillarCap.fbx",             13, "silver", 25, 10, 1.0, "blaze"),  # ten shadows: a pillar's black fire
+    ("ACH_GRAVESONG",     "Resources/HeldWeapons/item_c12_gravesong.fbx", 13, "silver", 0, 0, 1.0, "glow"),   # Gravesong
+    ("ACH_CHAPTER_12",    "Resources/ThroneProps/TP_Crown.fbx",          13, "gold",   25, 20, 1.0, "glow"),   # the throne: the crown of Aldane
+    ("ACH_THE_END",       "Chapter5/V_c12_nyx_scarred.fbx",              13, "gold",   25, 5, 1.1, "moon"),    # the long road: Nyx, at the end of it
     ("ACH_LEVEL_10",      "level:10",                                    9, "bronze", 0, 0, 1.0, None),
     ("ACH_LEVEL_25",      "level:25",                                    9, "silver", 0, 0, 1.0, None),
     ("ACH_LEVEL_40",      "level:40",                                    9, "gold",   0, 0, 1.0, None),

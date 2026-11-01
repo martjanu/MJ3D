@@ -15,7 +15,7 @@ MonoBehaviour:
   id: c11_warden_archer
   displayName: The Gatewatch
   tags: 8
-  maxHealth: 42000
+  maxHealth: 34000
   armor: 50
   resistances: []
   moveSpeed: 3.8

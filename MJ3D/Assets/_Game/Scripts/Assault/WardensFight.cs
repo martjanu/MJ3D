@@ -10,9 +10,9 @@ using UnityEngine.InputSystem;
 namespace Ashvale.Assault
 {
     /// <summary>
-    /// The three wardens of the Golden Gate, four against three (design §8 and the user's answers): no clock; the player
-    /// switches between the four with 1 (the hero) 2 (Ezra) 3 (Nyx) 4 (Vaelor) or Tab (the next), and the others fight on
-    /// their own (<see cref="PartyBody"/>), each going for their best match. One shared bar over the three. The Three go
+    /// The three wardens of the Golden Gate, three against three (design §8; Vaelor died at the Iron Gate, the user's
+    /// change of 2026-10-31): no clock; the player switches between the three with 1 (the hero) 2 (Ezra) 3 (Nyx) or Tab
+    /// (the next), and the others fight on their own (<see cref="PartyBody"/>), each going for their best match. One shared bar over the three. The Three go
     /// down and get up again; the hero falling loses it (the fight starts over). All three dead: each drops its piece of
     /// the new tier, boss-sized XP, and the Golden Gate.
     /// <para>Switching swaps bodies: the hero's own body takes the member's kit and model (<see cref="PartyControl"/>),
@@ -31,8 +31,8 @@ namespace Ashvale.Assault
         public string[] rewards = new string[0];
         public int rewardXp = 60000;
 
-        public const float WardenHealth = 42000f;
-        public static readonly PartyMember[] Order = { PartyMember.Hero, PartyMember.Ezra, PartyMember.Nyx, PartyMember.Vaelor };
+        public const float WardenHealth = 34000f;   // 42,000 with four; Vaelor's share gone (2026-10-31)
+        public static readonly PartyMember[] Order = { PartyMember.Hero, PartyMember.Ezra, PartyMember.Nyx };
 
         public bool Running { get; private set; }
         public event System.Action Won;
@@ -61,7 +61,7 @@ namespace Ashvale.Assault
             Spawn(knight, knightAt, WardenSkills.Kind.Knight, null);
             Spawn(mage, mageAt, WardenSkills.Kind.Mage, magePosts);
             Spawn(archer, archerAt, WardenSkills.Kind.Archer, archerPosts);
-            PartyMember[] three = { PartyMember.Ezra, PartyMember.Nyx, PartyMember.Vaelor };
+            PartyMember[] three = { PartyMember.Ezra, PartyMember.Nyx };
             for (int i = 0; i < three.Length; i++)
             {
                 var b = Instantiate(bodyPrefab, transform);
@@ -74,7 +74,7 @@ namespace Ashvale.Assault
             Match();
             UI.BossBar.ScriptedLabel = "THE WARDENS OF THE GOLDEN GATE";
             UI.BossBar.ScriptedOn = true;
-            UIMessageEvent.Show("1 you  ·  2 Ezra  ·  3 Nyx  ·  4 Vaelor  ·  Tab the next. The others fight on their own.", new Color(0.95f, 0.85f, 0.55f));
+            UIMessageEvent.Show("1 you  ·  2 Ezra  ·  3 Nyx  ·  Tab the next. The others fight on their own.", new Color(0.95f, 0.85f, 0.55f));
         }
 
         void Spawn(EnemyDefinition def, Transform at, WardenSkills.Kind kind, Vector3[] posts)
@@ -88,19 +88,20 @@ namespace Ashvale.Assault
             wardens.Add(e);
         }
 
-        /// <summary>Who each AI body goes for: Ezra the knight, Nyx the archer, Vaelor the mage; and the wardens at them.</summary>
+        /// <summary>Who each AI body goes for: Ezra the knight, Nyx the archer, and the hero's own body (when the player is in
+        /// someone else) the mage; and the wardens at them.</summary>
         void Match()
         {
             foreach (var b in bodies)
             {
                 if (b == null) continue;
-                b.Target = b.identity == PartyMember.Ezra ? Alive(0) : b.identity == PartyMember.Nyx ? Alive(2) : b.identity == PartyMember.Vaelor ? Alive(1) : null;
+                b.Target = b.identity == PartyMember.Ezra ? Alive(0) : b.identity == PartyMember.Nyx ? Alive(2) : b.identity == PartyMember.Hero ? Alive(1) : null;
             }
             for (int i = 0; i < wardens.Count; i++)
             {
                 var w = wardens[i];
                 if (w == null || w.IsDead) continue;
-                var match = i == 0 ? PartyMember.Ezra : i == 1 ? PartyMember.Vaelor : PartyMember.Nyx;
+                var match = i == 0 ? PartyMember.Ezra : i == 1 ? PartyMember.Hero : PartyMember.Nyx;
                 w.AltTarget = bodyOf.TryGetValue(match, out var b) && b != null && !b.Down ? b.Body : null;
             }
         }
@@ -124,7 +125,6 @@ namespace Ashvale.Assault
                 if (k.digit1Key.wasPressedThisFrame) SwitchTo(PartyMember.Hero);
                 else if (k.digit2Key.wasPressedThisFrame) SwitchTo(PartyMember.Ezra);
                 else if (k.digit3Key.wasPressedThisFrame) SwitchTo(PartyMember.Nyx);
-                else if (k.digit4Key.wasPressedThisFrame) SwitchTo(PartyMember.Vaelor);
                 else if (k.tabKey.wasPressedThisFrame) SwitchTo(NextUp(PartyControl.Playing));
             }
             // a member played by the player, beaten down: they drop, and the player is the hero again

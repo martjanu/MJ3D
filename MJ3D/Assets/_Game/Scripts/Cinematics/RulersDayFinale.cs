@@ -255,7 +255,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => look + away * 4.5f + Vector3.up * 0.4f, () => look + away * 2.6f + Vector3.up * 0.1f, () => look, () => look, 44f, 38f, 6f, 0.002f));
             AudioDirector.Play(SfxKind.Bell, 0.8f, 1f, poster);
             yield return Cutscene.Wait(0.6f);
-            yield return cs.Say(OpponentIntroCutscene.Herald, "By order of the Watch! Wanted — the Champion's Opponent, for conspiracy in the murder of the Lady Governor!", hep, 0.6f);
+            yield return cs.Say(OpponentIntroCutscene.Herald, N("By order of the Watch! Wanted — {name}, {epithet}, the Champion's Opponent, for conspiracy in the murder of the Lady Governor!"), hep, 0.6f);
             yield return cs.Say(OpponentIntroCutscene.Herald, "The festival is ended! The gates are shut till the Sword of the Three is found!", hep, 0.8f);
             yield return cs.Fade(Color.black, 1f, 1f);
 

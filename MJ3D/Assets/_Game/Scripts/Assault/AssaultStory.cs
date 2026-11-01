@@ -33,6 +33,9 @@ namespace Ashvale.Assault
         public const string MissionNyx = "ch11_m_nyx", MissionEzra = "ch11_m_ezra", MissionVaelor = "ch11_m_vaelor", MissionHero = "ch11_m_hero";
         public const string AlarmSeen = "ch11_alarm_seen";             // "The Bell": the governors send for the wardens
         public const string WardensWon = "ch11_wardens_won";
+        /// <summary>Vaelor burned out by the Mage Towers' ward, dead at the Iron Gate ("The Traveller's Last Fold"; the user's
+        /// change, 2026-10-31). Saves from before it see it before the wardens, or at Chapter XII's start.</summary>
+        public const string VaelorFell = "ch11_vaelor_fell";
         // the achievements' bookkeeping: what went wrong on the way (a death in the jungle, a stage started again, a guard
         // who saw Nyx, a sewer stage with under 30 s left), and the clean runs those leave
         public const string JungleFell = "ch11_jungle_fell", JungleUnharmed = "ch11_jungle_unharmed";

@@ -22,6 +22,7 @@ FLUTE, RECORDER, PANFLUTE, SHAKUHACHI, WHISTLE = 73, 74, 75, 77, 78
 TRUMPET, TROMBONE, BRASS, HARPSICHORD, TUBULAR, ORGAN = 56, 57, 61, 6, 14, 19
 SITAR, SHANAI, TAIKO, WARM_PAD, CHOIR = 104, 111, 116, 89, 52
 MARIMBA, MELODIC_TOM = 12, 117
+PIANO, CELLO, HORN = 0, 42, 60
 
 # per track: pads (list), pulse (bass on the beats), lead (melody)
 ARR = {
@@ -73,6 +74,20 @@ ARR = {
     "MissionVaelor":  dict(pads=[STRINGS], pulse=PIZZ, lead=HARP),
     "MissionHero":    dict(pads=[SLOW_STR, WARM_PAD], pulse=TIMPANI, lead=TUBULAR),
     "Wardens":        dict(pads=[STRINGS, BRASS], pulse=TIMPANI, lead=TRUMPET),
+    # Chapter XII (2026-10-31; the user): the Keep's floors grand and tense, rising floor by floor (organ, low choir,
+    # timpani); the final fight in two parts (a dark choir and drums; her own theme, broken and fast); her past, slow and
+    # low; Ezra's death (strings, a solo flute); the news (rising strings, the Canopy's tune); the cemetery (piano and
+    # strings); the cliff and the credits (the title's chords, warm, at last with a melody)
+    "Keep":           dict(pads=[ORGAN, CHOIR], pulse=TIMPANI, lead=TROMBONE),
+    "KeepRising":     dict(pads=[ORGAN, CHOIR, STRINGS], pulse=TIMPANI, lead=HORN),
+    "KeepSummit":     dict(pads=[ORGAN, CHOIR, BRASS], pulse=TAIKO, lead=TRUMPET),
+    "ShadowHost":     dict(pads=[CHOIR, SLOW_STR], pulse=TAIKO, lead=TROMBONE),
+    "Morwen":         dict(pads=[STRINGS], pulse=TIMPANI, lead=VIOLIN),
+    "MorwenPast":     dict(pads=[WARM_PAD, SLOW_STR], lead=CELLO),
+    "EzraFarewell":   dict(pads=[SLOW_STR], lead=FLUTE),
+    "Montage":        dict(pads=[STRINGS], pulse=MELODIC_TOM, lead=FLUTE),
+    "Cemetery":       dict(pads=[SLOW_STR], lead=PIANO),
+    "FinalTheme":     dict(pads=[SLOW_STR, WARM_PAD], lead=HORN),
 }
 
 PAD_RE = re.compile(r'case MusicKind\.(\w+):\s*return Pad\("([^"]+)",\s*new\[\]\s*\{([^}]*)\},\s*([\d.]+)f,\s*([\d.]+)f,\s*([\d.]+)f,\s*(\d)'

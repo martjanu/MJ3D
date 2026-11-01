@@ -25,10 +25,13 @@ namespace Ashvale.UI
         float openedAt;
 
         public static bool IsOpen { get; private set; }
+        /// <summary>The talk waits (hidden, no keys) while the guild's ledger asks for the hero's epithet.</summary>
+        static bool Held => EpithetWindow.Pending;
+        bool wasHeld;
 
         void Start()
         {
-            GameWindow.RegisterPanel(() => this != null && IsOpen, () => { if (this != null) Close(); });
+            GameWindow.RegisterPanel(() => this != null && IsOpen && !Held, () => { if (this != null) Close(); });
             var canvas = MenuStyle.CreateCanvas("Dialogue Canvas", 30, transform);
             var panel = UIFactory.Image("Dialogue", canvas.transform, MenuStyle.InkSolid, true);
             root = panel.rectTransform;
@@ -113,8 +116,8 @@ namespace Ashvale.UI
         }
 
         static string GameSessionName() => World.GameSession.Current != null ? World.GameSession.Current.HeroName : "Adventurer";
-        /// <summary>A line's names: {name} the hero, {love} the girl he loved in Chapter I (Elin or Lira).</summary>
-        static string Fill(string text) => text == null ? "" : text.Replace("{name}", GameSessionName()).Replace("{love}", Cinematics.Romance.Name);
+        /// <summary>A line's names: {name} the hero, {love} the girl he loved in Chapter I (Elin or Lira), {epithet} / {Epithet} his epithet.</summary>
+        static string Fill(string text) => text == null ? "" : World.HeroEpithet.Fill(text.Replace("{name}", GameSessionName()).Replace("{love}", Cinematics.Romance.Name));
 
         void Pick(int i)
         {
@@ -191,6 +194,8 @@ namespace Ashvale.UI
         void Update()
         {
             if (!IsOpen) return;
+            if (Held) { if (root.gameObject.activeSelf) root.gameObject.SetActive(false); wasHeld = true; return; }
+            if (wasHeld) { wasHeld = false; root.gameObject.SetActive(true); openedAt = Time.unscaledTime; Refresh(); return; }   // the line again, with the word now signed
             TickVoice();
             if (GameWindow.HandleEsc()) return;
             if (Time.unscaledTime - openedAt < 0.15f) return;   // don't eat the click that opened the talk
