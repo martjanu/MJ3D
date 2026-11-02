@@ -30,8 +30,8 @@ namespace Ashvale.Cinematics
         Canvas canvas;
         RectTransform topBar, bottomBar;
         Image fade;
-        Text speaker, line, titleMain, titleSub, skipHint;
-        CanvasGroup subtitleGroup, titleGroup;
+        Text speaker, line, titleMain, titleSub, skipHint, cardText;
+        CanvasGroup subtitleGroup, titleGroup, cardGroup;
         float barTarget, bar;
 
         // restored state
@@ -198,6 +198,15 @@ namespace Ashvale.Cinematics
             titleSub = MenuStyle.Label("Sub", trt, "", MenuStyle.BodyItalic, 26, MenuStyle.TextSoft, TextAnchor.UpperCenter, true);
             Stretch(titleSub.rectTransform, Vector2.zero, new Vector2(1f, 0.4f));
 
+            // a story card: one line of narration over the picture, low in the frame (the prologue's cards, 2026-11-02)
+            var cg = new GameObject("Card", typeof(RectTransform), typeof(CanvasGroup));
+            cg.transform.SetParent(root, false);
+            var crt = Stretch((RectTransform)cg.transform, new Vector2(0.1f, 0.14f), new Vector2(0.9f, 0.3f));
+            cardGroup = cg.GetComponent<CanvasGroup>(); cardGroup.alpha = 0f;
+            cardText = MenuStyle.Label("Text", crt, "", MenuStyle.Display, 34, MenuStyle.TextBright, TextAnchor.MiddleCenter, true);
+            cardText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Stretch(cardText.rectTransform, Vector2.zero, Vector2.one);
+
             fade = UIFactory.Image("Fade", root, new Color(0f, 0f, 0f, 1f));
             Stretch(fade.rectTransform, Vector2.zero, Vector2.one);
             fade.raycastTarget = false;
@@ -359,6 +368,18 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
             for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime) { titleGroup.alpha = 1f - t; yield return null; }
             titleGroup.alpha = 0f;
+        }
+
+        /// <summary>A line of narration on the picture: it fades in over 0.8 s, stays <paramref name="hold"/> seconds and
+        /// fades out over 0.8 s (start it with StartCoroutine to run it over the shots).</summary>
+        public IEnumerator Card(string text, float hold)
+        {
+            cardText.text = text;
+            for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime) { cardGroup.alpha = Mathf.SmoothStep(0f, 1f, t / 0.8f); yield return null; }
+            cardGroup.alpha = 1f;
+            for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0f; t < 0.8f; t += Time.unscaledDeltaTime) { cardGroup.alpha = 1f - t / 0.8f; yield return null; }
+            cardGroup.alpha = 0f;
         }
 
         public static IEnumerator Wait(float seconds)

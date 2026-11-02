@@ -43,7 +43,7 @@ namespace Ashvale.Cinematics
         /// opens with the chapter's last scene.</summary>
         static readonly Dictionary<string, string> SeenAs = new Dictionary<string, string>
         {
-            { "Nothing ever happens here", "Nothing Ever Happens Here" }, { "Wolves at dusk", "Wolves at Dusk" }, { "Departure", "Departure" },
+            { "Aldane (the prologue)", "Aldane" }, { "Nothing ever happens here", "Nothing Ever Happens Here" }, { "Wolves at dusk", "Wolves at Dusk" }, { "Departure", "Departure" },
             { "Opening", "Opening" }, { "The orb appears", "Orb" }, { "The orb grows", "Orb Grows" }, { "Fennick & the stranger", "Rune" },
             { "Falling in love", "Love" }, { "The Queen's death", "Queen Death" }, { "The teleport incident", "Incident" }, { "Chapter I ending screen", "Incident" },
             { "Waking in the sand", "Chapter II Opening" }, { "Finding Sunwell", "Sunwell" }, { "The storm rolls in", "Storm Rolls In" },
@@ -231,6 +231,7 @@ namespace Ashvale.Cinematics
         void Define()
         {
             chapterOf = 0;
+            Add("Aldane (the prologue)", "The world, long ago", "Four councillors, an empty throne, the violet crystals — and the night the council fell", () => OnPrologue(() => PrologueScene.Play()));
             Add("Nothing ever happens here", "The homestead · dawn", "The pond, the horse, the house in the clearing — and the hero waking to the same old morning", () => OnHomestead(() => HomesteadOpening.Play()));
             Add("Wolves at dusk", "The homestead · the meadow", "The chores done, the light going: howling, eyes in the trees, the wolves come for the horse", () => OnHomestead(() => WolvesAtDuskCutscene.Play()));
             Add("Departure", "The homestead · the yard gate", "The horse hitched, the cart rolls down the forest road toward Ashvale", () => OnHomestead(() => HomesteadDeparture.Play()));
@@ -881,6 +882,17 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < 8f && Throne.EpilogueManager.Current == null; t += Time.unscaledDeltaTime) yield return null;
             yield return new WaitForSecondsRealtime(0.8f);
             play();
+            yield return WaitForCutscene(3f);
+        }
+
+        IEnumerator OnPrologue(System.Action start)
+        {
+            var s = GameSession.Current;
+            if (s == null) yield break;
+            if (!Application.CanStreamedLevelBeLoaded(GameSession.PrologueScene)) { Status("The prologue isn't built yet."); yield break; }
+            if (SceneManager.GetActiveScene().name != GameSession.PrologueScene || s.IsTraveling) yield return Go(GameSession.PrologueScene, Arrival);
+            yield return new WaitForSecondsRealtime(0.5f);
+            start();
             yield return WaitForCutscene(3f);
         }
 

@@ -72,6 +72,8 @@ namespace Ashvale.World
         public const string ArriveNewGame = "start";
         /// <summary>Chapter 0: the homestead in the forest, where every new game begins (the tutorial).</summary>
         public const string HomesteadScene = "Homestead", ArriveChapter0 = "chapter0";
+        /// <summary>The world prologue that plays before Chapter 0 on a new game (Cinematics/PrologueStage).</summary>
+        public const string PrologueScene = "Prologue", ArrivePrologue = "prologue";
         /// <summary>Chapter 0 keeps every attribute at this or below; the tutorial's points bring them exactly to Chapter I's 5.</summary>
         public const int Chapter0AttributeCap = 5, Chapter0StartAttribute = 1;
         public const string ArriveFromDungeon = "dungeon_path";
@@ -370,6 +372,7 @@ namespace Ashvale.World
             if (hero == null) return "No hero to save.";
             if (global::Ashvale.World.TitleScene.Active || SceneManager.GetActiveScene().name == TitleScene) return "Nothing to save on the title screen.";
             if (Cinematics.CutsceneGallery.Testing) return "Saving is off in the cutscene gallery and the test scenes.";
+            if (SceneManager.GetActiveScene().name == PrologueScene) return "Not during the prologue.";
             if (StartedInScene) return "Saving is off: this game was started straight from a scene in the editor, not from the title screen.";
             if (Desert.VillageSiege.Active || Desert.Chapter2Story.FinaleRunning || (Flags.Has(Desert.Chapter2Story.ChapterDone) && !Flags.Has("chapter3_started"))) return "Not now — Sunwell is falling!";
             if (Voyage.VoyageAttack.Running) return "Not now — they're coming over the side!";

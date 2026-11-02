@@ -35,6 +35,8 @@ namespace Ashvale.World
             villageExit = null; villageExitAtCamp = false; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
+            // the world prologue first (PrologueStage opens Chapter 0 when it ends or is skipped)
+            if (Application.CanStreamedLevelBeLoaded(PrologueScene) && Application.CanStreamedLevelBeLoaded(HomesteadScene)) { Travel(PrologueScene, ArrivePrologue); return; }
             if (Application.CanStreamedLevelBeLoaded(HomesteadScene)) { BeginChapter0(); return; }
             Statistics.StartChapter(1, Clock.Day);
             Travel(TownScene, ArriveNewGame);

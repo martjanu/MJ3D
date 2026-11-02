@@ -4494,3 +4494,30 @@ Named people, every NPC, the desert scenes (Sunwell's own people) and the Pit's 
     the flight, new councillors, chairs, workshop and hooded figure;
   - reused: the Throne Hall (XII), the "Her past" village (XII), the crystal mine (VIII) and the three artefacts (XII);
   - the details are in the prologue plan's "What is new and what is reused".
+
+## 2026-11-02: the world prologue (cutscenes session; Docs/Ashvale/ashvale-prologue-plan.md)
+- **What it is:** ~87 s before Chapter 0's opening, text cards over 3D shots, no voice. It plays on every new game, can be skipped, and is on the Cutscene Gallery's Chapter 0 page as "Aldane (the prologue)" (SeenAs key "Aldane").
+  - **Beats** (they follow the music's clock): the cold open; the world at dawn in seven cuts; the councillors, the empty throne and the hungry village; the mine, the workshop and the three artefacts (Gravesong flares at the reaching hand); the coup by night; the hooded figure on the throne, its violet gleam; then silence and ASHVALE.
+  - **The seven card texts** are the plan's final ones.
+  - **The figure** is never shown or named.
+- **User's choices (2026-11-02):** a new "Prologue" scene; the councillors get no names for now; one approval stop for the models and the music; the Steam "Story trailer" comes later.
+- **New models, approved by the user in one batch:**
+  - **People:** `Blender/tools/prologue_people.py`, run with Nyx.blend, on the Chapter XII tools. It makes `V5_c0p_councillor_plains/_mountains/_sands/_sea` and `V5_c0p_hooded`. The figure's face is a black void; its violet gleam is the `A_c0p_hooded_gleam` child, off until the throne. Menu "Ashvale/Prologue/Build the prologue's people".
+  - **Props:** `Blender/tools/prologue_props.py` makes `Art/Resources/Prologue/PRP_*`: the four high chairs (each part of the land's colour and crest), the workbench, the burnt bench, the tool rack, the crucible, the cracked crystal, the scorch mark, the shelf of jars, the cloth table, the cobweb and the dust sheet.
+  - **The world:** `Blender/tools/prologue_world.py` makes `PRW_*`: the whole land of Aldane as one model, 800 × 560 m, laid out as on the world map. Its pieces are Land (seven ground materials), Water, Forests, Jungle, Towns (Ashvale, the cottage, the Hollow, Sunwell, Saltreach, Vellmark, the Pit), Capital (the island, three walls, the Keep), Ship, and `PRW_Mark_<Place>` empties. In Unity, Blender +X/+Y come in as −X/−Z; the scene uses the marks, so this doesn't matter.
+  - **Previews:** `Blender/previews/prologue_people.png`, `prologue_props_small.png`, `prologue_world_sheet.png`.
+- **Music:** `Tools/render_prologue_music.py` makes `Resources/Audio/Music/Prologue/music_prologue.ogg`, one 87 s piece rendered with FluidSynth like the others. It is not a MusicKind: the scene plays it itself so that the shots stay in time.
+- **Scene** "Ashvale/Prologue/Build the Prologue scene" (`Editor/WildwoodBuilder.Prologue.cs`) builds `Scenes/Prologue/Prologue.unity` and adds it to the Build Settings.
+  - The world is at the origin, with a dawn sun, three ships on the Pale Sea, and the councillors' four spots on the map itself (the plains by the lake, the Greyspine's foot, the dunes by Sunwell, the shore by Saltreach).
+  - Past the fog: the Throne Hall long ago (Chapter XII's hall pieces, dusty, the four chairs below the dais), the village and the mine as in "Her past", and the new workshop.
+  - `Cinematics/PrologueStage` holds the marks and starts the scene on a new game. `Cinematics/PrologueScene` is the cutscene itself.
+  - **Other code changes:** `Cutscene.Card()` (a line of narration low on the picture); `GameSession.PrologueScene` / `ArrivePrologue`; `BeginNewGame` now travels to the prologue first, and `PrologueStage` opens Chapter 0 when it ends or is skipped (flag `prologue_seen`); no saving in the prologue.
+- **Checked:**
+  - In the gallery, recorded twice. The fixes after the first take: a dawn sky, the camera kept out of the figure's back and out of the crystals, and ASHVALE drawn over black.
+  - A new game on test slot 4: Title → the prologue → SKIP → the homestead and "Nothing Ever Happens Here".
+  - EditMode tests. The saves stayed byte-identical: the user's slot files were read-only during the test, and `seen_cutscenes.json` (which the test marked "Aldane") was restored from the backup. Slot 1 is active, Title is open.
+- **Not done yet:**
+  - The Steam "Story trailer" (the user: later).
+  - The gameplay flashes.
+  - The "echoes" in the chapters (each needs the user's OK and the chapter's session).
+  - A full watch of the final cut by the user.

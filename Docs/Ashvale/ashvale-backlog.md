@@ -21,6 +21,26 @@ When a job is done, remove it here and add a dated section to `ashvale-dev-statu
 Jobs 13–30 were done in one go (see the dev status, 2026-11-01). The user approved Nyx's wounded eye (16) and the room
 music (17) as they are. Still to see in a real play-through: the HDRI skies (18) and the people's sounds (20).
 
+## Found, to fix (2026-11-02)
+From the trailer v1 recording (cutscenes session, 2026-11-02; the gallery clock was fixed the same day):
+31. **The boxy hero:** in the Greyspine ("The Way Down") and the canopy, the hero's torso is a plain box. This breaks the
+    "no blocky people" rule. Fix it before any Greyspine footage for the trailer.
+32. **"The Ridge"** shows only fog and grass, not the Crown Mere, the island or the Keep.
+33. **"She Stands in the Way":** the camera is inside a body for about 3 s.
+34. **"Ruler's Day":** no crowd in the streets.
+35. **"The Tree Leans":** without the night storm it plays as plain day (at least from the gallery).
+36. **"The Opening"** waits for the Gravesong clicks, so the gallery's "Play all" stalls there.
+
+From the planning session (2026-11-02):
+37. **Stale story text** in `ashvale-world-story.md` (for Story line planning):
+    - "The spine" still says the hero kills Vane at the end; now Vane is a puppet and Morwen Aldane is the final foe;
+    - open question 3 (the Rogue's name and crime) is answered: Nyx Calloway, a stolen government secret;
+    - "Proposed ideas" still lists things Chapter IX decided otherwise (Ashvale damaged, not razed; the betrayer is the
+      Traveller's apprentice).
+38. **Shader warm-up errors:** Unity logs `WarmupAllShaders` keyword-space errors (Wind Lit vs URP Lit). They come from
+    `LoadingScreen.Boot()`, which since the DX12 crash fix runs the warm-up only on DX11/OpenGL. Check that a Steam
+    build on DX11 is clean, and replace the full warm-up with a shader-variant collection if needed.
+
 ## For the user to do
 3. **Steamworks:** create the achievements made since the last upload: Chapters VIII–IX (10), X (5), XI (6) and XII (7),
    with the same API names.

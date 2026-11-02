@@ -101,6 +101,17 @@ namespace Ashvale.EditorTools
             BuildSome(Chapter12);
         }
 
+        /// <summary>The world prologue's people (Blender/tools/prologue_people.py, approved 2026-11-02): the four councillors
+        /// and the hooded figure.</summary>
+        public static readonly string[] Prologue = { "c0p_councillor_plains", "c0p_councillor_mountains", "c0p_councillor_sands", "c0p_councillor_sea", "c0p_hooded" };
+
+        [MenuItem("Ashvale/Prologue/Build the prologue's people (the councillors, the hooded figure)")]
+        public static void BuildPrologue()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Prologue);
+        }
+
         /// <summary>Import and build only these people (a new look, without reimporting the whole city).</summary>
         public static void BuildSome(params string[] names)
         {
