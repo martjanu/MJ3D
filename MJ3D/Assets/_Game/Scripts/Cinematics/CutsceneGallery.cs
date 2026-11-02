@@ -127,6 +127,9 @@ namespace Ashvale.Cinematics
         int chapter = 1;
         readonly List<int> queue = new List<int>();
         bool busy, lira;
+        /// <summary>The time of day the gallery opened at; every entry starts from it (2026-11-02: the Fen Fire's 23:00
+        /// used to stay on, and Ruler's Day, The Fall, First Snow and The Way Down then played at night).</summary>
+        double startMinute = -1;
 
         void Awake()
         {
@@ -217,6 +220,7 @@ namespace Ashvale.Cinematics
             if (sp != null) GameSession.PlaceHero(sp.transform.position, sp.transform.eulerAngles.y);
             var s = GameSession.Current;
             if (s != null && s.IsTraveling) s.Arrived(null, null);   // this scene has no manager of its own to end the travel
+            if (s != null && s.Clock != null && startMinute < 0) startMinute = s.Clock.TotalMinutes % Survival.GameClock.MinutesPerDay;
             Time.timeScale = 1f;
             GameInput.GameplayBlocked = true;   // the hero just stands in the gallery
             if (!busy) { ShowMenu(true); if (listPage != null && listPage.activeSelf) OpenChapter(chapter); }
@@ -1150,6 +1154,7 @@ namespace Ashvale.Cinematics
             {
                 if (GameSession.Current == null) break;
                 Status("");
+                ResetClock();
                 yield return entries[i].play();
                 // a scene that ends on a chapter's card (the harbour, Chapter IV's last): wait until it's closed, or the
                 // menu comes up over a card that still takes every click
@@ -1161,6 +1166,14 @@ namespace Ashvale.Cinematics
             while (s.IsTraveling) yield return null;
             if (SceneManager.GetActiveScene().name != SceneName) s.Travel(SceneName, Arrival);
             else OnGalleryLoaded();
+        }
+
+        /// <summary>Back to the opening time of day, same day: a scene that wants night (the Fen Fire) sets it itself.</summary>
+        void ResetClock()
+        {
+            var c = GameSession.Current != null ? GameSession.Current.Clock : null;
+            if (c == null || startMinute < 0) return;
+            c.SetTotalMinutes(System.Math.Floor(c.TotalMinutes / Survival.GameClock.MinutesPerDay) * Survival.GameClock.MinutesPerDay + startMinute);
         }
 
         void Status(string msg)

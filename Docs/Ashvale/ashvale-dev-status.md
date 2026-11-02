@@ -4445,3 +4445,52 @@ Named people, every NPC, the desert scenes (Sunwell's own people) and the Pit's 
 - `UI/MapWalk`: right-click a spot on a map and the hero walks there himself, or as near as the ground allows (the nearest walkable point within 3–45 m; if no path reaches it, the end of the closest path, with a message). Walking yourself takes over at once. Messages when there's no ground or no way.
 - Hooked in every map that shows where you are: the Map of Vellmark, the Sunscar map, Tobias's Saltreach sketch, Nyx's Wildwood map (another part of the wood: walks to this part's edge that way; in the hamlet it only says you're there), the Hollow / mine map (the floor you're on; another floor says so), the Hold Chart book (the deck you're on), and the round minimap (its disc now takes clicks, only the round part). Not Captain Holt's world chart (there's no walking across the sea).
 - Compiles; EditMode tests 310/310. Not tried by hand in play (no test save slot this session).
+
+## 2026-11-02: first trailer (cutscenes session)
+- **Trailer v1** (90 s, 1080p30): `C:\Users\Administrator\Videos\Ashvale\ashvale_trailer_v1.mp4` (not in the repo). It's cut from Cutscene Gallery scenes of every chapter, with Cinzel title cards ("A Quiet Life", "Until the Sky Fell", "Across Sand and Sea", "Hunted to the Ends of the World", "Four Against the Throne"), the ASHVALE + "Coming to Steam" end card, and music Title → Wardens → FinalTheme. No gameplay footage yet.
+- **Unity Recorder 5.1.7** added (`com.unity.recorder`, free, official). Recording was driven from MCP `execute_code` (no project script): it plays gallery entries by title, records each with a MovieRecorder, and hides the SKIP button and subtitles. The cut scripts and picks list are next to the video.
+- **Found while recording** (not fixed):
+  - **Gallery clock:** the gallery keeps the time of day between scenes. "The Fen Fire" sets 23:00, so Ruler's Day, The Fall, First Snow and The Way Down then play at night. **Fixed the same day:** `CutsceneGallery` stores the time of day it opened at (`startMinute`) and `ResetClock()` sets it again before each entry, so a scene that wants night (the Fen Fire) still sets its own. Checked in the gallery: Fen Fire 23:00, then Ruler's Day 08:05, then First Snow 08:03. EditMode 310/310 (the dungeon sweep's timing check failed once under load at 295 ms and passed on a rerun at 65 ms).
+  - **Boxy hero:** in Greyspine (The Way Down) and the canopy, the hero's torso is a plain box. This breaks the "no blocky people" rule.
+  - **The Ridge:** shows only fog and grass, not the Crown Mere, the island or the Keep.
+  - **"She Stands in the Way":** for about 3 s the camera is inside a body.
+  - **Ruler's Day:** no crowd in the streets.
+  - **The Tree Leans:** without the night storm it plays as plain day.
+  - **The Opening:** waits for the Gravesong clicks, so a gallery "Play all" stalls there.
+- Saves byte-identical, slot 1, Title open.
+
+## 2026-11-02: the world prologue planned (planning session; design only, nothing built)
+- `ashvale-prologue-plan.md`: a ~80 s intro (first planned at 2 min) before Chapter 0, text cards over 3D shots, no voice.
+- The user's base: four councillors shared Aldane around an empty throne; violet-crystal experiments made the three
+  artefacts (Sceptre of Shades, Ember of Night, Gravesong, which rejects her hand); an unknown hooded figure overthrew
+  the council in one night and sat on the throne. She is never shown or named; the player will take her for Vane.
+- Shots: the world flight (plains, mountains, desert, sea, Vellmark, jungle, the Capital), the four councillors, the
+  experiments, the coup, the new ruler → ASHVALE → Chapter 0.
+- Order agreed: the prologue first, the final trailer after (trailer v1 exists).
+- Card text chosen by the user (seven cards, incl. "And between their borders, the people went hungry.").
+- Music chosen: a new track "Prologue" (the title theme, warm → thin and lonely → a low drone with a hint of Morwen's
+  theme); silence at the violet gleam, then one heavy chord on ASHVALE.
+- Web research on good intros (short, mystery over explanation, repeat clues 2–3 times, skippable): the user chose to
+  echo the prologue's clues in the game (proposed places in the plan's "Echoes in the game").
+- Length cut to ~80 s. The same intro is Steam's promo: the second trailer ("Story trailer") after a gameplay
+  trailer; a 3 s cold open from the coup; the world flight in 2–3 s cuts; the Steam version adds 10–15 s of gameplay
+  flashes before ASHVALE and a "Wishlist on Steam" card. In the game it ends on ASHVALE → Chapter 0.
+- Open: building it (Cutscenes session, on the user's word); planning trailer v2 (gameplay).
+
+## 2026-11-02: Steam trailer v2 planned (planning session; design only, nothing built)
+- `ashvale-trailer-plan.md`: the gameplay trailer, Steam's first video. The Story trailer (the prologue's Steam
+  version) comes second.
+- The user's choices:
+  - ~90 s, footage only from Chapters 0–VIII (no IX+, no Morwen, no deaths);
+  - no text but the end card (ASHVALE + Wishlist on Steam);
+  - the user plays and Unity Recorder records;
+  - a new "Trailer" track on the title theme.
+- Shot order: the core loop at once (Mossfang Hollow), the loop again (Sunscar), one place per shot for variety, then
+  the bosses and big moments.
+- Before recording, fix the boxy hero torso in the Greyspine and canopy scenes.
+- **Later the same day (the user):**
+  - trailer v2 waits until the game is finished;
+  - the intro is built now by the Cutscenes session, with as much unique content as possible: a new world scene for
+    the flight, new councillors, chairs, workshop and hooded figure;
+  - reused: the Throne Hall (XII), the "Her past" village (XII), the crystal mine (VIII) and the three artefacts (XII);
+  - the details are in the prologue plan's "What is new and what is reused".
