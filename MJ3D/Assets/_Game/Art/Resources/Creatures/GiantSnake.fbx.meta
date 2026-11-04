@@ -3,7 +3,22 @@ guid: 994396032c5ec8044bc17da276a5475a
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Scales
+    second: {fileID: 2100000, guid: 24dd206aa5a3d6d4696867ad314e5b95, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mark_Bands
+    second: {fileID: 2100000, guid: 89aaf95f3b494684fb2b36d41ff11e3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mark_Belly
+    second: {fileID: 2100000, guid: da2a70f665d95f24a8b170837ffdd257, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -3,7 +3,17 @@ guid: 8dd69f229dd4b1848b1f2df6d3a2ecc9
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Constrictor_Patt
+    second: {fileID: 2100000, guid: 5b10295557abb634687a186cc7b49fd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Constrictor
+    second: {fileID: 2100000, guid: 3f946bd554894ac4fabc17744f9f8c6f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

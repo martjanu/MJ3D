@@ -52,6 +52,10 @@ namespace Ashvale.World
             return true;
         }
 
+        /// <summary>Set by a place whose doors keep hours (Vellmark's big buildings, City.OpeningHours): the message for a
+        /// door that is shut right now, or null to let you through.</summary>
+        public static System.Func<Doorway, string> Locked;
+
         public float InteractRange => range;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => kind == Kind.Message || (GameSession.Current != null && !GameSession.Current.IsTraveling);
@@ -74,6 +78,11 @@ namespace Ashvale.World
                     UIMessageEvent.Warn("Locked and barred for the night. " + who + " asleep inside.");
                     return;
                 }
+            }
+            if (kind == Kind.Travel && Locked != null)
+            {
+                string shut = Locked(this);
+                if (shut != null) { UIMessageEvent.Warn(shut); Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.45f, 1.3f, transform.position); return; }   // the latch, barred
             }
             if (kind == Kind.Travel && !PassKey(hero)) return;
             if (kind == Kind.Travel && GameSession.Current != null) GameSession.Current.Travel(targetScene, arrivalId);

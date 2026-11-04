@@ -4521,3 +4521,142 @@ Named people, every NPC, the desert scenes (Sunwell's own people) and the Pit's 
   - The gameplay flashes.
   - The "echoes" in the chapters (each needs the user's OK and the chapter's session).
   - A full watch of the final cut by the user.
+
+## 2026-11-04: backlog job 37, the world story's stale text fixed (Story line planning; docs only)
+- `ashvale-world-story.md`: "The spine" now says Vane is only a puppet and Morwen Aldane is the final foe (Chapter XII's
+  stale "final fight (Vane)" note trimmed too); open question 3 marked decided (Nyx Calloway, a stolen government
+  secret); in "Proposed ideas" the razed-Ashvale and Lira-plant ideas are struck through with what Chapter IX decided.
+- Job 37 removed from `ashvale-backlog.md`. No code or scenes touched.
+
+## 2026-11-04 (later): the world story's other stale spots fixed (Story line planning; docs only; the user: "Yes, fix them")
+- `ashvale-world-story.md`: Chapter 0 row (own horse and cart, no carriage; the homestead becomes the base in IX);
+  VIII row ("Time to go home" instead of "Ashvale burned"); the map and route (the canopy camp W of the Capital
+  instead of a NW fortress); "Proposed ideas" (X fortress and Ch 0 carriage struck through); open questions 1, 4 and 5
+  marked decided, 7 trimmed. Still open: 2 (is the hero special), 7 (the home's name), the fishing-rod callback, and
+  the Saltreach/quartermaster ideas.
+
+## 2026-11-04: backlog jobs 38, 9, 10, 12 (backlog session)
+- **38, shader warm-up:** `Shader.WarmupAllShaders` raised "incompatible keyword space" asserts on every URP shader
+  (Unlit/Baked Lit/Lit/Wind Lit/Particles), as seen in the editor on DX11. `UI/LoadingScreen` now warms up the recorded
+  collection `Art/Resources/ShaderWarmup.shadervariants` (`LoadingScreen.WarmupCollection`), 24 variants a frame behind
+  the boot card, still only on DX11/OpenGL.
+  - New `Editor/ShaderWarmupRecorder` with the menu **Ashvale › Shader Warm-up**:
+    - **Save Tracked Variants** writes what the editor drew this session and merges it with what was saved before;
+    - **Clear Tracked Variants** clears the editor's list (the saved file stays).
+  - First save: 131 shaders, 245 variants. Warm-up of all of them: 0 errors, 0 warnings.
+  - A variant not in the file still compiles the first time it is drawn.
+  - Left: check a standalone DX11 build's `Player.log`; re-save after long play-throughs.
+  - The first warm-up in the editor compiles the missing variants, which froze the editor for about a minute. A player
+    build has them precompiled.
+- **9:** already done on 2026-10-27 (`SynthClips.BakeAll` on a worker).
+- **10:** dropped (the user: leave Chapter V's `CityChase` as it is).
+- **12:** `Assets/Screenshots` (94 files) went to the Recycle Bin; it was already git-ignored.
+- Handed to other sessions (the user's choice): 1, interiors → Chapter V; 31–36 → cutscenes; 37 → Story line planning
+  (done there).
+- EditMode tests: 310/310 pass.
+
+## 2026-11-04: backlog 31–36 done (cutscenes session; the user's go-ahead via the backlog session, confirmed here)
+- **31, the hero's worn gear as real models.** Every hat, helmet, mask, coat, robe, cloak, glove, boot and pendant (62 items) was simple Unity shapes; now each is a Blender model.
+  - The tool is `Blender/tools/worn_gear.py`, run with Nyx.blend. It builds each piece round the hero's own KayKit body and parents it to the bones it moves with: head, chest, hips, upperarm, hand, lowerleg, foot.
+  - The colours are each item's icon colour (`worn_gear_items.json`, read from Data/Items).
+  - Previews: `Blender/previews/worn_{heads,torsos,hands,feet,faces,necks}.png`. Approved by the user.
+  - The models are in `Art/Resources/Worn/<item id>.fbx`.
+  - `Player/WornGearVisuals.Dress` now moves each piece onto the same KayKit bone of the body it dresses. The pieces keep their place on the bone, and the materials are turned into the game's lit ones (colour, metal, glow).
+  - The old shapes remain only as a fallback, for a Kenney body or an item without a model.
+  - Checked in play: six heroes in full outfits, front and back.
+  - **For a new worn item:** add it to `worn_gear_items.json` (or re-run the JSON step) and to the slot's builder in `worn_gear.py`, then run `export_item("<id>")`.
+- **32, "The Ridge"** now shows the Capital on its island. The scene turned the fog off, but `DayNightLighting` turned it back on every frame.
+  - New `DayNightLighting.FogOff`, which `Cutscene.Restore` clears.
+  - The last shot no longer stands in Vaelor.
+- **33, "She Stands in the Way":** Vaelor's shot is now filmed from in front of him, not from inside him.
+- **34, "Ruler's Day":** the opening has its own festival people: 16 walking up Lantern Way from the harbour, a crowd round the square's stalls and another at the games. The gallery dresses Vellmark for the festival scenes (Ruler's Day → Taken) with the festival flags, and plain for the harbour and the parting.
+- **35, "The Tree Leans"** sets its own night, wherever it plays: 23:30, the moon behind the storm, rain, and the fire climbing the trunks below with its light coming up. On its end it hands back to the fall.
+- **36, "The Opening":** in the gallery the Gravesong clicks happen by themselves, so the scene and "Play all" run through. In the game nothing changed.
+- **Checked:** all five scenes recorded from the gallery. EditMode 313/314: the one failure, `NpcSchedules_NameSpotsThatExist`, is the Chapter V session's new `npc_c5_vis_*` visitors, whose spots (`vm_vis_away`, the room doors) aren't in a built scene yet. It has nothing to do with these changes. Saves byte-identical, Title open, slot 1.
+
+## 2026-11-04: backlog job 8, creature skins (backlog session; triplanar, the user's choice over Blender UV bakes)
+- The creatures' metaball and skin bodies have no UVs, so their detail is projected in model space on three axes:
+  - new shader `Shaders/CreatureLit.shader` ("Ashvale/Creature Lit"), URP Lit lighting, shadows and fog;
+  - `_BaseMap` = grey detail ×2 × `_BaseColor`; `_BaseMap_ST.x` = tiles per unit; `_OcclusionStrength` = detail
+    strength; `_BumpMap` / `_BumpScale` = whiteout-blended normals. The Lit CBUFFER is kept.
+- `Editor/CreatureTextureBaker` (**Ashvale › Bake Creature Textures**) bakes linear 512² tiles into
+  `Art/Textures/Creatures/`: Fur (strands and clumps), Chitin (plates and seams), Stone, Scale (domed rows) and Hide
+  (wrinkles and pores).
+- `Editor/CreatureSkins` (**Ashvale › Apply Creature Skins**, idempotent):
+  - classifies each FBX slot by name; a colour patch (Dark, Pale, Spot, Band, Belly...) takes the model's main skin;
+  - makes `Art/Creatures/Skins/<model>/<slot>.mat` with the slot's own name, colour and shine;
+  - remaps the FBX slot to it, with tiling scaled by model size.
+  - Result: 36 models, 87 slots. Eyes, teeth, claws, marks, wings, fins and ghost Ecto stay plain. The 4 Chapter IV
+    prefabs are untouched.
+- Slot names are unchanged, so `CreatureVisual`'s tint by name, the Ghost swap, the sandworm and the cutscenes keep
+  working; every place that loads the FBX gets the skin.
+- Before / after sheet: `Docs/Ashvale/Sheets/creature_skins.html`. **Approved by the user (2026-11-04).**
+- EditMode tests: 313/314 in this session's run. The one failure, `NpcSchedules_NameSpotsThatExist` (the npc_c5_vis_*
+  spots), came from the Chapter V interiors work in progress. That session had already fixed it (scene rebuilt 16:39),
+  and its own run passed 314/314.
+- Note for every session: this editor has "Recompile and continue playing" on. Don't change scripts while another
+  session is in Play mode.
+
+## 2026-11-04: Vellmark's interiors, each building its own (backlog job 1, Vellmark part; Chapter V session)
+The user's go-ahead came through the backlog session. Decided with the user (also in `ashvale-interiors-plan.md`):
+- one Vellmark base set plus each building's own pieces;
+- the shells are Blender too;
+- visitors walk in and out;
+- some doors keep hours with a "closed" message, and the inns never close.
+- **Blender** (`Blender/Vellmark_Interiors.blend`, made by `Blender/tools/vellmark_interiors.py` + `vellmark_furniture.py`;
+  authored in Unity coordinates, exported to `Art/Chapter5/Interiors/`):
+  - **11 shells** (`Shells/VI_Shell_<room>.fbx`: `_Floor`, `_WallN/W/E/S`, `_Door`). Each has its own floor (planks, flags,
+    marble or slate checker), walls (plaster, brick, stone, damp), pointed-arch windows with stained glass, timber frames,
+    columns or pilasters, the door's arched frame and a door leaf.
+  - **72 pieces** (`VI_*.fbx`):
+    - the base set: chair, table, round table, bench, stool, candelabrum, chandelier, shelf, rug, barrel, crate, wall lamp;
+    - the Drowned Gull: barrel tables, a plank bar on barrels, a fish-smoke hearth, nets, ship's lanterns;
+    - the Crown & Anchor: a carved bar, long tables, a spit hearth, a keg rack;
+    - the Broken Blade: an iron-bound bar, a boar trophy, a weapon rack, an arm-wrestling table, a notice board;
+    - the Sovereign: a gilded desk, the key board, velvet armchair and sofa, a chandelier, the portrait of Aurelian Vane,
+      plants, a side table;
+    - Rook's Rest: pallets, a broken stove, the keeper's cage, a drip bucket, a crate table;
+    - the Cathedral: pews, the altar, the tide-bell, the shell font, votive candles, a lectern;
+    - City Hall: a counter with a grille, clerks' desks, ledger shelves, the queue posts, the tax notices;
+    - the Magistracy: the raised bench, the dock, public benches, the scribe's desk, the witness stand;
+    - the warehouses: crate stacks, sacks, the hoist, a tally desk, rope, a hand cart;
+    - the smithy: the forge with bellows, an anvil, a quench trough, blade and horseshoe racks, a grindstone;
+    - the Guild: the great quest board (ranks E→S), the registration desk with the Ledger, the map table, the trophy wall,
+      leather armchairs.
+  - URP materials: `Art/Chapter5/Interiors/Materials/VI_*` (the palette is in the builder).
+- **Unity** (`Editor/VellmarkInteriorsBuilder`, menu "Build the Vellmark interiors"; it now also remaps the materials):
+  - Every room is laid out again with its own pieces. The colliders are invisible boxes.
+  - Fires crackle and give light; candle and lamp lights are added.
+  - The wall fade uses the shell's walls, and the door fades with the south wall.
+  - The guild hall's board still opens the job board (`GuildBoard`).
+  - Hettie's and Odile's spots are unchanged.
+  - A few of the indoor folk moved to stand clear of the new pieces (same ids).
+- **Visitors** (34 new `npc_c5_vis_*`, 3–4 per building, with their own hours):
+  - Who comes when: sailors at the Gull in the evening, petitioners in City Hall's queue by day, lodgers at Rook's Rest at
+    night, adventurers at the Blade late, worshippers at prayer times...
+  - Their schedules name `vm_vis_<room>` (in) and `vm_vis_away`.
+  - `VellmarkInteriors` walks anyone who arrives while you're there in from the door to a free visit spot
+    (`vm_vis_<room>_<n>`: beside a table, in a pew, in the queue). When their time is up, they walk out and the door
+    sounds. Anyone already there when you come in is standing at their place.
+  - The city folk who go into a building (BuildingVisits) now walk in and out the same way.
+  - They talk through TownTalk, like the staff.
+- **Opening hours** (`City/OpeningHours`, through the new hook `Doorway.Locked`, registered by VellmarkManager):
+  - City Hall and the Magistracy 8–18, the Smithy 7–20, the Warehouses 6–20, the Cathedral 6–22, the Guild's hall 7–23.
+  - The three inns, the Sovereign and Rook's Rest are always open.
+  - A shut door rattles its latch and says e.g. "City Hall is closed. Opens at 8:00."
+  - It opens anyway when a quest you have on points inside (`QuestWaypoint.Where`), so a quest never sticks.
+- Tests: `VellmarkInteriorsTests` (4). EditMode 314/314.
+- Renders for the user's approval, all in one batch: `Blender/previews/vi_kit_*.png` (pieces), `vi_shell_*.png`
+  (shells in Blender), `vi_room_*.png` (each furnished room in Unity, from the game's camera side).
+  **Approved by the user** (2026-11-04), as they are. Sheet: `Docs/Ashvale/Sheets/vellmark_interiors.html`.
+- **Play-tested** (a copy of slot 1 in slot 4; the user's saves were backed up and kept read-only, and they compare
+  unchanged; slot 4 was deleted afterwards):
+  - At 2:38, City Hall, the Smithy, the Cathedral and the Guild said they were closed; the Drowned Gull was open.
+  - With "A Note on the Board" active (see Odile), the Guild opened and City Hall stayed shut.
+  - In the Gull at 19:00: the 3 staff, 4 city folk and 3 visitors stood at their places.
+  - At 20:00 Corny Haig came in at the door and walked to his place.
+  - At 21:00 Walt Brine walked out and was gone.
+  - The visitors talk (TownTalk).
+  - The closed message now reads "The Smithy is closed…", "City Hall is closed…".
+- **Next:** the audit of every other chapter's interiors (backlog job 1, part 2), one chapter at a time, with that
+  chapter's session.

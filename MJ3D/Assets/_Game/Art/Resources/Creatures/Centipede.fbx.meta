@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Centipede_Band
-    second: {fileID: 2100000, guid: b7d6820550fb0204581013241f82db59, type: 2}
+    second: {fileID: 2100000, guid: 116c74d52554f0c47bffe57677922876, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -18,12 +18,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Centipede_Leg
-    second: {fileID: 2100000, guid: fdbda92093c1eb64b8aae111875a4ddc, type: 2}
+    second: {fileID: 2100000, guid: 2423cc7583d52ff4f9ebee74cae98a3e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Chitin_Centipede
-    second: {fileID: 2100000, guid: bd3c7abc94608e54db2bc1e846ad081c, type: 2}
+    second: {fileID: 2100000, guid: 7a574d29940c74b43b487c2a23f0c9af, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

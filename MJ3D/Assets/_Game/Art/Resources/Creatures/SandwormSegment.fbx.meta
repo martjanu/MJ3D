@@ -3,7 +3,17 @@ guid: a8cfd447bdf00a54db572e68a8c969c6
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worm_Plate
+    second: {fileID: 2100000, guid: e29efafe8d5528f40b1c26960c04a6bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Worm_Skin
+    second: {fileID: 2100000, guid: 06a12a7b4c806ad4f9a62e76e3ad1ef0, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

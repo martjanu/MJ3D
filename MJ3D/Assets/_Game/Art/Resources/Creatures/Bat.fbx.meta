@@ -18,7 +18,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Bat_Skin
-    second: {fileID: 2100000, guid: 55fafa386de95124aa65917966b79b89, type: 2}
+    second: {fileID: 2100000, guid: a70c4f689aac7c24e805681370b31093, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -28,7 +28,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Fur_Bat
-    second: {fileID: 2100000, guid: e8d8f0105d9983e4d8d5ed5bc4899b14, type: 2}
+    second: {fileID: 2100000, guid: 9b281c322dbae74459bfb68b00560955, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

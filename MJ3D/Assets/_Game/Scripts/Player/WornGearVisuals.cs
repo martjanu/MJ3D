@@ -63,12 +63,85 @@ namespace Ashvale.Player
             }
             if (head == null || torso == null) return;
             foreach (var b in new[] { head, torso, armR, armL, legR, legL }) Clear(b);
-            if (helmet != null) Helmet(Holder(head, "Helmet"), helmet);
-            if (face != null) Face(Holder(head, "Face"), face);
-            if (chest != null) Chest(Holder(torso, "Chest"), chest);
-            if (neck != null) Neck(Holder(torso, "Neck"), neck);
-            if (gloves != null && armR != null && armL != null) { Glove(Holder(armR, "Glove"), gloves, true); Glove(Holder(armL, "Glove"), gloves, false); }
-            if (boots != null && legR != null && legL != null) { Boot(Holder(legR, "Boot"), boots); Boot(Holder(legL, "Boot"), boots); }
+            ClearModels(root);
+            // the Blender models (Art/Resources/Worn/<item>.fbx, Blender/tools/worn_gear.py, 2026-11-04) on the KayKit
+            // body's own bones; the old simple shapes only where an item has no model (a Kenney body, a new item)
+            var bones = KayKitBones(root);
+            if (helmet != null && !Model(bones, helmet)) Helmet(Holder(head, "Helmet"), helmet);
+            if (face != null && !Model(bones, face)) Face(Holder(head, "Face"), face);
+            if (chest != null && !Model(bones, chest)) Chest(Holder(torso, "Chest"), chest);
+            if (neck != null && !Model(bones, neck)) Neck(Holder(torso, "Neck"), neck);
+            if (gloves != null && !Model(bones, gloves) && armR != null && armL != null) { Glove(Holder(armR, "Glove"), gloves, true); Glove(Holder(armL, "Glove"), gloves, false); }
+            if (boots != null && !Model(bones, boots) && legR != null && legL != null) { Boot(Holder(legR, "Boot"), boots); Boot(Holder(legL, "Boot"), boots); }
+        }
+
+        // ------------------------------------------------------------------ the Blender models
+
+        static readonly System.Collections.Generic.Dictionary<string, GameObject> models = new System.Collections.Generic.Dictionary<string, GameObject>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => models.Clear();
+
+        static GameObject WornModel(string id)
+        {
+            if (!models.TryGetValue(id, out var m)) { m = Resources.Load<GameObject>("Worn/" + id); models[id] = m; }
+            return m;
+        }
+
+        /// <summary>The KayKit bones by name (none on a Kenney body, so every item falls back to the shapes there).</summary>
+        static System.Collections.Generic.Dictionary<string, Transform> KayKitBones(GameObject root)
+        {
+            var d = new System.Collections.Generic.Dictionary<string, Transform>();
+            if (!KayKitRig.IsKayKit(root)) return d;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (!t.name.StartsWith(Tag) && !d.ContainsKey(t.name)) d[t.name] = t;
+            return d;
+        }
+
+        /// <summary>The item's model, each piece moved onto the same bone of this body with the place it has on that bone
+        /// in the model (both are the same rig in its rest pose). False when there is no model or no KayKit body.</summary>
+        static bool Model(System.Collections.Generic.Dictionary<string, Transform> bones, ItemDefinition d)
+        {
+            if (bones.Count == 0) return false;
+            var model = WornModel(d.id);
+            if (model == null) return false;
+            var inst = Instantiate(model);
+            bool any = false;
+            foreach (var r in inst.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var bone = r.transform.parent;
+                if (bone == null || !bones.TryGetValue(bone.name, out var target)) continue;
+                var t = r.transform;
+                Vector3 lp = t.localPosition; Quaternion lr = t.localRotation; Vector3 ls = t.localScale;
+                t.SetParent(target, false);
+                t.localPosition = lp; t.localRotation = lr; t.localScale = ls;
+                t.gameObject.name = Tag + d.id + " " + t.gameObject.name;
+                // the FBX's own materials as the game's lit ones (their colour, metal and glow)
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var src = mats[i]; if (src == null) continue;
+                    Color c = src.HasProperty("_BaseColor") ? src.GetColor("_BaseColor") : src.color;
+                    float metal = src.HasProperty("_Metallic") ? src.GetFloat("_Metallic") : 0f;
+                    float smooth = src.HasProperty("_Smoothness") ? src.GetFloat("_Smoothness") : src.HasProperty("_Glossiness") ? src.GetFloat("_Glossiness") : 0.3f;
+                    Color e = src.HasProperty("_EmissionColor") ? src.GetColor("_EmissionColor") : Color.black;
+                    mats[i] = Core.RuntimeMaterials.SharedLit(c, Mathf.Clamp(smooth, 0.1f, 0.8f), metal, e.maxColorComponent > 0.05f ? 1.5f : 0f);
+                }
+                r.sharedMaterials = mats;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                any = true;
+            }
+            inst.SetActive(false);
+            Destroy(inst);
+            return any;
+        }
+
+        /// <summary>Every model piece from an earlier dressing (they sit on the KayKit bones, not in the proxies' holders).</summary>
+        static void ClearModels(GameObject root)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t != null && t.name.StartsWith(Tag) && t.GetComponent<MeshRenderer>() != null && t.parent != null && !t.parent.name.StartsWith(Tag))
+                { var g = t.gameObject; g.SetActive(false); g.transform.SetParent(null, false); Destroy(g); }
         }
 
         /// <summary>Same, by item id (cutscene actors).</summary>

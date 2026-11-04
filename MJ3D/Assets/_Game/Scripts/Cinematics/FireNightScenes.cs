@@ -96,6 +96,19 @@ namespace Ashvale.Cinematics
             Vector3 at = t.Point(90f, 4f), deck = t.Deck;
             Vector3 outward = at - deck; outward.y = 0f; outward.Normalize();
             Vector3 side = Vector3.Cross(Vector3.up, outward);
+            // the same night as "The Night" wherever it plays (the gallery too, 2026-11-04): the storm's dark, the moon
+            // behind it, the fire climbing the trunks below and its light coming up
+            World.DayNightLighting.FullMoon = 1f;
+            World.DayNightLighting.OverrideHour = 23.3f;
+            AudioDirector.AmbienceOverride = AmbienceKind.Rain;
+            var glow = new GameObject("Fire Below").AddComponent<Light>();
+            glow.transform.SetParent(actors, false); glow.transform.position = deck + Vector3.down * 25f;
+            glow.type = LightType.Point; glow.range = 70f; glow.intensity = 45f; glow.color = new Color(1f, 0.45f, 0.15f);
+            var up = new GameObject("Fire Light Rising").AddComponent<Light>();
+            up.transform.SetParent(actors, false); up.transform.rotation = Quaternion.Euler(-60f, 20f, 0f);
+            up.type = LightType.Directional; up.intensity = 0.6f; up.color = new Color(1f, 0.5f, 0.2f); up.shadows = LightShadows.None;
+            for (int k = 0; k < 4; k++) Canopy.CanopyFire.Add(actors, deck + new Vector3(Mathf.Sin(k * 1.7f) * 3f, -12f - k * 7f, Mathf.Cos(k * 1.7f) * 3f), 3f, 3f, k == 0, k == 0);
+            AudioDirector.Play(SfxKind.FireRoar, 0.8f, 0.8f, deck + Vector3.down * 20f);
             var hero = HeroActor(at);
             var ezra = Actor("C4_Ezra", "Ezra", at + side * 1.4f, Color.white);
             var nyx = Actor("V5_nyx", "Nyx", at - side * 1.4f, Color.white);
@@ -120,6 +133,8 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
+            World.DayNightLighting.FullMoon = 0f;
+            World.DayNightLighting.OverrideHour = -1f;
             var t = then; then = null;
             if (!CutsceneGallery.Active) t?.Invoke();
         }

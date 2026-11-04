@@ -3,7 +3,17 @@ guid: ca13a1ecb19dacb42820cceb97c593d5
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Ram
+    second: {fileID: 2100000, guid: ae24a0893a130874495dc136f4eb89b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ram_Dark
+    second: {fileID: 2100000, guid: ed0c254055513be40a3fb6b114c0d408, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

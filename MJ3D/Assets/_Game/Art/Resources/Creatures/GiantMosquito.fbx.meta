@@ -3,7 +3,17 @@ guid: f9a317637478def4a8f8c4b4cd46aa8c
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mosq_Body
+    second: {fileID: 2100000, guid: bbaf453cf026879489b6f7ec82aa6921, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mosq_Stripe
+    second: {fileID: 2100000, guid: 370eed93c38c7fa4c952994220d3be99, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

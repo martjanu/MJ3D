@@ -3,7 +3,17 @@ guid: 3946db36619b35249bdca1a214d12dcd
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chitin_Scarab
+    second: {fileID: 2100000, guid: 1a052bf6a3163844c9750386afb570fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Scarab_Dark
+    second: {fileID: 2100000, guid: b2cc14234304e4d41a12668cea9364a1, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

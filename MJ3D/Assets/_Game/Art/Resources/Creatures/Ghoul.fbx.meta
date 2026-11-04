@@ -23,7 +23,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Hide_Ghoul
-    second: {fileID: 2100000, guid: 9391bb3c7154ba247ba28ceb8b257a71, type: 2}
+    second: {fileID: 2100000, guid: c7a856451dd07284cb69cee4ab04e2cc, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

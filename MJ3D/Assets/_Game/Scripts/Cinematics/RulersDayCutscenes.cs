@@ -436,6 +436,21 @@ namespace Ashvale.Cinematics
             Vector3 street = Ground(new Vector3(lantern[1].x, 0f, lantern[1].y));
             Vector3 games = GameObject.Find("Spot vm_fest_archery") is GameObject g ? g.transform.position : sq + new Vector3(24f, 0f, 16f);
             Vector3 arena = City.Duels.ArenaCenter;
+            // the festival's people (2026-11-04: the streets read empty, in the gallery most of all): folk coming up
+            // Lantern Way from the harbour, a crowd round the square's stalls, another at the games
+            Vector3 harbourEnd = Ground(new Vector3(lantern[0].x, 0f, lantern[0].y));
+            Vector3 up = street - harbourEnd; up.y = 0f; float len = up.magnitude; up = len > 0.01f ? up / len : Vector3.forward;
+            Vector3 across = Vector3.Cross(Vector3.up, up);
+            var rng = new System.Random(5);
+            for (int i = 0; i < 16; i++)
+            {
+                float along = len * (0.35f + 0.6f * (float)rng.NextDouble()), off = ((float)rng.NextDouble() * 2f - 1f) * 3.2f;
+                Vector3 from = Ground(harbourEnd + up * along + across * off), to = Ground(from + up * 9f);
+                var walker = Actor(Townsfolk[rng.Next(Townsfolk.Length)], "Townsperson " + (100 + i), from, Color.white);
+                StartCoroutine(Walk(walker, from, to, 9f + (float)rng.NextDouble() * 3f));
+            }
+            Crowd(sq + new Vector3(0f, 0f, 14f), sq + new Vector3(0f, 0f, 20f), 18, 8f, 320f, 11);
+            Crowd(games, games + new Vector3(4f, 0f, 0f), 10, 6f, 200f, 12);
 
             yield return cs.Title("Ruler's Day", "Vellmark, the first morning", 2.4f);
             StartCoroutine(cs.Fade(Color.black, 0f, 2f));

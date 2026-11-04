@@ -114,6 +114,7 @@ namespace Ashvale.Cinematics
             Vector3 city = JungleManager.Current != null ? JungleManager.Current.CapitalView : at + fwd * 600f;
             fogWas = RenderSettings.fog;
             RenderSettings.fog = false;   // the jungle's haze lifts on the ridge: the whole lake to the far shore
+            World.DayNightLighting.FogOff = true;   // (and stays lifted: the lighting turned it back on every frame, 2026-11-04)
             var cam = Camera.main;
             if (cam != null) { farWas = cam.farClipPlane; cam.farClipPlane = Mathf.Max(farWas, 2400f); }
             var hero = HeroActor(at);
@@ -139,7 +140,7 @@ namespace Ashvale.Cinematics
             yield return TurnTo(vae, city - fwd * 200f - right * 40f, 0.8f);
             yield return cs.Say("Vaelor", "There. Under the Harbour Wall, west of the docks: the outfall. The city's drains empty into the lake there.", 0.95f, 0.8f);
             yield return cs.Say("Vaelor", "One of us goes in under the walls. The rest of us go over, and through.", 0.95f, 1.0f);
-            StartCoroutine(cs.Shot(() => hero.position + right * 2f + fwd * 1.6f + Up(1.7f), () => hero.position + right * 1.8f + fwd * 1.4f + Up(1.65f), () => vae.position + Up(1.3f), () => hero.position + Up(1.3f), 38f, 36f, 6f, 0.002f));
+            StartCoroutine(cs.Shot(() => hero.position - right * 0.6f + fwd * 2.6f + Up(1.7f), () => hero.position - right * 0.4f + fwd * 2.3f + Up(1.65f), () => vae.position + Up(1.3f), () => (vae.position + hero.position) * 0.5f + Up(1.3f), 40f, 38f, 6f, 0.002f));   // in front of the two (it stood in Vaelor; 2026-11-04)
             yield return TurnTo(vae, hero.position, 0.6f);
             yield return cs.Say("Vaelor", "Copies of the plans. The island, the walls, the Keep. Keep them dry, and keep them close.", 0.95f, 1.0f);
             yield return cs.Say("Ezra", "He drew them himself. Don't ask him about the margins.", 0.82f, 0.8f);
@@ -151,6 +152,7 @@ namespace Ashvale.Cinematics
 
         protected override void Finish()
         {
+            World.DayNightLighting.FogOff = false;
             RenderSettings.fog = fogWas;
             if (farWas > 0f && Camera.main != null) Camera.main.farClipPlane = farWas;
             if (!CutsceneGallery.Active) AssaultStory.Mark(AssaultStory.RidgeSeen);

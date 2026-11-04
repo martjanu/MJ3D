@@ -3,7 +3,27 @@ guid: 355ad9d5ed2fc4542b3d2ce4ea6167dd
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cat_Dark
+    second: {fileID: 2100000, guid: 82a58158f0ec9884eb2faabab0c2e40c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cat_Pale
+    second: {fileID: 2100000, guid: df4c70bceac09b646a0be9aa28b23f60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cat_Spots
+    second: {fileID: 2100000, guid: a7d2c8ed8dff00a47a10c4538c936f29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Cat
+    second: {fileID: 2100000, guid: c4a342f4ca4854c488028b4eae633c15, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

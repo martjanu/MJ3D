@@ -3,7 +3,12 @@ guid: c1d88a2aa8da11b41a11586649bf9280
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Hound
+    second: {fileID: 2100000, guid: b4a43a549af7d2546a41727f7ca3f6c2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

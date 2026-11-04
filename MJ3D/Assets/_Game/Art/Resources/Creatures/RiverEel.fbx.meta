@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Belly_Eel
-    second: {fileID: 2100000, guid: 5ea86914be98ec845a2389580719f8e9, type: 2}
+    second: {fileID: 2100000, guid: bc44bc79bf6c6884b9a1b50e3a02f7cb, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -23,7 +23,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Hide_Eel
-    second: {fileID: 2100000, guid: 2c7bea30fa6b921418791522728a6c3a, type: 2}
+    second: {fileID: 2100000, guid: 0e12398ec15a31c4eb1a1d40fea515f8, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -33,7 +33,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Mark_Eel
-    second: {fileID: 2100000, guid: b04376de0301f914e8b7546416f0dc7a, type: 2}
+    second: {fileID: 2100000, guid: 7a2600d896b8c6c4ba759b28c6a49a5c, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

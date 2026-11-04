@@ -3,7 +3,17 @@ guid: 169bdca828a3e2c4b8c0c9ac509f6ca5
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Croc_Belly
+    second: {fileID: 2100000, guid: 833a753355fd9fe4eb813740de928ce5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Croc
+    second: {fileID: 2100000, guid: 52962c6a5a2835e4faf86f6efddd8c00, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

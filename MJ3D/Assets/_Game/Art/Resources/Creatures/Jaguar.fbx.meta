@@ -3,7 +3,22 @@ guid: acf78c2b277f73d429ca7704b4e25ce9
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Jaguar
+    second: {fileID: 2100000, guid: d6bd1fcf494a4d94abccad134d29b505, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jaguar_Pale
+    second: {fileID: 2100000, guid: a6094ea9b06704940abf0ed9d46c34f9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Jaguar_Spot
+    second: {fileID: 2100000, guid: 98b9485de0a190f4aac528f3fff45d48, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -157,9 +157,11 @@ namespace Ashvale.Cinematics
             StartCoroutine(Walk(hero, hero.position, c - n * 1.1f, 0.5f));
             StartCoroutine(cs.Shot(() => c - n * 3.4f + Up(1.8f) + right * 1.8f, () => c - n * 2.6f + Up(1.7f) + right * 1.3f, () => c + Up(1.4f), () => c + Up(1.4f), 34f, 30f, 12f, 0.001f));
             mash = GravesongMash.Show();
-            float pushBack = 0f;
+            float pushBack = 0f, autoClick = 0f;
             while (!mash.Done)
             {
+                // the gallery clicks for you, so the scene (and "Play all") runs through (2026-11-04)
+                if (CutsceneGallery.Active && (autoClick += Time.unscaledDeltaTime) >= 0.14f) { autoClick = 0f; mash.Logic.Click(); AudioDirector.Play(SfxKind.HitPhysical, 0.5f, 0.6f + mash.Logic.Progress * 0.5f); }
                 // she pushes back: the camera breathes with it
                 pushBack = Mathf.Lerp(pushBack, mash.Logic.Progress, 0.2f);
                 var ha2 = Anim(hero); if (ha2 != null && Random.value < 0.02f) ha2.SetTrigger("Attack");

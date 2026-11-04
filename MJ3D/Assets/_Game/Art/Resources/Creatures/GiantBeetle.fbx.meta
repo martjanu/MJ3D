@@ -3,7 +3,17 @@ guid: 5e232bcd48c65d2459f8f2e16612f603
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Beetle_Dark
+    second: {fileID: 2100000, guid: ee7e80b100b99124da12d99f952221db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Shell_Beetle
+    second: {fileID: 2100000, guid: 16438bc795dcee647896fe1ccb6320f5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

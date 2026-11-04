@@ -3,7 +3,12 @@ guid: 392b2ce174f29d046b7f570a28b3a8b8
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Leech
+    second: {fileID: 2100000, guid: 296d3da9308be1a4998fa0662277677e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

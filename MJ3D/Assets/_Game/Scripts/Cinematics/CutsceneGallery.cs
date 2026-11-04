@@ -309,15 +309,15 @@ namespace Ashvale.Cinematics
             // arriving in Vellmark opens Chapter V's page (the user, 2026-10-28)
             Add("The City of Adventurers", "Vellmark · the harbour", "Three days later: in through the sea gate of the real city", () => OnVellmark(() => HarbourCutscene.Play()));
             Add("Separate ways", "Vellmark · the arrival pier", "Ashore at last: your crewmate wants a desk, Ezra his unfinished business — they row on without you", () => OnVellmark(() => PartingCutscene.Play()));
-            Add("Ruler's Day", "Vellmark · Lantern Way and the square", "The first morning: bunting, stalls, and the herald calling the lists", () => OnVellmark(() => FestivalOpeningCutscene.Play()));
-            Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(() => GovernorSpeechCutscene.Play()));
-            Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(() => KaelTauntCutscene.Play()));
-            Add("Rennick", "Vellmark · Lantern Way", "The champion at his father's statue, before the final", () => OnVellmark(() => RennickTalkCutscene.Play()));
-            Add("The quarter-final: Old Mordecai Venn", "Vellmark · the arena", "Alone on the sand, waiting: who walks out of the gate?", () => OnVellmark(() => Intro(City.Duels.MordecaiRound(), "V5_mordecai")));
-            Add("The semi-final: Kael Draven", "Vellmark · the arena", "The semi-final: someone you've beaten before comes out for more", () => OnVellmark(() => Intro(City.Duels.KaelRematch(), "V5_kael")));
-            Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(() => Intro(City.Duels.RennickFinal(), "V5_rennick")));
-            Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(() => EzraAttackCutscene.Play()));
-            Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(() => CaptureCutscene.Play()));
+            Add("Ruler's Day", "Vellmark · Lantern Way and the square", "The first morning: bunting, stalls, and the herald calling the lists", () => OnVellmark(festive: true, start: () => FestivalOpeningCutscene.Play()));
+            Add("The Governor's Speech", "Vellmark · the Market Square", "Noon on Day 1: Lady Seraphine Dorr under Aurelian Vane's statue", () => OnVellmark(festive: true, start: () => GovernorSpeechCutscene.Play()));
+            Add("Kael", "Vellmark · the festival crowd", "An hour after the speech, Kael Draven finds you in the crowd", () => OnVellmark(festive: true, start: () => KaelTauntCutscene.Play()));
+            Add("Rennick", "Vellmark · Lantern Way", "The champion at his father's statue, before the final", () => OnVellmark(festive: true, start: () => RennickTalkCutscene.Play()));
+            Add("The quarter-final: Old Mordecai Venn", "Vellmark · the arena", "Alone on the sand, waiting: who walks out of the gate?", () => OnVellmark(festive: true, start: () => Intro(City.Duels.MordecaiRound(), "V5_mordecai")));
+            Add("The semi-final: Kael Draven", "Vellmark · the arena", "The semi-final: someone you've beaten before comes out for more", () => OnVellmark(festive: true, start: () => Intro(City.Duels.KaelRematch(), "V5_kael")));
+            Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(festive: true, start: () => Intro(City.Duels.RennickFinal(), "V5_rennick")));
+            Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(festive: true, start: () => EzraAttackCutscene.Play()));
+            Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(festive: true, start: () => CaptureCutscene.Play()));
             Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
 
             chapterOf = 6;
@@ -1010,10 +1010,12 @@ namespace Ashvale.Cinematics
             yield return WaitForCutscene(3f);
         }
 
-        IEnumerator OnVellmark(System.Action start)
+        IEnumerator OnVellmark(System.Action start, bool festive = false)
         {
             var s = GameSession.Current;
             if (s == null) yield break;
+            // the city dressed for Ruler's Day (banners, stalls, garlands) for the festival's scenes, plain otherwise
+            foreach (var f in new[] { City.RulersDay.AnnouncedFlag, City.RulersDay.EveFlag, City.RulersDay.OnFlag }) s.Flags.Set(f, festive);
             if (!Application.CanStreamedLevelBeLoaded(GameSession.VellmarkScene)) { Status("Vellmark isn't built yet."); yield break; }
             if (SceneManager.GetActiveScene().name != GameSession.VellmarkScene || s.IsTraveling) yield return Go(GameSession.VellmarkScene, "gallery_vellmark");
             yield return new WaitForSecondsRealtime(0.5f);

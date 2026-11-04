@@ -3,7 +3,22 @@ guid: 7fcb46e1342df994a8a3809e9fc3dec5
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Belly_Cobra
+    second: {fileID: 2100000, guid: 74ef3a19c58f6c743a03633ecea57ffe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Cobra
+    second: {fileID: 2100000, guid: 75fadfcd301c79a42b7644f94c61fc4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mark_Cobra
+    second: {fileID: 2100000, guid: 86972960d7dd6f54b9d92af0f32c6a4b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

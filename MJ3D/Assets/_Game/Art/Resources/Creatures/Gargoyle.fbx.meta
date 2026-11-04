@@ -18,12 +18,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Stone_Gargoyle
-    second: {fileID: 2100000, guid: 17d825bfa99ff6d40ad3f6304ec0d2d0, type: 2}
+    second: {fileID: 2100000, guid: b9abbe2ae1c433d4e8da18fc2eb2964b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Stone_GargoyleDark
-    second: {fileID: 2100000, guid: 5a67392542268ab4f99729a7eab0c94c, type: 2}
+    second: {fileID: 2100000, guid: c104e0120178639469eeced130f99312, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

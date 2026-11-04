@@ -3,7 +3,22 @@ guid: 6471792b31f320d4fa8d36e14ec78f70
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Yeti
+    second: {fileID: 2100000, guid: 43dd2f7b4adc0f64c9c66e3097784061, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_YetiShag
+    second: {fileID: 2100000, guid: fc8502103a7540f4bb8bc981bc868668, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Yeti_Dark
+    second: {fileID: 2100000, guid: 9cb09e16f59be40479ab501ea958030d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -3,7 +3,12 @@ guid: fdc91147712fa5c4c986825ffa503b0a
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chitin.001
+    second: {fileID: 2100000, guid: 98eb9718fc1467a4185322e4ba323cbd, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

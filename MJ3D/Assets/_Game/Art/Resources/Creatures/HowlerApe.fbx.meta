@@ -3,7 +3,22 @@ guid: 3cb05d0947b1e554cba0b954ec6eb44e
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ape_Dark
+    second: {fileID: 2100000, guid: ff52aa5ca2609194eb24d551a04497cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Ape
+    second: {fileID: 2100000, guid: 0df002aab5f42224c9bc8b06e1298b0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_ApeShag
+    second: {fileID: 2100000, guid: 4228d699a0067094e8583428f40abbda, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

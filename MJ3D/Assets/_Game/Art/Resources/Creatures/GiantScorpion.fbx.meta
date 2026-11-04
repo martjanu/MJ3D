@@ -3,7 +3,17 @@ guid: c4ce288df454590419a2c8d99c764e6f
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chitin_GiantScorpion
+    second: {fileID: 2100000, guid: d4c4a1fd4779ad0498cfc27c6b1df5b4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mark_GiantScorpion
+    second: {fileID: 2100000, guid: cebf2004c9352244eb2759b0a7c62194, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

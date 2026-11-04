@@ -31,6 +31,9 @@ namespace Ashvale.UI
         bool showing, entered;
         float enteredAt;
 
+        /// <summary>The Resources name of the shader variants warmed up behind the boot card.</summary>
+        public const string WarmupCollection = "ShaderWarmup";
+
         public static bool IsShowing { get; private set; }
         static bool booted;
         bool bootMode;
@@ -86,10 +89,13 @@ namespace Ashvale.UI
             showing = true; entered = false; IsShowing = true;
             // let the title scene build its menu, load fonts and warm the shaders behind the card
             for (int i = 0; i < 10; i++) yield return null;
-            // only where it is supported: on DX12 / Vulkan / Metal it trips "incompatible keyword space" errors and
-            // corrupted the D3D12 constant buffers (editor crash, 2026-10-26)
+            // the recorded variants (Ashvale › Shader Warm-up), a few per frame. Not Shader.WarmupAllShaders: it trips
+            // "incompatible keyword space" asserts on every URP shader, and on DX12 it corrupted the constant buffers
+            // (editor crash, 2026-10-26). Only on DX11 / OpenGL, where a warm-up compiles the real GPU program.
             var api = SystemInfo.graphicsDeviceType;
-            if (api == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 || api == UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore) Shader.WarmupAllShaders();
+            var warm = Resources.Load<ShaderVariantCollection>(WarmupCollection);
+            if (warm != null && (api == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11 || api == UnityEngine.Rendering.GraphicsDeviceType.OpenGLCore))
+                while (!warm.WarmUpProgressively(24)) yield return null;
             yield return new WaitForSecondsRealtime(0.6f);
             entered = true;
             enteredAt = Time.unscaledTime;

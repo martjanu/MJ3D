@@ -114,32 +114,157 @@ namespace Ashvale.City
         {
             Track();
             if (Time.time >= nextVisits) { nextVisits = Time.time + 3f; Visits(); }
+            if (Time.time >= nextWalk) { nextWalk = Time.time + 0.4f; Walk(); }
         }
 
-        // ---------------------------------------------------------------- the city's people, come in
+        // ---------------------------------------------------------------- the city's people and the visitors, come in
 
-        readonly System.Collections.Generic.Dictionary<string, Npc.NpcBrain> visitors = new System.Collections.Generic.Dictionary<string, Npc.NpcBrain>();
-        float nextVisits;
+        /// <summary>People who only ever come in as visitors (npc_c5_vis_*: a sailor for his drink, a petitioner in the
+        /// queue): their schedule's "vm_vis_&lt;room&gt;" hours are their visits, <see cref="AwaySpot"/> the rest of the day
+        /// (the user, 2026-11-04).</summary>
+        public Npc.NpcDefinition[] visitorPeople;
 
-        /// <summary>Whoever's day has them in one of these buildings right now is in its room (BuildingVisits); when it
-        /// takes them out again they go (and turn up in the street).</summary>
+        /// <summary>Someone in a room for a while: walked in through the door to their place, and out again.</summary>
+        class Visit { public Npc.NpcBrain brain; public int room; public Npc.NpcSpot place; public Vector3 at; public bool leaving, settled; }
+
+        readonly System.Collections.Generic.Dictionary<string, Visit> visitors = new System.Collections.Generic.Dictionary<string, Visit>();
+        float nextVisits, nextWalk;
+        bool loaded;   // the first look after the scene loads: whoever is in already stands at their place
+        System.Collections.Generic.List<Npc.NpcSpot>[] places;
+        Vector3[] doorsIn;
+
+        /// <summary>Whoever's day has them in one of these buildings right now is in its room (BuildingVisits for the
+        /// city's people, their own hours for the visitors). Someone who comes while you're here walks in at the door to
+        /// a free place (a seat's side, a pew, the queue); when their time is up they walk out again.</summary>
         void Visits()
         {
-            if (cityPeople == null || rooms == null || GameSession.Current == null) return;
+            if (rooms == null || GameSession.Current == null) return;
             float hour = GameSession.Current.Clock.Hour;
-            foreach (var d in cityPeople)
+            if (cityPeople != null)
+                foreach (var d in cityPeople)
+                {
+                    if (d == null) continue;
+                    var entry = d.Current(hour);
+                    if (Npc.NpcBrain.AdjustSchedule != null) entry = Npc.NpcBrain.AdjustSchedule(d, hour, entry);
+                    Consider(d, BuildingVisits.GoesIn(d, entry.spot, entry.activity) ? BuildingVisits.RoomOfDoor(entry.spot) : null);
+                }
+            if (visitorPeople != null)
+                foreach (var d in visitorPeople) if (d != null) Consider(d, RoomOfVisit(d.Current(hour).spot));
+            loaded = true;
+        }
+
+        void Consider(Npc.NpcDefinition d, string room)
+        {
+            visitors.TryGetValue(d.id, out var v);
+            if (v != null && v.brain == null) { visitors.Remove(d.id); v = null; }
+            int ri = room == null ? -1 : System.Array.FindIndex(rooms, r => r.id == room);
+            if (ri < 0) { if (v != null && !v.leaving) { v.leaving = true; v.settled = false; Release(v); } return; }
+            if (v != null) { if (v.leaving && v.room == ri) { v.leaving = false; Take(v, d.id); } return; }
+            if (!d.PresentNow(GameSession.Current.Flags)) return;
+            v = new Visit { room = ri };
+            Take(v, d.id);
+            v.brain = Npc.NpcSpawner.Spawn(d, transform, loaded ? DoorIn(ri) : v.at, true);
+            v.brain.Direct(true);
+            if (!loaded) { v.settled = true; if (v.place != null) v.brain.transform.rotation = v.place.transform.rotation; }
+            visitors[d.id] = v;
+        }
+
+        /// <summary>A free place in their room: one of its visitors' spots (the same each time: a hash of their id), or
+        /// anywhere with room to stand.</summary>
+        void Take(Visit v, string id)
+        {
+            var list = Places(v.room);
+            v.place = null;
+            if (list.Count > 0)
             {
-                if (d == null) continue;
-                var entry = d.Current(hour);
-                if (Npc.NpcBrain.AdjustSchedule != null) entry = Npc.NpcBrain.AdjustSchedule(d, hour, entry);
-                string room = BuildingVisits.GoesIn(d, entry.spot, entry.activity) ? BuildingVisits.RoomOfDoor(entry.spot) : null;
-                visitors.TryGetValue(d.id, out var here);
-                if (room == null) { if (here != null) { Destroy(here.gameObject); visitors.Remove(d.id); } continue; }
-                if (here != null || !d.PresentNow(GameSession.Current.Flags)) continue;
-                int ri = System.Array.FindIndex(rooms, r => r.id == room);
-                if (ri < 0) continue;
-                visitors[d.id] = Npc.NpcSpawner.Spawn(d, transform, PlaceIn(rooms[ri], d.id), true);
+                int start = Mathf.Abs(TownTalk.Hash(id)) % list.Count;
+                for (int k = 0; k < list.Count && v.place == null; k++)
+                {
+                    var s = list[(start + k) % list.Count]; bool taken = false;
+                    foreach (var o in visitors.Values) if (o != v && o.place == s && !o.leaving) taken = true;
+                    if (!taken) v.place = s;
+                }
             }
+            v.at = v.place != null ? v.place.transform.position : PlaceIn(rooms[v.room], id);
+            v.settled = false;
+        }
+
+        static void Release(Visit v) => v.place = null;
+
+        System.Collections.Generic.List<Npc.NpcSpot> Places(int ri)
+        {
+            if (places == null)
+            {
+                places = new System.Collections.Generic.List<Npc.NpcSpot>[rooms.Length];
+                for (int i = 0; i < rooms.Length; i++) places[i] = new System.Collections.Generic.List<Npc.NpcSpot>();
+                foreach (var s in FindObjectsByType<Npc.NpcSpot>(FindObjectsSortMode.InstanceID))
+                    if (s.gameObject.scene == gameObject.scene && s.id != null && s.id.StartsWith(VisitSpotPrefix))
+                        for (int i = 0; i < rooms.Length; i++)
+                        {
+                            string head = VisitSpotPrefix + rooms[i].id + "_";   // "vm_vis_guild_3", never the guild inn's "vm_vis_guild_inn_3"
+                            if (s.id.StartsWith(head) && int.TryParse(s.id.Substring(head.Length), out _)) places[i].Add(s);
+                        }
+            }
+            return places[ri];
+        }
+
+        /// <summary>The visitors' places in a room: "vm_vis_&lt;room&gt;_&lt;n&gt;" (baked by the builder); "vm_vis_&lt;room&gt;"
+        /// alone is the room's way in, and a visitor's schedule naming it means they're in there.</summary>
+        public const string VisitSpotPrefix = "vm_vis_";
+        /// <summary>A visitor's hours out of the building (nowhere in particular: they aren't in the street).</summary>
+        public const string AwaySpot = "vm_vis_away";
+
+        /// <summary>The room a visitor's schedule spot puts them in, or null.</summary>
+        public static string RoomOfVisit(string spot)
+        {
+            if (string.IsNullOrEmpty(spot) || !spot.StartsWith(VisitSpotPrefix)) return null;
+            string id = spot.Substring(VisitSpotPrefix.Length);
+            return System.Array.IndexOf(BuildingVisits.Rooms, id) >= 0 ? id : null;
+        }
+
+        /// <summary>Just inside the room's door (where you arrive too).</summary>
+        Vector3 DoorIn(int ri)
+        {
+            if (doorsIn == null)
+            {
+                doorsIn = new Vector3[rooms.Length];
+                for (int i = 0; i < rooms.Length; i++)
+                {
+                    var sp = SpawnPoint.Find(InArrival(rooms[i].id));
+                    doorsIn[i] = sp != null ? sp.transform.position : rooms[i].centre - new Vector3(0f, 0f, rooms[i].size.y * 0.5f - 1.4f);
+                }
+            }
+            return doorsIn[ri];
+        }
+
+        /// <summary>Walk them on: to their place, or out at the door (gone with the door's sound).</summary>
+        void Walk()
+        {
+            System.Collections.Generic.List<string> gone = null;
+            foreach (var kv in visitors)
+            {
+                var v = kv.Value; var b = v.brain;
+                if (b == null) { (gone ??= new System.Collections.Generic.List<string>()).Add(kv.Key); continue; }
+                if (b.Talking || v.settled) continue;
+                var agent = b.Agent;
+                Vector3 target = v.leaving ? DoorIn(v.room) : v.at;
+                Vector3 d = target - b.transform.position; d.y = 0f;
+                if (v.leaving && d.magnitude < 0.9f)
+                {
+                    Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.5f, 1.1f, b.transform.position);
+                    Destroy(b.gameObject); (gone ??= new System.Collections.Generic.List<string>()).Add(kv.Key); continue;
+                }
+                if (!v.leaving && d.magnitude < 0.5f)
+                {
+                    v.settled = true;
+                    if (agent != null && agent.isOnNavMesh) agent.ResetPath();
+                    if (v.place != null) b.transform.rotation = v.place.transform.rotation;
+                    continue;
+                }
+                if (agent != null && agent.isOnNavMesh && !agent.pathPending && (!agent.hasPath || (agent.destination - target).sqrMagnitude > 0.25f))
+                    agent.SetDestination(target);
+            }
+            if (gone != null) foreach (var k in gone) visitors.Remove(k);
         }
 
         /// <summary>A free place in the room for this person (the same each time: a hash of their id).</summary>

@@ -3,7 +3,22 @@ guid: 04f45e305140b2847b1216b4203d392e
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bear_Dark
+    second: {fileID: 2100000, guid: bbfe1f56267bcf54da9ae26a22a82b0d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bear_Muzzle
+    second: {fileID: 2100000, guid: e7fd00f61d7cfd545a3d884d05831640, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Bear
+    second: {fileID: 2100000, guid: 94bbf6dc262214f4880ab0a478d77f3b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

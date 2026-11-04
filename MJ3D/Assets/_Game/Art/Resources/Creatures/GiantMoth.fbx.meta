@@ -3,7 +3,17 @@ guid: 34218b367bee90f49ade5972f0105bee
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Moth
+    second: {fileID: 2100000, guid: ed2e98d97a5a3e348ba4c5acc27b77a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Moth_Spot
+    second: {fileID: 2100000, guid: e04aff67158be8a42a90575ba289d0ce, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

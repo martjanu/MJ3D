@@ -68,6 +68,8 @@ namespace Ashvale.World
         public static float MoonBright { get; set; } = 1f;
         /// <summary>0..1: pushes the scene's own fog far out (the galleon's fog lifting as the seals break).</summary>
         public static float ClearAir { get; set; }
+        /// <summary>A cutscene that must see far (the ridge over the Crown Mere): no fog at all while it's on. Cutscene.End clears it.</summary>
+        public static bool FogOff { get; set; }
         /// <summary>0..1: the hero is underground (a cellar, a cave with no daylight) — the sun and the ambient fade out to nothing.</summary>
         public static float Underground { get; set; }
         static readonly Color MoonBlue = new Color(0.55f, 0.68f, 1f), MoonAmbient = new Color(0.16f, 0.22f, 0.38f), MoonSky = new Color(0.1f, 0.15f, 0.3f);
@@ -165,7 +167,8 @@ namespace Ashvale.World
                 sun.intensity = Mathf.Lerp(sun.intensity, 0f, u);
                 RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, new Color(0.012f, 0.012f, 0.015f), u);
             }
-            if (driveFog)
+            if (driveFog && FogOff) RenderSettings.fog = false;
+            else if (driveFog)
             {
                 RenderSettings.fog = true;
                 RenderSettings.fogMode = FogMode.Linear;

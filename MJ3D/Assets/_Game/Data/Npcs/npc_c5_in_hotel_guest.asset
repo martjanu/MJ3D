@@ -23,7 +23,7 @@ MonoBehaviour:
   schedule:
   - startHour: 0
     spot: vm_in_hotel_guest
-    activity: warming her hands
+    activity: taking her tea
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

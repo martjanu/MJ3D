@@ -3,7 +3,22 @@ guid: df894e36861911446a295e7c0382f05c
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Boar_Bristle
+    second: {fileID: 2100000, guid: 7c05cbbcc112c184face6c94f25db699, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Boar_Dark
+    second: {fileID: 2100000, guid: d7338d73c4cb7554aa9f57eea120fd0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hide_Boar
+    second: {fileID: 2100000, guid: b5f5f412f99649e47991a8a5df49b444, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

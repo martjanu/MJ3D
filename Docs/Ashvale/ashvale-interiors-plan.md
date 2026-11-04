@@ -1,6 +1,6 @@
-# Ashvale – interiors plan (in planning; nothing built)
+# Ashvale – interiors plan
 
-Planned with the user on 2026-11-01. **The user will say when to start work.**
+Planned with the user on 2026-11-01. **Started 2026-11-04** (the user's go-ahead through the backlog session; Vellmark first).
 
 ## Rules (the user)
 - **Every chapter has its own interiors.** Reusing models across chapters is bad practice. Even a table should look
@@ -40,3 +40,16 @@ Planned with the user on 2026-11-01. **The user will say when to start work.**
 | **The Harbour Warehouses** | stacked crates and sacks, a hoist with a hook, a tally desk, rope coils, a cart |
 | **The Smithy** | a forge with bellows, two anvils, a quench trough, racks of blades and horseshoes, a grinding wheel |
 | **The Adventurers' Guild** | a big quest board, the registration desk (where the epithet is chosen), rank banners, a map table, a trophy wall, a lounge corner |
+
+## Decided with the user (2026-11-04, Vellmark build)
+- **Pieces:** one Vellmark base set (chair, table, bench, stool, candle stands, sconces, chandelier, shelf, rug, barrel,
+  crate…; gothic dark oak and iron) shared by Vellmark's own rooms, plus 4–8 pieces each building alone has. Prefix `VI_`,
+  in `Art/Chapter5/Interiors/`, made by `Blender/tools/vellmark_interiors.py`.
+- **Shells too:** floors and walls are Blender models, each building its own (pointed-arch windows, beams, columns,
+  door frame). Room sizes stay. The colliders stay invisible boxes.
+- **Visitors walk in through the door,** go to their place (drink, pray, queue), stay a while and walk out again; busier
+  at their own hours; talked to like townsfolk. The city folk who go into a building (BuildingVisits) also walk in.
+- **Opening hours:** the three inns, the Sovereign Hotel and Rook's Rest never close. City Hall and the Magistracy 8–18,
+  the Smithy 7–20, the Warehouses 6–20, the Cathedral 6–22, the Guild's hall 7–23. Outside those hours the door is
+  **locked with a message** ("City Hall is closed. Opens at 8:00."), except when the active quest sends you to someone
+  inside (then it opens and the person is there), so a quest never sticks.

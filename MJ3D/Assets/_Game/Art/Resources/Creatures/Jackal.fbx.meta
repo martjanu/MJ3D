@@ -3,7 +3,22 @@ guid: 6276f381d6972e143bef54d4dc4be2f1
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Fur_Jackal
+    second: {fileID: 2100000, guid: cbe0dd820d9c44f49a8246608aeecfed, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pale_Jackal
+    second: {fileID: 2100000, guid: d02ce8c71a252ea4292a7cd7b1346f15, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Saddle_Jackal
+    second: {fileID: 2100000, guid: 9d26ccebbcba3464787ebe90c80e7a30, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

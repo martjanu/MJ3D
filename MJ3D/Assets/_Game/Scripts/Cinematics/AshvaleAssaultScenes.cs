@@ -101,7 +101,9 @@ namespace Ashvale.Cinematics
             Face(her, heroAt);
             AudioDirector.Play(SfxKind.Sting, 0.8f, 1.3f, at);
             yield return Cutscene.Wait(0.8f);
-            StartCoroutine(cs.Shot(() => heroAt + side * 2.6f + Up(1.8f), () => heroAt + side * 2.2f + Up(1.7f), () => Head(vaelor), () => Head(vaelor), 38f, 34f, 7f, 0.002f));
+            // in front of Vaelor, between him and her (the camera used to stand inside him; 2026-11-04)
+            Vector3 vp = vaelor.position;
+            StartCoroutine(cs.Shot(() => vp - d * 2.8f + side * 1.1f + Up(1.75f), () => vp - d * 2.4f + side * 0.9f + Up(1.7f), () => Head(vaelor), () => Head(vaelor), 38f, 34f, 7f, 0.002f));
             yield return cs.Say("Vaelor", "Careful. Those chains are my own magic. I taught it to her.", 0.8f, 0.3f);
             yield return cs.Say(love, "And you taught it well.", pitch, 0.6f);
             yield return cs.Fade(Color.black, 1f, 0.5f);

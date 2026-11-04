@@ -1,0 +1,560 @@
+{
+ "item_apprentice_robe": {
+  "slot": 4,
+  "name": "Apprentice Robe",
+  "color": [
+   0.55,
+   0.45,
+   0.85
+  ]
+ },
+ "item_barnacle_gauntlets": {
+  "slot": 5,
+  "name": "Barnacled Gauntlets",
+  "color": [
+   0.45,
+   0.5,
+   0.48
+  ]
+ },
+ "item_boarding_boots": {
+  "slot": 6,
+  "name": "Boarding Boots",
+  "color": [
+   0.35,
+   0.28,
+   0.2
+  ]
+ },
+ "item_bone_amulet": {
+  "slot": 8,
+  "name": "Bone Amulet",
+  "color": [
+   0.9,
+   0.88,
+   0.8
+  ]
+ },
+ "item_bosuns_oilcloth": {
+  "slot": 4,
+  "name": "Bosun's Oilcloth",
+  "color": [
+   0.22,
+   0.24,
+   0.2
+  ]
+ },
+ "item_chainmail": {
+  "slot": 4,
+  "name": "Chainmail",
+  "color": [
+   0.7,
+   0.72,
+   0.75
+  ]
+ },
+ "item_chaplains_mitts": {
+  "slot": 5,
+  "name": "Chaplain's Mitts",
+  "color": [
+   0.55,
+   0.5,
+   0.62
+  ]
+ },
+ "item_coral_charm": {
+  "slot": 8,
+  "name": "Coral Charm",
+  "color": [
+   0.95,
+   0.4,
+   0.35
+  ]
+ },
+ "item_desert_robe": {
+  "slot": 4,
+  "name": "Desert Robe",
+  "color": [
+   0.9,
+   0.85,
+   0.7
+  ]
+ },
+ "item_drowned_officers_coat": {
+  "slot": 4,
+  "name": "Drowned Officer's Coat",
+  "color": [
+   0.25,
+   0.35,
+   0.5
+  ]
+ },
+ "item_drowned_signet": {
+  "slot": 8,
+  "name": "Drowned Man's Signet",
+  "color": [
+   0.85,
+   0.7,
+   0.35
+  ]
+ },
+ "item_furlined_boots": {
+  "slot": 6,
+  "name": "Fur-lined Boots",
+  "color": [
+   0.55,
+   0.4,
+   0.28
+  ]
+ },
+ "item_harbourmaster_cap": {
+  "slot": 3,
+  "name": "Harbourmaster's Cap",
+  "color": [
+   0.14,
+   0.18,
+   0.32
+  ]
+ },
+ "item_iron_gauntlets": {
+  "slot": 5,
+  "name": "Iron Gauntlets",
+  "color": [
+   0.62,
+   0.66,
+   0.72
+  ]
+ },
+ "item_iron_greaves": {
+  "slot": 6,
+  "name": "Iron Greaves",
+  "color": [
+   0.62,
+   0.66,
+   0.72
+  ]
+ },
+ "item_iron_helm": {
+  "slot": 3,
+  "name": "Iron Helm",
+  "color": [
+   0.7,
+   0.72,
+   0.75
+  ]
+ },
+ "item_leather_boots": {
+  "slot": 6,
+  "name": "Leather Boots",
+  "color": [
+   0.6,
+   0.42,
+   0.25
+  ]
+ },
+ "item_leather_cap": {
+  "slot": 3,
+  "name": "Leather Cap",
+  "color": [
+   0.6,
+   0.42,
+   0.25
+  ]
+ },
+ "item_leather_gloves": {
+  "slot": 5,
+  "name": "Leather Gloves",
+  "color": [
+   0.6,
+   0.42,
+   0.25
+  ]
+ },
+ "item_oilskin_coat": {
+  "slot": 4,
+  "name": "Oilskin Coat",
+  "color": [
+   0.9,
+   0.74,
+   0.2
+  ]
+ },
+ "item_padded_tunic": {
+  "slot": 4,
+  "name": "Padded Tunic",
+  "color": [
+   0.55,
+   0.5,
+   0.4
+  ]
+ },
+ "item_sages_pendant": {
+  "slot": 8,
+  "name": "Sage's Pendant",
+  "color": [
+   0.7,
+   0.55,
+   0.95
+  ]
+ },
+ "item_salt_mask": {
+  "slot": 9,
+  "name": "Salt-Rimed Mask",
+  "color": [
+   0.85,
+   0.88,
+   0.9
+  ]
+ },
+ "item_salt_tricorn": {
+  "slot": 3,
+  "name": "Salt-Crusted Tricorn",
+  "color": [
+   0.3,
+   0.3,
+   0.32
+  ]
+ },
+ "item_sand_goggles": {
+  "slot": 9,
+  "name": "Sand Goggles",
+  "color": [
+   0.4,
+   0.35,
+   0.3
+  ]
+ },
+ "item_sand_veil": {
+  "slot": 9,
+  "name": "Sand Veil",
+  "color": [
+   0.8,
+   0.75,
+   0.65
+  ]
+ },
+ "item_scholars_hat": {
+  "slot": 3,
+  "name": "Scholar's Hat",
+  "color": [
+   0.55,
+   0.45,
+   0.85
+  ]
+ },
+ "item_sea_boots": {
+  "slot": 6,
+  "name": "Sea Boots",
+  "color": [
+   0.18,
+   0.2,
+   0.22
+  ]
+ },
+ "item_sea_glass_pendant": {
+  "slot": 8,
+  "name": "Sea-Glass Pendant",
+  "color": [
+   0.4,
+   0.85,
+   0.7
+  ]
+ },
+ "item_shadow_mask": {
+  "slot": 3,
+  "name": "Shadow Mask",
+  "color": [
+   0.45,
+   0.6,
+   0.4
+  ]
+ },
+ "item_silk_gloves": {
+  "slot": 5,
+  "name": "Silk Gloves",
+  "color": [
+   0.55,
+   0.45,
+   0.85
+  ]
+ },
+ "item_soft_slippers": {
+  "slot": 6,
+  "name": "Soft Slippers",
+  "color": [
+   0.55,
+   0.45,
+   0.85
+  ]
+ },
+ "item_sou_wester": {
+  "slot": 3,
+  "name": "Sou'wester",
+  "color": [
+   0.92,
+   0.78,
+   0.25
+  ]
+ },
+ "item_studded_vest": {
+  "slot": 4,
+  "name": "Studded Vest",
+  "color": [
+   0.45,
+   0.6,
+   0.4
+  ]
+ },
+ "item_sun_hat": {
+  "slot": 3,
+  "name": "Wide Sun Hat",
+  "color": [
+   0.85,
+   0.7,
+   0.4
+  ]
+ },
+ "item_swift_boots": {
+  "slot": 6,
+  "name": "Swift Boots",
+  "color": [
+   0.45,
+   0.6,
+   0.4
+  ]
+ },
+ "item_thief_wraps": {
+  "slot": 5,
+  "name": "Thief's Wraps",
+  "color": [
+   0.45,
+   0.6,
+   0.4
+  ]
+ },
+ "item_witchlight_hood": {
+  "slot": 3,
+  "name": "Witch-Light Hood",
+  "color": [
+   0.35,
+   0.7,
+   0.5
+  ]
+ },
+ "item_wool_wrap": {
+  "slot": 8,
+  "name": "Wool Night Wrap",
+  "color": [
+   0.6,
+   0.35,
+   0.3
+  ]
+ },
+ "item_c11_golden_cuirass": {
+  "slot": 4,
+  "name": "Golden Cuirass",
+  "color": [
+   1.0,
+   0.82,
+   0.4
+  ]
+ },
+ "item_c11_guard_boots": {
+  "slot": 6,
+  "name": "Capital Guard's Boots",
+  "color": [
+   1.0,
+   0.82,
+   0.4
+  ]
+ },
+ "item_c11_guard_gauntlets": {
+  "slot": 5,
+  "name": "Capital Guard's Gauntlets",
+  "color": [
+   1.0,
+   0.82,
+   0.4
+  ]
+ },
+ "item_c11_guard_helm": {
+  "slot": 3,
+  "name": "Capital Guard's Helm",
+  "color": [
+   1.0,
+   0.82,
+   0.4
+  ]
+ },
+ "item_c11_white_robe": {
+  "slot": 4,
+  "name": "White Robe of the Capital",
+  "color": [
+   0.95,
+   0.93,
+   0.85
+  ]
+ },
+ "item_fur_boots": {
+  "slot": 6,
+  "name": "Fur Boots",
+  "color": [
+   0.62,
+   0.5,
+   0.38
+  ]
+ },
+ "item_fur_cloak": {
+  "slot": 4,
+  "name": "Fur Cloak",
+  "color": [
+   0.45,
+   0.34,
+   0.24
+  ]
+ },
+ "item_fur_hat": {
+  "slot": 3,
+  "name": "Fur Hat",
+  "color": [
+   0.86,
+   0.86,
+   0.88
+  ]
+ },
+ "item_fur_mittens": {
+  "slot": 5,
+  "name": "Fur Mittens",
+  "color": [
+   0.72,
+   0.66,
+   0.56
+  ]
+ },
+ "item_miner_hat": {
+  "slot": 3,
+  "name": "Miner's Hat",
+  "color": [
+   0.5,
+   0.38,
+   0.22
+  ]
+ },
+ "item_snow_goggles": {
+  "slot": 9,
+  "name": "Snow Goggles",
+  "color": [
+   0.75,
+   0.78,
+   0.82
+  ]
+ },
+ "item_wool_cap": {
+  "slot": 3,
+  "name": "Wool Cap",
+  "color": [
+   0.55,
+   0.24,
+   0.2
+  ]
+ },
+ "item_wool_cloak": {
+  "slot": 4,
+  "name": "Wool Cloak",
+  "color": [
+   0.4,
+   0.38,
+   0.42
+  ]
+ },
+ "item_yeti_cloak": {
+  "slot": 4,
+  "name": "Yeti-Fur Cloak",
+  "color": [
+   0.86,
+   0.88,
+   0.92
+  ]
+ },
+ "item_c9_deepguard_boots": {
+  "slot": 6,
+  "name": "Deepguard Boots",
+  "color": [
+   0.35,
+   0.38,
+   0.42
+  ]
+ },
+ "item_c9_deepguard_gauntlets": {
+  "slot": 5,
+  "name": "Deepguard Gauntlets",
+  "color": [
+   0.35,
+   0.38,
+   0.42
+  ]
+ },
+ "item_c9_deepguard_hauberk": {
+  "slot": 4,
+  "name": "Deepguard Hauberk",
+  "color": [
+   0.35,
+   0.38,
+   0.42
+  ]
+ },
+ "item_c9_deepguard_helm": {
+  "slot": 3,
+  "name": "Deepguard Helm",
+  "color": [
+   0.35,
+   0.38,
+   0.42
+  ]
+ },
+ "item_c9_rootweave_robe": {
+  "slot": 4,
+  "name": "Rootweave Robe",
+  "color": [
+   0.42,
+   0.55,
+   0.42
+  ]
+ },
+ "item_c12_crown": {
+  "slot": 3,
+  "name": "The Crown of Aldane",
+  "color": [
+   1.0,
+   0.82,
+   0.4
+  ]
+ },
+ "item_c12_graive_robe": {
+  "slot": 4,
+  "name": "The Chancellor's Robe",
+  "color": [
+   0.15,
+   0.14,
+   0.16
+  ]
+ },
+ "item_c12_mire_amulet": {
+  "slot": 8,
+  "name": "The Archmagister's Eye",
+  "color": [
+   0.65,
+   0.45,
+   1.0
+  ]
+ },
+ "item_prisoner_rags": {
+  "slot": 4,
+  "name": "Prisoner's rags",
+  "color": [
+   0.5,
+   0.48,
+   0.44
+  ]
+ }
+}

@@ -131,6 +131,7 @@ namespace Ashvale.Cinematics
             foreach (var b in parkedBehaviours) if (b != null) b.enabled = true;
             if (IsoCameraRig.Main != null) IsoCameraRig.Main.SnapToTarget();
             World.DayNightLighting.OverrideHour = -1f;
+            World.DayNightLighting.FogOff = false;
             Desert.DesertClimate.CinematicStorm = null;
             AudioDirector.MusicOverride = null;
             AudioDirector.AmbienceOverride = null;
