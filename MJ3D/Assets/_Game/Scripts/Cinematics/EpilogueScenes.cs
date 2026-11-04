@@ -191,11 +191,11 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Wren", "He'd have hated the flowers.", Pitch("npc_wren"), 0.4f);
             yield return cs.Say("Nyx", "He'd have folded them somewhere else.", NyxPitch, 0.8f);
             // the flowers
-            var ha = Anim(hero); if (ha != null) ha.SetTrigger("Interact");
+            Player.AnimCue.Fire(hero, "PickUp", "Interact");   // bends to lay them
             AudioDirector.Play(SfxKind.Place, 0.5f, 1.2f, ez);
             Flowers(ez - fwd * 0.6f);
             yield return Cutscene.Wait(0.8f);
-            var na = Anim(nyx); if (na != null) na.SetTrigger("Interact");
+            Player.AnimCue.Fire(nyx, "PickUp", "Interact");
             AudioDirector.Play(SfxKind.Place, 0.5f, 1.25f, va);
             Flowers(va - fwd * 0.6f);
             yield return Cutscene.Wait(0.6f);

@@ -840,8 +840,8 @@ namespace Ashvale.Pit
                 if (toMiddle.sqrMagnitude > 0.01f) nyx.transform.rotation = Quaternion.LookRotation(toMiddle);
                 var vis = nyx.transform.Find("Visual");
                 var anim = nyx.GetComponentInChildren<Animator>();
-                if (anim != null) anim.SetTrigger("Sit");
-                if (vis != null) vis.localPosition = new Vector3(0f, -0.42f, 0.15f);   // the chair-sit, lowered to the floor
+                if (Player.AnimCue.Has(anim, "SitFloor")) anim.SetTrigger("SitFloor");   // on the floor, as she is
+                else { if (anim != null) anim.SetTrigger("Sit"); if (vis != null) vis.localPosition = new Vector3(0f, -0.42f, 0.15f); }   // the chair-sit, lowered to the floor
                 PitScenes.Eyes(nyx.transform, PitStory.Has(PitScenes.LampLit) ? 0f : 1f);   // the eyes show only while it's dark by her
             }
         }

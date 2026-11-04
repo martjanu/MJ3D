@@ -294,7 +294,7 @@ namespace Ashvale.Cinematics
             var anim = Anim(hero);
             for (int i = 0; i < 3; i++)
             {
-                if (anim != null) anim.SetTrigger("Interact");
+                Player.AnimCue.Fire(anim, "Chop", "Interact");
                 AudioDirector.Play(SfxKind.Thud, 0.8f, 1.6f, e);   // iron on rock
                 yield return Cutscene.Wait(0.55f);
             }
@@ -336,7 +336,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => foot - f * 5f + r * 2.4f + Up(3f), () => foot - f * 4.2f + r * 2f + Up(2.4f), () => foot + Up(1f), () => foot + f * 60f + Up(4f), 50f, 44f, 9f, 0.003f));
             yield return cs.Fade(Color.white, 0f, 2f);
             yield return cs.Say(heroName, "Down. Every bone I've got aches... but I'm down.", HeroPitch, 0.6f);
-            var anim = Anim(hero); if (anim != null) anim.SetTrigger("Interact");   // the map out of his pack, unrolled
+            Player.AnimCue.Fire(hero, "UseItem", "Interact");   // the map out of his pack, unrolled
             AudioDirector.Play(SfxKind.Pickup, 0.5f, 0.7f, hero.position);
             yield return cs.Say(heroName, "Vaelor's line runs on from here. West, over the meadows, by the little roads.", HeroPitch, 0.6f);
             StartCoroutine(cs.Shot(() => foot + f * 2.8f + r * 1f + Up(1.6f), () => foot + f * 2.4f + r * 0.8f + Up(1.6f), () => Head(hero), () => Head(hero), 36f, 32f, 6f, 0.002f));

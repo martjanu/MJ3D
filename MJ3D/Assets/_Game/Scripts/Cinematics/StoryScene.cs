@@ -168,16 +168,21 @@ namespace Ashvale.Cinematics
         protected IEnumerator Walk(Transform t, Vector3 from, Vector3 to, float seconds)
         {
             t.position = from;
-            Face(t, to);
+            // turn into the walk over a moment rather than in one frame; a quick hop backwards is a dodge, facing on
+            Vector3 d = to - from; d.y = 0f;
+            Quaternion q0 = t.rotation, q1 = d.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(d) : t.rotation;
+            bool hop = d.magnitude > 0.3f && d.magnitude / Mathf.Max(seconds, 0.01f) > 3.5f && Vector3.Angle(t.forward, d) > 120f;
+            if (hop) Player.AnimCue.Fire(t, "Dodge");
             for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
             {
                 if (t == null) yield break;
+                if (!hop) t.rotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, e / Mathf.Min(0.3f, seconds * 0.5f)));
                 float k = e / seconds;
                 k = k < 0.12f ? k * k / 0.24f : (k > 0.88f ? 1f - (1f - k) * (1f - k) / 0.24f : k);
                 t.position = Vector3.Lerp(from, to, Mathf.Clamp01(k));
                 yield return null;
             }
-            if (t != null) t.position = to;
+            if (t != null) { t.position = to; if (!hop) t.rotation = q1; }
         }
 
         protected static void Face(Transform t, Vector3 target)

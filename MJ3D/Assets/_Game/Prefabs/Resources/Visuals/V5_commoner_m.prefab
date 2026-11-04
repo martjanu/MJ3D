@@ -92,9 +92,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1922689402421829045, guid: 626d2af47e8761444b29a3874a9be734, type: 3}
+      propertyPath: m_Name
+      value: Rig
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 626d2af47e8761444b29a3874a9be734, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 4735891376734410224, guid: 626d2af47e8761444b29a3874a9be734, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4735891376734410224, guid: 626d2af47e8761444b29a3874a9be734, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00006377697
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

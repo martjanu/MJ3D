@@ -92,6 +92,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -1175394486538539832, guid: b2b1f26a880a7f04dbd4fea4b34cdafe, type: 3}
+      propertyPath: m_Name
+      value: Rig
+      objectReference: {fileID: 0}
+    - target: {fileID: -11147674074736335, guid: b2b1f26a880a7f04dbd4fea4b34cdafe, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -11147674074736335, guid: b2b1f26a880a7f04dbd4fea4b34cdafe, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00006377697
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b2b1f26a880a7f04dbd4fea4b34cdafe, type: 3}
       propertyPath: m_Name
       value: Model

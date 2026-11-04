@@ -327,6 +327,7 @@ namespace Ashvale.EditorTools
             animator.runtimeAnimatorController = ac; animator.applyRootMotion = false; animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
             foreach (var r in root.GetComponentsInChildren<Renderer>()) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);   // over the old one: same asset, the NPC definitions' references survive
+            EditorApplication.delayCall += () => KayKitAnimations.Upgrade(name);   // the shared clips and the full controller (after this build's prefab is written)
             Object.DestroyImmediate(root);
             return prefab;
         }

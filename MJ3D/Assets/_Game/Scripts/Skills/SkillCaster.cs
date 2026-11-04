@@ -31,6 +31,8 @@ namespace Ashvale.Skills
 
         /// <summary>Raised with (slot, reason) when a cast is refused: "mana", "cooldown".</summary>
         public event System.Action<int, string> CastFailed;
+        /// <summary>A skill was cast (mana spent): the body's cast move (<see cref="Player.CharacterAnimator"/>).</summary>
+        public event System.Action<SkillDefinition> Casting;
 
         void Awake()
         {
@@ -134,6 +136,7 @@ namespace Ashvale.Skills
             castPoint = aim;
             hero.Movement.Stop();
             if (TryGetComponent(out PlayerCombat combat)) combat.ClearTarget();
+            Casting?.Invoke(s);
 
             if (s.castTime > 0f)
             {

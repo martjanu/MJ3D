@@ -467,7 +467,6 @@ namespace Ashvale.Cinematics
                 PitScenes.SetGlow(eyes, Mathf.Sin(Mathf.Clamp01(t / 1.4f) * Mathf.PI) * 0.8f);   // a flash as she rises
                 yield return null;
             }
-            if (anim != null) anim.SetTrigger("Cheer");   // the stretch
             yield return Cutscene.Wait(1.6f);
             yield return cs.Say("Nyx", "The poison's out. I can feel my hands again.", NyxPitch, 0.5f);
             yield return cs.Say("Nyx", "...Thank you. I don't say that often.", NyxPitch, 1.0f);

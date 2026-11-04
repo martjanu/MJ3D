@@ -4660,3 +4660,90 @@ The user's go-ahead came through the backlog session. Decided with the user (als
   - The closed message now reads "The Smithy is closed…", "City Hall is closed…".
 - **Next:** the audit of every other chapter's interiors (backlog job 1, part 2), one chapter at a time, with that
   chapter's session.
+
+## 2026-11-04: animation review (planning session; nothing changed)
+- The user asked for a careful review of every animation, in gameplay and in cutscenes: realistic, and clear at a glance.
+- The findings are in `ashvale-backlog.md` as jobs 39–49.
+- The main ones:
+  - everyone runs: the Run threshold is 0.75 m/s, and townsfolk walk at 1.9 m/s;
+  - feet slide: no playback speed is matched to the movement;
+  - one Interact clip stands in for about 25 actions;
+  - every fall is the backward Death_A, and getting up snaps in 0.2 s;
+  - sitting snaps, and the chair pose floats by campfires;
+  - no body movement for spells, items, pickups or hits;
+  - one attack for every weapon.
+- Checked in code and data, with the key clips viewed in Unity. No play mode was run and the saves weren't touched;
+  Title is open.
+- **Checked in play the same day** (the Vellmark and Spider Queen test scenes, test slot 4):
+  - the user's save files were set read-only for the test, and were byte-identical afterwards;
+  - slot 1 was set again and Title was left open.
+- What it confirmed:
+  - townsfolk run at 1.9 m/s;
+  - grounded feet slide (the hero about 2.1 m/s at 4.4 m/s, the townsfolk about 0.9 m/s);
+  - the sword twists up to 129° in the hand during an attack;
+  - the cobra slides as a stiff coil, and the wolves' legs are stiff sticks.
+- Backlog 40, 45 and 48 were updated with these results.
+
+## 2026-11-04: animations fixed (backlog 39–48; the user: "eik taisyti")
+The user's order: fix everything KayKit clips can do; the new clips come later, made in Blender; work in one go.
+
+**The shared moves** (`Editor/KayKitAnimations`, menu "Ashvale/Animation/Upgrade every KayKit character"):
+- 148 of the 151 KayKit people had 12–14 clips each, bound to their own rig root.
+- Now one shared library of 39 clips at `Art/Animations/KayKit` (25 MB, keys thinned):
+  - made from V_c1_elin's full set, bound to a rig root named `Rig`;
+  - every bone's rotation and offset, the same curves on every KayKit body;
+  - each body's Idle now stands its toes where its own old Idle did, to within 1 mm, and the walk to within 7 mm
+    (`ToeGap` guards this on rebuilds).
+- Every V5 prefab's rig root was renamed to `Rig`, and every controller was rebuilt in place (the same assets).
+- The new states:
+  - walk and run with `MoveScale`;
+  - an attack per weapon (`AttackKind` 0–7);
+  - sit down and stand up on a chair or on the ground;
+  - fall back (Die), fall forward (DieB), lie down, get up (`Lie_StandUp`);
+  - Hit, Cast, CastLong, UseItem, PickUp, Dodge, Chop.
+- `VellmarkVisualsBuilder.Rigged` runs the upgrade after each rebuild.
+- Left as they were: Kael, Mira and Ysolde (other skeletons) and the Chapter IV rigs.
+
+**CharacterAnimator:**
+- Run starts at 1.8 m/s.
+- Each clip plays at the body's own pace: the clip's ground speed (Walking_A 0.62, Running_A 3.10 m/s at BodyScale)
+  × `MoveScale`.
+- A flinch when hurt, the attack chosen by the weapon, a cast with each skill (`SkillCaster.Casting`), a use-item move
+  (`HeroInventory.Consumed`).
+- Picking up from the ground and reaching for other things (`PlayerInteraction` → `UseThing`); none for people, doors
+  and stairs.
+- A stale Revive or Stand is cleared.
+- Townsfolk walk at 1.4 m/s (was 1.9).
+
+**The held weapon:** `GripAligner.followHand` on KayKit hands. The hold is set once at rest, then it turns with the hand,
+and there is no extra chop.
+
+**Cutscenes** (`Player/AnimCue` fires a trigger with a fallback for older controllers):
+- `Walk()` turns smoothly, and a quick hop backwards is a Dodge.
+- Flowers are laid low (PickUp), and the crown is picked up off the floor.
+- Ezra falls forward (DieB). Vaelor lies down (LieDown). Ezra and the hero drop down beside the dying (SitFloor).
+- Crouching by the fire and Varek reading the ground (SitFloor). Nyx sits on the Pit's floor (no lowered chair pose).
+- The pickaxes swing (Chop). Wren lifts the boards (PickUp). The map comes out of the pack (UseItem).
+- Nyx's "stretch" Cheer is gone.
+- `SitPose` uses the actor's own sit clip (the shared one bound to one rig only).
+
+**Creatures** (`CreatureVisual`):
+- a swinging leg lifts off the ground;
+- snakes, and the crocodile built as one, wind from side to side.
+
+**Checked:**
+- EditMode 319/319 (the new `CharacterAnimationTests`, 5).
+- Review sheet: `Docs/Ashvale/Sheets/animations_2026-11-04.png`, the hero in the new moves. Each row has six frames:
+  sit on the ground, sit on a chair, lie down, get up, fall forward, pick up, use an item, cast, 2H chop, tool chop,
+  dodge back, flinch.
+- In play (Vellmark test scene, test slot 4, the user's saves read-only and byte-identical after, slot 1, Title open):
+  - the walking townsfolk are in Walk (before, all ran);
+  - the hero's run plays at ×1.41 and the townsfolk's walk at ×2.26, which matches their speed;
+  - the sword turns 0° against the hand during an attack (was 129°);
+  - with a staff the attack is a spellcast;
+  - the wolf's legs lift, and the cobra winds.
+- The foot-slide measurement in play stayed noisy, so it is not used as proof.
+- Not done: the cutscenes were not watched one by one (backlog 53).
+- What's left: backlog 49–53 (Blender clips for hugging, crying and the rest; a rigged snake; two-part creature legs;
+  the Chapter IV rigs; watching the cutscenes).
+- **Approved by the user (2026-11-04, "Approve")**: the new moves as shown on the review sheet.

@@ -106,7 +106,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Wren Morne", "Maps. Letters. The names of every town the government burned — and the ones it meant to burn next.", WrenPitch, 0.6f);
             yield return cs.Say("Wren Morne", "The posters call them murderers. The Sword, the Shadow and the Traveller. They never burned anything. They got people out before the soldiers came.", WrenPitch, 0.8f);
             yield return cs.Say("Wren Morne", "Emberfall hid them. Fed them, healed them, carried their letters. Half the mages in that tower have done it at least once.", WrenPitch, 0.7f);
-            var anim = Anim(wren); if (anim != null) anim.SetTrigger("Interact");
+            Player.AnimCue.Fire(wren, "PickUp", "Interact");
             AudioDirector.Play(SfxKind.Pickup, 0.6f, 0.8f, wren.position);
             yield return cs.Say("Wren Morne", "And this. His own drafts of the way over the high crossing — every wall, every safe drop. Nobody else alive knows it.", WrenPitch, 0.7f);
             yield return cs.Say("Wren Morne", "See the line, running on past the mountains? West. To Ashvale. He'd been planning to go there for years. He never told me why.", WrenPitch, 0.8f);

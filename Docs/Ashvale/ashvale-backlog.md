@@ -35,6 +35,33 @@ From the planning session (2026-11-02):
     - After long play-throughs, run **Ashvale › Shader Warm-up › Save Tracked Variants** again, so the collection covers
       more chapters.
 
+## Animations: realistic and clear at a glance (review 2026-11-04; 39–48 fixed the same day)
+Found by the planning session's review: the code, the data and the clips in Unity, then checked in play. **Jobs 39–48
+were fixed on 2026-11-04 with KayKit clips** (the user's order; see the dev status, "Animations fixed"). Left:
+
+49. **Own clips for what KayKit has no move for** (the user chose: keyframes in Blender on the KayKit rig, in the game's
+    style; the renders are approved in one batch). Until then these scenes still use the reach-out "Interact" move:
+    - taking Nyx's hand and the hug (the cemetery);
+    - the Vellmark mourners weeping, and the rebels pulling the statue down (the news);
+    - Ezra holding Morwen from behind, and Nyx's hand over her lost eye (the Throne);
+    - the cloak coming off (Ashvale's assault);
+    - fishing (the buddy in Chapter IV).
+
+    Also wanted: kneeling, carrying, swimming, climbing.
+50. **The snakes can't slither.** The cobra model (also the tree viper, the Wildwood snake and the shadow snake) is one
+    stiff coiled piece. It now winds from side to side as it goes, but a real slither needs a new snake in Blender: a
+    long body with a bone chain.
+51. **Creature legs are single rigid parts.** A swinging leg is now lifted off the ground, but it can't bend at the
+    knee. Two-part legs (or rigged creature models with clips) would need the creature models redone.
+52. **Not on the shared moves yet:**
+    - the Chapter IV rigs (Ezra's Chapter IV body, the bone corsair and musketeer, the plank corpse, the Captain lich);
+    - Kael, Mira and Ysolde, who are on other skeletons.
+
+    They keep their old controllers. Walking still works for them, but not the new moves.
+53. **Watch the cutscenes again** in the gallery. They use the new moves now (flowers laid low, Ezra falling forward,
+    Vaelor lying down, kneeling by the dying, crouching by the fire, the pickaxe swings), but they have not been watched
+    one by one.
+
 ## For the user to do
 3. **Steamworks:** create the achievements made since the last upload: Chapters VIII–IX (10), X (5), XI (6) and XII (7),
    with the same API names.

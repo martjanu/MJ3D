@@ -483,16 +483,19 @@ namespace Ashvale.Cinematics
         IEnumerator Walk(Transform t, Vector3 from, Vector3 to, float seconds, bool face = true)
         {
             t.position = from;
-            if (face) Face(t, to); else { Vector3 d = to - from; d.y = 0f; if (d.sqrMagnitude > 0.01f) t.rotation = Quaternion.LookRotation(d); }
+            // turn into the walk over a moment rather than in one frame
+            Vector3 d = to - from; d.y = 0f;
+            Quaternion q0 = t.rotation, q1 = d.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(d) : t.rotation;
             for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
             {
                 if (t == null) yield break;
+                t.rotation = Quaternion.Slerp(q0, q1, Mathf.SmoothStep(0f, 1f, e / Mathf.Min(0.3f, seconds * 0.5f)));
                 float k = e / seconds;
                 k = k < 0.12f ? k * k / 0.24f : (k > 0.88f ? 1f - (1f - k) * (1f - k) / 0.24f : k);   // gentle start/stop
                 t.position = Vector3.Lerp(from, to, Mathf.Clamp01(k));
                 yield return null;
             }
-            if (t != null) t.position = to;
+            if (t != null) { t.position = to; t.rotation = q1; }
         }
 
         static void Face(Transform t, Vector3 target)

@@ -81,6 +81,7 @@ namespace Ashvale.Interaction
                 hero.Movement.Stop();
                 var target = pending;
                 Cancel();
+                if (TryGetComponent(out CharacterAnimator anim)) anim.UseThing(target);
                 target.Interact(hero);
                 return;
             }

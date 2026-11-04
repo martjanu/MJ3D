@@ -353,7 +353,7 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.Coin, 0.7f, 0.5f, crownAt);
             yield return cs.Say("Nyx", "She never wore it.", NyxPitch, 0.6f);
             yield return Walk(hero, hero.position, crownAt - n * 0.5f, 0.8f);
-            var hha = Anim(hero); if (hha != null) hha.SetTrigger("Interact");
+            Player.AnimCue.Fire(hero, "PickUp", "Interact");   // the crown, off the floor
             yield return Cutscene.Wait(0.6f);
             if (crown != null) crown.gameObject.SetActive(false);
             ThroneProps.Wear(hero.GetChild(0), ThroneProps.Crown);
@@ -401,14 +401,14 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Ezra", "...Huh. That fire went all the way through.", EzraPitch * 0.95f, 0.5f);
             // he stumbles and goes down on his side
             yield return Walk(ezra, ezra.position, ezra.position + n * 0.8f, 0.6f);
-            var ea = Anim(ezra); if (ea != null) ea.SetTrigger("Die");
+            Player.AnimCue.Fire(ezra, "DieB", "Die");
             AudioDirector.Play(SfxKind.Thud, 0.8f, 0.7f, ezra.position);
             yield return Cutscene.Wait(0.8f);
             StartCoroutine(Walk(hero, hero.position, ezra.position + right * 1.1f, 0.7f));
             StartCoroutine(Walk(nyx, nyx.position, ezra.position - right * 1.1f + n * 0.3f, 0.8f));
             yield return Cutscene.Wait(0.9f);
             Face(hero, ezra.position); Face(nyx, ezra.position);
-            var hh = Anim(hero); if (hh != null) hh.SetTrigger("Interact");
+            Player.AnimCue.Fire(hero, "SitFloor", "Interact");   // down beside him
             Vector3 low = ezra.position + Up(0.4f);
             StartCoroutine(cs.Shot(() => low - side * 2.6f + toHero * 0.6f + Up(1.6f), () => low - side * 2.2f + toHero * 0.5f + Up(1.4f), () => low, () => low, 34f, 30f, 30f, 0.001f));
             yield return cs.Say(heroName, "Ezra. Stay with me. Ezra.", HeroPitch, 0.4f);

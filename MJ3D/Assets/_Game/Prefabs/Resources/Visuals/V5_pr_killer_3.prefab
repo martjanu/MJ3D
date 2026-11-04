@@ -40,6 +40,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 4525953243590796213}
     m_Modifications:
+    - target: {fileID: -8772368859619193580, guid: b5ba2575167665645a976be8473a4f53, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b5ba2575167665645a976be8473a4f53, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.87
@@ -95,6 +99,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: b5ba2575167665645a976be8473a4f53, type: 3}
       propertyPath: m_Name
       value: Model
+      objectReference: {fileID: 0}
+    - target: {fileID: 6825069483181253389, guid: b5ba2575167665645a976be8473a4f53, type: 3}
+      propertyPath: m_Name
+      value: Rig
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

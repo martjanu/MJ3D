@@ -20,7 +20,8 @@ namespace Ashvale.Npc
     public class NpcBrain : MonoBehaviour, IInteractable
     {
         [SerializeField] NpcDefinition definition;
-        [SerializeField, Range(0.5f, 4f)] float walkSpeed = 1.9f;
+        // a person's walking pace (1.9 until 2026-11-04 was a run: the walk clip then looked like a jog)
+        [SerializeField, Range(0.5f, 4f)] float walkSpeed = 1.4f;
 
         public static readonly List<NpcBrain> All = new List<NpcBrain>();
         /// <summary>A place's own say over the day's schedule (Vellmark's festival keeps the stallholders at their stalls).</summary>

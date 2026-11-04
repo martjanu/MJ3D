@@ -21,6 +21,7 @@ namespace Ashvale.AI
         Transform body;
         readonly List<Transform> legsL = new List<Transform>(), legsR = new List<Transform>();
         readonly List<Quaternion> baseL = new List<Quaternion>(), baseR = new List<Quaternion>();
+        readonly List<Vector3> footL = new List<Vector3>(), footR = new List<Vector3>();   // the legs' rest positions (for the lift)
         Quaternion tailBase = Quaternion.identity;
         Transform tail;
         float phase, lunge;
@@ -354,6 +355,9 @@ namespace Ashvale.AI
         const float RearTime = 0.35f, FallTime = 0.5f, BounceTime = 0.22f;
         Combat.Damageable hooked;
         bool winding, struckSeen, squashed, fromModel;
+        /// <summary>How high a swinging leg rises (the visual's own units: about a hand's height on a wolf).</summary>
+        const float LegLift = 0.07f;
+        bool IsWinged => kind == CreatureKind.Vulture || kind == CreatureKind.Bat;
         float rear, flinch;
         Vector3 restScale;
         Quaternion restRot;
@@ -382,6 +386,9 @@ namespace Ashvale.AI
             baseL.Clear(); baseR.Clear();
             foreach (var l in legsL) baseL.Add(l != null ? l.localRotation : Quaternion.identity);
             foreach (var l in legsR) baseR.Add(l != null ? l.localRotation : Quaternion.identity);
+            footL.Clear(); footR.Clear();
+            foreach (var l in legsL) footL.Add(l != null ? l.localPosition : Vector3.zero);
+            foreach (var l in legsR) footR.Add(l != null ? l.localPosition : Vector3.zero);
             if (tail != null) tailBase = tail.localRotation;
         }
 
@@ -527,8 +534,21 @@ namespace Ashvale.AI
             float stride = Mathf.Clamp01(speed / 3f);
             phase += Time.deltaTime * (4f + speed * 3f);
             float sw = Mathf.Sin(phase) * stride;
-            for (int i = 0; i < legsL.Count && i < baseL.Count; i++) if (legsL[i] != null) legsL[i].localRotation = Quaternion.AngleAxis(sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseL[i];
-            for (int i = 0; i < legsR.Count && i < baseR.Count; i++) if (legsR[i] != null) legsR[i].localRotation = Quaternion.AngleAxis(-sw * 22f * (i % 2 == 0 ? 1f : -1f), Vector3.right) * baseR[i];
+            // a leg swinging forward is lifted off the ground (rigid legs can't bend, so the whole leg rises), one on the
+            // ground stays down: the feet no longer paddle along the floor (2026-11-04)
+            float lift = LegLift * stride, cs = Mathf.Cos(phase);
+            for (int i = 0; i < legsL.Count && i < baseL.Count; i++) if (legsL[i] != null)
+            {
+                float sgn = i % 2 == 0 ? 1f : -1f;
+                legsL[i].localRotation = Quaternion.AngleAxis(sw * 22f * sgn, Vector3.right) * baseL[i];
+                if (i < footL.Count && !IsWinged) legsL[i].localPosition = footL[i] + Vector3.up * Mathf.Max(0f, -cs * sgn) * lift;
+            }
+            for (int i = 0; i < legsR.Count && i < baseR.Count; i++) if (legsR[i] != null)
+            {
+                float sgn = i % 2 == 0 ? 1f : -1f;
+                legsR[i].localRotation = Quaternion.AngleAxis(-sw * 22f * sgn, Vector3.right) * baseR[i];
+                if (i < footR.Count && !IsWinged) legsR[i].localPosition = footR[i] + Vector3.up * Mathf.Max(0f, cs * sgn) * lift;
+            }
             if (tail != null && kind == CreatureKind.Rat) tail.localRotation = tailBase * Quaternion.Euler(0f, Mathf.Sin(phase * 1.3f) * 25f, 0f);
             if (kind == CreatureKind.Vulture || kind == CreatureKind.Bat)
             {
@@ -557,6 +577,12 @@ namespace Ashvale.AI
             float pitch = -rearE * 12f + lungeE * 10f - fl * 9f;
             var sway = Quaternion.identity;
             if (kind == CreatureKind.Ghost) sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
+            // snakes (and the crocodile, built as one) wind from side to side as they go, the body swinging off the line
+            if (kind == CreatureKind.Snake)
+            {
+                sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.55f) * 14f * stride, 0f);
+                body.localPosition += Vector3.right * Mathf.Sin(phase * 0.55f + 1.2f) * 0.12f * stride;
+            }
             // the rag man lurches rather than walks: a tilt from side to side, the arm-rags flapping
             if (kind == CreatureKind.RagMan)
             {

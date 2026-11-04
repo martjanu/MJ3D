@@ -10,6 +10,9 @@ namespace Ashvale.Player
     /// <summary>Using things up: potions and food, skill books, the teleport scroll, light fuel, lanterns and drinks.</summary>
     public partial class HeroInventory
     {
+        /// <summary>Something was eaten, drunk or used up (the body's use-item move, <see cref="CharacterAnimator"/>).</summary>
+        public event System.Action<ItemDefinition> Consumed;
+
         /// <summary>Skill book: learn the skill, the book is used up.</summary>
         public bool ReadBook(int index)
         {
@@ -163,6 +166,7 @@ namespace Ashvale.Player
             if (!useful && d.curesFever) { UIMessageEvent.Show("You have no fever to treat."); return false; }
             if (!useful) { UIMessageEvent.Show(food ? "You're not hungry" : drink ? "You're not thirsty" : d.restoreSanity > 0f ? "Your mind is clear enough" : "Already full"); return false; }
             if (!takeOne()) return false;
+            Consumed?.Invoke(d);
             if (calm > 0f) sanity.Calm(calm, d.restoreSanity > 0f);
             if (cures) fever.Cure();
             if (food) survival.Eat(d.restoreHunger);

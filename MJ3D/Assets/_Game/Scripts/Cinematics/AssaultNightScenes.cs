@@ -187,7 +187,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Nyx", "Vaelor?", 1.1f, 0.3f);
             yield return cs.Say("Vaelor", "The Towers' ward... it doesn't break. It burns back.", 0.9f, 0.4f);
             // he folds down onto the stones
-            var va = Anim(vae); if (va != null) va.SetTrigger("Die");
+            Player.AnimCue.Fire(vae, "LieDown", "Die");
             AudioDirector.Play(SfxKind.Thud, 0.7f, 0.8f, fall);
             yield return Cutscene.Wait(0.5f);
             StartCoroutine(Walk(ezra, ezra.position, fall + Vector3.right * 0.9f + Vector3.forward * 0.4f, 0.7f));
@@ -195,7 +195,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(Walk(nyx, nyx.position, fall + Vector3.forward * 1.1f, 1.0f));
             yield return Cutscene.Wait(1.0f);
             foreach (var a in new[] { hero, ezra, nyx }) Face(a, fall);
-            var ea = Anim(ezra); if (ea != null) ea.SetTrigger("Interact");
+            Player.AnimCue.Fire(ezra, "SitFloor", "Interact");   // down on the stones beside him
             var close = fall + Up(0.4f);
             // from the open side (the others kneel east and north of him), high, looking down on the four
             StartCoroutine(cs.Shot(() => close + new Vector3(-3.2f, 3.0f, -2.6f), () => close + new Vector3(-2.6f, 2.5f, -2.1f), () => close + Vector3.right * 0.5f, () => close + Vector3.right * 0.4f, 40f, 34f, 14f, 0.001f));

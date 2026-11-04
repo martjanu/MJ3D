@@ -22,13 +22,21 @@ namespace Ashvale.Player
         public Transform body;
         public float pitch;
         public bool right;
-        float swing = -1f;
+        /// <summary>A KayKit hand (2026-11-04): its clips swing the arm properly, so the item is set once, while the body
+        /// stands at rest, and from then on turns with the hand (the body-relative aim twisted it up to 129° in the fist
+        /// during a swing). The procedural chop is left out.</summary>
+        public bool followHand;
+        float swing = -1f, since;
+        bool locked;
+        Quaternion held;
+        Animator anim;
 
-        public void Swing() { swing = 0f; }
+        public void Swing() { if (!followHand) swing = 0f; }
 
         void LateUpdate()
         {
             if (body == null) return;
+            if (locked) { transform.localRotation = held; return; }
             float p = pitch;
             if (swing >= 0f)
             {
@@ -41,6 +49,12 @@ namespace Ashvale.Player
             Vector3 up = Quaternion.AngleAxis(p, body.right) * body.up;
             Vector3 side = Vector3.ProjectOnPlane(right ? body.right : -body.right, up);
             transform.rotation = Quaternion.LookRotation(side.sqrMagnitude > 0.001f ? side.normalized : body.forward, up);
+            if (!followHand) return;
+            // lock the hold the first time the body stands at rest (or after a second, whatever it's doing)
+            if (anim == null) anim = GetComponentInParent<Animator>();
+            since += Time.deltaTime;
+            bool resting = anim != null && !anim.IsInTransition(0) && anim.GetCurrentAnimatorStateInfo(0).IsName("Idle");
+            if (resting || since > 1f) { held = transform.localRotation; locked = true; }
         }
     }
 
@@ -121,6 +135,8 @@ namespace Ashvale.Player
         {
             var a = grip.gameObject.AddComponent<GripAligner>();
             a.body = body; a.pitch = pitch; a.right = right;
+            var proxy = grip.parent != null ? grip.parent.GetComponent<RigProxy>() : null;
+            a.followHand = proxy != null && proxy.hasFist;
         }
 
         static void Clear(Transform arm, string name)

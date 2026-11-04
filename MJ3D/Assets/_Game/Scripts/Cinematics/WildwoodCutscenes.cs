@@ -234,8 +234,8 @@ namespace Ashvale.Cinematics
             StartCoroutine(Walk(nyx, nyx.position, c + new Vector3(1.2f, 0f, 0.6f), 2.6f));
             yield return Walk(hero, b, c, 3f);
             // crouched in the dark, hidden, while the torches pass
-            var anim = Anim(hero); if (anim != null) anim.SetTrigger("Sit");
-            var nanim = Anim(nyx); if (nanim != null) nanim.SetTrigger("Sit");
+            Player.AnimCue.Fire(hero, "SitFloor", "Sit");
+            Player.AnimCue.Fire(nyx, "SitFloor", "Sit");
             // from behind them, low among the trunks: the torches passing on the far bank
             Vector3 toward = far1.position - c; toward.y = 0f; toward.Normalize();
             Vector3 across = Vector3.Cross(Vector3.up, toward);
@@ -318,7 +318,7 @@ namespace Ashvale.Cinematics
             var varek = Actor("V5_varek", "Varek Thorne", s + new Vector3(2f, 0f, -3f), Color.white);
             var dog = Beast("Hound", s + new Vector3(0.6f, 0f, -2.4f), new Color(0.52f, 0.53f, 0.55f), 1.15f);   // at his left, nose down
             Face(varek, s + Vector3.forward * 10f); Face(dog, s + new Vector3(-1f, 0f, 2f));
-            var vanim = Anim(varek); if (vanim != null) vanim.SetTrigger("Sit");
+            Player.AnimCue.Fire(varek, "SitFloor", "Sit");
             StartCoroutine(cs.Shot(() => varek.position + new Vector3(2.6f, 1.7f, 4.2f), () => varek.position + new Vector3(2.2f, 1.6f, 3.6f), () => varek.position + Up(1.0f), () => varek.position + Up(1.1f), 38f, 35f, 7f, 0.003f));
             string[] lines = ForRegion == WildwoodStory.Pines
                 ? new[] { "A man's weight, going north. He stopped here to listen... and here he ran.", "He's learning, Ash. Good. I like it when they learn." }

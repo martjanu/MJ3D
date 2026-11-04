@@ -292,7 +292,7 @@ namespace Ashvale.Cinematics
         {
             while (Time.unscaledTime - t0 < until - 0.4f)
             {
-                Trigger(who, "Interact");
+                Player.AnimCue.Fire(who, "Chop", "Interact");
                 yield return Cutscene.Wait(0.35f);
                 AudioDirector.Play(SfxKind.HitPhysical, 0.55f, 1.5f, rock); AudioDirector.Play(SfxKind.Repair, 0.3f, 1.8f, rock);
                 yield return Cutscene.Wait(0.75f);
