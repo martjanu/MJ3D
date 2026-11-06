@@ -556,5 +556,113 @@
    0.48,
    0.44
   ]
+ },
+ "item_prisoner_head_rag": {
+  "slot": 3,
+  "name": "Prisoner's head rag",
+  "color": [
+   0.4,
+   0.34,
+   0.27
+  ]
+ },
+ "item_prisoner_mouth_rag": {
+  "slot": 9,
+  "name": "Prisoner's mouth rag",
+  "color": [
+   0.36,
+   0.31,
+   0.26
+  ]
+ },
+ "item_prisoner_manacles": {
+  "slot": 5,
+  "name": "Prisoner's manacles",
+  "color": [
+   0.3,
+   0.22,
+   0.17
+  ]
+ },
+ "item_prisoner_foot_wraps": {
+  "slot": 6,
+  "name": "Prisoner's foot wraps",
+  "color": [
+   0.42,
+   0.37,
+   0.3
+  ]
+ },
+ "item_prisoner_tag": {
+  "slot": 8,
+  "name": "Prisoner's number tag",
+  "color": [
+   0.62,
+   0.62,
+   0.58
+  ]
+ },
+ "item_c5_fest_scale_hauberk": {
+  "slot": 4,
+  "name": "Highmoor Scale Hauberk",
+  "color": [
+   0.46,
+   0.48,
+   0.52
+  ]
+ },
+ "item_c5_fest_plumed_helm": {
+  "slot": 3,
+  "name": "Plumed Helm",
+  "color": [
+   0.58,
+   0.6,
+   0.64
+  ]
+ },
+ "item_c5_fest_steel_gauntlets": {
+  "slot": 5,
+  "name": "Highmoor Gauntlets",
+  "color": [
+   0.66,
+   0.7,
+   0.76
+  ]
+ },
+ "item_c5_fest_riding_boots": {
+  "slot": 6,
+  "name": "Highmoor Riding Boots",
+  "color": [
+   0.42,
+   0.27,
+   0.16
+  ]
+ },
+ "item_c5_fest_lion_amulet": {
+  "slot": 8,
+  "name": "Lion Amulet",
+  "color": [
+   0.92,
+   0.72,
+   0.3
+  ]
+ },
+ "item_c5_fest_moonstone_pendant": {
+  "slot": 8,
+  "name": "Moonstone Pendant",
+  "color": [
+   0.82,
+   0.88,
+   0.95
+  ]
+ },
+ "item_c5_fest_hawkeye_charm": {
+  "slot": 8,
+  "name": "Hawk's-Eye Charm",
+  "color": [
+   0.85,
+   0.55,
+   0.2
+  ]
  }
 }

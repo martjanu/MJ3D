@@ -15,9 +15,23 @@ namespace Ashvale.Cinematics
     public abstract class PitScene : StoryScene
     {
         /// <summary>A soft light that goes with the camera: the Pit is dark, a scene must still read (off for the scenes
-        /// whose point is the dark).</summary>
-        protected virtual float FillLight => 0.9f;
+        /// whose point is the dark). It falls with the depth in view (the user, 2026-11-06: "deeper, less and less light;
+        /// at the bottom completely dark"): the game's own depth light, squared, and none at all at the Bottom.</summary>
+        protected virtual float FillLight => 0.9f * DepthLight;
         Light fill;
+
+        /// <summary>1 at the top of the shaft, falling floor by floor, 0 at the Bottom (<see cref="PitScenes.LightAt"/>, squared:
+        /// a scene adds this on top of the game's light, so it fades faster than the game's).</summary>
+        protected static float DepthLight
+        {
+            get
+            {
+                var pm = PitManager.Current;
+                if (pm == null || pm.World == null) return 1f;
+                float k = PitScenes.LightAt(pm.World, pm.ViewFloor);
+                return k * k;
+            }
+        }
 
         void LateUpdate()
         {
@@ -166,7 +180,7 @@ namespace Ashvale.Cinematics
     {
         public static void Play() => Launch<PitDiveScene>("Over the Edge");
         bool dark;
-        protected override float FillLight => dark ? 0f : 0.9f;   // the drop and the Bottom are black
+        protected override float FillLight => dark ? 0f : 0.9f * DepthLight;   // the drop and the Bottom are black
 
         protected override IEnumerator Run()
         {
@@ -329,9 +343,8 @@ namespace Ashvale.Cinematics
     {
         static string next;
         string stage;
-        // the light falls with depth (2026-10-28): the scene still has to read, so the deeper stages get a little more of
-        // their own; the Bottom only a faint glow round the camera (the room stays black, her eyes far off)
-        protected override float FillLight => (stage ?? next) == PitScenes.StageBottom ? 2.6f : (stage ?? next) == PitScenes.StageHungry ? 1.4f : (stage ?? next) == PitScenes.StageRot ? 1.1f : 0.9f;
+        // the light falls with depth like every Pit scene (the user, 2026-11-06, replacing 2026-10-28's extra light for the
+        // deeper stages): the Bottom's scene is black, her eyes the only light
         protected override bool HideCreatures => (stage ?? next) == PitScenes.StageBottom;
 
         public static string TitleOf(string flag) => flag == PitScenes.StageDrip ? "The Drip" : flag == PitScenes.StageRot ? "The Rot" : flag == PitScenes.StageHungry ? "The Hungry" : flag == PitScenes.StageBottom ? "The Bottom" : "The Ledge";
@@ -533,7 +546,7 @@ namespace Ashvale.Cinematics
             // the door: one kick
             var room = PM.RoomAt(0);
             var leaf = room != null ? room.transform.Find("PK_StaffDoorLeaf") : null;
-            Vector3 door = leaf != null ? leaf.position + leaf.right * 0.6f : c + new Vector3(3.5f, 0f, 5.6f);
+            Vector3 door = leaf != null ? leaf.position + leaf.right * 0.6f : c + PitRoom.StaffDoor + new Vector3(0f, 0f, -0.8f);
             Vector3 outward = leaf != null ? leaf.forward * -1f : Vector3.forward;   // the leaf faces into the kitchen
             Vector3 before = door - outward * 1.1f;
             if (nyx != null)

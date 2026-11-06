@@ -23,6 +23,8 @@ namespace Ashvale.Npc
         public bool reads;
         [Tooltip("How long to linger here when roaming (seconds, min..max).")]
         public Vector2 stay = new Vector2(10f, 22f);
+        [Tooltip("A place several people share (a square, a game's crowd): each stands somewhere within this many metres of it, not all on the one point (2026-11-06).")]
+        public float spread;
 
         static readonly List<NpcSpot> all = new List<NpcSpot>();
 

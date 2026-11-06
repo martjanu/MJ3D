@@ -187,7 +187,7 @@ namespace Ashvale.UI
             for (int i = 0; i < slots.Length; i++) if (slots[i] != null) slots[i].Set(inv.Bag[i]);
             for (int b = 0; b < bagSlots.Length; b++) if (bagSlots[b] != null) bagSlots[b].Set(inv.WornBag(b));
             for (int q = 0; q < quickSlots.Length; q++)
-                if (quickSlots[q] != null) { var d = inv.QuickItem(q); quickSlots[q].ShowStock(d, inv.QuickCount(q)); }
+                if (quickSlots[q] != null) { var d = inv.QuickItem(q); int n = inv.QuickCount(q); quickSlots[q].ShowStock(n > 0 ? d : null, n); }   // nothing left: no icon
             gold.text = inv.Bag.Gold + " gold";
             float w = inv.CarriedWeight, lim = inv.WeightLimit;
             weight.text = $"{w:0.#} / {lim:0} kg";

@@ -519,7 +519,7 @@ namespace Ashvale.City
             Cyl(new Vector3(0, 0.15f, 0), 0.18f, 0.3f, stoneDark);
             var go = Finish("Lamp", parent, pos, yaw, Layers.Wall, false);
             var lg = new GameObject("Light"); lg.transform.SetParent(go.transform, false); lg.transform.localPosition = new Vector3(0, h - 0.5f, 0.5f);
-            light = lg.AddComponent<Light>(); light.type = LightType.Point; light.color = new Color(1f, 0.78f, 0.45f); light.intensity = 3.6f; light.range = 13f; light.shadows = LightShadows.None;
+            light = lg.AddComponent<Light>(); light.type = LightType.Point; light.color = new Color(1f, 0.78f, 0.45f); light.intensity = 4.6f; light.range = 15f;   // pools of light the dark streets between them make you walk to (the user, 2026-11-06) light.shadows = LightShadows.None;
             return go;
         }
 

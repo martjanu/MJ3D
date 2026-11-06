@@ -17,6 +17,12 @@ namespace Ashvale.Interaction
         Component pendingComponent;   // for Unity null checks (destroyed objects)
         float nextRepath;
 
+        /// <summary>Set by a story stretch where nothing may be used (Chapter V's chase: no talking, no job board, no
+        /// doors): the message to show instead, or null to let it through.</summary>
+        public static System.Func<IInteractable, string> Refuse;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetRefuse() => Refuse = null;
+
         public static float Distance(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
 
         /// <summary>Reachable from here, not through a floor or ceiling (stairs, used from anywhere, are the exception).</summary>
@@ -81,6 +87,8 @@ namespace Ashvale.Interaction
                 hero.Movement.Stop();
                 var target = pending;
                 Cancel();
+                string no = Refuse != null ? Refuse(target) : null;
+                if (no != null) { Core.UIMessageEvent.Warn(no); return; }
                 if (TryGetComponent(out CharacterAnimator anim)) anim.UseThing(target);
                 target.Interact(hero);
                 return;

@@ -77,6 +77,7 @@ namespace Ashvale.UI
         public override void Open()
         {
             base.Open();
+            UIFactory.TopLeft(status.rectTransform, 4f, H + 10f, W - 200f, 36f); status.fontSize = 16; status.alignment = TextAnchor.MiddleLeft;   // back below the game after a result
             running = false; hits = 0; left = Seconds;
             for (int i = 0; i < 3; i++) Place(i);
             startButton.gameObject.SetActive(true);
@@ -104,6 +105,7 @@ namespace Ashvale.UI
         protected override void Update()
         {
             base.Update();
+            if (IsOpen && closeAt > 0f && Time.unscaledTime >= closeAt) { closeAt = -1f; Close(); return; }
             if (!IsOpen || !running) return;
             float dt = Time.unscaledDeltaTime;
             left -= dt;
@@ -119,12 +121,24 @@ namespace Ashvale.UI
         void Finish()
         {
             running = false;
-            FestivalGames.Prize(FestivalGames.ArcheryPrize(hits), hits + " hits.");
-            Close();
+            int next = hits < 6 ? 6 : hits < 10 ? 10 : 14;
+            ShowResult(FestivalGames.Result(FestivalGames.ArcheryPrize(hits), hits + " hits.", hits >= 14 ? "" : "Hit " + next + " for a prize: 6 → 8 gold, 10 → 20, 14 → the purse (40)."));
         }
+
+        /// <summary>The result stays up, big, for a few seconds (or till you close the window), then the window goes.</summary>
+        void ShowResult(string text)
+        {
+            status.supportRichText = true; status.alignment = TextAnchor.MiddleCenter; status.fontSize = 20;
+            status.horizontalOverflow = HorizontalWrapMode.Wrap; status.verticalOverflow = VerticalWrapMode.Overflow;
+            UIFactory.TopLeft(status.rectTransform, 0f, 60f, W, H - 60f);   // over the game itself, where the eye is
+            status.text = text;
+            closeAt = Time.unscaledTime + 4.5f;
+        }
+        float closeAt = -1f;
 
         public override void Close()
         {
+            closeAt = -1f;
             if (running) { running = false; Core.UIMessageEvent.Show("You put the bow down. The fee stays with the range."); }
             base.Close();
         }

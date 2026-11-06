@@ -27,6 +27,18 @@ namespace Ashvale.UI
         readonly List<Way> ways = new List<Way>();
         static Sprite arrowSprite;
         float nextLook;
+
+        /// <summary>
+        /// A run the game leads instead of the quests (the city chase; the user, 2026-11-05: "follow an arrow, not a
+        /// point"): while set, the tracked quests' arrows step aside and one arrow points at <see cref="LeadAt"/>, shown
+        /// with or without the map. Not clickable to walk: you run it yourself.
+        /// </summary>
+        public static bool Leading;
+        public static Vector3 LeadAt;
+        public static string LeadTitle = "Run";
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Leading = false; LeadTitle = "Run"; }
         // the walk an arrow click started
         string walking; float nextWalk; PlayerMovement listened;
 
@@ -85,7 +97,7 @@ namespace Ashvale.UI
 
         bool Hidden()
         {
-            return World.TitleScene.Active || Cinematics.Cutscene.Active || GameWindow.AnythingOpen || !QuestWaypoint.ArrowsHere;
+            return World.TitleScene.Active || Cinematics.Cutscene.Active || GameWindow.AnythingOpen || (!Leading && !QuestWaypoint.ArrowsHere);
         }
 
         // ---------------------------------------------------------------- walking there
@@ -141,7 +153,8 @@ namespace Ashvale.UI
                 // the places move (people walk their days): look again a few times a second
                 nextLook = Time.unscaledTime + 0.25f;
                 ways.Clear();
-                if (QuestWaypoint.ArrowsHere)
+                if (Leading) { StopWalking(); ways.Add(new Way { quest = "", title = LeadTitle, target = LeadAt, show = LeadAt }); }
+                else if (QuestWaypoint.ArrowsHere)
                     foreach (var q in QuestWaypoint.TrackedHere())
                         if (QuestWaypoint.Where(q, out var at, out _))
                         {
@@ -149,6 +162,7 @@ namespace Ashvale.UI
                             ways.Add(new Way { quest = q.Def.id, title = q.Def.title, target = at, show = showAt, entrance = door });
                         }
             }
+            if (Leading && ways.Count == 1 && ways[0].quest == "") ways[0] = new Way { quest = "", title = LeadTitle, target = LeadAt, show = LeadAt };   // the next spot, at once
             if (hero != null) TickWalk(hero);
             int used = 0;
             if (show)
@@ -158,7 +172,7 @@ namespace Ashvale.UI
                 {
                     var way = ways[i];
                     float dist = Flat(way.target, hero.transform.position);
-                    if (dist < Arrive) continue;   // you're there
+                    if (dist < Arrive && !Leading) continue;   // you're there (a lead keeps pointing till it moves on)
                     var p = used < pointers.Count ? pointers[used] : Make();
                     used++;
                     p.quest = way.quest;

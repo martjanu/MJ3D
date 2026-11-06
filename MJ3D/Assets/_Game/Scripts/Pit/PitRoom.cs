@@ -14,7 +14,14 @@ namespace Ashvale.Pit
     {
         public int Floor { get; private set; }
 
-        public const float RoomHalf = 7f, HoleHalfX = 2.2f, HoleHalfZ = 3f, Slab = 0.5f, WallThick = 0.6f;
+        /// <summary>The room is RoomHalf × 2 square (11.4 since 2026-11-06, the user: the walls twice as far from the hole;
+        /// it was 7). The hole and the platform kept their size.</summary>
+        public const float RoomHalf = 11.4f, HoleHalfX = 2.2f, HoleHalfZ = 3f, Slab = 0.5f, WallThick = 0.6f;
+        /// <summary>The room's half-size when its spots were first laid out.</summary>
+        const float LaidOutHalf = 7f;
+
+        /// <summary>A spot laid out for the old 14 m room, spread out to the room as it is now (its height kept).</summary>
+        public static Vector3 Spread(Vector3 v) => new Vector3(v.x * RoomHalf / LaidOutHalf, v.y, v.z * RoomHalf / LaidOutHalf);
 
         public struct Look
         {
@@ -89,7 +96,7 @@ namespace Ashvale.Pit
             bool lit = rng.Chance(lampChance);
             if (lit)
             {
-                var at = new Vector3(rng.Chance(0.5f) ? -RoomHalf + 0.25f : RoomHalf - 0.25f, 2.6f, rng.Range(-4f, 4f));
+                var at = new Vector3(rng.Chance(0.5f) ? -RoomHalf + 0.25f : RoomHalf - 0.25f, 2.6f, rng.Range(-(RoomHalf - 3f), RoomHalf - 3f));
                 if (kit) PitKit.Put(transform, "PK_Sconce", new Vector3(at.x < 0 ? -RoomHalf + 0.12f : RoomHalf - 0.12f, 2.45f, at.z), at.x < 0 ? 90f : -90f);
                 else Box("Lamp", at, new Vector3(0.25f, 0.4f, 0.25f), look.lamp, 0, false);
                 var l = new GameObject("Lamp Light").AddComponent<Light>();
@@ -107,7 +114,7 @@ namespace Ashvale.Pit
                 var fig = Instantiate(PitLooks.Visual(p.look, out _), figures, false);
                 fig.name = "Prisoner " + p.id;
                 foreach (var c in fig.GetComponentsInChildren<Collider>()) Destroy(c);
-                fig.transform.localPosition = new Vector3(Mathf.Cos(a) * 5f, 0f, Mathf.Sin(a) * 5f);
+                fig.transform.localPosition = Spread(new Vector3(Mathf.Cos(a) * 5f, 0f, Mathf.Sin(a) * 5f));
                 fig.transform.localRotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
             }
         }
@@ -129,7 +136,7 @@ namespace Ashvale.Pit
                 // the prisoner as he fell (his own look, the death pose held), a box round him to click
                 var g = new GameObject("Body " + p.id) { layer = look.interactLayer };
                 g.transform.SetParent(transform, false);
-                g.transform.localPosition = new Vector3(rng.Range(-5.5f, 5.5f), 0f, rng.Chance(0.5f) ? rng.Range(-5.5f, -4f) : rng.Range(4f, 5.5f));
+                g.transform.localPosition = new Vector3(rng.Range(-(RoomHalf - 1.5f), RoomHalf - 1.5f), 0f, rng.Chance(0.5f) ? rng.Range(-(RoomHalf - 1.5f), -(HoleHalfZ + 1f)) : rng.Range(HoleHalfZ + 1f, RoomHalf - 1.5f));
                 g.transform.localRotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
                 var col = g.AddComponent<BoxCollider>(); col.size = new Vector3(1.4f, 0.5f, 1.4f); col.center = new Vector3(0f, 0.25f, 0f);
                 var body = Instantiate(PitLooks.Visual(p.look, out _), g.transform, false);
@@ -156,13 +163,13 @@ namespace Ashvale.Pit
         void Kitchen(Look look)
         {
             var warm = new Color(0.45f, 0.3f, 0.2f);
-            for (int i = 0; i < 3; i++) Prop("Oven", new Vector3(-5.6f, 0.9f, -4f + i * 2.4f), new Vector3(1.6f, 1.8f, 1.8f), look, new Color(0.25f, 0.22f, 0.2f));
-            Prop("Kitchen Table", new Vector3(-3f, 0.45f, 4.5f), new Vector3(2.6f, 0.9f, 1.2f), look, warm);
-            Prop("Guard Post Table", new Vector3(4.6f, 0.45f, -4.6f), new Vector3(1.8f, 0.9f, 1.2f), look, warm);
+            for (int i = 0; i < 3; i++) Prop("Oven", new Vector3(-RoomHalf + 1.4f, 0.9f, -4f + i * 2.4f), new Vector3(1.6f, 1.8f, 1.8f), look, new Color(0.25f, 0.22f, 0.2f));
+            Prop("Kitchen Table", Spread(new Vector3(-3f, 0.45f, 4.5f)), new Vector3(2.6f, 0.9f, 1.2f), look, warm);
+            Prop("Guard Post Table", Spread(new Vector3(4.6f, 0.45f, -4.6f)), new Vector3(1.8f, 0.9f, 1.2f), look, warm);
             Prop("Chain Drum", new Vector3(0f, 3.6f, 0f), new Vector3(1.2f, 1.2f, 6.4f), look, new Color(0.2f, 0.19f, 0.18f), false);
             if (kit) PitDressing.Kitchen(this);
             var l = new GameObject("Kitchen Light").AddComponent<Light>();
-            l.transform.SetParent(transform, false); l.transform.localPosition = new Vector3(-4.5f, 2.6f, 0f);
+            l.transform.SetParent(transform, false); l.transform.localPosition = Spread(new Vector3(-4.5f, 2.6f, 0f));
             l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.35f); l.intensity = 3f; l.range = 12f; l.shadows = LightShadows.None;
             // the staff door: a stone porch out of the back wall, the door hung in its front (the porch blocks the way)
             Prop("Staff Door Porch", new Vector3(StaffDoor.x, 1.4f, StaffDoor.z - 0.65f), new Vector3(2f, 2.8f, 1.3f), look, new Color(0.3f, 0.29f, 0.27f));
@@ -188,7 +195,7 @@ namespace Ashvale.Pit
                 var g = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 Destroy(g.GetComponent<Collider>());
                 g.name = "Black Pool"; g.transform.SetParent(transform, false);
-                g.transform.localPosition = new Vector3(rng.Range(-5f, 5f), 0.01f, rng.Range(-5f, 5f));
+                g.transform.localPosition = new Vector3(rng.Range(-(RoomHalf - 2f), RoomHalf - 2f), 0.01f, rng.Range(-(RoomHalf - 2f), RoomHalf - 2f));
                 Pools.Add(g.transform.localPosition);
                 g.transform.localScale = new Vector3(rng.Range(1.2f, 2.4f), 0.01f, rng.Range(1.2f, 2.2f));
                 var r = g.GetComponent<Renderer>(); r.sharedMaterial = look.figure;
@@ -201,7 +208,7 @@ namespace Ashvale.Pit
         public System.Collections.Generic.List<Vector3> Pools { get; private set; }
 
         /// <summary>Where Nyx lies at the Bottom, in the room's own space.</summary>
-        public static readonly Vector3 NyxNest = new Vector3(5.7f, 0f, 5.7f);   // in the far corner, her back to the walls
+        public static readonly Vector3 NyxNest = new Vector3(RoomHalf - 1.3f, 0f, RoomHalf - 1.3f);   // in the far corner, her back to the walls
 
         GameObject Prop(string name, Vector3 local, Vector3 size, Look look, Color c, bool collide = true)
         {
@@ -294,7 +301,7 @@ namespace Ashvale.Pit
             var root = new GameObject("Wall Writing").transform;
             root.SetParent(transform, false);
             bool east = rng.Chance(0.5f);
-            root.localPosition = new Vector3(east ? RoomHalf - 0.03f : -RoomHalf + 0.03f, 1.6f, rng.Range(-4.5f, 4.5f));
+            root.localPosition = new Vector3(east ? RoomHalf - 0.03f : -RoomHalf + 0.03f, 1.6f, rng.Range(-(RoomHalf - 2.5f), RoomHalf - 2.5f));
             root.localRotation = Quaternion.Euler(0f, east ? 90f : -90f, 0f);   // local +z into the wall, x along it
             for (int i = 0; i < 26; i++)
             {

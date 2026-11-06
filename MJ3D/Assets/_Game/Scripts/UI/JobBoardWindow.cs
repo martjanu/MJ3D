@@ -13,7 +13,8 @@ namespace Ashvale.UI
     /// </summary>
     public class JobBoardWindow : GameWindow
     {
-        const float W = 600f, RowH = 92f;
+        const float W = 840f, RowH = 124f;   // big enough to read (the user, 2026-11-06: "the board must be bigger, the font is too small")
+        const int Body = 19, Btn = 18;
         static JobBoardWindow instance;
         static bool openWhenReady;
 
@@ -25,14 +26,14 @@ namespace Ashvale.UI
         GameObject leftoverRow;
         Text leftoverText, leftoverLabel;
         Button leftoverButton;
-        const float LeftoverH = 46f;
+        const float LeftoverH = 60f;
         /// <summary>Ruler's Day: put your name on the tournament's lists (rank A).</summary>
         Button entryButton;
 
         protected override string WindowTitle => "Guild Job Board";
         protected override Vector2 Anchor => new Vector2(0.5f, 0.5f);
         protected override Vector2 Position => new Vector2(0f, 10f);
-        protected override Vector2 Size => new Vector2(W + 28f, 652f);
+        protected override Vector2 Size => new Vector2(W + 28f, 70f + Mathf.Max(GuildJobs.TierC.Length, GuildJobs.TierB.Length) * (RowH + 6f) + LeftoverH + 290f);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { instance = null; openWhenReady = false; }
@@ -74,39 +75,39 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            header = UIFactory.Text("Header", content, "", 16, MenuStyle.Gold, TextAnchor.UpperLeft);
+            header = UIFactory.Text("Header", content, "", 22, MenuStyle.Gold, TextAnchor.UpperLeft);
             header.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UIFactory.TopLeft(header.rectTransform, 2f, 0f, W, 44f);
+            UIFactory.TopLeft(header.rectTransform, 2f, 0f, W, 56f);
             int n = Mathf.Max(GuildJobs.TierC.Length, GuildJobs.TierB.Length);
             rowText = new Text[n]; rowButton = new Button[n]; rowLabel = new Text[n];
             for (int i = 0; i < n; i++)
             {
                 int idx = i;
-                float y = 50f + i * (RowH + 6f);
+                float y = 62f + i * (RowH + 6f);
                 var bg = UIFactory.Image("Job " + i, content, new Color(0f, 0f, 0f, 0.35f));
                 UIFactory.TopLeft(bg.rectTransform, 0f, y, W, RowH);
-                rowText[i] = UIFactory.Text("Text", bg.transform, "", 14, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+                rowText[i] = UIFactory.Text("Text", bg.transform, "", Body, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
                 rowText[i].horizontalOverflow = HorizontalWrapMode.Wrap; rowText[i].supportRichText = true;
-                UIFactory.TopLeft(rowText[i].rectTransform, 8f, 6f, W - 160f, RowH - 10f);
-                rowButton[i] = UIFactory.Button("Act", bg.transform, "", 15, () => Act(idx));
-                UIFactory.TopLeft((RectTransform)rowButton[i].transform, W - 144f, (RowH - 40f) / 2f, 136f, 40f);
+                UIFactory.TopLeft(rowText[i].rectTransform, 10f, 8f, W - 210f, RowH - 12f);
+                rowButton[i] = UIFactory.Button("Act", bg.transform, "", Btn, () => Act(idx));
+                UIFactory.TopLeft((RectTransform)rowButton[i].transform, W - 192f, (RowH - 50f) / 2f, 182f, 50f);
                 rowLabel[i] = rowButton[i].GetComponentInChildren<Text>();
             }
-            float ly = 50f + n * (RowH + 6f);
+            float ly = 62f + n * (RowH + 6f);
             var lbg = UIFactory.Image("Leftover Job", content, new Color(0f, 0f, 0f, 0.25f));
             UIFactory.TopLeft(lbg.rectTransform, 0f, ly, W, LeftoverH);
             leftoverRow = lbg.gameObject;
-            leftoverText = UIFactory.Text("Text", lbg.transform, "", 14, new Color(0.85f, 0.8f, 0.72f), TextAnchor.MiddleLeft);
+            leftoverText = UIFactory.Text("Text", lbg.transform, "", Body, new Color(0.85f, 0.8f, 0.72f), TextAnchor.MiddleLeft);
             leftoverText.horizontalOverflow = HorizontalWrapMode.Wrap; leftoverText.supportRichText = true;
-            UIFactory.TopLeft(leftoverText.rectTransform, 8f, 2f, W - 160f, LeftoverH - 4f);
-            leftoverButton = UIFactory.Button("Act", lbg.transform, "", 15, ActLeftover);
-            UIFactory.TopLeft((RectTransform)leftoverButton.transform, W - 144f, (LeftoverH - 36f) / 2f, 136f, 36f);
+            UIFactory.TopLeft(leftoverText.rectTransform, 10f, 2f, W - 210f, LeftoverH - 4f);
+            leftoverButton = UIFactory.Button("Act", lbg.transform, "", Btn, ActLeftover);
+            UIFactory.TopLeft((RectTransform)leftoverButton.transform, W - 192f, (LeftoverH - 46f) / 2f, 182f, 46f);
             leftoverLabel = leftoverButton.GetComponentInChildren<Text>();
-            notices = UIFactory.Text("Notices", content, "", 14, new Color(0.8f, 0.76f, 0.68f), TextAnchor.UpperLeft);
+            notices = UIFactory.Text("Notices", content, "", Body, new Color(0.8f, 0.76f, 0.68f), TextAnchor.UpperLeft);
             notices.horizontalOverflow = HorizontalWrapMode.Wrap; notices.supportRichText = true;
-            UIFactory.TopLeft(notices.rectTransform, 2f, ly + LeftoverH + 6f, W - 210f, 110f);
-            entryButton = UIFactory.Button("Enter the tournament", content, "Enter the tournament", 15, EnterTournament);
-            UIFactory.TopLeft((RectTransform)entryButton.transform, W - 200f, ly + LeftoverH + 40f, 196f, 40f);
+            UIFactory.TopLeft(notices.rectTransform, 2f, ly + LeftoverH + 8f, W - 260f, 240f);
+            entryButton = UIFactory.Button("Enter the tournament", content, "Enter the tournament", Btn, EnterTournament);
+            UIFactory.TopLeft((RectTransform)entryButton.transform, W - 250f, ly + LeftoverH + 50f, 246f, 50f);
         }
 
         void EnterTournament()

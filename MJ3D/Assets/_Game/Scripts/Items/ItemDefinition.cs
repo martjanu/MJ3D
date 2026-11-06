@@ -165,6 +165,10 @@ namespace Ashvale.Items
         [Tooltip("Worn and can't be taken off (Chapter VI: the prisoner's rags). Only the story puts it on or takes it away.")]
         public bool cannotRemove;
 
+        /// <summary>Made at run time for the Pit's hands and pockets (Pit.PitThings): the tooltip leaves out weight, price
+        /// and the bag's click hint, none of which mean anything there.</summary>
+        [System.NonSerialized] public bool plainTooltip;
+
         [Tooltip("Chapter XI: clears the jungle's fever (the herb, the camp's draught). Healing potions clear it too.")]
         public bool curesFever;
         /// <summary>It can't come off right now: the rags stay on only while he's in the Pit; from Chapter VII they come

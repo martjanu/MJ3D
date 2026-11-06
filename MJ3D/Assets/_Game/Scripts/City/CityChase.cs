@@ -10,7 +10,7 @@ namespace Ashvale.City
     /// <summary>
     /// Chapter V, Act 4 — the chase (ashvale-chapter5-story.md, "Act 4 details"): after Ezra's attack the whole city
     /// is after the hero. Run only: no skills, no items. The route is the editor's chase spots (VellmarkAct4:
-    /// <c>vm_chase_1</c> … <c>vm_chase_end</c>, the roof route among them), each one glowing in turn. City guards come
+    /// <c>vm_chase_1</c> … <c>vm_chase_end</c>, the roof route among them), an arrow pointing at each in turn (UI.QuestCompass.Leading). City guards come
     /// out of side streets and give chase a little slower than you run; if one reaches you, they nearly have you, and
     /// you're back at the last spot you reached. Striking a guard only brings more of them. At the last spot Captain
     /// Hask is waiting: the capture (<see cref="Cinematics.CaptureCutscene"/>). It can't be won, only finished. Nothing
@@ -28,7 +28,7 @@ namespace Ashvale.City
         readonly List<AI.EnemyAI> guards = new List<AI.EnemyAI>();
         int next;              // the spot to reach next
         Vector3 lastSafe;
-        GameObject marker;
+        double safeMinutes = -1d;   // the clock when lastSafe was reached: a catch sets it back
         bool resetting, done;
         float nextSpawn;
         int angered;
@@ -59,20 +59,46 @@ namespace Ashvale.City
             if (route.Count == 0 || hero == null) { Debug.LogError("[Chase] no chase route in the scene (VellmarkAct4)"); Finish(false); return; }
             HeroInventory.ItemsLocked = true;
             Skills.SkillCaster.LockedReason = "No time — run!";
+            Survival.HeroSurvival.FatigueHeld = true;   // no collapsing mid-run (the user, 2026-11-05)
+            // and they stand at half for the whole run, whatever they were (the user, 2026-11-06: "let it stay at 50", and
+            // the food too)
+            if (hero.TryGetComponent(out Survival.HeroSurvival tired)) { tired.Needs.SetFatigue(0.5f); tired.Needs.SetSatiety(0.5f); }
+            Interaction.PlayerInteraction.Refuse = _ => "No time — run!";   // no talk, no job board, no doors (the user, 2026-11-06)
             Audio.AudioDirector.MusicOverride = Audio.MusicKind.Siege;
-            lastSafe = hero.transform.position;
+            lastSafe = StartPlace(hero);
+            if (GameSession.Current != null) safeMinutes = GameSession.Current.Clock.TotalMinutes;
+            // a story save here, in the arena with the chase about to start: a load (or a death) starts the chase again
+            // instead of the final (the user, 2026-11-06). Every other save stays off while it runs.
+            if (GameSession.Current != null && GameSession.Current.SaveCheckpoint()) UIMessageEvent.Show("Game saved", new Color(0.7f, 0.82f, 0.9f));
             next = 0;
             if (ChaseRoofs.Current != null) ChaseRoofs.Current.Open();   // the roofs get their NavMesh, the ladders and jumps work
+            FindLadders();
             if (hero.Movement != null && hero.Movement.Agent != null) { heroAgent = hero.Movement.Agent; heroAgent.autoTraverseOffMeshLink = false; }
             ShowMarker();
-            UIMessageEvent.Show("RUN. Out of the arena — follow the light, lose them in the streets.", new Color(1f, 0.6f, 0.45f));
+            UIMessageEvent.Show("RUN. Out of the arena — follow the arrow, lose them in the streets.", new Color(1f, 0.6f, 0.45f));
             nextSpawn = Time.time + 1.5f;
+        }
+
+        /// <summary>Where the chase starts: in the arena, where Ezra's attack left the hero (the cutscene stands him beside
+        /// the ring's middle). A hero found anywhere else — still at the duel's spot off the city's NavMesh, or loaded from
+        /// a save taken between the attack and the chase (2026-11-05: the user's chase began ~600 m from its first light,
+        /// unplayable) — is put there first; one already in the ring stays where he is.</summary>
+        static Vector3 StartPlace(Hero hero)
+        {
+            Vector3 c = Duels.ArenaCenter, p = hero.transform.position;
+            bool inRing = new Vector2(p.x - c.x, p.z - c.z).magnitude < 14f
+                          && UnityEngine.AI.NavMesh.SamplePosition(p, out _, 1.5f, UnityEngine.AI.NavMesh.AllAreas);
+            if (inRing) return p;
+            Vector3 at = c + Vector3.left * 3f;   // the hero's side in the attack's staging (heroAt = c - side * 3)
+            if (UnityEngine.AI.NavMesh.SamplePosition(at + Vector3.up * 2f, out var hit, 8f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
+            GameSession.PlaceHero(at, 0f);
+            return at;
         }
 
         void Update()
         {
             var hero = Hero.Current;
-            if (hero == null || done || resetting || Cinematics.Cutscene.Active) return;
+            if (hero == null || done || resetting || climbing || Cinematics.Cutscene.Active) return;   // (no catching anyone halfway up a ladder)
             // over a ladder, a gap or the plank: each its own way (the agents never cross links on their own here)
             if (heroAgent != null) CrossIfOnLink(heroAgent);
             foreach (var g in guards) if (g != null && g.Agent != null) CrossIfOnLink(g.Agent);
@@ -92,11 +118,14 @@ namespace Ashvale.City
                 nextSpawn = Time.time + Mathf.Max(3f, 7f - next * 0.4f);
                 SpawnGuard(hero);
             }
+            Lead(hero);
+            ClimbIfAtLadder(hero);
             // the next spot
             Vector3 to = route[next] - hero.transform.position;
             if (new Vector2(to.x, to.z).magnitude < 2.2f && Mathf.Abs(to.y) < 2.5f)
             {
                 lastSafe = route[next];
+                if (GameSession.Current != null) safeMinutes = GameSession.Current.Clock.TotalMinutes;
                 next++;
                 Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.6f, 1.2f);
                 if (next >= route.Count) { StartCoroutine(TheEnd()); return; }
@@ -142,6 +171,8 @@ namespace Ashvale.City
             foreach (var g in guards) if (g != null) Destroy(g.gameObject);
             guards.Clear();
             GameSession.PlaceHero(lastSafe, Hero.Current != null ? Hero.Current.transform.eulerAngles.y : 0f);
+            // and the clock goes back to when you got there (the user, 2026-11-06)
+            if (GameSession.Current != null && safeMinutes >= 0d) GameSession.Current.Clock.SetTotalMinutes(safeMinutes);
             nextSpawn = Time.time + 2.5f;
             yield return Fade(0f, 0.35f);
             resetting = false;
@@ -151,8 +182,20 @@ namespace Ashvale.City
         {
             done = true;
             StopCrossings();
-            if (marker != null) Destroy(marker);
-            foreach (var g in guards) if (g != null) g.enabled = false;
+            StopLeading();
+            // the guards stand down (gone: they used to keep swinging while you chose what to hide; the user, 2026-11-06)
+            foreach (var g in guards) if (g != null) Destroy(g.gameObject);
+            guards.Clear();
+            // what to hide from the search comes here, before the capture plays (the user: "the choice before the final
+            // cutscene"); RulersDay.Captured then takes the rest
+            var hero = Hero.Current;
+            if (hero != null && !Cinematics.CutsceneGallery.Testing && hero.TryGetComponent(out HeroInventory inv))
+            {
+                if (hero.Movement != null) hero.Movement.Stop();
+                bool chosen = false;
+                UI.KeepFiveWindow.Show(new List<Items.ItemInstance>(inv.AllItems()), kept => { RulersDay.KeepForThePit(kept); chosen = true; });
+                while (!chosen) yield return null;
+            }
             yield return new WaitForSeconds(0.3f);
             Cinematics.CaptureCutscene.Play();
             Finish(true);
@@ -198,9 +241,9 @@ namespace Ashvale.City
                 var pace = up ? new[] { 4f, 1.6f, 2f, 3f } : new[] { 3f, 2f, 2.2f, 4f };
                 for (int k = 0; k + 1 < path.Length; k++)
                 {
-                    bool climbing = (up && k == 1) || (!up && k == 2);
-                    yield return Move(t, path[k], path[k + 1], pace[k], climbing ? toWall : Flat(path[k + 1] - path[k]),
-                                      climbing ? Audio.SfxKind.StepWood : Audio.SfxKind.StepStone, climbing ? 0.32f : 0.7f);
+                    bool onRungs = (up && k == 1) || (!up && k == 2);
+                    yield return Move(t, path[k], path[k + 1], pace[k], onRungs ? toWall : Flat(path[k + 1] - path[k]),
+                                      onRungs ? Audio.SfxKind.StepWood : Audio.SfxKind.StepStone, onRungs ? 0.32f : 0.7f);
                 }
             }
             else if (kind == "Plank" && pa != null && pb != null)
@@ -253,14 +296,118 @@ namespace Ashvale.City
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
 
+        /// <summary>The way on: the quest arrow's look, pointing at the next spot (the user, 2026-11-05: "take away the
+        /// quest arrow and make it so you follow an arrow, not a point"); the tracked quests' arrows step aside while it
+        /// runs. Nothing glows on the ground any more.</summary>
         void ShowMarker()
         {
-            if (marker != null) Destroy(marker);
-            marker = new GameObject("Chase Mark");
-            marker.transform.position = route[next];
-            AI.BossTelegraphs.Patch(route[next], 1.6f, new Color(1f, 0.75f, 0.3f), 9999f).transform.SetParent(marker.transform, true);
-            var l = marker.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.75f, 0.35f); l.range = 7f; l.intensity = 2.5f;
-            marker.transform.position = route[next] + Vector3.up * 1.5f;
+            UI.QuestCompass.Leading = true;
+            UI.QuestCompass.LeadAt = route[next];
+            nextAim = 0f;   // aim again at once (a ladder, if the new spot is on another level)
+            UI.QuestCompass.LeadTitle = next >= route.Count - 1 ? "Run — the last stretch" : "Run";
+        }
+
+        // ---------------------------------------------------------------- the arrow's aim
+
+        readonly List<(Vector3 low, Vector3 high, Transform top)> ladders = new List<(Vector3, Vector3, Transform)>();
+        bool climbing;
+        float nextAim;
+        UnityEngine.AI.NavMeshPath aimPath;
+
+        /// <summary>
+        /// Off the level of the next spot (fallen to the street with the spot up on the roofs, or up there with it down
+        /// below), the arrow points at the ladder you can reach soonest on your own level, "Climb" or "Down"; back on the
+        /// spot's level, at the spot (the user, 2026-11-05: a roof spot looked unreachable from the street).
+        /// </summary>
+        void Lead(Hero hero)
+        {
+            if (Time.time < nextAim) return;
+            nextAim = Time.time + 0.4f;
+            Vector3 spot = route[next], p = hero.transform.position;
+            float dy = spot.y - p.y;
+            if (Mathf.Abs(dy) < 2.5f || ladders.Count == 0) { UI.QuestCompass.LeadAt = spot; UI.QuestCompass.LeadTitle = next >= route.Count - 1 ? "Run — the last stretch" : "Run"; return; }
+            bool up = dy > 0f;
+            aimPath ??= new UnityEngine.AI.NavMeshPath();
+            float best = float.MaxValue; Vector3 aim = spot;
+            foreach (var l in ladders)
+            {
+                Vector3 end = up ? l.low : l.high;
+                if (!UnityEngine.AI.NavMesh.CalculatePath(p, end, UnityEngine.AI.NavMesh.AllAreas, aimPath) || aimPath.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                float len = 0f; var c = aimPath.corners;
+                bool viaLink = false;
+                for (int i = 1; i < c.Length; i++) { len += Vector3.Distance(c[i - 1], c[i]); if (Mathf.Abs(c[i].y - c[i - 1].y) > 2f) viaLink = true; }
+                if (viaLink) continue;   // a ladder reached only by going up and down again is not the way
+                if (len < best) { best = len; aim = end; }
+            }
+            UI.QuestCompass.LeadAt = aim;
+            UI.QuestCompass.LeadTitle = best == float.MaxValue ? "Run" : up ? "Climb" : "Down";
+        }
+
+        /// <summary>
+        /// At a ladder's foot with the next spot up on the roofs (or at its top with the spot down in the street), the hero
+        /// climbs it by himself (the user, 2026-11-06: "I can't climb up" — a click on a roof doesn't reach it): following
+        /// the arrow to the ladder is enough.
+        /// </summary>
+        void ClimbIfAtLadder(Hero hero)
+        {
+            if (climbing || hero.Movement == null || hero.Movement.Agent == null || (heroAgent != null && crossing.ContainsKey(heroAgent))) return;
+            Vector3 p = hero.transform.position; float dy = route[next].y - p.y;
+            if (Mathf.Abs(dy) < 2.5f) return;
+            foreach (var l in ladders)
+            {
+                Vector3 from = dy > 0f ? l.low : l.high, to = dy > 0f ? l.high : l.low;
+                if (Flat(from - p).magnitude > 1.5f || Mathf.Abs(from.y - p.y) > 1.2f) continue;
+                StartCoroutine(Climb(hero, from, to, l.top));
+                return;
+            }
+        }
+
+        IEnumerator Climb(Hero hero, Vector3 from, Vector3 to, Transform topMark)
+        {
+            climbing = true;
+            var a = hero.Movement.Agent; var t = hero.transform;
+            if (a.isOnNavMesh) a.ResetPath();
+            a.updatePosition = false;
+            Core.GameInput.GameplayBlocked = true;
+            Vector3 s = t.position, e = to + Vector3.up * a.baseOffset;
+            bool up = e.y > s.y;
+            Vector3 top = topMark != null ? topMark.position : (up ? e : s) + Vector3.up * 0.3f;
+            Vector3 low = up ? s : e;
+            Vector3 toWall = Flat(top - low).normalized;
+            Vector3 foot = low + toWall * 0.8f; foot.y = low.y;
+            Vector3 over = top + Vector3.up * 0.3f;
+            var path = up ? new[] { s, foot, top, over, e } : new[] { s, over, top, foot, e };
+            var pace = up ? new[] { 4f, 1.6f, 2f, 3f } : new[] { 3f, 2f, 2.2f, 4f };
+            for (int k = 0; k + 1 < path.Length; k++)
+            {
+                bool rungs = (up && k == 1) || (!up && k == 2);
+                yield return Move(t, path[k], path[k + 1], pace[k], rungs ? toWall : Flat(path[k + 1] - path[k]),
+                                  rungs ? Audio.SfxKind.StepWood : Audio.SfxKind.StepStone, rungs ? 0.32f : 0.7f);
+            }
+            a.Warp(to);
+            a.updatePosition = true;
+            Core.GameInput.GameplayBlocked = false;
+            climbing = false;
+            nextAim = 0f;
+        }
+
+        void FindLadders()
+        {
+            ladders.Clear();
+            foreach (var l in Object.FindObjectsByType<Unity.AI.Navigation.NavMeshLink>(FindObjectsSortMode.None))
+            {
+                if (l.name != "Ladder") continue;
+                Vector3 a = l.transform.TransformPoint(l.startPoint), b = l.transform.TransformPoint(l.endPoint);
+                var top = l.transform.Find("Top");
+                ladders.Add(a.y < b.y ? (a, b, top) : (b, a, top));
+            }
+        }
+
+        void StopLeading()
+        {
+            UI.QuestCompass.Leading = false;
+            Survival.HeroSurvival.FatigueHeld = false;
+            Interaction.PlayerInteraction.Refuse = null;
         }
 
         // a full-screen black for the catch (the HUD's own canvas stays)
@@ -280,6 +427,7 @@ namespace Ashvale.City
 
         void Finish(bool reached)
         {
+            StopLeading();
             StopCrossings();
             if (heroAgent != null) heroAgent.autoTraverseOffMeshLink = true;
             if (ChaseRoofs.Current != null) ChaseRoofs.Current.Close();
@@ -294,7 +442,7 @@ namespace Ashvale.City
         {
             if (Current == this)
             {
-                Current = null; HeroInventory.ItemsLocked = false; Skills.SkillCaster.LockedReason = null;
+                Current = null; HeroInventory.ItemsLocked = false; Skills.SkillCaster.LockedReason = null; StopLeading();
                 if (heroAgent != null) heroAgent.autoTraverseOffMeshLink = true;
                 if (ChaseRoofs.Current != null) ChaseRoofs.Current.Close();
             }

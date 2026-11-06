@@ -320,8 +320,21 @@ namespace Ashvale.World
             EventBus.Publish(new SceneLeavingEvent { targetScene = TitleScene });
             yield return new WaitForSecondsRealtime(fadeOutSeconds + 0.1f);
             foreach (var es in GetComponentsInChildren<UnityEngine.EventSystems.EventSystem>()) es.enabled = false;   // the title scene's one takes over
+            BlackUntilLoaded();
             SceneManager.LoadScene(TitleScene);
             Destroy(gameObject);
+        }
+
+        /// <summary>The rig's camera goes with the rig, and the title takes a moment to load: in between nothing rendered
+        /// ("no cameras rendering", 2026-11-06, the user). A black camera holds the screen until the next scene is in.</summary>
+        static void BlackUntilLoaded()
+        {
+            var bridge = new GameObject("Loading Camera").AddComponent<Camera>();
+            bridge.clearFlags = CameraClearFlags.SolidColor; bridge.backgroundColor = Color.black;
+            bridge.cullingMask = 0; bridge.depth = -100f;
+            DontDestroyOnLoad(bridge.gameObject);
+            void Loaded(Scene s, LoadSceneMode m) { SceneManager.sceneLoaded -= Loaded; if (bridge != null) Destroy(bridge.gameObject); }
+            SceneManager.sceneLoaded += Loaded;
         }
 
         // ---------------- saving and loading ----------------

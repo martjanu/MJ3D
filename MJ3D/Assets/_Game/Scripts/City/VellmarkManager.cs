@@ -81,6 +81,7 @@ namespace Ashvale.City
                 var spawn = SpawnPoint.Find(id) ?? SpawnPoint.Find(GameSession.ArriveChapter5);
                 if (spawn != null) GameSession.PlaceHero(Ground(spawn.transform.position), spawn.transform.eulerAngles.y);
             }
+            placed = true;   // the city's clock-driven story may run now (it must not start the chase before the hero stands here)
             // rowed in from the galleon: the chapter's last scene plays here, in the real city
             if (id == Cinematics.HarbourCutscene.Arrival) { if (session != null) session.Arrived(null, null); yield return null; Cinematics.HarbourCutscene.Play(); yield break; }
             bool first = session != null && !session.Flags.Has(ArrivedFlag);
@@ -108,9 +109,13 @@ namespace Ashvale.City
 
         static VellmarkMap.District DistrictOf(Hero h) => h != null ? VellmarkMap.DistrictAt(new Vector2(h.transform.position.x, h.transform.position.z)) : VellmarkMap.District.None;
 
+        /// <summary>The hero has been put where he arrives (or where the save had him). Until then the ticks wait: on a
+        /// load, RulersDay.Tick ran a frame before this and began the chase, then the load moved the hero away (2026-11-05).</summary>
+        bool placed;
+
         void Update()
         {
-            if (Time.time < nextCheck) return;
+            if (!placed || Time.time < nextCheck) return;
             nextCheck = Time.time + 0.5f;
             GuildJobs.Tick();
             RulersDay.Tick();

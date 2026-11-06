@@ -79,6 +79,7 @@ namespace Ashvale.UI
         public override void Open()
         {
             base.Open();
+            UIFactory.TopLeft(status.rectTransform, 0f, 176f, W, 40f); status.fontSize = 15; status.alignment = TextAnchor.MiddleCenter;   // back below the game after a result
             running = false; tug = 0.5f; elapsed = 0f; pos = 0f; dir = 1f; NewZone();
             pull.gameObject.SetActive(false); startButton.gameObject.SetActive(true);
             status.text = "Press Pull! while the marker is in the green. Push Hob's arm all the way down. Prize: " + Prize + " gold.";
@@ -101,6 +102,7 @@ namespace Ashvale.UI
         protected override void Update()
         {
             base.Update();
+            if (IsOpen && closeAt > 0f && Time.unscaledTime >= closeAt) { closeAt = -1f; Close(); return; }
             if (!IsOpen || !running) return;
             float dt = Time.unscaledDeltaTime;
             elapsed += dt;
@@ -123,12 +125,24 @@ namespace Ashvale.UI
         void End(bool won)
         {
             running = false;
-            FestivalGames.Prize(won ? Mathf.RoundToInt(Prize) : 0, won ? "Hob's knuckles hit the table. The crowd roars." : "Your knuckles hit the table. Hob grins.");
-            Close();
+            ShowResult(FestivalGames.Result(won ? Mathf.RoundToInt(Prize) : 0, won ? "Hob's knuckles hit the table. The crowd roars." : "Your knuckles hit the table. Hob grins.",
+                                            "Pull while the marker is in the green: push his arm all the way down to win."));
         }
+
+        /// <summary>The result stays up, big, for a few seconds (or till you close the window), then the window goes.</summary>
+        void ShowResult(string text)
+        {
+            status.supportRichText = true; status.alignment = TextAnchor.MiddleCenter; status.fontSize = 20;
+            status.horizontalOverflow = HorizontalWrapMode.Wrap; status.verticalOverflow = VerticalWrapMode.Overflow;
+            UIFactory.TopLeft(status.rectTransform, 0f, 0f, W, 216f);   // over the game itself, where the eye is
+            status.text = text;
+            closeAt = Time.unscaledTime + 4.5f;
+        }
+        float closeAt = -1f;
 
         public override void Close()
         {
+            closeAt = -1f;
             if (running) { running = false; Core.UIMessageEvent.Show("You let go. Hob shrugs and keeps your fee."); }
             base.Close();
         }

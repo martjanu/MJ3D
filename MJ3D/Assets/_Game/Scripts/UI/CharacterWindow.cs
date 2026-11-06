@@ -42,6 +42,7 @@ namespace Ashvale.UI
         Button[] plusButtons;
         UIBar xpBar;
         bool dirty;
+        int shownHands = -1;
         readonly StringBuilder sb = new StringBuilder(256);
 
         protected override string WindowTitle => "Character";
@@ -118,7 +119,9 @@ namespace Ashvale.UI
                 var v = ItemSlotView.Create(grid[i].ToString(), c, s);
                 ((RectTransform)v.transform).anchoredPosition = new Vector2(x, -y);
                 var slot = grid[i];
-                v.Clicked += _ => inv.Unequip(slot);
+                if (slot == WornSlot.Weapon || slot == WornSlot.OffHand)   // in the Pit: the two hands (HandsOverride)
+                    HandsOverride.Wire(v, slot == WornSlot.Weapon ? HandPlace.Main : HandPlace.Off, () => inv.Unequip(slot));
+                else v.Clicked += _ => inv.Unequip(slot);
                 gear[i] = v;
                 var cap = UIFactory.Text("Caption", c, Equipment.Label(slot), 12, new Color(1f, 1f, 1f, 0.55f));
                 UIFactory.TopLeft(cap.rectTransform, x - 6f, y + s + 1f, s + 12f, 15f);
@@ -161,7 +164,7 @@ namespace Ashvale.UI
             base.Update();
             if (!IsOpen || hero == null) return;
             if (skillsMode) { if (Time.frameCount % 20 == 0) skills.Refresh(); return; }
-            if (dirty) Refresh();
+            if (dirty || shownHands != HandsOverride.Version) Refresh();
             xpBar.Set(hero.Stats.Xp, hero.Stats.XpToNext);
         }
 
@@ -172,7 +175,8 @@ namespace Ashvale.UI
             var st = hero.Stats;
             levelText.text = "Level " + st.Level;
             xpBar.Set(st.Xp, st.XpToNext);
-            for (int i = 0; i < gear.Length; i++) if (gear[i] != null) gear[i].Set(inv.Gear[grid[i]]);
+            shownHands = HandsOverride.Version;
+            for (int i = 0; i < gear.Length; i++) if (gear[i] != null && !HandsOverride.Show(gear[i])) gear[i].Set(inv.Gear[grid[i]]);
 
             int pts = st.UnspentPoints;
             pointsText.text = pts > 0 ? pts + (pts == 1 ? " point to spend" : " points to spend") + (st.AttributeCap > 0 ? "  (up to " + st.AttributeCap + " each)" : "") : "";

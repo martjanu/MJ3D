@@ -79,6 +79,20 @@ MonoBehaviour:
       - kind: 11
         key: nyx_feed_off
         value: 0
+    - text: Give her what's in my first pocket.
+      next: care
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_feed_pocket1
+        value: 0
+    - text: Give her what's in my second pocket.
+      next: care
+      conditions: []
+      effects:
+      - kind: 11
+        key: nyx_feed_pocket2
+        value: 0
     - text: How are you holding up?
       next: care
       conditions: []

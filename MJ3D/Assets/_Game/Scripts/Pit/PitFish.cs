@@ -59,7 +59,7 @@ namespace Ashvale.Pit
             Audio.PitSounds.FishCaught(transform.position);
             if (Random.value >= CatchChance) { dart = 1f; UIMessageEvent.Show("Your hand closes on black water. It's gone — then back, circling.", new Color(0.75f, 0.8f, 0.85f)); return; }
             var fish = new DishData { id = PitItems.BlindFish, portions = Portions, poison = Poison, sector = -1 };
-            if (PitItems.Take(manager.World.Data, fish) == null) { UIMessageEvent.Warn("Your hands are full."); return; }
+            if (PitItems.Take(manager.World.Data, fish) == null) { UIMessageEvent.Warn("Your hands and pockets are full."); return; }
             UIMessageEvent.Show("You have it: a blind fish, pale and cold, still twisting.", new Color(0.8f, 0.85f, 0.9f));
             manager.HandsChanged();
             PitStory.Mark(PitStory.FishCaught);

@@ -93,8 +93,8 @@ namespace Ashvale.EditorTools
             dso.FindProperty("sun").objectReferenceValue = sun; dso.FindProperty("sunYaw").floatValue = -30f;
             dso.FindProperty("pitchBlackNights").boolValue = false; dso.FindProperty("dayIntensity").floatValue = 1.4f;
             dso.FindProperty("noonColor").colorValue = new Color(1f, 0.97f, 0.9f); dso.FindProperty("lowSunColor").colorValue = new Color(1f, 0.62f, 0.42f);
-            dso.FindProperty("moonColor").colorValue = new Color(0.45f, 0.55f, 0.85f); dso.FindProperty("moonIntensity").floatValue = 0.08f;
-            dso.FindProperty("ambientDay").colorValue = new Color(0.5f, 0.55f, 0.62f); dso.FindProperty("ambientNight").colorValue = new Color(0.03f, 0.035f, 0.06f);
+            dso.FindProperty("moonColor").colorValue = new Color(0.45f, 0.55f, 0.85f); dso.FindProperty("moonIntensity").floatValue = 0.03f;   // the edges of the city go dark at night; the lamps light the streets (the user, 2026-11-06)
+            dso.FindProperty("ambientDay").colorValue = new Color(0.5f, 0.55f, 0.62f); dso.FindProperty("ambientNight").colorValue = new Color(0.012f, 0.014f, 0.026f);
             dso.FindProperty("skyDay").colorValue = new Color(0.6f, 0.72f, 0.86f); dso.FindProperty("skyDusk").colorValue = new Color(0.85f, 0.55f, 0.4f); dso.FindProperty("skyNight").colorValue = new Color(0.01f, 0.015f, 0.035f);
             dso.FindProperty("fogStart").floatValue = 60f; dso.FindProperty("fogEnd").floatValue = 320f;
             dso.ApplyModifiedPropertiesWithoutUndo();

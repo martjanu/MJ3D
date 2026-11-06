@@ -4747,3 +4747,228 @@ and there is no extra chop.
 - What's left: backlog 49–53 (Blender clips for hugging, crying and the rest; a rigged snake; two-part creature legs;
   the Chapter IV rigs; watching the cutscenes).
 - **Approved by the user (2026-11-04, "Approve")**: the new moves as shown on the review sheet.
+
+## 2026-11-05: Chapter V bug: the chase began far from the arena (Chapter V session; found in the user's game)
+- Found in the user's game: after Ezra's attack in the final, the city chase began with the hero at (798.7, −7.3), off the NavMesh, about 600 m
+  from the chase's first light. "Caught" sent him back there, so the chase couldn't be played. The game coding session
+  rescued that game by hand.
+- **Two fixes:**
+  - `CityChase.Start` puts the hero in the arena, where Ezra's attack stands him (`StartPlace`), unless he is already
+    in the ring. The chase's start and every "Caught" reset are there.
+  - On a load, `VellmarkManager.Update` used to run `RulersDay.Tick` a frame before its `Start` placed the hero. The
+    chase began, then the load moved the hero to the save's spot, or to the pier when that spot had no NavMesh. The
+    ticks now wait until the hero has been placed (`placed`).
+- Play-tested on slot 4: a copy of slot 1 with the attack's flags and the hero saved at (798.7, −7.3). The load
+  starts the chase with the hero in the arena at (39.5, 112.5), on the NavMesh, and the reset point is the same. The
+  user's saves were read-only during the test and compare unchanged; slot 4 was deleted. EditMode 319/319.
+- The user's slot 1 itself (saved 22:16, in a Vellmark building) has no attack flags, so its next load doesn't start the
+  chase.
+- **Same day, the user: "take away the quest arrow and make it so you follow an arrow, not a point":**
+  - While the chase runs, the tracked quests' arrows step aside. One gold arrow, the quest arrow's look, labelled
+    "Run" and the metres, points at the next chase spot. It sits over the spot when the spot is on screen, and at the
+    screen's edge otherwise. It isn't clickable to walk.
+  - Implemented as `UI.QuestCompass.Leading` / `LeadAt` / `LeadTitle`, set by `CityChase.ShowMarker` and cleared by
+    `StopLeading` (the end, `Finish`, `OnDestroy`). It shows even without the map of Vellmark.
+  - The glowing ground patch and its light are gone. The opening line now says "follow the arrow".
+  - Play-tested on slot 4: the chase started in the arena with one "Run · 20 m" arrow, no quest arrows and no glow.
+    At the first spot the arrow moved on to the next. EditMode 319/319; the user's saves compare unchanged.
+- **Later the same evening (the user), stopped mid-way, to continue tomorrow:**
+  - **No tiring in the chase** (the user: "when the guards are chasing"; a collapse there killed the hero and the
+    tournament came round again). `Survival.HeroSurvival.FatigueHeld` is set by `CityChase.Start` and cleared by
+    `StopLeading`; hunger goes on as usual.
+  - **A roof spot looked unreachable:** the user stood on the ground under the roofs while spot 10 was up on them.
+    Every spot is on the NavMesh and each one is reachable from the one before. The hero had come down off the roofs
+    and the chase didn't notice. Their game was helped by hand: the hero was put at the ladder's foot (spot 9).
+  - **The arrow now finds the ladder** (the user's choice over an automatic reset): with the next spot on another
+    level (more than 2.5 m up or down), it points at the ladder end on your own level that you reach soonest by
+    NavMesh path, labelled "Climb" or "Down".
+  - 2026-11-06: EditMode 319/319. Play-tested on slot 4:
+    - during the chase `FatigueHeld` is on and fatigue stood still (0.129 → 0.129);
+    - with the hero on the street under the roofs and spot 10 up on them, the arrow read "Climb" and pointed at the
+      ladder's foot (-40.9, 52.9).
+    The user's saves compare unchanged; slot 4 was deleted.
+
+## 2026-11-06: Chapter V: Ruler's Day's market and games, a dark night city, no tournament spoilers, a bigger job board (Chapter V session; the user's list)
+- **The chase:** fatigue is set to half when it starts and held there (the user: "let it stay at 50").
+- **Night** (`VellmarkBuilder`, `CityKit.Lamp`, and the Vellmark scene patched directly):
+  - the moon is 0.08 → 0.03 and the night ambient (0.03, 0.035, 0.06) → (0.012, 0.014, 0.026), so the city's edges
+    go dark;
+  - the 113 street lamps are 3.6 → 4.6 bright and reach 13 → 15 m, so the streets are pools of light.
+  - Forward+ (no per-object light limit) was already on.
+- **No spoilers:** the Ruler's Day quest steps no longer name your opponents ("Day 2, 9 bells: Round One (the herald at the
+  arena gate names your opponent)", "…the quarter-final", "…the semi-final", "Day 3, 15 bells: the final"). After the
+  semi-final, the message no longer names Rennick. Changed in the asset and in `VellmarkAct3`.
+- **Job board** (`UI/JobBoardWindow`): 840 wide (was 600), rows 124 high, text 19 pt (was 14), buttons 18 pt.
+- **Ruler's Day market** (`Editor/VellmarkFestivalMerchants`, called by `VellmarkAct3Festival`):
+  - The square's ring has 14 stalls, and 8 of them have stallholders. The festival used to add 6 stalls squeezed in behind the ring
+    (the user: "random, behind other stalls"). Those are gone.
+  - Now the festival's sellers keep the ring's 6 empty stalls, so on Ruler's Day all 14 are kept (play-checked):
+    - Mother Pell's griddle;
+    - **Corvo Lir**, swordsmith of Port Lir: Lir Longsword (26 dmg, Str +4), Corsair's Sabre (16, crit 6 %, Dex +2),
+      Tidecaller Staff (mana +40, regen +0.8);
+    - **Ingrid Highmoor**, armourer: Scale Hauberk (armour 11, HP +30), Plumed Helm (5), Gauntlets (4, Str +2), Riding
+      Boots (4, Dex +2);
+    - **Esmé Faraday**, jeweller: Lion Amulet (Str +3, Vit +3), Moonstone Pendant (Int +4, mana +30), Hawk's-Eye Charm
+      (Dex +3, crit 3 %);
+    - **Aldous Fen**, alchemist: Greater Healing / Mana Draughts and others;
+    - **Hassan Saffar**, spice trader: spiced wine, fig cake, saffron bread, dates, tea.
+  - The gear is one step above anything else sold in Vellmark, a little under the semi-final's prizes. It costs
+    480–900 g, and the weapons need 12 of their role's attribute. All new ids (`item_c5_fest_*`, `item_fest_*`,
+    `shop_vm_fest_*`, `npc_c5_fest_*`).
+  - **Blender models** for the 10 pieces of gear:
+    - worn: `worn_gear.py` + `worn_gear_items.json` → `Art/Resources/Worn/item_c5_fest_*.fbx`; previews
+      `Blender/previews/fest_worn_*.png`;
+    - held: `Blender/tools/c5_fest_weapons.py` → `Art/Resources/HeldWeapons/`; preview `c5_fest_weapons.png`.
+    - **Approved by the user** (2026-11-06), as they are.
+- **Games:**
+  - The result no longer vanishes as a small toast. It stays big over the game for 4.5 s ("YOU WIN!" / "NO PRIZE",
+    what you scored, what it takes to win), with a cheer and coins or a groan (`FestivalGames.Result`).
+  - **A third game: Nimble Nell's cups** (`UI/ShellGameWindow`, action `vm_shell`, `npc_c5_cups`). You find the pea in
+    three rounds, each faster than the last. You can take your winnings after any round: 9, 18, or the 45 g purse.
+  - Her stall is north of the games, clear of the market ring.
+- **Crowds:**
+  - `NpcSpot.spread` (new) is a place several people share. Each stands somewhere of their own round it, the same each
+    time (`NpcBrain.SpotPos`).
+  - `Editor/VellmarkCrowds` sets the spread on shared street spots (not homes, doors, stalls or work spots).
+  - The festival's visitors now watch the games from `vm_fest_crowd` (3.5 m spread), not from the keepers' own spots.
+    Play-checked: the six stood apart.
+- Rebuilt with "Add Act 3 (Ruler's Day) to the open Vellmark". The user's saves were read-only during the tests and
+  compare unchanged. EditMode 319/319.
+- **Not play-tested:** the games' new result screen, Nell's cups, and how the night looks out at the city's edge (only one
+  street was checked at night).
+- **Later the same day (the user): the chase.**
+  - Nothing can be used while it runs: no talking, no job board, no doors. It says "No time — run!", through the new
+    hook `Interaction.PlayerInteraction.Refuse`, which `CityChase` sets and clears.
+  - **Hunger too stands still at 50 %** (`HeroSurvival.FatigueHeld` now holds both). Nothing builds or recovers while
+    it's on.
+  - **A story save when the chase starts** (`SaveCheckpoint`, "Game saved"): the hero is in the arena with the attack's
+    flag set, so a load or a death starts the chase again, not the final. Every other save stays off while it runs.
+  - Play-tested on slot 4: the slot was saved at the chase's start in the arena with `ch5_ezra_attack_seen`; fatigue and
+    food stood at 0.500; talking to Mira was refused with "No time — run!". EditMode 319/319; the user's saves compare
+    unchanged; slot 4 was deleted.
+- **Same day, later (the user: "I can't climb up"):** at the chase's first ladder (spot 9 → 10, onto the roofs) the hero
+  stood at the ladder's foot and never went up. A click on the roof most likely doesn't reach it as walkable ground. The
+  user's game was helped by hand: the hero was put on the roof at the ladder's top.
+  - **The fix is written but parked** (`scratchpad/ladder/CityChase.fixed.cs`), because the user was in Play mode with
+    "Recompile and continue playing" on. At a ladder's end on your level, with the next spot on the other level, the
+    hero climbs by himself (`CityChase.ClimbIfAtLadder` / `Climb`: the same hand-over-hand path as the links, input held,
+    no catching halfway up).
+  - Installed after the user stopped.
+  - **When you're caught, the clock goes back too** (the user): the time you reached the last spot is kept
+    (`safeMinutes`) and restored with the position.
+  - Play-tested on slot 4: walking to spot 9 (the ladder's foot) climbed the hero onto the roofs by himself. The arrow
+    then read "Run" to spot 10. Two hours added and a catch set the clock back to the spot's time, and he climbed again
+    from the foot. A guard followed onto the roofs (crossing a jump towards him). EditMode 319/319; the user's saves
+    compare unchanged; slot 4 was deleted.
+  - The route after the climb (the user asked): spots 10–15 across the roofs (two jumps and the plank), 16 down the far
+    ladder into the alley, 17 the end, where Captain Hask waits (the capture and Chapter V's end).
+- **Later (the user): the end of the chase, and the final.**
+  - **The five things are hidden before the capture plays**, not after it. At the last spot the guards are taken away,
+    so they used to keep swinging while you chose. The Keep-Five window opens, and the capture scene plays once you
+    choose (`CityChase.TheEnd` → `RulersDay.KeepForThePit`). `RulersDay.Captured` then uses that choice and doesn't ask
+    again.
+  - **Moving at the start of a Ruler's Day bout:** the herald's intro starts the fight from its own ending. The base
+    cutscene then put back the input-held state it had found from the preparation stage, and cleared the fight music,
+    so the hero stood still until Esc. `DuelController.AfterTheIntro` now frees input and starts the Boss music once
+    the intro has really ended.
+  - Play-tested on slot 4:
+    - the final's intro, skipped, left input free with the Boss music;
+    - reaching the chase's last spot opened the Keep-Five window with no enemy active and no scene yet;
+    - "Keep these" played the capture, then the chapter's end card, without a second window.
+  - EditMode 319/319; the user's saves compare unchanged; slot 4 was deleted.
+  - Noticed: the user's slot 1 is now at Chapter V's end (`ch5_caught`).
+
+## 2026-11-06: Chapter VI: the prisoner's full set (Chapter VI session; the user)
+The user: the prisoner's rags must show on the hero and in the inventory as a full prisoner set, and none of it comes off.
+- **Every slot he can wear except the two hands** (those stay free for the Pit's hands: weapons, the lamp, food). The user approved the list, then the models.
+  - Helmet `item_prisoner_head_rag`, Face `item_prisoner_mouth_rag`, Chest `item_prisoner_rags` (as before).
+  - Gloves `item_prisoner_manacles` (rusted cuffs, a few links of the snapped chain), Boots `item_prisoner_foot_wraps`.
+  - Amulet `item_prisoner_tag` (a tin plate with his number), Rings `item_prisoner_twine_ring` + `item_prisoner_nail_ring`.
+  - All `cannotRemove` (stuck in the Pit; from Chapter VII they come off like the rags, unchanged), value 0, armour 0–1, light.
+  - The ids are new and permanent. `PitItems.PrisonerSet` lists them.
+- **Items:** `PitBuilder.MakeRags` makes all eight (`MakeSetPiece`). It has its own menu, "Ashvale/Chapter VI/Make the prisoner's set (items)", so the Pit scene needn't be rebuilt. Assets are in `Data/Items/Pit`, added to `GameDatabase`.
+- **Dressing** (`PitManager.DressAsPrisoner`):
+  - Thrown in: whatever else is in those slots comes off, and the whole set goes on.
+  - Loading a Pit save from before the set (not escaped): only the missing pieces go on, into empty slots.
+- **Models:** `Blender/tools/worn_gear.py` (new branches in hat/face/glove/boot/neck) and `worn_gear_items.json` give 5 new `Art/Resources/Worn/*.fbx`. The rings have no model, like every ring.
+  - Previews: `Blender/previews/worn_pit_set_{34,front,back}.png` and `worn_pit_item_prisoner_*.png`.
+- **Not done:** no icons. The slots show the short labels (HR, MR, RG, MN, FW, NO, TW, NL), as the rags always did.
+- **Checked:**
+  - A test game on slot 4, thrown into the Pit: all 8 slots filled and stuck; 38 model pieces on the hero; the character window shows them all.
+  - EditMode 320/320 (new `PitTests.ThePrisonersSet_FillsEverySlotButTheHands_AndNoneComesOff`).
+  - Saves are byte-identical (they were read-only during the test). Slot 4 deleted, slot 1 set, Title open.
+
+## 2026-11-06 (later): Chapter VI fixes from the user's play: the hidden hero, auto-save, hands and pockets, icons, darker scenes
+- **The black Pit (the user's game):**
+  - Chapter V's end hides the hero (`RulersDay.ShowEnd`, "in the cart"), and "Continue to Chapter VI" travelled with him hidden.
+  - In the Pit `Hero.Current` was null, so the Pit took no spells (the old Q W E R stayed), gave no rags, saved nothing (the title stayed on Chapter V), and the camera showed black.
+  - Fix: `PitManager.Awake` → `WakeHiddenHero()`: the hidden hero wakes, with his agent off until he's placed.
+- **Auto-save at once:** a new Pit saves as soon as it's set up (`PitScenes.Checkpoint()` before the arrival scene). The title then shows Chapter VI (checked: `SavedChapter() == 6` right after).
+- **The head rag sat over the eyes, and the nose poked through the mouth rag** (seen in a close-up). Both are refitted (`worn_gear.py`) and re-exported; face close-ups are in `Blender/previews/worn_pit_face*.png`.
+- **Icons, all new and drawn by `Blender/tools/pit_icons.py`** (signed-distance shapes, no downloads, the user's wish: one style, none repeated). `PitTests` checks that each exists and none is shared.
+  - The 5 Pit spells, in the badge style (they were white squares).
+  - The 8 set pieces, in the item style.
+  - 19 Pit things: 7 dishes, the blind fish, the meat from the dead, the jug, the antidote, the healing potion, 4 scrolls each with its own mark, and the shiv, bone club and chain.
+  - Contact sheet: `Blender/previews/pit_icons.png`.
+- **Hands and pockets** (the user: the old panel is "ugly UI", the hands are the C window's Main/Off, the two quick slots are pockets, no more slots; the user's answers):
+  - New `UI/HandsOverride` (`HandPlace` Main/Off/Pocket1/Pocket2, `IHands`). While it's set, the C window's Weapon/Off-hand slots and the HUD's two quick slots show those places.
+  - Click uses the thing, right click puts it down, drag moves it (a swap). A weapon stays in the main hand.
+  - Keys 1 / 2 use the pockets (`HeroInventory` leaves them alone in the Pit).
+  - `PitHandsHud` now implements `IHands` and keeps only the board button. The old panel is gone.
+  - `PitThings` makes run-time item definitions so the Pit's things can be drawn: name, tooltip, icon.
+  - Data: `PitData.heroPocket1/2` (new fields; older saves load with empty pockets).
+  - `PitItems.Take` order: a weapon goes to the main hand; anything else to a free pocket, then the off hand, then the main hand. Also new: `Move`, `Drop(place)`, `UseOne(place)`.
+  - Nyx gets two more choices: "Give her what's in my first/second pocket" (`nyx_feed_pocket1/2`; builder + `dlg_pit_nyx.asset`).
+- **The scenes' light falls with depth** (the user: "deeper, less and less light; at the bottom completely dark"):
+  - `PitScene.FillLight` = 0.9 × (`PitScenes.LightAt`)², following the floor in view. It is 0 at the Bottom.
+  - The stage scenes' extra light (Bottom 2.6, Hungry 1.4, Rot 1.1, from 2026-10-28) is gone. At the Bottom only Nyx's eyes, the nest lamp and Ember light the scene.
+  - Not yet watched at the Bottom.
+- **Checked** on a copy of the user's own slot (Chapter V's end) in slot 4: card → Continue → Pit.
+  - The hero is visible and in the full set, the spells are gone, the save was written at once (title chapter 6), and the old panel is gone.
+  - The C window shows the set and the hands; the quick slots show the pockets. Take, swap, refused weapon move and put down all work.
+  - Drinking was interrupted by a rat's bites, as designed.
+  - EditMode: the full run was 320/321 (the one failure was the Nyx-actions test, which needed the two new choices); after that fix `PitTests` 25/25.
+  - The user's saves are byte-identical (read-only during the tests); slot 4 deleted, slot 1 set, Title open.
+
+## 2026-11-06 (evening): Chapter VI: a loot window, hover info, Save & Quit's blank frame (the user)
+- **Save & Quit showed "no cameras rendering" for a moment**, in every chapter. `QuitToTitle` destroyed the rig and its camera in the same frame as `LoadScene(Title)`, and the title takes a moment to load. A black "Loading Camera" now holds the screen until the next scene is in (`GameSession.BlackUntilLoaded`).
+- **`Pit/PitLootPanel`**, the Pit's loot window, laid out like the game's `LootWindow`. It replaces `PitSectorPanel` (deleted).
+  - Each row has the icon, name and count, a button to eat, drink or read the thing where it lies, and Take. Clicking the row or the icon also takes it. Take all sits at the bottom.
+  - It opens at:
+    - a platform sector (walked up to, or clicked riding);
+    - a body (right-click: its meat, which can be eaten or cut off to carry, plus what fell from its hands within 1.3 m);
+    - a thing on the floor when more lies there (with one alone, the click still just picks it up).
+  - It closes when out of reach, or when a body or floor spot is empty.
+  - `PitBody`: `Interact` opens the window; also `EatHere`, `CutMeat`, `PoisonPerPortion`.
+  - Unchanged: the "ate the dead" mark comes only from eating at the body, not from carried meat (a rat's meat is the same item).
+- **Hover shows the numbers** (`PitThings.Tell`; the user chose to always show the poison):
+  - portions, and +50 % food per portion;
+  - drinks, and +35 % water per drink;
+  - the antidote's 40 % and the healing potion's 50 %;
+  - the spell a scroll teaches;
+  - "Clean." or "Gone off: +X % poison each".
+  - New `ItemDefinition.plainTooltip` (run-time only) drops the weight, price and bag-click lines for the Pit's things.
+- **Checked** on a copy of the user's slot 1 (a Pit save) in slot 4:
+  - Three things on the floor opened "On the Floor" with Eat/Read/Take; the tooltip read "3 portions. Each: +50 % food. Gone off: +12 % poison".
+  - Take all filled both pockets and both hands (the scroll stayed: no room).
+  - Quit to title: the loading camera went once the title was in.
+  - Noticed (a test artefact, not a bug): loading a save in the same frame as `CreateRig` lets the starting kit (padded tunic, torch) land after the load. The real Continue waits two frames.
+  - The user's saves are byte-identical; slot 4 deleted, slot 1 set, Title open.
+
+## 2026-11-06 (night): Chapter VI: bigger floors, and the title goes down the shaft (the user)
+- **Every floor is bigger.** The user asked for the walls to move out by as much again as they stood from the hole, and chose a square room.
+  - `PitRoom.RoomHalf` 7 → 11.4: the room is 22.8 m (was 14); the gap to the walls is 9.2 / 8.4 m (was 4.8 / 4). The hole and the platform are unchanged.
+  - Spots laid out for the old room spread with it (`PitRoom.Spread`, ×11.4/7): the kitchen tables and light, the guards' and cooks' spots, the default arrival spot, the stand-in figures.
+  - Spots against a wall are now measured from `RoomHalf`: Nyx's nest (RH − 1.3 in the corner), the ovens, sacks, barrels, hanging meat, candles, sconces, wall writing, the dressing's wall spots, stakes, bodies, pools.
+  - The kit (`Blender/tools/pit_kit.py`, `RH = 11.4`): the flagstone grid is generated out to the walls (`_lines`) instead of the old fixed ±7 list. `PK_Floor`, `PK_FloorSolid` and `PK_Wall` were re-exported, approved by the user (previews: `Blender/previews/pitkit_room_big_*.png`). `Blender/PitKit.blend` was rebuilt.
+  - Saves: floor items' and prisoners' positions are room-local, so they still lie inside the room. The Bottom's pools are laid out again from the seed.
+  - Checked in play: the NavMesh covers ±10.8 m on floor 1; floor 0 and the Bottom were looked at from above.
+- **The title (a Chapter VI save)** uses new `World/TitlePitDescent`.
+  - The camera goes down the middle of the hole at 5 s a floor (about 6 min 45 s to the Bottom), looking down and turning slowly.
+  - At the Bottom it holds 3 s over the resting platform, then rises to the top in 12 s (eased), holds 2 s, and the loop starts again.
+  - Floors are built as it passes (two above, four below) and taken down behind it.
+  - The light falls with depth on the game's own curve (ambient, sky reflections, any sun). The backdrop's ambient is Flat: the sky's ambient had lit the Bottom.
+  - Checked: about 135–160 fps; the Bottom is black; the climb ends over floor 1.
+  - `TitlePitBackdrop.Build(cam)` no longer builds 1–9 or hangs the platform at floor 4: the platform rests at the Bottom. `TitleScene` leaves the camera alone (`driven`).
+- The user's saves are byte-identical; slot 4 deleted, slot 1 set, Title open.
+- EditMode 322/322.

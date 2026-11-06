@@ -55,8 +55,12 @@ namespace Ashvale.Survival
 
         /// <summary>A story stretch with no sleep allowed (escorting Tobias): tiredness stops here (0.5 = half your energy left).</summary>
         public static float FatigueCap = 1f;
+        /// <summary>A run where tiring would be unfair (Chapter V's chase: a collapse there killed the hero and the
+        /// tournament came round again; the user, 2026-11-05): hunger and tiredness both stand still while this is on
+        /// (the user, 2026-11-06: "the food stops at 50 too").</summary>
+        public static bool FatigueHeld;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCap() => FatigueCap = 1f;
+        static void ResetCap() { FatigueCap = 1f; FatigueHeld = false; }
 
         void OnEnable() => hero.Revived += OnRevived;
         void OnDisable() => hero.Revived -= OnRevived;
@@ -77,8 +81,8 @@ namespace Ashvale.Survival
             // back (the user, 2026-11-01)
             bool city = City.VellmarkManager.Current != null || City.VellmarkInteriors.Current != null;
             bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null && !city) || hero.InSafeZone;
-            float fatigueRate = resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
-            Needs.Tick(Time.deltaTime, HungerRate, fatigueRate);
+            float fatigueRate = FatigueHeld ? 0f : resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
+            Needs.Tick(Time.deltaTime, FatigueHeld ? 0f : HungerRate, fatigueRate);
             if (Needs.Fatigue > FatigueCap) Needs.SetFatigue(FatigueCap);
             if (resting) fatigueWarned = Mathf.Min(fatigueWarned, Level(config.fatigueWarnings, Needs.Fatigue, false));
             UpdatePenalties();

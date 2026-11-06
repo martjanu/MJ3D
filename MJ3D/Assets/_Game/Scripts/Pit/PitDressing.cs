@@ -44,9 +44,9 @@ namespace Ashvale.Pit
             {
                 switch (rng.Range(0, 3))
                 {
-                    case 0: return (new Vector3(RH - 0.1f, y, rng.Range(-5f, 5f)), -90f);
-                    case 1: return (new Vector3(-RH + 0.1f, y, rng.Range(-5f, 5f)), 90f);
-                    default: return (new Vector3(rng.Range(-5f, 5f), y, -RH + 0.1f), 0f);
+                    case 0: return (new Vector3(RH - 0.1f, y, rng.Range(-(RH - 2f), RH - 2f)), -90f);
+                    case 1: return (new Vector3(-RH + 0.1f, y, rng.Range(-(RH - 2f), RH - 2f)), 90f);
+                    default: return (new Vector3(rng.Range(-(RH - 2f), RH - 2f), y, -RH + 0.1f), 0f);
                 }
             }
         }
@@ -127,7 +127,7 @@ namespace Ashvale.Pit
                 if (rng.Chance(0.5f))
                 {
                     bool east = rng.Chance(0.5f);   // the string runs 2.4 m along the wall from its first peg
-                    PitKit.Put(t, "PK_RagLine", new Vector3(east ? RH - 0.1f : -RH + 0.1f, 2.2f, east ? rng.Range(1.6f, 4.5f) : rng.Range(-4.5f, -1.6f)), east ? -90f : 90f);
+                    PitKit.Put(t, "PK_RagLine", new Vector3(east ? RH - 0.1f : -RH + 0.1f, 2.2f, east ? rng.Range(1.6f, RH - 2.5f) : rng.Range(-(RH - 2.5f), -1.6f)), east ? -90f : 90f);
                 }
             }
             else if (rot)
@@ -143,7 +143,7 @@ namespace Ashvale.Pit
             }
             else if (hungry)
             {
-                if (rng.Chance(0.5f)) PitKit.Put(t, "PK_Stakes", new Vector3(rng.Range(-5f, 5f), 0f, -RH + 0.5f), 0f);
+                if (rng.Chance(0.5f)) PitKit.Put(t, "PK_Stakes", new Vector3(rng.Range(-(RH - 2f), RH - 2f), 0f, -RH + 0.5f), 0f);
                 if (rng.Chance(0.7f)) Put(t, at, "PK_BloodStain", rng, 1.2f);
                 if (rng.Chance(0.5f)) Put(t, at, "PK_DragMarks", rng, 2f);
                 if (rng.Chance(0.3f)) Put(t, at, "PK_SheetBody", rng, 2f);
@@ -210,17 +210,17 @@ namespace Ashvale.Pit
         public static void Kitchen(PitRoom room)
         {
             var t = room.transform;
-            for (int i = 0; i < 3; i++) PitKit.Put(t, "PK_Oven", new Vector3(-5.6f, 0f, -4f + i * 2.4f), 90f);
-            PitKit.Put(t, "PK_KitchenTable", new Vector3(-3f, 0f, 4.5f), 0f);
-            PitKit.Put(t, "PK_GuardTable", new Vector3(4.6f, 0f, -4.6f), 0f);
+            for (int i = 0; i < 3; i++) PitKit.Put(t, "PK_Oven", new Vector3(-RH + 1.4f, 0f, -4f + i * 2.4f), 90f);
+            PitKit.Put(t, "PK_KitchenTable", PitRoom.Spread(new Vector3(-3f, 0f, 4.5f)), 0f);
+            PitKit.Put(t, "PK_GuardTable", PitRoom.Spread(new Vector3(4.6f, 0f, -4.6f)), 0f);
             PitKit.Put(t, "PK_ChainMachine", new Vector3(0f, 3.6f, 0f), 0f);
-            PitKit.Put(t, "PK_Sacks", new Vector3(-6f, 0f, 6f), 20f);
-            PitKit.Put(t, "PK_Barrels", new Vector3(-0.6f, 0f, 6.3f), 0f);
-            PitKit.Put(t, "PK_HangingMeat", new Vector3(1.3f, 0f, 6.3f), 0f);   // clear of the staff door's porch
+            PitKit.Put(t, "PK_Sacks", new Vector3(-RH + 1f, 0f, RH - 1f), 20f);
+            PitKit.Put(t, "PK_Barrels", new Vector3(-0.6f, 0f, RH - 0.7f), 0f);
+            PitKit.Put(t, "PK_HangingMeat", new Vector3(1.3f, 0f, RH - 0.7f), 0f);   // clear of the staff door's porch
             PitKit.Put(t, "PK_PotsShelf", new Vector3(-3.2f, 0f, RH - 0.1f), 180f);
             PitKit.Put(t, "PK_KeysBoard", new Vector3(RH - 0.1f, 1.6f, -3f), -90f);
             PitKit.Put(t, "PK_Sconce", new Vector3(RH - 0.12f, 2.45f, 2f), -90f);
-            PitKit.Put(t, "PK_Candles", new Vector3(6.2f, 0f, -6.2f), 0f);
+            PitKit.Put(t, "PK_Candles", new Vector3(RH - 0.8f, 0f, -RH + 0.8f), 0f);
         }
     }
 }

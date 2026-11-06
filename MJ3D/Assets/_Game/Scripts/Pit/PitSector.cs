@@ -6,7 +6,7 @@ namespace Ashvale.Pit
 {
     /// <summary>
     /// One of the platform's 6 sectors. From the floor: right-click it while the platform waits at your floor, the hero
-    /// walks to the hole's edge beside it and the sector's window opens (<see cref="PitSectorPanel"/>). Riding: a
+    /// walks to the hole's edge beside it and the sector's loot window opens (<see cref="PitLootPanel"/>). Riding: a
     /// right-click on it opens the window straight away (<see cref="PitManager"/>).
     /// </summary>
     public class PitSector : MonoBehaviour, IInteractable
@@ -39,7 +39,7 @@ namespace Ashvale.Pit
 
         public void Interact(Hero hero)
         {
-            if (platform != null) PitSectorPanel.Open(platform.Manager, Index);
+            if (platform != null) PitLootPanel.OpenSector(platform.Manager, Index);
         }
     }
 }

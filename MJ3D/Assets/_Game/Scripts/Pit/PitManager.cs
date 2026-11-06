@@ -83,6 +83,22 @@ namespace Ashvale.Pit
             var st = new GameObject("Spawn Staging"); st.SetActive(false); staging = st.transform; staging.SetParent(transform, false);
             actors = new GameObject("Actors").transform; actors.SetParent(transform, false);
             companions = new GameObject("Companions").transform; companions.SetParent(transform, false);
+            WakeHiddenHero();
+        }
+
+        /// <summary>Chapter V's end hides the hero (in the cart, on the road here) and "Continue to Chapter VI" travels with
+        /// him hidden: without him the Pit took no spells, gave no rags, saved nothing and showed black (2026-11-06, the
+        /// user). He wakes before anything here looks for him; his agent stays off until he's placed on the new NavMesh.</summary>
+        static void WakeHiddenHero()
+        {
+            if (Hero.Current != null) return;
+            foreach (var h in FindObjectsByType<Hero>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (h.gameObject.activeSelf) continue;
+                if (h.Movement != null && h.Movement.Agent != null) h.Movement.Agent.enabled = false;
+                h.gameObject.SetActive(true);
+                break;
+            }
         }
 
         void OnDestroy()
@@ -103,17 +119,10 @@ namespace Ashvale.Pit
                 s.PitState = PitWorld.NewPit(s.WorldSeed != 0 ? s.WorldSeed ^ 0x5171 : System.Environment.TickCount);
                 // thrown in: everything he knew of magic is gone with his belongings (the Pit's spells are learned here)
                 if (Hero.Current != null && Hero.Current.TryGetComponent(out Skills.SkillCaster caster)) caster.ForgetAll();
-                // and he's in the prisoner's rags, which don't come off
-                if (Hero.Current != null && Hero.Current.TryGetComponent(out HeroInventory inv) && Services.TryGet(out Items.GameDatabase db))
-                {
-                    var rags = db.FindItem(PitItems.Rags);
-                    if (rags != null && (inv.Gear[Items.WornSlot.Chest] == null || inv.Gear[Items.WornSlot.Chest].Definition != rags))
-                    {
-                        if (inv.Gear[Items.WornSlot.Chest] != null) inv.TakeOffNow(Items.WornSlot.Chest);
-                        inv.WearNow(rags);
-                    }
-                }
+                // and he's in the prisoner's full set, none of which comes off
+                DressAsPrisoner(true);
             }
+            else if (!PitStory.Has(PitStory.Escaped)) DressAsPrisoner(false);   // a save made before the full set: its missing pieces
             World = new PitWorld(s.PitState);
             lastClockDay = s.Clock.Day;
             PitScenes.SnapLight();   // the light of his floor's depth from the first frame (PitScenes.Darkness)
@@ -130,7 +139,11 @@ namespace Ashvale.Pit
             if (PitStory.Has(PitStory.NyxUp) && !PitStory.Has(PitStory.Escaped)) SpawnNyx(SpotOnFloor(HeroFloor), true);
             s.Arrived("The Pit", HeroFloor == 0 ? "Floor 0" : HeroFloor >= World.Bottom ? "The Bottom" : "Floor " + HeroFloor);
             if (PitStory.Has(PitStory.Done)) UI.StoryScreen.ShowChapterSixEnding();   // a save made at the chapter's end
-            else if (!loading) PitScenes.Arrived(this);   // thrown in: he comes to on floor 6
+            else if (!loading)
+            {
+                PitScenes.Checkpoint();   // the chapter saved the moment it's loaded (the user, 2026-11-06), before the arrival scene
+                PitScenes.Arrived(this);   // thrown in: he comes to on floor 6
+            }
         }
 
         // ------------------------------------------------------------------ riders
@@ -139,7 +152,34 @@ namespace Ashvale.Pit
         /// keeps him on the floor he left).</summary>
         class Rider { public PrisonerData p; public int to; public GameObject vis; }
         readonly List<Rider> riders = new List<Rider>();
-        static readonly Vector3[] RiderSpots = { new Vector3(1.3f, 0f, 2.1f), new Vector3(-1.3f, 0f, -2.1f) };
+        /// <summary>Puts him in the prisoner's set (<see cref="PitItems.PrisonerSet"/>). Thrown in (<paramref name="replace"/>):
+        /// whatever was in those slots goes (the Watch took everything already). On a later load: only the pieces he's missing,
+        /// into slots that are empty, so a save from before the full set gets the rest without losing anything.</summary>
+        static void DressAsPrisoner(bool replace)
+        {
+            if (Hero.Current == null || !Hero.Current.TryGetComponent(out HeroInventory inv) || !Services.TryGet(out Items.GameDatabase db)) return;
+            if (replace)
+                foreach (var slot in new[] { Items.WornSlot.Helmet, Items.WornSlot.Face, Items.WornSlot.Chest, Items.WornSlot.Gloves, Items.WornSlot.Boots, Items.WornSlot.Amulet, Items.WornSlot.Ring1, Items.WornSlot.Ring2 })
+                {
+                    var worn = inv.Gear[slot];
+                    if (worn != null && System.Array.IndexOf(PitItems.PrisonerSet, worn.Definition.id) < 0) inv.TakeOffNow(slot);
+                }
+            foreach (var id in PitItems.PrisonerSet)
+            {
+                var d = db.FindItem(id);
+                if (d == null || Wears(inv, id)) continue;
+                var target = inv.Gear.TargetSlot(d);
+                if (target != null && inv.Gear[target.Value] == null) inv.WearNow(d);
+            }
+        }
+
+        static bool Wears(HeroInventory inv, string id)
+        {
+            for (int i = 0; i < Items.Equipment.SlotCount; i++) { var w = inv.Gear[(Items.WornSlot)i]; if (w != null && w.Definition.id == id) return true; }
+            return false;
+        }
+
+        static readonly Vector3[] RiderSpots ={ new Vector3(1.3f, 0f, 2.1f), new Vector3(-1.3f, 0f, -2.1f) };
 
         /// <summary>Riding now (the scenes look at the first).</summary>
         public Transform RiderOnBoard => riders.Count > 0 && riders[0].vis != null ? riders[0].vis.transform : null;
@@ -305,7 +345,7 @@ namespace Ashvale.Pit
         Vector3 SpotOn(int floor, Vector3? near)
         {
             var c = transform.position + new Vector3(0f, FloorY(floor), 0f);
-            var want = near ?? c + new Vector3(-4.5f, 0f, -4.5f);
+            var want = near ?? c + PitRoom.Spread(new Vector3(-4.5f, 0f, -4.5f));
             want.y = c.y;
             return UnityEngine.AI.NavMesh.SamplePosition(want, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : want;
         }
@@ -502,7 +542,7 @@ namespace Ashvale.Pit
             var ray = GameInput.MouseRay(cam);
             if (Physics.Raycast(ray, out var hitS, 200f, 1 << interactLayer, QueryTriggerInteraction.Ignore) && hitS.collider.TryGetComponent(out PitSector sec))
             {
-                PitSectorPanel.Open(this, sec.Index);
+                PitLootPanel.OpenSector(this, sec.Index);
                 return;
             }
             if (run != Run.Stopped) return;
@@ -538,6 +578,7 @@ namespace Ashvale.Pit
         public void HandsChanged()
         {
             Version++;
+            UI.HandsOverride.Changed();
             PitHero.SyncWeapon(Hero.Current, World.Data);
         }
 
@@ -547,12 +588,14 @@ namespace Ashvale.Pit
             if (rooms.TryGetValue(HeroFloor, out var r)) r.ShowFloorItems(World);
         }
 
-        /// <summary>Put a hand's thing down: back on the platform if he rides it, else on the floor at his feet.</summary>
-        public void PutDown(bool main)
+        public void PutDown(bool main) => PutDown(main ? UI.HandPlace.Main : UI.HandPlace.Off);
+
+        /// <summary>Put a hand's (or a pocket's) thing down: back on the platform if he rides it, else on the floor at his feet.</summary>
+        public void PutDown(UI.HandPlace place)
         {
             var hero = Hero.Current;
             if (hero == null || PitHero.Busy) return;
-            var it = PitItems.Drop(World.Data, main);
+            var it = PitItems.Drop(World.Data, place);
             if (it == null) return;
             if (Aboard)
             {
@@ -875,6 +918,7 @@ namespace Ashvale.Pit
             if (guardDef == null) return;
             bool alone = NyxCompanion.Current == null;
             var spots = new[] { new Vector3(4.6f, 0f, -3.4f), new Vector3(5.5f, 0f, -5.5f), new Vector3(-2f, 0f, 5.5f), new Vector3(3f, 0f, 3f), new Vector3(-5f, 0f, 0f) };
+            for (int s = 0; s < spots.Length; s++) spots[s] = PitRoom.Spread(spots[s]);   // laid out for the old 14 m room
             for (int i = 0; i < spots.Length; i++)
             {
                 var template = i < 3 || cookDef == null ? guardDef : cookDef;

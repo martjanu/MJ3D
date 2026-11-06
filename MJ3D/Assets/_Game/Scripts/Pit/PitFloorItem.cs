@@ -7,7 +7,8 @@ namespace Ashvale.Pit
 {
     /// <summary>
     /// Something lying on a floor of the Pit (<see cref="FloorItemData"/>): right-click it and the hero picks it up into
-    /// a free hand. Built with its floor's room (stand-in shape until step G).
+    /// a free pocket or hand; with more lying there (other things, a body) the loot window opens instead
+    /// (<see cref="PitLootPanel"/>). Built with its floor's room (stand-in shape until step G).
     /// </summary>
     public class PitFloorItem : MonoBehaviour, IInteractable
     {
@@ -48,10 +49,27 @@ namespace Ashvale.Pit
 
         public void Interact(Hero hero)
         {
-            string hand = PitItems.Take(manager.World.Data, data.item);
-            if (hand == null) { UIMessageEvent.Warn("Your hands are full."); return; }
+            // more than this lying here (other things, a body): the loot window, to choose (the user, 2026-11-06)
+            var at = manager.FloorPoint(data);
+            PitBody near = null;
+            foreach (var b in FindObjectsByType<PitBody>(FindObjectsSortMode.None))
+            {
+                var d = b.transform.position - at; d.y = 0f;
+                if (b.Meat > 0.001f && d.sqrMagnitude <= PitLootPanel.GatherRadius * PitLootPanel.GatherRadius) { near = b; break; }
+            }
+            int lying = 0;
+            foreach (var fi in manager.World.Data.floorItems)
+            {
+                if (fi.floor != data.floor || PitItems.IsEmpty(fi.item)) continue;
+                var d = manager.FloorPoint(fi) - at; d.y = 0f;
+                if (d.sqrMagnitude <= PitLootPanel.GatherRadius * PitLootPanel.GatherRadius) lying++;
+            }
+            if (near != null || lying > 1) { PitLootPanel.OpenAt(manager, data.floor, near != null ? near.transform.position : at, near); return; }
+
+            var place = PitItems.Take(manager.World.Data, data.item);
+            if (place == null) { UIMessageEvent.Warn(PitItems.IsWeapon(data.item.id) ? "Your main hand is full." : "Your hands and pockets are full."); return; }
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup);
-            UIMessageEvent.Show("You pick up the " + PitItems.Name(data.item.id).ToLowerInvariant() + ".", new Color(0.85f, 0.8f, 0.7f));
+            UIMessageEvent.Show("You pick up the " + PitItems.Name(data.item.id).ToLowerInvariant() + " (" + PitItems.PlaceName(place.Value) + ").", new Color(0.85f, 0.8f, 0.7f));
             if (PitItems.IsEmpty(data.item)) manager.World.Data.floorItems.Remove(data);
             manager.HandsChanged();
             manager.FloorItemsChanged();

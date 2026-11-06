@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af7c1934ad86c24a8b12dd3795e4630, type: 3}
+  m_Name: shop_vm_fest_arms
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Economy.ShopDefinition
+  id: shop_vm_fest_arms
+  shopName: Corvo's Lir Steel
+  keeper: Corvo Lir
+  greeting: Port Lir steel, folded and true. Once a year I bring it north, and once
+    a year Vellmark pays what it's worth.
+  buys: 00000000
+  buysMageGear: 0
+  stock:
+  - item: {fileID: 11400000, guid: ff199d64b9a114e44800e8fe94d91537, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 8708631586710744782a30a8895baaf2, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: d05ff9b494bb2b8419acae4792c8cc67, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
+  refreshDays: 1
+  repairs: 0

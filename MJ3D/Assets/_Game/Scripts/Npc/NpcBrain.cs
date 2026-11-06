@@ -166,7 +166,7 @@ namespace Ashvale.Npc
                 UpdateSchedule(false);
             }
             if (spot == null || Inside || Asleep) return;
-            float d = PlayerInteraction.Distance(transform.position, spot.transform.position);
+            float d = PlayerInteraction.Distance(transform.position, SpotPos);
             bool arrived = d <= 0.45f;
             if (arrived != AtSpot)
             {
@@ -276,7 +276,7 @@ namespace Ashvale.Npc
             for (int i = 0; i < 6 && next == spot; i++) next = home.roam[Random.Range(0, home.roam.Length)];
             if (next == null || next == spot) { roamUntil = 0f; return; }
             spot = next; AtSpot = false; roamUntil = 0f; Hold(false);
-            if (agent.isOnNavMesh) agent.SetDestination(spot.transform.position);
+            if (agent.isOnNavMesh) agent.SetDestination(SpotPos);
         }
 
         /// <summary>A book in hand while reading.</summary>
@@ -342,7 +342,7 @@ namespace Ashvale.Npc
             var entry = definition.Current(hour);
             if (AdjustSchedule != null) entry = AdjustSchedule(definition, hour, entry);
             Activity = entry;
-            if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(spot.transform.position); return; }
+            if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(SpotPos); return; }
             if (Inside) ComeOut();
             if (Asleep) { if (!waking) StartCoroutine(WakeUp()); return; }
             spotId = entry.spot;
@@ -353,7 +353,7 @@ namespace Ashvale.Npc
             if (spot == null) return;
             if (teleport || !agent.isOnNavMesh)
             {
-                var p = spot.transform.position;
+                var p = SpotPos;
                 if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) p = hit.position;
                 agent.Warp(p);
                 transform.rotation = spot.transform.rotation;
@@ -361,8 +361,27 @@ namespace Ashvale.Npc
                 if (spot.lieAt != null) LieDown();   // loaded while they sleep: already in bed
                 else if (spot.home) GoInside(false);   // the town loads at night: already in bed
             }
-            else agent.SetDestination(spot.transform.position);
+            else agent.SetDestination(SpotPos);
         }
+
+        /// <summary>Where to stand at the current spot: the spot itself, or — at one many share (<see cref="NpcSpot.spread"/>)
+        /// — a place of one's own round it, the same each time (the user, 2026-11-06: they all crowded into one point).</summary>
+        Vector3 SpotPos
+        {
+            get
+            {
+                if (spot == null) return transform.position;
+                if (spot.spread <= 0f || definition == null) return spot.transform.position;
+                if (spreadFor == spot) return spreadAt;   // worked out once per spot (it's asked every frame)
+                spreadFor = spot;
+                int h = (definition.id + "/" + spot.id).GetHashCode();
+                float ang = (h & 0xffff) / 65535f * Mathf.PI * 2f, r = spot.spread * (0.35f + 0.65f * (((h >> 16) & 0x7fff) / 32767f));
+                var p = spot.transform.position + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * r;
+                spreadAt = NavMesh.SamplePosition(p, out var hit, 1.5f, NavMesh.AllAreas) ? hit.position : spot.transform.position;
+                return spreadAt;
+            }
+        }
+        NpcSpot spreadFor; Vector3 spreadAt;
 
         void Face(Vector3 dir)
         {

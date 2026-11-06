@@ -41,14 +41,19 @@ namespace Ashvale.EditorTools
             people.Add(Keeper("fletcher", "Wynn Fletcher", "Keeper of the butts", "rogue_f", Fletcher(), null, spots, "vm_fest_archery", b.archery, b.archeryFace, "fletching arrows"));
             people.Add(Keeper("hob", "Hob the Anvil", "Undefeated at the table", "warrior_b", Hob(), null, spots, "vm_fest_strength", b.table, b.tableFace, "cracking his knuckles"));
             people.Add(Keeper("bookmaker", "Silas Penn", "Bookmaker", "dealer", Bookmaker(), null, spots, "vm_fest_bookmaker", b.bookie, b.bookieFace, "chalking up odds"));
+            people.Add(Keeper("cups", "Nimble Nell", "Keeper of the cups", "rogue_f", Cups(), null, spots, "vm_fest_cups", b.cups, b.cupsFace, "shuffling her cups"));
+            // the travelling merchants: every other empty stall in the ring (the user, 2026-11-06: none empty on Ruler's Day)
+            if (b.ring != null) VellmarkFestivalMerchants.Add(spots, sq, people, b.ring);
 
+            // the crowd at the games: one place they all share, each standing somewhere of their own in it (not on the keepers' spots)
+            VellmarkAct2.Spot(spots, "vm_fest_crowd", Vector3.Lerp(b.archery, b.table, 0.5f), b.archery);
             // visitors come on the eve; more guards with them
             string[] looks = { "commoner_m", "commoner_f", "merchant", "sailor", "noble_m", "noble_f" };
             string[] names = { "A pilgrim from the south", "A farmer's wife", "A spice trader from Port Lir", "A sailor on shore leave", "A lordling from up the coast", "A lady from the coast road" };
             for (int i = 0; i < names.Length; i++)
             {
                 var v = VellmarkAct2.Person("visitor_" + i, names[i], "Visitor", looks[i], Visitor(i), null,
-                                            8f, "vm_square_" + (i % 6 + 1), "taking in the festival", 13f, i % 2 == 0 ? "vm_fest_archery" : "vm_fest_cook", "watching the games",
+                                            8f, "vm_square_" + (i % 6 + 1), "taking in the festival", 13f, "vm_fest_crowd", "watching the games",
                                             17f, "vm_square_" + ((i + 3) % 6 + 1), "taking in the festival", 22f, "vm_market_inn_door", "at the inn");
                 v.appearsWithFlag = RulersDay.EveFlag; EditorUtility.SetDirty(v); people.Add(v);
             }
@@ -62,6 +67,7 @@ namespace Ashvale.EditorTools
             // the bard sings the Ruler's glory while the festival is on
             var bard = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/_Game/Data/Npcs/npc_c5_bard.asset");
             if (bard != null) { bard.dialogue = Bard(); EditorUtility.SetDirty(bard); }
+            VellmarkCrowds.Spread(root, people);
             Debug.Log("[Vellmark] Act 3 festival: " + placed + " pieces placed, " + skipped + " skipped (no clear spot), " + food.Count + " festival foods.");
         }
 
@@ -89,7 +95,7 @@ namespace Ashvale.EditorTools
 
         // ---------------------------------------------------------------- the dressing
 
-        struct Booths { public Vector3 cook, cookFace, archery, archeryFace, table, tableFace, bookie, bookieFace; public List<Vector3> guards; }
+        struct Booths { public Vector3 cook, cookFace, archery, archeryFace, table, tableFace, bookie, bookieFace, cups, cupsFace; public List<Vector3> guards; public List<Transform> ring; }
 
         static Vector3 Statue => Nav(new Vector3(VellmarkMap.Statue.x, 0f, VellmarkMap.Statue.y));
 
@@ -118,15 +124,10 @@ namespace Ashvale.EditorTools
             foreach (var near in new[] { sq + new Vector3(-20f, 0f, 2f), guild + new Vector3(10f, 0f, -16f), Landmark("harbour_inn", out _) + new Vector3(8f, 0f, -8f), Landmark("graveyard", out _) + new Vector3(0f, 0f, 16f) })
                 Prop(s1, "FP_WantedPoster", near, 1.0f, 0.4f, 14f, sq);
 
-            // stage 2 — bunting over the streets, more stalls round the square's north half
+            // stage 2 — bunting over the streets. No extra stalls on the square any more (the user, 2026-11-06: they stood
+            // anyhow behind the ring's own): the festival's sellers take the ring's six empty stalls (VellmarkFestivalMerchants)
             Bunting(s2, lantern, 22f);
             Bunting(s2, north, 24f);
-            for (int i = 0; i < 4; i++)
-            {
-                float a = (50f + i * 26f) * Mathf.Deg2Rad;
-                Vector3 want = sq + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * 16.5f;
-                Kit(s2, (p, y) => kit.Stall(s2, p, y, i % 2 == 0 ? kit.bannerRed : kit.banner), want, 1.5f, 0.8f, 6f, sq);
-            }
 
             // stage 3 — the games on the open ground nearest the square, the food on the square, the bookmaker at the arena gate
             Vector3 gamesNear = OpenGround(sq, 6f, 70f);
@@ -146,9 +147,14 @@ namespace Ashvale.EditorTools
                 Vector3 side = Quaternion.Euler(0f, tableYaw, 0f) * Vector3.right;
                 bo.table = Nav(bo.table + side * 1.6f, 2f); bo.tableFace = bo.table - side;
             }
-            Vector3 foodWant = sq + new Vector3(-6f, 0f, 21f);
-            for (int i = 0; i < 2; i++) Kit(s3, (p, y) => kit.Stall(s3, p, y, i == 0 ? kit.bannerRed : kit.canvas), foodWant + new Vector3(i * 6f, 0f, 0f), 1.5f, 0.8f, 8f, sq);
-            bo.cook = Nav(foodWant + new Vector3(3f, 0f, 2.2f), 4f); bo.cookFace = sq;
+            // Nimble Nell's cups beside the games (2026-11-06: a third game)
+            var cupStall = Kit(s3, (p, y) => kit.Stall(s3, p, y, kit.canvas), gamesNear + new Vector3(3f, 0f, 9f), 1.5f, 0.8f, 5f, gamesNear);   // north of the games, clear of the market ring
+            if (cupStall != null) { bo.cups = Nav(cupStall.transform.position - cupStall.transform.forward * 1.3f, 2f); bo.cupsFace = cupStall.transform.position; }
+            else { bo.cups = Nav(gamesNear + new Vector3(3f, 0f, 7f), 6f); bo.cupsFace = gamesNear; }
+            // Mother Pell's griddle: the ring's northernmost empty stall
+            bo.ring = VellmarkFestivalMerchants.EmptyRingStalls();
+            if (bo.ring.Count > 0) bo.cook = VellmarkFestivalMerchants.KeeperAt(bo.ring[0], sq, out bo.cookFace);
+            else { bo.cook = Nav(sq + new Vector3(-3f, 0f, 23f), 4f); bo.cookFace = sq; }
             var gate = GameObject.Find("Spot vm_arena_gate");
             Vector3 gateAt = gate != null ? gate.transform.position : arena + new Vector3(-15f, 0f, -2f);
             Vector3 bookWant = gateAt + (gateAt - arena).normalized * 5f + new Vector3(0f, 0f, -4f);
@@ -415,6 +421,11 @@ namespace Ashvale.EditorTools
             Node("hello", true, null, "Honey cakes! Sausages! Apples in red sugar! Pie for the brave! Come on, love, it's Ruler's Day — nobody counts what you eat today.",
                 Choice("Show me what you've got.", "", new DialogueEffect { kind = EffectKind.OpenService, key = FoodShop }),
                 Choice("Farewell.", "")));
+
+        static DialogueGraph Cups() => VellmarkAct2.Graph("c5_cups",
+            Node("hello", true, null, "Find the pea, win the purse! " + FestivalGames.Fee + " gold a go, and " + FestivalGames.FeeTax + " for the city. Three rounds, each one quicker. Take your winnings whenever you like — or go for all three.",
+                Choice("I'll play.", "", VellmarkAct2.Custom(FestivalGames.ShellAction)),
+                Choice("Not now.", "")));
 
         static DialogueGraph Fletcher() => VellmarkAct2.Graph("c5_fletcher",
             Node("hello", true, null, "The butts are open! " + FestivalGames.Fee + " coppers a go, and " + FestivalGames.FeeTax + " for the city, because of course. Twenty seconds, three targets on the move. Six hits wins something, fourteen wins the purse.",

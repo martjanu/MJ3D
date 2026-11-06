@@ -26,6 +26,7 @@ namespace Ashvale.UI
         HeroInventory inv;
         readonly ItemSlotView[] quick = new ItemSlotView[HeroInventory.QuickSlotCount];
         bool quickDirty = true;
+        int shownHands = -1;
 
         public Canvas Canvas => canvas;
         public SkillDefinition SlotSkill(int i) => caster != null && i >= 0 && i < SkillCaster.SlotCount ? caster.GetSlot(i) : null;
@@ -101,7 +102,7 @@ namespace Ashvale.UI
                 qr.anchorMin = qr.anchorMax = new Vector2(0.5f, 0f); qr.pivot = new Vector2(0f, 0f);
                 qr.anchoredPosition = new Vector2(total / 2f + 22f + q * (qsize + 8f), 28f);
                 int qi = q;
-                v.Clicked += _ => { if (inv != null) inv.UseQuick(qi); };
+                HandsOverride.Wire(v, q == 0 ? HandPlace.Pocket1 : HandPlace.Pocket2, () => { if (inv != null) inv.UseQuick(qi); });   // in the Pit: the pockets
                 v.SetKey(QuickKey(q));
                 quick[q] = v;
             }
@@ -127,10 +128,14 @@ namespace Ashvale.UI
             mana.Set(hero.Mana.Current, hero.Mana.Max);
             stamina.Set(hero.Stamina.Current, hero.Stamina.Max);
             if (caster != null) UpdateSlots();
-            if (quickDirty && inv != null)
+            if ((quickDirty || shownHands != HandsOverride.Version) && inv != null)
             {
-                quickDirty = false;
-                for (int q = 0; q < quick.Length; q++) { var d = inv.QuickItem(q); quick[q].ShowStock(d, inv.QuickCount(q)); }
+                quickDirty = false; shownHands = HandsOverride.Version;
+                for (int q = 0; q < quick.Length; q++)
+                {
+                    if (HandsOverride.Show(quick[q])) continue;   // the Pit's pockets
+                    var d = inv.QuickItem(q); int n = inv.QuickCount(q); quick[q].ShowStock(n > 0 ? d : null, n);   // nothing left: no icon
+                }
             }
 
             var st = hero.Stats;

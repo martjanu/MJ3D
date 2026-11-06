@@ -25,7 +25,7 @@ MonoBehaviour:
     spot: vm_square_5
     activity: taking in the festival
   - startHour: 13
-    spot: vm_fest_archery
+    spot: vm_fest_crowd
     activity: watching the games
   - startHour: 17
     spot: vm_square_2

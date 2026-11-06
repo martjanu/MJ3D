@@ -56,19 +56,23 @@ namespace Ashvale.Pit
         {
             DialogueActions.Register("nyx_feed_main", () => Feed(true));
             DialogueActions.Register("nyx_feed_off", () => Feed(false));
+            DialogueActions.Register("nyx_feed_pocket1", () => Feed(UI.HandPlace.Pocket1));
+            DialogueActions.Register("nyx_feed_pocket2", () => Feed(UI.HandPlace.Pocket2));
             DialogueActions.Register("nyx_status", Status);
             DialogueActions.Register("nyx_teach", Teach);
         }
 
         /// <summary>Give her what a hand holds: food fills her (half a stomach a portion), an antidote takes 40 of her
         /// poison, water and a healing potion help her bear it; spoiled food poisons her as it would you.</summary>
-        public static void Feed(bool main)
+        public static void Feed(bool main) => Feed(main ? UI.HandPlace.Main : UI.HandPlace.Off);
+
+        public static void Feed(UI.HandPlace place)
         {
             var pm = PitManager.Current;
             if (pm == null || S == null) return;
             var d = pm.World.Data;
-            var h = main ? d.heroMain : d.heroOff;
-            if (PitItems.IsEmpty(h)) { Say("Your hand's empty. So is my stomach."); return; }
+            var h = PitItems.At(d, place);
+            if (PitItems.IsEmpty(h)) { Say(PitItems.IsPocket(place) ? "Nothing in that pocket. Nothing in my stomach either." : "Your hand's empty. So is my stomach."); return; }
             var use = PitItems.UseOf(h.id);
             if (h.id == PitItems.Corpse) { Say("Not that. Never that. I'd rather die down here."); return; }
             int food = NyxFood, poison = NyxPoison;
@@ -94,7 +98,7 @@ namespace Ashvale.Pit
                 default:
                     Say("What would I do with that?"); return;
             }
-            PitItems.UseOne(d, main, out _, out _);
+            PitItems.UseOne(d, place, out _, out _);
             pm.HandsChanged();
             S.Flags.SetNumber(NyxFoodKey, food);
             S.Flags.SetNumber(NyxPoisonKey, poison);

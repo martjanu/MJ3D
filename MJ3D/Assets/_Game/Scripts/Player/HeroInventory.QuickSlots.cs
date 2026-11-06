@@ -142,7 +142,7 @@ namespace Ashvale.Player
                 if (st != null && st.Count > 0)
                 {
                     if (!Ghost.HolyBomb.Place(d, transform.position + transform.forward * 0.6f)) { UIMessageEvent.Warn("No floor to set it on here."); return false; }
-                    st.Count--; if (st.Count <= 0) quickStacks[q] = null;
+                    st.Count--; if (st.Count <= 0) { quickStacks[q] = null; ForgetIfGone(q); }
                     OnContentsChanged();
                     UIMessageEvent.Show("You set the holy bomb down, wick up, and step back.", new Color(0.85f, 1f, 0.95f));
                     Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.5f, 0.7f);
@@ -156,7 +156,7 @@ namespace Ashvale.Player
                 return ConsumeCore(st, () =>
                 {
                     st.Count--;
-                    if (st.Count <= 0) quickStacks[q] = null;
+                    if (st.Count <= 0) { quickStacks[q] = null; ForgetIfGone(q); }
                     OnContentsChanged();
                     return true;
                 });
@@ -164,6 +164,16 @@ namespace Ashvale.Player
                 if (Bag[i] != null && Bag[i].Definition == d) return Consume(i);
             UIMessageEvent.Warn("No " + d.displayName + " left.");
             return false;
+        }
+
+        /// <summary>A slot whose stack ran out, with none of that kind left in the bags, empties: no icon stays behind on
+        /// the key (2026-11-06: a spent holy bomb's icon sat on key 1 all through Chapter V).</summary>
+        void ForgetIfGone(int q)
+        {
+            var d = QuickItem(q);
+            if (d == null || !Holdable(d) || quickStacks[q] != null) return;
+            for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) return;
+            quick[q] = "";
         }
 
         public string[] QuickIds() => (string[])quick.Clone();
@@ -201,6 +211,7 @@ namespace Ashvale.Player
                 }
                 if (got > 0) quickStacks[q] = new ItemInstance(d, got);
             }
+            for (int q = 0; q < QuickSlotCount; q++) ForgetIfGone(q);   // a save with a spent slot loads it empty
             OnContentsChanged();
         }
 

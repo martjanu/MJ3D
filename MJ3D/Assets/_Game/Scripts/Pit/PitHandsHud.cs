@@ -1,4 +1,5 @@
 using Ashvale.Core;
+using Ashvale.Items;
 using Ashvale.Player;
 using Ashvale.UI;
 using UnityEngine;
@@ -7,17 +8,16 @@ using UnityEngine.UI;
 namespace Ashvale.Pit
 {
     /// <summary>
-    /// The Pit's stand-in for the inventory: the hero's two hands, bottom left above the needs. Each shows what it holds,
-    /// with Use (eat, drink, read — keys 1 and 2) and Put down. Above them, while the platform is within reach, a button
-    /// to jump onto it — and, riding, to step off at the floor it waits at.
+    /// The Pit's stand-in for the inventory: two hands and two pockets (the user, 2026-11-06; the old panel bottom left is
+    /// gone). The hands are the C window's Weapon and Off-hand slots, the pockets the two quick slots (keys 1 / 2 use
+    /// them): click uses a thing (eat, drink, read), right click puts it down, drag moves it (<see cref="HandsOverride"/>).
+    /// While the platform is within reach, a button to jump onto it — and, riding, to step off at the floor it waits at.
     /// </summary>
-    public class PitHandsHud : MonoBehaviour
+    public class PitHandsHud : MonoBehaviour, IHands
     {
         PitManager manager;
-        Text mainText, offText;
         Button board;
         Text boardText;
-        int shownVersion = -1;
 
         public static PitHandsHud Make(PitManager m)
         {
@@ -27,16 +27,12 @@ namespace Ashvale.Pit
             h.transform.SetParent(hud.Canvas.transform, false);
             h.manager = m;
             h.Build();
+            HandsOverride.Set(h);
             return h;
         }
 
         void Build()
         {
-            var root = UIFactory.Rect("Hands", transform, Vector2.zero, Vector2.zero, new Vector2(24f, 218f), new Vector2(330f, 92f));
-            var bg = UIFactory.Image("Background", root, new Color(0.03f, 0.03f, 0.04f, 0.72f), true);
-            UIFactory.Fill(bg.rectTransform);
-            mainText = Row(root, 0, "Main", () => Use(true), () => PutDown(true));
-            offText = Row(root, 1, "Off", () => Use(false), () => PutDown(false));
             board = UIFactory.Button("Board", transform, "Jump onto the platform", 15, OnBoard);
             var br = (RectTransform)board.transform;
             br.anchorMin = br.anchorMax = new Vector2(0.5f, 0f); br.pivot = new Vector2(0.5f, 0f);
@@ -45,45 +41,18 @@ namespace Ashvale.Pit
             board.gameObject.SetActive(false);
         }
 
-        Text Row(RectTransform root, int i, string hand, System.Action use, System.Action drop)
-        {
-            float y = 8f + i * 42f;
-            var key = UIFactory.Text("Key", root, "[" + (i + 1) + "]", 14, MenuStyle.Gold, TextAnchor.MiddleLeft);
-            UIFactory.TopLeft(key.rectTransform, 8f, y, 30f, 34f);
-            var t = UIFactory.Text(hand, root, "", 15, new Color(0.9f, 0.86f, 0.76f), TextAnchor.MiddleLeft);
-            UIFactory.TopLeft(t.rectTransform, 38f, y, 150f, 34f);
-            var u = UIFactory.Button("Use", root, "Use", 13, use);
-            UIFactory.TopLeft((RectTransform)u.transform, 190f, y + 3f, 56f, 28f);
-            var d = UIFactory.Button("Drop", root, "Put down", 13, drop);
-            UIFactory.TopLeft((RectTransform)d.transform, 250f, y + 3f, 72f, 28f);
-            return t;
-        }
-
-        static string Label(DishData h, string hand)
-        {
-            if (PitItems.IsEmpty(h)) return hand + ": —";
-            var use = PitItems.UseOf(h.id);
-            string n = PitItems.Name(h.id);
-            if (use == PitUse.Drink) n += " (" + Mathf.CeilToInt(h.portions) + ")";
-            else if (use == PitUse.Eat && h.portions < 0.95f) n += " (½)";
-            return hand + ": " + n;
-        }
+        void OnDestroy() => HandsOverride.Clear(this);
 
         void Update()
         {
-            if (manager == null || manager.World == null) return;
-            if (shownVersion != manager.Version)
-            {
-                shownVersion = manager.Version;
-                mainText.text = Label(manager.World.Data.heroMain, "Main");
-                offText.text = Label(manager.World.Data.heroOff, "Off");
-            }
+            // the HUD outlives the Pit: once it's left (or a new Pit made its own), this one goes
+            if (manager == null || manager.World == null || HandsOverride.Current != (IHands)this) { Destroy(gameObject); return; }
             bool canBoard = manager.CanBoard, canLeave = manager.CanStepOff;
             board.gameObject.SetActive(canBoard || canLeave);
             if (canBoard || canLeave) boardText.text = canBoard ? "Jump onto the platform" : "Step off here";
-            if (GameInput.QuickUsePressed(0)) Use(true);
-            if (GameInput.QuickUsePressed(1)) Use(false);
-            if (GameInput.InventoryPressed) UIMessageEvent.Show("No pack, no pockets. Only your two hands.", new Color(0.8f, 0.75f, 0.65f));
+            if (GameInput.QuickUsePressed(0)) Use(HandPlace.Pocket1);
+            if (GameInput.QuickUsePressed(1)) Use(HandPlace.Pocket2);
+            if (GameInput.InventoryPressed) UIMessageEvent.Show("No pack. Two hands and two pockets — open your character (C) to see the hands.", new Color(0.8f, 0.75f, 0.65f));
         }
 
         void OnBoard()
@@ -92,18 +61,24 @@ namespace Ashvale.Pit
             else if (manager.CanStepOff) manager.StepOffNearest();
         }
 
-        void Use(bool main)
+        // ---------------- IHands ----------------
+
+        public ItemInstance Shown(HandPlace p) => manager != null && manager.World != null ? PitThings.Shown(PitItems.At(manager.World.Data, p)) : null;
+
+        public void Use(HandPlace p)
         {
             var hero = Hero.Current;
+            if (manager == null || manager.World == null) return;
             var d = manager.World.Data;
-            var h = main ? d.heroMain : d.heroOff;
+            var h = PitItems.At(d, p);
             if (hero == null || PitItems.IsEmpty(h) || PitHero.Busy) return;
+            var use = PitItems.UseOf(h.id);
+            if (use == PitUse.Weapon) return;   // held, not used up (it's his weapon)
             string why = PitHero.CantUse(hero, h.id);
             if (why != null) { if (why.Length > 0) UIMessageEvent.Warn(why); return; }
-            var use = PitItems.UseOf(h.id);
             bool One()
             {
-                var u = PitItems.UseOne(d, main, out string id, out float poison);
+                var u = PitItems.UseOne(d, p, out string id, out float poison);
                 if (u == PitUse.None) return false;
                 PitHero.Apply(hero, u, id, poison, manager.World.Tuning);
                 manager.HandsChanged();
@@ -113,6 +88,14 @@ namespace Ashvale.Pit
             else One();
         }
 
-        void PutDown(bool main) => manager.PutDown(main);
+        public void PutDown(HandPlace p) { if (manager != null) manager.PutDown(p); }
+
+        public void Move(HandPlace from, HandPlace to)
+        {
+            if (manager == null || manager.World == null || PitHero.Busy) return;
+            var a = PitItems.At(manager.World.Data, from);
+            if (PitItems.Move(manager.World.Data, from, to)) { Audio.AudioDirector.Play(Audio.SfxKind.Pickup); manager.HandsChanged(); }
+            else if (!PitItems.IsEmpty(a)) UIMessageEvent.Warn("A weapon stays in your main hand.");
+        }
     }
 }

@@ -6,8 +6,9 @@ using UnityEngine;
 namespace Ashvale.Pit
 {
     /// <summary>
-    /// A dead prisoner (or rat) lying on a floor of the Pit. The starving eat from it — the hero too: right-click it,
-    /// and a moment later he has eaten a portion of its meat, which fills him but poisons him. A prisoner's body keeps
+    /// A dead prisoner (or rat) lying on a floor of the Pit. The starving eat from it — the hero too: right-click it for
+    /// the loot window (its meat and what fell from its hands), and eat a portion there (it fills him but poisons him) or
+    /// cut one off to carry. A prisoner's body keeps
     /// its meat in the save (<see cref="PrisonerData.corpseMeat"/>) until the guards carry it out at the next gassing;
     /// a rat's lasts only while he stays.
     /// </summary>
@@ -28,11 +29,28 @@ namespace Ashvale.Pit
             return b;
         }
 
+        public float PoisonPerPortion => poisonPerPortion;
+        int Floor => prisoner != null ? prisoner.floor : manager.HeroFloor;
+
         public float InteractRange => 1.4f;
         public Vector3 InteractPoint => transform.position;
-        public bool CanInteract => manager != null && !manager.Aboard && Meat > 0.001f;
+        public bool CanInteract => manager != null && !manager.Aboard && (Meat > 0.001f || manager.ItemNear(Floor, transform.position, PitLootPanel.GatherRadius) != null);
 
+        /// <summary>Right-click: the loot window (2026-11-06, the user): its meat and what fell from its hands.</summary>
         public void Interact(Hero hero)
+        {
+            if (hero == null || manager == null) return;
+            PitLootPanel.OpenAt(manager, Floor, transform.position, this);
+        }
+
+        /// <summary>A portion cut off to carry (into a pocket or a hand): the body has that much less.</summary>
+        public void CutMeat(float amount)
+        {
+            if (prisoner != null) prisoner.corpseMeat = Mathf.Max(0f, prisoner.corpseMeat - amount); else ratMeat = Mathf.Max(0f, ratMeat - amount);
+        }
+
+        /// <summary>Eat a portion of it where it lies: a moment later he has eaten, filled but poisoned.</summary>
+        public void EatHere(Hero hero)
         {
             if (hero == null || PitHero.Busy) return;
             string why = PitHero.CantUse(hero, PitItems.Corpse);

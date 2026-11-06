@@ -157,6 +157,18 @@ namespace Ashvale.City
             fadeWasOnlyMarked = OcclusionFader.OnlyMarked; OcclusionFader.OnlyMarked = false;
             Audio.AudioDirector.MusicOverride = Audio.MusicKind.Boss;
             Say(tries == 1 ? spec.startLine : "Back for more? Good.");
+            // started from the herald's intro, the intro's own ending runs after this and puts back what it found (input
+            // held by the preparation stage, no music): the hero stood still till Esc (the user, 2026-11-06)
+            if (Cinematics.Cutscene.Active) StartCoroutine(AfterTheIntro());
+        }
+
+        IEnumerator AfterTheIntro()
+        {
+            while (Cinematics.Cutscene.Active) yield return null;
+            yield return null;
+            if (opponent == null || over) yield break;
+            GameInput.GameplayBlocked = false;
+            Audio.AudioDirector.MusicOverride = Audio.MusicKind.Boss;
         }
 
         void Update()

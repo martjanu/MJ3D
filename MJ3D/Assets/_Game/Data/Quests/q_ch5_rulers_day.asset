@@ -32,20 +32,19 @@ MonoBehaviour:
   - kind: 5
     key: ch5_round1_won
     count: 1
-    text: 'Day 2, 9 bells: Round One against Sir Otto Grell (the herald at the arena
-      gate)'
+    text: 'Day 2, 9 bells: Round One (the herald at the arena gate names your opponent)'
   - kind: 5
     key: ch5_round2_won
     count: 1
-    text: 'Day 2, 13 bells: the quarter-final against Old Mordecai Venn'
+    text: 'Day 2, 13 bells: the quarter-final'
   - kind: 5
     key: ch5_round3_won
     count: 1
-    text: 'Day 2, 19 bells: the semi-final against Kael Draven'
+    text: 'Day 2, 19 bells: the semi-final'
   - kind: 5
     key: ch5_final_reached
     count: 1
-    text: 'Day 3, 15 bells: the final against Rennick Hale'
+    text: 'Day 3, 15 bells: the final'
   reward:
     gold: 0
     xp: 0

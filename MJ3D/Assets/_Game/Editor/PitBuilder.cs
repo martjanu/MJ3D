@@ -201,6 +201,8 @@ namespace Ashvale.EditorTools
             {
                 Ch("Give her what's in my main hand.", "care", null, E(EffectKind.Custom, "nyx_feed_main")),
                 Ch("Give her what's in my off hand.", "care", null, E(EffectKind.Custom, "nyx_feed_off")),
+                Ch("Give her what's in my first pocket.", "care", null, E(EffectKind.Custom, "nyx_feed_pocket1")),
+                Ch("Give her what's in my second pocket.", "care", null, E(EffectKind.Custom, "nyx_feed_pocket2")),
                 Ch("How are you holding up?", "care", null, E(EffectKind.Custom, "nyx_status")),
                 Ch("I'll be back.", null),
             };
@@ -256,18 +258,42 @@ namespace Ashvale.EditorTools
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        /// <summary>The prisoner's rags: worn from the moment he's thrown in, and they don't come off.</summary>
-        static void MakeRags()
+        /// <summary>The prisoner's full set (the rags, 2026-10-28; the rest, 2026-11-06): worn from the moment he's thrown in,
+        /// and none of it comes off in the Pit. Also on its own menu, so the items can be made without rebuilding the Pit.</summary>
+        [MenuItem("Ashvale/Chapter VI/Make the prisoner's set (items)")]
+        public static void MakeRags()
+        {
+            MakeSetPiece(PitItems.Rags, "Prisoner's rags", "Grey sacking with a number daubed on the back. They itch, they stink, and they don't come off.",
+                EquipSlot.Chest, 1f, 1f, new Color(0.5f, 0.48f, 0.44f), "RG");
+            MakeSetPiece(PitItems.HeadRag, "Prisoner's head rag", "A strip of the same sacking, knotted over the scalp. It keeps the drips off, mostly.",
+                EquipSlot.Helmet, 0f, 0.1f, new Color(0.4f, 0.34f, 0.27f), "HR");
+            MakeSetPiece(PitItems.MouthRag, "Prisoner's mouth rag", "Tied over the nose and mouth against the stink of the floors below. It doesn't help much.",
+                EquipSlot.Face, 0f, 0.1f, new Color(0.36f, 0.31f, 0.26f), "MR");
+            MakeSetPiece(PitItems.Manacles, "Prisoner's manacles", "Rusted iron cuffs riveted shut round the wrists. The chain between them was snapped long ago; a few links still swing.",
+                EquipSlot.Gloves, 1f, 1f, new Color(0.3f, 0.22f, 0.17f), "MN");
+            MakeSetPiece(PitItems.FootWraps, "Prisoner's foot wraps", "Bare feet bound in strips of sacking, wound up the shins. Cold stone comes straight through.",
+                EquipSlot.Boots, 0f, 0.2f, new Color(0.42f, 0.37f, 0.3f), "FW");
+            MakeSetPiece(PitItems.NumberTag, "Prisoner's number tag", "A dented tin plate on a cord, his number punched into it. The knot has been melted shut.",
+                EquipSlot.Amulet, 0f, 0.1f, new Color(0.62f, 0.62f, 0.58f), "NO");
+            MakeSetPiece(PitItems.TwineRing, "Twine ring", "A loop of knotted twine round one finger, pulled so tight it has sunk into the skin.",
+                EquipSlot.Ring, 0f, 0f, new Color(0.62f, 0.5f, 0.32f), "TW");
+            MakeSetPiece(PitItems.NailRing, "Bent-nail ring", "A rusted nail bent round a finger by someone else's hands. It won't open again.",
+                EquipSlot.Ring, 0f, 0f, new Color(0.4f, 0.3f, 0.24f), "NL");
+            AssetDatabase.SaveAssets();
+        }
+
+        static void MakeSetPiece(string id, string name, string description, EquipSlot slot, float armor, float weight, Color color, string label)
         {
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
-            string path = ItemDir + "/" + PitItems.Rags + ".asset";
+            string path = ItemDir + "/" + id + ".asset";
             if (!AssetDatabase.IsValidFolder(ItemDir)) AssetDatabase.CreateFolder("Assets/_Game/Data/Items", "Pit");
             var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
             if (d == null) { d = ScriptableObject.CreateInstance<ItemDefinition>(); AssetDatabase.CreateAsset(d, path); }
-            d.id = PitItems.Rags; d.displayName = "Prisoner's rags"; d.description = "Grey sacking with a number daubed on the back. They itch, they stink, and they don't come off.";
-            d.category = ItemCategory.Armor; d.slot = EquipSlot.Chest; d.armor = 1f; d.cannotRemove = true;
-            d.value = 0; d.weight = 1f; d.maxStack = 1; d.maxDurability = 0f; d.canRollRarity = false;
-            d.iconColor = new Color(0.5f, 0.48f, 0.44f); d.shortLabel = "RG";
+            d.id = id; d.displayName = name; d.description = description;
+            d.category = slot == EquipSlot.Ring || slot == EquipSlot.Amulet ? ItemCategory.Accessory : ItemCategory.Armor;
+            d.slot = slot; d.armor = armor; d.cannotRemove = true;
+            d.value = 0; d.weight = weight; d.maxStack = 1; d.maxDurability = 0f; d.canRollRarity = false;
+            d.iconColor = color; d.shortLabel = label;
             EditorUtility.SetDirty(d);
             if (db == null) return;
             var so = new SerializedObject(db);

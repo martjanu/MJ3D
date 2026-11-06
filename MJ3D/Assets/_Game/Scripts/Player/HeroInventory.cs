@@ -129,7 +129,8 @@ namespace Ashvale.Player
 
         void Update()
         {
-            for (int q = 0; q < QuickSlotCount; q++) if (GameInput.QuickUsePressed(q)) UseQuick(q);
+            if (UI.HandsOverride.Current == null)   // in the Pit keys 1 / 2 are the pockets (PitHandsHud)
+                for (int q = 0; q < QuickSlotCount; q++) if (GameInput.QuickUsePressed(q)) UseQuick(q);
             if (overTime.Count == 0) return;
             float dt = Time.deltaTime;
             for (int i = overTime.Count - 1; i >= 0; i--)

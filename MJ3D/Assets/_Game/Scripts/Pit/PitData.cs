@@ -26,6 +26,8 @@ namespace Ashvale.Pit
         /// <summary>What the hero holds in each hand (no inventory in the Pit): a dish's portions, a jug, a potion, a scroll,
         /// a weapon. An empty id = an empty hand.</summary>
         public DishData heroMain = new DishData(), heroOff = new DishData();
+        /// <summary>His two pockets (2026-11-06, the user; the quick slots 1 / 2): anything but a weapon. Empty in older saves.</summary>
+        public DishData heroPocket1 = new DishData(), heroPocket2 = new DishData();
         /// <summary>The next new prisoner's number (new arrivals replace the dead at each gassing).</summary>
         public int nextId;
         public List<PrisonerData> prisoners = new List<PrisonerData>();

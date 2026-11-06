@@ -28,6 +28,8 @@ namespace Ashvale.World
         float yaw;
         // a still view instead of the circling one (Chapter XI: the jungle's edge), with a slow breath of sway
         bool still; Vector3 stillAt, stillLook;
+        /// <summary>Another component flies the camera (Chapter VI: TitlePitDescent).</summary>
+        bool driven;
         Material treeMaterial;
 
         /// <summary>True once the village background has loaded (the menu fades in after this).</summary>
@@ -342,10 +344,10 @@ namespace Ashvale.World
             }
             else if (SaveInChapter6() && Pit.PitKit.Ready)
             {
-                // Chapter VI: looking down the Pit's shaft from above floor 1, the camera circling slowly
+                // Chapter VI: down the Pit's shaft to the Bottom and back up (TitlePitDescent moves the camera)
                 DayNightLighting.PreviewHour = 23f;
-                center = TitlePitBackdrop.Build();
-                radius = 3f; height = 40f; sideOffset = 2.5f;   // high above the top floor: the whole room and the shaft under it
+                center = TitlePitBackdrop.Build(cam);
+                driven = true;
                 if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; }
                 yield return null;
                 Loaded = true;
@@ -692,7 +694,7 @@ namespace Ashvale.World
 
         void LateUpdate()
         {
-            if (cam == null) return;
+            if (cam == null || driven) return;
             if (still)
             {
                 float t = Time.unscaledTime;

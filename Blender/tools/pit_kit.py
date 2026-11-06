@@ -1,5 +1,6 @@
 # Chapter VI, the Pit kit (2026-10-28, build plan step G): every piece the runtime floors are dressed from, built to the
-# sizes PitRoom / PitPlatform use (Unity: floor surface y = 0, the room 14 x 14 m, the hole 4.4 x 6 m, a floor 5.5 m).
+# sizes PitRoom / PitPlatform use (Unity: floor surface y = 0, the room 22.8 x 22.8 m since 2026-11-06 (was 14), the hole
+# 4.4 x 6 m, a floor 5.5 m).
 # Blender: X right, Y back (the front faces -Y = Unity +Z), Z up; each piece's origin is where the game puts it.
 #   structure  PK_Floor (flagstones round the hole, the worn rim), PK_FloorSolid (the Bottom), PK_Wall (one side, inner
 #              face at y = 0), PK_Platform (the slab, six sector stones, an iron band, four eye bolts), PK_Chain (6 m,
@@ -167,15 +168,23 @@ def finish(p, bevel=0.0):
     return ob
 
 # room sizes (PitRoom)
-RH, HX, HZ, SLAB, WT, FH = 7.0, 2.2, 3.0, 0.5, 0.6, 5.5
+# 2026-11-06, the user: the walls twice as far from the hole (RH 7 -> 11.4; the gap 4.8 / 4 m -> 9.2 / 8.4 m)
+RH, HX, HZ, SLAB, WT, FH = 11.4, 2.2, 3.0, 0.5, 0.6, 5.5
+
+def _lines(inner, step):
+    """grid lines: the given ones round the hole, then every `step` out to the walls (a last sliver joins its neighbour)"""
+    out = list(inner); x = inner[-1]
+    while RH - x > step * 1.5: x = round(x + step, 3); out.append(x)
+    out.append(RH)
+    return sorted(set([-v for v in out] + out))
 
 # ================================================================ structure
 
 def _flags(p, seed, hole):
     """flagstones on a grid that meets the hole's edges, each a little tilted and sunk differently"""
     rnd = random.Random(seed)
-    xs = [-7, -5.8, -4.6, -3.4, -2.2, -1.1, 0, 1.1, 2.2, 3.4, 4.6, 5.8, 7]
-    ys = [-7, -6, -5, -4, -3, -1.8, -0.6, 0.6, 1.8, 3, 4, 5, 6, 7]
+    xs = _lines([0, 1.1, 2.2], 1.2)          # meets the hole's sides at +-2.2
+    ys = [y for y in _lines([0.6, 1.8, 3.0], 1.0)]   # and its ends at +-3
     for i in range(len(xs) - 1):
         for j in range(len(ys) - 1):
             cx, cy = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
@@ -212,7 +221,7 @@ def PK_FloorSolid():
 
 @piece("structure", (0, 9, 0))
 def PK_Wall():
-    """one side wall, 15.2 m wide (it covers the corners), from the slab's underside to the next floor's: courses of
+    """one side wall, RH * 2 + WT * 2 wide (it covers the corners), from the slab's underside to the next floor's: courses of
     rough blocks, some cracked or pushed out, on a dark mortar bed; the inner face at y = 0"""
     p = P("PK_Wall"); rnd = random.Random(21)
     W = RH * 2 + WT * 2; z0 = -SLAB; course = 0.5

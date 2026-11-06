@@ -163,10 +163,10 @@ namespace Ashvale.EditorTools
             {
                 VellmarkAct2.Obj(RulersDay.EnteredFlag, "Enter the tournament at the guild board (" + RulersDay.EntryFee + " gold, plus " + RulersDay.EntryTax + " city tax)"),
                 VellmarkAct2.Obj(RulersDay.SpeechFlag, "Ruler's Day: hear the Governor in the Market Square (noon)"),
-                VellmarkAct2.Obj(RulersDay.Round1Flag, "Day 2, 9 bells: Round One against Sir Otto Grell (the herald at the arena gate)"),
-                VellmarkAct2.Obj(RulersDay.Round2Flag, "Day 2, 13 bells: the quarter-final against Old Mordecai Venn"),
-                VellmarkAct2.Obj(RulersDay.Round3Flag, "Day 2, 19 bells: the semi-final against Kael Draven"),
-                VellmarkAct2.Obj(RulersDay.FinalFlag, "Day 3, 15 bells: the final against Rennick Hale"),
+                VellmarkAct2.Obj(RulersDay.Round1Flag, "Day 2, 9 bells: Round One (the herald at the arena gate names your opponent)"),
+                VellmarkAct2.Obj(RulersDay.Round2Flag, "Day 2, 13 bells: the quarter-final"),
+                VellmarkAct2.Obj(RulersDay.Round3Flag, "Day 2, 19 bells: the semi-final"),
+                VellmarkAct2.Obj(RulersDay.FinalFlag, "Day 3, 15 bells: the final"),
             };
             EditorUtility.SetDirty(q);
             return q;

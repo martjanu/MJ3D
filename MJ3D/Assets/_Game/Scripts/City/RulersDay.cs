@@ -208,7 +208,7 @@ namespace Ashvale.City
             var s = S; if (s == null) return;
             s.Flags.SetNumber(Day3Key, Today + 1);
             GivePrizeWeapon();
-            UIMessageEvent.Show("The final is tomorrow afternoon: Rennick Hale, the city's champion, before the Governor's box.", new Color(0.95f, 0.85f, 0.55f));
+            UIMessageEvent.Show("The final is tomorrow afternoon, before the Governor's box. Who you face, the herald will tell you then.", new Color(0.95f, 0.85f, 0.55f));
             if (!s.Flags.Has(RennickTalkFlag)) Cinematics.RennickTalkCutscene.Play();
         }
 
@@ -241,6 +241,7 @@ namespace Ashvale.City
             {
                 // before they strip him: up to five things hidden, for after the Pit (the user, 2026-11-01)
                 var hero = Player.Hero.Current;
+                if (keepChosen) { keepChosen = false; TakenAway(keptForPit); keptForPit = null; return; }   // chosen at the chase's end
                 if (hero != null && !Cinematics.CutsceneGallery.Testing && hero.TryGetComponent(out Player.HeroInventory inv))
                 {
                     UI.KeepFiveWindow.Show(new List<Items.ItemInstance>(inv.AllItems()), kept => TakenAway(kept));
@@ -251,6 +252,12 @@ namespace Ashvale.City
             }
             ShowEnd();
         }
+
+        static ICollection<Items.ItemInstance> keptForPit;
+        static bool keepChosen;
+
+        /// <summary>The five things hidden, chosen at the chase's end before the capture plays (2026-11-06).</summary>
+        public static void KeepForThePit(ICollection<Items.ItemInstance> kept) { keptForPit = kept; keepChosen = true; }
 
         static void TakenAway(ICollection<Items.ItemInstance> kept)
         {
@@ -266,7 +273,7 @@ namespace Ashvale.City
 
         static bool endShown;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetEnd() => endShown = false;
+        static void ResetEnd() { endShown = false; keepChosen = false; keptForPit = null; }
 
         static void ShowEnd()
         {

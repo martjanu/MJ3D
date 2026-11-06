@@ -1,3 +1,5 @@
+using Ashvale.UI;
+
 namespace Ashvale.Pit
 {
     /// <summary>What a Pit thing does when used (eaten, drunk, read, held as a weapon).</summary>
@@ -21,6 +23,12 @@ namespace Ashvale.Pit
         public const string BlindFish = "pit_blind_fish";
         /// <summary>The prisoner's rags: worn from the moment he's thrown in, and they don't come off.</summary>
         public const string Rags = "item_prisoner_rags";
+        /// <summary>The rest of the prisoner's set (2026-11-06, the user: every slot he can wear, prisoner-themed, none of
+        /// them coming off in the Pit). The hands stay free for the Pit's two hands.</summary>
+        public const string HeadRag = "item_prisoner_head_rag", MouthRag = "item_prisoner_mouth_rag", Manacles = "item_prisoner_manacles",
+            FootWraps = "item_prisoner_foot_wraps", NumberTag = "item_prisoner_tag", TwineRing = "item_prisoner_twine_ring", NailRing = "item_prisoner_nail_ring";
+        /// <summary>Every piece he's put in when he's thrown in (one a slot; the two rings fill both ring slots).</summary>
+        public static readonly string[] PrisonerSet = { HeadRag, MouthRag, Rags, Manacles, FootWraps, NumberTag, TwineRing, NailRing };
 
         public static string Name(string id)
         {
@@ -72,47 +80,94 @@ namespace Ashvale.Pit
         /// <summary>How much of a dish one take carries: a portion of food, the whole jug, one of anything else.</summary>
         public static float TakeAmount(DishData from) => from.id == PitWorld.Water ? from.portions : 1f;
 
-        /// <summary>Take from the platform (or the floor) into a free hand. Returns which hand took it ("main"/"off"), or
-        /// null when the hands are full (or nothing is left).</summary>
-        public static string Take(PitData d, DishData from)
+        // ---------------- his hands and pockets (UI.HandPlace) ----------------
+
+        public static DishData At(PitData d, HandPlace p)
         {
-            if (from == null || from.portions <= 0.001f) return null;
-            bool weapon = IsWeapon(from.id);
-            DishData hand;
-            string which;
-            if (weapon) { if (!IsEmpty(d.heroMain)) return null; hand = d.heroMain = new DishData(); which = "main"; }
-            else if (IsEmpty(d.heroOff)) { hand = d.heroOff = new DishData(); which = "off"; }
-            else if (IsEmpty(d.heroMain)) { hand = d.heroMain = new DishData(); which = "main"; }
-            else return null;
-            float amount = UnityEngine.Mathf.Min(TakeAmount(from), from.portions);
-            hand.id = from.id; hand.portions = amount; hand.poison = from.poison; hand.sector = -1;
-            from.portions -= amount;
-            return which;
+            switch (p)
+            {
+                case HandPlace.Main: return d.heroMain ?? (d.heroMain = new DishData());
+                case HandPlace.Off: return d.heroOff ?? (d.heroOff = new DishData());
+                case HandPlace.Pocket1: return d.heroPocket1 ?? (d.heroPocket1 = new DishData());
+                default: return d.heroPocket2 ?? (d.heroPocket2 = new DishData());
+            }
         }
 
-        /// <summary>Put a hand's thing down (onto the floor or back on the platform): the hand empties; the thing is returned.</summary>
-        public static DishData Drop(PitData d, bool main)
+        static void Put(PitData d, HandPlace p, DishData v)
         {
-            var h = main ? d.heroMain : d.heroOff;
+            v = v ?? new DishData();
+            switch (p)
+            {
+                case HandPlace.Main: d.heroMain = v; break;
+                case HandPlace.Off: d.heroOff = v; break;
+                case HandPlace.Pocket1: d.heroPocket1 = v; break;
+                default: d.heroPocket2 = v; break;
+            }
+        }
+
+        public static bool IsPocket(HandPlace p) => p == HandPlace.Pocket1 || p == HandPlace.Pocket2;
+
+        /// <summary>A weapon is held in the main hand only (it's the hero's weapon); anything else goes anywhere.</summary>
+        public static bool Fits(string id, HandPlace p) => !IsWeapon(id) || p == HandPlace.Main;
+
+        public static string PlaceName(HandPlace p) => p == HandPlace.Main ? "main hand" : p == HandPlace.Off ? "off hand" : "pocket";
+
+        /// <summary>Take from the platform (or the floor), the user's order (2026-11-06): a weapon into the main hand; anything
+        /// else into a free pocket, then the off hand, then the main hand. Returns where it went, or null when there's no
+        /// room (or nothing is left).</summary>
+        public static HandPlace? Take(PitData d, DishData from)
+        {
+            if (from == null || from.portions <= 0.001f) return null;
+            HandPlace? to = null;
+            if (IsWeapon(from.id)) { if (IsEmpty(At(d, HandPlace.Main))) to = HandPlace.Main; }
+            else foreach (var p in new[] { HandPlace.Pocket1, HandPlace.Pocket2, HandPlace.Off, HandPlace.Main })
+                    if (IsEmpty(At(d, p))) { to = p; break; }
+            if (to == null) return null;
+            float amount = UnityEngine.Mathf.Min(TakeAmount(from), from.portions);
+            Put(d, to.Value, new DishData { id = from.id, portions = amount, poison = from.poison, sector = -1 });
+            from.portions -= amount;
+            return to;
+        }
+
+        /// <summary>Put a place's thing down (onto the floor or back on the platform): the place empties; the thing is returned.</summary>
+        public static DishData Drop(PitData d, HandPlace p)
+        {
+            var h = At(d, p);
             if (IsEmpty(h)) return null;
             var copy = new DishData { id = h.id, portions = h.portions, poison = h.poison, sector = -1 };
-            if (main) d.heroMain = new DishData(); else d.heroOff = new DishData();
+            Put(d, p, null);
             return copy;
         }
 
-        /// <summary>One use of a hand's thing (a portion, a drink, the potion, the scroll): what it was and its poison.
-        /// Weapons aren't used up. Returns None when there's nothing to use.</summary>
-        public static PitUse UseOne(PitData d, bool main, out string id, out float poison)
+        public static DishData Drop(PitData d, bool main) => Drop(d, main ? HandPlace.Main : HandPlace.Off);
+
+        /// <summary>Move a thing from one place to another, swapping with what's there. False when either thing wouldn't fit
+        /// where it would end up (a weapon out of the main hand).</summary>
+        public static bool Move(PitData d, HandPlace from, HandPlace to)
         {
-            var h = main ? d.heroMain : d.heroOff;
+            if (from == to) return false;
+            var a = At(d, from); var b = At(d, to);
+            if (IsEmpty(a)) return false;
+            if (!Fits(a.id, to) || (!IsEmpty(b) && !Fits(b.id, from))) return false;
+            Put(d, to, a); Put(d, from, IsEmpty(b) ? null : b);
+            return true;
+        }
+
+        /// <summary>One use of a place's thing (a portion, a drink, the potion, the scroll): what it was and its poison.
+        /// Weapons aren't used up. Returns None when there's nothing to use.</summary>
+        public static PitUse UseOne(PitData d, HandPlace p, out string id, out float poison)
+        {
+            var h = At(d, p);
             id = null; poison = 0f;
             if (IsEmpty(h)) return PitUse.None;
             var use = UseOf(h.id);
             if (use == PitUse.Weapon || use == PitUse.None) return use;
             id = h.id; poison = h.poison;
             h.portions -= 1f;
-            if (h.portions <= 0.001f) { if (main) d.heroMain = new DishData(); else d.heroOff = new DishData(); }
+            if (h.portions <= 0.001f) Put(d, p, null);
             return use;
         }
+
+        public static PitUse UseOne(PitData d, bool main, out string id, out float poison) => UseOne(d, main ? HandPlace.Main : HandPlace.Off, out id, out poison);
     }
 }

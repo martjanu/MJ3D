@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Ashvale.Pit;
 using Ashvale.Save;
+using Ashvale.UI;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -178,29 +179,39 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void Hands_TakeOneThingEach_WeaponsToTheMainHand()
+        public void HandsAndPockets_TakeOneThingEach_PocketsFirst_WeaponsToTheMainHand()
         {
             var d = PitWorld.NewPit(41);
             var bread = new DishData { id = "pit_bread", portions = 3f, poison = 0.05f };
             var jug = new DishData { id = PitWorld.Water, portions = 4f };
             var shiv = new DishData { id = "pit_shiv", portions = 1f };
-            Assert.AreEqual("off", PitItems.Take(d, bread), "food goes to the off hand first");
+            Assert.AreEqual(HandPlace.Pocket1, PitItems.Take(d, bread), "food goes to a pocket first");
             Assert.AreEqual(2f, bread.portions, 0.001f, "one portion taken");
-            Assert.AreEqual(1f, d.heroOff.portions, 0.001f);
-            Assert.AreEqual(0.05f, d.heroOff.poison, 0.001f, "the poison comes with it");
-            Assert.AreEqual("main", PitItems.Take(d, shiv), "a weapon to the free main hand");
+            Assert.AreEqual(1f, d.heroPocket1.portions, 0.001f);
+            Assert.AreEqual(0.05f, d.heroPocket1.poison, 0.001f, "the poison comes with it");
+            Assert.AreEqual(HandPlace.Main, PitItems.Take(d, shiv), "a weapon to the free main hand");
             Assert.AreEqual("pit_shiv", d.heroMain.id);
-            Assert.IsNull(PitItems.Take(d, jug), "both hands full");
+            Assert.IsNull(PitItems.Take(d, new DishData { id = "pit_bone_club", portions = 1f }), "one weapon at a time");
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, bread));
+            Assert.AreEqual(HandPlace.Off, PitItems.Take(d, bread), "pockets full: the off hand");
+            Assert.IsNull(PitItems.Take(d, jug), "hands and pockets full");
             Assert.AreEqual(4f, jug.portions, 0.001f, "nothing taken when full");
-            var dropped = PitItems.Drop(d, false);
+            var dropped = PitItems.Drop(d, HandPlace.Pocket2);
             Assert.AreEqual("pit_bread", dropped.id);
-            Assert.IsTrue(PitItems.IsEmpty(d.heroOff));
-            Assert.AreEqual("off", PitItems.Take(d, jug));
-            Assert.AreEqual(4f, d.heroOff.portions, 0.001f, "the whole jug");
-            for (int i = 0; i < 4; i++) Assert.AreEqual(PitUse.Drink, PitItems.UseOne(d, false, out _, out _));
-            Assert.IsTrue(PitItems.IsEmpty(d.heroOff), "an empty jug leaves the hand");
+            Assert.IsTrue(PitItems.IsEmpty(d.heroPocket2));
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, jug));
+            Assert.AreEqual(4f, d.heroPocket2.portions, 0.001f, "the whole jug");
+            for (int i = 0; i < 4; i++) Assert.AreEqual(PitUse.Drink, PitItems.UseOne(d, HandPlace.Pocket2, out _, out _));
+            Assert.IsTrue(PitItems.IsEmpty(d.heroPocket2), "an empty jug leaves the pocket");
             Assert.AreEqual(PitUse.Weapon, PitItems.UseOne(d, true, out _, out _));
             Assert.AreEqual("pit_shiv", d.heroMain.id, "a weapon isn't used up");
+            // moving: a swap, but a weapon never leaves the main hand
+            Assert.IsTrue(PitItems.Move(d, HandPlace.Off, HandPlace.Pocket2), "into an empty pocket");
+            Assert.IsTrue(PitItems.IsEmpty(d.heroOff)); Assert.AreEqual("pit_bread", d.heroPocket2.id);
+            Assert.IsFalse(PitItems.Move(d, HandPlace.Main, HandPlace.Pocket1), "a weapon into a pocket");
+            Assert.IsFalse(PitItems.Move(d, HandPlace.Pocket1, HandPlace.Main), "it would push the weapon out of the main hand");
+            Assert.IsTrue(PitItems.Move(d, HandPlace.Pocket1, HandPlace.Off));
+            Assert.AreEqual("pit_bread", d.heroOff.id); Assert.IsTrue(PitItems.IsEmpty(d.heroPocket1));
         }
 
         [Test]
@@ -289,6 +300,67 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void ThePitsSpellsAndThePrisonersSet_HaveIcons()   // no white squares in the bar, the spellbook or the gear slots
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            foreach (var id in new[] { "skill_pit_ember", "skill_pit_purge", "skill_pit_stillness", "skill_pit_ratsense", "skill_pit_shadowstep" })
+            {
+                var s = db.FindSkill(id);
+                Assert.IsNotNull(s, id);
+                Assert.IsNotNull(s.Icon, id + " has no icon");
+            }
+            foreach (var id in PitItems.PrisonerSet) Assert.IsNotNull(db.FindItem(id).Icon, id + " has no icon");
+            // and every thing the hands and pockets can hold, each its own (2026-11-06)
+            var things = new List<string> { PitWorld.Water, PitWorld.Antidote, PitWorld.HealPotion, PitItems.Corpse, PitItems.BlindFish };
+            foreach (var k in PitWorld.Dishes) if (!things.Contains(k.id)) things.Add(k.id);
+            things.AddRange(PitWorld.Scrolls); things.AddRange(PitWorld.Weapons);
+            var seen = new HashSet<Sprite>();
+            foreach (var id in things)
+            {
+                var icon = UnityEngine.Resources.Load<Sprite>("Icons/" + id);
+                Assert.IsNotNull(icon, id + " has no icon");
+                Assert.IsTrue(seen.Add(icon), id + " shares its icon");
+            }
+        }
+
+        [Test]
+        public void PitThings_TellTheFoodAndThePoison()   // the hover text (the user, 2026-11-06: what it is, how much food, the poison)
+        {
+            var spoiled = PitThings.Tell(new DishData { id = "pit_stew", portions = 3f, poison = 0.12f }, 3);
+            StringAssert.Contains("3 portions", spoiled);
+            StringAssert.Contains("+50 % food", spoiled);
+            StringAssert.Contains("+12 % poison", spoiled);
+            StringAssert.Contains("Clean.", PitThings.Tell(new DishData { id = "pit_bread", portions = 1f }, 1));
+            StringAssert.Contains("+35 % water", PitThings.Tell(new DishData { id = PitWorld.Water, portions = 4f }, 4));
+            StringAssert.Contains("of your poison away", PitThings.Tell(new DishData { id = PitWorld.Antidote, portions = 1f }, 1));
+            var shown = PitThings.Shown(new DishData { id = "pit_stew", portions = 2.5f, poison = 0f }, true);
+            Assert.AreEqual(3, shown.Count, "two and a half portions show as 3");
+            Assert.IsTrue(shown.Definition.plainTooltip, "no weight or price in the Pit");
+        }
+
+        [Test]
+        public void ThePrisonersSet_FillsEverySlotButTheHands_AndNoneComesOff()
+        {
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            var gear = new Ashvale.Items.Equipment();
+            foreach (var id in PitItems.PrisonerSet)
+            {
+                var d = db.FindItem(id);
+                Assert.IsNotNull(d, id + " is not in the database");
+                Assert.IsTrue(d.cannotRemove, id + " would come off");
+                Assert.AreNotEqual(Ashvale.Items.EquipSlot.Weapon, d.slot); Assert.AreNotEqual(Ashvale.Items.EquipSlot.OffHand, d.slot);
+                var target = gear.TargetSlot(d);
+                Assert.IsNotNull(target, id);
+                Assert.IsNull(gear[target.Value], id + " goes into a slot another piece already fills");
+                gear.Equip(new Ashvale.Items.ItemInstance(d, 1), out _, out _);
+            }
+            foreach (var slot in new[] { Ashvale.Items.WornSlot.Helmet, Ashvale.Items.WornSlot.Face, Ashvale.Items.WornSlot.Chest, Ashvale.Items.WornSlot.Gloves,
+                                         Ashvale.Items.WornSlot.Boots, Ashvale.Items.WornSlot.Amulet, Ashvale.Items.WornSlot.Ring1, Ashvale.Items.WornSlot.Ring2 })
+                Assert.IsNotNull(gear[slot], slot + " is left empty");
+            Assert.IsNull(gear[Ashvale.Items.WornSlot.Weapon]); Assert.IsNull(gear[Ashvale.Items.WornSlot.OffHand]);
+        }
+
+        [Test]
         public void TheStory_QuestsPeopleAndTalk_AreWired()
         {
             var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
@@ -309,7 +381,7 @@ namespace Ashvale.Tests
             }
             // every custom action in Nyx's talk is one PitStory registers
             var nyx = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Dialogue.DialogueGraph>("Assets/_Game/Data/Dialogues/dlg_pit_nyx.asset");
-            var known = new HashSet<string> { "nyx_feed_main", "nyx_feed_off", "nyx_status", "nyx_teach" };
+            var known = new HashSet<string> { "nyx_feed_main", "nyx_feed_off", "nyx_feed_pocket1", "nyx_feed_pocket2", "nyx_status", "nyx_teach" };
             var used = new HashSet<string>();
             foreach (var n in nyx.nodes)
                 if (n.choices != null)

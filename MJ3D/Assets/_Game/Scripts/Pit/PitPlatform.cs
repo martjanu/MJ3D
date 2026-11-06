@@ -7,7 +7,7 @@ namespace Ashvale.Pit
     /// The platform (the kit's PK_Platform and PK_Chain; plain shapes if the kit is missing): a stone slab the size of the hole on four chains that run
     /// up out of sight, its top split into 6 sectors (<see cref="PitSector"/>, 2 across × 3 along) with today's dishes
     /// laid out on them. <see cref="PitManager"/> moves it; its top is the floor level when it stops. Getting on and off
-    /// is a button on the hands panel (<see cref="PitHandsHud"/>), or a right-click on the floor at a stop.
+    /// is a button above the skill bar (<see cref="PitHandsHud"/>), or a right-click on the floor at a stop.
     /// </summary>
     public class PitPlatform : MonoBehaviour
     {
