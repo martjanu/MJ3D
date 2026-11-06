@@ -557,32 +557,44 @@ namespace Ashvale.Cinematics
             Vector3 head = Head(ezra);
             Vector3 side = ezra.right * 3.4f + ezra.forward * 1.6f + Vector3.up * 0.9f;
             Quaternion up = ezra.localRotation, lying = up * Quaternion.Euler(-80f, 0f, 0f);
+            bool moves = Player.AnimCue.HasState(ezra, Player.CutsceneMoves.Faint);
             if (live)
             {
                 yield return cs.Shot(() => head + side, () => head + side * 0.85f, () => head, () => head, 38f, 34f, 1.4f, 0.003f);
                 yield return cs.Say(Ch4End.Ezra, "A hundred years with nothing in me, and it never mattered. Now my legs... they've remembered they're legs.", ep, 1.1f);
                 Vector3 body = ezra.position + Vector3.up * 0.8f;
                 StartCoroutine(cs.Shot(() => head + side, () => body + side * 1.25f + Vector3.up * 0.6f, () => head, () => body, 34f, 40f, 1.9f, 0.003f));
-                // he sways, then goes over backwards onto the boards
-                for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+                // he sways, then goes over backwards onto the boards: the cutscene moves (dizzy, then out cold), or
+                // the whole body tipped on an older controller
+                if (moves)
                 {
-                    ezra.localRotation = up * Quaternion.Euler(Mathf.Sin(t * 9f) * 6f * (1f - t), 0f, Mathf.Sin(t * 6f) * 5f);
-                    yield return null;
+                    Player.AnimCue.Fire(ezra, Player.CutsceneMoves.Dizzy);
+                    yield return Cutscene.Wait(1.2f);
+                    Player.AnimCue.Fire(ezra, Player.CutsceneMoves.Faint);
+                    yield return Cutscene.Wait(1.55f);
                 }
-                for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
+                else
                 {
-                    ezra.localRotation = Quaternion.Slerp(up, lying, t * t);
-                    yield return null;
+                    for (float t = 0f; t < 0.9f; t += Time.deltaTime)
+                    {
+                        ezra.localRotation = up * Quaternion.Euler(Mathf.Sin(t * 9f) * 6f * (1f - t), 0f, Mathf.Sin(t * 6f) * 5f);
+                        yield return null;
+                    }
+                    for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
+                    {
+                        ezra.localRotation = Quaternion.Slerp(up, lying, t * t);
+                        yield return null;
+                    }
+                    ezra.localRotation = lying;
                 }
-                ezra.localRotation = lying;
                 AudioDirector.Play(SfxKind.Thud, 0.9f, 0.8f, ezra.position);
-                Vector3 low = ezra.position + Vector3.up * 0.3f;
+                Vector3 low = Body(ezra) + Vector3.up * 0.3f;
                 yield return cs.Shot(() => low + side * 0.9f + Vector3.up * 1.6f, () => low + side * 0.7f + Vector3.up * 1.2f, () => low, () => low, 40f, 36f, 2.2f, 0.004f);
             }
             else
             {
-                ezra.localRotation = lying;
-                Vector3 low = ezra.position + Vector3.up * 0.3f;
+                if (moves) Player.AnimCue.Pose(ezra, Player.CutsceneMoves.Faint); else ezra.localRotation = lying;
+                Vector3 low = Body(ezra) + Vector3.up * 0.3f;
                 yield return cs.Shot(() => low + side + Vector3.up * 2.4f, () => low + side * 0.8f + Vector3.up * 1.6f, () => low, () => low, 42f, 36f, 2.6f, 0.003f);
             }
             int h = Mathf.Max(1, Mathf.CeilToInt(minutes / 60f));

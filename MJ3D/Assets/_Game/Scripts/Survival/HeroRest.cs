@@ -201,6 +201,17 @@ namespace Ashvale.Survival
             return true;
         }
 
+        /// <summary>Chapter VI: a bed in the Pit (2026-11-06). Nobody is ever far enough away down there for the usual
+        /// "enemies too close" check; the danger is being set on in his sleep, which the Pit decides (and wakes him for).</summary>
+        public bool SleepInPit(float hours, string startLine, string endLine)
+        {
+            if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
+            if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
+            if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
+            StartCoroutine(HiddenSleep(hours, false, startLine, endLine));
+            return true;
+        }
+
         IEnumerator HiddenSleep(float hours, bool autosave, string startLine, string endLine)
         {
             yield return Begin(startLine);

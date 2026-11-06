@@ -29,5 +29,30 @@ namespace Ashvale.Player
         {
             if (actor != null) Fire(actor.GetComponentInChildren<Animator>(), trigger, fallback);
         }
+
+        /// <summary>Put <paramref name="actor"/> straight into the last frame of <paramref name="state"/> (a body already
+        /// lying where it fell when the scene opens), or fire <paramref name="fallback"/> when the controller has no such state.</summary>
+        public static void Pose(Transform actor, string state, string fallback = null)
+        {
+            var a = actor != null ? actor.GetComponentInChildren<Animator>() : null;
+            if (a == null || a.runtimeAnimatorController == null) return;
+            // rebound first: an actor spawned this frame has an animator that would otherwise start in its idle
+            if (a.HasState(0, Animator.StringToHash(state))) { a.Rebind(); a.Play(state, 0, 1f); a.Update(0f); }
+            else Fire(a, fallback);
+        }
+
+        /// <summary>Whether the animator under <paramref name="actor"/> has the state <paramref name="state"/>.</summary>
+        public static bool HasState(Transform actor, string state)
+        {
+            var a = actor != null ? actor.GetComponentInChildren<Animator>() : null;
+            return a != null && a.runtimeAnimatorController != null && a.HasState(0, Animator.StringToHash(state));
+        }
+
+        /// <summary>True when the animator stands in its plain idle (not walking, sitting, lying or in a scripted move).</summary>
+        public static bool Idle(Animator a)
+        {
+            if (a == null || a.runtimeAnimatorController == null || a.IsInTransition(0)) return false;
+            return a.GetCurrentAnimatorStateInfo(0).IsName("Idle");
+        }
     }
 }

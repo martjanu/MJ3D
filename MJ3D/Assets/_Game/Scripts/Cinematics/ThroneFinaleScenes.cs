@@ -266,7 +266,7 @@ namespace Ashvale.Cinematics
             VFX.SpellVfx.CastCharge(young, Combat.DamageType.Necrotic, 1.2f);
             AudioDirector.Play(SfxKind.Whisper, 0.7f, 0.6f, crypt);
             yield return cs.Say("Morwen Aldane", "I had no army, so I borrowed one from the crypts. Old bones, weak magic.", Hp, 0.3f);
-            foreach (var b in bones) { var ba = Anim(b); if (ba != null) ba.SetTrigger("Die"); AudioDirector.Play(SfxKind.Collapse, 0.3f, 1.8f, b.position); yield return Cutscene.Wait(0.25f); }
+            int bi = 0; foreach (var b in bones) { Player.AnimCue.Fire(b, Player.CutsceneMoves.Death(bi++ + 2), "Die"); AudioDirector.Play(SfxKind.Collapse, 0.3f, 1.8f, b.position); yield return Cutscene.Wait(0.25f); }
             yield return cs.Say("Morwen Aldane", "They fell apart in the first rain.", Hp, 0.6f);
             yield return Fade();
             // 5 — the crystals
@@ -288,7 +288,7 @@ namespace Ashvale.Cinematics
             Face(her40, council[0].position);
             StartCoroutine(cs.Shot(() => hall - Vector3.forward * 16f + Up(6f) + Vector3.right * 6f, () => hall - Vector3.forward * 14f + Up(5f) + Vector3.right * 4f, () => hall - Vector3.forward * 6f + Up(1.4f), () => hall - Vector3.forward * 5f + Up(1.4f), 46f, 42f, 10f, 0.001f));
             yield return cs.Fade(new Color(0.55f, 0.35f, 0.9f), 0f, 1.0f);
-            foreach (var c in council) { ShadowForm.Burst(c.position + Up(0.8f), 1.4f); var ca = Anim(c); if (ca != null) ca.SetTrigger("Die"); AudioDirector.Play(SfxKind.Wail, 0.35f, 0.8f, c.position); yield return Cutscene.Wait(0.3f); }
+            int ci = 0; foreach (var c in council) { ShadowForm.Burst(c.position + Up(0.8f), 1.4f); Player.AnimCue.Fire(c, Player.CutsceneMoves.Death(ci++), "Die"); AudioDirector.Play(SfxKind.Wail, 0.35f, 0.8f, c.position); yield return Cutscene.Wait(0.3f); }
             yield return cs.Say("Morwen Aldane", "The old council ended in this hall, in one night. I put a pleasant man on the throne to smile for the coins, and I kept my hand on every mind I needed.", Hp, 0.8f);
             yield return Fade();
             // 7 — the wrong paths
@@ -339,7 +339,7 @@ namespace Ashvale.Cinematics
             yield return null;
             StartCoroutine(cs.Shot(() => c - n * 3f + Up(1.6f) + right * 2f, () => c - n * 2.6f + Up(1.5f) + right * 1.7f, () => c + Up(1f), () => c + Up(0.6f), 36f, 32f, 6f, 0.001f));
             yield return cs.Fade(Color.white, 0f, 1.6f);
-            var ha = Anim(her); if (ha != null) ha.SetTrigger("Die");
+            Player.AnimCue.Fire(her, Player.CutsceneMoves.DeathKnees, "Die");
             AudioDirector.Play(SfxKind.Thud, 0.6f, 0.9f, c);
             yield return Cutscene.Wait(1.6f);
             // the crown rolls out of her robe
@@ -401,15 +401,16 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Ezra", "...Huh. That fire went all the way through.", EzraPitch * 0.95f, 0.5f);
             // he stumbles and goes down on his side
             yield return Walk(ezra, ezra.position, ezra.position + n * 0.8f, 0.6f);
-            Player.AnimCue.Fire(ezra, "DieB", "Die");
+            Player.AnimCue.Fire(ezra, Player.CutsceneMoves.DeathSide, "Die");
             AudioDirector.Play(SfxKind.Thud, 0.8f, 0.7f, ezra.position);
-            yield return Cutscene.Wait(0.8f);
-            StartCoroutine(Walk(hero, hero.position, ezra.position + right * 1.1f, 0.7f));
-            StartCoroutine(Walk(nyx, nyx.position, ezra.position - right * 1.1f + n * 0.3f, 0.8f));
+            yield return Cutscene.Wait(1.4f);   // until he is down: the fall carries his body off where he stood
+            Vector3 lies = Body(ezra);
+            StartCoroutine(Walk(hero, hero.position, lies + right * 1.1f, 0.7f));
+            StartCoroutine(Walk(nyx, nyx.position, lies - right * 1.1f + n * 0.3f, 0.8f));
             yield return Cutscene.Wait(0.9f);
-            Face(hero, ezra.position); Face(nyx, ezra.position);
+            Face(hero, lies); Face(nyx, lies);
             Player.AnimCue.Fire(hero, "SitFloor", "Interact");   // down beside him
-            Vector3 low = ezra.position + Up(0.4f);
+            Vector3 low = lies + Up(0.4f);
             StartCoroutine(cs.Shot(() => low - side * 2.6f + toHero * 0.6f + Up(1.6f), () => low - side * 2.2f + toHero * 0.5f + Up(1.4f), () => low, () => low, 34f, 30f, 30f, 0.001f));
             yield return cs.Say(heroName, "Ezra. Stay with me. Ezra.", HeroPitch, 0.4f);
             yield return cs.Say("Ezra", "Hey. Listen. Thank you.", EzraPitch * 0.93f, 0.6f);

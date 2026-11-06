@@ -335,7 +335,7 @@ namespace Ashvale.Cinematics
             yield return Until(when);
             Vector3 p = sword != null ? sword.position : who.position + who.forward;
             Flare(p + Vector3.up * 0.2f, 6f, 6f); AudioDirector.Play(SfxKind.HitMagic, 0.9f, 0.7f, p); cs.Shake(0.15f);
-            Trigger(who, "Hit");
+            Player.AnimCue.Fire(who, Player.CutsceneMoves.HitHead, "Hit");
             StartCoroutine(Walk(who, who.position, who.position - who.forward * 0.5f, 0.3f));
             StartCoroutine(FadeFlare(1.1f));
         }
@@ -365,7 +365,7 @@ namespace Ashvale.Cinematics
                 yield return Until(start + i * gap);
                 var c = council[i];
                 ShadowForm.Burst(c.position + Vector3.up * 0.8f, 1.3f);
-                Trigger(c, "Die");
+                Player.AnimCue.Fire(c, Player.CutsceneMoves.Death(i), "Die");
                 AudioDirector.Play(SfxKind.Wail, 0.35f, 0.8f + 0.08f * i, c.position);
                 yield return Cutscene.Wait(0.5f);
                 AudioDirector.Play(SfxKind.Thud, 0.6f, 0.9f, c.position);

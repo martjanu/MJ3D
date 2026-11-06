@@ -412,6 +412,92 @@ def PK_WallRing():
     torus(p, (0, -0.07, -0.82), 0.06, 0.015, "rust", 12, 5, rot=(math.radians(80), 0, 0))
     return finish(p)
 
+@piece("decor", (6.5, 4.5, 0))
+def PK_Tap():
+    """a rusted pipe out of the wall with a valve wheel and a spout, a thin stream running into a stone trough on the
+    floor (2026-11-06, the user: taps on some floors, water that quenches thirst but poisons); origin on the wall at
+    the floor, the front facing -Y into the room"""
+    p = P("PK_Tap"); rnd = random.Random(31)
+    box(p, (0, -0.07, 1.15), (0.26, 0.05, 0.26), "rust")                       # the flange plate on the wall
+    for sx in (-1, 1):
+        for sz in (-1, 1): cyl(p, (sx * 0.09, -0.09, 1.15 + sz * 0.09), (sx * 0.09, -0.11, 1.15 + sz * 0.09), 0.016, "iron", 6)
+    cyl(p, (0, -0.09, 1.15), (0, -0.4, 1.15), 0.045, "rust", 12)              # the pipe out
+    cyl(p, (0, -0.4, 1.15), (0, -0.42, 1.06), 0.045, "rust", 12)              # the bend
+    cyl(p, (0, -0.42, 1.06), (0, -0.42, 0.96), 0.04, "iron", 12, r2=0.032)      # the spout
+    cyl(p, (0, -0.27, 1.19), (0, -0.27, 1.29), 0.012, "iron", 6)                # the valve's stem
+    torus(p, (0, -0.27, 1.3), 0.07, 0.012, "rust", 14, 5)                        # its wheel
+    for k in range(3):
+        a = k * math.pi / 3
+        box(p, (0, -0.27, 1.3), (0.13, 0.012, 0.012), "rust", rot=(0, 0, a))
+    cyl(p, (0, -0.42, 0.95), (0, -0.43, 0.36), 0.011, "lime", 8, r2=0.017)      # the stream, pale with air in it
+    # the trough: rough stone, water standing in it, a slick of rust where it spills
+    box(p, (0, -0.44, 0.17), (0.75, 0.48, 0.34), "stone_dark")
+    box(p, (0, -0.44, 0.31), (0.63, 0.36, 0.06), "water")
+    disc(p, (0.05, -0.75, 0.004), 0.32, 0.18, "rust", 7)
+    for k in range(4):
+        lump(p, (rnd.uniform(-0.3, 0.3), -0.07, rnd.uniform(0.4, 1.0)), (0.06, 0.03, 0.05), "moss", 40 + k, 0.3, 1)
+    return finish(p, 0.01)
+
+def _grapple(p, at=(0, 0, 0), s=1.4):
+    """three iron prongs curled over the hole's rim (it stands 0.12 high), the shank sloping back from them to its eye
+    on the floor (origin: the rim's inner edge, on the floor)"""
+    at = Vector(at)
+    def V(x, y, z): return at + Vector((x, y, z)) * s
+    cyl(p, V(0, 0.02, 0.13), V(0, 0.34, 0.025), 0.018 * s, "iron", 8)
+    torus(p, V(0, 0.37, 0.025), 0.035 * s, 0.01 * s, "iron", 10, 5, rot=(0, math.radians(90), 0))
+    for ax in (-0.06, 0.0, 0.06):
+        pts = [V(0, 0.02, 0.13), V(ax, -0.06, 0.13), V(ax * 1.2, -0.1, 0.03), V(ax, -0.06, -0.07)]
+        for k in range(3): cyl(p, pts[k], pts[k + 1], (0.016 - 0.004 * k) * s, "iron", 7)
+
+@piece("decor", (6.5, 6.5, 0))
+def PK_Grapple():
+    """Corvin's hook, bitten over the hole's rim (2026-11-06, the user: a rope to climb down a floor); origin on the rim,
+    the prongs curling down into the hole (-Y), the shank and its eye lying back on the floor"""
+    p = P("PK_Grapple"); _grapple(p)
+    torus(p, (0, 0.37 * 1.4, 0.035), 0.035, 0.02, "rope", 8, 4, rot=(0, math.radians(90), 0))   # the rope's knot on the eye
+    return finish(p)
+
+@piece("decor", (7.5, 6.5, 0))
+def PK_RopeHang():
+    """the rope hanging from the hook to the floor below: 5.8 m down from the origin, a climbing knot every 0.6 m"""
+    p = P("PK_RopeHang"); rnd = random.Random(33)
+    z, prev = 0.0, Vector((0, 0, 0))
+    while z > -5.8:
+        z2 = max(-5.8, z - 0.3)
+        nxt = Vector((rnd.uniform(-0.012, 0.012), rnd.uniform(-0.012, 0.012), z2))
+        cyl(p, prev, nxt, 0.026, "rope", 7)
+        prev = nxt; z = z2
+        if int(-z / 0.3) % 2 == 0 and z > -5.6: lump(p, nxt, (0.045, 0.045, 0.05), "rope", int(-z * 10), 0.15, 1)
+    return finish(p)
+
+@piece("decor", (8.5, 6.5, 0))
+def PK_RopeCoil():
+    """the rope coiled on the floor with the hook on top (lying where it was put down)"""
+    p = P("PK_RopeCoil"); rnd = random.Random(34)
+    for k in range(4):
+        torus(p, (rnd.uniform(-0.02, 0.02), rnd.uniform(-0.02, 0.02), 0.03 + k * 0.045), 0.26 - k * 0.015, 0.03, "rope", 18, 5)
+    _grapple(p, (0.05, -0.05, 0.08), 1.1)
+    return finish(p)
+
+@piece("decor", (10, 6.5, 0))
+def PK_Bed():
+    """a real bed, on a few floors (2026-11-06, the user: somewhere to sleep): a rough wooden frame on four legs, a straw
+    mattress, a grey blanket thrown back, a rag pillow; 2.0 x 0.95 m, origin under its middle, its head at +Y (the
+    game stands that end against a wall)"""
+    p = P("PK_Bed"); rnd = random.Random(35)
+    L, W, H = 2.0, 0.95, 0.38
+    for sx in (-1, 1):
+        for sy in (-1, 1): box(p, (sx * (W / 2 - 0.05), sy * (L / 2 - 0.05), H / 2), (0.08, 0.08, H), "wood_dark")
+    for sx in (-1, 1): box(p, (sx * (W / 2 - 0.04), 0, H - 0.06), (0.06, L, 0.1), "wood")              # the side rails
+    for sy in (-1, 1): box(p, (0, sy * (L / 2 - 0.04), H - 0.06), (W, 0.06, 0.1), "wood")
+    box(p, (0, L / 2 - 0.03, H + 0.18), (W, 0.06, 0.36), "wood_old")                                     # the headboard
+    for k in range(5): box(p, (-W / 2 + 0.12 + k * 0.18, 0, H - 0.1), (0.12, L - 0.1, 0.03), "wood_old")  # the slats
+    lump(p, (0, 0, H + 0.04), (W / 2 - 0.06, L / 2 - 0.08, 0.09), "straw", 51, 0.08, 2)                  # the mattress
+    lump(p, (0, L / 2 - 0.28, H + 0.15), (0.3, 0.14, 0.07), "rag", 52, 0.15, 2)                          # the pillow
+    lump(p, (0.02, -0.3, H + 0.13), (W / 2 - 0.02, 0.62, 0.07), "blanket", 53, 0.12, 2)                  # the blanket, thrown back
+    lump(p, (0.0, 0.18, H + 0.16), (W / 2 - 0.05, 0.14, 0.08), "blanket", 54, 0.2, 1)                     # its fold
+    return finish(p, 0.01)
+
 @piece("decor", (8, 2.5, 0))
 def PK_Crate():
     """an old crate (they sit on it)"""

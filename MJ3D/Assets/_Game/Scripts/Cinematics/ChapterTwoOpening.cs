@@ -32,8 +32,10 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
             hero = HeroActor(spot);
-            hero.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-80f, 0f, 0f);   // flat on his back
-            hero.position = spot + Vector3.up * 0.25f;
+            // flat on his back: lying hurt (the cutscene moves), or tipped flat on an older body
+            bool moves = Player.AnimCue.HasState(hero, Player.CutsceneMoves.LieHurt);
+            if (moves) { hero.rotation = Quaternion.Euler(0f, yaw, 0f); hero.position = spot; Player.AnimCue.Pose(hero, Player.CutsceneMoves.LieHurt); }
+            else { hero.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-80f, 0f, 0f); hero.position = spot + Vector3.up * 0.25f; }
 
             // 1 — eyes open: a blurry blink or two, the sky over his face. The camera hangs over the head itself (found on
             // the rig, whatever body he wears), from the feet side so it looks into the face, not at the crown
@@ -53,7 +55,15 @@ namespace Ashvale.Cinematics
             // his head as it rises), then pulls out over the dunes
             StartCoroutine(cs.Shot(() => spot + fwd * 2.6f + Vector3.up * 2.2f, () => spot + fwd * 3.4f + Vector3.up * 1.7f,
                                    headAt, headAt, 44f, 42f, 1.6f, 0.05f));
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1.4f)
+            if (moves)
+            {
+                Player.AnimCue.Fire(hero, Player.CutsceneMoves.GetUpBack);
+                Audio.AudioDirector.Play(Audio.SfxKind.Place, 0.35f, 0.7f, spot);   // hands pushing into the sand
+                yield return Cutscene.Wait(1.2f);
+                Audio.AudioDirector.Play(Audio.SfxKind.StepSand, 0.45f, 0.9f, spot);
+                yield return Cutscene.Wait(1.0f);
+            }
+            else for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 1.4f)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
                 hero.rotation = Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(Mathf.Lerp(-80f, 0f, k), 0f, 0f);

@@ -117,8 +117,11 @@ namespace Ashvale.Ghost
                 var vis = Visual();
                 if (vis != null)
                 {
-                    vis.localRotation = value ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
-                    vis.localPosition = value ? new Vector3(0f, 0.22f, 0f) : Vector3.zero;
+                    // the cutscene moves' faint lies him down (2026-11-06); an older body is tipped flat as a whole
+                    bool moves = HasFaint();
+                    vis.localRotation = value && !moves ? Quaternion.Euler(-90f, 0f, 0f) : Quaternion.identity;
+                    vis.localPosition = value && !moves ? new Vector3(0f, 0.22f, 0f) : Vector3.zero;
+                    if (moves) { if (value) KeepDown(); else { var a = GetComponentInChildren<Animator>(); if (a != null) a.Play("Idle", 0, 0f); } }
                 }
                 if (bobber != null) bobber.gameObject.SetActive(!value);
                 if (line != null) line.enabled = !value;
@@ -136,7 +139,17 @@ namespace Ashvale.Ghost
             if (bobber != null) bobber.gameObject.SetActive(false);
             if (line != null) line.enabled = false;
             Audio.AudioDirector.Play(Audio.SfxKind.Place, 0.9f, 1.15f, transform.position);   // the rod slipping out of his hands onto the boards
-            if (vis != null)
+            if (vis != null && HasFaint())
+            {
+                // dizzy, then out cold onto his back (the cutscene moves)
+                Player.AnimCue.Fire(transform, Player.CutsceneMoves.Dizzy);
+                yield return new WaitForSecondsRealtime(1.1f);
+                Player.AnimCue.Fire(transform, Player.CutsceneMoves.Faint);
+                yield return new WaitForSecondsRealtime(1.55f);
+                Audio.AudioDirector.Play(Audio.SfxKind.Thud, 1f, 0.8f, transform.position);   // he hits the deck
+                yield return new WaitForSecondsRealtime(1.2f);
+            }
+            else if (vis != null)
             {
                 // a slow, drunken sway
                 for (float t = 0f; t < 0.9f; t += Time.unscaledDeltaTime)
@@ -175,6 +188,17 @@ namespace Ashvale.Ghost
             fainting = false;
         }
         bool fainting;
+
+        bool HasFaint() => Player.AnimCue.HasState(transform, Player.CutsceneMoves.Faint);
+
+        /// <summary>Lying with the cutscene moves: held at the end of the faint (again after the animator restarts, when he
+        /// is switched off and on).</summary>
+        void KeepDown()
+        {
+            var a = GetComponentInChildren<Animator>();
+            if (a == null || a.IsInTransition(0)) return;
+            if (!a.GetCurrentAnimatorStateInfo(0).IsName(Player.CutsceneMoves.Faint)) Player.AnimCue.Pose(transform, Player.CutsceneMoves.Faint);
+        }
 
         Transform Visual()
         {
@@ -306,6 +330,7 @@ namespace Ashvale.Ghost
 
         void Update()
         {
+            if (lying && !fainting && HasFaint()) KeepDown();
             if (!fishing || npc == null || lying || away || fainting) return;
             bool talking = npc.Talking;
             if (!talking)

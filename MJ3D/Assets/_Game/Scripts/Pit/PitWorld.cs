@@ -83,6 +83,41 @@ namespace Ashvale.Pit
 
         // ------------------------------------------------------------------ zones and the new Pit
 
+        /// <summary>A tap in the wall (2026-11-06, the user): about one floor in four, more often in the Drip where water
+        /// already runs down the walls; never at the Bottom or on floor 0. Fixed by the Pit's seed (its own stream, so
+        /// nothing else on the floor moves).</summary>
+        public bool HasTap(int floor)
+        {
+            if (floor < 1 || floor >= Bottom) return false;
+            return new SeededRandom(Data.seed, "pit/tap:" + floor).Chance(Zone(floor) == PitZone.Drip ? 0.45f : 0.2f);
+        }
+
+        /// <summary>A real bed (2026-11-06, the user): about one floor in six, most often near the top, rarely deep down;
+        /// never at the Bottom or on floor 0. Its own seed stream, like the tap's.</summary>
+        public bool HasBed(int floor)
+        {
+            if (floor < 1 || floor >= Bottom) return false;
+            var z = Zone(floor);
+            float chance = z == PitZone.Ledge ? 0.3f : z == PitZone.Drip ? 0.2f : z == PitZone.Rot ? 0.12f : 0.08f;
+            return new SeededRandom(Data.seed, "pit/bed:" + floor).Chance(chance);
+        }
+
+        /// <summary>How far along the south wall the bed stands (room space x), its head to the wall.</summary>
+        public float BedX(int floor)
+        {
+            var r = new SeededRandom(Data.seed, "pit/bed:" + floor);
+            r.Chance(0.5f);   // (the draw HasBed made)
+            return r.Range(-(PitRoom.RoomHalf - 3f), PitRoom.RoomHalf - 3f);
+        }
+
+        /// <summary>Where the floor's tap is: on the east or west wall, how far along it (room space).</summary>
+        public (bool east, float z) TapSpot(int floor)
+        {
+            var r = new SeededRandom(Data.seed, "pit/tap:" + floor);
+            r.Chance(0.5f);   // (the draw HasTap made)
+            return (r.Chance(0.5f), r.Range(-(PitRoom.RoomHalf - 3f), PitRoom.RoomHalf - 3f));
+        }
+
         public PitZone Zone(int floor) =>
             floor >= Bottom ? PitZone.Bottom : floor <= Tuning.ledgeEnd ? PitZone.Ledge : floor <= Tuning.dripEnd ? PitZone.Drip :
             floor <= Tuning.rotEnd ? PitZone.Rot : PitZone.Hungry;
@@ -187,6 +222,8 @@ namespace Ashvale.Pit
             for (int i = rng.RangeInclusive(0, 2); i > 0; i--) Data.platform.Add(new DishData { id = Antidote, sector = rng.Range(0, 6), portions = 1 });
             for (int i = rng.RangeInclusive(0, 2); i > 0; i--) Data.platform.Add(new DishData { id = HealPotion, sector = rng.Range(0, 6), portions = 1 });
             if (rng.Chance(0.15f)) Data.platform.Add(new DishData { id = rng.Pick(Scrolls), sector = rng.Range(0, 6), portions = 1 });
+            var wr = new SeededRandom(Data.seed, "pit/load-weapon:" + Data.day);   // its own stream: the rest of the load is as it was
+            if (wr.Chance(Tuning.weaponChance)) Data.platform.Add(new DishData { id = wr.Pick(Weapons), sector = wr.Range(0, 6), portions = 1 });
             Data.lastRunDay = Data.day;
         }
 
@@ -225,17 +262,8 @@ namespace Ashvale.Pit
             var rng = new SeededRandom(Data.seed, "pit/grab:" + Data.day + ":" + floor);
             foreach (var p in here)
             {
-                if (!string.IsNullOrEmpty(p.offHand) || !rng.Chance(Tuning.grabChance[p.temper])) continue;
-                int pick = -1;
-                for (int i = 0; i < Data.platform.Count && pick < 0; i++)
-                {
-                    var id = Data.platform[i].id;
-                    if (!IsFood(id) && id != Water && Data.platform[i].portions > 0f) pick = i;
-                }
-                if (pick < 0) break;
-                p.offHand = Data.platform[pick].id;
-                Data.platform[pick].portions -= 1f;
-                UseHeld(p);
+                if (Grabbable(p) < 0 || !rng.Chance(Tuning.grabChance[p.temper])) continue;
+                Grab(p, Grabbable(p));
             }
             Data.platform.RemoveAll(d => d.portions <= 0.001f);
             return eaten;
@@ -258,6 +286,43 @@ namespace Ashvale.Pit
                 return d;
             }
             return null;
+        }
+
+        /// <summary>What on the platform a prisoner would grab into a free hand (a weapon into the main hand; a potion, an
+        /// antidote or a scroll into the off hand), or -1.</summary>
+        public int Grabbable(PrisonerData p)
+        {
+            if (p == null || !p.alive) return -1;
+            bool mainFree = string.IsNullOrEmpty(p.mainHand), offFree = string.IsNullOrEmpty(p.offHand);
+            for (int i = 0; i < Data.platform.Count; i++)
+            {
+                var d = Data.platform[i];
+                if (IsFood(d.id) || d.id == Water || d.portions <= 0.001f) continue;
+                if (PitItems.IsWeapon(d.id) ? mainFree : offFree) return i;
+            }
+            return -1;
+        }
+
+        void Grab(PrisonerData p, int i)
+        {
+            var d = Data.platform[i];
+            if (PitItems.IsWeapon(d.id)) p.mainHand = d.id; else p.offHand = d.id;
+            d.portions -= 1f;
+            UseHeld(p);
+        }
+
+        /// <summary>On his own floor, a floor-mate at the platform grabs one thing off it (2026-11-06, the user: they take
+        /// the potions and the weapon there too, not only off-screen), the cruel the likeliest (<see cref="PitTuning.grabChance"/>
+        /// a try). Returns what was taken, or null.</summary>
+        public DishData PrisonerGrabs(PrisonerData p, float roll)
+        {
+            int i = Grabbable(p);
+            if (i < 0 || roll >= Tuning.grabChance[Mathf.Clamp(p.temper, 0, 2)]) return null;
+            var d = Data.platform[i];
+            var taken = new DishData { id = d.id, portions = 1f, poison = d.poison, sector = d.sector };
+            Grab(p, i);
+            Data.platform.RemoveAll(x => x.portions <= 0.001f);
+            return taken;
         }
 
         /// <summary>A prisoner drinks what they hold when they need it: an antidote when poison bites, a potion when hurt.</summary>
@@ -356,7 +421,7 @@ namespace Ashvale.Pit
             var rng = new SeededRandom(Data.seed, "pit/gas:" + Data.day);
             int dead = Data.prisoners.RemoveAll(p => !p.alive && p.id != CorvinId);
             foreach (var p in Data.prisoners)
-                if (p.alive && p.floor < Bottom && p.id != CorvinId) p.floor = rng.RangeInclusive(1, Tuning.floors);
+                if (p.alive && p.floor < Bottom && p.id != CorvinId) p.floor = FloorFor(p.temper, rng);
             for (int i = 0; i < dead; i++) Data.prisoners.Add(NewPrisoner(rng, rng.RangeInclusive(1, Tuning.floors), false));
             if (Data.heroFloor < Bottom)
             {
@@ -364,6 +429,21 @@ namespace Ashvale.Pit
                 Data.heroMoves++;
             }
             Data.lastMoveDay = Data.day;
+        }
+
+        /// <summary>Where the gas wakes a prisoner of this temper (2026-11-06, the user: the kind stay near the top, the cruel
+        /// go deep, as in a new Pit — scattering them evenly had put the deep's killers on floor 1). A zone by how likely
+        /// that temper is there (<see cref="TemperOdds"/> × the zone's floors), then any floor in it.</summary>
+        public int FloorFor(int temper, SeededRandom rng)
+        {
+            temper = Mathf.Clamp(temper, 0, 2);
+            int[] from = { 1, Tuning.ledgeEnd + 1, Tuning.dripEnd + 1, Tuning.rotEnd + 1 };
+            int[] to = { Tuning.ledgeEnd, Tuning.dripEnd, Tuning.rotEnd, Tuning.floors };
+            var w = new float[4]; float sum = 0f;
+            for (int z = 0; z < 4; z++) { w[z] = TemperOdds[z][temper] * Mathf.Max(0, to[z] - from[z] + 1); sum += w[z]; }
+            float r = rng.Float01() * sum;
+            for (int z = 0; z < 4; z++) { if (r < w[z] || z == 3) return rng.RangeInclusive(from[z], to[z]); r -= w[z]; }
+            return rng.RangeInclusive(1, Tuning.floors);
         }
 
         /// <summary>A day with nobody playing: the platform's run, then the night.</summary>

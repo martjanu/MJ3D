@@ -4972,3 +4972,105 @@ The user: the prisoner's rags must show on the hero and in the inventory as a fu
   - `TitlePitBackdrop.Build(cam)` no longer builds 1–9 or hangs the platform at floor 4: the platform rests at the Bottom. `TitleScene` leaves the camera alone (`driven`).
 - The user's saves are byte-identical; slot 4 deleted, slot 1 set, Title open.
 - EditMode 322/322.
+
+## 2026-11-06 (late night): Chapter VI: Corvin tells how the slab and the gas go (the user)
+- `dlg_pit_corvin` (builder and asset) gets a new node, `slab`. It says the slab comes every morning, waits half a minute at each floor where someone breathes, and at the bottom shakes and comes back up fast without stopping.
+- The gas line now says that every third night everyone on every floor sleeps and wakes on another floor, with new faces.
+- You can ask from the first talk ("When does the food come?", "When does it come?") and from later talks ("When does the slab come?", "Tell me about the gas again.").
+- The questions don't loop back to `out` once you've met him (`FlagNotSet ch6_met_corvin`), so the quest isn't started twice.
+- The numbers follow `PitTuning` (stopSeconds 30, moveEveryDays 3) and `PlatformHour` 8. `PitTests` 26/26.
+- **Found (asked the user):** riding the slab down is safe now. Riders stand still, the floors it stops at only have stand-ins, and nothing attacks a rider. Only hunger and thirst count.
+
+## 2026-11-06 (later still): Chapter VI: taps, Corvin's rope, beds, shorter stops when riding (the user)
+- **Taps** (`PitTap`, `PitWorld.HasTap/TapSpot`):
+  - On about one floor in four (45 % in the Drip, 20 % elsewhere), on the east or west wall. Never on the Bottom or floor 0. Fixed by the seed, on its own stream.
+  - The tap always runs. A mouthful gives +35 % water and `PitTuning.tapPoison` 0.08 poison.
+  - Sound: `WaterSound` (the flowing loop), quiet and close.
+  - Model `PK_Tap` (`pit_kit.py`): a rusted pipe and valve, a pale stream, a stone trough, rust and moss. Exported; materials set by "Set Up Pit Kit Materials".
+- **Corvin's rope** (`PitManager.Rope.cs`, `PitRopeEnd`, item `pit_rope`, `PitUse.Rope`, `PitData.ropeFloor/ropeX/ropeZ`). Three separate acts, as the user asked:
+  1. Use it from a hand or pocket: he walks to the nearest edge and throws the hook over the rim. The rope hangs to the floor below and leaves his hands.
+  2. Right-click the hook: he climbs down (about 4 s, creaks) and swings onto the floor below.
+  3. Right-click the rope's end down there: two tugs, the hook falls beside him, and the rope goes back to a pocket or hand (or the floor). Until then it hangs, so he can fight first.
+  - Moves: the hero controller's `RopeThrow`/`RopeClimb`/`RopeTug` when they exist. **The user will download Mixamo clips** (throwing, climbing down, pulling) into Downloads. Until then the moves fall back to Attack/Interact/Chop.
+  - Corvin trades it for 2 portions of food: the "That rope on your belt…" choice (`FlagNotSet ch6_got_rope`), node `rope`, action `corvin_rope` → `PitStory.TradeRope`.
+  - The icon `pit_rope` is in `pit_icons.py`.
+  - Models `PK_Grapple`, `PK_RopeHang`, `PK_RopeCoil`: previews `Blender/previews/pitkit_rope_*.png`. **Awaiting the user's approval, not exported.** Until then `PitTests.TheKit_…` fails on `PK_RopeCoil`.
+- **Beds** (`PitBed`, `PitManager.Bed.cs`, `PitWorld.HasBed/BedX`, `HeroRest.SleepInPit`):
+  - On about one floor in six (Ledge 30 %, Drip 20 %, Rot 12 %, Hungry 8 %), the head against the south wall.
+  - He sleeps to dawn, or 6 h by day. That is `HiddenSleep`, without the "enemies too close" check: someone is always near down there.
+  - If the platform runs during the sleep, there is a 40 % chance a floor-mate (the cruel, the attacker, the starving first) comes for him. He sleeps only part of the time, the first blow lands, he comes to in 1 s, gets out of the bed and can fight.
+  - Model `PK_Bed` (preview `pitkit_bed_34.png`): **awaiting approval, not exported.**
+- **Shorter stops while riding** (the user chose it over gassing every 5 days): `PitTuning.riderStopSeconds` 8 at every floor while he rides; the Bottom keeps the 30 s to step off.
+  - The math: a floor cost ~32 s, so a ride from floor 1 took ~42 real minutes against 45 between gassings. Now it is ~13 min.
+  - The gas order (6 → 24 → 13 → 60 → 78 → 1 → 40) is unchanged.
+- Not played in the game yet: taps, rope, beds, and standing on a loaded platform (the user asked; the hero is placed, not blocked by the dishes, but may stand in them).
+
+## 2026-11-06 (end of day): Chapter VI: models in, a rare weapon on the slab, the gassed wake-up scene (the user)
+- **Approved and exported:** `PK_Grapple`, `PK_RopeHang`, `PK_RopeCoil`, `PK_Bed` (materials remapped by "Set Up Pit Kit Materials").
+- **Played** on a copy of the user's slot 1 (a Pit save) in slot 4:
+  - The rope: hooked on floor 1's west rim, climbed to floor 2, tugged down; the rope came back to the main hand.
+  - The bed (floor 4): 15:36 → 21:42 by day, "a little rested". A forced ambush: the first blow (−8 HP), the attacker hostile at his side, control back.
+  - The tap (floor 6): water 0.56 → 0.89, poison 0.48 → 0.56. A first try was spoiled by a hostile prisoner's hit, as designed.
+  - Boarding a full slab (56 dishes) works: the dishes are only looks and don't block him, but he stands among them.
+- **A rare weapon on the slab** (the user): `PitTuning.weaponChance` 0.2, at most one a load, on its own seed stream (`pit/load-weapon:`).
+  - Floors above grab it, a weapon into a free main hand and the rest into the off hand (`PitWorld.EatAt`). A killed prisoner drops it as before.
+  - Some prisoners are still armed from the start.
+- **`PitWokenScene` ("Gassed")**, after each gassing that moves him: black, he lies where the gas dropped him, coughs, gets up, turns to the wall, and the camera finds the floor's number ("Another floor. Twenty-four."). A few seconds, no title.
+  - It is in the gallery's Chapter VI page, after "The Pit" (`OnPit(24, …)`). Played from `PitManager` at the night's gas.
+- **The gas order** (the user): the hero arrives on floor 1, and each gassing then wakes him on **60 → 30 → 73 → 6**, again and again. Floor 1 never comes back. `PitTuning.heroOrder = { 60, 30, 73, 6 }` (was 6, 24, 13, 60, 78, 1, 40). The design doc, the build plan and `PitTests` were updated.
+- "Gassed" has its gallery key (`SeenAs`). EditMode: the full run was 323/324 (the missing key); after the fix, Gallery + Pit 30/30.
+- Not played: the "Gassed" scene itself (only compiled and in the gallery list).
+- **Floor-mates grab off the slab on his own floor too** (the user): `PitWorld.Grabbable/PrisonerGrabs` (weapon into a free main hand; potion, antidote or scroll into the off hand; `grabChance` by temper).
+  - The walkers (`PitPrisoner`, Doing.Platform) grab once fed. They also go to the slab for a thing they'd take, not only for food. A weapon makes them say "This is mine now."
+  - The unseen floor-mates (`PitManager.Race`) grab when they don't eat.
+  - Off-screen floors (`EatAt`) use the same rule.
+- EditMode **324/324** after the grab change.
+- **Numbers the user asked for (simulated with `PitWorld`, 3 seeds × 30 days):**
+  - The food runs out at about floor **40** on average (28–64 a day; the first day ~60).
+  - Top floors (1–12) with at least one prisoner who attacks on sight: ~2.9 of 12 in a new Pit, **~7.5 of 12 after three gassings**. The gas scatters everyone over all 80 floors with their tempers, so the cruel from the deep end up near the top. That is why floor 1 attacked the user at once. Asked the user whether to keep it.
+- **The gas sends prisoners by temper** (the user: "kind at the top"). `PitWorld.FloorFor(temper)` picks a zone by `TemperOdds` × the zone's floors, then any floor in it. It replaces the even scatter in `Gas()`.
+  - The same simulation now gives 1.9 of 12 top floors with an attacker after three gassings (was 7.5; a new Pit has 2.9). Food still runs out at ~40.
+  - In an existing save the prisoners keep their floors until the next gassing.
+  - New test `AfterTheGas_TheKindStayNearTheTop_TheCruelGoDeep`. `PitTests` 29/29.
+- **"Gassed" watched** in a game on a copy of slot 1 (floor 30).
+  - The first shot was too close: the hero's foot wraps filled the frame. It now stands back and above his side (right × 3.8, up 2.6), the whole of him on the stone.
+  - The second shot, over his shoulder, finds "30" on the wall: "Another floor. 30.".
+  - On a first visit to a zone, the stage scene ("The Drip") follows it.
+  - Through the gallery it played under the loading veil for most of its length; in the game it shows whole.
+- **Mixamo:** opened in the built-in browser (non-essential cookies declined). It needs an Adobe sign-in that only the user can do; the animations are not downloaded yet.
+- **Mixamo rope animations, downloaded and on the hero** (the user signed in; I downloaded them):
+  - The clips are Throwing, Climbing Down Wall and Pulling A Rope. The FBX files are in the user's Downloads and are not in the repo.
+  - `Blender/tools/mixamo_retarget.py` retargets them onto V_c1_elin's KayKit rig. Each mapped bone gets its Mixamo bone's world-space change from rest. The hips travel is scaled to the KayKit legs; the climb has no travel, because the game moves him.
+  - The result is exported to `Art/Animations/KayKit/Source/V_kaykit_extra.fbx` (Generic) and gives three clips: Rope_Throw 5.6 s, Rope_Climb 2.0 s (a loop), Rope_Tug 14.7 s.
+  - `Editor/KayKitAnimations`: `ExtraClips` adds them to the shared library. A controller that has them gets RopeThrow / RopeClimb (loop) / RopeTug states, entered from AnyState by trigger and left on Stand.
+  - Only `Upgrade("hero")` was run (V_hero.controller). Other characters get the states on the next "Upgrade every KayKit character", and they don't use them.
+  - Seen in a game on a copy of slot 1: the throw leans out over the rim with the arm forward; the climb crouches with the hands up the rope; the tug is a two-handed pull. The rags stay on the bones.
+  - Not looked at closely: how the poses read at full speed inside the acts (the throw shows only its first 0.9 s before Stand, and the tug 1.1 s).
+- EditMode **325/325** after the Mixamo clips.
+
+## 2026-11-06 (night): Mixamo moves for the cutscenes, on everyone (the user)
+- **The ask:** cutscene deaths fell over stiff "like trees", people barely moved, and KayKit moves were too simple or missing. Scope chosen by the user: everyone in the cutscenes; the new moves are **for cutscenes only** (gameplay keeps the KayKit moves and every old trigger); bad chibi poses are fixed in Blender, never swapped for another clip.
+- **Why the trees:** most cutscene deaths fired `Die` (KayKit Death_A, a straight-backed fall), and several scenes tipped the whole body with a rotation tween: Ezra's faint (Ch IV ending), the fisher's `BuddyFisher.Faint`, the hero flat in the sand (`ChapterTwoOpening`, Ch II "Back on your feet"), Ren thrown at the wall, the guards and Lady Dorr (`RulersDayFinale`).
+- **37 Mixamo clips** (downloaded "without skin", 30 fps, kept in the user's `Downloads/Ashvale_Mixamo/Mx_*.fbx`, not in the repo), approved by the user from side-by-side videos (KayKit left, Mixamo right, on the hero):
+  - downs: DeathBack, DeathForward, DeathKnees, DeathSide, DeathFlyBack, DeathLying, Faint, KnockDown; lying: LieHurt, Sleep; up: GetUpBack, GetUpFront; hits: HitHead, HitBody;
+  - kneeling: KneelDown, KneelIdle, KneelInspect, Pray, KneelUp; seated: SitIdle, SitTalk;
+  - standing loops: Talk, Argue, Dizzy, LookAround, Cry, Think, Wave; gestures: Angry, Bow, Charge, Clap, No, Yes, Point, Relief, Salute.
+- **`Blender/tools/mixamo_retarget.py`** now takes every `Ashvale_Mixamo/Mx_*.fbx` beside the rope clips (the rope clips are untouched). Chibi fixes, done in Blender per frame:
+  - **head clashes**: an arm whose hand, hand bone or forearm is inside the head (the head mesh's box as a rounded superellipsoid, ×1.18 for the fist) swings at the shoulder 2° at a time until it rests on the surface (the boxer's guard in the hits and get-ups, clapping, crying, thinking, the salute);
+  - **`ARM_LIFT`**: the wave's upper arm is turned once (chest-relative, so the motion stays) so the hand waves beside the head, not at the mouth;
+  - **`TRIM`**: the get-ups keep only the rise (they lay still for 2–4 s and then held a guard).
+- **`Editor/KayKitAnimations`**: the moves are `Player.CutsceneMoves` (runtime list, names `Mx_*`); each is a state and a trigger of the same name. Downs hold until `Revive` (→ GetUpBack, or GetUpFront after a face-down fall); lying and kneeling/seated/standing loops run until `Stand` (or walking off); hits and gestures return to idle. Menu **Ashvale › Animation › Add the cutscene moves (Mixamo) to everyone** rebuilds the clips in place from the FBX and every controller (~20 min, Unity looks frozen meanwhile).
+  - The 148 KayKit people got it through the normal upgrade.
+  - **Others** (`KayKitAnimations.Others`): Ezra and the Chapter IV crew (Bone Corsair, Musketeer, Captain Lich, Plank Corpse) keep their own controllers and gameplay states; their own clips were rebound to the common `Rig` name (`Art/Animations/KayKit/Own/`) and their prefabs' rig root renamed `Rig`. Kael, Mira and Ysolde have the same rig exported at 1/100: same treatment, plus a scaled copy of the 37 clips (`Art/Animations/KayKit/Small/`).
+- **Cutscenes** (each falls back to the old KayKit trigger on a controller without the move, via `AnimCue.Fire` / new `AnimCue.Pose` / `AnimCue.HasState`):
+  - deaths varied: Nyx's silent guard (knees), the dead knights at the night gate and Vane (posed already down), the council (prologue and Morwen's flashback: back/side/knees/forward in turn), the crypt bones, Morwen (knees), Ezra's last fall (side), Caddoc (knees), Severine (back); hits: Prologue reach (head), Ashvale assault (body);
+  - Vaelor folds down with Faint; Ezra (Ch IV) sways Dizzy then Faints; the fisher's faint is Dizzy → Faint, and `BuddyFisher.Lying` holds the faint's last frame (re-posed if the animator restarts) instead of tipping the model;
+  - the hero lies hurt and gets up (`ChapterTwoOpening`, Ch II "Back on your feet", the Pit's two wake-ups), with sand/hand sounds;
+  - Ruler's Day: Ren is thrown back (DeathFlyBack, the clip carries the last 0.5 m), the guards are knocked down, Lady Dorr falls back;
+  - **every line**: `Cutscene.Say` makes a speaker who stands in plain Idle talk with the hands (Argue when the line ends in "!"), and stands again when the line ends (also on a skip).
+- Tests: `CharacterAnimationTests.EveryBodyOnTheRig_HasTheCutsceneMoves` (every body on the rig has all 37 states/triggers, and a death's curves find every bone); "upgraded" now excludes the three 1/100 rigs (they keep their own 9 moves).
+- **Every gallery cutscene played** (2026-11-07 night, all 148 entries chapter by chapter, empty slot 4, the user's slot 1 read-only and byte-identical afterwards; stills from each scene's camera every second):
+  - errors only in Chapter XII "The Clerk": `ShadowHost.RisePillars` starts coroutines on inactive "Shadow Pillar 1–10" (10 errors; `ShadowHost.cs` untouched since 2026-11-01, not from this work, left as a follow-up);
+  - fixed while watching: a body posed lying needs `Animator.Rebind()` first (`AnimCue.Pose`); shots of someone who fell now aim at `StoryScene.Body()` (between hips and head: the Mixamo falls carry the body ~0.5–1 m); Ezra's last fall measures where he lies before the hero and Nyx walk to him; the Pit wake-ups lie in the fall-back's last frame (as the KayKit fall lay, so the shots still find him);
+  - note: two mid-play domain reloads (script edits during Play) broke the watcher; edit scripts only outside Play mode.
+- EditMode **326/326** (2026-11-07, after the play test fixes).

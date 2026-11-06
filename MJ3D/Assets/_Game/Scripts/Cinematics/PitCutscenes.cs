@@ -130,14 +130,14 @@ namespace Ashvale.Cinematics
             var hero = HeroHere();
             Vector3 at = hero.position, right = hero.right, fwd = hero.forward;
             var anim = Anim(hero);
-            if (anim != null) { anim.Rebind(); anim.Play("Die", 0, 1f); anim.Update(0f); }   // lying where they dropped him (set now: a new animator would start in Idle)
+            if (anim != null) { anim.Rebind(); anim.Play(PitDown.State(anim), 0, 1f); anim.Update(0f); }   // lying where they dropped him (set now: a new animator would start in Idle)
 
             StartCoroutine(cs.Shot(() => at + right * 1.4f + Up(0.5f), () => at + right * 1.1f + Up(0.65f), () => at + Up(0.25f), () => at + Up(0.3f), 40f, 38f, 7f, 0.004f));
             yield return cs.Fade(Color.black, 0f, 3f);
             AudioDirector.Play(SfxKind.Cough, 0.8f, 0.95f, at);
             yield return cs.Say(heroName, "...Cold. Stone. Where...?", HeroPitch, 0.6f);
             if (anim != null) anim.SetTrigger("Revive");
-            yield return Cutscene.Wait(1.3f);
+            yield return Cutscene.Wait(PitDown.Up(anim, 1.3f));
 
             StartCoroutine(cs.Orbit(() => hero.position, hero.eulerAngles.y + 160f, hero.eulerAngles.y + 260f, 3.2f, 4.4f, 1.8f, 2.6f, Up(1.2f), 46f, 50f, 6f));
             StartCoroutine(Spin(hero, 40f, 3f));
@@ -172,6 +172,37 @@ namespace Ashvale.Cinematics
             PitStory.Mark(PitScenes.StageLedge);
             PitScenes.Checkpoint();
         }
+    }
+
+    /// <summary>After a gassing (2026-11-06, the user): he comes to on another floor, gets up, and finds the number cut
+    /// into the wall. Short: a few seconds, no title.</summary>
+    public class PitWokenScene : PitScene
+    {
+        public static void Play() => Launch<PitWokenScene>("Gassed");
+
+        protected override IEnumerator Run()
+        {
+            cs.SetVeil(Color.black, 1f);
+            cs.Letterbox(true);
+            yield return null;
+            int f = PM.HeroFloor; Vector3 c = C(f);
+            var hero = HeroHere();
+            Vector3 at = hero.position, right = hero.right, fwd = hero.forward;
+            var anim = Anim(hero);
+            if (anim != null) { anim.Rebind(); anim.Play(PitDown.State(anim), 0, 1f); anim.Update(0f); }   // where the gas dropped him
+            StartCoroutine(cs.Shot(() => at + right * 3.8f + fwd * 1.2f + Up(2.6f), () => at + right * 3.2f + fwd * 1.0f + Up(2.8f), () => at + Up(0.3f), () => at + Up(1.0f), 46f, 42f, 4.5f, 0.004f));   // from above his side: the whole of him on the stone
+            yield return cs.Fade(Color.black, 0f, 1.6f);
+            AudioDirector.Play(SfxKind.Cough, 0.8f, 0.95f, at);
+            yield return cs.Say(heroName, "...That sweet smell again.", HeroPitch, 0.5f);
+            if (anim != null) anim.SetTrigger("Revive");
+            yield return Cutscene.Wait(PitDown.Up(anim, 1.2f));
+            Vector3 num = c + new Vector3(0f, 2.1f, PitRoom.RoomHalf - 0.2f);
+            StartCoroutine(TurnTo(hero, num, 0.6f));
+            StartCoroutine(cs.Shot(() => hero.position - hero.forward * 1.6f + Up(1.9f), () => c + new Vector3(0f, 2.2f, PitRoom.RoomHalf - 4.5f), () => num, () => num, 48f, 42f, 3.6f, 0.004f));   // over his shoulder to the wall
+            yield return cs.Say(heroName, "Another floor. " + Word(f) + ".", HeroPitch, 1.2f);
+        }
+
+        protected override void Finish() { }   // nothing to mark: it plays after every gassing
     }
 
     /// <summary>6.2 — Over the edge. He looks down the hole and the camera drops down the shaft as if falling, floor after
@@ -595,5 +626,15 @@ namespace Ashvale.Cinematics
             foreach (var e in staff) if (e != null && !e.IsDead) e.Damageable.Kill();
             if (PM != null) PM.Escape();
         }
+    }
+
+    /// <summary>Lying in the Pit and getting up (2026-11-06): the end of the cutscene moves' fall back (lying the way the
+    /// KayKit fall did, so the shots still find him) and their get-up where the body has them, else the KayKit fall and
+    /// its get-up.</summary>
+    static class PitDown
+    {
+        public static bool Moves(Animator a) => a != null && a.HasState(0, Animator.StringToHash(Player.CutsceneMoves.DeathBack));
+        public static string State(Animator a) => Moves(a) ? Player.CutsceneMoves.DeathBack : "Die";
+        public static float Up(Animator a, float kaykit) => Moves(a) ? 2.3f : kaykit;
     }
 }

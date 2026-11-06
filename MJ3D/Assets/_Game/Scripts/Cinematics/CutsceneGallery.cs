@@ -58,7 +58,7 @@ namespace Ashvale.Cinematics
             { "The City of Adventurers", "The City of Adventurers" }, { "Separate ways", "Separate Ways" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
             { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
-            { "The Pit", "The Pit" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
+            { "The Pit", "The Pit" }, { "Gassed", "Gassed" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
             { "Chapter VI ending screen", ChapterSixEndKey },
@@ -323,6 +323,7 @@ namespace Ashvale.Cinematics
             chapterOf = 6;
             // the user's notes for Chapter VI (2026-10-28)
             Add("The Pit", "The Pit · floor 6", "He comes to on the cold stone and tries to understand where he is", () => OnPit(6, pm => PitArrivalScene.Play()));
+            Add("Gassed", "The Pit · floor 24", "After the gas: he comes to on another floor and finds its number on the wall", () => OnPit(24, pm => PitWokenScene.Play()));
             Add("Over the Edge", "The Pit · the hole", "One look down the hole: the drop, floor after floor, to the Bottom and two eyes", () => OnPit(6, pm => PitDiveScene.Play()));
             Add("The First Platform", "The Pit · floor 6", "The slab comes down the shaft on its chains, the food laid out on it", () => OnPit(6, pm => { pm.StagePlatform(6); PitFirstPlatformScene.Play(); }));
             Add("A Rider", "The Pit · floor 6", "Someone riding the slab on down, past the food", () => OnPit(6, pm => { pm.StagePlatform(6); pm.AddTestRider(); PitRiderScene.Play(); }));

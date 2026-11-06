@@ -15,6 +15,9 @@ namespace Ashvale.Cinematics
     /// </summary>
     public class EzraAttackCutscene : RulersDayScene
     {
+        /// <summary>How far back the DeathFlyBack clip itself carries the body (measured on the clip).</summary>
+        const float FlyBackReach = 0.5f;
+
         public static void Play() => Launch<EzraAttackCutscene>("The Fall");
         const string GuardCaptain = "Captain of the Watch";
 
@@ -64,15 +67,21 @@ namespace Ashvale.Cinematics
                 yield return Walk(ren, renAt, meet, 0.6f);
                 AudioDirector.Play(SfxKind.HitCrit, 1f, 0.8f, meet);
                 Vector3 wall = Ground(c + side * 7.5f);   // the foot of the arena wall (its inner face is 8 m out)
+                // thrown back off his feet (the cutscene moves: the body flies and lands on its back, the clip carrying
+                // its last FlyBackReach metres), or spun through the air on an older body
+                bool moves = Player.AnimCue.HasState(ren, Player.CutsceneMoves.DeathFlyBack);
+                Vector3 land = moves ? wall + (meet - wall).normalized * FlyBackReach : wall;
+                if (moves) { Face(ren, meet + (meet - wall)); Player.AnimCue.Fire(ren, Player.CutsceneMoves.DeathFlyBack); }
                 for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
                 {
                     float k = t / 0.5f;
-                    ren.position = Vector3.Lerp(meet, wall, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * 1.4f;
-                    ren.Rotate(0f, 0f, Time.unscaledDeltaTime * 300f, Space.Self);
+                    ren.position = Vector3.Lerp(meet, land, k) + Vector3.up * Mathf.Sin(k * Mathf.PI) * (moves ? 0.6f : 1.4f);
+                    if (!moves) ren.Rotate(0f, 0f, Time.unscaledDeltaTime * 300f, Space.Self);
                     yield return null;
                 }
                 AudioDirector.Play(SfxKind.Thud, 1f, 0.7f, wall); cs.Shake(0.5f);
-                ren.position = wall; ren.rotation = Quaternion.LookRotation(c - wall) * Quaternion.Euler(-80f, 0f, 0f);   // down against the wall, alive
+                ren.position = land;
+                if (!moves) ren.rotation = Quaternion.LookRotation(c - wall) * Quaternion.Euler(-80f, 0f, 0f);   // down against the wall, alive
                 yield return Cutscene.Wait(0.8f);
                 // 4 — up to the Governor's box
                 yield return cs.Say("Lady Seraphine Dorr", "Guards! GUARDS!", lp, 0.3f);
@@ -87,7 +96,7 @@ namespace Ashvale.Cinematics
                     yield return null;
                 }
                 AudioDirector.Play(SfxKind.Thud, 1f, 0.9f, boxAt);
-                foreach (var g in guards) { if (g == null) continue; AudioDirector.Play(SfxKind.HitPhysical, 0.9f, 0.8f, g.position); g.position += (g.position - ezra.position).normalized * 1.2f; g.rotation *= Quaternion.Euler(-75f, 0f, 0f); }
+                foreach (var g in guards) { if (g == null) continue; AudioDirector.Play(SfxKind.HitPhysical, 0.9f, 0.8f, g.position); g.position += (g.position - ezra.position).normalized * 1.2f; if (Player.AnimCue.HasState(g, Player.CutsceneMoves.KnockDown)) Player.AnimCue.Fire(g, Player.CutsceneMoves.KnockDown); else g.rotation *= Quaternion.Euler(-75f, 0f, 0f); }
                 yield return Cutscene.Wait(0.5f);
                 yield return cs.Say(Ch4End.Ezra, "Seraphine Dorr. You signed the order that sealed me under the sea.", ep, 0.6f);
                 yield return cs.Say("Lady Seraphine Dorr", "You — you were never supposed to—", lp, 0.2f);
@@ -98,8 +107,8 @@ namespace Ashvale.Cinematics
                                        () => boxAt + side * 6f + Vector3.up * 2f, () => boxAt + side * 7f + Vector3.up * 2.5f, 50f, 46f, 3f, 0.004f));
                 AudioDirector.Play(SfxKind.Wail, 0.7f, 1.3f);
                 yield return Cutscene.Wait(1.4f);
-                lady.rotation = lady.rotation * Quaternion.Euler(-85f, 0f, 0f);
-                lady.position += Vector3.down * 0.2f;
+                if (Player.AnimCue.HasState(lady, Player.CutsceneMoves.DeathBack)) Player.AnimCue.Fire(lady, Player.CutsceneMoves.DeathBack);
+                else { lady.rotation = lady.rotation * Quaternion.Euler(-85f, 0f, 0f); lady.position += Vector3.down * 0.2f; }
                 // 5 — he turns to the hero, in front of everyone
                 StartCoroutine(cs.Shot(() => Head(ezra, 1.2f) + (heroAt - ezra.position).normalized * 3.2f + Vector3.up * 0.2f, () => Head(ezra, 1.2f) + (heroAt - ezra.position).normalized * 2.8f,
                                        () => Head(ezra, 1.1f), () => Head(ezra, 1.1f), 40f, 36f, 6f, 0.002f));

@@ -55,7 +55,7 @@ namespace Ashvale.Cinematics
             var a = Anim(nyx); if (a != null) a.SetTrigger("Attack");
             AudioDirector.Play(SfxKind.Thud, 0.4f, 1.3f, at);
             yield return Cutscene.Wait(0.5f);
-            var g = Anim(guard); if (g != null) g.SetTrigger("Die");
+            Player.AnimCue.Fire(guard, Player.CutsceneMoves.DeathKnees, "Die");   // he sinks to his knees and over, without a sound
             AudioDirector.Play(SfxKind.Bell, 0.08f, 0.42f, at + Up(3f));   // the rope shivers; the bell barely speaks
             yield return cs.Say("Nyx", "Shh. Not tonight.", 1.1f, 1.2f);
             yield return Cutscene.Wait(1f);

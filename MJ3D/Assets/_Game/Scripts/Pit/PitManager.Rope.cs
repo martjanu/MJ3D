@@ -1,0 +1,247 @@
+using System.Collections;
+using Ashvale.Core;
+using Ashvale.Player;
+using Ashvale.UI;
+using UnityEngine;
+
+namespace Ashvale.Pit
+{
+    /// <summary>
+    /// Corvin's rope and hook (2026-11-06, the user): three separate acts, each with its own move —
+    /// <list type="number">
+    /// <item><b>Hook it:</b> used from a hand or a pocket, he walks to the hole's edge nearest him and throws the hook over
+    /// the rim; the rope hangs down to the floor below (it leaves his hands; <see cref="PitData.ropeFloor"/>).</item>
+    /// <item><b>Climb down:</b> right-click the hook; hand over hand down the rope, a swing onto the floor below.</item>
+    /// <item><b>Tug it down:</b> right-click the rope's end down there; two tugs and the hook jumps loose and falls beside
+    /// him, and it's his again. Until then it hangs: if he's set on the moment he lands, he fights first.</item>
+    /// </list>
+    /// The moves are the hero controller's RopeThrow / RopeClimb / RopeTug (Mixamo's Throwing, Climbing Down Wall and
+    /// Pulling A Rope, retargeted onto the KayKit rig: Blender/tools/mixamo_retarget.py, Editor/KayKitAnimations), each
+    /// ended by Stand; a controller without them falls back to Attack / Interact / Chop.
+    /// </summary>
+    public partial class PitManager
+    {
+        bool roping;
+        /// <summary>One of the rope's acts is under way.</summary>
+        public bool RopeBusy => roping;
+        public const float ClimbSeconds = 4.2f;
+
+        int RopeFloor => World != null ? World.Data.ropeFloor : -1;
+        Vector3 RopeEdge => new Vector3(World.Data.ropeX, 0f, World.Data.ropeZ);
+
+        /// <summary>The rim's inner edge nearest a point (room space), and the way out of the hole from it.</summary>
+        static void EdgeNear(Vector3 local, out Vector3 edge, out Vector3 outward)
+        {
+            bool alongX = Mathf.Abs(local.x) / PitRoom.HoleHalfX > Mathf.Abs(local.z) / PitRoom.HoleHalfZ;
+            if (alongX)
+            {
+                outward = new Vector3(Mathf.Sign(local.x), 0f, 0f);
+                edge = new Vector3(outward.x * PitRoom.HoleHalfX, 0f, Mathf.Clamp(local.z, -PitRoom.HoleHalfZ + 0.6f, PitRoom.HoleHalfZ - 0.6f));
+            }
+            else
+            {
+                outward = new Vector3(0f, 0f, Mathf.Sign(local.z));
+                edge = new Vector3(Mathf.Clamp(local.x, -PitRoom.HoleHalfX + 0.6f, PitRoom.HoleHalfX - 0.6f), 0f, outward.z * PitRoom.HoleHalfZ);
+            }
+        }
+
+        static Vector3 OutwardOf(Vector3 edge) =>
+            Mathf.Abs(Mathf.Abs(edge.x) - PitRoom.HoleHalfX) < 0.01f ? new Vector3(Mathf.Sign(edge.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(edge.z));
+
+        /// <summary>Where he stands at the rope (on the floor beside the rim; world space).</summary>
+        public Vector3 RopeStand(int floor) => FloorCenter(floor) + RopeEdge + OutwardOf(RopeEdge) * 0.75f;
+
+        bool CanRope(Hero hero, out string why)
+        {
+            why = null;
+            if (hero == null || !hero.IsAlive || World == null) why = "";
+            else if (Aboard || hopping || roping || PitHero.Busy) why = "";
+            else if (HeroFloor < 1) why = "Not up here.";
+            else if (HeroFloor >= World.Bottom) why = "There's no floor below the Bottom.";
+            return why == null;
+        }
+
+        IEnumerator WalkTo(Hero hero, Vector3 to, float seconds = 8f)
+        {
+            hero.Movement.AcceptInput = true;
+            hero.Movement.MoveTo(to);
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                var d = hero.transform.position - to; d.y = 0f;
+                if (d.magnitude < 0.45f || hero.Movement.HasArrived) break;
+                yield return null;
+            }
+            hero.Movement.Stop();
+            hero.Movement.AcceptInput = false;
+        }
+
+        static void Face(Hero hero, Vector3 dir) { dir.y = 0f; if (dir.sqrMagnitude > 0.001f) hero.transform.rotation = Quaternion.LookRotation(dir); }
+
+        static Animator Anim(Hero hero) => hero != null ? hero.GetComponentInChildren<Animator>() : null;
+
+        // ------------------------------------------------------------------ 1. hook it
+
+        public void HookRope(HandPlace from)
+        {
+            var hero = Hero.Current;
+            if (!CanRope(hero, out var why)) { if (!string.IsNullOrEmpty(why)) UIMessageEvent.Warn(why); return; }
+            if (RopeFloor >= 0) { UIMessageEvent.Warn("Your rope already hangs somewhere."); return; }
+            StartCoroutine(HookRoutine(hero, from));
+        }
+
+        IEnumerator HookRoutine(Hero hero, HandPlace from)
+        {
+            roping = true;
+            int floor = HeroFloor;
+            var c = FloorCenter(floor);
+            EdgeNear(hero.transform.position - c, out var edge, out var outward);
+            yield return WalkTo(hero, c + edge + outward * 0.75f);
+            Face(hero, -outward);
+            AnimCue.Fire(Anim(hero), "RopeThrow", "Attack");
+            Audio.AudioDirector.Play(Audio.SfxKind.Swing, 0.8f, 0.8f, hero.transform.position);
+            yield return new WaitForSeconds(0.5f);
+            PitItems.Drop(World.Data, from);   // out of his hands: it hangs now
+            World.Data.ropeFloor = floor; World.Data.ropeX = edge.x; World.Data.ropeZ = edge.z;
+            ShowRope();
+            Audio.AudioDirector.Play(Audio.SfxKind.ChainRattle, 0.7f, 1.3f, c + edge);   // the iron bites the stone
+            HandsChanged();
+            yield return new WaitForSeconds(0.4f);
+            AnimCue.Fire(Anim(hero), "Stand", null);   // (the throw's clip is longer than the throw)
+            UIMessageEvent.Show("The hook bites over the edge. The rope hangs down into the dark — right-click the hook to climb down.", new Color(0.85f, 0.8f, 0.7f));
+            hero.Movement.AcceptInput = true;
+            roping = false;
+        }
+
+        // ------------------------------------------------------------------ 2. climb down
+
+        public void ClimbRope()
+        {
+            var hero = Hero.Current;
+            if (!CanRope(hero, out var why)) { if (!string.IsNullOrEmpty(why)) UIMessageEvent.Warn(why); return; }
+            if (RopeFloor != HeroFloor) return;
+            StartCoroutine(ClimbRoutine(hero));
+        }
+
+        IEnumerator ClimbRoutine(Hero hero)
+        {
+            roping = true;
+            int from = HeroFloor, to = from + 1;
+            var edge = RopeEdge; var outward = OutwardOf(edge);
+            yield return WalkTo(hero, RopeStand(from));
+            Face(hero, outward);   // his back to the drop, as one goes down a rope
+            hero.Movement.Agent.enabled = false;
+            var anim = Anim(hero);
+            AnimCue.Fire(anim, "RopeClimb", "Interact");
+            var t = hero.transform;
+            Vector3 top = FloorCenter(from) + edge - outward * 0.35f, bottom = FloorCenter(to) + edge - outward * 0.35f + Vector3.up * 0.6f;
+            // over the rim onto the rope
+            Vector3 a = t.position;
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 0.6f) { var p = Vector3.Lerp(a, top, x); p.y += Mathf.Sin(x * Mathf.PI) * 0.25f; t.position = p; yield return null; }
+            // hand over hand down, the rope creaking
+            float nextCreak = 0f;
+            for (float x = 0f; x < 1f; x += Time.deltaTime / ClimbSeconds)
+            {
+                t.position = Vector3.Lerp(top, bottom, Mathf.SmoothStep(0f, 1f, x));
+                if (x >= nextCreak) { Audio.AudioDirector.Play(Audio.SfxKind.Creak, 0.35f, Random.Range(0.9f, 1.15f), t.position); nextCreak += 0.2f; }
+                yield return null;
+            }
+            // and a swing onto the floor below
+            World.Data.heroFloor = to;
+            Vector3 land = FloorCenter(to) + edge + outward * 0.9f;
+            a = t.position;
+            for (float x = 0f; x < 1f; x += Time.deltaTime / 0.5f) { var p = Vector3.Lerp(a, land, x); p.y += Mathf.Sin(x * Mathf.PI) * 0.4f; t.position = p; yield return null; }
+            Audio.PitSounds.Hop(land);
+            AnimCue.Fire(anim, "Stand", null);
+            PlaceOnFloor(hero, to, land);
+            if (NyxCompanion.Current != null) NyxCompanion.Current.Land(companions, hero.transform.position - hero.transform.forward * 1.4f);
+            UIMessageEvent.Show("Floor " + to + ". The rope still hangs from above — right-click its end to tug it down.", new Color(0.85f, 0.8f, 0.7f));
+            hero.Movement.AcceptInput = hero.IsAlive;
+            roping = false;
+        }
+
+        // ------------------------------------------------------------------ 3. tug it down
+
+        public void UnhookRope()
+        {
+            var hero = Hero.Current;
+            if (hero == null || !hero.IsAlive || World == null || Aboard || hopping || roping || PitHero.Busy) return;
+            if (RopeFloor < 0 || HeroFloor != RopeFloor + 1) return;
+            StartCoroutine(UnhookRoutine(hero));
+        }
+
+        IEnumerator UnhookRoutine(Hero hero)
+        {
+            roping = true;
+            int below = HeroFloor, above = RopeFloor;
+            var edge = RopeEdge; var outward = OutwardOf(edge);
+            yield return WalkTo(hero, RopeStand(below));
+            Face(hero, -outward);
+            var anim = Anim(hero);
+            for (int k = 0; k < 2; k++)
+            {
+                AnimCue.Fire(anim, "RopeTug", "Chop");
+                Audio.AudioDirector.Play(Audio.SfxKind.ChainRattle, 0.45f, 1.5f, FloorCenter(above) + edge);
+                yield return new WaitForSeconds(0.55f);
+            }
+            // the hook jumps loose and comes down past the rim with the rope
+            var hook = rooms.TryGetValue(above, out var ar) ? ar.transform.Find("Rope Hook") : null;
+            var hang = rooms.TryGetValue(above, out ar) ? ar.transform.Find("Rope Hanging") : null;
+            Vector3 drop = FloorCenter(below) + edge + outward * 0.5f;
+            if (hook != null)
+            {
+                Vector3 h0 = hook.position;
+                for (float x = 0f; x < 1f; x += Time.deltaTime / 0.55f)
+                {
+                    hook.position = Vector3.Lerp(h0, drop, x * x);
+                    if (hang != null) hang.position = hook.position - outward * 0.12f;
+                    yield return null;
+                }
+            }
+            AnimCue.Fire(anim, "Stand", null);   // (the pulling clip goes on for a long while)
+            Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.6f, 1.2f, drop);
+            Audio.AudioDirector.Play(Audio.SfxKind.ChainRattle, 0.5f, 1.1f, drop);
+            World.Data.ropeFloor = -1;
+            HideRope();
+            var place = PitItems.Take(World.Data, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            if (place == null) DropOnFloor(below, drop, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            HandsChanged();
+            UIMessageEvent.Show(place != null ? "Two tugs, and the hook jumps loose. You coil the rope — into your " + PitItems.PlaceName(place.Value) + "." : "Two tugs, and the hook jumps loose. Your hands are full: it lies at your feet.", new Color(0.85f, 0.8f, 0.7f));
+            hero.Movement.AcceptInput = hero.IsAlive;
+            roping = false;
+        }
+
+        // ------------------------------------------------------------------ the rope as it hangs
+
+        /// <summary>The hook on its floor's rim and the rope down to the next, wherever those floors stand built (and the
+        /// two ends to right-click: the hook above, the rope's end below).</summary>
+        void ShowRope()
+        {
+            if (World == null) return;
+            int f = RopeFloor;
+            if (f < 0) { HideRope(); return; }
+            var edge = RopeEdge; var outward = OutwardOf(edge);
+            float yaw = Quaternion.LookRotation(-outward).eulerAngles.y;   // the prongs into the hole
+            if (rooms.TryGetValue(f, out var top) && top.transform.Find("Rope Hook") == null)
+            {
+                var hook = PitKit.Put(top.transform, "PK_Grapple", edge, yaw);
+                if (hook == null) { hook = GameObject.CreatePrimitive(PrimitiveType.Cube); Destroy(hook.GetComponent<Collider>()); hook.transform.SetParent(top.transform, false); hook.transform.localPosition = edge + Vector3.up * 0.1f; hook.transform.localScale = Vector3.one * 0.2f; }
+                hook.name = "Rope Hook";
+                var rope = PitKit.Put(top.transform, "PK_RopeHang", edge - outward * 0.12f + Vector3.up * 0.1f, yaw);
+                if (rope != null) rope.name = "Rope Hanging";
+                PitRopeEnd.Make(top.transform, this, true, edge + outward * 0.35f, interactLayer);
+            }
+            if (rooms.TryGetValue(f + 1, out var low) && low.transform.Find("Rope End") == null)
+                PitRopeEnd.Make(low.transform, this, false, edge + outward * 0.35f, interactLayer).name = "Rope End";
+        }
+
+        void HideRope()
+        {
+            foreach (var kv in rooms)
+                foreach (var n in new[] { "Rope Hook", "Rope Hanging", "Rope Top", "Rope End" })
+                {
+                    var c = kv.Value.transform.Find(n);
+                    if (c != null) Destroy(c.gameObject);
+                }
+        }
+    }
+}

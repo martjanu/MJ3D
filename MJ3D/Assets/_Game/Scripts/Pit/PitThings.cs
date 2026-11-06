@@ -57,6 +57,7 @@ namespace Ashvale.Pit
                 case PitUse.Drink: sb.Append(n == 1 ? "1 drink" : n + " drinks").Append(" left.  Each: +").Append(Pct(PitItems.DrinkWater)).Append(" water."); break;
                 case PitUse.Antidote: sb.Append("Takes ").Append(Pct(cure)).Append(" of your poison away."); break;
                 case PitUse.Heal: sb.Append("Heals ").Append(Pct(heal)).Append(" of your health."); break;
+                case PitUse.Rope: sb.Append("Use it at the hole's edge: the hook goes over, and the rope hangs to the floor below. Climb down it, then tug it down after you."); break;
                 case PitUse.Read:
                     var spell = PitHero.SpellOfScroll(h.id);
                     var sd = Services.TryGet(out GameDatabase db) ? db.FindSkill(spell) : null;

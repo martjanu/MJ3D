@@ -471,14 +471,23 @@ namespace Ashvale.Cinematics
             AudioDirector.MusicOverride = MusicKind.Siege;
             cs.Letterbox(true);
             cs.SetVeil(Color.black, 1f);
-            // flat in the sand, then up
-            hero.rotation = Quaternion.Euler(-80f, 180f, 0f);
-            hero.position = hs + Vector3.up * 0.25f;
+            // flat in the sand, then up: lying hurt and getting up (the cutscene moves), or tipped flat on an older body
+            bool moves = Player.AnimCue.HasState(hero, Player.CutsceneMoves.LieHurt);
+            if (moves) { hero.rotation = Quaternion.Euler(0f, 180f, 0f); hero.position = hs; Player.AnimCue.Pose(hero, Player.CutsceneMoves.LieHurt); }
+            else { hero.rotation = Quaternion.Euler(-80f, 180f, 0f); hero.position = hs + Vector3.up * 0.25f; }
             StartCoroutine(cs.Shot(() => hs + new Vector3(1.8f, 1.2f, -2.2f), () => hs + new Vector3(1.6f, 1.6f, -2.6f),
                                    () => hs + Vector3.up * 0.4f, () => Head(hero), 42f, 38f, 3.2f, 0.03f));
             yield return cs.Fade(Color.black, 0f, 0.5f);
             yield return cs.Say(Elder, "Up, child! They're coming back!", ElderPitch, 0.5f);
-            for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.8f)
+            if (moves)
+            {
+                Player.AnimCue.Fire(hero, Player.CutsceneMoves.GetUpBack);
+                AudioDirector.Play(SfxKind.Place, 0.35f, 0.7f, hs);   // hands and knees in the sand
+                yield return Cutscene.Wait(1.2f);
+                AudioDirector.Play(SfxKind.StepSand, 0.45f, 0.9f, hs);
+                yield return Cutscene.Wait(0.9f);
+            }
+            else for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.8f)
             {
                 float k = Mathf.SmoothStep(0f, 1f, t);
                 hero.rotation = Quaternion.Euler(Mathf.Lerp(-80f, 0f, k), 180f, 0f);

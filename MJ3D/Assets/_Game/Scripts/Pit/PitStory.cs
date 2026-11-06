@@ -24,6 +24,10 @@ namespace Ashvale.Pit
                             Taught = "ch6_shadowstep_taught", Floor0 = "ch6_floor0", Escaped = "ch6_escaped";
         /// <summary>For the achievements: a blind fish caught, the dead eaten, all four of the Pit's spells learned.</summary>
         public const string FishCaught = "ch6_fish_caught", AteTheDead = "ch6_ate_dead", AllPitSpells = "ch6_all_pit_spells";
+        /// <summary>Corvin's rope traded for food (2026-11-06).</summary>
+        public const string GotRope = "ch6_got_rope";
+        /// <summary>What Corvin asks for his rope, in portions of food (clean or not; never the meat of the dead).</summary>
+        public const int RopePrice = 2;
         public const string NyxPoisonKey = "ch6_nyx_poison", NyxFoodKey = "ch6_nyx_food";
         public const string QuestBottom = "q_ch6_bottom", QuestNyx = "q_ch6_nyx", QuestEscape = "q_ch6_escape";
         public const string CorvinNpc = "npc_corvin", NyxNpc = "npc_nyx";
@@ -60,6 +64,40 @@ namespace Ashvale.Pit
             DialogueActions.Register("nyx_feed_pocket2", () => Feed(UI.HandPlace.Pocket2));
             DialogueActions.Register("nyx_status", Status);
             DialogueActions.Register("nyx_teach", Teach);
+            DialogueActions.Register("corvin_rope", TradeRope);
+        }
+
+        static void CorvinSays(string line) => UIMessageEvent.Show("Old Corvin Ash: “" + line + "”", new Color(0.85f, 0.8f, 0.7f));
+
+        /// <summary>Corvin's rope for two portions of food from the hero's hands and pockets (2026-11-06, the user).</summary>
+        public static void TradeRope()
+        {
+            var pm = PitManager.Current;
+            if (pm == null || S == null || Has(GotRope)) return;
+            var d = pm.World.Data;
+            float food = 0f;
+            foreach (UI.HandPlace p in System.Enum.GetValues(typeof(UI.HandPlace)))
+            {
+                var h = PitItems.At(d, p);
+                if (!PitItems.IsEmpty(h) && h.id != PitItems.Corpse && PitItems.UseOf(h.id) == PitUse.Eat) food += h.portions;
+            }
+            if (food < RopePrice - 0.001f) { CorvinSays("Two portions. Bread, stew, anything that isn't a man. Come back when you've got them."); return; }
+            float owed = RopePrice;
+            foreach (UI.HandPlace p in System.Enum.GetValues(typeof(UI.HandPlace)))
+            {
+                if (owed <= 0.001f) break;
+                var h = PitItems.At(d, p);
+                if (PitItems.IsEmpty(h) || h.id == PitItems.Corpse || PitItems.UseOf(h.id) != PitUse.Eat) continue;
+                float take = Mathf.Min(owed, h.portions);
+                h.portions -= take; owed -= take;
+                if (h.portions <= 0.001f) PitItems.Drop(d, p);
+            }
+            var place = PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            if (place == null && Hero.Current != null) pm.DropOnFloor(pm.HeroFloor, Hero.Current.transform.position, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            Mark(GotRope);
+            pm.HandsChanged();
+            Audio.AudioDirector.Play(Audio.SfxKind.Pickup);
+            CorvinSays("Thirty years I've carried that, waiting to be young enough to use it. Hook it on the edge, climb down a floor. Two tugs and it comes down after you.");
         }
 
         /// <summary>Give her what a hand holds: food fills her (half a stomach a portion), an antidote takes 40 of her

@@ -118,6 +118,8 @@ namespace Ashvale.Cinematics
         {
             if (ended) return;
             ended = true;
+            foreach (var kv in talking) EndGesture(kv.Key, kv.Value);   // a skipped line leaves no one talking
+            talking.Clear();
             Time.timeScale = 1f;
             foreach (var cv in hiddenCanvases) if (cv != null) cv.enabled = true;
             foreach (var r in hiddenRenderers) if (r != null) r.enabled = true;
@@ -317,6 +319,7 @@ namespace Ashvale.Cinematics
         {
             FaceTheHero(who);
             var mouth = FindSpeaker(who);
+            string gesture = TalkGesture(mouth, text, out var talker);
             speaker.text = string.IsNullOrEmpty(who) ? "" : MenuStyle.Spaced(who.ToUpperInvariant());
             line.text = "";
             for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = t / 0.25f; yield return null; }
@@ -341,8 +344,34 @@ namespace Ashvale.Cinematics
                 yield return null;
             }
             for (float t = 0f; t < hold; t += Time.unscaledDeltaTime) yield return null;
+            EndGesture(talker, gesture);
+            if (talker != null) talking.Remove(talker);
             for (float t = 0f; t < 0.3f; t += Time.unscaledDeltaTime) { subtitleGroup.alpha = 1f - t / 0.3f; yield return null; }
             subtitleGroup.alpha = 0f;
+        }
+
+        /// <summary>A speaker standing in plain idle talks with the hands while the line runs (the cutscene moves,
+        /// 2026-11-06): Argue for a line that ends in "!", Talk otherwise. Anyone sitting, lying, walking or in a scripted
+        /// move is left as they are. Returns the move started, or null.</summary>
+        string TalkGesture(Transform mouth, string text, out Animator talker)
+        {
+            talker = mouth != null ? mouth.GetComponentInChildren<Animator>() : null;
+            if (!Player.AnimCue.Idle(talker)) return null;
+            string move = text != null && text.TrimEnd().EndsWith("!") ? Player.CutsceneMoves.Argue : Player.CutsceneMoves.Talk;
+            if (!talker.HasState(0, Animator.StringToHash(move))) return null;
+            talker.SetTrigger(move);
+            talking[talker] = move;
+            return move;
+        }
+
+        readonly System.Collections.Generic.Dictionary<Animator, string> talking = new System.Collections.Generic.Dictionary<Animator, string>();
+
+        /// <summary>Back to standing when the line is done (only if the talking move is still what plays).</summary>
+        static void EndGesture(Animator talker, string move)
+        {
+            if (talker == null || move == null) return;
+            talker.ResetTrigger(move);
+            if (talker.GetCurrentAnimatorStateInfo(0).IsName(move) || talker.GetNextAnimatorStateInfo(0).IsName(move)) talker.SetTrigger("Stand");
         }
 
 

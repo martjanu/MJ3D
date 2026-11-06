@@ -216,13 +216,13 @@ namespace Ashvale.Cinematics
                 StartCoroutine(cs.Shot(() => head + side, () => body + side * 1.25f + Vector3.up * 0.6f, () => head, () => body, 34f, 40f, 1.9f, 0.003f));
                 if (fisher != null) yield return fisher.Faint();
                 else AudioDirector.Play(SfxKind.Thud, 0.8f, 0.8f, b.position);
-                Vector3 low = b.position + Vector3.up * 0.3f;
+                Vector3 low = Body(b) + Vector3.up * 0.3f;
                 yield return cs.Shot(() => low + side * 0.9f + Vector3.up * 1.6f, () => low + side * 0.7f + Vector3.up * 1.2f, () => low, () => low, 40f, 36f, 2.2f, 0.004f);
             }
             else
             {
                 if (fisher != null) fisher.Lying = true;
-                Vector3 low = b.position + Vector3.up * 0.3f;
+                Vector3 low = Body(b) + Vector3.up * 0.3f;
                 yield return cs.Shot(() => low + side + Vector3.up * 2.4f, () => low + side * 0.8f + Vector3.up * 1.6f, () => low, () => low, 42f, 36f, 2.6f, 0.003f);
             }
             int h = Mathf.Max(1, Mathf.CeilToInt(minutes / 60f));

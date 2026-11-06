@@ -141,7 +141,7 @@ namespace Ashvale.Cinematics
             var vc = VaelorCompanion.Current; if (vc != null) vc.gameObject.SetActive(false);
             var vaelor = Actor("V5_c1_aldric", "Vaelor", hero.position + side * 1.8f + d * 0.6f, Color.white);
             Face(her, hero.position); Face(hero, at); Face(vaelor, at);
-            var anim = Anim(her); if (anim != null) anim.SetTrigger("Hit");
+            Player.AnimCue.Fire(her, Player.CutsceneMoves.HitBody, "Hit");
             StartCoroutine(cs.Shot(() => at + d * 2.6f + side * 3f + Up(1.7f), () => at + d * 2.2f + side * 2.6f + Up(1.6f), () => (at + hero.position) * 0.5f + Up(1.1f), () => Head(her, 1.1f), 40f, 36f, 10f, 0.002f));
             yield return cs.Fade(Color.black, 0f, 1f);
             yield return cs.Say(heroName, "It didn't have to be like this.", HeroPitch, 0.6f);

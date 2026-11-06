@@ -3,7 +3,7 @@ using Ashvale.UI;
 namespace Ashvale.Pit
 {
     /// <summary>What a Pit thing does when used (eaten, drunk, read, held as a weapon).</summary>
-    public enum PitUse { None, Eat, Drink, Antidote, Heal, Read, Weapon }
+    public enum PitUse { None, Eat, Drink, Antidote, Heal, Read, Weapon, Rope }
 
     /// <summary>
     /// The things of the Pit and the hero's two hands (no inventory there), as plain rules:
@@ -23,6 +23,9 @@ namespace Ashvale.Pit
         public const string BlindFish = "pit_blind_fish";
         /// <summary>The prisoner's rags: worn from the moment he's thrown in, and they don't come off.</summary>
         public const string Rags = "item_prisoner_rags";
+        /// <summary>Corvin's rope and hook (2026-11-06, the user): hooked over the hole's edge, climbed down a floor, tugged
+        /// down after. The id is permanent (saves).</summary>
+        public const string Rope = "pit_rope";
         /// <summary>The rest of the prisoner's set (2026-11-06, the user: every slot he can wear, prisoner-themed, none of
         /// them coming off in the Pit). The hands stay free for the Pit's two hands.</summary>
         public const string HeadRag = "item_prisoner_head_rag", MouthRag = "item_prisoner_mouth_rag", Manacles = "item_prisoner_manacles",
@@ -53,6 +56,7 @@ namespace Ashvale.Pit
                 case "pit_bone_club": return "Bone club";
                 case "pit_chain": return "Length of chain";
                 case Corpse: return "Meat from the dead";
+                case Rope: return "Rope and hook";
                 default: return string.IsNullOrEmpty(id) ? "" : id;
             }
         }
@@ -61,6 +65,7 @@ namespace Ashvale.Pit
         {
             if (string.IsNullOrEmpty(id)) return PitUse.None;
             if (id == PitWorld.Water) return PitUse.Drink;
+            if (id == Rope) return PitUse.Rope;
             if (id == PitWorld.Antidote) return PitUse.Antidote;
             if (id == PitWorld.HealPotion) return PitUse.Heal;
             if (id.StartsWith("pit_scroll_")) return PitUse.Read;

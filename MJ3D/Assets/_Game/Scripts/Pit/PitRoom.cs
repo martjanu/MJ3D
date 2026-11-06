@@ -104,6 +104,10 @@ namespace Ashvale.Pit
                 l.type = LightType.Point; l.color = new Color(1f, 0.72f, 0.42f); l.intensity = 2.4f * lampPower; l.range = 11f * Mathf.Lerp(0.6f, 1f, lampPower); l.shadows = LightShadows.None;
             }
             if (kit) PitDressing.Dress(this, world, zone, lit, look);
+            // a tap on some floors' walls (2026-11-06): water, and rust with it
+            if (!floor0 && !bottom && world.HasTap(Floor)) { var tap = world.TapSpot(Floor); PitTap.Make(transform, look.manager, tap.east, tap.z, look.stone, look.interactLayer); }
+            // and a real bed on some (2026-11-06): somewhere to sleep, if nobody comes for you in it
+            if (!floor0 && !bottom && world.HasBed(Floor)) PitBed.Make(transform, look.manager, world.BedX(Floor), look.stone, look.interactLayer);
             // the living, standing about (only on floors seen through the hole: the hero's own floor is played out)
             figures = new GameObject("Figures").transform; figures.SetParent(transform, false);
             int k = 0;

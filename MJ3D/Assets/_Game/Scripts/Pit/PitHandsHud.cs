@@ -74,6 +74,7 @@ namespace Ashvale.Pit
             if (hero == null || PitItems.IsEmpty(h) || PitHero.Busy) return;
             var use = PitItems.UseOf(h.id);
             if (use == PitUse.Weapon) return;   // held, not used up (it's his weapon)
+            if (use == PitUse.Rope) { manager.HookRope(p); return; }   // the first of its three steps
             string why = PitHero.CantUse(hero, h.id);
             if (why != null) { if (why.Length > 0) UIMessageEvent.Warn(why); return; }
             bool One()

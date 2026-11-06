@@ -12,10 +12,18 @@ namespace Ashvale.Pit
         public int floors = 80;
         public int prisonersPerFloor = 4;
         public int moveEveryDays = 3;
-        /// <summary>Where the gas wakes the hero, in order, then again from the start.</summary>
-        public int[] heroOrder = { 6, 24, 13, 60, 78, 1, 40 };
+        /// <summary>Where the gas wakes the hero, in order, then again from the start (he arrives on floor 1, which the
+        /// order never comes back to). 2026-11-06, the user: 1 → 60 → 30 → 73 → 6, then 60 → 30 → 73 → 6 again
+        /// (was 6, 24, 13, 60, 78, 1, 40).</summary>
+        public int[] heroOrder = { 60, 30, 73, 6 };
         /// <summary>Seconds the platform waits at a floor where someone is alive.</summary>
         public float stopSeconds = 30f;
+        /// <summary>Seconds it waits at each floor while he rides it (2026-11-06, the user: a ride from the top took ~42 real
+        /// minutes, nearly the whole time between gassings; now ~13). The Bottom keeps the full wait, to step off.</summary>
+        public float riderStopSeconds = 8f;
+        /// <summary>The chance a day's load carries one weapon (2026-11-06, the user: a rare find; the floors above may take
+        /// it first, and the one who took it drops it when killed).</summary>
+        public float weaponChance = 0.2f;
         /// <summary>Portions loaded each morning (the dishes change, the amount doesn't), ± <see cref="dailyFoodSpread"/>.</summary>
         public float dailyFood = 205f;
         public float dailyFoodSpread = 0.1f;
@@ -33,6 +41,8 @@ namespace Ashvale.Pit
         public float tormentChance = 0.3f, tormentDamage = 0.12f;
         /// <summary>A body's meat (portions) and the poison in each portion; eaten only by the starving.</summary>
         public float corpsePortions = 6f, corpsePoison = 0.12f;
+        /// <summary>A tap's mouthful (2026-11-06, the user): as much water as a jug's, and this much poison with it.</summary>
+        public float tapPoison = 0.08f;
         /// <summary>What a healing potion gives back (share of max health) and an antidote takes off (poison).</summary>
         public float potionHeal = 0.5f, antidoteCure = 0.4f;
         /// <summary>A day's chance that a prisoner with a free off-hand grabs an item off the platform: friendly, neutral, cruel.</summary>

@@ -29,7 +29,7 @@ namespace Ashvale.Pit
     /// </list>
     /// </summary>
     [RequireComponent(typeof(NavMeshSurface))]
-    public class PitManager : MonoBehaviour
+    public partial class PitManager : MonoBehaviour
     {
         public static PitManager Current { get; private set; }
 
@@ -142,7 +142,7 @@ namespace Ashvale.Pit
             else if (!loading)
             {
                 PitScenes.Checkpoint();   // the chapter saved the moment it's loaded (the user, 2026-11-06), before the arrival scene
-                PitScenes.Arrived(this);   // thrown in: he comes to on floor 6
+                PitScenes.Arrived(this);   // thrown in: he comes to on floor 1 (by Corvin)
             }
         }
 
@@ -331,6 +331,7 @@ namespace Ashvale.Pit
                 foreach (var r in kv.Value.GetComponentsInChildren<Renderer>(true))
                     r.shadowCastingMode = kv.Key < center ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
             viewFloor = center;
+            ShowRope();   // Corvin's rope, if it hangs on a floor in view (PitManager.Rope)
         }
 
         int viewFloor = -1;
@@ -439,7 +440,8 @@ namespace Ashvale.Pit
             }
             if (floor == HeroFloor || Aboard)
             {
-                run = Run.Stopped; stopFloor = floor; stopTimer = World.Tuning.stopSeconds; raceTimer = 2f;
+                run = Run.Stopped; stopFloor = floor; raceTimer = 2f;
+                stopTimer = Aboard && floor < World.Bottom ? World.Tuning.riderStopSeconds : World.Tuning.stopSeconds;   // riding: a short stop
                 RidersAt(floor);
                 ContentsChanged();
                 World.Data.platformFloor = floor;
@@ -503,6 +505,7 @@ namespace Ashvale.Pit
                 PlaceOnFloor(Hero.Current, HeroFloor, null);
                 if (NyxCompanion.Current != null && Hero.Current != null) NyxCompanion.Current.Land(companions, Hero.Current.transform.position - Hero.Current.transform.forward * 1.5f);
                 UIMessageEvent.Show("A hiss, a sweet smell, nothing. You wake up somewhere else. Floor " + HeroFloor + ".", new Color(0.8f, 0.85f, 0.75f));
+                if (!Cinematics.Cutscene.Active && HeroFloor < World.Bottom) Cinematics.PitWokenScene.Play();   // he gets up and finds the number (2026-11-06)
             }
             else if (rooms.ContainsKey(HeroFloor))
             {
@@ -624,7 +627,7 @@ namespace Ashvale.Pit
             foreach (var p in World.Data.prisoners) if (p.alive && p.floor == stopFloor && !IsPresent(p)) here.Add(p);   // the present ones walk to it themselves
             if (here.Count == 0) return;
             var who = here[raceTurn++ % here.Count];
-            var took = World.PrisonerTakesOne(who);
+            var took = World.PrisonerTakesOne(who) ?? World.PrisonerGrabs(who, Random.value);   // food first, then what else lies there
             if (took == null) return;
             ContentsChanged();
             if (stopFloor == HeroFloor && Random.value < 0.35f)

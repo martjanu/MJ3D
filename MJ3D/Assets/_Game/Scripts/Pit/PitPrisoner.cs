@@ -133,7 +133,7 @@ namespace Ashvale.Pit
 
             // the platform is here: to the rim
             float want = Data.temper == 2 ? 0.88f : Data.temper == 1 ? 0.66f : 0.55f;
-            if (doing != Doing.Platform && m.PlatformAt(Data.floor) && Data.satiety < want && m.World.FoodOnPlatform() > 0.5f)
+            if (doing != Doing.Platform && m.PlatformAt(Data.floor) && ((Data.satiety < want && m.World.FoodOnPlatform() > 0.5f) || (m.World.Grabbable(Data) >= 0 && Random.value < m.World.Tuning.grabChance[Mathf.Clamp(Data.temper, 0, 2)] * 0.1f)))
             {
                 if (Go(m.RimSpot(Data.floor, me))) { doing = Doing.Platform; nextTake = Time.time + Random.Range(1f, 2.5f); return; }
             }
@@ -172,9 +172,11 @@ namespace Ashvale.Pit
                     {
                         nextTake = Time.time + 3.5f;
                         var took = m.World.PrisonerTakesOne(Data);
-                        if (took == null) { doing = Doing.Idle; break; }
+                        var grabbed = took == null ? m.World.PrisonerGrabs(Data, Random.value) : null;   // fed: then what else lies there
+                        if (took == null && grabbed == null) { doing = Doing.Idle; break; }
                         m.ContentsChanged();
-                        if (Data.temper == 2 && Random.value < 0.3f) Say("Mine. All of it.");
+                        if (grabbed != null && PitItems.IsWeapon(grabbed.id)) Say("This is mine now.");
+                        else if (Data.temper == 2 && Random.value < 0.3f) Say("Mine. All of it.");
                     }
                     break;
                 case Doing.Corpse:

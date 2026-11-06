@@ -107,7 +107,7 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < 5; i++)
             {
                 var body = Actor(CapitalLooks.Of(CapitalLooks.Knight), "Knight", outside - Vector3.forward * (3f + i * 1.7f) + Vector3.right * ((i % 2) * 3f - 1.5f), new Color(0.75f, 0.75f, 0.8f));
-                var a = Anim(body); if (a != null) a.SetTrigger("Die");
+                Player.AnimCue.Pose(body, Player.CutsceneMoves.Death(i), "Die");   // already down where they fell
             }
             Face(hero, outside); Face(ezra, inside);
             yield return null;
@@ -187,7 +187,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Nyx", "Vaelor?", 1.1f, 0.3f);
             yield return cs.Say("Vaelor", "The Towers' ward... it doesn't break. It burns back.", 0.9f, 0.4f);
             // he folds down onto the stones
-            Player.AnimCue.Fire(vae, "LieDown", "Die");
+            Player.AnimCue.Fire(vae, Player.CutsceneMoves.Faint, "LieDown");
             AudioDirector.Play(SfxKind.Thud, 0.7f, 0.8f, fall);
             yield return Cutscene.Wait(0.5f);
             StartCoroutine(Walk(ezra, ezra.position, fall + Vector3.right * 0.9f + Vector3.forward * 0.4f, 0.7f));

@@ -290,7 +290,16 @@ def g_fruit():   # two wrinkled apples, stems and a leaf
     stems = U(capsule(0.38, 0.43, 0.42, 0.3, 0.018), capsule(0.64, 0.5, 0.66, 0.4, 0.016), ellipse(0.5, 0.3, 0.08, 0.035, -0.4))
     return U(apples, stems)
 
-THINGS["pit_cheese"] = g_cheese; THINGS["pit_fruit"] = g_fruit
+def g_rope():   # Corvin's rope: a coil, and the three-pronged hook lying over it
+    coil = U(ring(0.42, 0.58, 0.24, 0.035), ring(0.42, 0.58, 0.15, 0.03))
+    coil = cut(coil, *[capsule(0.42 + 0.3 * math.cos(a), 0.58 + 0.3 * math.sin(a), 0.42 + 0.1 * math.cos(a + 0.5), 0.58 + 0.1 * math.sin(a + 0.5), 0.008) for a in [k * math.pi / 5 for k in range(10)]])
+    shank = capsule(0.62, 0.46, 0.82, 0.24, 0.03)
+    eye = ring(0.6, 0.49, 0.045, 0.016)
+    prongs = U(capsule(0.82, 0.24, 0.84, 0.15, 0.022),
+               arc(0.75, 0.2, 0.08, 0.02, math.radians(150), math.radians(260)), arc(0.92, 0.2, 0.08, 0.02, math.radians(-80), math.radians(30)))
+    return U(coil, shank, eye, prongs)
+
+THINGS["pit_cheese"] = g_cheese; THINGS["pit_fruit"] = g_fruit; THINGS["pit_rope"] = g_rope
 
 SPELLS = {"skill_pit_ember": (g_ember, (1.0, 0.55, 0.2)), "skill_pit_purge": (g_purge, (0.72, 0.95, 0.3)),
           "skill_pit_stillness": (g_stillness, (0.72, 0.8, 1.0)), "skill_pit_ratsense": (g_ratsense, (0.98, 0.78, 0.38)),

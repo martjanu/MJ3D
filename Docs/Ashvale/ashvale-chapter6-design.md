@@ -46,7 +46,7 @@ everything to Ashvale's story (the World Government, the Rogue, the Pit north of
 ## Prisoners and the 3-day move
 - At the start every floor has **4 prisoners** (320 in all). After that they move wherever they can (riding the platform, like you).
 - **Every 3 days** all living prisoners are gassed asleep and woken on **random floors**, keeping what they hold.
-- The **hero** is moved in a **fixed order**: **6 → 24 → 13 → 60 → 78 → 1 → 40**, then it repeats. (The order shapes
+- The **hero** is moved in a **fixed order**: **60 → 30 → 73 → 6 (changed 2026-11-06 from 6 → 24 → 13 → 60 → 78 → 1 → 40; he arrives on 1, which never comes back)**, then it repeats. (The order shapes
   the pacing: early easy floors, a shock deep drop to 78, a reset to 1, then 40.)
 - **The Bottom is never gassed** (why Nyx has survived there).
 - **(approved by the user 2026-10-28)** While everyone sleeps the guards carry out the dead and bring

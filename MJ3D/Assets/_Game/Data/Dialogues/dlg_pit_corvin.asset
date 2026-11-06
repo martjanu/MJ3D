@@ -33,11 +33,44 @@ MonoBehaviour:
     line: Still breathing? Good. Down is the only way the slab goes. Ride it, if
       you've the stomach.
     choices:
+    - text: When does the slab come?
+      next: slab
+      conditions: []
+      effects: []
+    - text: Tell me about the gas again.
+      next: gas
+      conditions: []
+      effects: []
+    - text: "That rope on your belt — would you part with it?"
+      next: rope
+      conditions:
+      - kind: 1
+        key: ch6_got_rope
+        value: 0
+      effects: []
     - text: What did you say was at the bottom?
       next: bottom
       conditions: []
       effects: []
     - text: Farewell.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: rope
+    entry: 0
+    entryConditions: []
+    line: "This? I'm too old to climb it. Two portions of food and it's yours —
+      bread, stew, anything that isn't a man."
+    choices:
+    - text: Here. Two portions.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: corvin_rope
+        value: 0
+    - text: Not now.
       next: 
       conditions: []
       effects: []
@@ -63,6 +96,10 @@ MonoBehaviour:
       next: where
       conditions: []
       effects: []
+    - text: When does the food come?
+      next: slab
+      conditions: []
+      effects: []
     - text: How do I get out?
       next: out
       conditions: []
@@ -75,6 +112,10 @@ MonoBehaviour:
       comes down once a day on the slab \u2014 whatever the floors above leave of
       it."
     choices:
+    - text: When does it come?
+      next: slab
+      conditions: []
+      effects: []
     - text: And the floors above us?
       next: gas
       conditions: []
@@ -84,16 +125,58 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: slab
+    entry: 0
+    entryConditions: []
+    line: "Every morning, when the grey shows up there. It stops half a minute at
+      each floor where someone's still breathing — eat fast, or take what you
+      can carry. Then down it goes. At the bottom it shakes, and comes back up fast,
+      and it stops for nobody."
+    choices:
+    - text: And the gas?
+      next: gas
+      conditions: []
+      effects: []
+    - text: How do I get out?
+      next: out
+      conditions: 
+      - kind: 1
+        key: ch6_met_corvin
+        value: 0
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: 
+      - kind: 0
+        key: ch6_met_corvin
+        value: 0
+      effects: []
+    onEnter: []
   - id: gas
     entry: 0
     entryConditions: []
-    line: "Floor one is the top, for us. Every third night there's a sweet smell,
-      and you wake somewhere else. Up or down \u2014 you don't choose. Count the
-      days on the wall."
+    line: "Floor one is the top, for us. Every third night a sweet smell comes down
+      the shaft. Everyone sleeps — every floor — and wakes on another,
+      with new faces round them. Up or down, you don't choose. Count the days on
+      the wall."
     choices:
+    - text: And the slab?
+      next: slab
+      conditions: []
+      effects: []
     - text: How do I get out?
       next: out
-      conditions: []
+      conditions: 
+      - kind: 1
+        key: ch6_met_corvin
+        value: 0
+      effects: []
+    - text: Farewell.
+      next: 
+      conditions: 
+      - kind: 0
+        key: ch6_met_corvin
+        value: 0
       effects: []
     onEnter: []
   - id: out

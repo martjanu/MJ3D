@@ -28,6 +28,10 @@ namespace Ashvale.Pit
         public DishData heroMain = new DishData(), heroOff = new DishData();
         /// <summary>His two pockets (2026-11-06, the user; the quick slots 1 / 2): anything but a weapon. Empty in older saves.</summary>
         public DishData heroPocket1 = new DishData(), heroPocket2 = new DishData();
+        /// <summary>Corvin's rope hooked over a floor's edge (2026-11-06): that floor (-1: none, as in older saves), and where
+        /// on its rim (room space). It hangs down to the floor below until it's tugged down.</summary>
+        public int ropeFloor = -1;
+        public float ropeX, ropeZ;
         /// <summary>The next new prisoner's number (new arrivals replace the dead at each gassing).</summary>
         public int nextId;
         public List<PrisonerData> prisoners = new List<PrisonerData>();

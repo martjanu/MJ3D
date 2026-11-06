@@ -63,6 +63,7 @@ namespace Ashvale.Pit
                 case "pit_shiv": return "PK_Shiv";
                 case "pit_bone_club": return "PK_BoneClub";
                 case "pit_chain": return "PK_ChainWeapon";
+                case PitItems.Rope: return "PK_RopeCoil";
             }
             if (id != null && id.StartsWith("pit_scroll_")) return "PK_Scroll";
             return "PK_Dish_Stew";   // stew, anything new

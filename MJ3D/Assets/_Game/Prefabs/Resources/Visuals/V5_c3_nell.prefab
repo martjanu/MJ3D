@@ -106,7 +106,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6119035181846986040, guid: 23a9b74ac8a1bd9468632cdc4971dc9d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.0031738281
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

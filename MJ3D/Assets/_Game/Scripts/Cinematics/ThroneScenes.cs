@@ -255,7 +255,7 @@ namespace Ashvale.Cinematics
             var ea = Anim(ezra); if (ea != null) ea.SetTrigger("Attack");
             yield return Cutscene.Wait(0.4f);
             AudioDirector.Play(SfxKind.HitCrit, 1f, 0.55f, caddoc.position);
-            var ca = Anim(caddoc); if (ca != null) ca.SetTrigger("Die");
+            Player.AnimCue.Fire(caddoc, Player.CutsceneMoves.DeathKnees, "Die");
             yield return Cutscene.Wait(0.8f);
             StartCoroutine(cs.Shot(() => caddoc.position - right * 2.4f + fwd * 1.8f + Up(1.6f), () => caddoc.position - right * 2f + fwd * 1.5f + Up(1.4f), () => caddoc.position + Up(0.5f), () => caddoc.position + Up(0.5f), 38f, 34f, 6f, 0.002f));
             yield return cs.Say("Ser Caddoc", "Never... lost...", 0.74f, 0.5f);
@@ -420,7 +420,7 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.HitCrit, 0.9f, 1.3f, sev.position);
             VFX.SpellVfx.Impact(sev.position + Up(1.2f), Combat.DamageType.Necrotic, 0.8f, new Color(0.4f, 0.9f, 0.4f));
             yield return Cutscene.Wait(0.5f);
-            if (sa != null) sa.SetTrigger("Die");
+            Player.AnimCue.Fire(sev, Player.CutsceneMoves.DeathBack, "Die");
             AudioDirector.Play(SfxKind.Thud, 0.7f, 0.9f, sev.position);
             yield return Cutscene.Wait(0.8f);
             StartCoroutine(cs.Shot(() => nyx.position + Vector3.forward * 2.2f + Up(1.6f), () => nyx.position + Vector3.forward * 1.9f + Up(1.6f), () => nyx.position + Up(1.4f), () => nyx.position + Up(1.4f), 34f, 30f, 5f, 0.002f));
@@ -514,7 +514,7 @@ namespace Ashvale.Cinematics
             var nyx = Nyx(throne - fwd * 3.6f + right * 2.2f);
             foreach (var a in new[] { hero, ezra, nyx }) Face(a, throne);
             Face(vane, hero.position);
-            var va = Anim(vane); if (va != null) va.SetTrigger("Die");
+            Player.AnimCue.Pose(vane, Player.CutsceneMoves.DeathBack, "Die");
             yield return null;
             StartCoroutine(cs.Shot(() => throne - fwd * 6f + Up(2.6f) + right * 3f, () => throne - fwd * 5f + Up(2.2f) + right * 2.4f, () => throne + Up(0.8f), () => throne + Up(0.8f), 40f, 36f, 8f, 0.002f));
             yield return cs.Fade(Color.black, 0f, 0.8f);

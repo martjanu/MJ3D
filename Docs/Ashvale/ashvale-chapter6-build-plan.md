@@ -22,7 +22,7 @@ what order, and what to check after each step. Nothing here is started until the
 - Off-screen floors eat in one step as the platform passes (by hunger and temper), so the food thins out going down
   and is often gone by about floor 40.
 - **The 3-day move**: every living prisoner goes to a random floor with what they hold; the hero follows
-  **6 → 24 → 13 → 60 → 78 → 1 → 40** and repeats; the Bottom is never gassed.
+  **60 → 30 → 73 → 6 (changed 2026-11-06 from 6 → 24 → 13 → 60 → 78 → 1 → 40; he arrives on 1, which never comes back)** and repeats; the Bottom is never gassed.
 - Saved as a new, optional part of the save (old saves load untouched; no ids renamed).
 - Tests:
   - the platform skips empty floors

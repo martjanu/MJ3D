@@ -42,7 +42,12 @@ namespace Ashvale.EditorTools
             "Dualwield_Melee_Attack_Stab", "Dualwield_Melee_Attack_Chop", "1H_Ranged_Shoot", "2H_Ranged_Shoot",
             "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Kick",
         };
-        static readonly HashSet<string> Loops = new HashSet<string> { "Idle", "Walking_A", "Running_A", "Sit_Chair_Idle", "Sit_Floor_Idle", "Lie_Idle" };
+        /// <summary>Moves KayKit has no clip for, retargeted from Mixamo onto the same rig in Blender (Blender/tools/
+        /// mixamo_retarget.py, 2026-11-06: Chapter VI's rope): the same V_c1_elin_Rig, its actions named as here.</summary>
+        const string ExtraSource = "Assets/_Game/Art/Animations/KayKit/Source/V_kaykit_extra.fbx";
+        static readonly string[] ExtraClips = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(new[] { "Rope_Throw", "Rope_Climb", "Rope_Tug" }, Player.CutsceneMoves.All));
+        static readonly HashSet<string> Loops = new HashSet<string>(System.Linq.Enumerable.Concat(
+            new[] { "Idle", "Walking_A", "Running_A", "Sit_Chair_Idle", "Sit_Floor_Idle", "Lie_Idle", "Rope_Climb" }, Player.CutsceneMoves.Loops));
 
         /// <summary>The attack clip for each <see cref="Player.CharacterAnimator.AttackKind"/> above 0 (0 is the character's own).</summary>
         static readonly string[] KindClips = { null, "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Stab", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Stab", "Spellcast_Shoot", "2H_Ranged_Shoot", "Dualwield_Melee_Attack_Slice" };
@@ -165,27 +170,58 @@ namespace Ashvale.EditorTools
 
         // ------------------------------------------------------------------ the shared clips
 
-        /// <summary>The shared clips (built on first use).</summary>
-        static Dictionary<string, AnimationClip> Library()
+        /// <summary>The shared clips (built on first use). <paramref name="refreshCutscene"/> rebuilds the cutscene moves
+        /// from a new V_kaykit_extra.fbx, in place (the same assets, so every controller keeps them).</summary>
+        static Dictionary<string, AnimationClip> Library(bool refreshCutscene = false) => Library(LibDir, 1f, refreshCutscene, System.Linq.Enumerable.Concat(Clips, ExtraClips));
+
+        /// <summary>The cutscene moves for a body whose rig was exported at a hundredth of the size (Kael, Mira, Ysolde).</summary>
+        static Dictionary<string, AnimationClip> SmallLibrary(bool refreshCutscene = false) => Library(LibDir + "/Small", SmallScale, refreshCutscene, Player.CutsceneMoves.All);
+
+        const float SmallScale = 0.01f;
+
+        static Dictionary<string, AnimationClip> Library(string dir, float scale, bool refreshCutscene, IEnumerable<string> names)
         {
-            string dir = LibDir;
             var lib = new Dictionary<string, AnimationClip>();
             var src = new Dictionary<string, AnimationClip>();
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Source))
                 if (o is AnimationClip c && !c.name.StartsWith("__preview")) src[c.name] = c;
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(ExtraSource))   // named "<rig>|<rig>|Rope_Throw" and so on
+                if (o is AnimationClip c && !c.name.StartsWith("__preview")) src[c.name.Substring(c.name.LastIndexOf('|') + 1)] = c;
             Directory.CreateDirectory(dir);
-            foreach (var n in Clips)
+            foreach (var n in names)
             {
                 string path = dir + "/" + n + ".anim";
                 var have = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
-                if (have != null) { lib[n] = have; continue; }
-                if (!src.TryGetValue(n, out var from)) { Debug.LogWarning("[KayKit animations] the source has no " + n); continue; }
-                var clip = Convert(from, 0f);
+                bool refresh = refreshCutscene && n.StartsWith("Mx_");
+                if (have != null && !refresh) { lib[n] = have; continue; }
+                if (!src.TryGetValue(n, out var from)) { Debug.LogWarning("[KayKit animations] the source has no " + n); if (have != null) lib[n] = have; continue; }
+                var clip = Convert(from, 0f, scale);
                 clip.name = n;
-                AssetDatabase.CreateAsset(clip, path);
-                lib[n] = clip;
+                if (have != null) { EditorUtility.CopySerialized(clip, have); Object.DestroyImmediate(clip); EditorUtility.SetDirty(have); lib[n] = have; }
+                else { AssetDatabase.CreateAsset(clip, path); lib[n] = clip; }
             }
             return lib;
+        }
+
+        /// <summary>A copy of one of a body's own clips bound to <see cref="RigName"/> instead of
+        /// <paramref name="rig"/>: every curve as it was, only the path's root renamed.</summary>
+        static AnimationClip Rebind(AnimationClip from, string rig)
+        {
+            var clip = new AnimationClip { frameRate = from.frameRate };
+            foreach (var b in AnimationUtility.GetCurveBindings(from))
+            {
+                var nb = b;
+                if (b.path == rig || b.path.StartsWith(rig + "/")) nb.path = RigName + b.path.Substring(rig.Length);
+                AnimationUtility.SetEditorCurve(clip, nb, AnimationUtility.GetEditorCurve(from, b));
+            }
+            foreach (var b in AnimationUtility.GetObjectReferenceCurveBindings(from))
+            {
+                var nb = b;
+                if (b.path == rig || b.path.StartsWith(rig + "/")) nb.path = RigName + b.path.Substring(rig.Length);
+                AnimationUtility.SetObjectReferenceCurve(clip, nb, AnimationUtility.GetObjectReferenceCurve(from, b));
+            }
+            AnimationUtility.SetAnimationClipSettings(clip, AnimationUtility.GetAnimationClipSettings(from));
+            return clip;
         }
 
         /// <summary>The exported clips carry a key on every frame. Drop each key the straight line between its neighbours
@@ -220,7 +256,7 @@ namespace Ashvale.EditorTools
 
         /// <summary>A copy bound to <see cref="RigName"/>: every bone's rotation and translation (the hips raised by
         /// <paramref name="hipsShift"/>); no props, no scale.</summary>
-        static AnimationClip Convert(AnimationClip from, float hipsShift)
+        static AnimationClip Convert(AnimationClip from, float hipsShift, float scale = 1f)
         {
             var clip = new AnimationClip { frameRate = from.frameRate };
             foreach (var b in AnimationUtility.GetCurveBindings(from))
@@ -231,8 +267,16 @@ namespace Ashvale.EditorTools
                 if (bone.StartsWith("V_")) continue;   // the source's own props (basket, herbs, scarf)
                 bool isHips = bone == "hips";
                 if (b.propertyName.StartsWith("m_LocalScale")) continue;
-                // bone translations stay: the KayKit clips key every bone's offset, the same on every body
-                var curve = Reduce(AnimationUtility.GetEditorCurve(from, b), isHips && b.propertyName.StartsWith("m_LocalPosition") ? 0.0005f : 0.0008f);
+                bool move = b.propertyName.StartsWith("m_LocalPosition");
+                // bone translations stay: the KayKit clips key every bone's offset, the same on every body (times
+                // `scale` for a body whose rig was exported at another size)
+                var curve = Reduce(AnimationUtility.GetEditorCurve(from, b), isHips && move ? 0.0005f : 0.0008f);
+                if (move && !Mathf.Approximately(scale, 1f))
+                {
+                    var keys = curve.keys;
+                    for (int i = 0; i < keys.Length; i++) { keys[i].value *= scale; keys[i].inTangent *= scale; keys[i].outTangent *= scale; }
+                    curve.keys = keys;
+                }
                 if (isHips && b.propertyName == "m_LocalPosition.y" && Mathf.Abs(hipsShift) > 0.0001f)
                 {
                     var keys = curve.keys;
@@ -258,7 +302,7 @@ namespace Ashvale.EditorTools
             foreach (var t in sm.anyStateTransitions) sm.RemoveAnyStateTransition(t);
             foreach (var s in sm.states) sm.RemoveState(s.state);
 
-            foreach (var p in new[] { "Attack", "Die", "DieB", "LieDown", "Revive", "Interact", "Cheer", "Sit", "SitFloor", "Stand", "Hit", "Cast", "CastLong", "UseItem", "PickUp", "Dodge", "Chop" })
+            foreach (var p in new[] { "Attack", "Die", "DieB", "LieDown", "Revive", "Interact", "Cheer", "Sit", "SitFloor", "Stand", "Hit", "Cast", "CastLong", "UseItem", "PickUp", "Dodge", "Chop", "RopeThrow", "RopeClimb", "RopeTug" })
                 ac.AddParameter(p, AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ac.AddParameter(new AnimatorControllerParameter { name = "MoveScale", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
@@ -312,6 +356,20 @@ namespace Ashvale.EditorTools
                 T(st, idle, 0.12f, true, 0.92f);
             }
 
+            // the rope (Chapter VI): throw the hook, climb down (a loop), tug it loose; each ends on Stand, on walking off,
+            // or (throw, tug) when its clip runs out
+            if (lib.ContainsKey("Rope_Throw"))
+            {
+                foreach (var (state, clip, trig, loop, y) in new[] { ("RopeThrow", "Rope_Throw", "RopeThrow", false, 570), ("RopeClimb", "Rope_Climb", "RopeClimb", true, 620), ("RopeTug", "Rope_Tug", "RopeTug", false, 670) })
+                {
+                    var st = S(state, clip, 1100, y);
+                    Any(st, trig, false, 0.12f);
+                    T(st, idle, 0.15f).AddCondition(AnimatorConditionMode.If, 0f, "Stand");
+                    T(st, walk, 0.15f).AddCondition(AnimatorConditionMode.Greater, 0.3f, "Speed");
+                    if (!loop) T(st, idle, 0.15f, true, 0.95f);
+                }
+            }
+
             // sitting: down, sit, up (Stand, or walking off)
             var sitDown = S("SitDown", "Sit_Chair_Down", 0, 200); var sit = S("Sit", "Sit_Chair_Idle", 0, 260); var sitUp = S("SitUp", "Sit_Chair_StandUp", 0, 320);
             Any(sitDown, "Sit", false, 0.15f); T(sitDown, sit, 0.1f, true, 0.95f);
@@ -332,6 +390,134 @@ namespace Ashvale.EditorTools
             T(lieDown, lie, 0.15f, true, 0.95f);
             foreach (var down in new[] { die, dieB, lieDown, lie }) T(down, getUp, 0.3f).AddCondition(AnimatorConditionMode.If, 0f, "Revive");
             T(getUp, idle, 0.2f, true, 0.92f);
+
+            AddCutsceneMoves(ac, lib);
+        }
+
+        // ------------------------------------------------------------------ the cutscene moves (2026-11-06)
+
+        /// <summary>The Mixamo moves (<see cref="Player.CutsceneMoves"/>) as states of the same names, each fired by a
+        /// trigger of its name, added to <paramref name="ac"/> beside what it has (any earlier copies are replaced).
+        /// Gameplay never fires them. Downs hold on the ground until Revive; loops run until Stand (or walking off);
+        /// everything else returns to the controller's default (idle) state.</summary>
+        static void AddCutsceneMoves(AnimatorController ac, Dictionary<string, AnimationClip> lib)
+        {
+            var sm = ac.layers[0].stateMachine;
+            foreach (var t in sm.anyStateTransitions)
+                if (t.destinationState != null && t.destinationState.name.StartsWith("Mx_")) sm.RemoveAnyStateTransition(t);
+            foreach (var s in sm.states) if (s.state.name.StartsWith("Mx_")) sm.RemoveState(s.state);
+            foreach (var p in ac.parameters) if (p.name.StartsWith("Mx_")) ac.RemoveParameter(p);
+            foreach (var n in Player.CutsceneMoves.All) ac.AddParameter(n, AnimatorControllerParameterType.Trigger);
+            bool HasParam(string n) { foreach (var p in ac.parameters) if (p.name == n) return true; return false; }
+            if (!HasParam("Stand")) ac.AddParameter("Stand", AnimatorControllerParameterType.Trigger);
+            if (!HasParam("Revive")) ac.AddParameter("Revive", AnimatorControllerParameterType.Trigger);
+            bool hasSpeed = HasParam("Speed");
+
+            AnimatorState Named(string n) { foreach (var s in sm.states) if (s.state.name == n) return s.state; return null; }
+            var idle = sm.defaultState ?? Named("Idle");
+            var walk = Named("Walk");
+            var sitUp = Named("SitUp") ?? idle;
+            int row = 0;
+            AnimatorState S(string n, float x)
+            {
+                var st = sm.AddState(n, new Vector3(x, 800 + 50 * row++, 0f));
+                st.motion = lib.TryGetValue(n, out var c) ? c : idle.motion;
+                st.writeDefaultValues = true;
+                return st;
+            }
+            AnimatorStateTransition T(AnimatorState a, AnimatorState b, float dur, bool exit = false, float exitTime = 0.9f)
+            {
+                var t = a.AddTransition(b); t.hasExitTime = exit; t.exitTime = exitTime; t.duration = dur; return t;
+            }
+            void Any(AnimatorState b, float dur, bool self = false)
+            {
+                var t = sm.AddAnyStateTransition(b); t.hasExitTime = false; t.duration = dur; t.canTransitionToSelf = self;
+                t.AddCondition(AnimatorConditionMode.If, 0f, b.name);
+            }
+            void Until(AnimatorState st, AnimatorState to, string trigger, bool walkOff)
+            {
+                T(st, to, 0.25f).AddCondition(AnimatorConditionMode.If, 0f, trigger);
+                if (walkOff && walk != null && hasSpeed) T(st, walk, 0.2f).AddCondition(AnimatorConditionMode.Greater, 0.3f, "Speed");
+            }
+
+            // getting up first: the downs lead into them
+            var upBack = S(Player.CutsceneMoves.GetUpBack, 1500); var upFront = S(Player.CutsceneMoves.GetUpFront, 1500);
+            foreach (var up in new[] { upBack, upFront }) { Any(up, 0.15f); T(up, idle, 0.3f, true, 0.94f); }
+            foreach (var n in Player.CutsceneMoves.Downs)
+            {
+                var st = S(n, 1300); Any(st, 0.1f);
+                Until(st, System.Array.IndexOf(Player.CutsceneMoves.FaceDown, n) >= 0 ? upFront : upBack, "Revive", false);
+            }
+            foreach (var n in Player.CutsceneMoves.Lying)
+            {
+                var st = S(n, 1300); Any(st, 0.3f);
+                Until(st, upBack, "Revive", false); Until(st, upBack, "Stand", false);
+            }
+            foreach (var n in Player.CutsceneMoves.Hits) { var st = S(n, 1700); Any(st, 0.05f, true); T(st, idle, 0.25f, true, 0.9f); }
+            // kneeling
+            var kneelUp = S(Player.CutsceneMoves.KneelUp, 1900); Any(kneelUp, 0.15f); T(kneelUp, idle, 0.25f, true, 0.94f);
+            var kneelIdle = S(Player.CutsceneMoves.KneelIdle, 1900);
+            var kneelDown = S(Player.CutsceneMoves.KneelDown, 1900); Any(kneelDown, 0.15f); T(kneelDown, kneelIdle, 0.2f, true, 0.95f);
+            foreach (var n in Player.CutsceneMoves.Kneeling)
+            {
+                var st = n == Player.CutsceneMoves.KneelIdle ? kneelIdle : S(n, 1900);
+                Any(st, 0.3f); Until(st, kneelUp, "Stand", false);
+            }
+            // seated: up the way the controller already gets up from a chair
+            foreach (var n in Player.CutsceneMoves.Seated) { var st = S(n, 2100); Any(st, 0.3f); Until(st, sitUp, "Stand", true); }
+            foreach (var n in Player.CutsceneMoves.StandingLoops) { var st = S(n, 2100); Any(st, 0.25f); Until(st, idle, "Stand", true); }
+            foreach (var n in Player.CutsceneMoves.Gestures) { var st = S(n, 2300); Any(st, 0.2f); T(st, idle, 0.3f, true, 0.92f); }
+            EditorUtility.SetDirty(ac);
+        }
+
+        /// <summary>The bodies left off the shared library: the Chapter IV crew (their own controllers, which gameplay
+        /// relies on) and three Chapter V people whose rig was exported at a hundredth of the size. Each keeps its own
+        /// states and moves; its clips are rebound to <see cref="RigName"/>, its prefab's rig root renamed to match, and
+        /// it gets the cutscene moves.</summary>
+        static readonly (string fbx, string controller, string prefab, bool small)[] Others =
+        {
+            ("Assets/_Game/Art/Chapter4/Ezra.fbx", "Assets/_Game/Art/Chapter4/Ezra.controller", VisualsDir + "/C4_Ezra.prefab", false),
+            ("Assets/_Game/Art/Chapter4/BoneCorsair.fbx", "Assets/_Game/Art/Chapter4/BoneCorsair.controller", VisualsDir + "/C4_BoneCorsair.prefab", false),
+            ("Assets/_Game/Art/Chapter4/BoneMusketeer.fbx", "Assets/_Game/Art/Chapter4/BoneMusketeer.controller", VisualsDir + "/C4_BoneMusketeer.prefab", false),
+            ("Assets/_Game/Art/Chapter4/CaptainLich.fbx", "Assets/_Game/Art/Chapter4/CaptainLich.controller", VisualsDir + "/C4_CaptainLich.prefab", false),
+            ("Assets/_Game/Art/Chapter4/PlankCorpse.fbx", "Assets/_Game/Art/Chapter4/PlankCorpse.controller", VisualsDir + "/C4_PlankCorpse.prefab", false),
+            (ArtDir + "/V_kael.fbx", ArtDir + "/V_kael.controller", VisualsDir + "/V5_kael.prefab", true),
+            (ArtDir + "/V_mira.fbx", ArtDir + "/V_mira.controller", VisualsDir + "/V5_mira.prefab", true),
+            (ArtDir + "/V_ysolde.fbx", ArtDir + "/V_ysolde.controller", VisualsDir + "/V5_ysolde.prefab", true),
+        };
+
+        /// <summary>Everyone gets the cutscene moves: the clips rebuilt from V_kaykit_extra.fbx, every KayKit person's
+        /// controller rebuilt (<see cref="UpgradeAll"/>), then <see cref="Others"/>.</summary>
+        [MenuItem("Ashvale/Animation/Add the cutscene moves (Mixamo) to everyone")]
+        public static void AddCutsceneMovesToEveryone()
+        {
+            Library(true); SmallLibrary(true);
+            UpgradeAll();
+            foreach (var o in Others) UpgradeOther(o.fbx, o.controller, o.prefab, o.small);
+            AssetDatabase.SaveAssets();
+        }
+
+        static void UpgradeOther(string fbx, string cp, string prefabPath, bool small)
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
+            var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(cp);
+            if (model == null || ac == null || AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null) { Debug.LogWarning("[KayKit animations] missing " + fbx); return; }
+            Transform rig = RigRoot(model.transform);
+            if (rig == null) { Debug.LogWarning("[KayKit animations] no KayKit rig in " + fbx); return; }
+            // its own moves, rebound to the common rig name (once: a rebound clip is already in Own/)
+            string ownDir = LibDir + "/Own"; Directory.CreateDirectory(ownDir);
+            string prefix = Path.GetFileNameWithoutExtension(fbx);
+            foreach (var s in ac.layers[0].stateMachine.states)
+            {
+                if (!(s.state.motion is AnimationClip c) || AssetDatabase.GetAssetPath(c).StartsWith(LibDir)) continue;
+                string n = c.name.Contains("|") ? c.name.Substring(c.name.LastIndexOf('|') + 1) : c.name;
+                string path = ownDir + "/" + prefix + "_" + n + ".anim";
+                var have = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+                if (have == null) { have = Rebind(c, rig.name); have.name = prefix + "_" + n; AssetDatabase.CreateAsset(have, path); }
+                s.state.motion = have;
+            }
+            AddCutsceneMoves(ac, small ? SmallLibrary() : Library());
+            FitRig(prefabPath, rig.name, null, Vector3.zero);
         }
     }
 }

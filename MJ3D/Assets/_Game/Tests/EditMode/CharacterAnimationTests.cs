@@ -20,8 +20,45 @@ namespace Ashvale.Tests
 
         static string[] Upgraded() => Directory.GetFiles("Assets/_Game/Prefabs/Resources/Visuals", "V5_*.prefab")
             .Select(p => p.Replace("\\", "/"))
-            .Where(p => { var g = AssetDatabase.LoadAssetAtPath<GameObject>(p); var m = g != null ? g.transform.Find("Model") : null; return m != null && m.Find("Rig") != null; })
+            .Where(p => { var r = RigOf(p); return r != null && r.localScale.x < 10f; })   // not the three rigs exported at a hundredth (Kael, Mira, Ysolde: their own moves)
             .ToArray();
+
+        static Transform RigOf(string prefab)
+        {
+            var g = AssetDatabase.LoadAssetAtPath<GameObject>(prefab); var m = g != null ? g.transform.Find("Model") : null;
+            return m != null ? m.Find("Rig") : null;
+        }
+
+        /// <summary>Every body on the common rig name: the KayKit people, the three small rigs and the Chapter IV crew.</summary>
+        static string[] OnTheRig() => Directory.GetFiles("Assets/_Game/Prefabs/Resources/Visuals", "*.prefab")
+            .Select(p => p.Replace("\\", "/")).Where(p => RigOf(p) != null).ToArray();
+
+        /// <summary>The cutscene moves (2026-11-06): every body on the rig has each one as a state and trigger, and its clip
+        /// finds the bones.</summary>
+        [Test]
+        public void EveryBodyOnTheRig_HasTheCutsceneMoves()
+        {
+            var all = OnTheRig();
+            Assert.GreaterOrEqual(all.Length, 150);
+            foreach (var p in new[] { "C4_Ezra", "V5_kael", "V5_hero" }) Assert.IsTrue(all.Any(a => a.EndsWith("/" + p + ".prefab")), p + " should be on the rig");
+            foreach (var p in all)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(p).transform.Find("Model");
+                var ac = model.GetComponent<Animator>().runtimeAnimatorController as AnimatorController;
+                Assert.IsNotNull(ac, p + " has no controller");
+                var states = ac.layers[0].stateMachine.states.Select(s => s.state).ToList();
+                foreach (var n in CutsceneMoves.All)
+                {
+                    var st = states.FirstOrDefault(s => s.name == n);
+                    Assert.IsNotNull(st, p + " lacks " + n);
+                    Assert.IsTrue(st.motion is AnimationClip, p + "'s " + n + " has no clip");
+                    Assert.IsTrue(ac.parameters.Any(q => q.name == n && q.type == AnimatorControllerParameterType.Trigger), p + " lacks the " + n + " trigger");
+                }
+                var death = (AnimationClip)states.First(s => s.name == CutsceneMoves.DeathBack).motion;
+                var bindings = AnimationUtility.GetCurveBindings(death);
+                Assert.AreEqual(bindings.Length, bindings.Count(b => model.Find(b.path) != null), "every curve of " + death.name + " must find its bone in " + p);
+            }
+        }
 
         [Test]
         public void MostPeople_AreUpgraded()

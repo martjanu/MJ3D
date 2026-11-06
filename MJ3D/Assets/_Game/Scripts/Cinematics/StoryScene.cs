@@ -256,6 +256,18 @@ namespace Ashvale.Cinematics
 
         protected static Vector3 Head(Transform t, float h = 1.45f) => t.position + Vector3.up * h;
 
+        /// <summary>Where a body lies (between its hips and head, at the actor's ground height): a fall moves the body away from its
+        /// transform (2026-11-06, the cutscene moves), so a shot of someone lying aims here.</summary>
+        protected static Vector3 Body(Transform t)
+        {
+            if (t == null) return Vector3.zero;
+            Transform hips = null, head = null;
+            foreach (var b in t.GetComponentsInChildren<Transform>()) { if (b.name == "hips") hips = b; else if (b.name == "head") head = b; }
+            if (hips == null) return t.position;
+            Vector3 mid = head != null ? (hips.position + head.position) * 0.5f : hips.position;   // the middle of the body, not its feet
+            return new Vector3(mid.x, t.position.y, mid.z);
+        }
+
         protected IEnumerator Spin(Transform t, float degPerSec, float seconds)
         {
             for (float e = 0f; e < seconds; e += Time.unscaledDeltaTime)
