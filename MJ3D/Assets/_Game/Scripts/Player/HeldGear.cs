@@ -68,6 +68,23 @@ namespace Ashvale.Player
         PlayerCombat combat;
         string shownWeapon = "?", shownOff = "?";
 
+        /// <summary>A thing held that isn't gear: a model (scaled so its longest side is <see cref="length"/> metres),
+        /// held along its length like a weapon when <see cref="lengthwise"/>, else upright in the palm.</summary>
+        public struct Held
+        {
+            public GameObject model; public float length; public bool lengthwise;
+            public Held(GameObject model, float length, bool lengthwise) { this.model = model; this.length = length; this.lengthwise = lengthwise; }
+            public string Key => model != null ? model.name + "/" + length + "/" + lengthwise : "";
+        }
+
+        /// <summary>While set, the hands show these instead of the worn gear (Chapter VI, the user 2026-11-07: the Pit's two
+        /// hands hold dishes, jugs, vials, the rope; an empty hand holds nothing).</summary>
+        bool holding;
+        Held holdMain, holdOff;
+
+        public void Hold(Held main, Held off) { holding = true; holdMain = main; holdOff = off; Refresh(); }
+        public void StopHolding() { if (!holding) return; holding = false; holdMain = holdOff = default(Held); Refresh(); }
+
         void Start()
         {
             inv = GetComponent<HeroInventory>();
@@ -95,15 +112,74 @@ namespace Ashvale.Player
             var w = inv.Gear.Weapon != null ? inv.Gear.Weapon.Definition : null;
             var o = inv.Gear[WornSlot.OffHand] != null ? inv.Gear[WornSlot.OffHand].Definition : null;
             string wid = w != null ? w.id : "", oid = o != null ? o.id : "";
+            if (holding) { wid = "held:" + holdMain.Key; oid = "held:" + holdOff.Key; }
             if (wid == shownWeapon && oid == shownOff) return;
             shownWeapon = wid; shownOff = oid;
-            Dress(gameObject, w, o);
+            // the hero's model shows exactly what his hands hold: an empty hand holds nothing (the user, 2026-11-07; the KayKit
+            // body's own knife stays only on other people)
+            if (!holding) { Dress(gameObject, w, o, false); return; }
+            Dress(gameObject, (ItemDefinition)null, (ItemDefinition)null, false);
+            HoldModel(gameObject, true, holdMain);
+            HoldModel(gameObject, false, holdOff);
+        }
+
+        /// <summary>Put <paramref name="h"/> in a hand (its grip already cleared by <see cref="Dress"/>).</summary>
+        static void HoldModel(GameObject root, bool right, Held h)
+        {
+            if (h.model == null) return;
+            Transform arm = null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t.name == (right ? "arm-right" : "arm-left")) { arm = t; break; }
+            if (arm == null) return;
+            var g = Grip(arm, right ? "Grip R" : "Grip L", right ? RightFist : LeftFist, right);
+            var m = Kit(h.model, g, Vector3.zero, Vector3.zero, h.length);
+            if (m == null) return;
+            // the model's own box, in its own space
+            var mt = m.transform;
+            bool any = false; Bounds b = default(Bounds);
+            foreach (var mf in m.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = mt.InverseTransformPoint(mf.transform.TransformPoint(c));
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            if (!any) return;
+            Quaternion turn = Quaternion.identity;
+            if (h.lengthwise)
+            {
+                // the longest side becomes the grip's length axis (+Y), held a third of the way along
+                Vector3 axis = b.size.x >= b.size.y && b.size.x >= b.size.z ? Vector3.right : b.size.z >= b.size.y ? Vector3.forward : Vector3.up;
+                turn = Quaternion.FromToRotation(axis, Vector3.up);
+            }
+            // a flat thing (a coil of rope, a loaf, a plate) lying on its back would ring the fist like a cuff: stood on its
+            // edge it shows its face to the front (the grip's X runs front–back), held by its top rim
+            bool flat = !h.lengthwise && b.size.y < 0.6f * Mathf.Max(b.size.x, b.size.z);
+            if (flat) turn = Quaternion.Euler(0f, 0f, 90f) * (b.size.x >= b.size.z ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity);
+            mt.localRotation = turn;
+            Vector3 centre = mt.localRotation * Vector3.Scale(b.center, mt.localScale);
+            float along = h.lengthwise ? h.length * 0.3f : 0f;
+            if (!h.lengthwise)
+            {
+                // hanging under the fist (a chibi fist is ~0.2 m and would swallow it), a little to the front
+                float tall = Mathf.Abs((mt.localRotation * Vector3.Scale(b.size, mt.localScale)).y);
+                along = -(tall * 0.5f + 0.07f);
+            }
+            Vector3 front = right ? Vector3.left : Vector3.right;   // the grip's X runs back (right hand) or front (left)
+            mt.localPosition = -centre + Vector3.up * along + (h.lengthwise ? Vector3.zero : front * 0.04f);
+            Align(g, root.transform, h.lengthwise ? 55f : 0f, right);
         }
 
         // ------------------------------------------------------------------ building
 
         /// <summary>Equip a character visual (any root that contains the arm bones) with these items.</summary>
-        public static void Dress(GameObject root, ItemDefinition weapon, ItemDefinition offHand)
+        public static void Dress(GameObject root, ItemDefinition weapon, ItemDefinition offHand) => Dress(root, weapon, offHand, true);
+
+        /// <summary>Same; without <paramref name="knifeWhenUnarmed"/> the KayKit body's own knife never shows (the hero).</summary>
+        public static void Dress(GameObject root, ItemDefinition weapon, ItemDefinition offHand, bool knifeWhenUnarmed)
         {
             KayKitRig.Ensure(root);
             Transform armR = null, armL = null;
@@ -117,7 +193,7 @@ namespace Ashvale.Player
             foreach (Transform c in armR) if (c.name == "Sword") c.gameObject.SetActive(false);
             // the knife the KayKit body carries in its right hand slot: not there when a weapon is
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                if (t.name.EndsWith("_Knife") && t.parent != null && t.parent.name.StartsWith("handslot")) t.gameObject.SetActive(weapon == null);
+                if (t.name.EndsWith("_Knife") && t.parent != null && t.parent.name.StartsWith("handslot")) t.gameObject.SetActive(weapon == null && knifeWhenUnarmed);
             Clear(armR, "Grip R"); Clear(armL, "Grip L");
             if (weapon != null) { var g = Grip(armR, "Grip R", RightFist, true); float p = Build(weapon, g, true); Align(g, root.transform, p, true); }
             if (offHand != null) { var g = Grip(armL, "Grip L", LeftFist, false); float p = Build(offHand, g, false); Align(g, root.transform, p, false); }

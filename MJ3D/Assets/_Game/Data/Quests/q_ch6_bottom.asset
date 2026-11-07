@@ -15,8 +15,8 @@ MonoBehaviour:
   id: q_ch6_bottom
   title: The Bottom
   description: "Old Corvin Ash says nobody gets out of the Pit \u2014 but that there's
-    something at the bottom. Someone, maybe. The guards never gas the bottom, and
-    they still send food that far down."
+    something at the bottom. Someone, maybe. The guards still send food that
+    far down."
   main: 1
   giver: npc_corvin
   turnInHint: 

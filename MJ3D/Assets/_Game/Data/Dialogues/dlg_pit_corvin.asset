@@ -21,7 +21,7 @@ MonoBehaviour:
       key: ch6_nyx_up
       value: 0
     line: "You brought someone up with you. I can see it in your face. Go \u2014
-      before the gas comes round again."
+      while the two of you still can."
     choices: []
     onEnter: []
   - id: again
@@ -35,10 +35,6 @@ MonoBehaviour:
     choices:
     - text: When does the slab come?
       next: slab
-      conditions: []
-      effects: []
-    - text: Tell me about the gas again.
-      next: gas
       conditions: []
       effects: []
     - text: "That rope on your belt — would you part with it?"
@@ -78,7 +74,7 @@ MonoBehaviour:
   - id: bottom
     entry: 0
     entryConditions: []
-    line: Someone. The guards don't gas the bottom, and they still send food that
+    line: Someone. The guards still send food that
       far. Why would they, unless they want someone kept alive down there?
     choices:
     - text: I'll find out.
@@ -116,10 +112,6 @@ MonoBehaviour:
       next: slab
       conditions: []
       effects: []
-    - text: And the floors above us?
-      next: gas
-      conditions: []
-      effects: []
     - text: How do I get out?
       next: out
       conditions: []
@@ -133,37 +125,6 @@ MonoBehaviour:
       can carry. Then down it goes. At the bottom it shakes, and comes back up fast,
       and it stops for nobody."
     choices:
-    - text: And the gas?
-      next: gas
-      conditions: []
-      effects: []
-    - text: How do I get out?
-      next: out
-      conditions: 
-      - kind: 1
-        key: ch6_met_corvin
-        value: 0
-      effects: []
-    - text: Farewell.
-      next: 
-      conditions: 
-      - kind: 0
-        key: ch6_met_corvin
-        value: 0
-      effects: []
-    onEnter: []
-  - id: gas
-    entry: 0
-    entryConditions: []
-    line: "Floor one is the top, for us. Every third night a sweet smell comes down
-      the shaft. Everyone sleeps — every floor — and wakes on another,
-      with new faces round them. Up or down, you don't choose. Count the days on
-      the wall."
-    choices:
-    - text: And the slab?
-      next: slab
-      conditions: []
-      effects: []
     - text: How do I get out?
       next: out
       conditions: 
@@ -183,8 +144,7 @@ MonoBehaviour:
     entry: 0
     entryConditions: []
     line: Nobody gets out. That's what they say. But there's something at the bottom.
-      Someone, maybe. The guards don't gas the bottom, and they still send food that
-      far.
+      Someone, maybe. The guards still send food that far down.
     choices:
     - text: Then I'll go down and see.
       next: 

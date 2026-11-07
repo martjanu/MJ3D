@@ -120,13 +120,19 @@ namespace Ashvale.Pit
         /// <summary>Take from the platform (or the floor), the user's order (2026-11-06): a weapon into the main hand; anything
         /// else into a free pocket, then the off hand, then the main hand. Returns where it went, or null when there's no
         /// room (or nothing is left).</summary>
-        public static HandPlace? Take(PitData d, DishData from)
+        public static HandPlace? Take(PitData d, DishData from) =>
+            Take(d, from, IsWeapon(from != null ? from.id : null) ? new[] { HandPlace.Main } : new[] { HandPlace.Pocket1, HandPlace.Pocket2, HandPlace.Off, HandPlace.Main });
+
+        /// <summary>A thing handed to him (Corvin's rope, 2026-11-07): into a free hand first, then a pocket.</summary>
+        public static readonly HandPlace[] HandsFirst = { HandPlace.Main, HandPlace.Off, HandPlace.Pocket1, HandPlace.Pocket2 };
+
+        /// <summary>Take into the first free place of <paramref name="order"/> that fits it.</summary>
+        public static HandPlace? Take(PitData d, DishData from, HandPlace[] order)
         {
             if (from == null || from.portions <= 0.001f) return null;
             HandPlace? to = null;
-            if (IsWeapon(from.id)) { if (IsEmpty(At(d, HandPlace.Main))) to = HandPlace.Main; }
-            else foreach (var p in new[] { HandPlace.Pocket1, HandPlace.Pocket2, HandPlace.Off, HandPlace.Main })
-                    if (IsEmpty(At(d, p))) { to = p; break; }
+            foreach (var p in order)
+                if (Fits(from.id, p) && IsEmpty(At(d, p))) { to = p; break; }
             if (to == null) return null;
             float amount = UnityEngine.Mathf.Min(TakeAmount(from), from.portions);
             Put(d, to.Value, new DishData { id = from.id, portions = amount, poison = from.poison, sector = -1 });

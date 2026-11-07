@@ -68,5 +68,24 @@ namespace Ashvale.Pit
             if (id != null && id.StartsWith("pit_scroll_")) return "PK_Scroll";
             return "PK_Dish_Stew";   // stew, anything new
         }
+
+        /// <summary>How big a held thing is in his hand (its longest side, metres), and whether he holds it along its length
+        /// like a weapon (else upright in the palm).</summary>
+        public static Player.HeldGear.Held Held(string id)
+        {
+            var model = Prefab(ItemPiece(id));
+            if (model == null || string.IsNullOrEmpty(id)) return default(Player.HeldGear.Held);
+            switch (id)
+            {
+                case "pit_shiv": return new Player.HeldGear.Held(model, 0.4f, true);
+                case "pit_bone_club": return new Player.HeldGear.Held(model, 0.7f, true);
+                case "pit_chain": return new Player.HeldGear.Held(model, 0.7f, true);
+                case PitItems.Rope: return new Player.HeldGear.Held(model, 0.42f, false);
+                case "pit_water": return new Player.HeldGear.Held(model, 0.34f, false);
+                case "pit_antidote": case "pit_heal_potion": return new Player.HeldGear.Held(model, 0.2f, false);
+            }
+            if (id.StartsWith("pit_scroll_")) return new Player.HeldGear.Held(model, 0.26f, true);
+            return new Player.HeldGear.Held(model, 0.32f, false);   // a dish
+        }
     }
 }

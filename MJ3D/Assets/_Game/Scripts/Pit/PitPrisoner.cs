@@ -265,7 +265,7 @@ namespace Ashvale.Pit
         {
             "Eat when it comes. Don't stand there being polite.",
             "Scratch the days on the wall. It keeps you a person.",
-            "Three days, then the sweet smell. Then you wake somewhere else.",
+            "The slab doesn't wait for you. Nothing down here does.",   // (2026-11-07: the gas is a surprise)
             "Below forty they don't share. Below sixty they don't ask.",
             "Don't eat what smells wrong. Everything smells wrong. Eat anyway, a little.",
         };

@@ -107,6 +107,7 @@ namespace Ashvale.Pit
             Survival.HeroDesertNeeds.ThirstOnly = false;
             Audio.AudioDirector.SceneMusicGain = 1f;   // the Pit's depth no longer quiets the music
             PitScenes.RestoreCamera();
+            PitHero.StopHands(Hero.Current);   // Chapter VII: the hands show his gear again
         }
 
         IEnumerator Start()
@@ -583,6 +584,7 @@ namespace Ashvale.Pit
             Version++;
             UI.HandsOverride.Changed();
             PitHero.SyncWeapon(Hero.Current, World.Data);
+            PitHero.SyncHands(Hero.Current, World.Data);
         }
 
         public void FloorItemsChanged()

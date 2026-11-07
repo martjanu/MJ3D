@@ -412,6 +412,30 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void CorvinsRope_GoesToAFreeHandFirst_AndOnlyWhenThereIsRoom()
+        {
+            var d = PitWorld.NewPit(5);
+            d.heroMain = new DishData(); d.heroOff = new DishData { id = "pit_bread", portions = 1f };
+            Assert.AreEqual(HandPlace.Main, PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f }, PitItems.HandsFirst), "a free hand first");
+            d = PitWorld.NewPit(5);
+            d.heroMain = new DishData { id = "pit_shiv", portions = 1f }; d.heroOff = new DishData();
+            Assert.AreEqual(HandPlace.Off, PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f }, PitItems.HandsFirst), "the other hand");
+            Assert.AreEqual(HandPlace.Main, PitItems.Take(PitWorld.NewPit(5), new DishData { id = "pit_shiv", portions = 1f }), "a weapon still goes to the main hand");
+
+            // every place full: room only if paying the two portions empties one
+            d = PitWorld.NewPit(5);
+            d.heroMain = new DishData { id = "pit_shiv", portions = 1f };
+            d.heroOff = new DishData { id = PitWorld.Water, portions = 1f };
+            d.heroPocket1 = new DishData { id = "pit_bread", portions = 3f };
+            d.heroPocket2 = new DishData { id = PitWorld.Antidote, portions = 1f };
+            Assert.IsFalse(PitStory.RoomForRope(d), "three portions in one pocket: it keeps one, no room");
+            d.heroPocket1.portions = 2f;
+            Assert.IsTrue(PitStory.RoomForRope(d), "two portions: the pocket empties");
+            d.heroPocket1.portions = 1f; d.heroPocket2 = new DishData { id = "pit_cheese", portions = 1f };
+            Assert.IsTrue(PitStory.RoomForRope(d), "a portion each from two pockets: both empty");
+        }
+
+        [Test]
         public void ThePrisonersSet_FillsEverySlotButTheHands_AndNoneComesOff()
         {
             var db = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Items.GameDatabase>("Assets/_Game/Data/GameDatabase.asset");

@@ -141,5 +141,23 @@ namespace Ashvale.Pit
                 if (def != null) inv.WearNow(def);
             }
         }
+
+        /// <summary>His model holds what his hands hold (the user, 2026-11-07): the Pit kit's own model of each thing, nothing
+        /// in an empty hand. Pockets don't show.</summary>
+        public static void SyncHands(Hero hero, PitData data)
+        {
+            if (hero == null || data == null) return;
+            var held = hero.GetComponent<HeldGear>();
+            if (held == null) return;
+            held.Hold(PitItems.IsEmpty(data.heroMain) ? default(HeldGear.Held) : PitKit.Held(data.heroMain.id),
+                      PitItems.IsEmpty(data.heroOff) ? default(HeldGear.Held) : PitKit.Held(data.heroOff.id));
+        }
+
+        /// <summary>Out of the Pit: the hands show the worn gear again.</summary>
+        public static void StopHands(Hero hero)
+        {
+            var held = hero != null ? hero.GetComponent<HeldGear>() : null;
+            if (held != null) held.StopHolding();
+        }
     }
 }

@@ -69,7 +69,25 @@ namespace Ashvale.Pit
 
         static void CorvinSays(string line) => UIMessageEvent.Show("Old Corvin Ash: “" + line + "”", new Color(0.85f, 0.8f, 0.7f));
 
-        /// <summary>Corvin's rope for two portions of food from the hero's hands and pockets (2026-11-06, the user).</summary>
+        /// <summary>Will the rope have a place once he's paid (the user, 2026-11-07: it goes only to a free hand or pocket,
+        /// never to the floor)? A place is free now, or the payment empties it (the food is paid in the same order).</summary>
+        public static bool RoomForRope(PitData d)
+        {
+            float owed = RopePrice;
+            foreach (UI.HandPlace p in System.Enum.GetValues(typeof(UI.HandPlace)))
+            {
+                var h = PitItems.At(d, p);
+                if (PitItems.IsEmpty(h)) return true;
+                if (owed <= 0.001f || h.id == PitItems.Corpse || PitItems.UseOf(h.id) != PitUse.Eat) continue;
+                float take = Mathf.Min(owed, h.portions);
+                owed -= take;
+                if (h.portions - take <= 0.001f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Corvin's rope for two portions of food from the hero's hands and pockets (2026-11-06, the user): into a
+        /// free hand first, then a pocket; with no room he keeps it (and the food).</summary>
         public static void TradeRope()
         {
             var pm = PitManager.Current;
@@ -82,6 +100,7 @@ namespace Ashvale.Pit
                 if (!PitItems.IsEmpty(h) && h.id != PitItems.Corpse && PitItems.UseOf(h.id) == PitUse.Eat) food += h.portions;
             }
             if (food < RopePrice - 0.001f) { CorvinSays("Two portions. Bread, stew, anything that isn't a man. Come back when you've got them."); return; }
+            if (!RoomForRope(d)) { CorvinSays("And where would you carry it? Your hands are full and so are your pockets. Free one, then we'll talk."); return; }
             float owed = RopePrice;
             foreach (UI.HandPlace p in System.Enum.GetValues(typeof(UI.HandPlace)))
             {
@@ -92,8 +111,7 @@ namespace Ashvale.Pit
                 h.portions -= take; owed -= take;
                 if (h.portions <= 0.001f) PitItems.Drop(d, p);
             }
-            var place = PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
-            if (place == null && Hero.Current != null) pm.DropOnFloor(pm.HeroFloor, Hero.Current.transform.position, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            if (PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 }, PitItems.HandsFirst) == null) return;   // (RoomForRope said there'd be room)
             Mark(GotRope);
             pm.HandsChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup);

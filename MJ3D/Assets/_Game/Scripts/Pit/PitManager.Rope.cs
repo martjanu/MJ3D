@@ -202,7 +202,7 @@ namespace Ashvale.Pit
             Audio.AudioDirector.Play(Audio.SfxKind.ChainRattle, 0.5f, 1.1f, drop);
             World.Data.ropeFloor = -1;
             HideRope();
-            var place = PitItems.Take(World.Data, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+            var place = PitItems.Take(World.Data, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 }, PitItems.HandsFirst);   // into a free hand first (2026-11-07)
             if (place == null) DropOnFloor(below, drop, new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
             HandsChanged();
             UIMessageEvent.Show(place != null ? "Two tugs, and the hook jumps loose. You coil the rope — into your " + PitItems.PlaceName(place.Value) + "." : "Two tugs, and the hook jumps loose. Your hands are full: it lies at your feet.", new Color(0.85f, 0.8f, 0.7f));

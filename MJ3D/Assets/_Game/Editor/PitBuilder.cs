@@ -117,7 +117,7 @@ namespace Ashvale.EditorTools
 
         static void MakeQuests()
         {
-            Quest(PitStory.QuestBottom, "The Bottom", "Old Corvin Ash says nobody gets out of the Pit — but that there's something at the bottom. Someone, maybe. The guards never gas the bottom, and they still send food that far down.",
+            Quest(PitStory.QuestBottom, "The Bottom", "Old Corvin Ash says nobody gets out of the Pit — but that there's something at the bottom. Someone, maybe. The guards still send food that far down.",
                   PitStory.CorvinNpc, PitStory.BottomReached, "Reach the bottom of the Pit", 200);
             Quest(PitStory.QuestNyx, "The Woman in the Dark", "At the bottom of the Pit a woman lies in a nest of rags, poisoned through and starving. She calls herself Nyx. Clean food, and something for the poison — bring them down to her.",
                   PitStory.NyxNpc, PitStory.NyxUp, "Feed Nyx until she can stand (no poison, a full stomach)", 400);
@@ -178,31 +178,28 @@ namespace Ashvale.EditorTools
         static DialogueGraph Corvin()
         {
             return Graph("dlg_pit_corvin",
-                N("after", "You brought someone up with you. I can see it in your face. Go — before the gas comes round again.", true,
+                N("after", "You brought someone up with you. I can see it in your face. Go — while the two of you still can.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.NyxUp) }),
                 N("again", "Still breathing? Good. Down is the only way the slab goes. Ride it, if you've the stomach.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin) },
-                  Ch("When does the slab come?", "slab"), Ch("Tell me about the gas again.", "gas"),
+                  Ch("When does the slab come?", "slab"),
                   Ch("That rope on your belt — would you part with it?", "rope", new[] { C(ConditionKind.FlagNotSet, PitStory.GotRope) }),
                   Ch("What did you say was at the bottom?", "bottom"), Ch("Farewell.", null)),
                 // his rope and hook for two portions of food (2026-11-06, the user; PitStory.TradeRope)
                 N("rope", "This? I'm too old to climb it. Two portions of food and it's yours — bread, stew, anything that isn't a man.", false, null,
                   Ch("Here. Two portions.", null, null, E(EffectKind.Custom, "corvin_rope")), Ch("Not now.", null)),
-                N("bottom", "Someone. The guards don't gas the bottom, and they still send food that far. Why would they, unless they want someone kept alive down there?", false, null,
+                N("bottom", "Someone. The guards still send food that far. Why would they, unless they want someone kept alive down there?", false, null,
                   Ch("I'll find out.", null)),
                 N("first", "So they threw you down too. Sit. Breathe. You'll want to remember how, down here.", true, null,
                   Ch("Where am I?", "where"), Ch("When does the food come?", "slab"), Ch("How do I get out?", "out")),
                 N("where", "The Pit. Eighty floors, the rumour goes, and the bottom under them. Food comes down once a day on the slab — whatever the floors above leave of it.", false, null,
-                  Ch("When does it come?", "slab"), Ch("And the floors above us?", "gas"), Ch("How do I get out?", "out")),
-                // the slab's day and the gas (2026-11-06, the user: floor 1 should hear how often the platform comes down,
-                // and that every few days everyone is put to sleep and wakes on another floor); the numbers are PitTuning's
+                  Ch("When does it come?", "slab"), Ch("How do I get out?", "out")),
+                // the slab's day (2026-11-06, the user: floor 1 should hear how often the platform comes down; the numbers are
+                // PitTuning's). 2026-11-07, the user: nobody tells of the gas any more, it comes as a surprise
                 N("slab", "Every morning, when the grey shows up there. It stops half a minute at each floor where someone's still breathing — eat fast, or take what you can carry. Then down it goes. At the bottom it shakes, and comes back up fast, and it stops for nobody.", false, null,
-                  Ch("And the gas?", "gas"), Ch("How do I get out?", "out", new[] { C(ConditionKind.FlagNotSet, PitStory.MetCorvin) }),
+                  Ch("How do I get out?", "out", new[] { C(ConditionKind.FlagNotSet, PitStory.MetCorvin) }),
                   Ch("Farewell.", null, new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin) })),
-                N("gas", "Floor one is the top, for us. Every third night a sweet smell comes down the shaft. Everyone sleeps — every floor — and wakes on another, with new faces round them. Up or down, you don't choose. Count the days on the wall.", false, null,
-                  Ch("And the slab?", "slab"), Ch("How do I get out?", "out", new[] { C(ConditionKind.FlagNotSet, PitStory.MetCorvin) }),
-                  Ch("Farewell.", null, new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin) })),
-                N("out", "Nobody gets out. That's what they say. But there's something at the bottom. Someone, maybe. The guards don't gas the bottom, and they still send food that far.", false, null,
+                N("out", "Nobody gets out. That's what they say. But there's something at the bottom. Someone, maybe. The guards still send food that far down.", false, null,
                   Ch("Then I'll go down and see.", null, null, E(EffectKind.SetFlag, PitStory.MetCorvin), E(EffectKind.StartQuest, PitStory.QuestBottom))));
         }
 

@@ -5074,3 +5074,28 @@ The user: the prisoner's rags must show on the hero and in the inventory as a fu
   - fixed while watching: a body posed lying needs `Animator.Rebind()` first (`AnimCue.Pose`); shots of someone who fell now aim at `StoryScene.Body()` (between hips and head: the Mixamo falls carry the body ~0.5–1 m); Ezra's last fall measures where he lies before the hero and Nyx walk to him; the Pit wake-ups lie in the fall-back's last frame (as the KayKit fall lay, so the shots still find him);
   - note: two mid-play domain reloads (script edits during Play) broke the watcher; edit scripts only outside Play mode.
 - EditMode **326/326** (2026-11-07, after the play test fixes).
+
+## 2026-11-06: Quick slots show nothing when empty
+- `HUD` and `InventoryWindow` draw a quick slot's icon only while it holds something.
+- `HeroInventory.ForgetIfGone` empties a slot whose stack ran out when none of that kind is left in the bags. Saves load spent slots empty too.
+- Why: a spent holy bomb's icon sat on key 1 all through Chapter V.
+- Compiled clean. My own EditMode run was stopped; the Chapter V session's later run passed 319/319.
+
+## 2026-11-07: the hero's hands show what they hold; Corvin's rope needs a free place; the gas is a surprise (Chapter VI, the user)
+- **The hero's model shows exactly what his hands hold, in every chapter.** An empty hand holds nothing: the KayKit body's own knife no longer shows on the hero.
+  - `HeldGear.Dress(…, knifeWhenUnarmed)`; other people keep their knife.
+- **In the Pit the hands hold the Pit's own things** (`HeldGear.Hold/StopHolding`, `PitHero.SyncHands` from `PitManager.HandsChanged`, stopped in `PitManager.OnDestroy`).
+  - The Pit kit's model of each thing (`PitKit.Held(id)`: size and how it's held).
+  - Weapons are held along their length. Flat things (the rope's coil, a loaf, a plate) are stood on edge facing front and hang under the fist, because a chibi fist (~0.2 m) swallowed them. Jugs and vials hang upright.
+  - Pockets don't show.
+- **Corvin's rope** goes into a free hand first (main, off), then a pocket (`PitItems.HandsFirst`).
+  - With no place free even after paying the two portions (`PitStory.RoomForRope`), he keeps it and the food: "Your hands are full and so are your pockets."
+  - It never lands on the floor any more. The tugged-down rope also goes hands first; it still falls at his feet when every place is full.
+  - Test `CorvinsRope_GoesToAFreeHandFirst_AndOnlyWhenThereIsRoom`.
+- **Nobody tells of the gas any more**:
+  - Corvin's `gas` node and every choice leading to it are gone. "Before the gas comes round again" became "while the two of you still can". "The guards don't gas the bottom" is gone from his lines and from the quest "The Bottom".
+  - The prisoners' "Three days, then the sweet smell" became "The slab doesn't wait for you. Nothing down here does."
+  - Changed in `PitBuilder` and in `dlg_pit_corvin.asset` / `q_ch6_bottom.asset`. The "Gassed" scene and the wake-up message are unchanged.
+- The C window works in the Pit; the user had pressed A.
+- Played on a copy of slot 1: the rope hangs from the right hand facing front, the bread from the left. No knife with empty hands.
+- EditMode **327/327**.
