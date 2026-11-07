@@ -94,7 +94,7 @@ namespace Ashvale.Survival
             float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : mountain != null ? mountain.Ambient : 0f);
             bool village = (climate != null && climate.InVillage || mountain != null && Mountain.MountainClimate.Sheltered) && !OverrideAmbient.HasValue;
             float wet = mountain != null && TryGetComponent(out HeroWetness wetness) ? wetness.Value : 0f;
-            float dt = Time.deltaTime;
+            float dt = Time.deltaTime * Core.GameSpeed.Factor;   // as fast as the clock runs (2026-11-07)
             var survival = GetComponent<HeroSurvival>();
             if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
             if (!TemperatureMatters) { ThirstUpdate(dt); return; }

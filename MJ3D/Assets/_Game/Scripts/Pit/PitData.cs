@@ -31,7 +31,22 @@ namespace Ashvale.Pit
         /// <summary>Corvin's rope hooked over a floor's edge (2026-11-06): that floor (-1: none, as in older saves), and where
         /// on its rim (room space). It hangs down to the floor below until it's tugged down.</summary>
         public int ropeFloor = -1;
+        /// <summary>The special floors (2026-11-07): the day he last prayed at a shrine, the cages he has broken open, the
+        /// collapsed floors whose hidden thing he has found, the first prisoner's entries he has read, and the day he last
+        /// fed Old Corvin (who, unfed, grows weak and dies; <see cref="PitWorld.CorvinDays"/>).</summary>
+        public int lastPrayDay = -1, corvinFedDay;
+        /// <summary>Old Corvin was given food by the hero at least once: that keeps him alive (he can't be reached again
+        /// once the gas has taken the hero off floor 1, so once is what counts).</summary>
+        public bool corvinFed;
+        public List<int> cagesOpened = new List<int>(), stashesFound = new List<int>(), diaryRead = new List<int>();
         public float ropeX, ropeZ;
+        /// <summary>Some prisoners own a rope (2026-11-07): handed out once, in a new Pit or the first time an older save
+        /// loads (<see cref="PitWorld"/>).</summary>
+        public bool ropesDealt;
+        /// <summary>The deep ones' antidotes handed out (2026-11-07), once, as the ropes.</summary>
+        public bool curesDealt;
+        /// <summary>Floors whose bitter moss he has picked today (it grows back overnight).</summary>
+        public List<int> mossPicked = new List<int>();
         /// <summary>The next new prisoner's number (new arrivals replace the dead at each gassing).</summary>
         public int nextId;
         public List<PrisonerData> prisoners = new List<PrisonerData>();
@@ -68,6 +83,16 @@ namespace Ashvale.Pit
         public string mainHand = "", offHand = "";
         /// <summary>Once dead: portions of meat left on the body (food for the desperate, but it poisons).</summary>
         public float corpseMeat;
+        /// <summary>What they think of the hero (2026-11-07): up when he feeds or deals fairly with them, down when he hurts
+        /// or robs them (<see cref="PitTalk"/>). It travels with them when the gas moves them.</summary>
+        public int favour;
+        /// <summary>Gone mad down in the Hungry (2026-11-07, the user): mutters dark bolts at people (<see cref="PrisonerSkill.Mad"/>).</summary>
+        public bool mad;
+        /// <summary>Owns a rope and hook (2026-11-07, the user): the hungry climb up with it, the cruel climb down to hunt.
+        /// It falls where they die, the kind trade it, a thief keeps the one he snatched.</summary>
+        public bool rope;
+        /// <summary>How many of <see cref="offHand"/> they hold (up to four, 2026-11-07; 0 in older saves = one).</summary>
+        public int offCount;
     }
 
     [Serializable]

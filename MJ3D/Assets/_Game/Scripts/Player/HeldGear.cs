@@ -123,6 +123,9 @@ namespace Ashvale.Player
             HoldModel(gameObject, false, holdOff);
         }
 
+        /// <summary>Put <paramref name="h"/> in a hand of any character visual (a Pit prisoner's own lamp, 2026-11-07).</summary>
+        public static void HoldOn(GameObject root, bool right, Held h) => HoldModel(root, right, h);
+
         /// <summary>Put <paramref name="h"/> in a hand (its grip already cleared by <see cref="Dress"/>).</summary>
         static void HoldModel(GameObject root, bool right, Held h)
         {

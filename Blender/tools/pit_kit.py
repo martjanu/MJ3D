@@ -37,11 +37,14 @@ SPEC = {
     "paper": ((0.85, 0.8, 0.65), 0.9), "stew": ((0.45, 0.28, 0.14), 0.4), "bread": ((0.72, 0.5, 0.25), 0.85),
     "meat": ((0.55, 0.2, 0.17), 0.6), "fat": ((0.85, 0.75, 0.62), 0.6), "apple": ((0.62, 0.55, 0.18), 0.6),
     "glass_green": ((0.3, 0.7, 0.28), 0.15), "glass_red": ((0.78, 0.15, 0.13), 0.15), "cork": ((0.55, 0.4, 0.25), 0.9),
+    "glass_gold": ((0.95, 0.75, 0.25), 0.12, 0.0, (1.0, 0.8, 0.3), 0.6), "moss_bitter": ((0.2, 0.24, 0.08), 0.95), "moss_tip": ((0.72, 0.68, 0.38), 0.85),
     "chalk": ((0.85, 0.85, 0.8), 0.95), "pebble": ((0.5, 0.49, 0.46), 0.8), "rope": ((0.55, 0.45, 0.3), 0.9),
     "sack": ((0.62, 0.53, 0.37), 0.95), "card": ((0.88, 0.85, 0.78), 0.8), "card_red": ((0.6, 0.12, 0.1), 0.8),
     "leather": ((0.32, 0.22, 0.14), 0.75), "brass": ((0.7, 0.55, 0.25), 0.35, 0.8), "onion": ((0.75, 0.6, 0.4), 0.6),
     "cheese": ((0.92, 0.76, 0.36), 0.6), "cheese_rind": ((0.72, 0.48, 0.2), 0.7), "fish_skin": ((0.6, 0.6, 0.56), 0.45),
     "salt": ((0.9, 0.9, 0.86), 0.9), "porridge": ((0.8, 0.72, 0.56), 0.55),
+    "glass_shard": ((0.62, 0.74, 0.7), 0.08, 0.1), "stone_head": ((0.4, 0.38, 0.35), 0.85),
+    "flood": ((0.13, 0.17, 0.15), 0.07), "scratch": ((0.62, 0.6, 0.55), 0.95),
     "flame": ((1.0, 0.6, 0.2), 0.5, 0.0, (1.0, 0.55, 0.18), 6.0), "ember": ((0.9, 0.3, 0.08), 0.6, 0.0, (1.0, 0.35, 0.08), 4.0),
     "glow_fungus": ((0.35, 0.8, 0.65), 0.5, 0.0, (0.25, 0.85, 0.65), 1.6), "soot": ((0.06, 0.055, 0.05), 0.95),
 }
@@ -973,6 +976,21 @@ def PK_Vial_Green():
 def PK_Vial_Red():
     p = P("PK_Vial_Red"); _vial(p, "glass_red"); return finish(p)
 
+@piece("dishes", (4.4, 0, 0))
+def PK_Vial_Gold():
+    """the pure antidote (2026-11-07): the same little vial, the glass gold and faintly lit"""
+    p = P("PK_Vial_Gold"); _vial(p, "glass_gold"); return finish(p)
+
+@piece("dishes", (4.8, 0, 0))
+def PK_MossBunch():
+    """a fistful of bitter moss torn off a wall, pale tips (2026-11-07)"""
+    p = P("PK_MossBunch"); rnd = random.Random(91)
+    for k in range(6):
+        x, y = rnd.uniform(-0.04, 0.04), rnd.uniform(-0.03, 0.03)
+        lump(p, (x, y, 0.025), (0.035, 0.03, 0.025), "moss_bitter", k, 0.3, 1)
+        cyl(p, (x, y, 0.035), (x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), 0.075), 0.004, "moss_tip", 4)
+    return finish(p)
+
 @piece("dishes", (3.9, 0, 0))
 def PK_Scroll():
     p = P("PK_Scroll")
@@ -1037,6 +1055,298 @@ def PK_ChainWeapon():
     p = P("PK_ChainWeapon")
     cyl(p, (0, 0, 0.025), (0.14, 0, 0.025), 0.022, "rag", 6)
     link_chain(p, (0.16, 0, 0.025), (0.7, 0.08, 0.025), "rust", size=0.03, wire=0.009)
+    return finish(p)
+
+# ---------------------------------------------------------------- arms made in the Pit (2026-11-07, the user)
+
+@piece("arms", (0, 6, 0))
+def PK_BoneSpear():
+    """two long bones lashed end to end, a split bone ground to a point at the tip (lying along +X, ~1.3 m)"""
+    p = P("PK_BoneSpear")
+    cyl(p, (0, 0, 0.03), (0.68, 0, 0.03), 0.02, "bone", 6, 0.024)
+    cyl(p, (0.6, 0, 0.03), (1.12, 0, 0.03), 0.024, "bone", 6, 0.019)
+    lump(p, (0.0, 0, 0.03), (0.032, 0.03, 0.03), "bone", 3, 0.12, 1); lump(p, (0.64, 0, 0.03), (0.036, 0.033, 0.033), "bone", 4, 0.12, 1)
+    cyl(p, (1.1, 0, 0.03), (1.32, 0, 0.03), 0.026, "bone", 4, 0.002)               # the point
+    for x in (0.56, 0.6, 0.64, 0.68, 1.06, 1.1): torus(p, (x, 0, 0.03), 0.027, 0.006, "rope", 8, 4, rot=(0, math.radians(90), 0))
+    cyl(p, (0.12, 0, 0.03), (0.34, 0, 0.03), 0.027, "rag", 6)                       # the grip
+    return finish(p)
+
+@piece("arms", (1.8, 6, 0))
+def PK_ChainFlail():
+    """a rag-wrapped stick, a length of chain, a stone tied in rope at its end"""
+    p = P("PK_ChainFlail")
+    cyl(p, (0, 0, 0.03), (0.32, 0, 0.03), 0.022, "wood_old", 6, 0.02)
+    cyl(p, (0.02, 0, 0.03), (0.18, 0, 0.03), 0.027, "rag_grey", 6)
+    link_chain(p, (0.34, 0, 0.03), (0.72, 0.06, 0.03), "rust", size=0.028, wire=0.008)
+    lump(p, (0.82, 0.08, 0.075), (0.085, 0.075, 0.07), "stone_head", 5, 0.22, 1)
+    for r in (0.0, 1.1): torus(p, (0.82, 0.08, 0.075), 0.086, 0.007, "rope", 10, 4, rot=(math.radians(90), r, 0))
+    return finish(p)
+
+@piece("arms", (3.0, 6, 0))
+def PK_GlassKnife():
+    """a long shard of a broken jug's glass, its broad end bound in rag for a grip"""
+    p = P("PK_GlassKnife")
+    cyl(p, (0, 0, 0.022), (0.12, 0, 0.022), 0.019, "rag", 6)
+    vs = []
+    pts = [(0.11, -0.03), (0.2, -0.034), (0.29, -0.02), (0.36, 0.0), (0.27, 0.026), (0.16, 0.03), (0.11, 0.028)]
+    top = [p.bm.verts.new(Vector((x, y, 0.03))) for x, y in pts]; bot = [p.bm.verts.new(Vector((x, y, 0.014))) for x, y in pts]
+    p.bm.faces.new(top); p.bm.faces.new(list(reversed(bot)))
+    for i in range(len(pts)): j = (i + 1) % len(pts); p.bm.faces.new((top[i], bot[i], bot[j], top[j]))
+    _tag(p, top + bot, "glass_shard")
+    return finish(p)
+
+@piece("arms", (4.2, 6, 0))
+def PK_PotLid():
+    """the dented iron lid of a cook pot, held by its knob: a shield of sorts (lying face up)"""
+    p = P("PK_PotLid")
+    rnd = random.Random(7); R = 0.2; n = 14
+    rim = [p.bm.verts.new(Vector((math.cos(2 * math.pi * i / n) * R, math.sin(2 * math.pi * i / n) * R, 0.012 + rnd.uniform(-0.004, 0.004)))) for i in range(n)]
+    mid = [p.bm.verts.new(Vector((math.cos(2 * math.pi * i / n) * R * 0.6, math.sin(2 * math.pi * i / n) * R * 0.6, 0.045 + rnd.uniform(-0.008, 0.004)))) for i in range(n)]
+    top = p.bm.verts.new(Vector((0, 0, 0.06)))
+    low = [p.bm.verts.new(Vector((v.co.x, v.co.y, 0.0))) for v in rim]
+    for i in range(n):
+        j = (i + 1) % n
+        p.bm.faces.new((rim[i], rim[j], mid[j], mid[i])); p.bm.faces.new((mid[i], mid[j], top))
+        p.bm.faces.new((low[j], low[i], rim[i], rim[j]))
+    p.bm.faces.new(list(reversed(low)))
+    _tag(p, rim + mid + low + [top], "rust")
+    lump(p, (0, 0, 0.085), (0.03, 0.03, 0.025), "iron", 6, 0.1, 1)                # the knob
+    cyl(p, (0, 0, 0.055), (0, 0, 0.075), 0.014, "iron", 6)
+    torus(p, (0, 0, 0.0), 0.14, 0.01, "rag", 12, 4, sz=1.0)                          # a rag strap underneath
+    return finish(p)
+
+# ---------------------------------------------------------------- special floors (2026-11-07, the user: about one floor in eight)
+
+@piece("floors", (0, 12, 0))
+def PK_FloodWater():
+    """knee-deep water over the whole floor round the hole (origin: the floor's middle, the surface 0.32 m up),
+    with a gentle swell and straw and splinters floating in it"""
+    p = P("PK_FloodWater"); rnd = random.Random(21)
+    H = 0.32; edge = 0.25
+    xs = [-RH + 0.05 + k * (2 * RH - 0.1) / 24 for k in range(25)]
+    def wavy(x, y): return H + 0.02 * math.sin(x * 1.3 + y * 0.7) + 0.012 * math.sin(x * 0.4 - y * 1.9)
+    grid = {}
+    for i, x in enumerate(xs):
+        for j, y in enumerate(xs):
+            grid[i, j] = p.bm.verts.new(Vector((x, y, wavy(x, y))))
+    for i in range(24):
+        for j in range(24):
+            cx = (xs[i] + xs[i + 1]) / 2; cy = (xs[j] + xs[j + 1]) / 2
+            if abs(cx) < HX + edge and abs(cy) < HZ + edge: continue   # the hole stays open
+            p.bm.faces.new((grid[i, j], grid[i + 1, j], grid[i + 1, j + 1], grid[i, j + 1]))
+    for v in [v for v in grid.values() if not v.link_faces]: p.bm.verts.remove(v)
+    _tag(p, [v for v in p.bm.verts], "flood")
+    for k in range(14):
+        x = rnd.uniform(-RH + 1, RH - 1); y = rnd.uniform(-RH + 1, RH - 1)
+        if abs(x) < HX + 1 and abs(y) < HZ + 1: continue
+        if k % 2: box(p, (x, y, H + 0.01), (rnd.uniform(0.3, 0.7), 0.06, 0.02), "wood_old", rot=(0, 0, rnd.uniform(0, 3.1)))
+        else: lump(p, (x, y, H + 0.01), (0.18, 0.12, 0.015), "straw", k, 0.4, 1, rot=(0, 0, rnd.uniform(0, 3.1)))
+    wi = p.keys.index("flood")
+    ob = finish(p)
+    # an open sheet: the normals recalculated may point down (seen from above it'd vanish), so every water face up
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.material_index == wi and f.normal.z < 0])
+    bm.to_mesh(ob.data); bm.free()
+    return ob
+
+@piece("floors", (6, 12, 0))
+def PK_Rubble():
+    """a heap of fallen stone: broken flags and blocks from the ceiling, ~2.6 x 2 m, up to 1.1 m high"""
+    p = P("PK_Rubble"); rnd = random.Random(31)
+    lump(p, (0, 0, 0.25), (1.2, 0.9, 0.35), "stone_dark", 3, 0.3, 2)
+    for k in range(16):
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(0, 1.0)
+        c = Vector((math.cos(a) * r * 1.2, math.sin(a) * r * 0.9, 0.2 + (1 - r) * 0.55))
+        s_ = rnd.uniform(0.18, 0.42)
+        box(p, c, (s_ * rnd.uniform(0.8, 1.6), s_, s_ * rnd.uniform(0.5, 0.9)), "stone" if k % 3 else "flag", rot=(rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), rnd.uniform(0, 3.1)))
+    for k in range(10):
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(1.0, 1.6)
+        lump(p, (math.cos(a) * r, math.sin(a) * r * 0.8, 0.04), (0.08, 0.07, 0.05), "stone", 40 + k, 0.3, 1)
+    return finish(p)
+
+@piece("floors", (9, 12, 0))
+def PK_FallenBlock():
+    """one great block come down from the ceiling, cracked, a smaller piece broken off beside it"""
+    p = P("PK_FallenBlock")
+    box(p, (0, 0, 0.5), (1.6, 1.0, 1.0), "stone", rot=(0.12, -0.08, 0.3))
+    box(p, (0.9, 0.5, 0.18), (0.5, 0.4, 0.36), "stone_dark", rot=(0.3, 0.2, 0.8))
+    for k in range(5): lump(p, (-0.9 + k * 0.4, -0.7, 0.04), (0.09, 0.08, 0.05), "stone", 50 + k, 0.3, 1)
+    return finish(p)
+
+@piece("floors", (12, 12, 0))
+def PK_WallCrack():
+    """a split in the wall with rubble spilled at its foot (origin on the wall's face at the floor; front -Y)"""
+    p = P("PK_WallCrack"); rnd = random.Random(41)
+    pts = [(0.0, 0.0), (0.15, 0.6), (-0.1, 1.2), (0.12, 1.9), (-0.05, 2.6), (0.1, 3.3)]
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        cyl(p, (x0, -0.01, z0), (x1, -0.01, z1), 0.07, "soot", 4)
+    lump(p, (0, -0.35, 0.12), (0.7, 0.35, 0.2), "stone_dark", 6, 0.35, 2)
+    for k in range(7): box(p, (rnd.uniform(-0.6, 0.6), rnd.uniform(-0.7, -0.2), 0.12), (0.2, 0.16, 0.12), "stone", rot=(rnd.uniform(-0.6, 0.6), 0.2, rnd.uniform(0, 3)))
+    return finish(p)
+
+@piece("floors", (15, 12, 0))
+def PK_Shrine():
+    """the prisoners' shrine: flat stones stacked into a table, candles, bones laid as offerings, a figure of rag and
+    stick, a cloth hung behind on a bent rod, a mat to kneel on (~1.4 m wide; front -Y)"""
+    p = P("PK_Shrine"); rnd = random.Random(51)
+    for k, (w, z) in enumerate(((1.4, 0.12), (1.2, 0.36), (1.0, 0.58))):
+        box(p, (0, 0, z), (w, 0.6, 0.22), "stone" if k % 2 == 0 else "stone_dark", rot=(0, 0, rnd.uniform(-0.05, 0.05)))
+    box(p, (0, 0.05, 0.72), (1.05, 0.55, 0.05), "rag")
+    for x in (-0.38, -0.2, 0.32, 0.42):
+        h = rnd.uniform(0.07, 0.15); cyl(p, (x, -0.12, 0.74), (x, -0.12, 0.74 + h), 0.018, "wax", 8); _flame(p, (x, -0.12, 0.74 + h), 0.035)
+    _bone(p, (-0.15, -0.15, 0.76), (0.12, -0.2, 0.76), 0.016); _skull(p, (0.05, 0.08, 0.745), 0.0, 0.8)
+    cyl(p, (0, 0.12, 0.74), (0, 0.12, 1.25), 0.02, "wood_old", 6)
+    cyl(p, (-0.14, 0.12, 1.08), (0.14, 0.12, 1.08), 0.016, "wood_old", 6)
+    lump(p, (0, 0.12, 1.3), (0.06, 0.06, 0.07), "rag", 2, 0.15, 1)
+    cyl(p, (0, 0.12, 0.9), (0, 0.12, 1.15), 0.06, "rag_grey", 6, 0.03)
+    cyl(p, (-0.6, 0.32, 0), (-0.6, 0.32, 1.9), 0.02, "rust", 6); cyl(p, (0.6, 0.32, 0), (0.6, 0.32, 1.9), 0.02, "rust", 6)
+    cyl(p, (-0.62, 0.32, 1.9), (0.62, 0.32, 1.9), 0.02, "rust", 6)
+    box(p, (0, 0.33, 1.35), (1.1, 0.02, 1.05), "blanket")
+    for k in range(5): disc(p, (rnd.uniform(-0.7, 0.7), -0.55 + rnd.uniform(-0.1, 0.1), 0), 0.07, 0.05, "wax", 60 + k, 10, 0.3, 0.004)
+    lump(p, (0, -0.65, 0.03), (0.45, 0.25, 0.03), "rag", 9, 0.2, 1)
+    return finish(p)
+
+def _cage(p, at, hang, door_open=False, bones=True):
+    """an iron cage for a man: a ring floor, bars, a domed top on a chain up to `hang` m above its top"""
+    at = Vector(at); R = 0.55; Hh = 1.6; n = 12
+    torus(p, at + Vector((0, 0, 0.03)), R, 0.025, "rust", 16, 4)
+    torus(p, at + Vector((0, 0, Hh)), R, 0.022, "rust", 16, 4)
+    disc(p, at + Vector((0, 0, 0.0)), R * 0.95, R * 0.95, "iron", 3, 14, 0.02, 0.02)
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        if door_open and 0 <= i < 3: continue
+        b = Vector((math.cos(a) * R, math.sin(a) * R, 0))
+        cyl(p, at + b + Vector((0, 0, 0.02)), at + b + Vector((0, 0, Hh)), 0.016, "rust", 4)
+        cyl(p, at + b + Vector((0, 0, Hh)), at + Vector((0, 0, Hh + 0.35)), 0.014, "rust", 4)
+    torus(p, at + Vector((0, 0, Hh + 0.38)), 0.06, 0.016, "iron", 10, 4, rot=(math.radians(90), 0, 0))
+    link_chain(p, at + Vector((0, 0, Hh + 0.45)), at + Vector((0, 0, Hh + 0.4 + hang)), "iron", size=0.05, wire=0.014)
+    if door_open:
+        for k in range(3):
+            a = 2 * math.pi * (k - 0.5) / n + 0.9
+            b = Vector((math.cos(a) * R * 1.5, math.sin(a) * R * 1.5, 0))
+            cyl(p, at + b + Vector((0, 0, 0.05)), at + b + Vector((0, 0, Hh - 0.05)), 0.016, "rust", 4)
+    if bones:
+        _skull(p, at + Vector((0.1, -0.1, 0.03)), 0.7, 0.9); _bone(p, at + Vector((-0.3, 0.1, 0.05)), at + Vector((0.2, 0.25, 0.05)), 0.018)
+        _bone(p, at + Vector((-0.2, -0.25, 0.05)), at + Vector((0.25, -0.05, 0.06)), 0.016)
+
+@piece("floors", (18, 12, 0))
+def PK_HangCage():
+    """a hanging cage with what's left of its last tenant; its floor 1.2 m up (origin under it, on the ground)"""
+    p = P("PK_HangCage"); _cage(p, (0, 0, 1.2), 2.6)
+    return finish(p)
+
+@piece("floors", (20, 12, 0))
+def PK_HangCageEmpty():
+    """the same cage, empty: a living prisoner stands in it"""
+    p = P("PK_HangCageEmpty"); _cage(p, (0, 0, 1.2), 2.6, bones=False)
+    return finish(p)
+
+@piece("floors", (22, 12, 0))
+def PK_HangCageOpen():
+    """the cage once he's let the prisoner out: its door bent wide"""
+    p = P("PK_HangCageOpen"); _cage(p, (0, 0, 1.2), 2.6, door_open=True, bones=False)
+    return finish(p)
+
+@piece("floors", (24, 12, 0))
+def PK_DiaryScratches():
+    """the first prisoner's marks in the wall: tallies, lines of crabbed writing and a little stair going down with a
+    figure on it (origin on the wall's face; the game puts it 1.2 m up; front -Y; ~1.2 x 0.9 m)"""
+    p = P("PK_DiaryScratches"); rnd = random.Random(71)
+    for k in range(9):
+        x = -0.55 + k * 0.05 + (k // 5) * 0.06
+        if k % 5 == 4: cyl(p, (x - 0.22, -0.006, 0.36), (x + 0.02, -0.006, 0.5), 0.006, "scratch", 4)
+        else: cyl(p, (x, -0.006, 0.34), (x, -0.006, 0.52), 0.006, "scratch", 4)
+    for row in range(5):
+        z = 0.22 - row * 0.1; x = -0.55; end = 0.42 - (0.25 if row == 4 else 0.0)
+        while x < end:
+            w = rnd.uniform(0.02, 0.05); cyl(p, (x, -0.006, z + rnd.uniform(-0.01, 0.01)), (x + w, -0.006, z + rnd.uniform(-0.015, 0.015)), 0.005, "scratch", 4)
+            x += w + rnd.uniform(0.01, 0.04)
+    for k in range(4):
+        cyl(p, (0.36 + k * 0.05, -0.006, 0.5 - k * 0.06), (0.41 + k * 0.05, -0.006, 0.5 - k * 0.06), 0.005, "scratch", 4)
+        cyl(p, (0.41 + k * 0.05, -0.006, 0.5 - k * 0.06), (0.41 + k * 0.05, -0.006, 0.44 - k * 0.06), 0.005, "scratch", 4)
+    torus(p, (0.38, -0.006, 0.58), 0.02, 0.005, "scratch", 8, 3, rot=(math.radians(90), 0, 0))
+    cyl(p, (0.38, -0.006, 0.56), (0.38, -0.006, 0.5), 0.005, "scratch", 4)
+    return finish(p)
+
+# ---------------------------------------------------------------- lights in the dark (2026-11-07, the user: "very dark, but
+# there could be light on the walls or with the prisoners")
+
+def _clay_lamp(p, at, s=1.0):
+    """a pinched clay oil lamp: a squat bowl, a spout, a ring handle at the back, the flame on the spout"""
+    at = Vector(at)
+    lump(p, at + Vector((0, 0, 0.03 * s)), (0.07 * s, 0.055 * s, 0.03 * s), "clay", 3, 0.08, 2)
+    cyl(p, at + Vector((0, -0.05 * s, 0.035 * s)), at + Vector((0, -0.1 * s, 0.045 * s)), 0.016 * s, "clay", 6, 0.012 * s)
+    torus(p, at + Vector((0, 0.07 * s, 0.04 * s)), 0.02 * s, 0.006 * s, "clay", 8, 3, rot=(0, math.radians(90), 0))
+    disc(p, at + Vector((0, 0, 0.058 * s)), 0.04 * s, 0.03 * s, "soot", 5, 10, 0.2, 0.003)
+    _flame(p, (at.x, at.y - 0.1 * s, at.z + 0.045 * s), 0.06 * s)
+
+@piece("lights", (0, 16, 0))
+def PK_WallLamp():
+    """an iron bracket hammered into the wall with a clay oil lamp on its little shelf, and the soot it has laid on the
+    stone above (origin on the wall's face at the bracket's height; the game puts it ~1.7 m up; front -Y)"""
+    p = P("PK_WallLamp")
+    box(p, (0, -0.01, 0.0), (0.06, 0.02, 0.16), "rust")                                   # the plate on the wall
+    for z in (-0.05, 0.05): lump(p, (0, -0.025, z), (0.012, 0.01, 0.012), "iron", 2, 0.1, 1)   # its two spikes
+    cyl(p, (0, -0.02, -0.02), (0, -0.2, -0.02), 0.012, "rust", 6)                         # the arm out
+    cyl(p, (0, -0.02, 0.06), (0, -0.17, -0.01), 0.008, "rust", 5)                         # its brace
+    disc(p, (0, -0.2, -0.015), 0.07, 0.07, "rust", 9, 12, 0.08, 0.01)                     # the shelf
+    _clay_lamp(p, (0, -0.19, -0.008), 0.9)
+    for k in range(4): lump(p, (0.0, -0.002, 0.12 + k * 0.06), (0.03 + k * 0.012, 0.002, 0.04), "soot", 20 + k, 0.3, 1)   # soot up the stone
+    return finish(p)
+
+@piece("lights", (1.5, 16, 0))
+def PK_WallFungus():
+    """pale shelf fungus growing out of a wet crack in the wall, glowing faintly green-blue (origin on the wall's face
+    at the cluster's middle; the game puts it 0.6–1.6 m up; front -Y)"""
+    p = P("PK_WallFungus"); rnd = random.Random(81)
+    cyl(p, (-0.05, 0.004, -0.25), (0.06, 0.004, 0.28), 0.012, "soot", 4)                # the crack
+    for k in range(9):
+        x, z = rnd.uniform(-0.18, 0.18), rnd.uniform(-0.22, 0.22); r = rnd.uniform(0.035, 0.075)
+        lump(p, (x, -r * 0.7, z), (r, r * 0.8, r * 0.28), "glow_fungus", k, 0.12, 1)
+        if rnd.random() < 0.5: lump(p, (x + rnd.uniform(-0.03, 0.03), -0.02, z - 0.04), (0.012, 0.012, 0.03), "moss", 40 + k, 0.2, 1)
+    return finish(p)
+
+@piece("lights", (6, 16, 0))
+def PK_PlatformLamp():
+    """the slab's own lamp (2026-11-07, the user: so you can see what's on it): two iron bars crossed between the four
+    chains 3 m up, a ring where they cross, and from it on a short chain an iron cage lantern burning over the food
+    (origin: the slab's top middle; the chains stand at x ±1.95, y ±2.75)"""
+    p = P("PK_PlatformLamp")
+    Z = 3.0; cx, cy = HX - 0.25, HZ - 0.25
+    for sx in (-1, 1):
+        cyl(p, (-sx * cx, -cy, Z), (sx * cx, cy, Z), 0.028, "rust", 6)                     # a bar, corner to corner
+    for sx in (-1, 1):
+        for sy in (-1, 1): torus(p, (sx * cx, sy * cy, Z), 0.07, 0.02, "iron", 10, 4)       # its hook round the chain
+    torus(p, (0, 0, Z), 0.12, 0.025, "iron", 12, 4)                                          # the ring where they cross
+    link_chain(p, (0, 0, Z - 0.05), (0, 0, 2.45), "iron", size=0.06, wire=0.014)            # the lantern's chain
+    # the lantern: a cone cap, four bars, a dish at the foot, the flame inside
+    cyl(p, (0, 0, 2.42), (0, 0, 2.3), 0.03, "iron", 8, 0.16)
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        cyl(p, (math.cos(a) * 0.13, math.sin(a) * 0.13, 2.3), (math.cos(a) * 0.13, math.sin(a) * 0.13, 2.02), 0.012, "iron", 5)
+    torus(p, (0, 0, 2.3), 0.13, 0.012, "iron", 12, 4)
+    disc(p, (0, 0, 2.0), 0.15, 0.15, "iron", 7, 12, 0.05, 0.02)
+    lump(p, (0, 0, 2.05), (0.07, 0.07, 0.03), "clay", 4, 0.08, 2)
+    _flame(p, (0, 0, 2.08), 0.13)
+    return finish(p)
+
+@piece("lights", (9, 16, 0))
+def PK_BitterMoss():
+    """bitter moss in a wet seam of the wall, the deep floors' cure (2026-11-07): a dark mat with pale seed-tips (origin
+    on the wall's face at its middle; the game puts it ~1 m up; front -Y; ~0.8 x 0.6 m)"""
+    p = P("PK_BitterMoss"); rnd = random.Random(93)
+    cyl(p, (-0.3, 0.004, -0.05), (0.32, 0.004, 0.08), 0.014, "soot", 4)   # the wet seam
+    for k in range(30):
+        x = rnd.uniform(-0.34, 0.34); z = rnd.uniform(-0.2, 0.2) * (1.0 - abs(x) * 1.2)
+        lump(p, (x, -0.03, z), (rnd.uniform(0.07, 0.11), 0.035, rnd.uniform(0.05, 0.08)), "moss_bitter", k, 0.35, 1)
+        if k % 2 == 0: cyl(p, (x, -0.05, z), (x + rnd.uniform(-0.03, 0.03), -0.11, z + rnd.uniform(0.0, 0.05)), 0.005, "moss_tip", 4)
+    return finish(p)
+
+@piece("lights", (3, 16, 0))
+def PK_HandLamp():
+    """a prisoner's own little clay lamp, carried by its ring (~0.2 m long)"""
+    p = P("PK_HandLamp")
+    _clay_lamp(p, (0, 0, 0), 1.25)
     return finish(p)
 
 # ================================================================ build, preview, export

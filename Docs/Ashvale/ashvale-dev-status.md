@@ -5099,3 +5099,220 @@ The user: the prisoner's rags must show on the hero and in the inventory as a fu
 - The C window works in the Pit; the user had pressed A.
 - Played on a copy of slot 1: the rope hangs from the right hand facing front, the bread from the left. No knife with empty hands.
 - EditMode **327/327**.
+
+## 2026-11-07: tiredness in the Pit; sleeping on the floor (Chapter VI, the user)
+- **The bug:** in the Pit fatigue stayed at 100 % rested. `HeroSurvival` counts every place without a dungeon, coast, ghost ship or city manager as a town, and in a town tiredness falls.
+- **Now:** `HeroSurvival.NoRestHere` (the Pit sets it) means tiredness only builds and only sleep takes it off.
+  - `HeroSurvival.FatigueRateScale` = the config's seconds to collapse ÷ the Pit's day (420/900 ≈ 0.47), so collapse comes in about one Pit day at the usual rate. Vitality slows it as everywhere: the test hero, Vitality 40, needs about two days.
+  - Both are reset when the Pit ends (`PitManager.OnDestroy`).
+  - Collapse works as elsewhere: he wakes where he fell, half spent, or dies if he was starving too.
+- **Sleeping on the floor** (the user chose: the stone anywhere, a bed best): a "Sleep on the floor" button in the board button's place.
+  - It shows only when he's at least 35 % tired, on a floor (not riding), and nobody is after him within 10 m. Quiet floor-mates standing about don't stop it (`PitManager.CanSleepHere`, `FightNear`).
+  - It sleeps like a bed (to dawn by night, 6 h by day) with the same ambush rule, but takes off only 60 % of the tiredness a bed would (`FloorSleepQuality`; `HeroRest.SleepInPit(…, quality)`).
+- **Fixed:** after sleeping (bed or floor) the hero stayed lying, because lying gets up on `Revive`, not `Stand`. `InBed` now fires Revive.
+- Played on a copy of slot 1: at 3 a.m. with fatigue 80 % he slept on the stone to dawn and woke at 60 %, got up (Lie_StandUp → Idle), and fatigue built again. With a prisoner attacking, the sleep wasn't allowed.
+- EditMode **327/327**.
+
+## 2026-11-07: a click on the ground sends him where it was clicked (Chapter VI, the user)
+- **The bug:** a click on his own floor sometimes sent the hero somewhere else. The camera looks down through the floor above, so that floor's things (bed, tap, wall writing, a body) caught the cursor ray first. The same happened with the floor below's things, seen through the hole. `CursorPick` took the click for "go to that thing".
+  - In one view, 21 of 194 clicks went to the bed one floor up and one to the tap one floor down.
+- **Fix:** `PitManager.ClickableOnly(floor)`, run after every `BuildAround` and after hooking the rope, enables Interactable-layer colliders only on his own floor. The platform's sectors are not part of the rooms and stay clickable.
+- Checked on a copy of slot 1 from three spots (the room's middle and two far corners), with a grid of clicks over the screen: no pick on another floor, every ground click lands where clicked.
+- EditMode **327/327**.
+
+## 2026-11-07: poison stops healing; sleep mends 1 % an hour everywhere (the user)
+- **Poisoned** (any poison, in the Pit, where poison counts; `HeroPoison.Poisoned`):
+  - health does not come back by itself (HP regeneration 0);
+  - mana and stamina come back at half the rate (`PoisonedRegen` 0.5);
+  - max mana and max stamina are lowered as max health always was: max × (1 − poison), never below 1;
+  - all of it comes back the moment the poison is gone. Set in `HeroPoison.Apply`, re-applied after the hero's stats are pushed.
+- **Sleep in the whole game** (the user: "all of the game"): health comes back only **1 % of max health per hour slept** (`HeroRest.SleepHealPerHour`, `SleepMend`), so a full 8-hour night gives 8 %.
+  - Applies to inns, the tent, beds, the Pit's beds and floor, and naps.
+  - Mana and stamina still fill as before.
+  - A sleep ambush (`ambushDamage`) is still never lethal; it used to land on a full health bar, now it's capped at the health he has minus 1.
+  - Story full-heals (fights restarted, chapter starts, level-ups) are not sleep and are unchanged.
+- Played on a copy of slot 1 in the Pit at 50 % poison:
+  - HP regen 0, mana 2/s (was 4), stamina 1/s (was 2); max mana 993 of 1985 and max stamina 100 of 200.
+  - 2.5 h asleep on the floor: 200 → 213 HP of 535 (≈1 %/h).
+  - An antidote to 0 put everything back (1070 HP, regen 2.25/s).
+- Searched the dialogues and scripts for lines promising that sleep heals: none found.
+- EditMode **327/327**.
+
+## 2026-11-07: the gas while he sleeps (Chapter VI bug the user hit)
+- **What the user saw:** they slept on the floor, the night was a gassing night (day 3), and they woke to "The Hungry" (floor 60 is the first of the hero's order) without understanding why, since the gas is no longer foretold.
+- **The bug:** `PitManager.Night()` put the sleeper on his new floor, and then `InBed` "got him up" at the spot (or bed) of the old floor. The save said floor 60 while the hero stood at floor 28's height, between the floors.
+- **Fixes:**
+  - `InBed` remembers the floor he lay down on. If he wakes on another one, he only gets up where Night() put him: no ambush, no placing.
+  - On load (`PitManager.Start`), a saved spot more than half a floor off his floor's height puts him on his floor near the same x/z (`PlaceOnFloor`). The user's slot 1 save loads him on floor 60 without touching the file.
+- **Checked** with a copy of the user's slot 1:
+  - it loads on floor 60, on the NavMesh;
+  - sleeping on the stone at 21:30 with the gas due at midnight, he woke on floor 30 (the next in the order) at floor 30's height, the "Gassed" scene played, and then he could walk.
+- **My mistake:** I recompiled while the user was playing in the editor (a domain reload under their running game) and briefly set their save files read-only during that session. Before a play test, check that the editor isn't in Play mode.
+- EditMode **327/327**.
+
+## 2026-11-07: the Pit changes more (the user's picks; steps 1–3 of 7)
+The user found the Pit "the same over and over". Their picks, in order (people first): talk; hunger changes moods and
+prisoners remember; prisoner skills and tougher depths; more weapons (Blender); floor variety (Blender); rumours,
+lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
+
+**1. Talk** (`PitTalk`, `PitManager.Talk`):
+- The **left** mouse button talks and the **right** still walks and attacks. There are no on-screen buttons.
+- A left click on a prisoner walks the hero over and opens the usual talk panel, through the new `UI.TalkToEvent`: `DialogueWindow` now also takes speakers that aren't town NPCs. On Corvin or Nyx it opens their own talk. A hostile prisoner only threatens.
+- The graph is built at runtime per prisoner (`dlg_pit_prisoner`). The title shows their mood ("Floor 60 · hard-eyed, sick").
+- **"What's it like down here?"**: a rumour of the depth, with more about the woman at the Bottom the deeper it's told (four tiers). Plus a tip about the floor: a dangerous floor-mate, the tap, a bed, the next floor's. During a lean or feast run, word of it. Nothing about the gas.
+- **"Let's deal."**: offers that make sense now (at most 2, plus "Never mind"):
+  - give a portion: they eat it, and the favour rises;
+  - their off-hand thing for one of his: food for anything that isn't food; for food, water or a cure; the cruel want two portions;
+  - ask for a bite: the kind will share when they have food to spare, a neutral one only if they like him.
+- Prisoners stop and face him while talking.
+
+**2. Moods and memory:**
+- `PrisonerData.favour` (new field, saved): feeding +2 (+1 for the cruel), a fair trade +1, being hurt by him −3, a theft −2. It travels with them through the gas.
+  - favour ≤ −3: attacks on sight; ≥ +3: leaves him be (not the sadists).
+- `PitWorld.Moods()` each night, from how the day went:
+  - starving neutrals turn against everyone (35 % a night);
+  - starving kind ones turn wary (30 %);
+  - well-fed attackers calm down (50 %, the cruel 20 %, never the sadists);
+  - well-fed wary kind ones talk again.
+- **Lean and feast runs** (`PitWorld.SeasonOf`): 4-day runs; lean (×0.6, 30 %), normal (40 %) or a feast (×1.4, 30 %), averaging as before. The first day of a lean or feast run shouts down from above.
+
+**3. Skills and depth:**
+- `PitWorld.Toughness(floor)`: health and blows ×1.0 on floor 1 up to ×1.8 on floor 80.
+- `PitWorld.SkillOf(p)`, worked out from seed/id/temper/depth/hands, nothing new saved. `PrisonerSkills` (an `EnemySkillSet`), every move telegraphed:
+  - **Brawler**, RUSH: a charge along a red strip, knockback;
+  - **Chain** (whoever holds a chain), SWEEP: a ring;
+  - **Poisoner** (the Rot and deeper), SPIT: a ring at his feet, +6 % poison;
+  - **Thief**, SNATCH: a thing from a pocket or the off hand (never the weapon), then runs; killing them drops it;
+  - **Mad**, a dark bolt; half drop a scroll when they die.
+  - The kind have none. One sample Pit: None 145, Mad 48, Poisoner 40, Brawler 33, Chain 31, Thief 23.
+- Played on a copy of slot 1:
+  - talking to a cruel prisoner on floor 60: deal, give stew, favour +1, a rumour;
+  - floor 60's prisoners had 96 HP (60 × 1.6) and one skill each;
+  - the poisoner's spit hit (poison 10 → 16 %).
+- Tests: `Seasons_LeanAndFeast_AverageAboutNormal`, `Hunger_TurnsTheNeutralAgainstEveryone_AFullStomachCalms`, `PrisonerSkills_FitWhoTheyAre_AndTheDeepAreTougher`. `DailyLoad_…` now allows for the season.
+- EditMode **330/330** (`NpcSchedules_NameSpotsThatExist` had timed out twice under a slow editor; it passed in the full run).
+- **Next:** 4. the weapons (bone spear, chain-flail, glass knife, pot-lid shield) in Blender for approval; 5. floor variety (Blender); 6. prisoners reacting to Nyx, Corvin's fate, Nyx talking.
+
+## 2026-11-07: new Pit weapons (step 4; models approved by the user)
+- **Models** in `Blender/tools/pit_kit.py`, group "arms", the kit's low-poly style. Previews in `Blender/previews/pitkit_arms*.png`. Exported to `Art/Resources/PitKit/`; two new materials in `PitKitSetup` (PK_GlassShard, PK_StoneHead):
+  - `PK_BoneSpear`: two lashed bones, a ground point, ~1.3 m;
+  - `PK_ChainFlail`: stick, chain, a stone in rope;
+  - `PK_GlassKnife`: a shard with a rag grip;
+  - `PK_PotLid`: a dented iron lid, knob and rag strap.
+- **Items** (`PitBuilder.MakeWeapons`, new permanent ids, in the GameDatabase); stats as the user approved:
+  - `pit_glass_knife`: 6 dmg, 0.55 s, 1.1 m reach, 30 % of blows bleed (2/s for 4 s): new `ItemDefinition.bleedChance/bleedPerSecond/bleedSeconds`, used by `PlayerCombat.Strike`;
+  - `pit_bone_spear`: 8 dmg, 1.2 s, 2.3 m;
+  - `pit_chain_flail`: 10 dmg, 1.5 s, 1.9 m;
+  - `pit_pot_lid`: off hand, not a weapon; held in the off hand it takes a quarter off every blow (new `Damageable.DamageTakenFactor`, set by `PitHero.SyncHands`, reset when the Pit ends).
+- **Where they come from** (the user: carried by prisoners and traded, never on the platform):
+  - `PitWorld.Weapons` now has all six. `PlatformWeapons` (the old three) is what the slab brings.
+  - `ArmFor(floor)` weights the heavy ones deeper.
+  - A new prisoner (not cruel) keeps a spare in the off hand 10 % of the time: a pot lid, or a weapon (its own seed stream).
+  - Talk → "Let's deal": a spare weapon or the lid goes for two portions of food.
+- Icons from `pit_icons.py` (the glass knife redrawn broad and jagged, so it isn't another thin diagonal like the spear), imported as sprites. Held in the hand through `PitKit.Held`.
+- Played on a copy of slot 1: spear in the main hand (worn as the weapon, 8 dmg, 2.3 m), lid in the off hand (`DamageTakenFactor` 0.75), both visible in his hands with their own materials.
+- Test `NewArms_CarriedAndTraded_NeverOnThePlatform_HeavierDeep`; the icons test now includes the lid.
+- Not checked in play: a prisoner offering a spare (saves made before today have none; new prisoners come with the gas), and the knife's bleed on a hit.
+- EditMode **331/331**.
+
+## 2026-11-07: special floors, the first prisoner's diary, Corvin's fate, Nyx on the way up (steps 5–6; the user pre-approved everything, models included)
+- **Models** (`pit_kit.py`, group "floors"; previews in `Blender/previews/pitkit_floors.png`), exported to `Art/Resources/PitKit`, with new materials PK_Flood and PK_Scratch:
+  - `PK_FloodWater`: a sheet over the whole room round the hole, with floating straw and splinters (its open faces forced upward, or from above it vanished);
+  - `PK_Rubble`, `PK_FallenBlock`, `PK_WallCrack`;
+  - `PK_Shrine`: stacked stones, candles, bone offerings, a rag figure, a hung cloth, a mat;
+  - `PK_HangCage`, `PK_HangCageEmpty`, `PK_HangCageOpen`;
+  - `PK_DiaryScratches`.
+- **Special floors** (`PitWorld.KindOf`, about 1 in 8, by zone: the Drip floods, the Ledge keeps shrines, the Hungry hangs cages; floor 1 and the Bottom always plain). Built by `PitFloors.Dress` after the usual dressing:
+  - **Flooded:** the hero wades at 0.7 speed (`PitHero.WaterSlow`, in `Hero`'s speed), with splashing steps (`Footsteps`). Such a floor always has a tap.
+  - **Collapsed:** two rubble heaps and a block, each blocking. A split wall whose rubble hides something, once (`PitStash`, `PitWorld.StashOf`: a potion, an antidote, a weapon or a lid; `PitData.stashesFound`).
+  - **Shrine:** against the far wall by the number, candlelit. Praying (`PitShrine`), once a day: +5 % max HP, −5 % poison (`PitData.lastPrayDay`). Half the cruel sent there by the gas are sent on.
+  - **Cages:** three or four hanging cages with bones. On ~70 % of these floors someone is alive in one (`PitCage`), calling out. Wrenching the door open lets him out (`PitWorld.FreeCaged`): a kind prisoner with favour +6 who gives a gift; the cage stays open (`PitData.cagesOpened`).
+- **The first prisoner's diary** (`PitDiary`): Ansel's 11 entries on floors 3, 10, 18 … 74 and the Bottom, on an east wall, read in the talk panel ("Scratched into the wall · n of 11").
+  - The story runs from setting out for the Bottom, through losing his friend Tam, to finding Nyx and teaching her.
+  - Reading all eleven leaves a healing potion and an antidote at the reader's feet (`ch6_diary_all`).
+- **Corvin's fate** (`PitData.corvinFed`, `PitWorld.CorvinAges`):
+  - Never fed by the hero, he is weak from day 2: his talk opens on it (flag `ch6_corvin_weak`).
+  - He dies from day 11, never in front of the hero.
+  - Fed once ("Here, have something to eat.": `PitStory.FeedCorvin`), he lives. Once, because the gas never brings the hero back to floor 1.
+  - Gone: his belongings by the wall, his rope on the floor if he still had it, a message the first time.
+  - His talk is rebuilt from `PitBuilder.Corvin()`.
+- **Nyx at his side:**
+  - Prisoners who see her react once: the kind fear her or beg to come along; the neutral turn wary; half the cruel turn hostile ("the guards would pay for her").
+  - She talks on the way up (`PitManager.NyxTalk`): a line on each new floor (its kind, Ansel's marks, the zone), and now and then about herself.
+- **Played on a copy of slot 1:**
+  - floor 3: the shrine by the far wall, candlelit; prayer +29 HP and −5 % poison; Ansel's first entry read in the panel;
+  - floor 37: the live cage; opened, a kind prisoner joined the floor and the gift dropped;
+  - floor 51: the stash dug out (a shiv);
+  - floor 16: the water visible, wading at 0.7 (3.15 of 4.5), the tap there.
+  - Not seen in play: Nyx's lines and the prisoners' reactions to her (that save's Nyx is still at the Bottom), Corvin dying (it needs days passing off floor 1).
+- Tests: `SpecialFloors_AboutOneInEight_FloodedHaveWater_TheDiaryRunsToTheBottom`, `ACagedPrisonerLetOut_IsKindAndOwesTheHero`, `OldCorvin_DiesUnfed_NeverInFrontOfTheHero_FeedingKeepsHimAlive`.
+- EditMode **334/334**.
+
+## 2026-11-07: the rest of the Pit plan checked in play, and a trade fix
+- Checked in play on a copy of slot 1 (slot 4, deleted after; saves' hashes the same):
+  - the glass knife bleeds on 16 of 40 blows (30 % set);
+  - Corvin, never fed: weak from the first night, dies in the night after day 11 while the hero is off floor 1; on floor 1 his belongings lie by the wall (no rope there, the hero already had it);
+  - Nyx up (flags set for the test): she speaks on a new floor, kills the attackers; a cruel prisoner who saw her "Hm. Not today.", a kind one "Take me with you. Please. I can carry things." Prisoners already fighting don't stop to react (by design).
+- **Fix (`PitTalk.OnTrade`):** a prisoner's spare weapon could never be traded while the hero held a weapon (weapons go in the main hand only, so the deal undid itself: "Your hands are full"). Now the hero's weapon goes to them as their spare, and the offer says so ("Your Bone spear for two portions of my Grey stew and my Bone club?"). Checked: spear in hand and worn, the prisoner holds the club, two portions paid.
+
+## 2026-11-07: a death in the Pit is shown; lights in the dark; the number held (the user)
+- **Death in the Pit** (the user took one for the gas: no scene, just standing somewhere earlier). It loads the last save as before, but now `GameSession.AfterDeath` sets `RewindReason = PitDeathReason` and `PitManager.Start` shows it ("Everything goes black. You come to on the stone, aching: they left you for dead.") and plays the wake-up scene in its new form, `PitWokenScene.PlayAfterDeath()`: "...Still breathing. They left me for dead." / "Still sixty. Get up." Checked in play on a copy of slot 1.
+- **The wake-up scene holds the wall number 3 s** before it ends (the user). It is the only Pit scene that ends on the number.
+- **Lights in the dark** (`Pit/PitLights.cs`, new Blender pieces in `pit_kit.py` group "lights": `PK_WallLamp`, `PK_WallFungus`, `PK_HandLamp`; preview `Blender/previews/pitkit_lights.png`):
+  - **the deeper, the fewer** (the user): all three fall with the depth (`PitLights.Depth`, 0 on floor 1 to 1 above the Bottom);
+  - wall lamps on brackets: about 2–3 near the top down to 0–1 deep, flickering (`LampFlicker`);
+  - glowing fungus in wall cracks (teal): none on the Ledge (it needs the wet), then about 1–2 falling to 0–1;
+  - the floor's candle stubs burn faintly;
+  - some prisoners carry their own lamp in the left hand (`PitLights.CarriesLamp`, fixed by the seed: `LampChance` 30 % on floor 1 down to 3 % deep; never Corvin or at the Bottom), also on the floors seen down the hole.
+  - The Bottom stays dark. URP lights per object is 4, so lights stay few and small.
+  - Checked in play on floor 60 (before the depth rule). EditMode 335/335, then PitTests 38/38 after it. Test: `PrisonersLamps_SomeCarryOne_AlwaysTheSameOnes_NeverCorvinOrAtTheBottom`.
+- **The gas wake-up scene after sleeping** (the user: it must play when he wakes after the gas): it was lost when he had lain down himself (floor or bed), because the sleep held the screen. `Night()` now sets `wokenPending`, and `PitManager.Update` plays `PitWokenScene` as soon as no sleep, scene or talk holds the screen; the sleep's own "get up" is skipped then (the scene gets him up). Its last shot is pulled back (RoomHalf − 7 m, 46°) so the whole number is in frame for the 3 s hold. Checked in play: slept on floor 60 at 23:00, gassed, the scene on floor 30 ending on the whole "30".
+- **The platform's lamp** (the user: a lamp over the slab to light what's on it): `PK_PlatformLamp` (pit_kit.py "lights"; preview `Blender/previews/pitkit_platform_lamp.png`). Two iron bars are crossed between the four chains 3 m up, and an iron cage lantern hangs on a short chain from their ring. `PitPlatform.Build` hangs it and adds a warm point light (3, range 6.5, flickering) 1.9 m over the top. Checked in play on floor 60: the food on all six stones reads in the dark.
+- **When the next gas comes** (the user): once the hero has been gassed once (`PitWorld.GasSeen`, `lastMoveDay > 0`), a line under the clock (`SurvivalHud` "Next Gas", from `PitManager.NextGasLine`) reads e.g. "Next gas in 1 d 15 h  (Day 82, 00:00)". `PitWorld.NightsToGas` counts the midnights. It is hidden on floor 0, at the Bottom and before the first gas. Checked in play on a copy of slot 1. Test `NextGas_IsKnownOnceItHasCome_AndCountsTheNightsRight`. (The hero's gas order stays 60 → 30 → 73 → 6 → 60…)
+
+## 2026-11-07: the gas reshapes people; Ember on floor 30; Rat Sense on his floor only (the user)
+- **The gas scatters everyone at random** (`PitWorld.Gas`, no longer by temper; a cruel one sent to a shrine floor is sent on half the time). Then `Settle` changes them:
+  - the Pit's wear: one step crueller with `AngerChance(gases)` = 3 % × gassings so far (`GasesSoFar` = lastMoveDay / 3), at most 40 %;
+  - then the floor: Ledge 35 % one step kinder, Rot 30 % crueller, Hungry 40 % crueller and 25 % go mad (`PrisonerData.mad`, a new field: mad look, `SkillOf` → Mad);
+  - a changed temper redraws how they meet the hero; their favour stays.
+  - Checked in play on a copy of slot 1, one gassing: kind 60 → 58, neutral 123 → 116, cruel 117 → 146, 21 gone mad, at most 9 on a floor.
+  - Test `AfterTheGas_TheyScatterAnywhere_TheTopCalms_TheHungryMaddens_AndAllGrowCrueller` (replaces the old by-temper test).
+- **Ember cut into floor 30's wall** (the user: a mage needs a fighting spell): `PitWorld.EmberFloor` = 30, the second of the hero's gas floors. It shows only once the gas has woken him there (`GassedTo`); before that floor 30 keeps its usual writing, if any. Checked in play: after the gas, the writing on floor 30 is `skill_pit_ember`. Test `EmberOnFloor30_OnlyOnceTheGasHasBroughtHimThere`.
+- **Rat Sense** marks only his own floor: the slab only when it stands at his floor or he rides it, and floor items by their floor (it used to reach 20 m, through the hole to the floor above).
+- **Rat Sense shows what the floor-mates carry** (the user): a mark over the head (2.3 m) of anyone on his floor holding something to eat or drink, red for a dead man's meat and green for anything else (prisoners' things keep no spoilage). It now marks only edible or drinkable things (`Edible`: PitUse Eat or Drink): the slab's and the floor's weapons, scrolls and cures had been marked green too. Checked in play on floor 62 (copy of slot 1): stew green, dead man's meat red, a spear unmarked.
+
+## 2026-11-07: ropes both ways, prisoners' ropes, stacks of four (the user)
+- **Stacks:** a hand or pocket holds up to 4 of the same thing (`PitItems.MaxStack`, `Stacks`). Taking onto a place with the same thing (both spoilt or both clean) adds to it. Weapons and the water jug don't stack. `UseUpOne` takes one from a stack (a rope hooked). A deal undone gives back the whole payment (`Take(..., whole)`).
+- **The rope, both ways:** using it walks him to the nearest rim and shows ▲ ▼ ✕ above his head (`PitRopeChoice`).
+  - ▼: the hook over this rim and straight down it; the rope hangs, as before (two tugs below to take it back).
+  - ▲: the throw, the hook over the rim of the floor above, a slower climb up, over the edge, and the rope hauled up after him into a free hand (or at his feet).
+  - No ▲ on floor 1 (no rope to floor 0: that way out is the story's); ▲ from the Bottom is allowed; a blow ends the choosing.
+- **Prisoners' ropes** (`PrisonerData.rope`): about 3 % own one (7 % in the Drip and Rot), never Corvin. An older save gets its ropes dealt once on load (`PitData.ropesDealt`). A coil shows in their left hand unless they carry a lamp.
+  - The dead drop it where they fall (`PitWorld.DropRope`).
+  - The kind, or a neutral one who likes him (favour ≥ 2), sell it for two portions ("Your rope for two portions of my …?").
+  - A thief who snatches his rope keeps it as his own.
+- **Ropes left don't vanish** (the user): his hanging rope, once he is off those two floors, and ropes lying on floors, are taken by someone there, 50 % a night, and become theirs.
+- **They use them:** each night the hungry (satiety < 0.35) climb a floor up and the cruel go a floor down, 25 % (50 % onto the hero's floor). Never onto floor 0, never to the Bottom.
+  - By day (`PitManager.PrisonerRopes`, every 1.5–3 min) one of his floor-mates may hook a rope and climb out of sight, up or down, or a cruel one from the floor above comes down a rope onto his floor, for him.
+- Checked in play on a copy of slot 1:
+  - 18 prisoners got ropes;
+  - ▲ from 61 to 60, rope back in hand; ▼ from 60 to 61, rope hanging from 60;
+  - a hungry one climbed out of sight 62 → 61; a cruel one came down 61 → 62 and went for him.
+- Tests: `Hands_StackTheSameThingUpToFour_NotWeapons_NotSpoiltWithClean`, `Ropes_SomePrisonersOwnOne_LeftRopesGetTaken_TheyClimb_AndTheDeadDropTheirs`; the older hands test was updated to stacking.
+
+## 2026-11-07: time speed, cures for the deep, the poison gives health back, the slab cuts ropes (the user)
+- **Time speed** (`Core/GameSpeed.cs`): a button top right in the Pit under the next-gas line, "Time ×1/×2/×3/×5", each click the next. It speeds the clock (`GameSession`) and the needs (`HeroSurvival`, `HeroDesertNeeds`) only. The hero, fights, the platform's movement and its stops keep their pace.
+  - Back to ×1 when he goes to sleep, on the gas, on a death (scene reload) and when leaving the Pit.
+  - Also back to ×1 when the slab sets off, and whenever the moving slab is within two floors above him (the user: so it isn't missed).
+  - Floors above eat out of sight as before, unaffected. Checked in play: ×2 gives 3.2 game minutes a second (×1 is 1.6).
+- **The platform's stops while riding are 30 s** (`riderStopSeconds` was 8).
+- **Cures for the deep** (the user, at floor 61 on max poison):
+  - the slab carries 6–10 antidotes and 5–8 healing potions a day, and 25 % of days a **pure antidote** (`pit_antidote_pure`, all the poison; gold vial `PK_Vial_Gold`; icon);
+  - prisoners take a cure only when poisoned, a potion only when hurt (≤ 80 %), up to four of one kind (`PrisonerData.offCount`; `PitWorld.AddOff`, `TakeOff`, `OffCount`), so plenty reach the deep;
+  - Rot and Hungry prisoners carry 1–4 antidotes (25 %, 35 %), 6 % a pure one (`GiveCures`; an older save gets them once on load, `curesDealt`; 74 in the user's save). They drop all of it when they die.
+  - **Bitter moss** (`pit_bitter_moss`, 15 % of the poison) grows in a wet seam on the west wall of about half the Rot and Hungry floors (`PK_BitterMoss`, `PitMoss`, `HasMoss`). Right-click to tear off a fistful (`PK_MossBunch`); once a day a floor, it grows back overnight (`mossPicked`).
+- **The poison gives back what it locked** (the user: 400 of 500, cured, is 900 of 1000): `HeroPoison.GiveBack` adds to health, mana and stamina what the lower poison unlocks; what was lost stays lost. Never on a dead hero, nor on a load. Checked in play: 16/21 at 98 % poison → 551/556 at 48 % → 1065/1070 clean.
+- **The slab cuts a rope he's on** (the user): climbing up or down while the moving slab passes his height, the rope is sheared, he falls, and it's a death ("The slab tore through the rope. You fell — and everything went black."; the wake-up scene: "...The rope. The slab came down on it."). Not play-tested (timing).
+- Tests: `Cures_ManyOnTheSlab_TakenByNeed_StackedToFour_TheDeepCarrySome_MossDown_ThePureTakesAll`, `TimeSpeed_CyclesOneTwoThreeFive_AndBack`; the older grab test now poisons its taker.
+- **×10 added** to the time speed (the user): ×1 → ×2 → ×3 → ×5 → ×10 → ×1. PitTests 44/44.
+- **Waking from a death** (the user, everywhere): food, water and energy at half as before, now **health at 75 %** (was full) and **the poison halved** (was as saved); mana and stamina full (`GameSession.WakeAfterDeath`, `DeathHealth`, `DeathPoison`). Checked in play on a copy of slot 1: poison 98 % → 49 %, health 409/546.

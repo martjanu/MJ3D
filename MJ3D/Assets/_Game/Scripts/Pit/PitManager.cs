@@ -104,7 +104,9 @@ namespace Ashvale.Pit
         void OnDestroy()
         {
             if (Current == this) Current = null;
+            Core.GameSpeed.Reset();   // the time speed is the Pit's
             Survival.HeroDesertNeeds.ThirstOnly = false;
+            Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f;
             Audio.AudioDirector.SceneMusicGain = 1f;   // the Pit's depth no longer quiets the music
             PitScenes.RestoreCamera();
             PitHero.StopHands(Hero.Current);   // Chapter VII: the hands show his gear again
@@ -128,17 +130,33 @@ namespace Ashvale.Pit
             lastClockDay = s.Clock.Day;
             PitScenes.SnapLight();   // the light of his floor's depth from the first frame (PitScenes.Darkness)
             Survival.HeroDesertNeeds.ThirstOnly = true;   // water only from the platform
+            // he tires down here and only sleep gives it back, a bed best; rested to collapsing in about one Pit day (the user, 2026-11-07)
+            Survival.HeroSurvival.NoRestHere = true;
+            var surv = Hero.Current != null ? Hero.Current.GetComponent<Survival.HeroSurvival>() : null;
+            if (surv != null) Survival.HeroSurvival.FatigueRateScale = Mathf.Clamp(surv.SecondsToCollapse / Mathf.Max(60f, s.Clock.DayLengthSeconds), 0.1f, 1f);
             platform = PitPlatform.Build(transform, this, platformStone, chain, figure, interactLayer);
             platform.gameObject.SetActive(false);
             bool loading = s.ArrivalId == GameSession.ArriveLoad;
             BuildAround(HeroFloor);
             RebuildNavMesh();
-            if (loading) { GameSession.PlaceHero(s.LoadPosition, s.LoadYaw); SpawnFloor(HeroFloor); }
+            // a save whose spot isn't on his floor (made by the bug that put a gassed sleeper back on the old floor's spot,
+            // 2026-11-07): his floor is what the Pit knows, so he wakes on it, near the same place
+            bool offFloor = loading && Mathf.Abs(s.LoadPosition.y - (transform.position.y + FloorY(HeroFloor))) > FloorHeight * 0.5f;
+            if (offFloor) { PlaceOnFloor(Hero.Current, HeroFloor, new Vector3(s.LoadPosition.x, transform.position.y + FloorY(HeroFloor), s.LoadPosition.z)); }   // (it spawns the floor)
+            else if (loading) { GameSession.PlaceHero(s.LoadPosition, s.LoadYaw); SpawnFloor(HeroFloor); }
             else PlaceOnFloor(Hero.Current, HeroFloor, null);
             PitHandsHud.Make(this);
             HandsChanged();
             if (PitStory.Has(PitStory.NyxUp) && !PitStory.Has(PitStory.Escaped)) SpawnNyx(SpotOnFloor(HeroFloor), true);
             s.Arrived("The Pit", HeroFloor == 0 ? "Floor 0" : HeroFloor >= World.Bottom ? "The Bottom" : "Floor " + HeroFloor);
+            if (loading && (s.RewindReason == GameSession.PitDeathReason || s.RewindReason == FellReason))
+            {
+                // died: back at the last save, and shown it — he comes to on the stone (2026-11-07, the user took a death for the gas)
+                bool fell = s.RewindReason == FellReason;
+                UIMessageEvent.Warn(s.RewindReason);
+                s.RewindReason = null;
+                if (!PitStory.Has(PitStory.Done) && HeroFloor > 0 && HeroFloor < World.Bottom && !Cinematics.Cutscene.Active) Cinematics.PitWokenScene.PlayAfterDeath(fell);
+            }
             if (PitStory.Has(PitStory.Done)) UI.StoryScreen.ShowChapterSixEnding();   // a save made at the chapter's end
             else if (!loading)
             {
@@ -287,6 +305,19 @@ namespace Ashvale.Pit
             BuildAround(HeroFloor);
             if (spawnedFloor == HeroFloor && rooms.TryGetValue(HeroFloor, out var r)) r.ShowFigures(false);
         }
+        /// <summary>The line under the clock once he has been gassed once (2026-11-07, the user): when the next gassing
+        /// comes. Null when there's nothing to show (before the first gas, at the Bottom or floor 0, out of the Pit).</summary>
+        public static string NextGasLine(Survival.GameClock clock)
+        {
+            var m = Current;
+            if (m == null || m.World == null || clock == null || !m.World.GasSeen) return null;
+            if (m.HeroFloor <= 0 || m.HeroFloor >= m.World.Bottom || PitStory.Has(PitStory.Escaped)) return null;
+            int nights = m.World.NightsToGas;
+            int hours = Mathf.CeilToInt(24f - clock.Hour + 24f * (nights - 1));
+            string left = hours >= 24 ? hours / 24 + " d " + hours % 24 + " h" : hours + " h";
+            return "Next gas in " + left + "  (Day " + (clock.Day + nights) + ", 00:00)";
+        }
+
         /// <summary>Put him on a floor (a gallery scene's setup).</summary>
         public void GoToFloor(int floor) { World.Data.heroFloor = floor; PlaceOnFloor(Hero.Current, floor, null); }
         /// <summary>The slab waiting at a floor with the day's food on it (a scene's setup).</summary>
@@ -333,6 +364,20 @@ namespace Ashvale.Pit
                     r.shadowCastingMode = kv.Key < center ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
             viewFloor = center;
             ShowRope();   // Corvin's rope, if it hangs on a floor in view (PitManager.Rope)
+            ClickableOnly(center);
+        }
+
+        /// <summary>Only the things on his own floor take a click (2026-11-07, the user: a click on the ground sometimes
+        /// sent him somewhere else). The camera looks down through the floor above, so its bed, tap or wall writing caught
+        /// the cursor ray before his own ground did (and the floor below's, through the hole), and he set off for them.</summary>
+        void ClickableOnly(int floor)
+        {
+            foreach (var kv in rooms)
+            {
+                if (kv.Value == null) continue;
+                foreach (var col in kv.Value.GetComponentsInChildren<Collider>(true))
+                    if (col.gameObject.layer == interactLayer) col.enabled = kv.Key == floor;
+            }
         }
 
         int viewFloor = -1;
@@ -368,7 +413,18 @@ namespace Ashvale.Pit
             var s = GameSession.Current;
             if (World == null || s == null) return;
             if (Cinematics.Cutscene.Active) return;   // a scene holds the Pit still: the slab, its timer and the race wait
-            while (s.Clock.Day > lastClockDay) { lastClockDay++; Night(); }
+            if (wokenPending && !sleeping && !UI.DialogueWindow.IsOpen && Hero.Current != null && Hero.Current.IsAlive) { wokenPending = false; Cinematics.PitWokenScene.Play(); }
+            while (s.Clock.Day > lastClockDay) { lastClockDay++; Night(); PitStory.CorvinDay(World); }
+            PitHero.WaterSlow = !Aboard && World.KindOf(HeroFloor) == FloorKind.Flooded ? 0.7f : 1f;   // wading (2026-11-07)
+            NyxTalkTick();
+            PrisonerRopesTick();   // prisoners with ropes, seen by day (2026-11-07)
+            // the slab within two floors above him (or at his floor): time back to its own pace, so it isn't missed
+            // (2026-11-07, the user: fast until then, ×1 from about a minute before it's there)
+            if (Core.GameSpeed.Factor > 1f && run != Run.Idle && !Aboard && platform != null && platform.gameObject.activeSelf)
+            {
+                float above = platform.transform.position.y - FloorCenter(HeroFloor).y;
+                if (above > -1f && above <= FloorHeight * 2f + 1f) Core.GameSpeed.Reset();
+            }
             PitScenes.Watch(this);
             switch (run)
             {
@@ -383,18 +439,24 @@ namespace Ashvale.Pit
                     break;
             }
             if (Aboard && !hopping && GameInput.MovePressed) RiderClick();
+            TalkInput();   // left click: talk (PitManager.Talk)
         }
 
         void StartRun()
         {
             rising = false;
             World.LoadPlatform();
+            // the first day of a lean or a feast run is noticed (PitWorld.SeasonOf)
+            var season = World.SeasonOf(World.Data.day);
+            if (World.SeasonTurns(World.Data.day) && season != PitWorld.Season.Normal)
+                UIMessageEvent.Show(season == PitWorld.Season.Lean ? "Shouts from above: the slab is coming down light today." : "Shouts from above: the slab is coming down heavy today.", new Color(0.85f, 0.8f, 0.7f));
             int hf = HeroFloor;
             for (int f = 1; f < hf; f++) if (World.Stops(f)) World.EatAt(f);   // the floors above, out of sight
             platform.gameObject.SetActive(true);
             platform.transform.position = transform.position + new Vector3(0f, FloorY(hf) + FloorHeight * 2.2f, 0f);
             targetFloor = hf;
             run = Run.Descending;
+            Core.GameSpeed.Reset();   // the slab sets off: time back to its own pace, so it is not missed (2026-11-07, the user)
             Audio.PitSounds.PlatformStart(platform.transform.position);
             ContentsChanged();
             UIMessageEvent.Show("Chains rattle somewhere above. The platform is coming down.", new Color(0.85f, 0.8f, 0.7f));
@@ -496,17 +558,22 @@ namespace Ashvale.Pit
             int before = HeroFloor;
             RidersOff();
             World.EndDay();
+            ShowRope();            // a rope he left may have been taken in the night (2026-11-07)
+            FloorItemsChanged();
             PitStory.NyxNight(World.Tuning);
             if (Survival.HeroPoison.Current != null) Survival.HeroPoison.Current.Cure(World.Tuning.poisonShedPerSleep);   // the night's sleep
             if (HeroFloor != before)
             {
+                Core.GameSpeed.Reset();   // gassed: he wakes to time at its own pace (2026-11-07)
                 if (Hero.Current != null) Audio.PitSounds.Gas(Hero.Current.transform.position);   // it comes down on his floor as he sleeps
                 if (Aboard) { Aboard = false; if (Hero.Current != null) Hero.Current.transform.SetParent(heroParent, true); }
                 run = Run.Idle; platform.gameObject.SetActive(false);
                 PlaceOnFloor(Hero.Current, HeroFloor, null);
                 if (NyxCompanion.Current != null && Hero.Current != null) NyxCompanion.Current.Land(companions, Hero.Current.transform.position - Hero.Current.transform.forward * 1.5f);
                 UIMessageEvent.Show("A hiss, a sweet smell, nothing. You wake up somewhere else. Floor " + HeroFloor + ".", new Color(0.8f, 0.85f, 0.75f));
-                if (!Cinematics.Cutscene.Active && HeroFloor < World.Bottom) Cinematics.PitWokenScene.Play();   // he gets up and finds the number (2026-11-06)
+                // he gets up and finds the number (2026-11-06); asleep or in a scene, as soon as that's over (2026-11-07, the
+                // user: the scene was lost when he'd gone to sleep himself)
+                if (HeroFloor < World.Bottom) wokenPending = true;
             }
             else if (rooms.ContainsKey(HeroFloor))
             {
@@ -703,11 +770,19 @@ namespace Ashvale.Pit
                 if (!PitStory.Has(PitStory.BottomReached)) { PitStory.Mark(PitStory.BottomReached); PitStory.TurnIn(PitStory.QuestBottom); UIMessageEvent.Show("The Bottom. Black water, the last links of the chains — and someone breathing in the dark.", new Color(0.75f, 0.72f, 0.85f)); }
                 if (!PitStory.Has(PitStory.NyxUp)) SpawnNyx(FloorCenter(floor) + PitRoom.NyxNest, false);
             }
+            if (floor == 1 && !PitStory.CorvinAlive(World) && !PitStory.Has(PitStory.CorvinGone))
+            {
+                // he went in the night, unfed: what's left of him by the wall (and his rope, if he still had it)
+                PitStory.Mark(PitStory.CorvinGone);
+                if (!PitStory.Has(PitStory.GotRope)) DropOnFloor(1, FloorCenter(1) + new Vector3(-PitRoom.RoomHalf + 1.6f, 0f, PitRoom.RoomHalf - 2f), new DishData { id = PitItems.Rope, portions = 1f, sector = -1 });
+                UIMessageEvent.Show("Old Corvin Ash is gone. The guards took him in the night. Only his things are left by the wall.", new Color(0.75f, 0.7f, 0.65f));
+            }
             foreach (var p in World.Data.prisoners)
             {
                 if (!p.alive || p.floor != floor) continue;
                 if (p.id == PitWorld.CorvinId)
                 {
+                    PitStory.CorvinDay(World);
                     if (corvinNpc != null) { var c = NpcSpawner.Spawn(corvinNpc, actors, SpotOnFloor(floor)); c.Direct(true); }
                     continue;
                 }
@@ -735,6 +810,14 @@ namespace Ashvale.Pit
 
         // the fish a day's pools still hold (one each; a caught one is back tomorrow)
         int fishDay = -1, fishCaught;
+
+        /// <summary>One prisoner onto his floor now (a caged one let out, 2026-11-07).</summary>
+        public PitPrisoner SpawnOne(PrisonerData p, Vector3 at)
+        {
+            if (enemyPrefab == null || prisonerDef == null || p == null) return null;
+            var def = p.temper == 2 || !string.IsNullOrEmpty(p.mainHand) ? (killerDef != null ? killerDef : prisonerDef) : prisonerDef;
+            return PitPrisoner.Spawn(this, p, enemyPrefab, def, at, actors, staging);
+        }
 
         void SpawnCreature(EnemyDefinition def, int floor, Dungeon.SeededRandom rng, Audio.PitSounds.Creature voice, float meat, float poison)
         {
@@ -842,16 +925,31 @@ namespace Ashvale.Pit
         public void RevealPoison(float seconds)
         {
             int n = 0;
-            if (platform != null && platform.gameObject.activeSelf)
-                foreach (var kv in platform.Shown) if (kv.Key != null) { Mark(kv.Key.transform, kv.Value.poison > 0.001f, seconds); n++; }
+            // only his own floor (2026-11-07, the user: the floor above's food showed through the hole): the slab only
+            // while it stands at his floor or he rides it
+            float floorY = FloorCenter(HeroFloor).y;
+            if (platform != null && platform.gameObject.activeSelf && (Aboard || Mathf.Abs(platform.transform.position.y - floorY) < 1.5f))
+                foreach (var kv in platform.Shown) if (kv.Key != null && kv.Value != null && Edible(kv.Value.id)) { Mark(kv.Key.transform, kv.Value.poison > 0.001f, seconds); n++; }
             foreach (var fi in FindObjectsByType<PitFloorItem>(FindObjectsSortMode.None))
-                if (fi.Data != null && (fi.transform.position - FloorCenter(HeroFloor)).sqrMagnitude < 400f) { Mark(fi.transform, fi.Data.item.poison > 0.001f, seconds); n++; }
+                if (fi.Data != null && fi.Data.floor == HeroFloor && Edible(fi.Data.item.id)) { Mark(fi.transform, fi.Data.item.poison > 0.001f, seconds); n++; }
             foreach (var b in FindObjectsByType<PitBody>(FindObjectsSortMode.None))
                 if (b.Meat > 0.001f && Mathf.Abs(b.transform.position.y - FloorCenter(HeroFloor).y) < 3f) { Mark(b.transform, true, seconds); n++; }
+            // what the floor-mates carry (2026-11-07, the user): a mark over the head of anyone holding food; the dead's
+            // meat red, anything else green
+            foreach (var pp in PitPrisoner.Present)
+            {
+                if (pp == null || pp.Data == null || !pp.Data.alive || pp.Data.floor != HeroFloor) continue;
+                string food = Edible(pp.Data.offHand) ? pp.Data.offHand : Edible(pp.Data.mainHand) ? pp.Data.mainHand : null;
+                if (food == null) continue;
+                Mark(pp.transform, food == PitItems.Corpse, seconds, 2.3f); n++;
+            }
             UIMessageEvent.Show(n == 0 ? "You sniff the air. Nothing to eat here." : "You sniff the air. Green is clean; red will sicken you.", new Color(0.75f, 0.85f, 0.6f));
         }
 
-        void Mark(Transform on, bool poisoned, float seconds)
+        /// <summary>Something to eat or drink (what Rat Sense smells; not a weapon, a scroll, a cure).</summary>
+        static bool Edible(string id) => !string.IsNullOrEmpty(id) && (PitItems.UseOf(id) == PitUse.Eat || PitItems.UseOf(id) == PitUse.Drink);
+
+        void Mark(Transform on, bool poisoned, float seconds, float up = 0.45f)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Destroy(g.GetComponent<Collider>());
@@ -859,7 +957,7 @@ namespace Ashvale.Pit
             g.transform.SetParent(on, false);
             var lossy = on.lossyScale;
             g.transform.localScale = new Vector3(0.16f / Mathf.Max(0.01f, lossy.x), 0.16f / Mathf.Max(0.01f, lossy.y), 0.16f / Mathf.Max(0.01f, lossy.z));
-            g.transform.position = on.position + Vector3.up * 0.45f;
+            g.transform.position = on.position + Vector3.up * up;
             var r = g.GetComponent<Renderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var m = new Material(VFX.VfxAssets.Mat(VFX.VfxAssets.Glow, VFX.VfxBlend.Additive, 1f));

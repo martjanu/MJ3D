@@ -238,6 +238,21 @@ def g_antidote():   # a round flask, a leaf cut into it
     leaf = U(ellipse(0.5, 0.63, 0.06, 0.12, 0.6), capsule(0.44, 0.72, 0.56, 0.54, 0.008))
     return cut(U(flask, cork), leaf)
 
+def g_antidote_pure():   # the round flask, a star cut into it (2026-11-07)
+    flask = smooth_u(circle(0.5, 0.63, 0.24), box(0.43, 0.2, 0.57, 0.45), 0.04)
+    cork = box(0.41, 0.12, 0.59, 0.22, 0.02)
+    pts = []
+    for k in range(10):
+        a = math.pi / 2 + k * math.pi / 5; r = 0.13 if k % 2 == 0 else 0.055
+        pts.append((0.5 + r * math.cos(a), 0.64 - r * math.sin(a)))
+    return cut(U(flask, cork), poly(pts))
+
+def g_bitter_moss():   # a tuft of moss, seed-tips standing out of it (2026-11-07)
+    mat = U(ellipse(0.5, 0.7, 0.3, 0.13), circle(0.33, 0.62, 0.11), circle(0.5, 0.58, 0.12), circle(0.67, 0.63, 0.1))
+    tips = U(*[capsule(x, 0.56, x + dx, 0.28, 0.016) for x, dx in ((0.34, -0.06), (0.45, -0.02), (0.55, 0.02), (0.66, 0.07))],
+             *[circle(x + dx, 0.27, 0.035) for x, dx in ((0.34, -0.06), (0.45, -0.02), (0.55, 0.02), (0.66, 0.07))])
+    return U(mat, tips)
+
 def g_heal_potion():   # a tall bottle, a cross cut into it
     bottle = smooth_u(box(0.34, 0.38, 0.66, 0.86, 0.07), box(0.44, 0.18, 0.56, 0.4), 0.04)
     cork = box(0.42, 0.1, 0.58, 0.2, 0.02)
@@ -276,6 +291,7 @@ def g_chain():   # four links, rusted, hanging on the slant
 THINGS = {"pit_stew": g_stew, "pit_porridge": g_porridge, "pit_bread": g_bread, "pit_meat": g_meat, "pit_fish": g_fish,
           "pit_cheese": None, "pit_fruit": None, "pit_blind_fish": g_blind_fish, "pit_corpse_meat": g_corpse_meat,
           "pit_water": g_jug, "pit_antidote": g_antidote, "pit_heal_potion": g_heal_potion,
+          "pit_antidote_pure": g_antidote_pure, "pit_bitter_moss": g_bitter_moss,
           "pit_scroll_ember": g_scroll_ember, "pit_scroll_purge": g_scroll_purge, "pit_scroll_stillness": g_scroll_stillness,
           "pit_scroll_ratsense": g_scroll_ratsense, "pit_shiv": g_shiv, "pit_bone_club": g_bone_club, "pit_chain": g_chain}
 
@@ -300,6 +316,37 @@ def g_rope():   # Corvin's rope: a coil, and the three-pronged hook lying over i
     return U(coil, shank, eye, prongs)
 
 THINGS["pit_cheese"] = g_cheese; THINGS["pit_fruit"] = g_fruit; THINGS["pit_rope"] = g_rope
+
+# 2026-11-07, the user: the arms made in the Pit
+def g_glass_knife():   # a long jagged shard, its broad end bound in rag
+    shard = poly([(0.3, 0.6), (0.48, 0.66), (0.6, 0.5), (0.68, 0.46), (0.9, 0.1), (0.58, 0.3), (0.5, 0.4), (0.34, 0.44)])   # broad, jagged
+    shard = cut(shard, capsule(0.46, 0.52, 0.66, 0.34, 0.007), capsule(0.55, 0.45, 0.5, 0.36, 0.005))   # cracks
+    grip = capsule(0.12, 0.88, 0.34, 0.6, 0.065)
+    return cut(U(shard, grip), *[capsule(0.12 + 0.065 * k, 0.8 - 0.075 * k, 0.24 + 0.065 * k, 0.9 - 0.075 * k, 0.009) for k in range(3)])
+
+def g_bone_spear():   # two bones lashed end to end, a ground point
+    shaft = U(capsule(0.12, 0.88, 0.52, 0.48, 0.035), capsule(0.5, 0.5, 0.78, 0.22, 0.032))
+    point = poly([(0.74, 0.22), (0.8, 0.28), (0.93, 0.07)])
+    knobs = U(circle(0.11, 0.89, 0.045), circle(0.51, 0.49, 0.05))
+    lashing = U(*[np.abs(capsule(0.45 + 0.035 * k, 0.6 - 0.035 * k, 0.53 + 0.035 * k, 0.52 - 0.035 * k, 0.001)) - 0.012 for k in range(3)])
+    return U(shaft, point, knobs, lashing)
+
+def g_chain_flail():   # a stick, three links, a stone in a rope cradle
+    stick = capsule(0.1, 0.9, 0.36, 0.64, 0.045)
+    links = U(*[np.abs(ellipse(0.42 + 0.1 * k, 0.58 - 0.1 * k, 0.065, 0.035 if k % 2 == 0 else 0.022, math.radians(-45))) - 0.022 for k in range(3)])
+    stone = circle(0.74, 0.27, 0.15)
+    cradle = U(ring(0.74, 0.27, 0.15, 0.015), capsule(0.6, 0.27, 0.88, 0.27, 0.012))
+    return U(stick, links, cut(stone, capsule(0.6, 0.27, 0.88, 0.27, 0.02)), cradle)
+
+def g_pot_lid():   # a dented round lid, a knob on top (seen from the side and above)
+    lid = cut(ellipse(0.5, 0.58, 0.38, 0.2), box(0, 0.62, 1, 1))
+    rim = capsule(0.12, 0.6, 0.88, 0.6, 0.035)
+    knob = U(circle(0.5, 0.34, 0.07), capsule(0.5, 0.38, 0.5, 0.42, 0.03))
+    dent = circle(0.66, 0.5, 0.05)
+    return cut(U(lid, rim, knob), dent)
+
+THINGS["pit_glass_knife"] = g_glass_knife; THINGS["pit_bone_spear"] = g_bone_spear
+THINGS["pit_chain_flail"] = g_chain_flail; THINGS["pit_pot_lid"] = g_pot_lid
 
 SPELLS = {"skill_pit_ember": (g_ember, (1.0, 0.55, 0.2)), "skill_pit_purge": (g_purge, (0.72, 0.95, 0.3)),
           "skill_pit_stillness": (g_stillness, (0.72, 0.8, 1.0)), "skill_pit_ratsense": (g_ratsense, (0.98, 0.78, 0.38)),

@@ -96,6 +96,8 @@ namespace Ashvale.Combat
 
         /// <summary>Gets the first say on a blow: true takes it whole, before any damage (Chapter VII: a knockout from behind).</summary>
         public Func<DamageInfo, bool> Intercept { get; set; }
+        /// <summary>Share of each blow that gets through (1 = all; Chapter VI's pot lid held in the off hand: 0.75).</summary>
+        public float DamageTakenFactor { get; set; } = 1f;
 
         public DamageResult ApplyDamage(DamageInfo info)
         {
@@ -103,6 +105,7 @@ namespace Ashvale.Combat
             if (Intercept != null && Intercept(info)) return default;
 
             var result = DamageCalculator.Compute(info, armor, resistances, UnityEngine.Random.value, UnityEngine.Random.value);
+            if (DamageTakenFactor < 0.999f) result.final *= Mathf.Max(0f, DamageTakenFactor);
             if (Invulnerable) { result.immune = true; result.final = 0f; }
             if (!result.immune)
             {

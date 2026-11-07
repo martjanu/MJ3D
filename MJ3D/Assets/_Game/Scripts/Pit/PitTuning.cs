@@ -20,7 +20,7 @@ namespace Ashvale.Pit
         public float stopSeconds = 30f;
         /// <summary>Seconds it waits at each floor while he rides it (2026-11-06, the user: a ride from the top took ~42 real
         /// minutes, nearly the whole time between gassings; now ~13). The Bottom keeps the full wait, to step off.</summary>
-        public float riderStopSeconds = 8f;
+        public float riderStopSeconds = 30f;   // riding, as long as anyone waits (2026-11-07, the user: time to step off, walk, use the rope)
         /// <summary>The chance a day's load carries one weapon (2026-11-06, the user: a rare find; the floors above may take
         /// it first, and the one who took it drops it when killed).</summary>
         public float weaponChance = 0.2f;

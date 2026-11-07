@@ -126,7 +126,10 @@ namespace Ashvale.World
             // (a game started straight from a scene in the editor is a throwaway: it never loads the real save slot —
             // a death in the homestead test run used to drop it into the player's own Chapter IV game; nor do the
             // Cutscene Gallery and the boss tests, which a player opens from the title screen)
+            // Chapter VI: the Pit has no checkpoint of its own; he comes to at the last save, and is told so (2026-11-07)
+            if (Pit.PitManager.Current != null) RewindReason = Pit.PitManager.Current.DeathReason;
             if (!StartedInScene && !Cinematics.CutsceneGallery.Testing && LoadGame()) yield break;
+            if (RewindReason == PitDeathReason || RewindReason == Pit.PitManager.FellReason) RewindReason = null;
 
             // Nothing to go back to (test scenes, or starving before the first save).
             var dm = DungeonManager.Current;
@@ -136,7 +139,7 @@ namespace Ashvale.World
         }
 
         bool refreshAfterDeath;
-        /// <summary>Waking from a death (back at the last save or checkpoint): full health and mana, and food,
+        /// <summary>Waking from a death (back at the last save or checkpoint): three quarters of his health, full mana and stamina, the poison halved, and food,
         /// energy and water all at half, whatever they were when that save was made.</summary>
         void WakeAfterDeath()
         {
@@ -145,10 +148,14 @@ namespace Ashvale.World
             if (hero == null) return;
             if (hero.TryGetComponent(out Survival.HeroSurvival sv)) sv.Restore(DeathNeeds, 1f - DeathNeeds);
             if (hero.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(dn.BodyTemp, DeathNeeds);
-            hero.Damageable.Health.Fill();
+            // the poison halved, and three quarters of his health (2026-11-07, the user); mana and stamina full
+            var pz = Survival.HeroPoison.Current;
+            if (pz != null && pz.Value > 0f) pz.Restore(pz.Value * DeathPoison);
+            hero.Damageable.Health.SetCurrent(hero.Damageable.Health.Max * DeathHealth);
             hero.Mana.Fill();
             hero.Stamina.Fill();
         }
-        public const float DeathNeeds = 0.5f;
+        public const float DeathNeeds = 0.5f, DeathPoison = 0.5f, DeathHealth = 0.75f;
+        public const string PitDeathReason = "Everything goes black. You come to on the stone, aching: they left you for dead.";
     }
 }

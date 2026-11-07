@@ -34,7 +34,7 @@ namespace Ashvale.UI
         HeroDesertNeeds desert;
         static readonly Color WaterColor = new Color(0.3f, 0.6f, 0.95f);
         static readonly Color HotColor = new Color(0.95f, 0.45f, 0.15f), ColdColor = new Color(0.45f, 0.75f, 1f), FineColor = new Color(0.55f, 0.8f, 0.5f);
-        Text clock;
+        Text clock, gasLine;
         HeroSurvival survival;
         int shownMinute = -1;
         bool showingCold;
@@ -71,6 +71,11 @@ namespace Ashvale.UI
             var cr = clock.rectTransform;
             cr.anchorMin = cr.anchorMax = new Vector2(1f, 1f); cr.pivot = new Vector2(1f, 1f);
             cr.anchoredPosition = new Vector2(-24f, -74f); cr.sizeDelta = new Vector2(420f, 28f);
+            // Chapter VI, once he has been gassed: when the next gassing comes (2026-11-07, the user)
+            gasLine = UIFactory.Text("Next Gas", root, "", 15, new Color(0.72f, 0.85f, 0.62f), TextAnchor.UpperRight);
+            var gr = gasLine.rectTransform;
+            gr.anchorMin = gr.anchorMax = new Vector2(1f, 1f); gr.pivot = new Vector2(1f, 1f);
+            gr.anchoredPosition = new Vector2(-24f, -100f); gr.sizeDelta = new Vector2(420f, 24f);
         }
 
         void Update()
@@ -174,6 +179,9 @@ namespace Ashvale.UI
             if (minute == shownMinute) return;   // text changes once per game minute
             shownMinute = minute;
             clock.text = "Day " + s.Clock.Day + "  ·  " + s.Clock.TimeLabel() + "  " + s.Clock.PeriodLabel();
+            string gas = Pit.PitManager.NextGasLine(s.Clock);
+            gasLine.text = gas ?? "";
+            gasLine.gameObject.SetActive(gas != null);
         }
     }
 }

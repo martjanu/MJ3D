@@ -175,7 +175,7 @@ namespace Ashvale.World
 
         void Update()
         {
-            PublishNewDays(Clock.Tick(Time.deltaTime * ClockSpeed));
+            PublishNewDays(Clock.Tick(Time.deltaTime * ClockSpeed * Core.GameSpeed.Factor));   // (the player's time speed, 2026-11-07)
             if (Hero.Current != null && Time.timeScale > 0f) Statistics.PlaySeconds += Time.deltaTime;
             ChapterItems.Tick(this);   // a new chapter leaves the old one's quest items and maps behind
         }

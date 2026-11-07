@@ -178,7 +178,14 @@ namespace Ashvale.Cinematics
     /// into the wall. Short: a few seconds, no title.</summary>
     public class PitWokenScene : PitScene
     {
-        public static void Play() => Launch<PitWokenScene>("Gassed");
+        public static void Play() { afterDeath = false; afterFall = false; Launch<PitWokenScene>("Gassed"); }
+        /// <summary>Beaten senseless (a death in the Pit loads the last save, 2026-11-07): he comes to the same way, so the
+        /// player sees what happened instead of just standing somewhere earlier.</summary>
+        public static void PlayAfterDeath(bool fell = false) { afterDeath = true; afterFall = fell; Launch<PitWokenScene>("Gassed"); }
+        static bool afterFall;
+        static bool afterDeath;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => afterDeath = false;
 
         protected override IEnumerator Run()
         {
@@ -193,13 +200,15 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => at + right * 3.8f + fwd * 1.2f + Up(2.6f), () => at + right * 3.2f + fwd * 1.0f + Up(2.8f), () => at + Up(0.3f), () => at + Up(1.0f), 46f, 42f, 4.5f, 0.004f));   // from above his side: the whole of him on the stone
             yield return cs.Fade(Color.black, 0f, 1.6f);
             AudioDirector.Play(SfxKind.Cough, 0.8f, 0.95f, at);
-            yield return cs.Say(heroName, "...That sweet smell again.", HeroPitch, 0.5f);
+            yield return cs.Say(heroName, afterDeath ? (afterFall ? "...The rope. The slab came down on it." : "...Still breathing. They left me for dead.") : "...That sweet smell again.", HeroPitch, 0.5f);
             if (anim != null) anim.SetTrigger("Revive");
             yield return Cutscene.Wait(PitDown.Up(anim, 1.2f));
             Vector3 num = c + new Vector3(0f, 2.1f, PitRoom.RoomHalf - 0.2f);
             StartCoroutine(TurnTo(hero, num, 0.6f));
-            StartCoroutine(cs.Shot(() => hero.position - hero.forward * 1.6f + Up(1.9f), () => c + new Vector3(0f, 2.2f, PitRoom.RoomHalf - 4.5f), () => num, () => num, 48f, 42f, 3.6f, 0.004f));   // over his shoulder to the wall
-            yield return cs.Say(heroName, "Another floor. " + Word(f) + ".", HeroPitch, 1.2f);
+            StartCoroutine(cs.Shot(() => hero.position - hero.forward * 1.6f + Up(1.9f), () => c + new Vector3(0f, 2.5f, PitRoom.RoomHalf - 7f), () => num, () => num, 48f, 46f, 3.6f, 0.004f));   // over his shoulder to the wall, the whole number in frame
+            yield return cs.Say(heroName, afterDeath ? "Still " + Word(f).ToLowerInvariant() + ". Get up." : "Another floor. " + Word(f) + ".", HeroPitch, 1.2f);
+            afterDeath = false;
+            yield return Cutscene.Wait(3f);   // the number stays on screen a while (the user, 2026-11-07)
         }
 
         protected override void Finish() { }   // nothing to mark: it plays after every gassing

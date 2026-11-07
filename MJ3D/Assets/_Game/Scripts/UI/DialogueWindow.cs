@@ -7,6 +7,16 @@ using UnityEngine.UI;
 
 namespace Ashvale.UI
 {
+    /// <summary>A talk with someone who isn't a town NPC (Chapter VI's prisoners, 2026-11-07): who, what to call them, the
+    /// graph to run, and a callback told when the talk starts (true) and ends (false).</summary>
+    public struct TalkToEvent
+    {
+        public Transform who;
+        public string name, title, voiceKey;
+        public DialogueGraph graph;
+        public System.Action<bool> talking;
+    }
+
     /// <summary>
     /// Conversation panel (Gilded Dusk): the speaker's name and title, their line, and up to three
     /// answers as menu items (mouse or 1/2/3 and arrows + Enter). Bottom of the screen so the villager
@@ -22,6 +32,10 @@ namespace Ashvale.UI
         MenuGroup group;
         NpcBrain npc;
         HeroDialogue hero;
+        // whoever is talking: a town NPC (npc) or anyone else (TalkToEvent)
+        Transform speakerT;
+        string speakerName, speakerTitle, voiceKey;
+        System.Action<bool> speakerTalking;
         float openedAt;
 
         public static bool IsOpen { get; private set; }
@@ -66,8 +80,33 @@ namespace Ashvale.UI
             root.gameObject.SetActive(false);
         }
 
-        void OnEnable() => EventBus.Subscribe<TalkRequestedEvent>(OnTalk);
-        void OnDisable() => EventBus.Unsubscribe<TalkRequestedEvent>(OnTalk);
+        void OnEnable() { EventBus.Subscribe<TalkRequestedEvent>(OnTalk); EventBus.Subscribe<TalkToEvent>(OnTalkTo); }
+        void OnDisable() { EventBus.Unsubscribe<TalkRequestedEvent>(OnTalk); EventBus.Unsubscribe<TalkToEvent>(OnTalkTo); }
+
+        void OnTalkTo(TalkToEvent e)
+        {
+            var h = Hero.Current;
+            if (h == null || e.who == null || e.graph == null || IsOpen || !h.TryGetComponent(out hero)) return;
+            hero.Runner.ServiceId = null;
+            hero.Runner.Folk = null;
+            if (!hero.Runner.Start(e.graph)) return;
+            npc = null;
+            speakerT = e.who; speakerName = e.name ?? ""; speakerTitle = e.title ?? ""; voiceKey = string.IsNullOrEmpty(e.voiceKey) ? speakerName : e.voiceKey;
+            speakerTalking = e.talking;
+            speakerTalking?.Invoke(true);
+            Open(h);
+        }
+
+        void Open(Hero h)
+        {
+            h.Movement.Stop();
+            h.Movement.AcceptInput = false;
+            foreach (var w in FindObjectsByType<GameWindow>(FindObjectsSortMode.None)) w.Close();
+            IsOpen = true;
+            openedAt = Time.unscaledTime;
+            root.gameObject.SetActive(true);
+            Refresh();
+        }
 
         void OnTalk(TalkRequestedEvent e)
         {
@@ -81,30 +120,35 @@ namespace Ashvale.UI
                 return;
             }
             npc = e.npc;
+            speakerT = npc.transform; speakerName = null; speakerTitle = null; voiceKey = null; speakerTalking = null;
             npc.SetTalking(true);
             Audio.PeopleSounds.Greet(npc);   // "hm?"
             if (World.GameSession.Current != null) World.GameSession.Current.Quests.OnKeyEvent(Quests.ObjectiveKind.Talk, e.npc.Definition.id);
-            h.Movement.Stop();
-            h.Movement.AcceptInput = false;
-            foreach (var w in FindObjectsByType<GameWindow>(FindObjectsSortMode.None)) w.Close();
-            IsOpen = true;
-            openedAt = Time.unscaledTime;
-            root.gameObject.SetActive(true);
-            Refresh();
+            Open(h);
         }
 
         void Refresh()
         {
             var r = hero.Runner;
             if (!r.IsActive) { Close(); return; }
-            speaker.text = npc.DisplayName;
-            string what = string.IsNullOrEmpty(npc.Activity.activity) ? "" : " · " + npc.Activity.activity;
-            title.text = (npc.Definition.title ?? "") + what;
             fullLine = Fill(r.Node.line);
             shownChars = 0f; lastChar = 0; line.text = "";
-            voicePitch = VoicePitch(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
-            accent = Audio.VoiceAccent.ForSpeaker(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
-            if (accent == Audio.VoiceAccent.Current() && npc.Definition != null) accent = Audio.VoiceAccent.ForSpeaker(npc.DisplayName);
+            if (npc != null)
+            {
+                speaker.text = npc.DisplayName;
+                string what = string.IsNullOrEmpty(npc.Activity.activity) ? "" : " · " + npc.Activity.activity;
+                title.text = (npc.Definition.title ?? "") + what;
+                voicePitch = VoicePitch(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
+                accent = Audio.VoiceAccent.ForSpeaker(npc.Definition != null ? npc.Definition.id : npc.DisplayName);
+                if (accent == Audio.VoiceAccent.Current() && npc.Definition != null) accent = Audio.VoiceAccent.ForSpeaker(npc.DisplayName);
+            }
+            else
+            {
+                speaker.text = speakerName;
+                title.text = speakerTitle;
+                voicePitch = VoicePitch(voiceKey);
+                accent = Audio.VoiceAccent.ForSpeaker(voiceKey);
+            }
             int n = r.Choices.Count;
             for (int i = 0; i < answers.Length; i++)
             {
@@ -138,6 +182,8 @@ namespace Ashvale.UI
             root.gameObject.SetActive(false);
             if (npc != null) npc.SetTalking(false);
             npc = null;
+            var was = speakerTalking; speakerTalking = null; speakerT = null;
+            was?.Invoke(false);
             var h = Hero.Current;
             if (h != null && h.IsAlive) h.Movement.AcceptInput = true;
             if (hero != null && hero.Runner.IsActive) hero.Runner.End();
@@ -186,7 +232,7 @@ namespace Ashvale.UI
                 {
                     sinceVoice = 0;
                     Audio.AudioDirector.PlayVoice(accent, c, 0.54f, voicePitch * Random.Range(0.92f, 1.1f));
-                    if (npc != null) Player.TalkingMouth.Syllable(npc.transform, c);
+                    if (speakerT != null) Player.TalkingMouth.Syllable(speakerT, c);
                 }
                 else if (!char.IsLetter(c)) sinceVoice = 1;
             }

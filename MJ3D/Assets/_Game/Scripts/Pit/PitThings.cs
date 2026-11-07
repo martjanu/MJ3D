@@ -55,7 +55,7 @@ namespace Ashvale.Pit
             {
                 case PitUse.Eat: sb.Append(n == 1 ? "1 portion" : n + " portions").Append(".  Each: +").Append(Pct(food)).Append(" food."); break;
                 case PitUse.Drink: sb.Append(n == 1 ? "1 drink" : n + " drinks").Append(" left.  Each: +").Append(Pct(PitItems.DrinkWater)).Append(" water."); break;
-                case PitUse.Antidote: sb.Append("Takes ").Append(Pct(cure)).Append(" of your poison away."); break;
+                case PitUse.Antidote: sb.Append("Takes ").Append(h.id == PitWorld.PureAntidote ? "all" : Pct(h.id == PitWorld.BitterMoss ? PitWorld.MossCure : cure)).Append(" of your poison away."); break;
                 case PitUse.Heal: sb.Append("Heals ").Append(Pct(heal)).Append(" of your health."); break;
                 case PitUse.Rope: sb.Append("Use it at the hole's edge: the hook goes over, and the rope hangs to the floor below. Climb down it, then tug it down after you."); break;
                 case PitUse.Read:
@@ -95,7 +95,7 @@ namespace Ashvale.Pit
             switch (use)
             {
                 case PitUse.Drink: return new Color(0.45f, 0.65f, 0.85f);
-                case PitUse.Antidote: return new Color(0.5f, 0.8f, 0.4f);
+                case PitUse.Antidote: return id == PitWorld.PureAntidote ? new Color(0.95f, 0.8f, 0.35f) : id == PitWorld.BitterMoss ? new Color(0.55f, 0.65f, 0.3f) : new Color(0.5f, 0.8f, 0.4f);
                 case PitUse.Heal: return new Color(0.85f, 0.35f, 0.3f);
                 case PitUse.Read: return new Color(0.85f, 0.75f, 0.5f);
                 default: return id == PitItems.Corpse ? new Color(0.6f, 0.3f, 0.3f) : new Color(0.75f, 0.6f, 0.4f);

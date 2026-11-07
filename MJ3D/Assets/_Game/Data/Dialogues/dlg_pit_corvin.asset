@@ -24,6 +24,37 @@ MonoBehaviour:
       while the two of you still can."
     choices: []
     onEnter: []
+  - id: weak
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch6_met_corvin
+      value: 0
+    - kind: 0
+      key: ch6_corvin_weak
+      value: 0
+    line: ...You. Good. I haven't eaten in days, lad. The slab's no use to an old
+      man; they push me off it. A portion would keep me going.
+    choices:
+    - text: Here. Eat something.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: corvin_feed
+        value: 0
+    - text: "That rope on your belt \u2014 would you part with it?"
+      next: rope
+      conditions:
+      - kind: 1
+        key: ch6_got_rope
+        value: 0
+      effects: []
+    - text: I'm sorry. Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: again
     entry: 1
     entryConditions:
@@ -33,11 +64,14 @@ MonoBehaviour:
     line: Still breathing? Good. Down is the only way the slab goes. Ride it, if
       you've the stomach.
     choices:
-    - text: When does the slab come?
-      next: slab
+    - text: Here, have something to eat.
+      next: 
       conditions: []
-      effects: []
-    - text: "That rope on your belt — would you part with it?"
+      effects:
+      - kind: 11
+        key: corvin_feed
+        value: 0
+    - text: "That rope on your belt \u2014 would you part with it?"
       next: rope
       conditions:
       - kind: 1
@@ -56,7 +90,7 @@ MonoBehaviour:
   - id: rope
     entry: 0
     entryConditions: []
-    line: "This? I'm too old to climb it. Two portions of food and it's yours —
+    line: "This? I'm too old to climb it. Two portions of food and it's yours \u2014
       bread, stew, anything that isn't a man."
     choices:
     - text: Here. Two portions.
@@ -74,8 +108,8 @@ MonoBehaviour:
   - id: bottom
     entry: 0
     entryConditions: []
-    line: Someone. The guards still send food that
-      far. Why would they, unless they want someone kept alive down there?
+    line: Someone. The guards still send food that far. Why would they, unless they
+      want someone kept alive down there?
     choices:
     - text: I'll find out.
       next: 
@@ -121,20 +155,20 @@ MonoBehaviour:
     entry: 0
     entryConditions: []
     line: "Every morning, when the grey shows up there. It stops half a minute at
-      each floor where someone's still breathing — eat fast, or take what you
+      each floor where someone's still breathing \u2014 eat fast, or take what you
       can carry. Then down it goes. At the bottom it shakes, and comes back up fast,
       and it stops for nobody."
     choices:
     - text: How do I get out?
       next: out
-      conditions: 
+      conditions:
       - kind: 1
         key: ch6_met_corvin
         value: 0
       effects: []
     - text: Farewell.
       next: 
-      conditions: 
+      conditions:
       - kind: 0
         key: ch6_met_corvin
         value: 0

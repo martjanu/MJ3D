@@ -16,7 +16,8 @@ namespace Ashvale.Pit
     public class PitHandsHud : MonoBehaviour, IHands
     {
         PitManager manager;
-        Button board;
+        Button board, sleep, speed;
+        Text speedText;
         Text boardText;
 
         public static PitHandsHud Make(PitManager m)
@@ -39,9 +40,25 @@ namespace Ashvale.Pit
             br.anchoredPosition = new Vector2(0f, 150f); br.sizeDelta = new Vector2(260f, 36f);
             boardText = board.GetComponentInChildren<Text>();
             board.gameObject.SetActive(false);
+            // sleep where he stands (the user, 2026-11-07: tiredness builds in the Pit; a bed rests best, the stone less)
+            sleep = UIFactory.Button("Sleep", transform, "Sleep on the floor", 15, () => manager.SleepOnFloor());
+            var sr = (RectTransform)sleep.transform;
+            sr.anchorMin = sr.anchorMax = new Vector2(0.5f, 0f); sr.pivot = new Vector2(0.5f, 0f);
+            sr.anchoredPosition = new Vector2(0f, 150f); sr.sizeDelta = new Vector2(220f, 32f);
+            sleep.gameObject.SetActive(false);
+            // the time speed, top right under the clock (2026-11-07, the user: ×1 ×2 ×3 ×5, one button, each click the next)
+            speed = UIFactory.Button("Time Speed", transform, "Time ×1", 15, () => { Core.GameSpeed.Next(); ShowSpeed(); });
+            speed.transform.SetParent(transform.parent, false);   // on the HUD's own canvas: this one sits in the middle of the screen
+            var pr = (RectTransform)speed.transform;
+            pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f);
+            pr.anchoredPosition = new Vector2(-24f, -128f); pr.sizeDelta = new Vector2(110f, 30f);
+            speedText = speed.GetComponentInChildren<Text>();
+            ShowSpeed();
         }
 
-        void OnDestroy() => HandsOverride.Clear(this);
+        void ShowSpeed() { if (speedText != null) speedText.text = "Time ×" + Core.GameSpeed.Factor; }
+
+        void OnDestroy() { HandsOverride.Clear(this); if (speed != null) Destroy(speed.gameObject); }
 
         void Update()
         {
@@ -50,6 +67,10 @@ namespace Ashvale.Pit
             bool canBoard = manager.CanBoard, canLeave = manager.CanStepOff;
             board.gameObject.SetActive(canBoard || canLeave);
             if (canBoard || canLeave) boardText.text = canBoard ? "Jump onto the platform" : "Step off here";
+            // the sleep button only once he's tired enough to want it, and never in the board button's place
+            var surv = Hero.Current != null ? Hero.Current.GetComponent<Survival.HeroSurvival>() : null;
+            sleep.gameObject.SetActive(!canBoard && !canLeave && surv != null && surv.Needs.Fatigue >= 0.35f && manager.CanSleepHere);
+            ShowSpeed();   // (it goes back to ×1 by itself after sleep, a death, the gas)
             if (GameInput.QuickUsePressed(0)) Use(HandPlace.Pocket1);
             if (GameInput.QuickUsePressed(1)) Use(HandPlace.Pocket2);
             if (GameInput.InventoryPressed) UIMessageEvent.Show("No pack. Two hands and two pockets — open your character (C) to see the hands.", new Color(0.8f, 0.75f, 0.65f));

@@ -85,7 +85,7 @@ namespace Ashvale.Pit
             if (floor0) { Kitchen(look); return; }
             ShowFloorItems(world);
             ShowBodies(world);
-            if (bottom) { BottomDressing(world, look); return; }
+            if (bottom) { BottomDressing(world, look); PitFloors.Diary(transform, world, Floor, look); return; }
             ScratchNumber(Floor, rng, look.scratch);
             WallWriting(world, look);
             // a wall lamp: most floors of the Ledge, fewer and weaker going down, none in the Hungry (there, at most a
@@ -104,10 +104,12 @@ namespace Ashvale.Pit
                 l.type = LightType.Point; l.color = new Color(1f, 0.72f, 0.42f); l.intensity = 2.4f * lampPower; l.range = 11f * Mathf.Lerp(0.6f, 1f, lampPower); l.shadows = LightShadows.None;
             }
             if (kit) PitDressing.Dress(this, world, zone, lit, look);
+            PitFloors.Dress(transform, world, Floor, look);   // a special floor, the first prisoner's diary (2026-11-07)
             // a tap on some floors' walls (2026-11-06): water, and rust with it
             if (!floor0 && !bottom && world.HasTap(Floor)) { var tap = world.TapSpot(Floor); PitTap.Make(transform, look.manager, tap.east, tap.z, look.stone, look.interactLayer); }
             // and a real bed on some (2026-11-06): somewhere to sleep, if nobody comes for you in it
             if (!floor0 && !bottom && world.HasBed(Floor)) PitBed.Make(transform, look.manager, world.BedX(Floor), look.stone, look.interactLayer);
+            if (kit) PitLights.Dress(transform, world, Floor, zone);   // lamps, glowing fungus, candle flames (2026-11-07)
             // the living, standing about (only on floors seen through the hole: the hero's own floor is played out)
             figures = new GameObject("Figures").transform; figures.SetParent(transform, false);
             int k = 0;
@@ -120,6 +122,7 @@ namespace Ashvale.Pit
                 foreach (var c in fig.GetComponentsInChildren<Collider>()) Destroy(c);
                 fig.transform.localPosition = Spread(new Vector3(Mathf.Cos(a) * 5f, 0f, Mathf.Sin(a) * 5f));
                 fig.transform.localRotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+                if (kit && PitLights.CarriesLamp(world, p)) PitLights.GiveLamp(fig);   // a little light moving about down there
             }
         }
 
@@ -297,11 +300,18 @@ namespace Ashvale.Pit
         void WallWriting(PitWorld world, Look look)
         {
             var rng = new SeededRandom(world.Data.seed, "pit/writing:" + Floor);
-            if (!rng.Chance(0.22f) || look.manager == null) return;
+            bool has = rng.Chance(0.22f);
+            if (look.manager == null) return;
             var zone = world.Zone(Floor);
             string[] pool = zone == PitZone.Ledge ? new[] { "ember", "purge" } : zone == PitZone.Drip ? new[] { "stillness", "purge" }
                           : zone == PitZone.Rot ? new[] { "ratsense", "stillness" } : new[] { "ratsense", "ember" };
-            string spell = "skill_pit_" + rng.Pick(pool);
+            string pick = has ? rng.Pick(pool) : null;
+            // the second floor of the gas's order always has Ember cut into its wall: a mage gets his one fighting spell
+            // there (2026-11-07, the user: "I'm a mage and everyone beats me")
+            // — but only once the gas has brought him there (the user: "only after the gas, when I wake on 30")
+            if (Floor == PitWorld.EmberFloor && world.GassedTo(PitWorld.EmberFloor)) pick = "ember";
+            if (pick == null) return;
+            string spell = "skill_pit_" + pick;
             var root = new GameObject("Wall Writing").transform;
             root.SetParent(transform, false);
             bool east = rng.Chance(0.5f);

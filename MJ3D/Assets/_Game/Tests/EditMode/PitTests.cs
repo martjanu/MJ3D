@@ -67,8 +67,9 @@ namespace Ashvale.Tests
                 w.Data.day = day;
                 w.LoadPlatform();
                 float food = w.FoodOnPlatform();
-                Assert.GreaterOrEqual(food, t.dailyFood * (1f - t.dailyFoodSpread) - 0.01f, "day " + day);
-                Assert.LessOrEqual(food, t.dailyFood * (1f + t.dailyFoodSpread) + 0.01f, "day " + day);
+                float season = w.SeasonFactor(day);   // lean and feast runs (2026-11-07)
+                Assert.GreaterOrEqual(food, t.dailyFood * season * (1f - t.dailyFoodSpread) - 0.01f, "day " + day);
+                Assert.LessOrEqual(food, t.dailyFood * season * (1f + t.dailyFoodSpread) + 0.01f, "day " + day);
                 Assert.IsTrue(w.Data.platform.All(d => d.sector >= 0 && d.sector < 6));
                 string load = string.Join(",", w.Data.platform.Select(d => d.id + d.sector));
                 Assert.AreNotEqual(last, load, "day " + day + " came down the same as the day before");
@@ -102,6 +103,289 @@ namespace Ashvale.Tests
                 if (w.Data.day % 3 == 0) seen.Add(w.Data.heroFloor);
             }
             CollectionAssert.AreEqual(new[] { 60, 30, 73, 6, 60, 30, 73, 6 }, seen);
+        }
+
+        [Test]
+        public void Seasons_LeanAndFeast_AverageAboutNormal()   // 2026-11-07, the user
+        {
+            var w = NewWorld(5);
+            float sum = 0f; int lean = 0, feast = 0;
+            for (int day = 0; day < 400; day++)
+            {
+                float f = w.SeasonFactor(day); sum += f;
+                if (f < 1f) lean++; if (f > 1f) feast++;
+                Assert.AreEqual(w.SeasonOf(day - day % PitWorld.SeasonDays), w.SeasonOf(day), "one run, one season");
+            }
+            Assert.That(sum / 400f, Is.InRange(0.9f, 1.1f));
+            Assert.Greater(lean, 0); Assert.Greater(feast, 0);
+        }
+
+        [Test]
+        public void Hunger_TurnsTheNeutralAgainstEveryone_AFullStomachCalms()   // 2026-11-07, the user
+        {
+            var w = NewWorld(7);
+            var starving = w.Data.prisoners.Where(p => p.alive && p.temper == 1 && p.id != PitWorld.CorvinId && p.floor <= 80).Take(40).ToList();
+            var fed = w.Data.prisoners.Where(p => p.alive && p.temper == 2 && p.id != PitWorld.CorvinId && p.floor <= 80).Take(40).ToList();
+            foreach (var p in starving) { p.satiety = 0.1f; p.reaction = (int)Reaction.Ignores; }
+            foreach (var p in fed) { p.satiety = 1f; p.reaction = (int)Reaction.Attacks; p.sadist = false; }
+            w.EndDay();
+            int turned = starving.Count(p => p.reaction == (int)Reaction.Attacks);
+            int calmed = fed.Count(p => p.reaction != (int)Reaction.Attacks);
+            Assert.That(turned, Is.InRange(5, 25), "about a third of the starving neutral turn");
+            Assert.That(calmed, Is.InRange(2, 18), "about a fifth of the fed cruel calm down");
+        }
+
+        [Test]
+        public void PrisonerSkills_FitWhoTheyAre_AndTheDeepAreTougher()   // 2026-11-07, the user
+        {
+            var w = NewWorld(19);
+            var alive = w.Data.prisoners.Where(p => p.alive && p.floor <= 80).ToList();
+            foreach (var p in alive)
+            {
+                var k = w.SkillOf(p);
+                Assert.AreEqual(k, w.SkillOf(p), "the same every time (nothing saved)");
+                if (p.id == PitWorld.CorvinId) Assert.AreEqual(PrisonerSkill.None, k);
+                if (p.mainHand == "pit_chain") Assert.AreEqual(PrisonerSkill.Chain, k);
+                else if (p.temper == 0 && (p.look == null || !p.look.StartsWith("pr_mad"))) Assert.AreEqual(PrisonerSkill.None, k, "the kind have no tricks");
+                if (k == PrisonerSkill.Poisoner) Assert.Greater(p.floor, w.Tuning.dripEnd, "spitters live deep");
+            }
+            int skilled = alive.Count(p => w.SkillOf(p) != PrisonerSkill.None);
+            Assert.That(skilled, Is.InRange(alive.Count / 6, alive.Count * 2 / 3), "some, not all");
+            Assert.AreEqual(1f, w.Toughness(1), 0.001f);
+            Assert.AreEqual(1.8f, w.Toughness(80), 0.001f);
+        }
+
+        [Test]
+        public void NewArms_CarriedAndTraded_NeverOnThePlatform_HeavierDeep()   // 2026-11-07, the user
+        {
+            foreach (var id in new[] { "pit_glass_knife", "pit_bone_spear", "pit_chain_flail" })
+            {
+                Assert.IsTrue(PitItems.IsWeapon(id), id);
+                Assert.AreEqual(HandPlace.Main, PitItems.Take(PitWorld.NewPit(1), new DishData { id = id, portions = 1f }), id + " goes to the main hand");
+                Assert.IsNotNull(Resources.Load<Sprite>("Icons/" + id), id + " icon");
+                Assert.IsNotNull(Resources.Load<GameObject>("PitKit/" + PitKit.ItemPiece(id)), id + " model");
+            }
+            Assert.IsFalse(PitItems.IsWeapon(PitWorld.PotLid), "the lid is held, not swung");
+            Assert.IsNotNull(Resources.Load<GameObject>("PitKit/" + PitKit.ItemPiece(PitWorld.PotLid)));
+            var w = NewWorld(3);
+            for (int day = 0; day < 300; day++)
+            {
+                w.Data.day = day; w.LoadPlatform();
+                foreach (var d in w.Data.platform) if (PitItems.IsWeapon(d.id)) CollectionAssert.Contains(PitWorld.PlatformWeapons, d.id, "day " + day);
+            }
+            int heavyTop = 0, heavyDeep = 0;
+            var rng = new Ashvale.Dungeon.SeededRandom(9, "test");
+            for (int i = 0; i < 2000; i++)
+            {
+                string top = w.ArmFor(2, rng), deep = w.ArmFor(79, rng);
+                if (top == "pit_chain_flail" || top == "pit_bone_spear") heavyTop++;
+                if (deep == "pit_chain_flail" || deep == "pit_bone_spear") heavyDeep++;
+            }
+            Assert.Greater(heavyDeep, heavyTop * 2, "the heavy ones live deep");
+            Assert.IsTrue(w.Data.prisoners.Any(p => p.offHand == PitWorld.PotLid || PitItems.IsWeapon(p.offHand)), "some keep a spare to trade");
+        }
+
+        [Test]
+        public void Hands_StackTheSameThingUpToFour_NotWeapons_NotSpoiltWithClean()   // 2026-11-07, the user
+        {
+            var d = PitWorld.NewPit(4);
+            for (int i = 0; i < 4; i++) Assert.AreEqual(HandPlace.Pocket1, PitItems.Take(d, new DishData { id = "pit_bread", portions = 1f }), "bread " + i + " onto the first");
+            Assert.AreEqual(4f, d.heroPocket1.portions, 1e-4f);
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, new DishData { id = "pit_bread", portions = 1f }), "the fifth to the next place");
+            Assert.AreEqual(HandPlace.Off, PitItems.Take(d, new DishData { id = "pit_bread", portions = 1f, poison = 0.1f }), "spoilt bread apart from the clean");
+            d.heroPocket2 = new DishData(); d.heroOff = new DishData();
+            Assert.AreEqual(HandPlace.Main, PitItems.Take(d, new DishData { id = "pit_bone_club", portions = 1f }));
+            Assert.IsNull(PitItems.Take(d, new DishData { id = "pit_bone_club", portions = 1f }), "a weapon doesn't stack");
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f }));
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f }), "ropes stack too");
+            PitItems.UseUpOne(d, HandPlace.Pocket2);
+            Assert.AreEqual(1f, d.heroPocket2.portions, 1e-4f, "one rope used, one left");
+        }
+
+        [Test]
+        public void Ropes_SomePrisonersOwnOne_LeftRopesGetTaken_TheyClimb_AndTheDeadDropTheirs()   // 2026-11-07, the user
+        {
+            var w = NewWorld(21);
+            int ropes = w.Data.prisoners.Count(p => p.rope);
+            Assert.Greater(ropes, 0, "some own a rope");
+            Assert.Less(ropes, w.Data.prisoners.Count / 8, "rare");
+            Assert.IsFalse(w.Data.prisoners.Single(p => p.id == PitWorld.CorvinId).rope);
+            // an older save: dealt once, the same each time
+            var old = PitWorld.NewPit(21); foreach (var p in old.prisoners) p.rope = false; old.ropesDealt = false;
+            var w2 = new PitWorld(old);
+            Assert.IsTrue(old.ropesDealt);
+            Assert.AreEqual(ropes, old.prisoners.Count(p => p.rope));
+
+            // a hungry one with a rope climbs up a floor in the night; a cruel fed one may go down; never onto floor 0
+            var hungry = w.Data.prisoners.First(p => p.alive && p.id != PitWorld.CorvinId && p.floor > 5 && p.floor < 50);
+            hungry.rope = true; hungry.satiety = 0.3f + w.Tuning.satietyPerDay; hungry.health = 1f;   // hungry, not yet desperate
+            hungry.poison = 0f; int was = hungry.floor;
+            var top = w.Data.prisoners.First(p => p.alive && p.id != PitWorld.CorvinId && p != hungry);
+            top.rope = true; top.satiety = 0.3f + w.Tuning.satietyPerDay; top.health = 1f; top.floor = 1;
+            w.Data.lastMoveDay = w.Data.day;   // no gas tonight
+            w.EndDay();
+            Assert.AreEqual(was - 1, hungry.floor, "the hungry climb towards the food");
+            Assert.AreEqual(1, top.floor, "no climbing onto floor 0");
+
+            // a rope he left hanging far behind is taken by someone there, sooner or later
+            var w3 = NewWorld(22);
+            w3.Data.ropeFloor = 20; w3.Data.heroFloor = 60;
+            foreach (var p in w3.Data.prisoners) if (p.floor == 20 || p.floor == 21) p.rope = false;
+            for (int n = 0; n < 12 && w3.Data.ropeFloor >= 0; n++) { w3.Data.lastMoveDay = w3.Data.day; w3.EndDay(); }
+            Assert.AreEqual(-1, w3.Data.ropeFloor, "taken in the end");
+
+            // a dead man's rope lies where he fell
+            var dead = w3.Data.prisoners.First(p => p.alive && p.id != PitWorld.CorvinId);
+            dead.rope = true;
+            int before = w3.Data.floorItems.Count(fi => fi.item.id == PitItems.Rope);
+            w3.DropRope(dead, 1f, 1f);
+            Assert.IsFalse(dead.rope);
+            Assert.AreEqual(before + 1, w3.Data.floorItems.Count(fi => fi.item.id == PitItems.Rope));
+        }
+
+        [Test]
+        public void Cures_ManyOnTheSlab_TakenByNeed_StackedToFour_TheDeepCarrySome_MossDown_ThePureTakesAll()   // 2026-11-07, the user
+        {
+            var w = NewWorld(31);
+            w.LoadPlatform();
+            int anti = w.Data.platform.Count(d => d.id == PitWorld.Antidote), heal = w.Data.platform.Count(d => d.id == PitWorld.HealPotion);
+            Assert.That(anti, Is.InRange(6, 10)); Assert.That(heal, Is.InRange(5, 8));
+            Assert.AreEqual(1f, w.CureOf(PitWorld.PureAntidote)); Assert.AreEqual(PitWorld.MossCure, w.CureOf(PitWorld.BitterMoss));
+            Assert.AreEqual(PitUse.Antidote, PitItems.UseOf(PitWorld.PureAntidote)); Assert.AreEqual(PitUse.Antidote, PitItems.UseOf(PitWorld.BitterMoss));
+
+            // the clean and whole leave the cures; the poisoned take them, up to four
+            w.Data.platform.RemoveAll(d => !PitWorld.IsCure(d.id) && d.id != PitWorld.HealPotion);   // (just the cures)
+            var clean = new PrisonerData { id = "clean", alive = true, floor = 5, poison = 0f, health = 1f };
+            Assert.AreEqual(-1, w.Grabbable(clean), "nothing they need");
+            var sick = new PrisonerData { id = "sick", alive = true, floor = 5, poison = 0.2f, health = 1f };
+            for (int k = 0; k < 6; k++) { int i = w.Grabbable(sick); if (i < 0) break; w.PrisonerGrabs(sick, 0f); }
+            Assert.That(PitWorld.OffCount(sick), Is.InRange(1, 4));
+            Assert.IsTrue(PitWorld.IsCure(sick.offHand));
+            PitWorld.TakeOff(sick); PitWorld.TakeOff(sick); PitWorld.TakeOff(sick); PitWorld.TakeOff(sick);
+            Assert.AreEqual(0, PitWorld.OffCount(sick)); Assert.AreEqual("", sick.offHand);
+
+            // the deep carry antidotes; the top don't
+            Assert.Greater(w.Data.prisoners.Count(p => p.floor > w.Tuning.dripEnd && PitWorld.IsCure(p.offHand)), 0, "the deep carry cures");
+            Assert.AreEqual(0, w.Data.prisoners.Count(p => p.floor <= w.Tuning.ledgeEnd && p.offHand == PitWorld.Antidote && p.offCount > 1), "not handed out on the Ledge");
+            // moss on about half the deep floors, none above
+            int moss = 0, deep = 0;
+            for (int f = 1; f < w.Bottom; f++) { var z = w.Zone(f); if (z == PitZone.Rot || z == PitZone.Hungry) { deep++; if (w.HasMoss(f)) moss++; } else Assert.IsFalse(w.HasMoss(f)); }
+            Assert.That(moss, Is.InRange(deep / 4, deep * 3 / 4));
+            w.Data.mossPicked.Add(60); w.Data.lastMoveDay = w.Data.day; w.EndDay();
+            Assert.IsEmpty(w.Data.mossPicked, "it grows back overnight");
+        }
+
+        [Test]
+        public void TimeSpeed_CyclesOneTwoThreeFive_AndBack()   // 2026-11-07, the user
+        {
+            Core.GameSpeed.Reset();
+            Assert.AreEqual(2f, Core.GameSpeed.Next()); Assert.AreEqual(3f, Core.GameSpeed.Next()); Assert.AreEqual(5f, Core.GameSpeed.Next()); Assert.AreEqual(10f, Core.GameSpeed.Next()); Assert.AreEqual(1f, Core.GameSpeed.Next());
+            Core.GameSpeed.Next(); Core.GameSpeed.Reset(); Assert.AreEqual(1f, Core.GameSpeed.Factor);
+        }
+
+        [Test]
+        public void EmberOnFloor30_OnlyOnceTheGasHasBroughtHimThere()   // 2026-11-07, the user: a mage needs a fighting spell
+        {
+            var w = NewWorld(9);
+            Assert.AreEqual(PitWorld.EmberFloor, w.Tuning.heroOrder[1], "30 is the second of his gas floors");
+            Assert.IsFalse(w.GassedTo(PitWorld.EmberFloor), "not before");
+            w.Data.heroMoves = 1;   // gassed once: to 60
+            Assert.IsFalse(w.GassedTo(PitWorld.EmberFloor));
+            w.Data.heroMoves = 2;   // and then to 30
+            Assert.IsTrue(w.GassedTo(PitWorld.EmberFloor));
+            w.Data.heroMoves = 7;   // round again: still
+            Assert.IsTrue(w.GassedTo(PitWorld.EmberFloor));
+        }
+
+        [Test]
+        public void NextGas_IsKnownOnceItHasCome_AndCountsTheNightsRight()   // 2026-11-07, the user: show when the next gas comes
+        {
+            var w = NewWorld(9);
+            Assert.IsFalse(w.GasSeen, "nothing to tell before the first gassing");
+            int n = w.Tuning.moveEveryDays;
+            for (int i = 0; i < n; i++) w.EndDay();
+            Assert.IsTrue(w.GasSeen);
+            for (int left = n; left >= 1; left--)
+            {
+                Assert.AreEqual(left, w.NightsToGas, "day " + w.Data.day);
+                int last = w.Data.lastMoveDay;
+                w.EndDay();
+                Assert.AreEqual(left == 1, w.Data.lastMoveDay != last, "the gas comes on the night it was told");
+            }
+        }
+
+        [Test]
+        public void PrisonersLamps_SomeCarryOne_AlwaysTheSameOnes_NeverCorvinOrAtTheBottom()   // 2026-11-07, the user: light with the prisoners
+        {
+            var w = NewWorld(5);
+            int carry = 0, all = 0;
+            foreach (var p in w.Data.prisoners)
+            {
+                bool c = PitLights.CarriesLamp(w, p);
+                Assert.AreEqual(c, PitLights.CarriesLamp(w, p), "the same prisoner, the same answer");
+                if (p.id == PitWorld.CorvinId || p.floor >= w.Bottom) Assert.IsFalse(c, p.id + " carries no lamp");
+                else { all++; if (c) carry++; }
+            }
+            Assert.Greater(carry, 0, "some carry a lamp");
+            Assert.Less(carry, all / 2, "most don't: pools of light, not a lit Pit");
+            // the deeper, the fewer (the user)
+            for (int f = 2; f < w.Bottom; f++) Assert.LessOrEqual(PitLights.LampChance(w, f), PitLights.LampChance(w, f - 1), "floor " + f);
+            Assert.AreEqual(0f, PitLights.LampChance(w, w.Bottom));
+        }
+
+        [Test]
+        public void SpecialFloors_AboutOneInEight_FloodedHaveWater_TheDiaryRunsToTheBottom()   // 2026-11-07, the user
+        {
+            int special = 0, seeds = 0;
+            foreach (int seed in new[] { 1, 2, 3, 4, 5, 6, 7, 8 })
+            {
+                var w = NewWorld(seed); seeds++;
+                Assert.AreEqual(FloorKind.Plain, w.KindOf(1)); Assert.AreEqual(FloorKind.Plain, w.KindOf(w.Bottom));
+                for (int f = 2; f < w.Bottom; f++)
+                {
+                    var k = w.KindOf(f);
+                    Assert.AreEqual(k, w.KindOf(f), "the same every time");
+                    if (k != FloorKind.Plain) special++;
+                    if (k == FloorKind.Flooded) Assert.IsTrue(w.HasTap(f), "a flooded floor has its water");
+                    if (k == FloorKind.Collapsed) Assert.IsFalse(string.IsNullOrEmpty(w.StashOf(f)));
+                }
+            }
+            Assert.That(special / (float)seeds, Is.InRange(5f, 16f), "about one floor in eight");
+            var d = NewWorld(1).DiaryFloors;
+            Assert.AreEqual(PitDiary.Entries.Length, d.Length);
+            Assert.AreEqual(NewWorld(1).Bottom, d[d.Length - 1], "the last entry is at the Bottom");
+        }
+
+        [Test]
+        public void ACagedPrisonerLetOut_IsKindAndOwesTheHero()
+        {
+            var w = NewWorld(5);
+            int n = w.Data.prisoners.Count;
+            var p = w.FreeCaged(40);
+            Assert.AreEqual(n + 1, w.Data.prisoners.Count);
+            Assert.AreEqual(0, p.temper); Assert.GreaterOrEqual(p.favour, 3); Assert.AreEqual(40, p.floor);
+            Assert.IsFalse(w.CagedPrisoner(40), "the cage stays open");
+        }
+
+        [Test]
+        public void OldCorvin_DiesUnfed_NeverInFrontOfTheHero_FeedingKeepsHimAlive()
+        {
+            var w = NewWorld(5);
+            var corvin = w.Data.prisoners.Single(p => p.id == PitWorld.CorvinId);
+            int heroAt = 1;
+            System.Action night = () => { corvin.satiety = 1f; corvin.health = 1f; w.Data.heroFloor = heroAt; w.EndDay(); };   // fed by the slab; the hero kept where the test puts him (the gas moves him)
+            for (int i = 0; i < PitWorld.CorvinDays + 2; i++) night();
+            Assert.IsTrue(corvin.alive, "not while the hero is on his floor");
+            Assert.IsTrue(w.CorvinWeak, "unfed, he's weak");
+            heroAt = 20;
+            night();
+            Assert.IsFalse(corvin.alive, "unfed, and the hero gone: he dies");
+            var w2 = NewWorld(6);
+            var c2 = w2.Data.prisoners.Single(p => p.id == PitWorld.CorvinId);
+            w2.Data.corvinFed = true;
+            for (int i = 0; i < 20; i++) { c2.satiety = 1f; c2.health = 1f; w2.Data.heroFloor = 30; w2.EndDay(); }
+            Assert.IsTrue(c2.alive, "fed once, he lives");
+            Assert.IsFalse(w2.CorvinWeak);
         }
 
         [Test]
@@ -192,12 +476,14 @@ namespace Ashvale.Tests
             Assert.AreEqual(HandPlace.Main, PitItems.Take(d, shiv), "a weapon to the free main hand");
             Assert.AreEqual("pit_shiv", d.heroMain.id);
             Assert.IsNull(PitItems.Take(d, new DishData { id = "pit_bone_club", portions = 1f }), "one weapon at a time");
-            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, bread));
-            Assert.AreEqual(HandPlace.Off, PitItems.Take(d, bread), "pockets full: the off hand");
+            Assert.AreEqual(HandPlace.Pocket1, PitItems.Take(d, bread), "the same bread stacks onto the first (2026-11-07)");
+            Assert.AreEqual(2f, d.heroPocket1.portions, 0.001f);
+            Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, new DishData { id = "pit_stew", portions = 1f }), "another thing to the next pocket");
+            Assert.AreEqual(HandPlace.Off, PitItems.Take(d, new DishData { id = "pit_cheese", portions = 1f }), "pockets full: the off hand");
             Assert.IsNull(PitItems.Take(d, jug), "hands and pockets full");
             Assert.AreEqual(4f, jug.portions, 0.001f, "nothing taken when full");
             var dropped = PitItems.Drop(d, HandPlace.Pocket2);
-            Assert.AreEqual("pit_bread", dropped.id);
+            Assert.AreEqual("pit_stew", dropped.id);
             Assert.IsTrue(PitItems.IsEmpty(d.heroPocket2));
             Assert.AreEqual(HandPlace.Pocket2, PitItems.Take(d, jug));
             Assert.AreEqual(4f, d.heroPocket2.portions, 0.001f, "the whole jug");
@@ -207,7 +493,7 @@ namespace Ashvale.Tests
             Assert.AreEqual("pit_shiv", d.heroMain.id, "a weapon isn't used up");
             // moving: a swap, but a weapon never leaves the main hand
             Assert.IsTrue(PitItems.Move(d, HandPlace.Off, HandPlace.Pocket2), "into an empty pocket");
-            Assert.IsTrue(PitItems.IsEmpty(d.heroOff)); Assert.AreEqual("pit_bread", d.heroPocket2.id);
+            Assert.IsTrue(PitItems.IsEmpty(d.heroOff)); Assert.AreEqual("pit_cheese", d.heroPocket2.id);
             Assert.IsFalse(PitItems.Move(d, HandPlace.Main, HandPlace.Pocket1), "a weapon into a pocket");
             Assert.IsFalse(PitItems.Move(d, HandPlace.Pocket1, HandPlace.Main), "it would push the weapon out of the main hand");
             Assert.IsTrue(PitItems.Move(d, HandPlace.Pocket1, HandPlace.Off));
@@ -313,7 +599,7 @@ namespace Ashvale.Tests
             // and every thing the hands and pockets can hold, each its own (2026-11-06)
             var things = new List<string> { PitWorld.Water, PitWorld.Antidote, PitWorld.HealPotion, PitItems.Corpse, PitItems.BlindFish, PitItems.Rope };
             foreach (var k in PitWorld.Dishes) if (!things.Contains(k.id)) things.Add(k.id);
-            things.AddRange(PitWorld.Scrolls); things.AddRange(PitWorld.Weapons);
+            things.AddRange(PitWorld.Scrolls); things.AddRange(PitWorld.Weapons); things.Add(PitWorld.PotLid);
             var seen = new HashSet<Sprite>();
             foreach (var id in things)
             {
@@ -368,6 +654,7 @@ namespace Ashvale.Tests
             var kind = live.Data.prisoners[1]; kind.alive = true; kind.temper = 0; kind.mainHand = ""; kind.offHand = "";
             Assert.IsNull(live.PrisonerGrabs(kind, 0.5f), "a friendly prisoner's roll over 25 %");
             var cruel = live.Data.prisoners[2]; cruel.alive = true; cruel.temper = 2; cruel.mainHand = ""; cruel.offHand = "";
+            cruel.poison = 0.2f;   // (a cure only for the poisoned, 2026-11-07)
             Assert.AreEqual("pit_bone_club", live.PrisonerGrabs(cruel, 0.1f).id);
             Assert.AreEqual("pit_bone_club", cruel.mainHand);
             Assert.AreEqual(PitWorld.Antidote, live.PrisonerGrabs(cruel, 0.1f).id, "then the antidote, into the off hand");
@@ -376,22 +663,32 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void AfterTheGas_TheKindStayNearTheTop_TheCruelGoDeep()   // 2026-11-06, the user
+        public void AfterTheGas_TheyScatterAnywhere_TheTopCalms_TheHungryMaddens_AndAllGrowCrueller()   // 2026-11-07, the user
         {
-            float topCruel = 0f, deepCruel = 0f; int topN = 0, deepN = 0;
+            float topCruel = 0f, deepCruel = 0f; int topN = 0, deepN = 0, deepMad = 0, topMad = 0;
+            float cruelEarly = 0f, cruelLate = 0f;
             foreach (int seed in new[] { 5, 77, 1234, 42 })
             {
                 var w = NewWorld(seed);
-                for (int d = 0; d < 9; d++) w.SimulateDay();   // three gassings
+                for (int d = 0; d < 3; d++) w.SimulateDay();   // the first gassing
+                cruelEarly += w.Data.prisoners.Count(p => p.alive && p.id != PitWorld.CorvinId && p.temper == 2) / (float)w.AliveCount();
+                for (int d = 0; d < 27; d++) w.SimulateDay();  // ten gassings in all
+                cruelLate += w.Data.prisoners.Count(p => p.alive && p.id != PitWorld.CorvinId && p.temper == 2) / (float)w.AliveCount();
+                var per = new int[w.Bottom + 1];
                 foreach (var p in w.Data.prisoners)
                 {
                     if (!p.alive || p.id == PitWorld.CorvinId) continue;
-                    if (p.floor <= w.Tuning.ledgeEnd) { topN++; if (p.temper == 2) topCruel++; }
-                    else if (p.floor > w.Tuning.rotEnd && p.floor < w.Bottom) { deepN++; if (p.temper == 2) deepCruel++; }
+                    per[p.floor]++;
+                    if (p.floor <= w.Tuning.ledgeEnd) { topN++; if (p.temper == 2) topCruel++; if (p.mad) topMad++; }
+                    else if (p.floor > w.Tuning.rotEnd && p.floor < w.Bottom) { deepN++; if (p.temper == 2) deepCruel++; if (p.mad) deepMad++; }
+                    if (p.mad && p.mainHand != "pit_chain") Assert.AreEqual(PrisonerSkill.Mad, w.SkillOf(p), p.id + " mad but no bolts");
                 }
+                Assert.Greater(topN, 0); Assert.Greater(deepN, 0);
             }
-            Assert.Less(topCruel / topN, 0.15f, "few of the cruel near the top");
-            Assert.Greater(deepCruel / deepN, 0.5f, "most of the deep are cruel");
+            Assert.Less(topCruel / topN, deepCruel / deepN, "the Ledge calms them, the Hungry hardens them");
+            Assert.Greater(deepMad, topMad, "the mad are made in the Hungry");
+            Assert.Greater(cruelLate, cruelEarly, "the Pit wears everyone down: crueller with every gassing");
+            Assert.AreEqual(0f, PitWorld.AngerChance(0)); Assert.AreEqual(0.4f, PitWorld.AngerChance(100), 1e-5f);
         }
 
         [Test]

@@ -47,6 +47,8 @@ namespace Ashvale.Pit
                 case "pit_fruit": return "Wrinkled apples";
                 case PitWorld.Water: return "Water jug";
                 case PitWorld.Antidote: return "Antidote";
+                case PitWorld.PureAntidote: return "Pure antidote";
+                case PitWorld.BitterMoss: return "Bitter moss";
                 case PitWorld.HealPotion: return "Healing potion";
                 case "pit_scroll_ember": return "Scroll: Ember";
                 case "pit_scroll_purge": return "Scroll: Purge";
@@ -55,6 +57,10 @@ namespace Ashvale.Pit
                 case "pit_shiv": return "Shiv";
                 case "pit_bone_club": return "Bone club";
                 case "pit_chain": return "Length of chain";
+                case "pit_glass_knife": return "Glass knife";
+                case "pit_bone_spear": return "Bone spear";
+                case "pit_chain_flail": return "Chain flail";
+                case PitWorld.PotLid: return "Pot lid";
                 case Corpse: return "Meat from the dead";
                 case Rope: return "Rope and hook";
                 default: return string.IsNullOrEmpty(id) ? "" : id;
@@ -66,7 +72,7 @@ namespace Ashvale.Pit
             if (string.IsNullOrEmpty(id)) return PitUse.None;
             if (id == PitWorld.Water) return PitUse.Drink;
             if (id == Rope) return PitUse.Rope;
-            if (id == PitWorld.Antidote) return PitUse.Antidote;
+            if (PitWorld.IsCure(id)) return PitUse.Antidote;
             if (id == PitWorld.HealPotion) return PitUse.Heal;
             if (id.StartsWith("pit_scroll_")) return PitUse.Read;
             if (IsWeapon(id)) return PitUse.Weapon;
@@ -120,21 +126,39 @@ namespace Ashvale.Pit
         /// <summary>Take from the platform (or the floor), the user's order (2026-11-06): a weapon into the main hand; anything
         /// else into a free pocket, then the off hand, then the main hand. Returns where it went, or null when there's no
         /// room (or nothing is left).</summary>
-        public static HandPlace? Take(PitData d, DishData from) =>
-            Take(d, from, IsWeapon(from != null ? from.id : null) ? new[] { HandPlace.Main } : new[] { HandPlace.Pocket1, HandPlace.Pocket2, HandPlace.Off, HandPlace.Main });
+        public static HandPlace? Take(PitData d, DishData from, bool whole = false) =>
+            Take(d, from, IsWeapon(from != null ? from.id : null) ? new[] { HandPlace.Main } : new[] { HandPlace.Pocket1, HandPlace.Pocket2, HandPlace.Off, HandPlace.Main }, whole);
 
         /// <summary>A thing handed to him (Corvin's rope, 2026-11-07): into a free hand first, then a pocket.</summary>
         public static readonly HandPlace[] HandsFirst = { HandPlace.Main, HandPlace.Off, HandPlace.Pocket1, HandPlace.Pocket2 };
 
-        /// <summary>Take into the first free place of <paramref name="order"/> that fits it.</summary>
-        public static HandPlace? Take(PitData d, DishData from, HandPlace[] order)
+        /// <summary>How many of one thing a hand or pocket holds (2026-11-07, the user): four, a weapon one, a jug one jug.</summary>
+        public const float MaxStack = 4f;
+        public static bool Stacks(string id) => !string.IsNullOrEmpty(id) && !IsWeapon(id) && id != PitWorld.Water;
+
+        /// <summary>Take onto a place already holding the same thing (same spoilt or clean, room left), else into the first free
+        /// place of <paramref name="order"/> that fits it. <paramref name="whole"/>: all of it (a deal undone), not one.</summary>
+        public static HandPlace? Take(PitData d, DishData from, HandPlace[] order, bool whole = false)
         {
             if (from == null || from.portions <= 0.001f) return null;
+            float want = UnityEngine.Mathf.Min(whole ? from.portions : TakeAmount(from), from.portions);
             HandPlace? to = null;
+            if (Stacks(from.id))
+                foreach (var p in order)
+                {
+                    var h = At(d, p);
+                    if (!IsEmpty(h) && h.id == from.id && (h.poison > 0.001f) == (from.poison > 0.001f) && h.portions < MaxStack - 0.001f)
+                    {
+                        float add = UnityEngine.Mathf.Min(want, MaxStack - h.portions);
+                        h.portions += add; h.poison = UnityEngine.Mathf.Max(h.poison, from.poison);
+                        from.portions -= add;
+                        return p;
+                    }
+                }
             foreach (var p in order)
                 if (Fits(from.id, p) && IsEmpty(At(d, p))) { to = p; break; }
             if (to == null) return null;
-            float amount = UnityEngine.Mathf.Min(TakeAmount(from), from.portions);
+            float amount = Stacks(from.id) ? UnityEngine.Mathf.Min(want, MaxStack) : want;
             Put(d, to.Value, new DishData { id = from.id, portions = amount, poison = from.poison, sector = -1 });
             from.portions -= amount;
             return to;
@@ -148,6 +172,15 @@ namespace Ashvale.Pit
             var copy = new DishData { id = h.id, portions = h.portions, poison = h.poison, sector = -1 };
             Put(d, p, null);
             return copy;
+        }
+
+        /// <summary>One of a place's things goes (a rope hooked, from a stack of them): the place empties when it was the last.</summary>
+        public static void UseUpOne(PitData d, HandPlace p)
+        {
+            var h = At(d, p);
+            if (IsEmpty(h)) return;
+            h.portions -= 1f;
+            if (h.portions <= 0.001f) Put(d, p, null);
         }
 
         public static DishData Drop(PitData d, bool main) => Drop(d, main ? HandPlace.Main : HandPlace.Off);

@@ -230,3 +230,12 @@ can change them.
 8. **Stage changes.** The first time he wakes or steps off in a new depth stage (the Drip, the Rot, the Hungry, the
    Bottom): a few seconds over the floor, the stage's name on screen, a line from him, then a checkpoint save (dying
    loads it).
+
+## More change over time (the user, 2026-11-07)
+The Pit felt "the same over and over". In the user's order (people first):
+1. Talk with prisoners: left click talks, right attacks; rumours, tips, deals (give, trade, ask). **Done 2026-11-07.**
+2. Hunger changes moods; prisoners remember the hero (favour); lean and feast runs. **Done 2026-11-07.**
+3. Prisoner skills (brawler, chain, poisoner, thief, mad caster); tougher with depth. **Done 2026-11-07.**
+4. New weapons, all made from Pit things: bone spear, chain-flail, glass knife, pot-lid shield (Blender, the user approves) **Done 2026-11-07** (models approved; carried by prisoners and traded, never on the platform).
+5. Floor variety: flooded, collapsed, a shrine, cages, wall writings telling a story (Blender, the user approves). **Done 2026-11-07** (about one floor in eight; the story is Ansel's diary, 11 entries).
+6. Prisoners react to Nyx (fear, gang up, ask to come); Corvin grows old and dies if never fed; Nyx talks on the way up. **Done 2026-11-07.**

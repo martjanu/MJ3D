@@ -5,6 +5,9 @@ using UnityEngine;
 namespace Ashvale.Pit
 {
     public enum PitZone { Ledge, Drip, Rot, Hungry, Bottom }
+    public enum PrisonerSkill { None, Brawler, Chain, Poisoner, Thief, Mad }
+    /// <summary>What sets a floor apart (2026-11-07, the user: about one in eight): flooded, half fallen in, a shrine, cages.</summary>
+    public enum FloorKind { Plain, Flooded, Collapsed, Shrine, Cages }
 
     /// <summary>How a prisoner meets the hero (saved as an int: never reorder).</summary>
     public enum Reaction { Talks, Ignores, Wary, Attacks }
@@ -33,6 +36,8 @@ namespace Ashvale.Pit
         {
             Data = data;
             Tuning = tuning ?? new PitTuning();
+            if (Data != null && Data.started && !Data.ropesDealt) DealRopes();
+            if (Data != null && Data.started && !Data.curesDealt) DealCures();
         }
 
         /// <summary>The Bottom, below the last floor (Nyx's place).</summary>
@@ -61,6 +66,18 @@ namespace Ashvale.Pit
             new DishKind("pit_fruit", true, 1, 3, 1.5f, 0.2f),
         };
         public const string Water = "pit_water", Antidote = "pit_antidote", HealPotion = "pit_heal_potion";
+        /// <summary>The rare antidote that takes all the poison (2026-11-07), and the bitter moss of the deep walls (a little).</summary>
+        public const string PureAntidote = "pit_antidote_pure", BitterMoss = "pit_bitter_moss";
+        public const float PureCure = 1f, MossCure = 0.15f;
+        /// <summary>How much of the poison one dose takes away.</summary>
+        public float CureOf(string id) => id == PureAntidote ? PureCure : id == BitterMoss ? MossCure : Tuning.antidoteCure;
+        public static bool IsCure(string id) => id == Antidote || id == PureAntidote || id == BitterMoss;
+        /// <summary>About half the floors of the Rot and the Hungry have bitter moss on a wall (fixed by the seed).</summary>
+        public bool HasMoss(int floor)
+        {
+            var z = Zone(floor);
+            return (z == PitZone.Rot || z == PitZone.Hungry) && new SeededRandom(Data.seed, "pit/moss:" + floor).Chance(0.5f);
+        }
         /// <summary>Scrolls that ride the platform now and then (the chapter's simple spells).</summary>
         public static readonly string[] Scrolls = { "pit_scroll_ember", "pit_scroll_purge", "pit_scroll_stillness", "pit_scroll_ratsense" };
 
@@ -73,7 +90,22 @@ namespace Ashvale.Pit
             new[] { "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5" },
         };
         public const string CorvinId = "npc_corvin";
-        public static readonly string[] Weapons = { "pit_shiv", "pit_bone_club", "pit_chain" };
+        /// <summary>Every weapon a hand can hold in the Pit (ids are permanent: saves). 2026-11-07, the user: the glass knife,
+        /// the bone spear and the chain flail, carried by prisoners and traded, never on the platform.</summary>
+        public static readonly string[] Weapons = { "pit_shiv", "pit_bone_club", "pit_chain", "pit_glass_knife", "pit_bone_spear", "pit_chain_flail" };
+        /// <summary>What the platform brings now and then (the first three).</summary>
+        public static readonly string[] PlatformWeapons = { "pit_shiv", "pit_bone_club", "pit_chain" };
+        /// <summary>The pot lid: held in the off hand it takes a quarter off every blow. Not a weapon.</summary>
+        public const string PotLid = "pit_pot_lid";
+
+        /// <summary>A weapon for a prisoner on this floor: the deeper, the likelier the heavy ones (weights: shiv, club, chain,
+        /// glass knife, spear, flail; shallow → deep).</summary>
+        public string ArmFor(int floor, SeededRandom rng)
+        {
+            float k = Mathf.Clamp01((floor - 1) / (float)Mathf.Max(1, Tuning.floors - 1));
+            var w = new[] { Mathf.Lerp(3f, 1f, k), Mathf.Lerp(2.5f, 1.5f, k), Mathf.Lerp(2f, 1.5f, k), Mathf.Lerp(1f, 2f, k), Mathf.Lerp(0.5f, 2f, k), Mathf.Lerp(0.2f, 2f, k) };
+            return Weapons[rng.WeightedIndex(w)];
+        }
 
         public static bool IsFood(string dishId)
         {
@@ -89,6 +121,7 @@ namespace Ashvale.Pit
         public bool HasTap(int floor)
         {
             if (floor < 1 || floor >= Bottom) return false;
+            if (KindOf(floor) == FloorKind.Flooded) return true;   // the flood comes from somewhere (2026-11-07)
             return new SeededRandom(Data.seed, "pit/tap:" + floor).Chance(Zone(floor) == PitZone.Drip ? 0.45f : 0.2f);
         }
 
@@ -117,6 +150,96 @@ namespace Ashvale.Pit
             r.Chance(0.5f);   // (the draw HasTap made)
             return (r.Chance(0.5f), r.Range(-(PitRoom.RoomHalf - 3f), PitRoom.RoomHalf - 3f));
         }
+
+        // ------------------------------------------------------------------ the prisoners' tricks (2026-11-07, the user)
+
+        /// <summary>What a prisoner can do in a fight beyond a plain blow (<see cref="PrisonerSkills"/>). Worked out from who
+        /// they are (seed, id, temper, depth, what they hold, how they look), so nothing new is saved.</summary>
+        public PrisonerSkill SkillOf(PrisonerData p)
+        {
+            if (p == null || p.id == CorvinId) return PrisonerSkill.None;
+            if (p.mainHand == "pit_chain") return PrisonerSkill.Chain;
+            if (p.mad) return PrisonerSkill.Mad;
+            var rng = new SeededRandom(Data.seed, "pit/skill:" + p.id);
+            float r = rng.Float01();
+            if (p.look != null && p.look.StartsWith("pr_mad")) return r < 0.6f ? PrisonerSkill.Mad : PrisonerSkill.None;
+            var zone = Zone(p.floor);
+            bool deep = zone == PitZone.Rot || zone == PitZone.Hungry;
+            if (p.temper == 0) return PrisonerSkill.None;
+            if (deep && r < 0.3f) return PrisonerSkill.Poisoner;
+            r = rng.Float01();
+            if (p.temper == 2) return r < 0.45f ? PrisonerSkill.Brawler : r < 0.6f ? PrisonerSkill.Thief : PrisonerSkill.None;
+            return r < 0.2f ? PrisonerSkill.Thief : r < 0.35f ? PrisonerSkill.Brawler : PrisonerSkill.None;
+        }
+
+        // ------------------------------------------------------------------ special floors (2026-11-07, the user)
+
+        /// <summary>The share of floors that are special.</summary>
+        public const float SpecialShare = 0.125f;
+
+        /// <summary>What this floor is: about one in eight is special, the kind by the zone (the Drip floods, the Hungry
+        /// hangs its cages, the Ledge keeps its shrines). Floor 1, floor 0 and the Bottom are always plain.</summary>
+        public FloorKind KindOf(int floor)
+        {
+            if (floor <= 1 || floor >= Bottom) return FloorKind.Plain;
+            var rng = new SeededRandom(Data.seed, "pit/kind:" + floor);
+            if (!rng.Chance(SpecialShare)) return FloorKind.Plain;
+            float[] w;   // flooded, collapsed, shrine, cages
+            switch (Zone(floor))
+            {
+                case PitZone.Ledge: w = new[] { 0.5f, 1f, 3f, 0.5f }; break;
+                case PitZone.Drip: w = new[] { 3f, 1f, 1f, 0.5f }; break;
+                case PitZone.Rot: w = new[] { 1.5f, 2f, 0.5f, 1.5f }; break;
+                default: w = new[] { 0.5f, 2f, 0.3f, 3f }; break;
+            }
+            return (FloorKind)(1 + rng.WeightedIndex(w));
+        }
+
+        /// <summary>Whether a living prisoner hangs in one of a cage floor's cages, begging to be let out (until he is).</summary>
+        public bool CagedPrisoner(int floor) => KindOf(floor) == FloorKind.Cages && !Data.cagesOpened.Contains(floor)
+                                                 && new SeededRandom(Data.seed, "pit/caged:" + floor).Chance(0.7f);
+
+        /// <summary>Let out of his cage: a kind prisoner who owes the hero (he joins the floor, and the Pit, like any other).</summary>
+        public PrisonerData FreeCaged(int floor)
+        {
+            if (!Data.cagesOpened.Contains(floor)) Data.cagesOpened.Add(floor);
+            var rng = new SeededRandom(Data.seed, "pit/freed:" + floor);
+            var p = NewPrisoner(rng, floor, true);
+            p.temper = 0; p.reaction = (int)Reaction.Talks; p.sadist = false; p.favour = 6; p.satiety = 0.15f; p.health = 0.5f;
+            p.offHand = ""; p.mainHand = "";
+            Data.prisoners.Add(p);
+            return p;
+        }
+
+        /// <summary>What lies hidden behind a collapsed floor's rubble (once): a cure, a potion, a spare weapon or a lid.</summary>
+        public string StashOf(int floor)
+        {
+            var rng = new SeededRandom(Data.seed, "pit/stash:" + floor);
+            float r = rng.Float01();
+            return r < 0.3f ? HealPotion : r < 0.55f ? Antidote : r < 0.8f ? ArmFor(floor, rng) : PotLid;
+        }
+
+        /// <summary>The first prisoner's entries, scratched on the way down years ago (2026-11-07, the user): the floor of
+        /// each (the last at the Bottom).</summary>
+        public int[] DiaryFloors => new[] { 3, 10, 18, 26, 34, 42, 50, 58, 66, 74, Bottom };
+        public int DiaryIndex(int floor) => System.Array.IndexOf(DiaryFloors, floor);
+
+        // ------------------------------------------------------------------ Old Corvin (2026-11-07, the user)
+
+        /// <summary>Old Corvin, never fed by the hero, grows weak (from day <see cref="CorvinWeakDays"/>) and dies (from day
+        /// <see cref="CorvinDays"/>; never in front of the hero, only while he's on another floor). Fed once, he lives.</summary>
+        public const int CorvinWeakDays = 2, CorvinDays = 11;
+        public bool CorvinWeak => !Data.corvinFed && Data.day >= CorvinWeakDays;
+
+        void CorvinAges()
+        {
+            if (Data.heroFloor == 1 || Data.corvinFed) return;
+            foreach (var p in Data.prisoners)
+                if (p.id == CorvinId && p.alive && Data.day >= CorvinDays) { Die(p); p.corpseMeat = 0f; }
+        }
+
+        /// <summary>How much tougher a prisoner is at this depth (health and blows): 1 on floor 1, 1.8 on the last.</summary>
+        public float Toughness(int floor) => 1f + 0.8f * Mathf.Clamp01((floor - 1) / (float)Mathf.Max(1, Tuning.floors - 1));
 
         public PitZone Zone(int floor) =>
             floor >= Bottom ? PitZone.Bottom : floor <= Tuning.ledgeEnd ? PitZone.Ledge : floor <= Tuning.dripEnd ? PitZone.Drip :
@@ -162,7 +285,13 @@ namespace Ashvale.Pit
                 poison = !settled || zone == PitZone.Ledge ? 0f : zone == PitZone.Drip ? rng.Range(0f, 0.1f) : zone == PitZone.Rot ? rng.Range(0.1f, 0.3f) : rng.Range(0.2f, 0.5f),
             };
             float armed = temper == 2 ? 0.25f + 0.6f * floor / Tuning.floors : temper == 1 ? 0.15f * floor / Tuning.floors : 0f;
-            if (rng.Chance(armed)) p.mainHand = rng.Pick(Weapons);
+            if (rng.Chance(armed)) p.mainHand = ArmFor(floor, rng);
+            // now and then a spare, to trade (2026-11-07): a weapon or a pot lid kept in the off hand (its own stream, so the
+            // rest of the Pit comes out as before)
+            var spare = new SeededRandom(Data.seed, "pit/spare:" + p.id);
+            if (temper < 2 && spare.Chance(0.1f)) p.offHand = spare.Chance(0.35f) ? PotLid : ArmFor(floor, spare);
+            p.rope = new SeededRandom(Data.seed, "pit/rope:" + p.id).Chance(RopeChance(floor));
+            GiveCures(p);
             return p;
         }
 
@@ -198,7 +327,7 @@ namespace Ashvale.Pit
             var rng = new SeededRandom(Data.seed, "pit/load:" + Data.day);
             Data.platform.Clear();
             Data.platformFloor = 0;
-            float target = Tuning.dailyFood * (1f + Tuning.dailyFoodSpread * (rng.Float01() * 2f - 1f));
+            float target = Tuning.dailyFood * (1f + Tuning.dailyFoodSpread * (rng.Float01() * 2f - 1f)) * SeasonFactor(Data.day);
             var weights = new List<float>();
             foreach (var k in Dishes) weights.Add(k.weight);
             float total = 0f;
@@ -219,11 +348,15 @@ namespace Ashvale.Pit
                 });
             }
             for (int i = rng.RangeInclusive(3, 5); i > 0; i--) Data.platform.Add(new DishData { id = Water, sector = rng.Range(0, 6), portions = 4 });
-            for (int i = rng.RangeInclusive(0, 2); i > 0; i--) Data.platform.Add(new DishData { id = Antidote, sector = rng.Range(0, 6), portions = 1 });
-            for (int i = rng.RangeInclusive(0, 2); i > 0; i--) Data.platform.Add(new DishData { id = HealPotion, sector = rng.Range(0, 6), portions = 1 });
+            rng.RangeInclusive(0, 2); rng.RangeInclusive(0, 2);   // (the old cure draws, so the rest of the load comes out as before)
+            // many more cures (2026-11-07, the user: everyone needs them): 6-10 antidotes, 5-8 potions, now and then a pure one
+            var cr = new SeededRandom(Data.seed, "pit/load-cures:" + Data.day);
+            for (int i = cr.RangeInclusive(6, 10); i > 0; i--) Data.platform.Add(new DishData { id = Antidote, sector = cr.Range(0, 6), portions = 1 });
+            for (int i = cr.RangeInclusive(5, 8); i > 0; i--) Data.platform.Add(new DishData { id = HealPotion, sector = cr.Range(0, 6), portions = 1 });
+            if (cr.Chance(0.25f)) Data.platform.Add(new DishData { id = PureAntidote, sector = cr.Range(0, 6), portions = 1 });
             if (rng.Chance(0.15f)) Data.platform.Add(new DishData { id = rng.Pick(Scrolls), sector = rng.Range(0, 6), portions = 1 });
             var wr = new SeededRandom(Data.seed, "pit/load-weapon:" + Data.day);   // its own stream: the rest of the load is as it was
-            if (wr.Chance(Tuning.weaponChance)) Data.platform.Add(new DishData { id = wr.Pick(Weapons), sector = wr.Range(0, 6), portions = 1 });
+            if (wr.Chance(Tuning.weaponChance)) Data.platform.Add(new DishData { id = wr.Pick(PlatformWeapons), sector = wr.Range(0, 6), portions = 1 });
             Data.lastRunDay = Data.day;
         }
 
@@ -298,7 +431,12 @@ namespace Ashvale.Pit
             {
                 var d = Data.platform[i];
                 if (IsFood(d.id) || d.id == Water || d.portions <= 0.001f) continue;
-                if (PitItems.IsWeapon(d.id) ? mainFree : offFree) return i;
+                if (PitItems.IsWeapon(d.id)) { if (mainFree) return i; continue; }
+                // the cures they take only when they need them (2026-11-07, the user: so some reach the deep), up to four
+                bool cure = IsCure(d.id), heal = d.id == HealPotion;
+                if (cure && p.poison < 0.05f) continue;
+                if (heal && p.health > 0.8f) continue;
+                if (offFree || ((cure || heal) && p.offHand == d.id && OffCount(p) < 4)) return i;
             }
             return -1;
         }
@@ -306,7 +444,7 @@ namespace Ashvale.Pit
         void Grab(PrisonerData p, int i)
         {
             var d = Data.platform[i];
-            if (PitItems.IsWeapon(d.id)) p.mainHand = d.id; else p.offHand = d.id;
+            if (PitItems.IsWeapon(d.id)) p.mainHand = d.id; else AddOff(p, d.id);
             d.portions -= 1f;
             UseHeld(p);
         }
@@ -328,14 +466,24 @@ namespace Ashvale.Pit
         /// <summary>A prisoner drinks what they hold when they need it: an antidote when poison bites, a potion when hurt.</summary>
         void UseHeld(PrisonerData p)
         {
-            if (p.offHand == Antidote && p.poison > 0.3f) { p.poison = Mathf.Max(0f, p.poison - Tuning.antidoteCure); p.offHand = ""; }
-            else if (p.offHand == HealPotion && p.health < 0.6f) { p.health = Mathf.Min(MaxHealthFactor(p.poison), p.health + Tuning.potionHeal); p.offHand = ""; }
+            if (IsCure(p.offHand) && p.poison > 0.3f) { p.poison = Mathf.Max(0f, p.poison - CureOf(p.offHand)); TakeOff(p); }
+            else if (p.offHand == HealPotion && p.health < 0.6f) { p.health = Mathf.Min(MaxHealthFactor(p.poison), p.health + Tuning.potionHeal); TakeOff(p); }
         }
 
         void Die(PrisonerData p)
         {
             p.alive = false;
             p.corpseMeat = Tuning.corpsePortions;
+            DropRope(p, 0f, 0f);
+        }
+
+        /// <summary>A dead man's rope lies where he fell, for anyone (the hero, or the next who needs one).</summary>
+        public void DropRope(PrisonerData p, float x, float z)
+        {
+            if (p == null || !p.rope) return;
+            p.rope = false;
+            if (x == 0f && z == 0f) { var r = new SeededRandom(Data.seed, "pit/ropefall:" + p.id); x = r.Range(-8f, 8f); z = r.Range(5f, 9f) * (r.Chance(0.5f) ? 1f : -1f); }
+            Data.floorItems.Add(new FloorItemData { floor = p.floor, x = x, z = z, item = new DishData { id = PitItems.Rope, portions = 1f, sector = -1 } });
         }
 
         /// <summary>A whole run with nobody playing: loaded at the top, every stop eats (the hero's floor too is just
@@ -351,8 +499,51 @@ namespace Ashvale.Pit
         // ------------------------------------------------------------------ the night
 
         /// <summary>The night off-screen, then the next day; gassing day moves everyone (<see cref="Gas"/>).</summary>
+        // ------------------------------------------------------------------ lean and feast (2026-11-07, the user)
+
+        public enum Season { Normal, Lean, Feast }
+        /// <summary>The food comes in runs of <see cref="SeasonDays"/> days: lean, normal or a feast, the same for every
+        /// floor (the kitchen's mood, the supply carts). On average as much as before.</summary>
+        public const int SeasonDays = 4;
+        public Season SeasonOf(int day)
+        {
+            var rng = new SeededRandom(Data.seed, "pit/season:" + Mathf.Max(0, day) / SeasonDays);
+            float r = rng.Float01();
+            return r < 0.3f ? Season.Lean : r < 0.7f ? Season.Normal : Season.Feast;
+        }
+        public float SeasonFactor(int day) { var s = SeasonOf(day); return s == Season.Lean ? 0.6f : s == Season.Feast ? 1.4f : 1f; }
+        /// <summary>The first day of a run (the day it's noticed).</summary>
+        public bool SeasonTurns(int day) => day % SeasonDays == 0;
+
+        // ------------------------------------------------------------------ moods (2026-11-07, the user: hunger changes them)
+
+        /// <summary>A night's change of heart: hunger turns the neutral against everyone and makes the kind wary; a full
+        /// stomach calms all but the sadists. (What a prisoner thinks of the hero is <see cref="PrisonerData.favour"/>.)</summary>
+        void Moods()
+        {
+            var rng = new SeededRandom(Data.seed, "pit/mood:" + Data.day);
+            foreach (var p in Data.prisoners)
+            {
+                if (!p.alive || p.id == CorvinId || p.floor > Tuning.floors) continue;
+                var r = (Reaction)p.reaction;
+                if (p.satiety < 0.25f)
+                {
+                    if (p.temper == 1 && r != Reaction.Attacks && rng.Chance(0.35f)) p.reaction = (int)Reaction.Attacks;
+                    else if (p.temper == 0 && r == Reaction.Talks && rng.Chance(0.3f)) p.reaction = (int)Reaction.Wary;
+                }
+                else if (p.satiety >= 0.75f && r == Reaction.Attacks && !p.sadist)
+                {
+                    if (rng.Chance(p.temper == 2 ? 0.2f : 0.5f)) p.reaction = (int)Reaction.Ignores;
+                }
+                else if (p.satiety >= 0.75f && p.temper == 0 && r == Reaction.Wary && rng.Chance(0.5f)) p.reaction = (int)Reaction.Talks;
+            }
+        }
+
         public void EndDay()
         {
+            Moods();   // how the day went (fed or not) decides the night's mood
+            Data.mossPicked.Clear();   // the moss grows back overnight
+            CorvinAges();
             var rng = new SeededRandom(Data.seed, "pit/night:" + Data.day);
             foreach (var p in Data.prisoners)
             {
@@ -408,9 +599,154 @@ namespace Ashvale.Pit
             foreach (var p in Data.prisoners)
                 if (p.alive && p.id != CorvinId && p.floor <= Tuning.floors && p.satiety < 0.25f && rng.Chance(0.1f))
                     p.floor = Mathf.Min(Tuning.floors, p.floor + rng.RangeInclusive(1, 3));
+            RopeNight();
             Data.day++;
             if (Data.day - Data.lastMoveDay >= Tuning.moveEveryDays) Gas();
         }
+
+        // ------------------------------------------------------------------ ropes (2026-11-07, the user)
+
+        /// <summary>The share of prisoners owning a rope: rare (about one in twenty), a little more in the middle depths.</summary>
+        public float RopeChance(int floor)
+        {
+            var z = Zone(floor);
+            return z == PitZone.Drip || z == PitZone.Rot ? 0.07f : z == PitZone.Bottom ? 0f : 0.03f;
+        }
+
+        /// <summary>An older save's prisoners get their ropes the first time it loads (the same ones every time).</summary>
+        void DealRopes()
+        {
+            Data.ropesDealt = true;
+            foreach (var p in Data.prisoners)
+                if (p.alive && p.id != CorvinId && !p.rope) p.rope = new SeededRandom(Data.seed, "pit/rope:" + p.id).Chance(RopeChance(p.floor));
+        }
+
+        public const float LeftRopeTaken = 0.5f, CruelGoesDown = 0.25f, CruelHuntsHero = 0.5f, HungryForRope = 0.35f;
+
+        /// <summary>The night's ropes. A rope left behind doesn't vanish (the user): one the hero left hanging, or lying on a
+        /// floor, is taken by someone there now and then, and it's theirs. Then those with ropes move: the hungry climb a
+        /// floor up, nearer the food; the cruel now and then climb a floor down to the weaker ones (more likely onto the
+        /// hero's floor). Never up onto floor 0, never down to the Bottom.</summary>
+        void RopeNight()
+        {
+            var rng = new SeededRandom(Data.seed, "pit/ropes:" + Data.day);
+            // his rope, hanging where he's no longer near it
+            if (Data.ropeFloor >= 0 && Data.heroFloor != Data.ropeFloor && Data.heroFloor != Data.ropeFloor + 1 && rng.Chance(LeftRopeTaken))
+            {
+                var taker = RopeTaker(Data.ropeFloor, Data.ropeFloor + 1);
+                if (taker != null) { taker.rope = true; Data.ropeFloor = -1; }
+            }
+            // ropes lying on the floors
+            for (int i = Data.floorItems.Count - 1; i >= 0; i--)
+            {
+                var fi = Data.floorItems[i];
+                if (fi.item == null || fi.item.id != PitItems.Rope || !rng.Chance(LeftRopeTaken)) continue;
+                var taker = RopeTaker(fi.floor, fi.floor);
+                if (taker == null) continue;
+                taker.rope = true;
+                fi.item.portions -= 1f;
+                if (fi.item.portions <= 0.001f) Data.floorItems.RemoveAt(i);
+            }
+            // and those with ropes go where they want to be
+            foreach (var p in Data.prisoners)
+            {
+                if (!p.alive || !p.rope || p.id == CorvinId || p.floor >= Bottom) continue;
+                if (p.satiety < HungryForRope) { if (p.floor > 1) p.floor--; }
+                else if (p.temper == 2 && p.floor < Tuning.floors && rng.Chance(p.floor + 1 == Data.heroFloor ? CruelHuntsHero : CruelGoesDown)) p.floor++;
+            }
+        }
+
+        /// <summary>Someone on one of these floors without a rope of their own (not Old Corvin), or null.</summary>
+        PrisonerData RopeTaker(int a, int b)
+        {
+            foreach (var p in Data.prisoners)
+                if (p.alive && !p.rope && p.id != CorvinId && (p.floor == a || p.floor == b)) return p;
+            return null;
+        }
+
+        // ------------------------------------------------------------------ what they hold, four of a kind (2026-11-07)
+
+        public static int OffCount(PrisonerData p) => p == null || string.IsNullOrEmpty(p.offHand) ? 0 : Mathf.Max(1, p.offCount);
+        /// <summary>One more of a thing into the off hand (onto the same, or into an empty hand).</summary>
+        public static void AddOff(PrisonerData p, string id)
+        {
+            if (p.offHand == id) p.offCount = Mathf.Min(4, OffCount(p) + 1);
+            else { p.offHand = id; p.offCount = 1; }
+        }
+        /// <summary>One of the off hand's things gone (used, given, sold); the hand empties with the last.</summary>
+        public static void TakeOff(PrisonerData p)
+        {
+            int n = OffCount(p) - 1;
+            if (n <= 0) { p.offHand = ""; p.offCount = 0; } else p.offCount = n;
+        }
+
+        /// <summary>The deep ones carry cures (2026-11-07, the user): in the Rot and the Hungry, with an empty hand, a share
+        /// hold one to four antidotes, a few a pure one. Fixed by their id.</summary>
+        void GiveCures(PrisonerData p)
+        {
+            if (p == null || p.id == CorvinId || !string.IsNullOrEmpty(p.offHand)) return;
+            var z = Zone(p.floor);
+            if (z != PitZone.Rot && z != PitZone.Hungry) return;
+            var r = new SeededRandom(Data.seed, "pit/cures:" + p.id);
+            if (r.Chance(0.06f)) { p.offHand = PureAntidote; p.offCount = 1; }
+            else if (r.Chance(z == PitZone.Hungry ? 0.35f : 0.25f)) { p.offHand = Antidote; p.offCount = r.RangeInclusive(1, 4); }
+        }
+
+        void DealCures()
+        {
+            Data.curesDealt = true;
+            foreach (var p in Data.prisoners) if (p.alive) GiveCures(p);
+        }
+
+        /// <summary>How many gassings there have been (one every <see cref="PitTuning.moveEveryDays"/> days from day 0).</summary>
+        public int GasesSoFar => Data.lastMoveDay / Mathf.Max(1, Tuning.moveEveryDays);
+
+        /// <summary>Per gassing, the chance anyone gets one step crueller, growing with every gassing (the Pit wears
+        /// everyone down, 2026-11-07, the user): 3 % a gassing, at most 40 %.</summary>
+        public static float AngerChance(int gases) => Mathf.Min(0.4f, 0.03f * gases);
+        public const float LedgeCalms = 0.35f, RotHardens = 0.3f, HungryHardens = 0.4f, HungryMaddens = 0.25f;
+
+        /// <summary>Where the gas woke them changes them (2026-11-07, the user): the long wear of the Pit first (<see
+        /// cref="AngerChance"/>), then the floor: up on the Ledge, with light and food, they soften a step; in the Rot they
+        /// harden; in the Hungry they harden more, and some go mad.</summary>
+        void Settle(PrisonerData p, int gases, SeededRandom rng)
+        {
+            int before = p.temper;
+            if (p.temper < 2 && rng.Chance(AngerChance(gases))) p.temper++;
+            switch (Zone(p.floor))
+            {
+                case PitZone.Ledge: if (p.temper > 0 && rng.Chance(LedgeCalms)) p.temper--; break;
+                case PitZone.Rot: if (p.temper < 2 && rng.Chance(RotHardens)) p.temper++; break;
+                case PitZone.Hungry:
+                    if (p.temper < 2 && rng.Chance(HungryHardens)) p.temper++;
+                    if (!p.mad && rng.Chance(HungryMaddens)) { p.mad = true; p.look = rng.Pick(Looks[2]); }
+                    break;
+            }
+            if (p.temper != before)
+            {
+                // how they meet the hero follows the new temper (what they think of him, favour, stays)
+                p.reaction = rng.WeightedIndex(ReactionOdds[p.temper]);
+                if (p.temper == 2 && !p.sadist) p.sadist = rng.Chance(Tuning.sadistShare[2]);
+                if (p.temper < 2) p.sadist = false;
+            }
+        }
+
+        /// <summary>The floor whose wall always teaches Ember (the second of the hero's gas floors, 2026-11-07, the user).</summary>
+        public const int EmberFloor = 30;
+
+        /// <summary>Whether the gas has ever woken the hero on this floor (his gas floors so far, <see cref="PitTuning.heroOrder"/>).</summary>
+        public bool GassedTo(int floor)
+        {
+            var o = Tuning.heroOrder;
+            if (o == null || o.Length == 0) return false;
+            for (int i = 0; i < Data.heroMoves && i < o.Length; i++) if (o[i] == floor) return true;
+            return false;
+        }
+
+        /// <summary>Whether the gas has come at least once (from then on the HUD tells when it comes next, 2026-11-07).</summary>
+        public bool GasSeen => Data.lastMoveDay > 0;
+        /// <summary>How many midnights until the next gassing (1 = tonight).</summary>
+        public int NightsToGas => Mathf.Max(1, Data.lastMoveDay + Tuning.moveEveryDays - Data.day);
 
         /// <summary>The gas: every living prisoner wakes on a random floor with what they hold; the hero on the next floor
         /// of the fixed order. Nobody at the Bottom is touched, and nobody is carried there. Old Corvin stays on floor 1.
@@ -420,8 +756,16 @@ namespace Ashvale.Pit
         {
             var rng = new SeededRandom(Data.seed, "pit/gas:" + Data.day);
             int dead = Data.prisoners.RemoveAll(p => !p.alive && p.id != CorvinId);
+            int gases = GasesSoFar + 1;
             foreach (var p in Data.prisoners)
-                if (p.alive && p.floor < Bottom && p.id != CorvinId) p.floor = FloorFor(p.temper, rng);
+            {
+                if (!p.alive || p.floor >= Bottom || p.id == CorvinId) continue;
+                // anywhere at all (2026-11-07, the user: "they scatter at random"); a cruel one sent to a shrine floor is
+                // sent on, half the time
+                p.floor = rng.RangeInclusive(1, Tuning.floors);
+                if (p.temper == 2 && KindOf(p.floor) == FloorKind.Shrine && rng.Chance(0.5f)) p.floor = rng.RangeInclusive(1, Tuning.floors);
+                Settle(p, gases, rng);
+            }
             for (int i = 0; i < dead; i++) Data.prisoners.Add(NewPrisoner(rng, rng.RangeInclusive(1, Tuning.floors), false));
             if (Data.heroFloor < Bottom)
             {
@@ -442,7 +786,17 @@ namespace Ashvale.Pit
             var w = new float[4]; float sum = 0f;
             for (int z = 0; z < 4; z++) { w[z] = TemperOdds[z][temper] * Mathf.Max(0, to[z] - from[z] + 1); sum += w[z]; }
             float r = rng.Float01() * sum;
-            for (int z = 0; z < 4; z++) { if (r < w[z] || z == 3) return rng.RangeInclusive(from[z], to[z]); r -= w[z]; }
+            for (int z = 0; z < 4; z++)
+            {
+                if (r < w[z] || z == 3)
+                {
+                    int f = rng.RangeInclusive(from[z], to[z]);
+                    // a shrine floor keeps its kind: a cruel one sent there is sent on, half the time (2026-11-07)
+                    if (temper == 2 && KindOf(f) == FloorKind.Shrine && rng.Chance(0.5f)) f = rng.RangeInclusive(from[z], to[z]);
+                    return f;
+                }
+                r -= w[z];
+            }
             return rng.RangeInclusive(1, Tuning.floors);
         }
 

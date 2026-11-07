@@ -53,6 +53,18 @@ namespace Ashvale.Pit
                 ch.transform.localScale = new Vector3(0.09f, up / 2f, 0.09f);
                 ch.GetComponent<Renderer>().sharedMaterial = chain;
             }
+            // its own lamp, hung from bars between the chains, so what's on it can be seen in the dark (2026-11-07, the user)
+            if (kit)
+            {
+                var lamp = PitKit.Put(go.transform, "PK_PlatformLamp", Vector3.zero, 0f);
+                if (lamp != null)
+                {
+                    var l = new GameObject("Platform Light").AddComponent<Light>();
+                    l.transform.SetParent(lamp.transform, false); l.transform.localPosition = new Vector3(0f, 1.9f, 0f);
+                    l.type = LightType.Point; l.color = new Color(1f, 0.68f, 0.38f); l.intensity = 3f; l.range = 6.5f; l.shadows = LightShadows.None;
+                    lamp.AddComponent<Mountain.LampFlicker>().lamp = l;
+                }
+            }
             var p = go.AddComponent<PitPlatform>();
             p.Manager = manager; p.dishMat = dish;
             // the sectors: clickable patches of the top, a groove between them

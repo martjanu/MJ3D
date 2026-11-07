@@ -65,9 +65,51 @@ namespace Ashvale.Pit
             DialogueActions.Register("nyx_status", Status);
             DialogueActions.Register("nyx_teach", Teach);
             DialogueActions.Register("corvin_rope", TradeRope);
+            DialogueActions.Register("corvin_feed", FeedCorvin);
         }
 
         static void CorvinSays(string line) => UIMessageEvent.Show("Old Corvin Ash: “" + line + "”", new Color(0.85f, 0.8f, 0.7f));
+
+        // ------------------------------------------------------------------ Old Corvin's fate (2026-11-07, the user)
+
+        /// <summary>Set while he's weak from going unfed (his talk opens on it; <see cref="PitWorld.CorvinWeak"/>).</summary>
+        public const string CorvinWeakFlag = "ch6_corvin_weak", CorvinGone = "ch6_corvin_gone";
+
+        public static bool CorvinAlive(PitWorld w)
+        {
+            if (w == null) return true;
+            foreach (var p in w.Data.prisoners) if (p.id == PitWorld.CorvinId) return p.alive;
+            return true;
+        }
+
+        /// <summary>The weak flag follows the days (called each night and on arrival).</summary>
+        public static void CorvinDay(PitWorld w)
+        {
+            if (S == null || w == null) return;
+            S.Flags.Set(CorvinWeakFlag, CorvinAlive(w) && w.CorvinWeak);
+        }
+
+        /// <summary>A portion of the hero's food for the old man: he lives on (the count of unfed days starts again).</summary>
+        public static void FeedCorvin()
+        {
+            var pm = PitManager.Current;
+            if (pm == null || S == null) return;
+            var d = pm.World.Data;
+            foreach (UI.HandPlace p in PitItems.HandsFirst)
+            {
+                var h = PitItems.At(d, p);
+                if (PitItems.IsEmpty(h) || h.id == PitItems.Corpse || PitItems.UseOf(h.id) != PitUse.Eat) continue;
+                h.portions -= 1f;
+                if (h.portions <= 0.001f) PitItems.Drop(d, p);
+                d.corvinFedDay = d.day; d.corvinFed = true;
+                CorvinDay(pm.World);
+                pm.HandsChanged();
+                Audio.AudioDirector.Play(Audio.SfxKind.Pickup);
+                CorvinSays(Random.value < 0.5f ? "Ah. Warm, almost. You're a strange one, feeding the old. Thank you." : "Bless you. I'll last a while yet on that.");
+                return;
+            }
+            CorvinSays("Kind words don't fill a belly. Bring a portion, if you've one to spare.");
+        }
 
         /// <summary>Will the rope have a place once he's paid (the user, 2026-11-07: it goes only to a free hand or pocket,
         /// never to the floor)? A place is free now, or the payment empties it (the food is paid in the same order).</summary>

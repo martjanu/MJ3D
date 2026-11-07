@@ -32,6 +32,7 @@ namespace Ashvale.Audio
             walked -= Stride;
             if (!Ground(p, out var kind)) return;
             if (Wildwood.WildwoodManager.Current != null && ForestStep(p, kind)) return;
+            if (Pit.PitHero.WaterSlow < 0.999f) { AudioDirector.Play(SfxKind.Splash, 0.22f, Random.Range(1.15f, 1.4f), p); return; }   // a flooded floor of the Pit
             AudioDirector.Play(kind, Volume, Random.Range(0.92f, 1.08f), p);
         }
 

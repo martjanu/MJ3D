@@ -39,6 +39,18 @@ namespace Ashvale.Pit
 
         public static readonly List<PitPrisoner> Present = new List<PitPrisoner>();
 
+        bool sawNyx;
+
+        /// <summary>In a talk with the hero (<see cref="PitTalk"/>): stands still and faces him.</summary>
+        public bool Talking { get; set; }
+        /// <summary>Out for blood: one who attacks on sight, or is fighting now. Such a one doesn't talk.</summary>
+        public bool Hostile => ai != null && (!ai.Passive || ai.IsAggro);
+        public bool Alive => Data != null && Data.alive && ai != null && !ai.IsDead;
+        /// <summary>Their trick in a fight (<see cref="PrisonerSkills"/>).</summary>
+        public PrisonerSkill Skill { get; private set; }
+        /// <summary>A line over their head (heard within a few metres).</summary>
+        public void Bark(string line) => Say(line);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Present.Clear();
 
@@ -49,8 +61,16 @@ namespace Ashvale.Pit
             def.visualPrefab = PitLooks.Visual(p.look, out bool standIn);
             def.visualTint = standIn ? new Color(0.62f, 0.6f, 0.57f) : Color.white;   // the base people, greyed until the prisoners' own models
             def.displayName = p.id == PitWorld.CorvinId ? "Old Corvin Ash" : "Prisoner";
+            // the deeper, the harder they are (2026-11-07, the user): up to 1.8 × health and blows on the last floor
+            float tough = m != null && m.World != null ? m.World.Toughness(p.floor) : 1f;
+            def.maxHealth *= tough; def.attackDamage *= tough;
             var e = EnemyFactory.Spawn(prefab, def, pos, Random.Range(0f, 360f), parent, staging);
-            e.Passive = p.reaction != (int)Reaction.Attacks || p.id == PitWorld.CorvinId;
+            // what they think of him outweighs their temper (2026-11-07): one he hurt or robbed comes for him; one he fed
+            // leaves him be (a sadist is a sadist)
+            bool attacks = p.reaction == (int)Reaction.Attacks;
+            if (p.favour <= -3) attacks = true;
+            else if (p.favour >= 3 && !p.sadist) attacks = false;
+            e.Passive = !attacks || p.id == PitWorld.CorvinId;
             var pp = e.gameObject.AddComponent<PitPrisoner>();
             pp.Data = p; pp.m = m; pp.ai = e; pp.ownDef = def;
             pp.agent = e.GetComponent<NavMeshAgent>();
@@ -60,7 +80,14 @@ namespace Ashvale.Pit
             pp.body.Damaged += pp.OnHurt;
             pp.body.Died += pp.OnDied;
             pp.nextTorment = Time.time + Random.Range(15f, 40f);
+            var skill = m != null && m.World != null ? m.World.SkillOf(p) : PrisonerSkill.None;
+            if (skill != PrisonerSkill.None) { var s = e.gameObject.AddComponent<PrisonerSkills>(); s.kind = skill; s.prisoner = pp; }
+            pp.Skill = skill;
             pp.nextThink = Time.time + Random.Range(0f, 1f);
+            bool lamp = m != null && PitLights.CarriesLamp(m.World, p);
+            if (lamp) PitLights.GiveLamp(e.gameObject);   // their own little lamp (2026-11-07)
+            // a coiled rope in the left hand, if they own one and the hand is free (2026-11-07)
+            if (p.rope && !lamp) Player.HeldGear.HoldOn(e.gameObject, false, PitKit.Held(PitItems.Rope));
             Present.Add(pp);
             return pp;
         }
@@ -74,6 +101,7 @@ namespace Ashvale.Pit
 
         void OnHurt(DamageResult r, DamageInfo info)
         {
+            if (Hero.Current != null && info.source == Hero.Current.gameObject) Data.favour -= 3;   // remembered
             if (body.Health.Max > 0f) Data.health = body.Health.Current / body.Health.Max;
             if (Random.value < 0.3f) Say(Data.temper == 2 ? "You'll pay for that." : "Leave me be!");
         }
@@ -84,9 +112,14 @@ namespace Ashvale.Pit
             Data.health = 0f;
             Data.corpseMeat = m.World.Tuning.corpsePortions;
             // what they held falls where they fell
-            foreach (var h in new[] { Data.mainHand, Data.offHand })
-                if (!string.IsNullOrEmpty(h)) m.DropOnFloor(Data.floor, transform.position + Random.insideUnitSphere * 0.6f, new DishData { id = h, portions = 1f });
-            Data.mainHand = ""; Data.offHand = "";
+            if (!string.IsNullOrEmpty(Data.mainHand)) m.DropOnFloor(Data.floor, transform.position + Random.insideUnitSphere * 0.6f, new DishData { id = Data.mainHand, portions = 1f });
+            if (!string.IsNullOrEmpty(Data.offHand)) m.DropOnFloor(Data.floor, transform.position + Random.insideUnitSphere * 0.6f, new DishData { id = Data.offHand, portions = PitWorld.OffCount(Data) });   // all of them (up to four)
+            Data.mainHand = ""; Data.offHand = ""; Data.offCount = 0;
+            // and their rope, if they had one (2026-11-07)
+            if (Data.rope) { var at = transform.position + Random.insideUnitSphere * 0.6f - m.FloorCenter(Data.floor); m.World.DropRope(Data, at.x, at.z); m.FloorItemsChanged(); }
+            // half the mad ones carried a scroll they muttered from
+            if (Skill == PrisonerSkill.Mad && Random.value < 0.5f)
+                m.DropOnFloor(Data.floor, transform.position + Random.insideUnitSphere * 0.6f, new DishData { id = PitWorld.Scrolls[Random.Range(0, PitWorld.Scrolls.Length)], portions = 1f });
             m.StartCoroutine(BecomeBody());
         }
 
@@ -106,8 +139,26 @@ namespace Ashvale.Pit
             if (ai == null || ai.IsDead || !Data.alive) return;
             if (ai.IsAggro) { doing = Doing.Idle; return; }   // a fight: the enemy underneath has it
             var hero = Hero.Current;
+            if (Talking)
+            {
+                if (agent != null && agent.enabled && agent.isOnNavMesh) agent.ResetPath();
+                if (hero != null) { var to = hero.transform.position - transform.position; to.y = 0f; if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), Time.deltaTime * 6f); }
+                return;
+            }
             Vector3 me = transform.position;
             float heroDist = hero != null && hero.IsAlive && !m.Aboard ? Vector3.Distance(hero.transform.position, me) : 99f;
+
+            // meeting Nyx at his side (2026-11-07, the user): the kind fear her or beg to come along, the neutral keep
+            // away, and half the cruel decide she's worth something to the guards
+            if (!sawNyx && NyxCompanion.Current != null && Data.id != PitWorld.CorvinId
+                && Vector3.Distance(NyxCompanion.Current.transform.position, me) < 7f)
+            {
+                sawNyx = true;
+                if (Data.temper == 0) Say(Data.favour >= 2 ? "Take me with you. Please. I can carry things." : "That's her... from the bottom. Gods.");
+                else if (Data.temper == 1) { Say("Keep her away from me."); if (Data.reaction != (int)Reaction.Attacks) Data.reaction = (int)Reaction.Wary; }
+                else if (Random.value < 0.5f) { Say("The bottom girl. The guards would pay for her. Get them!"); ai.Passive = false; }
+                else Say("Hm. Not today.");
+            }
 
             // meeting the hero
             if (heroDist < 3.2f && Time.time >= nextBark)
@@ -188,7 +239,7 @@ namespace Ashvale.Pit
                     if (arrived)
                     {
                         bool weapon = PitItems.IsWeapon(pickup.item.id);
-                        if (weapon && string.IsNullOrEmpty(Data.mainHand)) Data.mainHand = pickup.item.id; else Data.offHand = pickup.item.id;
+                        if (weapon && string.IsNullOrEmpty(Data.mainHand)) Data.mainHand = pickup.item.id; else PitWorld.AddOff(Data, pickup.item.id);
                         m.World.Data.floorItems.Remove(pickup);
                         m.FloorItemsChanged();
                         doing = Doing.Idle;

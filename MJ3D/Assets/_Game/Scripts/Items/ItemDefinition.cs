@@ -82,6 +82,9 @@ namespace Ashvale.Items
         [Range(0.5f, 4f)] public float range = 1.4f;
         [Tooltip("Uses both hands: the off-hand slot must stay empty.")]
         public bool twoHanded;
+        [Tooltip("A blow's chance to open a bleeding wound (damage over time), e.g. the Pit's glass knife.")]
+        [Range(0f, 1f)] public float bleedChance;
+        [Min(0)] public float bleedPerSecond, bleedSeconds;
 
         [Header("Armor")]
         [Min(0)] public float armor;

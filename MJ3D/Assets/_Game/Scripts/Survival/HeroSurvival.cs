@@ -59,8 +59,16 @@ namespace Ashvale.Survival
         /// tournament came round again; the user, 2026-11-05): hunger and tiredness both stand still while this is on
         /// (the user, 2026-11-06: "the food stops at 50 too").</summary>
         public static bool FatigueHeld;
+        /// <summary>How fast tiredness builds here, against the usual (Chapter VI's Pit, the user 2026-11-07: from rested to
+        /// collapsing in about one of its days).</summary>
+        public static float FatigueRateScale = 1f;
+        /// <summary>Somewhere with no town to rest in: tiredness only builds, and only sleep takes it off (the Pit).</summary>
+        public static bool NoRestHere;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCap() { FatigueCap = 1f; FatigueHeld = false; }
+        static void ResetCap() { FatigueCap = 1f; FatigueHeld = false; FatigueRateScale = 1f; NoRestHere = false; }
+
+        /// <summary>Real seconds from rested to collapsing, at the usual rate (the config's).</summary>
+        public float SecondsToCollapse => config.secondsRestedToCollapse;
 
         void OnEnable() => hero.Revived += OnRevived;
         void OnDisable() => hero.Revived -= OnRevived;
@@ -80,9 +88,10 @@ namespace Ashvale.Survival
             // Vellmark (Chapter V) too, streets and rooms: you tire as you walk the city, a night's sleep at an inn gives it
             // back (the user, 2026-11-01)
             bool city = City.VellmarkManager.Current != null || City.VellmarkInteriors.Current != null;
-            bool resting = (DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null && !city) || hero.InSafeZone;
-            float fatigueRate = FatigueHeld ? 0f : resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate;
-            Needs.Tick(Time.deltaTime, FatigueHeld ? 0f : HungerRate, fatigueRate);
+            // the Pit (Chapter VI) too: you tire on the stone, only sleep gives it back (a bed best) (the user, 2026-11-07)
+            bool resting = !NoRestHere && ((DungeonManager.Current == null && Coast.CoastManager.Current == null && Ghost.GhostShipManager.Current == null && !city) || hero.InSafeZone);
+            float fatigueRate = FatigueHeld ? 0f : resting ? -(DungeonManager.Current == null ? config.townFatigueRecovery : config.campfireFatigueRecovery) : FatigueRate * FatigueRateScale;
+            Needs.Tick(Time.deltaTime * Core.GameSpeed.Factor, FatigueHeld ? 0f : HungerRate, fatigueRate);   // as fast as the clock runs
             if (Needs.Fatigue > FatigueCap) Needs.SetFatigue(FatigueCap);
             if (resting) fatigueWarned = Mathf.Min(fatigueWarned, Level(config.fatigueWarnings, Needs.Fatigue, false));
             UpdatePenalties();

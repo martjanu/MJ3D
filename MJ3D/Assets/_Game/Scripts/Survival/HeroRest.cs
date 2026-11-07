@@ -203,20 +203,24 @@ namespace Ashvale.Survival
 
         /// <summary>Chapter VI: a bed in the Pit (2026-11-06). Nobody is ever far enough away down there for the usual
         /// "enemies too close" check; the danger is being set on in his sleep, which the Pit decides (and wakes him for).</summary>
-        public bool SleepInPit(float hours, string startLine, string endLine)
+        /// <param name="quality">How much of the sleep's rest he gets (1 = a bed; the Pit's bare stone less, the user
+        /// 2026-11-07): the tiredness taken off is scaled by it.</param>
+        public bool SleepInPit(float hours, string startLine, string endLine, float quality = 1f)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
             if (!CanSleep(out why)) { UIMessageEvent.Warn(why); return false; }
             if (!FedForSleep(hours, out why)) { UIMessageEvent.Warn(why); return false; }
-            StartCoroutine(HiddenSleep(hours, false, startLine, endLine));
+            StartCoroutine(HiddenSleep(hours, false, startLine, endLine, quality));
             return true;
         }
 
-        IEnumerator HiddenSleep(float hours, bool autosave, string startLine, string endLine)
+        IEnumerator HiddenSleep(float hours, bool autosave, string startLine, string endLine, float quality = 1f)
         {
             yield return Begin(startLine);
             float before = SleepLeft;
+            float tiredBefore = survival.Needs.Fatigue;
             yield return Nap(hours);
+            if (quality < 0.999f) survival.Needs.SetFatigue(Mathf.Lerp(tiredBefore, survival.Needs.Fatigue, Mathf.Clamp01(quality)));
             float slept = Mathf.Max(0f, before - SleepLeft);
             var wm = Wildwood.WildwoodManager.Current;
             if (wm != null) wm.Slept(slept);
@@ -231,7 +235,7 @@ namespace Ashvale.Survival
 
         public static float HoursUntil(float now, float targetHour) { float h = (targetHour - now + 24f) % 24f; return h < 1f ? h + 24f : h; }
 
-        /// <summary>Sleep in the pitched tent: safe, restores everything, saves, and the tent becomes where you wake after dying out here.</summary>
+        /// <summary>Sleep in the pitched tent: safe, rests you (health only 1 % an hour, as all sleep), saves, and the tent becomes where you wake after dying out here.</summary>
         public bool SleepInTent(Vector3 tentPosition, float hours, bool nap = false)
         {
             if (!CanAct(out var why)) { UIMessageEvent.Warn(why); return false; }
@@ -376,7 +380,8 @@ namespace Ashvale.Survival
             if (sanity != null && HeroSanity.Active) sanity.Calm(HeroSanity.SleepCalm * Mathf.Clamp01(slept / FullRestHours));
             if (ambushed)
             {
-                hero.Damageable.Health.Drain(hero.Damageable.Health.Max * Cfg.ambushDamage);   // from full HP, never lethal
+                var hpPool = hero.Damageable.Health;   // never lethal (sleep no longer fills health first)
+                hpPool.Drain(Mathf.Min(hpPool.Max * Cfg.ambushDamage, hpPool.Current - 1f));
                 message = "Something bit you in your sleep! You wake up hurt.";
             }
             woke?.Invoke();
@@ -399,7 +404,7 @@ namespace Ashvale.Survival
         /// <summary>A sleep of this many hours gives everything back; a shorter nap gives back its share.</summary>
         public const float FullRestHours = 8f;
 
-        /// <summary>A short sleep: energy, health and mana come back in proportion to the hours slept.</summary>
+        /// <summary>A short sleep: energy and mana come back in proportion to the hours slept, health 1 % an hour.</summary>
         IEnumerator Nap(float hours)
         {
             if (hours >= FullRestHours - 0.001f) { yield return SleepCore(hours, 0f); yield break; }
@@ -416,8 +421,22 @@ namespace Ashvale.Survival
             if (hours < want - 0.01f && hours < FullRestHours) { yield return PartialRest(hours); yield break; }   // woken by the daily limit
             SkipHours(hours, Cfg.sleepHungerRate);
             survival.Needs.SetFatigue(fatigueAfter);
-            hero.RestoreAll();
+            SleepMend(hours);
+            hero.Mana.Fill();
+            hero.Stamina.Fill();
             yield return null;
+        }
+
+        /// <summary>Health a night's sleep gives back, per hour slept, as a share of max health: everywhere in the game, sleep
+        /// barely mends wounds (the user, 2026-11-07; a full night of 8 hours = 8 %). Potions, healing and the hero's own
+        /// regeneration while awake do the rest.</summary>
+        public const float SleepHealPerHour = 0.01f;
+
+        void SleepMend(float hours)
+        {
+            if (!hero.IsAlive || hours <= 0f) return;
+            var hp = hero.Damageable.Health;
+            hp.Restore(hp.Max * SleepHealPerHour * hours);
         }
 
         // ---------------- at most 12 hours of sleep in any 24 ----------------
@@ -498,7 +517,7 @@ namespace Ashvale.Survival
             return hours;
         }
 
-        /// <summary>A short sleep: energy, health and mana back in proportion to the hours slept (already taken from the allowance).</summary>
+        /// <summary>A short sleep: energy and mana back in proportion to the hours slept, health 1 % an hour (already taken from the allowance).</summary>
         IEnumerator PartialRest(float hours)
         {
             float k = Mathf.Clamp01(hours / FullRestHours);
@@ -506,7 +525,7 @@ namespace Ashvale.Survival
             survival.Needs.SetFatigue(Mathf.Max(0f, survival.Needs.Fatigue - k));
             if (hero.IsAlive)
             {
-                hero.Damageable.Health.Restore(hero.Damageable.Health.Max * k);
+                SleepMend(hours);
                 hero.Mana.Restore(hero.Mana.Max * k);
                 hero.Stamina.Fill();
             }

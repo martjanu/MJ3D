@@ -180,9 +180,15 @@ namespace Ashvale.EditorTools
             return Graph("dlg_pit_corvin",
                 N("after", "You brought someone up with you. I can see it in your face. Go — while the two of you still can.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.NyxUp) }),
+                // unfed for a week he grows weak, and dies if nobody feeds him (2026-11-07, the user; PitWorld.CorvinAges)
+                N("weak", "...You. Good. I haven't eaten in days, lad. The slab's no use to an old man; they push me off it. A portion would keep me going.", true,
+                  new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin), C(ConditionKind.FlagSet, PitStory.CorvinWeakFlag) },
+                  Ch("Here. Eat something.", null, null, E(EffectKind.Custom, "corvin_feed")),
+                  Ch("That rope on your belt — would you part with it?", "rope", new[] { C(ConditionKind.FlagNotSet, PitStory.GotRope) }),
+                  Ch("I'm sorry. Not now.", null)),
                 N("again", "Still breathing? Good. Down is the only way the slab goes. Ride it, if you've the stomach.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin) },
-                  Ch("When does the slab come?", "slab"),
+                  Ch("Here, have something to eat.", null, null, E(EffectKind.Custom, "corvin_feed")),
                   Ch("That rope on your belt — would you part with it?", "rope", new[] { C(ConditionKind.FlagNotSet, PitStory.GotRope) }),
                   Ch("What did you say was at the bottom?", "bottom"), Ch("Farewell.", null)),
                 // his rope and hook for two portions of food (2026-11-06, the user; PitStory.TradeRope)
@@ -354,9 +360,17 @@ namespace Ashvale.EditorTools
             Weapon(db, "pit_shiv", "Shiv", "A spoon handle ground to a point on the stone. Quick, and it doesn't reach far.", 5f, 0.6f, 1.2f, new Color(0.62f, 0.62f, 0.6f), "SH");
             Weapon(db, "pit_bone_club", "Bone club", "A thighbone. Heavy at one end. Nobody asks whose.", 7f, 1.1f, 1.4f, new Color(0.85f, 0.8f, 0.68f), "BC");
             Weapon(db, "pit_chain", "Length of chain", "A few rusted links wrenched off the wall. Swung, it reaches further than a blade.", 6f, 0.9f, 1.9f, new Color(0.35f, 0.3f, 0.27f), "CH");
+            // 2026-11-07, the user: more of them, carried by prisoners and traded (never on the platform)
+            var knife = Weapon(db, "pit_glass_knife", "Glass knife", "A long shard of a broken jug, its broad end bound in rag. Fast, short, and the wounds it leaves keep bleeding.", 6f, 0.55f, 1.1f, new Color(0.62f, 0.74f, 0.7f), "GK");
+            knife.bleedChance = 0.3f; knife.bleedPerSecond = 2f; knife.bleedSeconds = 4f; EditorUtility.SetDirty(knife);
+            Weapon(db, "pit_bone_spear", "Bone spear", "Two long bones lashed end to end, a split one ground to a point. It keeps them at arm's length and then some.", 8f, 1.2f, 2.3f, new Color(0.82f, 0.78f, 0.66f), "SP");
+            Weapon(db, "pit_chain_flail", "Chain flail", "A stick, a length of chain, a stone tied at its end. Slow to swing, and nothing in the Pit hits harder.", 10f, 1.5f, 1.9f, new Color(0.4f, 0.38f, 0.35f), "FL");
+            var lid = Weapon(db, "pit_pot_lid", "Pot lid", "The dented iron lid of a cook pot, held by its knob. In the off hand it takes the worst out of a blow (a quarter less harm).", 0f, 1f, 1.4f, new Color(0.45f, 0.3f, 0.22f), "LD");
+            lid.category = ItemCategory.Armor; lid.slot = EquipSlot.OffHand; EditorUtility.SetDirty(lid);
+            AssetDatabase.SaveAssets();
         }
 
-        static void Weapon(GameDatabase db, string id, string name, string desc, float damage, float interval, float range, Color color, string label)
+        static ItemDefinition Weapon(GameDatabase db, string id, string name, string desc, float damage, float interval, float range, Color color, string label)
         {
             string path = ItemDir + "/" + id + ".asset";
             var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(path);
@@ -367,13 +381,14 @@ namespace Ashvale.EditorTools
             d.value = 0; d.weight = 0.5f; d.maxStack = 1; d.maxDurability = 0f; d.canRollRarity = false;
             d.iconColor = color; d.shortLabel = label;
             EditorUtility.SetDirty(d);
-            if (db == null) return;
+            if (db == null) return d;
             var so = new SerializedObject(db);
             var items = so.FindProperty("items");
-            for (int i = 0; i < items.arraySize; i++) if (items.GetArrayElementAtIndex(i).objectReferenceValue == d) return;
+            for (int i = 0; i < items.arraySize; i++) if (items.GetArrayElementAtIndex(i).objectReferenceValue == d) return d;
             items.arraySize++;
             items.GetArrayElementAtIndex(items.arraySize - 1).objectReferenceValue = d;
             so.ApplyModifiedPropertiesWithoutUndo();
+            return d;
         }
 
         /// <summary>The poison gauge's icon (Resources/HudIcons/hud_poison.png): a sickly green drop with two bubbles and a

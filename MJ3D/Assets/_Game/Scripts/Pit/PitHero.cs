@@ -59,8 +59,9 @@ namespace Ashvale.Pit
                     Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.6f, 1.2f);
                     break;
                 case PitUse.Antidote:
-                    if (pz != null) pz.Cure(tuning.antidoteCure);
-                    UIMessageEvent.Show("Bitter. The sickness in you eases.", new Color(0.6f, 0.85f, 0.5f));
+                    float cure = id == PitWorld.PureAntidote ? PitWorld.PureCure : id == PitWorld.BitterMoss ? PitWorld.MossCure : tuning.antidoteCure;
+                    if (pz != null) pz.Cure(cure);
+                    UIMessageEvent.Show(id == PitWorld.PureAntidote ? "Clear and cold. The poison drains out of you, all of it." : id == PitWorld.BitterMoss ? "You chew the moss. Bitter as bile — the sickness eases a little." : "Bitter. The sickness in you eases.", new Color(0.6f, 0.85f, 0.5f));
                     break;
                 case PitUse.Heal:
                     hero.Damageable.Health.Restore(hero.Damageable.Health.Max * tuning.potionHeal);
@@ -151,13 +152,22 @@ namespace Ashvale.Pit
             if (held == null) return;
             held.Hold(PitItems.IsEmpty(data.heroMain) ? default(HeldGear.Held) : PitKit.Held(data.heroMain.id),
                       PitItems.IsEmpty(data.heroOff) ? default(HeldGear.Held) : PitKit.Held(data.heroOff.id));
+            // the pot lid in the off hand takes a quarter off every blow (2026-11-07)
+            hero.Damageable.DamageTakenFactor = !PitItems.IsEmpty(data.heroOff) && data.heroOff.id == PitWorld.PotLid ? 0.75f : 1f;
         }
+
+        /// <summary>Wading a flooded floor (2026-11-07): 0.7 of his speed, splashing (<see cref="PitFloors"/>); 1 elsewhere.</summary>
+        public static float WaterSlow = 1f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetWater() => WaterSlow = 1f;
 
         /// <summary>Out of the Pit: the hands show the worn gear again.</summary>
         public static void StopHands(Hero hero)
         {
             var held = hero != null ? hero.GetComponent<HeldGear>() : null;
             if (held != null) held.StopHolding();
+            if (hero != null && hero.Damageable != null) hero.Damageable.DamageTakenFactor = 1f;
+            WaterSlow = 1f;
         }
     }
 }

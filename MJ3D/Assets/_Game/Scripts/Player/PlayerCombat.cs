@@ -133,6 +133,9 @@ namespace Ashvale.Player
             info.critChance = CritChance;
             info.critMultiplier = cfg.critMultiplier;
             info.knockback = cfg.attackKnockback;
+            // a blade that opens wounds (Chapter VI's glass knife): now and then the blow bleeds
+            var wd = inventory.Gear != null && inventory.Gear.Weapon != null ? inventory.Gear.Weapon.Definition : null;
+            if (wd != null && wd.bleedChance > 0f && Random.value < wd.bleedChance) { info.poisonPerSecond = wd.bleedPerSecond; info.poisonSeconds = wd.bleedSeconds; }
             var r = target.ApplyDamage(info);
             if (!r.immune) inventory.OnWeaponHit();
             if (r.crit && CameraSystem.IsoCameraRig.Main != null) CameraSystem.IsoCameraRig.Main.AddTrauma(0.15f);
