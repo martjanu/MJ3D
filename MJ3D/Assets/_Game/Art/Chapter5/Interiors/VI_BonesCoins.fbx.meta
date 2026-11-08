@@ -3,10 +3,15 @@ guid: 8cb59500087f6194395d2ac734346afd
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Gold
+    second: {fileID: 2100000, guid: 60ab5c4e0ba3f5444ae717490b0ce0cb, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

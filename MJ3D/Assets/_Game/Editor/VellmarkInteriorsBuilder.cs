@@ -508,7 +508,7 @@ namespace Ashvale.EditorTools
             // Bones: the night's gamblers
             Visitor("bones", "bones_mags", "Lucky Mags", "Gambler", "commoner_f", "watching the dice", 0f, 3f, 21f, 24f);
             Visitor("bones", "bones_fenn", "Fenn Doyle", "Gambler", "sailor", "losing his pay", 0f, 5f, 20.5f, 24f);
-            Visitor("bones", "bones_sorrel", "Master Sorrel", "Gambler", "noble_m", "betting big", 22f, 24f, 0f, 2f);
+            Visitor("bones", "bones_sorrel", "Master Sorrel", "Gambler", "noble_m", "betting big", 0f, 2f, 22f, 24f);
         }
 
         static void People(Room r)

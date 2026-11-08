@@ -98,7 +98,12 @@ namespace Ashvale.EditorTools
             // the doorman's place, beside the steps
             var spots = root.Find("Spots");
             if (spots != null) VellmarkAct2.Spot(spots, DoorSpot, at + yaw * new Vector3(1.6f, 0f, 1.2f), at + front3(front) * 4f);
-            var doorman = DoormanDef();
+            // by day he sleeps it off at home: the nearest Rookery house door (a city spot, so the spawner keeps him)
+            string home = DoorSpot; float hd = float.MaxValue;
+            foreach (var spot in Object.FindObjectsByType<NpcSpot>(FindObjectsSortMode.None))
+                if (spot.id != null && spot.id.StartsWith("vm_door_") && spot.gameObject.scene == root.gameObject.scene)
+                { float dd = Vector3.Distance(spot.transform.position, at); if (dd < hd) { hd = dd; home = spot.id; } }
+            var doorman = DoormanDef(home);
             var spawner = Object.FindFirstObjectByType<NpcSpawner>();
             if (spawner != null && spawner.gameObject.scene == root.gameObject.scene) VellmarkAct2.AddResidents(spawner, new List<NpcDefinition> { doorman });
             Debug.Log("[Bones] the cellar door at " + at);
@@ -106,7 +111,7 @@ namespace Ashvale.EditorTools
 
         static Vector3 front3(Vector2 f) => new Vector3(f.x, 0f, f.y);
 
-        static NpcDefinition DoormanDef()
+        static NpcDefinition DoormanDef(string home)
         {
             var g = VellmarkAct2.Graph("c5_bones_doorman",
                 VellmarkAct2.Node("night", true, null,
@@ -117,7 +122,7 @@ namespace Ashvale.EditorTools
                     "Bones. Two dice against the house, higher wins, ties to the house. Raise, stay or fold after your throw. Vesper Kine runs the place — pay her and she'll let you run a table yourself.",
                     VellmarkAct2.Choice("Goodbye.", "")));
             var d = VellmarkAct2.Person("bones_doorman", "Grub", "Doorman", "warrior_b", g, null,
-                0f, DoorSpot, "minding the cellar door", 6.5f, "vm_vis_away", "asleep somewhere", 19.5f, DoorSpot, "minding the cellar door");
+                0f, DoorSpot, "minding the cellar door", 6.5f, home, "asleep at home", 19.5f, DoorSpot, "minding the cellar door");
             return d;
         }
 

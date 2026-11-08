@@ -883,6 +883,27 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void Prisoners_GetStrongerByZone_OnTopOfTheDepthCurve()
+        {
+            var w = NewWorld(3);
+            // one floor in each zone: health and damage over the plain depth curve
+            int[] floors = { 6, 20, 40, 70 };
+            float[] hp = { 1.25f, 1.40f, 1.60f, 2.00f }, dmg = { 1.25f, 1.35f, 1.50f, 1.75f };
+            for (int i = 0; i < floors.Length; i++)
+            {
+                Assert.AreEqual(hp[i], w.HealthFactor(floors[i]) / w.Toughness(floors[i]), 0.001f, "health, floor " + floors[i]);
+                Assert.AreEqual(dmg[i], w.DamageFactor(floors[i]) / w.Toughness(floors[i]), 0.001f, "damage, floor " + floors[i]);
+            }
+            // steps at the zone edges, read from the Pit's own zone bounds
+            Assert.AreEqual(1.25f, w.HealthFactor(w.Tuning.ledgeEnd) / w.Toughness(w.Tuning.ledgeEnd), 0.001f);
+            Assert.AreEqual(1.40f, w.HealthFactor(w.Tuning.ledgeEnd + 1) / w.Toughness(w.Tuning.ledgeEnd + 1), 0.001f);
+            Assert.AreEqual(1.25f, w.HealthFactor(1), 0.001f);
+            Assert.AreEqual(1.25f, w.DamageFactor(1), 0.001f);
+            Assert.AreEqual(3.6f, w.HealthFactor(80), 0.001f);
+            Assert.AreEqual(3.15f, w.DamageFactor(80), 0.001f);
+        }
+
+        [Test]
         public void GasFloors_FollowTheOrder_ThenGoRandom_NeverWhereHeIs()
         {
             var w = NewWorld(4242);

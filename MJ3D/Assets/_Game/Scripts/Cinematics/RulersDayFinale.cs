@@ -219,8 +219,8 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.Lever, 1f, 0.55f, gateAt);
             yield return Cutscene.Wait(0.3f);
             AudioDirector.Play(SfxKind.Creak, 0.9f, 0.7f, gateAt);
-            StartCoroutine(cs.Shot(() => heroAt - fwd * 1.6f + side * 1.2f + Vector3.up * 1.7f, () => heroAt - fwd * 1.3f + side * 1.0f + Vector3.up * 1.6f,
-                                   () => Head(hask, 1.1f), () => Head(hask, 1.1f), 42f, 38f, 3f, 0.002f));
+            StartCoroutine(cs.Shot(() => heroAt - fwd * 3.4f + side * 1.3f + Vector3.up * 2.9f, () => heroAt - fwd * 3.0f + side * 1.1f + Vector3.up * 2.7f,
+                                   () => Head(hask, 1.0f), () => Head(hask, 1.0f), 40f, 36f, 3f, 0.002f));
             Face(hero, beyond);
             StartCoroutine(Walk(gateGuard, gateGuard.position, Ground(heroAt + fwd * 1.3f + side * 0.9f), 1.2f));
             yield return Walk(hask, beyond, Ground(heroAt + fwd * 1.0f), 1.2f);
@@ -233,21 +233,27 @@ namespace Ashvale.Cinematics
                 AudioDirector.Play(SfxKind.StepStone, 0.8f, 0.9f + i * 0.05f, guards[i].position);
             }
             StartCoroutine(DownTheLadder(onLadder, rungs - toWall * 0.35f, ladderFoot, heroAt));
-            StartCoroutine(cs.Shot(() => gateAt + side * 1.6f + Vector3.up * 2.4f, () => gateAt + side * 1.4f + Vector3.up * 2.2f,
-                                   () => heroAt - fwd * 4f + Vector3.up * 1.2f, () => heroAt - fwd * 2f + Vector3.up * 1.1f, 46f, 42f, 2.6f, 0.004f));
+            StartCoroutine(cs.Shot(() => heroAt + fwd * 0.6f + side * 0.7f + Vector3.up * 3.8f, () => heroAt + fwd * 0.4f + side * 0.6f + Vector3.up * 3.6f,
+                                   () => heroAt - fwd * 3.5f + Vector3.up * 0.8f, () => heroAt - fwd * 2.5f + Vector3.up * 0.8f, 46f, 42f, 2.6f, 0.004f));
             yield return cs.Say("City Guard", "Got him! Hold the end of the alley!", 0.9f, 0.4f);
             // 4 — he tries to break through them; they bring him down
             yield return Walk(hero, heroAt, Ground(heroAt - fwd * 1.0f), 0.35f);
             Player.AnimCue.Fire(guards[0], "Attack");
             AudioDirector.Play(SfxKind.HitPhysical, 1f, 0.7f, heroAt); cs.Shake(0.3f);
-            Player.AnimCue.Fire(hero, "Die");
+            Player.AnimCue.Fire(hero, "Sit");   // forced down onto the stones (a death fall would throw him out of the shot)
             AudioDirector.Play(SfxKind.ChainRattle, 0.9f, 1.0f, heroAt);
             yield return Cutscene.Wait(0.6f);
-            yield return cs.Say("City Guard", "Down! Keep him down!", 0.95f, 0.4f);
+            yield return cs.Say("City Guard", "Hold him! Hold him there!", 0.95f, 0.4f);
             Vector3 downAt = hero.position;
-            StartCoroutine(cs.Shot(() => downAt + side * 1.8f - fwd * 0.4f + Vector3.up * 1.2f, () => downAt + side * 1.6f - fwd * 0.3f + Vector3.up * 1.1f,
-                                   () => downAt + Vector3.up * 0.5f, () => downAt + Vector3.up * 0.6f, 40f, 36f, 9f, 0.002f));
-            yield return Walk(hask, hask.position, Ground(downAt + fwd * 0.9f), 0.8f);
+            // they stand back in a ring round him (spears down at him), so he can be seen on the stones
+            Vector3[] ring = { (side - fwd * 0.4f).normalized, (-side - fwd * 0.4f).normalized, (-side + fwd * 0.7f).normalized };   // to his sides: the open end stays clear for the camera
+            for (int i = 0; i < guards.Count; i++) { StartCoroutine(Walk(guards[i], guards[i].position, Ground(downAt + ring[i] * 1.6f), 0.5f)); }
+            StartCoroutine(cs.Shot(() => downAt - fwd * 3.0f + side * 0.3f + Vector3.up * 3.2f, () => downAt - fwd * 2.7f + side * 0.3f + Vector3.up * 3.0f,
+                                   () => downAt + Vector3.up * 0.5f, () => downAt + Vector3.up * 0.6f, 42f, 38f, 9f, 0.002f));   // from the open end of the alley, over his head; the captain beyond him
+            yield return Cutscene.Wait(0.5f);
+            foreach (var g in guards) Face(g, downAt);
+            yield return Walk(hask, hask.position, Ground(downAt + fwd * 0.6f + side * 1.0f), 0.8f);
+            Face(hask, downAt);
             yield return cs.Say(heroName, "I didn't know. He was chained under the sea — I set him free. I didn't know who he was!", HeroPitch, 0.5f);
             yield return cs.Say(Hask, "Maybe so. Then say it to the magistrate. Twenty years I've kept this city's law, and I don't hang anyone in the street.", hp, 0.6f);
             // 5 — irons, properly this time: wrists and ankles
@@ -258,11 +264,14 @@ namespace Ashvale.Cinematics
             AudioDirector.Play(SfxKind.Coin, 0.6f, 0.8f, downAt);
             yield return Cutscene.Wait(0.3f);
             AudioDirector.Play(SfxKind.Place, 0.7f, 0.9f, downAt);
-            Player.AnimCue.Fire(hero, "Revive");   // hauled to his feet
+            Player.AnimCue.Fire(hero, "Stand");   // hauled to his feet
             yield return Cutscene.Wait(1.0f);
             yield return cs.Fade(Color.black, 1f, 1.0f);
 
-            // 6 — marched out of the alley to the prisoners' cart waiting in the street, and away to the Pit
+            // 6 — that night: marched out of the alley to the prisoners' cart waiting in the street, and away to the Pit
+            DayNightLighting.OverrideHour = 22.5f;
+            AudioDirector.MusicOverride = MusicKind.VellmarkNight;
+            yield return cs.Title("That night", "", 1.4f);
             onLadder.gameObject.SetActive(false); gateGuard.gameObject.SetActive(false);
             Vector3 mouth = Ground(haskFrom - fwd * 3f);
             Vector3 cartAt = Ground(mouth - fwd * 3.5f);
@@ -276,9 +285,12 @@ namespace Ashvale.Cinematics
             guards[0].position = Ground(heroStart + side * 0.8f); guards[1].position = Ground(heroStart - side * 0.8f);
             guards[2].position = Ground(heroStart + fwd * 1.0f);
             foreach (var g in guards) Face(g, cartAt);
+            Lantern(guards[2], 2.0f);   // the night's only light: a guard's lantern, and one hung on the cart
+            if (cart != null) Lantern(cart, 2.6f);
             StartCoroutine(cs.Fade(Color.black, 0f, 1.0f));
-            StartCoroutine(cs.Shot(() => mouth + side * 4.5f - fwd * 1f + Vector3.up * 2.6f, () => mouth + side * 4f - fwd * 2f + Vector3.up * 2.4f,
-                                   () => heroStart + Vector3.up, () => cartAt + Vector3.up, 46f, 42f, 6f, 0.002f));
+            // behind them down the alley (it's open: they walk it), toward the cart waiting in the street
+            StartCoroutine(cs.Shot(() => heroStart + fwd * 3.2f + side * 0.5f + Vector3.up * 2.8f, () => cartAt + fwd * 5.5f + side * 0.4f + Vector3.up * 2.8f,
+                                   () => heroStart + Vector3.up, () => cartAt + Vector3.up * 1.2f, 46f, 44f, 3.2f, 0.002f));
             StartCoroutine(Walk(guards[0], guards[0].position, Ground(cartAt + fwd * 1.6f + side * 0.9f), 3.2f));
             StartCoroutine(Walk(guards[1], guards[1].position, Ground(cartAt + fwd * 1.6f - side * 0.9f), 3.2f));
             StartCoroutine(Walk(guards[2], guards[2].position, Ground(cartAt + fwd * 2.4f), 3.2f));
@@ -297,8 +309,8 @@ namespace Ashvale.Cinematics
                 WagonGait.On(cart.gameObject);
                 guards[2].SetParent(cart, true);
                 Vector3 cartFrom = cart.position, cartTo = Ground(cartFrom - fwd * 14f);
-                StartCoroutine(cs.Shot(() => cartFrom + side * 5f + Vector3.up * 2.4f, () => cartFrom + side * 4.5f - fwd * 3f + Vector3.up * 2.2f,
-                                       () => cart.position + Vector3.up, () => cart.position + Vector3.up, 46f, 44f, 4.5f, 0.002f));
+                StartCoroutine(cs.Shot(() => cartFrom + fwd * 7f + side * 0.6f + Vector3.up * 3.0f, () => cartFrom + fwd * 7f + side * 0.6f + Vector3.up * 3.2f,
+                                       () => cart.position + Vector3.up, () => cart.position + Vector3.up, 44f, 40f, 4.5f, 0.002f));   // from the alley's mouth: the cart rolls away down the street
                 for (float t = 0f; t < 4.5f; t += Time.unscaledDeltaTime) { cart.position = Ground(Vector3.Lerp(cartFrom, cartTo, t / 4.5f)); yield return null; }
             }
             yield return cs.Fade(Color.black, 1f, 1.2f);
@@ -323,6 +335,14 @@ namespace Ashvale.Cinematics
             yield return cs.Say(OpponentIntroCutscene.Herald, "The festival is ended! The gates are shut till the Sword of the Three is found!", hep, 0.8f);
             yield return cs.Fade(Color.black, 1f, 1.4f);
             yield return cs.Title("Chapter V", "The Fall", 2.6f);
+        }
+
+        /// <summary>A warm lantern light carried by someone (or hung on the cart), for the night shots.</summary>
+        static void Lantern(Transform on, float height)
+        {
+            var l = new GameObject("Lantern").AddComponent<Light>();
+            l.transform.SetParent(on, false); l.transform.localPosition = new Vector3(0.3f, height, 0.2f);
+            l.type = LightType.Point; l.range = 11f; l.intensity = 3.2f; l.color = new Color(1f, 0.72f, 0.4f); l.shadows = LightShadows.None;
         }
 
         /// <summary>Marched between the guards: boots, and the chain between his ankles.</summary>

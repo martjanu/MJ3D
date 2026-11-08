@@ -96,11 +96,12 @@ namespace Ashvale.Cinematics
         }
     }
 
-    /// <summary>6.0b The ride in: Hask, the cart, the small stone house, a joke, a cudgel, black.</summary>
+    /// <summary>6.0b The ride in, the same night Chapter V's "Taken" sends the cart out (the Chapter V session, 2026-11-08):
+    /// in the dark, chained wrists and ankles, his gear gone to the Watch. Hask, the small stone house, a joke, a cudgel, black.</summary>
     public class PitRideScene : PitScene
     {
         public static void Play(bool chain = false) { PitOpening.Chain = chain; Launch<PitRideScene>("The Ride In"); }
-        protected override float FillLight => 0.5f;   // dusk outside, not the depth's dark
+        protected override float FillLight => 0.45f;   // night outside, not the depth's dark: enough to read faces
         GameObject road;
 
         protected override IEnumerator Run()
@@ -109,12 +110,12 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             road = PitOpening.Set("Prison Road");
             if (road == null) yield break;
-            // the open air at dusk, for the length of the scene: the Pit's own lights muted (DarkSet, put back after),
-            // then the road's own sun, a dusk sky and a brighter ambient
+            // the open air at night, for the length of the scene: the Pit's own lights muted (DarkSet, put back after),
+            // then the road's own moon, a night sky and a cold ambient; the lamp at the door the one warm light
             cs.DarkSet(true);
             road.SetActive(true);
-            RenderSettings.ambientLight = new Color(0.32f, 0.3f, 0.34f);
-            if (cs.Cam != null) cs.Cam.backgroundColor = new Color(0.34f, 0.28f, 0.3f);
+            RenderSettings.ambientLight = new Color(0.11f, 0.12f, 0.17f);
+            if (cs.Cam != null) cs.Cam.backgroundColor = new Color(0.03f, 0.04f, 0.07f);
             yield return null;
             Vector3 o = road.transform.position;
             Vector3 door = o + new Vector3(0f, 0f, 64f - 2.6f);
@@ -127,7 +128,8 @@ namespace Ashvale.Cinematics
             var cart = Instantiate(w, o + new Vector3(0f, 0f, 4f), Quaternion.LookRotation(Vector3.forward)).transform;
             cart.SetParent(actors, true);
             WagonGait.On(cart.gameObject);
-            var hero = HeroActor(cart.position);
+            var hero = Actor("HeroVisual", heroName, cart.position, Color.white);   // as he was taken: nothing in his hands, nothing worn
+            StartCoroutine(Irons(cart));
             hero.SetParent(cart, true); hero.localPosition = new Vector3(0f, 0.9f, -1.0f); hero.localRotation = Quaternion.Euler(0f, 180f, 0f);
             var hask = Actor(Resources.Load<GameObject>("Visuals/V5_hask") != null ? "V5_hask" : "V5_guard", CaptureCutscene.Hask, o + new Vector3(1.6f, 0f, 4.4f), Color.white);
             var guard = Actor("V5_guard", "Guard", o + new Vector3(-1.4f, 0f, 2.4f), Color.white);
@@ -144,7 +146,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => cart.position + new Vector3(0.6f, 3.8f, -4.5f), () => cart.position + new Vector3(0.4f, 3.4f, -3.6f), () => door + Up(1.6f), () => door + Up(1.4f), 42f, 38f, 5f, 0.003f));   // high, from behind the cart: the road, the house at its end
             yield return Cutscene.Wait(1.4f);
             yield return cs.Say(heroName, "That's it? That's the great Pit? I've seen bigger privies.", HeroPitch, 0.6f);
-            StartCoroutine(cs.Shot(() => hask.position + new Vector3(3.6f, 1.8f, 1.2f), () => hask.position + new Vector3(3.2f, 1.7f, 1.4f), () => hask.position + Up(1.2f), () => hask.position + Up(1.2f), 36f, 34f, 4f, 0.003f));   // from his side of the road: Hask, the cart behind him
+            StartCoroutine(cs.Shot(() => hask.position + hask.forward * 3.4f + hask.right * 1.4f + Up(1.7f), () => hask.position + hask.forward * 3.0f + hask.right * 1.2f + Up(1.6f), () => hask.position + Up(1.2f), () => hask.position + Up(1.2f), 36f, 34f, 4f, 0.003f));   // ahead of him as he walks: his face, the cart behind
             yield return cs.Say(CaptureCutscene.Hask, "Don't judge it by the house. The house is only the lid. Everything else goes down.", 0.85f, 0.6f);
             yield return cs.Say(CaptureCutscene.Hask, "Eighty floors, they say. Nobody's come up to tell us if that's true.", 0.85f, 1.0f);
             // the door: the cart stops, a guard steps up behind him
@@ -163,6 +165,19 @@ namespace Ashvale.Cinematics
             cs.SetVeil(Color.black, 1f);   // the blow: black at once
             AudioDirector.Play(SfxKind.Thud, 0.8f, 0.8f, hero.position);
             yield return Cutscene.Wait(1.6f);
+        }
+
+        /// <summary>His chains, rattling with the cart's every jolt while it rolls.</summary>
+        IEnumerator Irons(Transform cart)
+        {
+            Vector3 last = cart.position;
+            while (cart != null)
+            {
+                yield return Cutscene.Wait(Random.Range(0.6f, 1.1f));
+                if (cart == null) yield break;
+                if ((cart.position - last).sqrMagnitude > 0.01f) AudioDirector.Play(SfxKind.ChainRattle, 0.35f, Random.Range(1.2f, 1.4f), cart.position);
+                last = cart.position;
+            }
         }
 
         IEnumerator Roll(Transform t, Vector3 from, Vector3 to, float seconds)

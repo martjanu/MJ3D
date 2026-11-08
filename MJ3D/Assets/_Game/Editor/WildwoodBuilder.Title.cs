@@ -9,7 +9,7 @@ namespace Ashvale.EditorTools
 {
     /// <summary>
     /// The title menu's backdrop for a Chapter VII save (backlog 67, 2026-11-08): a real night over the Wildwood, seen
-    /// from a fixed camera high over the forest (<see cref="WildwoodTitleView"/>, about 25° down). The great road runs
+    /// from a fixed camera high over the forest (<see cref="WildwoodTitleView"/>, about 20° down). The great road runs
     /// through the middle toward the horizon with travellers on it (two covered wagons with lanterns, two wardens with
     /// torches, a traveller with a lantern, a tracker and his hound with a torch: <see cref="TitleRoadTraveller"/>), forest
     /// on both sides, and the Greyspine's snowy ridges far off under the stars. A scene of its own, scenery only: the
@@ -157,7 +157,7 @@ namespace Ashvale.EditorTools
             Add("Tracker's Hound", null, "Hound", new Color(0.45f, 0.34f, 0.24f), TitleRoadTraveller.Lamp.None, 1.5f, 261.6f, false, 0.7f);
         }
 
-        /// <summary>The Greyspine on the horizon: a band of faceted ridges 1.4–2.6 km off, rock below and snow on the
+        /// <summary>The Greyspine on the horizon: a band of faceted ridges (up to about 330 m) 1.4–2.6 km off, rock below and snow on the
         /// heights, in one mesh (two materials), saved as an asset.</summary>
         static void TitleMountains(Transform parent)
         {
@@ -167,6 +167,10 @@ namespace Ashvale.EditorTools
             else AssetDatabase.CreateAsset(mesh, TitleMountainMesh);
             var rock = BuilderUtil.LitMaterial(MatDir + "/WW Title Mountain Rock.mat", new Color(0.3f, 0.32f, 0.38f), 0.05f);
             var snow = BuilderUtil.LitMaterial(MatDir + "/WW Title Mountain Snow.mat", new Color(0.86f, 0.9f, 0.98f), 0.25f);
+            // the snow keeps a faint glow of its own under the moon, so the peaks read through the night haze
+            snow.EnableKeyword("_EMISSION"); snow.SetColor("_EmissionColor", new Color(0.07f, 0.08f, 0.11f));
+            snow.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            EditorUtility.SetDirty(snow);
             var go = new GameObject("Greyspine");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -196,7 +200,7 @@ namespace Ashvale.EditorTools
                     ridge /= sum;
                     float rise = Mathf.SmoothStep(0f, 1f, (z - z0) / ((z1 - z0) * 0.45f));
                     float sides = 1f - 0.35f * Mathf.Abs(x) / x1;
-                    h[i, j] = (60f + ridge * 520f) * rise * sides;
+                    h[i, j] = (30f + ridge * 300f) * rise * sides;
                 }
             var verts = new List<Vector3>();
             var rockTris = new List<int>();
@@ -205,7 +209,7 @@ namespace Ashvale.EditorTools
             {
                 Vector3 nrm = Vector3.Cross(b - a, c - a).normalized;
                 float top = Mathf.Max(a.y, Mathf.Max(b.y, c.y));
-                bool snowy = top > 330f || (top > 220f && nrm.y > 0.62f);
+                bool snowy = top > 190f || (top > 130f && nrm.y > 0.62f);
                 int k = verts.Count;
                 verts.Add(a); verts.Add(b); verts.Add(c);
                 var list = snowy ? snowTris : rockTris;

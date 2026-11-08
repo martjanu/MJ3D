@@ -352,6 +352,8 @@ namespace Ashvale.Cinematics
             for (float t = 0f; t < 1.1f && crown != null; t += Time.unscaledDeltaTime) { crown.position = Vector3.Lerp(c + Up(0.2f), crownAt + Up(0.12f), t / 1.1f); crown.Rotate(Vector3.right, 360f * Time.unscaledDeltaTime, Space.Self); yield return null; }
             AudioDirector.Play(SfxKind.Coin, 0.7f, 0.5f, crownAt);
             yield return cs.Say("Nyx", "She never wore it.", NyxPitch, 0.6f);
+            // from the side: the low crown shot stood where the hero walks in to pick it up (the camera ended up inside him)
+            StartCoroutine(cs.Shot(() => crownAt + right * 2.6f - n * 0.6f + Up(1.3f), () => crownAt + right * 2.3f - n * 0.5f + Up(1.2f), () => crownAt - n * 0.3f + Up(0.6f), () => crownAt - n * 0.3f + Up(0.7f), 38f, 34f, 2.2f, 0.001f));
             yield return Walk(hero, hero.position, crownAt - n * 0.5f, 0.8f);
             Player.AnimCue.Fire(hero, "PickUp", "Interact");   // the crown, off the floor
             yield return Cutscene.Wait(0.6f);

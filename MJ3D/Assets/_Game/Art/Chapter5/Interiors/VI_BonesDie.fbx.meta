@@ -3,10 +3,25 @@ guid: cda998004c3f90c49b45b782ef775b33
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Bone
+    second: {fileID: 2100000, guid: 176e33f3986696d4a9539e3f84893a8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Ink
+    second: {fileID: 2100000, guid: 84919a0571f541e4bb29883aece3e147, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Red
+    second: {fileID: 2100000, guid: 5c561b3bf631b5f4a996d198dfee37e5, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

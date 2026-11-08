@@ -14,7 +14,7 @@ namespace Ashvale.City
         public static readonly string[] Rooms = { "harbour_inn", "market_inn", "guild_inn", "grand_hotel", "flophouse", "cathedral", "cityhall", "magistracy", "warehouses", "smithy", "guild", "bones" };
 
         /// <summary>Waiting for you outside whatever their schedule says (a quest sends you to them there).</summary>
-        static readonly string[] StayOutside = { "npc_c5_lord_varne" };
+        static readonly string[] StayOutside = { "npc_c5_lord_varne", "npc_c5_bones_doorman" };   // Bones' doorman minds the cellar door from outside
 
         /// <summary>The room a door spot ("vm_&lt;landmark&gt;_door") opens into, or null.</summary>
         public static string RoomOfDoor(string spotId)

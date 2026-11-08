@@ -436,7 +436,7 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(WildwoodTitleScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             yield return null;
-            // backlog 67: a fixed look from high over the forest, about 25° down the great road, the Greyspine on the horizon
+            // backlog 67: a fixed look from high over the forest, about 20° down the great road, the Greyspine on the horizon
             still = true; fixedView = true;
             stillAt = WildwoodTitleView.Eye;
             stillLook = WildwoodTitleView.Look;
@@ -444,7 +444,7 @@ namespace Ashvale.World
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.reflectionIntensity = 0.12f;
             SkyDome.TitleSky = WildwoodTitleView.Sky;
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; cam.farClipPlane = 3400f; }
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; cam.farClipPlane = 3400f; cam.fieldOfView = WildwoodTitleView.FieldOfView; }
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;

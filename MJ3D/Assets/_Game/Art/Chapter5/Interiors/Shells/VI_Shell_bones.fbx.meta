@@ -3,10 +3,50 @@ guid: 2ec694f5d4d67644cac478345e8257f1
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_BrickDark
+    second: {fileID: 2100000, guid: 2dda3afdcfdb98f409a409fbe08337a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_BrickSoot
+    second: {fileID: 2100000, guid: a942737f3b7f2a24e9f67a8975e4b3cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Damp
+    second: {fileID: 2100000, guid: d882c7fafd0e1154086aab44867e933f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Grout
+    second: {fileID: 2100000, guid: a9d58c589a652ba4993f921b3e6007ad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Iron
+    second: {fileID: 2100000, guid: b0a5f39d13541e14588232ca02ea3a81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_OakBlack
+    second: {fileID: 2100000, guid: 11f54014e44934e41a374e38954a07cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_StoneBlack
+    second: {fileID: 2100000, guid: bcc9fdf0e5d84be41a8ed511a635895d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_StoneDark
+    second: {fileID: 2100000, guid: dc648b10c6632414ebd142c0b926c19d, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

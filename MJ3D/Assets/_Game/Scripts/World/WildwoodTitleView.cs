@@ -4,13 +4,15 @@ namespace Ashvale.World
 {
     /// <summary>
     /// Chapter VII's title backdrop (backlog 67), shared by its builder and the title: where the fixed camera stands and
-    /// looks (high over the forest, about 25° down the great road, the Greyspine on the horizon), the road's line, the
-    /// night's fog and the sky behind it.
+    /// looks (high over the forest, about 20° down the great road, the Greyspine on the horizon), the road's line, the
+    /// night's fog and the sky behind it. The camera is turned a little left, so the road and its vanishing point sit in
+    /// the middle of the part of the screen the menu leaves free; the wide lens keeps the horizon in view at this tilt.
     /// </summary>
     public static class WildwoodTitleView
     {
-        public static readonly Vector3 Eye = new Vector3(0f, 32f, -95f);
-        public static readonly Vector3 Look = Eye + Quaternion.Euler(24f, 0f, 0f) * Vector3.forward * 100f;
+        public static readonly Vector3 Eye = new Vector3(14f, 40f, -110f);
+        public static readonly Vector3 Look = Eye + Quaternion.Euler(20f, -20f, 0f) * Vector3.forward * 100f;
+        public const float FieldOfView = 62f;
         /// <summary>The sky the stars come from (the night HDRI is blended in by the hour).</summary>
         public const string Sky = "kloofendal_48d_partly_cloudy_puresky_2k";
         public const float FogStart = 70f, FogEnd = 3600f;

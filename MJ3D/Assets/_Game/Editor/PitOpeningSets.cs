@@ -97,12 +97,12 @@ namespace Ashvale.EditorTools
             for (int i = 0; i < hills.Length; i++) Prop(PK + "PK_Hillock.fbx", road, hills[i], i * 37f, Vector3.one * (1f + (i % 3) * 0.35f));
             Vector3[] trees = { new Vector3(-5f, 0f, 4f), new Vector3(6f, 0f, 18f), new Vector3(-6.5f, 0f, 33f), new Vector3(5.5f, 0f, 46f), new Vector3(-4.5f, 0f, 57f) };
             for (int i = 0; i < trees.Length; i++) Prop(PK + "PK_DeadTree.fbx", road, trees[i], i * 71f, Vector3.one * (0.9f + (i % 2) * 0.3f));
-            // dusk: a low cold sun, a warm lamp at the door
-            var sun = new GameObject("Dusk Sun").AddComponent<Light>();
+            // night (the same night "Taken" sends the cart out): a cold moon, a warm lamp at the door
+            var sun = new GameObject("Moon").AddComponent<Light>();
             sun.transform.SetParent(road, false);
-            sun.transform.localRotation = Quaternion.Euler(14f, -35f, 0f);
-            sun.type = LightType.Directional; sun.intensity = 0.9f; sun.color = new Color(0.95f, 0.72f, 0.55f); sun.shadows = LightShadows.Soft;
-            Light(road, new Vector3(0.95f, 1.9f, 64f - 2.9f), new Color(1f, 0.62f, 0.32f), 6f, 1.6f);
+            sun.transform.localRotation = Quaternion.Euler(32f, -35f, 0f);
+            sun.type = LightType.Directional; sun.intensity = 0.35f; sun.color = new Color(0.55f, 0.65f, 0.95f); sun.shadows = LightShadows.Soft;
+            Light(road, new Vector3(0.95f, 1.9f, 64f - 2.9f), new Color(1f, 0.62f, 0.32f), 8f, 2.2f);
             road.gameObject.SetActive(false);
         }
 

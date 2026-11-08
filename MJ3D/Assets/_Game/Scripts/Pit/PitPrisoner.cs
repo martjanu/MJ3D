@@ -83,9 +83,14 @@ namespace Ashvale.Pit
             def.visualPrefab = PitLooks.Visual(p.look, out bool standIn);
             def.visualTint = standIn ? new Color(0.62f, 0.6f, 0.57f) : Color.white;   // the base people, greyed until the prisoners' own models
             def.displayName = p.id == PitWorld.CorvinId ? "Old Corvin Ash" : "Prisoner";
-            // the deeper, the harder they are (2026-11-07, the user): up to 1.8 × health and blows on the last floor
-            float tough = m != null && m.World != null ? m.World.Toughness(p.floor) : 1f;
-            def.maxHealth *= tough; def.attackDamage *= tough;
+            // the deeper, the harder they are (2026-11-07, the user), with a step per zone on top (backlog 59): on the last
+            // floor 3.6 × health and 3.15 × blows
+            var world = m != null ? m.World : null;
+            if (world != null)
+            {
+                def.maxHealth = Mathf.Max(1f, Mathf.Round(def.maxHealth * world.HealthFactor(p.floor)));
+                def.attackDamage = Mathf.Max(1f, Mathf.Round(def.attackDamage * world.DamageFactor(p.floor)));
+            }
             var e = EnemyFactory.Spawn(prefab, def, pos, Random.Range(0f, 360f), parent, staging);
             // what they think of him outweighs their temper (2026-11-07): one he hurt or robbed comes for him; one he fed
             // leaves him be (a sadist is a sadist)

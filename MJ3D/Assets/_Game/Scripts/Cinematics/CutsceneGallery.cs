@@ -57,7 +57,7 @@ namespace Ashvale.Cinematics
             { "A Seal Breaks", "A Seal Breaks" }, { "Free", "Free" }, { "Clear Water", "Clear Water" }, { "By Moonlight", "By Moonlight" },
             { "The City of Adventurers", "The City of Adventurers" }, { "Separate ways", "Separate Ways" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
-            { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
+            { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "The Irons", "The Irons" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
             { "The Crown Council", "The Crown Council" }, { "The Ride In", "The Ride In" },
             { "The Pit", "The Pit" }, { "Gassed", "Gassed" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },

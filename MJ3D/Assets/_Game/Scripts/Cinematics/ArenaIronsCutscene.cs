@@ -45,8 +45,8 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(0.6f);
 
             // 2 — the irons go on
-            StartCoroutine(cs.Shot(() => heroAt + side * 1.3f + gateDir * 0.6f + Vector3.up * 1.4f, () => heroAt + side * 1.1f + gateDir * 0.5f + Vector3.up * 1.3f,
-                                   () => heroAt + Vector3.up * 1.0f, () => heroAt + Vector3.up * 0.95f, 40f, 36f, 3f, 0.002f));
+            StartCoroutine(cs.Shot(() => heroAt + side * 3.4f + gateDir * 2.2f + Vector3.up * 3.0f, () => heroAt + side * 3.0f + gateDir * 1.9f + Vector3.up * 2.8f,
+                                   () => heroAt + Vector3.up * 0.9f, () => heroAt + Vector3.up * 0.9f, 42f, 38f, 3f, 0.002f));   // above the scrum: big heads crowd a low camera
             Player.AnimCue.Fire(guards[0], "Interact"); Player.AnimCue.Fire(guards[1], "Interact");
             AudioDirector.Play(SfxKind.ChainRattle, 0.8f, 1.2f, heroAt);
             yield return Cutscene.Wait(0.4f);

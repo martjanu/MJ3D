@@ -22,7 +22,7 @@ namespace Ashvale.EditorTools
         const float KneeAt = 0.45f;
         static readonly HashSet<string> Skip = new HashSet<string> { "Bat", "Vulture", "GiantMoth", "GiantMosquito", "ChainedGhost" };
 
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
         void OnPostprocessModel(GameObject root)
         {
@@ -80,18 +80,12 @@ namespace Ashvale.EditorTools
             }
             if (!anyLower) return;
 
+            // both halves are new meshes (an imported mesh changed in place loses its data)
             var low = Build(mesh.name + "_Knee", v, nrm, tan, uv, col, lower, -knee);
-            var up = Build(mesh.name, v, nrm, tan, uv, col, upper, Vector3.zero);
+            var up = Build(mesh.name + "_Thigh", v, nrm, tan, uv, col, upper, Vector3.zero);
             context.AddObjectToAsset(low.name, low);
-            mesh.Clear();
-            mesh.vertices = up.vertices; mesh.normals = up.normals;
-            if (up.tangents.Length > 0) mesh.tangents = up.tangents;
-            if (up.uv.Length > 0) mesh.uv = up.uv;
-            if (up.colors.Length > 0) mesh.colors = up.colors;
-            mesh.subMeshCount = up.subMeshCount;
-            for (int s = 0; s < up.subMeshCount; s++) mesh.SetTriangles(up.GetTriangles(s), s);
-            mesh.RecalculateBounds();
-            Object.DestroyImmediate(up);
+            context.AddObjectToAsset(up.name, up);
+            mf.sharedMesh = up;
 
             var k = new GameObject(KneeName);
             k.transform.SetParent(leg, false);

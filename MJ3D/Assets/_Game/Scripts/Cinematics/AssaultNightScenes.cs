@@ -218,7 +218,10 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Ezra", "Let the rest of them knock.", 0.8f, 0.8f);
             // the cloak, in the gatehouse's shelter
             Vector3 shelter = gate + Vector3.forward * 2.5f + Vector3.left * 5f;
+            // back on him (the gate shot left only the walls in view while the line was read)
+            StartCoroutine(cs.Shot(() => close + new Vector3(-2.8f, 2.6f, -2.2f), () => close + new Vector3(-2.4f, 2.2f, -1.9f), () => close, () => close, 40f, 36f, 4f, 0.001f));
             yield return Walk(nyx, nyx.position, fall + Vector3.forward * 0.6f, 0.4f);
+            Player.AnimCue.Fire(nyx, "PickUp", "Interact");   // bends to lay the cloak over him
             AudioDirector.Play(SfxKind.Place, 0.5f, 0.8f, fall);
             yield return cs.Say("", "Nyx lays his cloak over him, out of the rain, in the gatehouse's shelter.", 1f, 1.0f);
             if (vae != null) vae.position = shelter;

@@ -250,6 +250,17 @@ namespace Ashvale.Pit
         /// <summary>How much tougher a prisoner is at this depth (health and blows): 1 on floor 1, 1.8 on the last.</summary>
         public float Toughness(int floor) => 1f + 0.8f * Mathf.Clamp01((floor - 1) / (float)Mathf.Max(1, Tuning.floors - 1));
 
+        /// <summary>A prisoner's health factor here: <see cref="Toughness"/> times his zone's step (backlog 59).</summary>
+        public float HealthFactor(int floor) => Toughness(floor) * ZoneStep(Tuning.zoneHealth, floor);
+        /// <summary>A prisoner's damage factor here: <see cref="Toughness"/> times his zone's step (backlog 59).</summary>
+        public float DamageFactor(int floor) => Toughness(floor) * ZoneStep(Tuning.zoneDamage, floor);
+
+        float ZoneStep(float[] steps, int floor)
+        {
+            int z = Mathf.Min((int)Zone(floor), (int)PitZone.Hungry);   // the Bottom fights as the Hungry
+            return steps != null && z < steps.Length ? steps[z] : 1f;
+        }
+
         public PitZone Zone(int floor) =>
             floor >= Bottom ? PitZone.Bottom : floor <= Tuning.ledgeEnd ? PitZone.Ledge : floor <= Tuning.dripEnd ? PitZone.Drip :
             floor <= Tuning.rotEnd ? PitZone.Rot : PitZone.Hungry;

@@ -26,6 +26,7 @@ namespace Ashvale.UI
         Canvas canvas;
         readonly List<GameObject> props = new List<GameObject>();
         readonly List<Canvas> hidden = new List<Canvas>();
+        readonly List<Renderer> heroHidden = new List<Renderer>();
         Text big, info, money;
         readonly List<Button> buttons = new List<Button>();
         Transform heroSeatedFrom; Vector3 heroBack; float heroYaw;
@@ -76,6 +77,8 @@ namespace Ashvale.UI
             if (hero.Movement.Agent != null) hero.Movement.Agent.enabled = false;
             hero.transform.SetPositionAndRotation(seat.position, seat.rotation);
             AnimCue.Fire(hero.transform, "Sit");
+            // the camera looks over his seat: his own big head would fill the screen, so he steps out of the picture
+            foreach (var r in hero.GetComponentsInChildren<Renderer>()) if (r.enabled) { r.enabled = false; heroHidden.Add(r); }
             // the people round the felt
             if (!table.ownTable) Sitter(table.dealerLook, table.seats[2], table.dealerName);
             int others = rng.Next(0, 3);
@@ -99,6 +102,7 @@ namespace Ashvale.UI
             StopAllCoroutines();
             if (table != null && table.ownTable && pot > 0 && ownOpen) { Inv?.Bag.AddGold(pot, false); }   // your pot comes home with you
             foreach (var c in hidden) if (c != null) c.enabled = true;
+            foreach (var r in heroHidden) if (r != null) r.enabled = true;
             foreach (var p in props) if (p != null) Destroy(p);
             if (sitterVis != null) Destroy(sitterVis);
             var hero = Hero.Current;
@@ -144,9 +148,9 @@ namespace Ashvale.UI
             MenuStyle.Frame(pr, 0.5f);
             info = UIFactory.Text("Info", panel.transform, "", 22, MenuStyle.TextBright, TextAnchor.UpperLeft);
             info.supportRichText = true; info.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UIFactory.TopLeft(info.rectTransform, 24f, 14f, 1210f, 70f);
+            UIFactory.TopLeft(info.rectTransform, 24f, 14f, 800f, 92f);
             money = UIFactory.Text("Money", panel.transform, "", 22, MenuStyle.Gold, TextAnchor.UpperRight);
-            UIFactory.TopLeft(money.rectTransform, 820f, 14f, 410f, 34f);
+            UIFactory.TopLeft(money.rectTransform, 840f, 14f, 396f, 34f);
         }
 
         void Buttons(params (string label, System.Action act)[] list)

@@ -3,10 +3,35 @@ guid: d1a57e86c79d5194dab4e9c749fb3d7d
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Chalk
+    second: {fileID: 2100000, guid: 848326c03fd73794a8c6c9cb7367cd8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Green
+    second: {fileID: 2100000, guid: 7952c9c220ff05e4d88cea11215717c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Oak
+    second: {fileID: 2100000, guid: 11f12fbdf6131504dbdec2aaca315f8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_OakBlack
+    second: {fileID: 2100000, guid: 11f54014e44934e41a374e38954a07cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_OakDark
+    second: {fileID: 2100000, guid: b7effea61cc6fea488e12875b2d50765, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

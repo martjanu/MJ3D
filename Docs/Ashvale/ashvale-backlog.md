@@ -30,7 +30,7 @@ music (17) as they are. Still to see in a real play-through: the HDRI skies (18)
 Jobs 31–36 (the trailer v1 findings) were done on 2026-11-04 by the cutscenes session; see the dev status.
 
 From the planning session (2026-11-02):
-38. **Shader warm-up** (handed to Publishment, 2026-11-08)**:** the full warm-up was replaced with a recorded shader-variant collection (2026-11-04; see the dev
+38. **Shader warm-up** (handed to Publishment 2026-11-08; **postponed by the user the same day, nothing built**)**:** the full warm-up was replaced with a recorded shader-variant collection (2026-11-04; see the dev
     status). Two things are left:
     - Check by hand that a standalone DX11 build's `Player.log` is clean.
     - After long play-throughs, run **Ashvale › Shader Warm-up › Save Tracked Variants** again, so the collection covers
@@ -44,23 +44,26 @@ were fixed on 2026-11-04 with KayKit clips** (the user's order; see the dev stat
 49. **Done 2026-11-08** (Cutscenes): nine own Blender moves (take hand, hug, hold from behind, hand over the eye, the cloak
     off, fishing, carrying, swimming, climbing up; the user approved them) on every body, used in the cemetery, the news,
     the Throne, Ashvale's assault and the Chapter IV buddy fisher. See the dev status.
-50. **The snakes can't slither.** The cobra model (also the tree viper, the Wildwood snake and the shadow snake) is one
-    stiff coiled piece. It now winds from side to side as it goes, but a real slither needs a new snake in Blender: a
-    long body with a bone chain.
-51. **Creature legs are single rigid parts.** A swinging leg is now lifted off the ground, but it can't bend at the
-    knee. Two-part legs (or rigged creature models with clips) would need the creature models redone.
+50. **Built 2026-11-08** (backlog session): a new cobra made in Blender (`Blender/Cobra_Slither.blend` → `Cobra.fbx`), with
+    11 spine bones on the ground and a rearing neck with the hood; `CreatureVisual.Slither` runs a wave down it.
+    **Approved by the user 2026-11-08** (`Sheets/creature_motion.html`); play-tested live the same day.
+51. **Built 2026-11-08** (backlog session): `Editor/CreatureKneeSplitter` cuts every legged creature's legs at the knee on
+    import (26 models; wings and ghost arms stay whole); `CreatureVisual` bends the knees in step and folds them in a
+    fall. **Approved by the user 2026-11-08** (same sheet).
 52. **Done 2026-11-08** (Cutscenes): the Chapter IV rigs and Kael, Mira and Ysolde have the shared moves and the
     cutscene moves beside their own.
-53. **Partly done 2026-11-08** (Cutscenes): nine scenes that use the new moves were recorded and watched (The Cemetery,
-    The News, The Opening, She Stands in the Way, Ezra, The ghost ship, Ezra collapses, Kael, the semi-final); two
-    cameras were fixed (the cemetery hug, Kael at the stall). **Still to watch one by one:** the other gallery scenes
-    (flowers laid low, Ezra falling forward, Vaelor lying down, kneeling by the dying, crouching by the fire, the pickaxe).
+53. **Done 2026-11-08** (Cutscenes): 19 scenes with the new moves were recorded and watched: The Cemetery, The News,
+    The Opening, She Stands in the Way, Ezra, The ghost ship, Ezra collapses, Kael, the semi-final, The Secret Room,
+    The Way Down, The Crown, The Traveller's Last Fold, Across the River, Nyx's Map, The Old Wood, The Fen Fire,
+    He collapses and The Fall. Four cameras were fixed: the cemetery hug, Kael at the stall, the crown being picked up,
+    and Vaelor under Nyx's cloak. The other ~130 gallery scenes were not rewatched (picked by a code search for the new moves; the prologue's
+    pickaxe and Wildwood's region cards with Varek sitting were not recorded).
 
 ## Chapters V–VII and floor 0 (the user's list, 2026-11-08; clarified with the planning session)
 **Handed out 2026-11-08** (the user: "perduok daryti"): 54–56 → Chapter V; 57–66 → Chapter VI (VII's council change →
 Chapter VII); 67 → Chapter VII.
 **Chapter V:**
-54. **The dice den, as designed** (`ashvale-chapter5-story.md`, "Dice den"):
+54. **Done 2026-11-08** (Chapter V; play-tested, EditMode 344/344; the Bones renders wait for the user's approval). **The dice den, as designed** (`ashvale-chapter5-story.md`, "Dice den"):
     - "Bones" in a Rookery basement, with a doorman, open at night;
     - 2 dice against the house, raise / stay / fold, ties to the house;
     - the full table screen with 3D dice and seated NPCs; your own table for a fee.
@@ -68,25 +71,26 @@ Chapter VII); 67 → Chapter VII.
     It opens as a side quest:
     - townsfolk mention the place in their talk;
     - the quest "Try Your Luck" (new id) sends you there.
-55. **A cutscene after the tournament, before the chase.** The guards put manacles on the hero, he gets free and runs,
+55. **Done 2026-11-08** (Chapter V: "The Irons", in the Gallery). **A cutscene after the tournament, before the chase.** The guards put manacles on the hero, he gets free and runs,
     and the chase begins. The player sees why the chase starts and why the hero's hands (skills, items) are locked.
-56. **A new, clear capture cutscene** at the chase's end:
+56. **Done 2026-11-08** (Chapter V: "Taken" rewritten, ends in the cart at night; hand-off agreed with Chapter VI). **A new, clear capture cutscene** at the chase's end:
     - the dead end, with Captain Brannick Hask blocking the way and guards from both sides;
     - the hero is brought down and manacled;
     - he is marched to the prisoners' cart, which rolls off toward the Pit.
 
 **Chapter VI** (the Pit):
-59. **Stronger prisoners, by depth:** about +25 % health and damage near the top, rising to +75–100 % in the deepest
-    zone. The Balancing session sets the exact numbers.
-    *(2026-11-08: 57, 58, 60, 61, 63–66 done in the Chapter VI session; this one waits for the Balancing numbers, then
-    goes into `PitWorld.Toughness`.)*
 62. **Background music for each floor zone.** Each of the design's 5 depth zones gets its own track, darker the deeper
     it goes, plus its own for floor 0 and the Bottom. New MusicKinds are appended to the end, and the user listens
     before they go in.
-    *(2026-11-08: CC0 candidates found, waiting for the user's OK to download and listen.)*
+    *(2026-11-08: 11 CC0 candidates downloaded to `Docs/Ashvale/MusicCandidates/` (not to be committed); waiting for the
+    user to listen and pick 7.)*
 
 **Chapter VII:**
-67. **The title backdrop for a Chapter VII save:**
+- **Done 2026-11-08** (Chapter VII, from 57): the opening council's messenger 1 now says "the Sword is still not
+  found"; the council thinks the Traveler is in the Pit, and messenger 2 (the Shadow out, {epithet} with her) is the
+  shock. Same four seats and shadows.
+67. **Done 2026-11-08** (Chapter VII; the user chose a ~20° tilt instead of 45°, so the horizon stays in view; EditMode
+    344/344). **The title backdrop for a Chapter VII save:**
     - the trees now glow as if it were day at night: make it a real night;
     - a **fixed camera** at a 45° angle over the forest, not moving;
     - a road through the middle, with NPCs travelling along it, and forest on both sides;

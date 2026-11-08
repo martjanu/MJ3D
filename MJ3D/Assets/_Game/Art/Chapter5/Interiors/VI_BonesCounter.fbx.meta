@@ -3,10 +3,50 @@ guid: 64d24ff6181ee1941814994652a2f46f
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Chalk
+    second: {fileID: 2100000, guid: 848326c03fd73794a8c6c9cb7367cd8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_GlassBrown
+    second: {fileID: 2100000, guid: bf60be6f8c103394d8a42a609c1a1b3a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Gold
+    second: {fileID: 2100000, guid: 60ab5c4e0ba3f5444ae717490b0ce0cb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Iron
+    second: {fileID: 2100000, guid: b0a5f39d13541e14588232ca02ea3a81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Oak
+    second: {fileID: 2100000, guid: 11f12fbdf6131504dbdec2aaca315f8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_OakBlack
+    second: {fileID: 2100000, guid: 11f54014e44934e41a374e38954a07cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_PlankWorn
+    second: {fileID: 2100000, guid: c13ae08f70ceab34d9bbc950e1abe79c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Slate
+    second: {fileID: 2100000, guid: ad91b30af14e92049905d1b757bb835a, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

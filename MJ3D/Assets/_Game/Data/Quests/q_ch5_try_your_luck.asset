@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch5_try_your_luck
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch5_try_your_luck
+  title: Try Your Luck
+  description: "They say there's a cellar in the Rookery where the dice roll from
+    dusk till the dawn bells. No tax, no questions \u2014 and no mercy from the house.
+    Bones, they call it."
+  main: 0
+  giver: 
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch5_bones_visited
+    count: 1
+    text: Find Bones, the dice den in a Rookery cellar (open from dusk till dawn)
+  - kind: 5
+    key: ch5_bones_played
+    count: 1
+    text: Sit down at a table and play a round
+  reward:
+    gold: 0
+    xp: 60
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

@@ -3,10 +3,50 @@ guid: d8a8a3cb1f4114a4c898c77b9afc594b
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Bone
+    second: {fileID: 2100000, guid: 176e33f3986696d4a9539e3f84893a8a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Iron
+    second: {fileID: 2100000, guid: b0a5f39d13541e14588232ca02ea3a81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Lantern
+    second: {fileID: 2100000, guid: a68ec16ae742da5488dbfc84f3032fbe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_OakBlack
+    second: {fileID: 2100000, guid: 11f54014e44934e41a374e38954a07cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_PlankWorn
+    second: {fileID: 2100000, guid: c13ae08f70ceab34d9bbc950e1abe79c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Soot
+    second: {fileID: 2100000, guid: d569f3f27fa32244787ceb86a0df4fd7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_Stone
+    second: {fileID: 2100000, guid: 0f31ab266d56dde46bc38f02465c76e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: VI_StoneDark
+    second: {fileID: 2100000, guid: dc648b10c6632414ebd142c0b926c19d, type: 2}
   materials:
-    materialImportMode: 2
-    materialName: 0
+    materialImportMode: 1
+    materialName: 1
     materialSearch: 1
     materialLocation: 1
   animations:

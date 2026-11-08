@@ -91,7 +91,7 @@ namespace Ashvale.City
         public static void Tick()
         {
             var s = S; if (s == null) return;
-            if (!s.Flags.Has(VisitedFlag)) VellmarkStory.Mark(VisitedFlag);   // down the steps: "Try Your Luck"'s first step
+            if (!s.Flags.Has(VisitedFlag)) { Rumour(); VellmarkStory.Mark(VisitedFlag); }   // down the steps: "Try Your Luck"'s first step (found it without the rumour: the quest starts here)
             float h = s.Clock.Hour; int day = s.Clock.Day;
             if (h >= BellsAt && h < RaidAt && bellsRungDay != day)
             {

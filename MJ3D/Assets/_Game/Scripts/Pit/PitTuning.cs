@@ -50,5 +50,10 @@ namespace Ashvale.Pit
         public float[] grabChance = { 0.25f, 0.55f, 0.9f };
         /// <summary>Zones' last floors: the Ledge, the Drip, the Rot; the Hungry runs to the last floor.</summary>
         public int ledgeEnd = 12, dripEnd = 32, rotEnd = 56;
+        /// <summary>Stronger prisoners by depth (backlog 59, the Balancing session's numbers, user-approved 2026-11-08):
+        /// a step per zone (Ledge, Drip, Rot, Hungry; the Bottom as the Hungry), on top of <see cref="PitWorld.Toughness"/>.
+        /// Health takes the top of the range and blows the bottom: deep fights last longer without one-shots.</summary>
+        public float[] zoneHealth = { 1.25f, 1.40f, 1.60f, 2.00f };
+        public float[] zoneDamage = { 1.25f, 1.35f, 1.50f, 1.75f };
     }
 }

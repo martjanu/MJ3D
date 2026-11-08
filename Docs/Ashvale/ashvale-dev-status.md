@@ -5402,7 +5402,14 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
 - Tests: two new Pit tests (gas order, prisoner lines); the gas-order test updated. Pit/Gallery tests pass except
   "The Irons" (another session's Gallery entry, no SeenAs key). Opening scenes play-checked from the Gallery (saves
   backed up, md5 the same, slot 4 removed). 60/61/63/65/66 not play-checked by hand.
-- Still open: 59 (waits for the Balancing numbers), 62 (CC0 music, waits for the user to listen).
+- **59** (later the same day, the Balancing session's numbers): a step per zone on top of `Toughness(floor)`,
+  `PitTuning.zoneHealth` {1.25, 1.40, 1.60, 2.00} and `zoneDamage` {1.25, 1.35, 1.50, 1.75} (the Bottom as the Hungry),
+  zone bounds from `PitWorld.Zone`; `HealthFactor`/`DamageFactor` used in `PitPrisoner` (rounded, min 1). Floor 80:
+  ×3.6 health, ×3.15 damage. Test `Prisoners_GetStrongerByZone_OnTopOfTheDepthCurve`.
+- **The ride in, matched to Chapter V's new "Taken"**: night (a cold moon, the lamp at the door), the hero bare-handed
+  and unarmoured, his chains rattling as the cart rolls.
+- Still open: 62 (11 CC0 candidates in `Docs/Ashvale/MusicCandidates/`, not to be committed; the user listens and
+  picks 7).
 
 ## 2026-11-08: backlog 49, 52, 53: own moves, shared moves for everyone, cutscenes watched (Cutscenes session)
 - **49, own moves:** nine keyframed moves on the KayKit rig in Blender (`Blender/tools/own_moves.py`, built into
@@ -5430,6 +5437,129 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
   - the cemetery hug: the camera sat inside their heads; it now stands back and to the side;
   - Kael at the stall (Ruler's Day): the camera stood behind Kael's hood; it is now over the hero's shoulder.
 
-  The other gallery scenes are still to watch (backlog 53).
-- EditMode 342/343: the one failure is "The Irons" (another session's new Gallery entry, no SeenAs key). Saves backed
-  up and md5-identical; Title open; slot pref set back to 1.
+  Later the same day, ten more were watched: The Secret Room, The Way Down, The Crown, The Traveller's Last Fold,
+  Across the River, Nyx's Map, The Old Wood, The Fen Fire, He collapses and The Fall. Two more cameras were fixed:
+  - The Crown: the hero walked into the low crown shot to pick it up; a side shot now comes first;
+  - The Traveller's Last Fold: "Nyx lays his cloak over him" showed only the gate's walls; the camera is now back on
+    Vaelor, and Nyx bends to lay the cloak.
+
+  Backlog 53 is done.
+- EditMode 342/343 after the first fixes: the one failure is "The Irons" (another session's new Gallery entry, no
+  SeenAs key). After the Crown/Fold fixes (rerun once the editor was reopened): again 342/343, the same failure. Saves backed up and md5-identical; slot pref set back to 1.
+
+## 2026-11-08: backlog 50–51, the slithering cobra and creature knees (backlog session; the user: "perduok daryti", 50–51 kept here)
+- **50, the cobra:** a new model made in Blender, `Blender/Cobra_Slither.blend`, exported over `Art/Resources/Creatures/Cobra.fbx`
+  (the old one is in git).
+  - The body: 2.4 m, 6.4k tris. The back two-thirds lie on the ground; the neck rears 0.65 m with a teardrop hood; the
+    head has eyes, fangs and a forked tongue.
+  - Same slot names (Hide_Cobra, Mark_Cobra, Belly_Cobra, Eye_Snake, Fang, Tongue), so the skins and the tint stay.
+  - The rig: a root bone "Body" (the existing bob, lunge and rear move it), Spine_1–11 to the tail tip, Neck_1–4 and
+    Head. Each vertex is weighted along the spine.
+  - `CreatureVisual.Slither` sends a travelling wave down the Spine bones (5° standing, up to 17° moving, smaller while
+    rearing) and sways the neck a little against it. A creature without Spine bones winds as before.
+  - Used by the Desert Cobra, the tree viper (c10) and the Wildwood snake.
+  - `LocalBounds` now also reads skinned meshes, so the death fall still works.
+- **51, knees:** `Editor/CreatureKneeSplitter` (an AssetPostprocessor on `Art/Resources/Creatures/*.fbx`, version 2):
+  - cuts every `Leg_L*` / `Leg_R*` at 45 % from the hip into a new "_Thigh" mesh and a child "Knee" (pivot at the knee);
+  - triangles across the cut are kept on both halves; claws below the knee move to the Knee;
+  - skips Bat, Vulture, GiantMoth, GiantMosquito and ChainedGhost;
+  - 244 leg parts, none empty. The FBX files themselves are unchanged.
+  - Version 1 changed the imported mesh in place and lost the thighs; fixed the same hour.
+  - `CreatureVisual` finds each Knee and its bend axis (foot back and a little up, whatever way the leg hangs). It bends
+    them up to 40° with the step lift, and folds them 55° in the death fall.
+- Review sheet: `Docs/Ashvale/Sheets/creature_motion.html` (rest / mid-step stills for 23 models). **Approved by the
+  user (2026-11-08).**
+- **Play-tested live (2026-11-08):**
+  - A cobra, a wolf and a spider were built with `CreatureVisual.Build` on the Title scene and walked at 2.2 m/s; no game
+    was loaded and nothing saved.
+  - The cobra runs a clear S-wave with its head up. The wolf's knees bend in step (about 28° on alternate legs) with
+    the paws tucked back. The spider's legs bend at the arch.
+  - Killed: the wolf falls on its side with its knees folded; the cobra flops sideways and stops.
+  - The saves (backed up, set read-only) were byte-identical afterwards. Title is open and the slot is 1.
+  - Test note: a Rigidbody mover needs interpolation, or `CreatureVisual` reads zero speed on frames between physics
+    steps. In the game the NavMeshAgent's velocity is used.
+- EditMode tests: 342/343. The one failure (`GalleryTests`, "The Irons" has no SeenAs key) is Chapter V's job 55 in
+  progress; it was reported to that session.
+- Blender is shared by every session: work in your own new file, and ask the session that has it open first.
+
+## Chapter V: Bones, The Irons, Taken (backlog 54–56, 2026-11-08)
+- **54, the dice den "Bones"** (a Rookery cellar, open 20:00–06:00):
+  - The city side: `Editor/VellmarkBonesBuilder.cs` (menu "Ashvale/Chapter 5/Add the Bones cellar door to the open
+    Vellmark"; the interiors door menu calls it too) places:
+    - the cellar door (`VI_BonesCellarDoor`) with a lantern, a few metres from the Black Market's door, at (−117, −53);
+    - the out spawn and the doorman "Grub" (`npc_c5_bones_doorman`). His spot is `vm_bones_door`, 19:30–06:30; by
+      day he is "asleep at home" at the nearest Rookery house door. He is in `BuildingVisits.StayOutside`, because his
+      spot's name looks like a building door.
+  - Closed by day: `OpeningHours` (hours over midnight now work), with the message "The cellar door's barred…".
+  - The room: `bones` (12×9, `Kind.Den`) in the interiors builder, using its own VI_Bones* models.
+    - The boss Vesper Kine sells your own table for 150 g. The dealers are Old Coll and Two-Thumbs Tilly.
+    - Visitors: Lucky Mags, Fenn Doyle and Master Sorrel.
+    - Three tables (`BonesTable`); the corner one is "yours".
+  - The game: `City/BonesGame.cs` (rules and the dawn) and `UI/BonesTableWindow.cs` (the table screen).
+    - You and the house each throw 2 dice; the higher total wins, and a tie goes to the house.
+    - After your throw: raise (the stake doubles), stay, or fold (you lose half). Stakes are 1–500 g.
+    - The camera sits at the table and the hero's own model is hidden while he sits. The dealer and 0–2 gamblers sit
+      round the felt. The dice tumble and land on their faces; coin piles show the stake.
+    - At your own table you are the house: you put up a pot, and gamblers with different personalities sit down one
+      by one.
+    - Dawn: the Cathedral bells at 06:00 bring a warning. The Watch raids at 06:15: all the gold you carry is taken, a
+      50 g fine goes on your debt (paid to Vesna Crane), and you're put out in the street.
+  - Quest "Try Your Luck" (`q_ch5_try_your_luck`):
+    - It starts from the townsfolk's news ("Anywhere a body can try their luck?"), or when you walk in.
+    - Its steps are visiting and playing a round; the waypoint is `vm_bones_door`.
+- **55, "The Irons"** (`Cinematics/ArenaIronsCutscene.cs`, in the Gallery):
+  - Right after Ezra's attack, the guards come over the barrier and get the irons on the hero's wrists.
+  - He swings the chain, puts one guard down and runs out through the gate.
+  - `RulersDay.EzraAttacked` → the irons scene → `RulersDay.ChaseBegins()` → the chase. The chase message says why
+    there are no spells and no bag.
+- **56, "Taken" rewritten** (`CaptureCutscene` in `RulersDayFinale.cs`):
+  - The locked gate at the dead end; then a key turns, and Captain Hask stands in it.
+  - The Watch fills the open end, and one guard comes down the ladder. The hero is held in a ring of spears and chained
+    wrists and ankles; his gear is taken.
+  - A "That night" card follows. The hero is marched by lantern-light to the prisoners' cart in the street, and it rolls
+    off to the Pit.
+  - Then come the morning poster and the "Chapter V / The Fall" title. The old north-gate cart shot is gone.
+  - Hand-off agreed with the Chapter VI session: its ride opens at night, chained, no gear.
+- **Play-tested on slot 4** (slot 1 read-only; afterwards slot 1, its .bak and seen_cutscenes were byte-identical,
+  slot 4 deleted, ActiveSlot 1, Title open):
+  - the door, Grub and the room; a full round (raise); the bells and the raid (gold 880 → 0, debt +50, out in the
+    street);
+  - The Irons into the chase;
+  - Taken, three passes with camera fixes (the first cut was blocked by the big heads, a wall and the cart roof).
+- EditMode tests: 344/344. Renders for the user's approval are still pending: the Bones kit
+  (`Blender/previews/vi_kit_bones.png`, `vi_kit_bones_small.png`) and the shell (`vi_shell_bones.png`).
+
+## 2026-11-08: Chapter VII's council (from backlog 57) and the title backdrop (backlog 67)
+- **The council** (`CouncilScene` in `WildwoodCutscenes.cs`; the user's choices):
+  - The council thinks the Traveler is in the Pit: "In the Pit, where he belongs. Ten thousand steps down; he'll never
+    see the sun again." Then "That thread is tied. The plan holds."
+  - Messenger 1: "The Sword is still not found. Not a trace of him since Ruler's Day." Chapter VI's new council
+    already has his escape, so it isn't news here.
+  - Messenger 2 stays the shock: the Shadow is out, "And {epithet} went out with her." Then "How? Who let this
+    happen?…", and the head's "Then the plan changes…" as before.
+  - The four seats and the shadow colour are unchanged, so Chapter VI's council can match them.
+  - The gallery subtitle and `ashvale-chapter7-design.md` were updated to match.
+- **The title backdrop** (`Editor/WildwoodBuilder.Title.cs`, menu "Ashvale/Build Chapter VII title backdrop
+  (scene)"; the old `BuildTitle` was removed from `WildwoodBuilder.cs`):
+  - **Why the trees glowed:** the Title scene's ambient mode is Skybox with the default daytime sky, so the dark
+    night colour was ignored. `TitleScene.LoadWildwood` now sets a flat ambient and reflections at 0.12.
+    `SkyDome.TitleSky` (new) puts the night HDRI behind the backdrop.
+  - **Fixed camera** (`WildwoodTitleView`): 40 m up, about 20° down, FOV 62, no sway (`TitleScene.fixedView`).
+    - The user chose this over 45° (at 45° the horizon falls out of the frame).
+    - It is turned 20° left, so the road sits in the part of the screen the menu leaves free.
+  - **The great road** runs through the middle toward the horizon. Forest on both sides: about 4,200 trees near
+    (broadleaves by the road, pines deeper), about 2,600 far pines out to the mountains' feet, and ground growth
+    (`GroundGrowth.extraRange`, new, drawn 150 m further). A signpost, a guard post with the poster, and a fence by
+    the road.
+  - **On the road** (`World/TitleRoadTraveller`, new; walks the road to and fro):
+    - two covered wagons with lanterns (hooves and wheels heard)
+    - two road wardens, one with a torch
+    - a traveller with a lantern
+    - a tracker with a torch and his hound
+  - **The Greyspine:** a faceted ridge band 1.4–2.6 km off, up to about 330 m (`Art/Meshes/WildwoodTitleGreyspine.asset`;
+    rock and snow materials, with a faint glow on the snow so it shows in the haze). Fog runs 70–3600 m.
+  - `TitleTorchWalker` (the old backdrop's walker) is no longer used.
+- **Checked in play** (`DebugChapter = 7`, then set back to 0):
+  - the title backdrop: night, travellers' lights moving on the road, the snowy ridges under the night sky;
+  - the council from the gallery: it plays, and `{epithet}` fills in.
+- EditMode **344/344**. The user's saves are byte-identical. The editor is on Title.
