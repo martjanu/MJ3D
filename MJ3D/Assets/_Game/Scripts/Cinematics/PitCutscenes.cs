@@ -195,6 +195,17 @@ namespace Ashvale.Cinematics
             int f = PM.HeroFloor; Vector3 c = C(f);
             var hero = HeroHere();
             Vector3 at = hero.position, right = hero.right, fwd = hero.forward;
+            // nobody standing in him: whoever is that close steps back a few paces (2026-11-07, the user)
+            foreach (var pp in PitPrisoner.Present)
+            {
+                if (pp == null) continue;
+                var d = pp.transform.position - at; d.y = 0f;
+                if (d.sqrMagnitude > 2.5f * 2.5f) continue;
+                var away = at + (d.sqrMagnitude > 0.01f ? d.normalized : -right) * 3.5f;
+                var ag = pp.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (UnityEngine.AI.NavMesh.SamplePosition(away, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) away = hit.position;
+                if (ag != null && ag.enabled && ag.isOnNavMesh) ag.Warp(away); else pp.transform.position = away;
+            }
             var anim = Anim(hero);
             if (anim != null) { anim.Rebind(); anim.Play(PitDown.State(anim), 0, 1f); anim.Update(0f); }   // where the gas dropped him
             StartCoroutine(cs.Shot(() => at + right * 3.8f + fwd * 1.2f + Up(2.6f), () => at + right * 3.2f + fwd * 1.0f + Up(2.8f), () => at + Up(0.3f), () => at + Up(1.0f), 46f, 42f, 4.5f, 0.004f));   // from above his side: the whole of him on the stone
@@ -504,6 +515,12 @@ namespace Ashvale.Cinematics
             var nyx = PM.Nyx != null ? PM.Nyx.transform : null;
             if (nyx == null) yield break;
             var hero = HeroHere();
+            // he stands at her side, out of the shot in front of her (2026-11-07: fed from the front, he stood in the camera's way)
+            Vector3 side = nyx.position - nyx.right * 1.6f + nyx.forward * 0.7f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(side, out var sideHit, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) side = sideHit.position;
+            var heroAgent = Hero.Current != null ? Hero.Current.Movement.Agent : null;
+            if (heroAgent != null && heroAgent.enabled && heroAgent.isOnNavMesh) heroAgent.Warp(side);   // the real one, for after
+            hero.position = side;   // and the scene's stand-in of him
             Face(hero, nyx.position);
             var anim = Anim(nyx);
             var vis = nyx.Find("Visual");
@@ -523,6 +540,17 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(1.6f);
             yield return cs.Say("Nyx", "The poison's out. I can feel my hands again.", NyxPitch, 0.5f);
             yield return cs.Say("Nyx", "...Thank you. I don't say that often.", NyxPitch, 1.0f);
+            // and the way out
+            // the two of them from the side, from the room's middle (her nest is in a corner)
+            Vector3 mid = (hero.position + nyx.position) * 0.5f, across = Vector3.Cross(Vector3.up, nyx.position - hero.position); across.y = 0f;
+            across = across.sqrMagnitude > 0.001f ? across.normalized : Vector3.forward;
+            if (Vector3.Dot(across, C(PM.HeroFloor) - mid) < 0f) across = -across;
+            Vector3 two = mid + across * 3.6f + Up(1.7f);
+            StartCoroutine(cs.Shot(() => two, () => two + across * 0.3f + Up(0.1f), () => mid + Up(1.1f), () => mid + Up(1.2f), 44f, 42f, 8f, 0.002f));
+            yield return cs.Say("Nyx", "Now listen. The slab comes down every morning. Here at the bottom it shakes, turns, and goes up fast. All the way.", NyxPitch, 0.6f);
+            yield return cs.Say("Nyx", "It stops for nobody on the way up. So we're on it before it turns, and we ride it past every floor. Past the top.", NyxPitch, 0.6f);
+            yield return cs.Say(heroName, "Into the guards.", HeroPitch, 0.4f);
+            yield return cs.Say("Nyx", "Into their kitchen. Leave the guards to me. You keep up.", NyxPitch, 1.2f);
         }
 
         protected override void Finish()

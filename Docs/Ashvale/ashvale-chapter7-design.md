@@ -27,9 +27,11 @@ Length: **~2–3 hours** (each region ~30–40 min, the village ~20 min).
    with strips of moonlight, four high chairs; only silhouettes, never faces.
    - They talk of their plans, without spoiling anything. "The Traveler" (the hero) still isn't caught, but it is
      arranged and he will be.
-   - Messenger 1: "the Sword" (Ezra) is free, and the Governor was killed on Ruler's Day in Vellmark. Alarm.
-   - Seconds later, messenger 2: "the Shadow" (Nyx) is out of the Pit. Confusion: how could this happen?
-     "Plans change. They must be taken back."
+   - Messenger 1: "the Sword" (Ezra) is still not found. (Changed by the user 2026-11-08: Chapter VI now opens with
+     this council already talking about Ezra's escape and the Governor's killing on Ruler's Day, so it isn't news here.
+     See backlog job 57.)
+   - Seconds later, messenger 2, the shock: "the Shadow" (Nyx) is out of the Pit, and the one who freed the Sword
+     ({epithet}) escaped with her. Confusion: how could this happen? "Plans change. They must be taken back."
    - No names, only titles. **High Sovereign Aurelian Vane is one of the four** at the table, but nothing shows it;
      the player learns it later.
    - Ezra appears only in this talk in Chapter VII; he comes back later.

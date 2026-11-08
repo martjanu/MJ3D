@@ -186,6 +186,7 @@ namespace Ashvale.UI
             float ratio = max > 0f ? Mathf.Clamp01(current / max) : 0f;
             fill.anchorMax = new Vector2(ratio, 1f);
             int c = Mathf.CeilToInt(current), m = Mathf.RoundToInt(max);
+            if (c > m) c = m;   // a fractional max (poison, 2026-11-07) showed 1001 / 1000 when full
             if (c == lastCurrent && m == lastMax) return;
             lastCurrent = c; lastMax = m;
             label.text = string.IsNullOrEmpty(prefix) ? $"{c} / {m}" : $"{prefix}  {c} / {m}";

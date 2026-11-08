@@ -308,8 +308,8 @@ namespace Ashvale.Pit
             string pick = has ? rng.Pick(pool) : null;
             // the second floor of the gas's order always has Ember cut into its wall: a mage gets his one fighting spell
             // there (2026-11-07, the user: "I'm a mage and everyone beats me")
-            // — but only once the gas has brought him there (the user: "only after the gas, when I wake on 30")
-            if (Floor == PitWorld.EmberFloor && world.GassedTo(PitWorld.EmberFloor)) pick = "ember";
+            // — always, not only once the gas has brought him there (the user, 2026-11-07, changed from "after the gas")
+            if (Floor == PitWorld.EmberFloor) pick = "ember";
             if (pick == null) return;
             string spell = "skill_pit_" + pick;
             var root = new GameObject("Wall Writing").transform;

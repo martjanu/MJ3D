@@ -213,10 +213,8 @@ namespace Ashvale.EditorTools
         {
             var careChoices = new[]
             {
-                Ch("Give her what's in my main hand.", "care", null, E(EffectKind.Custom, "nyx_feed_main")),
-                Ch("Give her what's in my off hand.", "care", null, E(EffectKind.Custom, "nyx_feed_off")),
-                Ch("Give her what's in my first pocket.", "care", null, E(EffectKind.Custom, "nyx_feed_pocket1")),
-                Ch("Give her what's in my second pocket.", "care", null, E(EffectKind.Custom, "nyx_feed_pocket2")),
+                // her care in a window: her food, poison and health, and what to give (2026-11-07, the user)
+                Ch("Let me see what you need.", null, null, E(EffectKind.Custom, "nyx_window")),
                 Ch("How are you holding up?", "care", null, E(EffectKind.Custom, "nyx_status")),
                 Ch("I'll be back.", null),
             };
@@ -243,7 +241,7 @@ namespace Ashvale.EditorTools
             if (!AssetDatabase.IsValidFolder(SkillDir)) AssetDatabase.CreateFolder("Assets/_Game/Data/Skills", "Pit");
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
             Spell(db, "skill_pit_ember", "Ember", "A small flame kept burning on your palm: light in the dark, and it singes whoever comes close. Cast again to put it out. Costs mana every second it burns.",
-                  "EM", new Color(1f, 0.55f, 0.2f), SkillKind.Ember, s => { s.element = Combat.DamageType.Fire; s.manaCost = 0f; s.cooldown = 0.5f; s.castTime = 0f; s.baseDamage = 6f; s.manaPerSecond = 1.5f; });
+                  "EM", new Color(1f, 0.55f, 0.2f), SkillKind.Ember, s => { s.element = Combat.DamageType.Fire; s.manaCost = 0f; s.cooldown = 0.5f; s.castTime = 0f; s.baseDamage = 6f; s.manaPerSecond = 50f; });   // (50 a second, 2026-11-07, the user)
             Spell(db, "skill_pit_purge", "Purge", "Sweat the poison out of your blood. It takes a tenth of the poison, and a good part of what's in your stomach.",
                   "PU", new Color(0.5f, 0.85f, 0.35f), SkillKind.Purge, s => { s.manaCost = 30f; s.cooldown = 20f; s.castTime = 0.6f; s.baseDamage = 0f; s.poisonCure = 0.1f; s.hungerCost = 0.15f; });
             Spell(db, "skill_pit_stillness", "Stillness", "The one you point at can't move for a few heartbeats. Long enough to get away, or to reach the platform.",
@@ -419,6 +417,47 @@ namespace Ashvale.EditorTools
                         c = Color.Lerp(new Color(0.3f, 0.52f, 0.16f, 1f), new Color(0.62f, 0.84f, 0.34f, 1f), t);
                         if ((px - 25f) * (px - 25f) + (py - 30f) * (py - 30f) < 16f) c = new Color(0.82f, 0.95f, 0.6f, 1f);
                         if ((px - 37f) * (px - 37f) + (py - 19f) * (py - 19f) < 9f) c = new Color(0.78f, 0.92f, 0.55f, 1f);
+                    }
+                    tex.SetPixel(x, y, c);
+                }
+            tex.Apply();
+            System.IO.File.WriteAllBytes(path, tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.textureType = TextureImporterType.Sprite; imp.alphaIsTransparency = true; imp.mipmapEnabled = false;
+            imp.SaveAndReimport();
+        }
+
+        /// <summary>The health gauge's icon (Resources/HudIcons/hud_health.png, 2026-11-07: Nyx's health at the Bottom): a red
+        /// heart with a highlight and a dark outline, in the style of the poison drop.</summary>
+        public static void MakeHealthIcon()
+        {
+            const int n = 64;
+            const string path = "Assets/_Game/Art/Resources/HudIcons/hud_health.png";
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            bool Inside(float x, float y, float grow)
+            {
+                // two lobes up top, a point at the bottom (texture y is up)
+                float r = 13f + grow;
+                if ((x - 21f) * (x - 21f) + (y - 40f) * (y - 40f) <= r * r) return true;
+                if ((x - 43f) * (x - 43f) + (y - 40f) * (y - 40f) <= r * r) return true;
+                float top = 40f, bottom = 7f - grow;
+                if (y > top || y < bottom) return false;
+                float half = (24f + grow) * (y - bottom) / (top - bottom);
+                return Mathf.Abs(x - 32f) <= half;
+            }
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float px = x + 0.5f, py = y + 0.5f;
+                    Color c = new Color(0f, 0f, 0f, 0f);
+                    if (Inside(px, py, 3f)) c = new Color(0.14f, 0.1f, 0.1f, 1f);
+                    if (Inside(px, py, 0f))
+                    {
+                        float t = Mathf.Clamp01(py / 56f);
+                        c = Color.Lerp(new Color(0.55f, 0.08f, 0.08f, 1f), new Color(0.9f, 0.25f, 0.22f, 1f), t);
+                        if ((px - 20f) * (px - 20f) + (py - 44f) * (py - 44f) < 16f) c = new Color(1f, 0.65f, 0.6f, 1f);
                     }
                     tex.SetPixel(x, y, c);
                 }

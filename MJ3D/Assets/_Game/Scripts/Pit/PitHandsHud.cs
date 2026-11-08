@@ -17,7 +17,7 @@ namespace Ashvale.Pit
     {
         PitManager manager;
         Button board, sleep, speed;
-        Text speedText;
+        Text speedText, ropesText;
         Text boardText;
 
         public static PitHandsHud Make(PitManager m)
@@ -53,12 +53,17 @@ namespace Ashvale.Pit
             pr.anchorMin = pr.anchorMax = new Vector2(1f, 1f); pr.pivot = new Vector2(1f, 1f);
             pr.anchoredPosition = new Vector2(-24f, -128f); pr.sizeDelta = new Vector2(110f, 30f);
             speedText = speed.GetComponentInChildren<Text>();
+            // where his ropes hang, while he holds none (2026-11-08, the user)
+            ropesText = UIFactory.Text("Ropes", transform.parent, "", 14, new Color(0.8f, 0.72f, 0.55f), TextAnchor.UpperRight);
+            var rr = ropesText.rectTransform;
+            rr.anchorMin = rr.anchorMax = new Vector2(1f, 1f); rr.pivot = new Vector2(1f, 1f);
+            rr.anchoredPosition = new Vector2(-24f, -164f); rr.sizeDelta = new Vector2(420f, 22f);
             ShowSpeed();
         }
 
         void ShowSpeed() { if (speedText != null) speedText.text = "Time ×" + Core.GameSpeed.Factor; }
 
-        void OnDestroy() { HandsOverride.Clear(this); if (speed != null) Destroy(speed.gameObject); }
+        void OnDestroy() { HandsOverride.Clear(this); if (speed != null) Destroy(speed.gameObject); if (ropesText != null) Destroy(ropesText.gameObject); }
 
         void Update()
         {
@@ -71,6 +76,7 @@ namespace Ashvale.Pit
             var surv = Hero.Current != null ? Hero.Current.GetComponent<Survival.HeroSurvival>() : null;
             sleep.gameObject.SetActive(!canBoard && !canLeave && surv != null && surv.Needs.Fatigue >= 0.35f && manager.CanSleepHere);
             ShowSpeed();   // (it goes back to ×1 by itself after sleep, a death, the gas)
+            string ropes = manager.RopesLine(); ropesText.text = ropes ?? "";
             if (GameInput.QuickUsePressed(0)) Use(HandPlace.Pocket1);
             if (GameInput.QuickUsePressed(1)) Use(HandPlace.Pocket2);
             if (GameInput.InventoryPressed) UIMessageEvent.Show("No pack. Two hands and two pockets — open your character (C) to see the hands.", new Color(0.8f, 0.75f, 0.65f));

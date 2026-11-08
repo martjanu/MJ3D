@@ -37,6 +37,15 @@ namespace Ashvale.Pit
             Data = data;
             Tuning = tuning ?? new PitTuning();
             if (Data != null && Data.started && !Data.ropesDealt) DealRopes();
+            if (Data != null && Data.ropeFloor >= 0)
+            {
+                // an older save's one hanging rope joins the list (2026-11-08)
+                if (Data.hung == null) Data.hung = new List<HungRope>();
+                Data.hung.Add(new HungRope { floor = Data.ropeFloor, x = Data.ropeX, z = Data.ropeZ });
+                if (Data.ropeNotes == null) Data.ropeNotes = new List<int>();
+                if (!Data.ropeNotes.Contains(Data.ropeFloor)) Data.ropeNotes.Add(Data.ropeFloor);
+                Data.ropeFloor = -1;
+            }
             if (Data != null && Data.started && !Data.curesDealt) DealCures();
         }
 
@@ -631,10 +640,12 @@ namespace Ashvale.Pit
         {
             var rng = new SeededRandom(Data.seed, "pit/ropes:" + Data.day);
             // his rope, hanging where he's no longer near it
-            if (Data.ropeFloor >= 0 && Data.heroFloor != Data.ropeFloor && Data.heroFloor != Data.ropeFloor + 1 && rng.Chance(LeftRopeTaken))
+            for (int i = Data.hung.Count - 1; i >= 0; i--)
             {
-                var taker = RopeTaker(Data.ropeFloor, Data.ropeFloor + 1);
-                if (taker != null) { taker.rope = true; Data.ropeFloor = -1; }
+                var r = Data.hung[i];
+                if (Data.heroFloor == r.floor || Data.heroFloor == r.floor + 1 || !rng.Chance(LeftRopeTaken)) continue;
+                var taker = RopeTaker(r.floor, r.floor + 1);
+                if (taker != null) { taker.rope = true; Data.hung.RemoveAt(i); }   // (his note of it stays: he doesn't know)
             }
             // ropes lying on the floors
             for (int i = Data.floorItems.Count - 1; i >= 0; i--)

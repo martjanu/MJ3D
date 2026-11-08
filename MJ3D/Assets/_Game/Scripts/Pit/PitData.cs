@@ -40,6 +40,11 @@ namespace Ashvale.Pit
         public bool corvinFed;
         public List<int> cagesOpened = new List<int>(), stashesFound = new List<int>(), diaryRead = new List<int>();
         public float ropeX, ropeZ;
+        /// <summary>His ropes hanging now (2026-11-08, the user: a second rope can hang while the first does): each from a
+        /// floor's rim down to the next. <see cref="ropeFloor"/> is an older save's one rope, moved in here on load.</summary>
+        public List<HungRope> hung = new List<HungRope>();
+        /// <summary>The floors where he left a rope hanging (what he remembers: it may have been taken since).</summary>
+        public List<int> ropeNotes = new List<int>();
         /// <summary>Some prisoners own a rope (2026-11-07): handed out once, in a new Pit or the first time an older save
         /// loads (<see cref="PitWorld"/>).</summary>
         public bool ropesDealt;
@@ -96,12 +101,23 @@ namespace Ashvale.Pit
     }
 
     [Serializable]
+    public class HungRope
+    {
+        /// <summary>The floor whose rim the hook bites; it hangs down to the next.</summary>
+        public int floor;
+        /// <summary>Where on the rim (room space).</summary>
+        public float x, z;
+    }
+
+    [Serializable]
     public class FloorItemData
     {
         public int floor;
         /// <summary>Where on the floor, in the floor's own space.</summary>
         public float x, z;
         public DishData item = new DishData();
+        /// <summary>The game minute it was put down (2026-11-07): nobody touches it for a while (0 in older saves: free).</summary>
+        public double droppedAt;
     }
 
     [Serializable]

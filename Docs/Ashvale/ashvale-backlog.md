@@ -62,6 +62,80 @@ were fixed on 2026-11-04 with KayKit clips** (the user's order; see the dev stat
     Vaelor lying down, kneeling by the dying, crouching by the fire, the pickaxe swings), but they have not been watched
     one by one.
 
+## Chapters V–VII and floor 0 (the user's list, 2026-11-08; clarified with the planning session)
+**Chapter V:**
+54. **The dice den, as designed** (`ashvale-chapter5-story.md`, "Dice den"):
+    - "Bones" in a Rookery basement, with a doorman, open at night;
+    - 2 dice against the house, raise / stay / fold, ties to the house;
+    - the full table screen with 3D dice and seated NPCs; your own table for a fee.
+
+    It opens as a side quest:
+    - townsfolk mention the place in their talk;
+    - the quest "Try Your Luck" (new id) sends you there.
+55. **A cutscene after the tournament, before the chase.** The guards put manacles on the hero, he gets free and runs,
+    and the chase begins. The player sees why the chase starts and why the hero's hands (skills, items) are locked.
+56. **A new, clear capture cutscene** at the chase's end:
+    - the dead end, with Captain Brannick Hask blocking the way and guards from both sides;
+    - the hero is brought down and manacled;
+    - he is marched to the prisoners' cart, which rolls off toward the Pit.
+
+**Chapter VI** (the Pit):
+57. **The opening, in three parts:**
+    - **The Crown Council, in shadow:** the representatives, faces unseen, talk about Ezra's escape and his killing of
+      Vellmark's governor on Ruler's Day. They are worried about how to catch him again: at least the one who freed him
+      has been thrown into prison.
+    - **The ride:** Hask carries the manacled hero in the cart. Coming closer, the prison building looks small, and the
+      hero jokes that it's tiny. Hask corrects him: don't underestimate it.
+    - Right by the building a guard hits him over the head with something hard, and the screen goes black.
+    - It goes on into the existing waking-up cutscene in the Pit.
+    - The Gallery gets the new scenes.
+    - **Story** (checked by Story line planning, 2026-11-08): it fits Chapter V. Ezra kills Lady Seraphine Dorr, the
+      governor, in her box at the tournament final, thanks the hero and leaves through a teleport circle. Details:
+      - the council calls Ezra "the Sword", and the hero by his epithet (`{epithet}`, known from the guild ledger);
+      - one line about the circle ("a circle, the Traveller's work");
+      - the same four seats and shadows as Chapter VII's council.
+    - **Chapter VII's council changes too** (the user, 2026-11-08): its first messenger no longer brings Ezra's escape
+      and the governor's death as news; he says "the Sword is still not found". The second messenger (the Shadow out
+      of the Pit, and the hero with her) stays the shock.
+58. **Talking with prisoners.** Every prisoner has 2–4 short lines:
+    - why they're here, rumours about the Pit, Nyx, the Bottom and the government;
+    - friendlier near the top, bitter deep down.
+
+    Talking never changes whether someone attacks.
+59. **Stronger prisoners, by depth:** about +25 % health and damage near the top, rising to +75–100 % in the deepest
+    zone. The Balancing session sets the exact numbers.
+60. **No attacks during cutscenes.** While a cutscene plays, no prisoner or NPC attacks, aims at or chooses the hero as a
+    target. For 3 s after it ends they still hold off.
+61. **Prisoners can attack the hero on the platform.** While he rides or stands on the platform, prisoners on the
+    floors it stops at or passes can attack him.
+62. **Background music for each floor zone.** Each of the design's 5 depth zones gets its own track, darker the deeper
+    it goes, plus its own for floor 0 and the Bottom. New MusicKinds are appended to the end, and the user listens
+    before they go in.
+63. **The platform's stop times:**
+    - with the hero on board, it leaves after **12 s**;
+    - if anyone attacks him during the stop, the stop lasts **30 s**;
+    - after **5 floors in a row** riding down with no attack, the stops shorten to **8 s**, until he is attacked again.
+
+    The 12 s on boarding was already added on 2026-11-08 (`BoardedLeaveSeconds`). Check how it fits with the rest.
+64. **The gas order:** `60 → 30 → 73 → 6`, then **78** (not 60 again), and **after 78 a random floor** every time.
+    - Today: `PitTuning.heroOrder = { 60, 30, 73, 6 }`, repeating.
+    - Old saves must keep working.
+65. **Nyx climbs onto the platform** with a move (a jump or a climb up), instead of teleporting onto it.
+66. **Floor 0:**
+    - **Seen from the platform:** when you ride up, floor 0 must be drawn as it comes into view, with its guards and
+      what's going on there. Today it isn't drawn until you arrive.
+    - **Alone:** the guards stay as they are: they attack at once and kill you in one hit (by design). The only change
+      is that you see them coming.
+    - **With Nyx:** the escape cutscene starts **when the platform stops** at floor 0, after you have seen the floor and
+      the guards. Today it starts at once.
+
+**Chapter VII:**
+67. **The title backdrop for a Chapter VII save:**
+    - the trees now glow as if it were day at night: make it a real night;
+    - a **fixed camera** at a 45° angle over the forest, not moving;
+    - a road through the middle, with NPCs travelling along it, and forest on both sides;
+    - the mountains of Chapter VIII (the Greyspine) on the horizon.
+
 ## For the user to do
 3. **Steamworks:** create the achievements made since the last upload: Chapters VIII–IX (10), X (5), XI (6) and XII (7),
    with the same API names.

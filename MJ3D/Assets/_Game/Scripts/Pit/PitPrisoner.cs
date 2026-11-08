@@ -41,6 +41,28 @@ namespace Ashvale.Pit
 
         bool sawNyx;
 
+        /// <summary>Whether they'd go for a thing on the floor (2026-11-07, the user): not while it's freshly put down, and
+        /// only what they need — food when hungry, a cure when poisoned, a potion when hurt, a weapon with a free main hand,
+        /// a rope when they have none — or anything at all, if they're cruel. It has to fit their hands.</summary>
+        bool Wants(FloorItemData fi)
+        {
+            if (fi == null || fi.item == null || !m.LongDown(fi)) return false;
+            string id = fi.item.id;
+            if (id == PitItems.Rope) return !Data.rope;
+            if (PitItems.IsWeapon(id)) return string.IsNullOrEmpty(Data.mainHand);
+            bool fits = string.IsNullOrEmpty(Data.offHand) || (Data.offHand == id && PitWorld.OffCount(Data) < 4);
+            if (!fits) return false;
+            if (Data.temper == 2) return true;
+            switch (PitItems.UseOf(id))
+            {
+                case PitUse.Eat: return Data.satiety < 0.5f;
+                case PitUse.Drink: return true;
+                case PitUse.Antidote: return Data.poison > 0.05f;
+                case PitUse.Heal: return Data.health < 0.8f;
+                default: return false;
+            }
+        }
+
         /// <summary>In a talk with the hero (<see cref="PitTalk"/>): stands still and faces him.</summary>
         public bool Talking { get; set; }
         /// <summary>Out for blood: one who attacks on sight, or is fighting now. Such a one doesn't talk.</summary>
@@ -195,9 +217,9 @@ namespace Ashvale.Pit
                 if (food != null && Go(food.transform.position)) { doing = Doing.Corpse; until = Time.time + 12f; return; }
             }
             // something lying about
-            if (doing == Doing.Idle && Data.temper >= 1 && string.IsNullOrEmpty(Data.offHand) && Random.value < 0.25f)
+            if (doing == Doing.Idle && Random.value < 0.25f)
             {
-                pickup = m.ItemNear(Data.floor, me, 7f);
+                pickup = m.ItemNear(Data.floor, me, 7f, Wants);
                 if (pickup != null && Go(m.FloorPoint(pickup))) { doing = Doing.Pickup; until = Time.time + 10f; return; }
             }
             // cruel for fun
@@ -239,7 +261,10 @@ namespace Ashvale.Pit
                     if (arrived)
                     {
                         bool weapon = PitItems.IsWeapon(pickup.item.id);
-                        if (weapon && string.IsNullOrEmpty(Data.mainHand)) Data.mainHand = pickup.item.id; else PitWorld.AddOff(Data, pickup.item.id);
+                        if (pickup.item.id == PitItems.Rope) Data.rope = true;
+                        else if (weapon && string.IsNullOrEmpty(Data.mainHand)) Data.mainHand = pickup.item.id; else PitWorld.AddOff(Data, pickup.item.id);
+                        pickup.item.portions -= 1f;   // one at a time, as a hand takes
+                        if (pickup.item.portions > 0.001f) { m.FloorItemsChanged(); doing = Doing.Idle; break; }
                         m.World.Data.floorItems.Remove(pickup);
                         m.FloorItemsChanged();
                         doing = Doing.Idle;

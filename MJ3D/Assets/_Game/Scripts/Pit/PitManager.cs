@@ -53,8 +53,10 @@ namespace Ashvale.Pit
         /// <summary>The floor the rooms are built around (where the camera is: riding the slab, the floor it passes).</summary>
         public int ViewFloor => viewFloor >= 0 ? viewFloor : HeroFloor;
         /// <summary>The way out is under way (riding the slab up from the Bottom, or on floor 0): the escape's music.</summary>
-        public bool Escaping => (rising && Aboard) || (World != null && HeroFloor == 0 && !PitStory.Has(PitStory.Escaped));
+        public bool Escaping => (rising && Aboard && PitStory.Has(PitStory.NyxUp)) || (World != null && HeroFloor == 0 && !PitStory.Has(PitStory.Escaped));
 
+        /// <summary>Seconds the slab still waits once he has climbed on.</summary>
+        public const float BoardedLeaveSeconds = 12f;
         enum Run { Idle, Descending, Stopped }
         Run run;
         int targetFloor, stopFloor;
@@ -72,6 +74,7 @@ namespace Ashvale.Pit
         bool rising;
         NpcBrain nyx;
         int spawnedFloor = -1;
+        double nyxLastMinute; float nyxCarry;
 
         /// <summary>Goes up whenever the platform's dishes, the hands or the floor's things change (panels redraw).</summary>
         public int Version { get; private set; }
@@ -146,6 +149,7 @@ namespace Ashvale.Pit
             else if (loading) { GameSession.PlaceHero(s.LoadPosition, s.LoadYaw); SpawnFloor(HeroFloor); }
             else PlaceOnFloor(Hero.Current, HeroFloor, null);
             PitHandsHud.Make(this);
+            if (GetComponent<PitNyxNeeds>() == null) gameObject.AddComponent<PitNyxNeeds>();   // her gauges at the Bottom (2026-11-07)
             HandsChanged();
             if (PitStory.Has(PitStory.NyxUp) && !PitStory.Has(PitStory.Escaped)) SpawnNyx(SpotOnFloor(HeroFloor), true);
             s.Arrived("The Pit", HeroFloor == 0 ? "Floor 0" : HeroFloor >= World.Bottom ? "The Bottom" : "Floor " + HeroFloor);
@@ -311,7 +315,7 @@ namespace Ashvale.Pit
         {
             var m = Current;
             if (m == null || m.World == null || clock == null || !m.World.GasSeen) return null;
-            if (m.HeroFloor <= 0 || m.HeroFloor >= m.World.Bottom || PitStory.Has(PitStory.Escaped)) return null;
+            if (m.HeroFloor <= 0 || PitStory.Has(PitStory.Escaped)) return null;   // (at the Bottom too, 2026-11-08: the user missed it there)
             int nights = m.World.NightsToGas;
             int hours = Mathf.CeilToInt(24f - clock.Hour + 24f * (nights - 1));
             string left = hours >= 24 ? hours / 24 + " d " + hours % 24 + " h" : hours + " h";
@@ -418,9 +422,16 @@ namespace Ashvale.Pit
             PitHero.WaterSlow = !Aboard && World.KindOf(HeroFloor) == FloorKind.Flooded ? 0.7f : 1f;   // wading (2026-11-07)
             NyxTalkTick();
             PrisonerRopesTick();   // prisoners with ropes, seen by day (2026-11-07)
+            RopeNotesTick();       // a rope he left that's gone (2026-11-08)
+            // Nyx mends in the dark at the Bottom, by the clock (so the time speed hurries it too)
+            double nowMin = s.Clock.TotalMinutes;
+            if (nyxLastMinute > 0 && nowMin > nyxLastMinute) PitStory.NyxMends(ref nyxCarry, (float)(nowMin - nyxLastMinute));
+            nyxLastMinute = nowMin;
             // the slab within two floors above him (or at his floor): time back to its own pace, so it isn't missed
             // (2026-11-07, the user: fast until then, ×1 from about a minute before it's there)
-            if (Core.GameSpeed.Factor > 1f && run != Run.Idle && !Aboard && platform != null && platform.gameObject.activeSelf)
+            // (only while it comes down to him: waiting at the top after a run it stood one floor over floor 1 and kept
+            // undoing the speed there, 2026-11-08)
+            if (Core.GameSpeed.Factor > 1f && run == Run.Descending && !rising && !Aboard && platform != null && platform.gameObject.activeSelf)
             {
                 float above = platform.transform.position.y - FloorCenter(HeroFloor).y;
                 if (above > -1f && above <= FloorHeight * 2f + 1f) Core.GameSpeed.Reset();
@@ -679,7 +690,7 @@ namespace Ashvale.Pit
             else
             {
                 var local = hero.transform.position - (transform.position + new Vector3(0f, FloorY(HeroFloor), 0f));
-                World.Data.floorItems.Add(new FloorItemData { floor = HeroFloor, x = local.x + hero.transform.forward.x * 0.5f, z = local.z + hero.transform.forward.z * 0.5f, item = it });
+                World.Data.floorItems.Add(new FloorItemData { floor = HeroFloor, x = local.x + hero.transform.forward.x * 0.5f, z = local.z + hero.transform.forward.z * 0.5f, item = it, droppedAt = GameSession.Current != null ? GameSession.Current.Clock.TotalMinutes : 0 });   // (untouched a while, 2026-11-07)
                 FloorItemsChanged();
             }
             Audio.AudioDirector.Play(Audio.SfxKind.Place);
@@ -736,6 +747,7 @@ namespace Ashvale.Pit
                 t.position = platform.transform.position + Vector3.ClampMagnitude(toward, 1.2f);
                 t.SetParent(platform.transform, true);
                 Aboard = true;
+                if (run == Run.Stopped && stopTimer > BoardedLeaveSeconds) stopTimer = BoardedLeaveSeconds;   // he's on: it goes in 12 s (2026-11-08, the user)
                 if (NyxCompanion.Current != null) NyxCompanion.Current.Ride(platform.transform, platform.transform.position - (t.position - platform.transform.position).normalized * 1.2f);
                 UIMessageEvent.Show("You're on the platform. It goes down — only down.", new Color(0.85f, 0.8f, 0.7f));
             }
@@ -900,12 +912,21 @@ namespace Ashvale.Pit
             return best;
         }
 
-        public FloorItemData ItemNear(int floor, Vector3 pos, float radius)
+        public FloorItemData ItemNear(int floor, Vector3 pos, float radius, System.Func<FloorItemData, bool> wants = null)
         {
             var c = FloorCenter(floor);
             foreach (var fi in World.Data.floorItems)
-                if (fi.floor == floor && !PitItems.IsEmpty(fi.item) && (c + new Vector3(fi.x, 0f, fi.z) - pos).sqrMagnitude < radius * radius) return fi;
+                if (fi.floor == floor && !PitItems.IsEmpty(fi.item) && (c + new Vector3(fi.x, 0f, fi.z) - pos).sqrMagnitude < radius * radius && (wants == null || wants(fi))) return fi;
             return null;
+        }
+
+        /// <summary>Game minutes a thing put down lies untouched (2026-11-07, the user: not snatched at once): about half a
+        /// minute to a minute of real time at ×1.</summary>
+        public const double DroppedWaitMinutes = 60;
+        public bool LongDown(FloorItemData fi)
+        {
+            var s = GameSession.Current;
+            return fi.droppedAt <= 0 || s == null || s.Clock.TotalMinutes - fi.droppedAt >= DroppedWaitMinutes;
         }
 
         public Vector3 FloorPoint(FloorItemData fi) => FloorCenter(fi.floor) + new Vector3(fi.x, 0f, fi.z);
@@ -914,7 +935,8 @@ namespace Ashvale.Pit
         public void DropOnFloor(int floor, Vector3 worldPos, DishData item)
         {
             var local = worldPos - FloorCenter(floor);
-            World.Data.floorItems.Add(new FloorItemData { floor = floor, x = local.x, z = local.z, item = item });
+            var s = GameSession.Current;
+            World.Data.floorItems.Add(new FloorItemData { floor = floor, x = local.x, z = local.z, item = item, droppedAt = s != null ? s.Clock.TotalMinutes : 0 });
             FloorItemsChanged();
         }
 

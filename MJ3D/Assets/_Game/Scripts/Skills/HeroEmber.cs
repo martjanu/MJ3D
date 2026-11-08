@@ -59,7 +59,9 @@ namespace Ashvale.Skills
             glow.range = Upgraded ? UpgradedLightRange : LightRange;
             glow.gameObject.SetActive(true);
             nextTick = Time.time + TickSeconds;
-            Audio.AudioDirector.Play(Audio.SfxKind.Fire, 0.5f, 1.3f);
+            // its crackle lives on the flame: heard while it burns, gone the moment it's put out (2026-11-08, the user: the
+            // one-shot fireplace recording played on after the flame was out)
+            Audio.FireSound.Add(glow.gameObject, Audio.FireSound.Size.Torch);
             UIMessageEvent.Show("A small flame wakes on your palm.", new Color(1f, 0.75f, 0.45f));
         }
 

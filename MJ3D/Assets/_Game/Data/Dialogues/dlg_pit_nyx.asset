@@ -65,33 +65,12 @@ MonoBehaviour:
       value: 0
     line: Well? Did you bring anything?
     choices:
-    - text: Give her what's in my main hand.
-      next: care
+    - text: Let me see what you need.
+      next:
       conditions: []
       effects:
       - kind: 11
-        key: nyx_feed_main
-        value: 0
-    - text: Give her what's in my off hand.
-      next: care
-      conditions: []
-      effects:
-      - kind: 11
-        key: nyx_feed_off
-        value: 0
-    - text: Give her what's in my first pocket.
-      next: care
-      conditions: []
-      effects:
-      - kind: 11
-        key: nyx_feed_pocket1
-        value: 0
-    - text: Give her what's in my second pocket.
-      next: care
-      conditions: []
-      effects:
-      - kind: 11
-        key: nyx_feed_pocket2
+        key: nyx_window
         value: 0
     - text: How are you holding up?
       next: care

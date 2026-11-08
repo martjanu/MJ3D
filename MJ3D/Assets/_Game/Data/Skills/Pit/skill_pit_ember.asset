@@ -44,7 +44,7 @@ MonoBehaviour:
   delay: 1
   drainShare: 0.5
   style: 0
-  manaPerSecond: 1.5
+  manaPerSecond: 50
   poisonCure: 0
   hungerCost: 0
   duration: 0

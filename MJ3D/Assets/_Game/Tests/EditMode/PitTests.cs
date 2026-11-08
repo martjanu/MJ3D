@@ -229,10 +229,14 @@ namespace Ashvale.Tests
 
             // a rope he left hanging far behind is taken by someone there, sooner or later
             var w3 = NewWorld(22);
-            w3.Data.ropeFloor = 20; w3.Data.heroFloor = 60;
+            w3.Data.hung.Add(new HungRope { floor = 20 }); w3.Data.hung.Add(new HungRope { floor = 40 }); w3.Data.heroFloor = 60;   // two of his (2026-11-08)
             foreach (var p in w3.Data.prisoners) if (p.floor == 20 || p.floor == 21) p.rope = false;
-            for (int n = 0; n < 12 && w3.Data.ropeFloor >= 0; n++) { w3.Data.lastMoveDay = w3.Data.day; w3.EndDay(); }
-            Assert.AreEqual(-1, w3.Data.ropeFloor, "taken in the end");
+            for (int n = 0; n < 20 && w3.Data.hung.Count > 0; n++) { w3.Data.lastMoveDay = w3.Data.day; w3.EndDay(); }
+            Assert.AreEqual(0, w3.Data.hung.Count, "taken in the end");
+            // an older save's one rope moves into the list
+            var olds = PitWorld.NewPit(22); olds.ropeFloor = 33; olds.ropeX = 1f;
+            var ow = new PitWorld(olds);
+            Assert.AreEqual(-1, olds.ropeFloor); Assert.AreEqual(33, olds.hung[0].floor); Assert.Contains(33, olds.ropeNotes);
 
             // a dead man's rope lies where he fell
             var dead = w3.Data.prisoners.First(p => p.alive && p.id != PitWorld.CorvinId);
@@ -284,7 +288,7 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void EmberOnFloor30_OnlyOnceTheGasHasBroughtHimThere()   // 2026-11-07, the user: a mage needs a fighting spell
+        public void EmberOnFloor30_GassedToIsKnown()   // 2026-11-07, the user: a mage needs a fighting spell (the writing is now always there)
         {
             var w = NewWorld(9);
             Assert.AreEqual(PitWorld.EmberFloor, w.Tuning.heroOrder[1], "30 is the second of his gas floors");
@@ -705,7 +709,7 @@ namespace Ashvale.Tests
             var d = PitWorld.NewPit(5);
             Assert.AreEqual(HandPlace.Pocket1, PitItems.Take(d, new DishData { id = PitItems.Rope, portions = 1f }), "the rope goes in a pocket");
             Assert.AreEqual(PitUse.Rope, PitItems.UseOf(PitItems.Rope));
-            Assert.AreEqual(-1, d.ropeFloor, "no rope hangs in a new Pit");
+            Assert.AreEqual(-1, d.ropeFloor, "no rope hangs in a new Pit"); Assert.AreEqual(0, d.hung.Count);
         }
 
         [Test]
@@ -775,7 +779,7 @@ namespace Ashvale.Tests
             }
             // every custom action in Nyx's talk is one PitStory registers
             var nyx = UnityEditor.AssetDatabase.LoadAssetAtPath<Ashvale.Dialogue.DialogueGraph>("Assets/_Game/Data/Dialogues/dlg_pit_nyx.asset");
-            var known = new HashSet<string> { "nyx_feed_main", "nyx_feed_off", "nyx_feed_pocket1", "nyx_feed_pocket2", "nyx_status", "nyx_teach" };
+            var known = new HashSet<string> { "nyx_window", "nyx_status", "nyx_teach" };   // (her care is a window now, 2026-11-07)
             var used = new HashSet<string>();
             foreach (var n in nyx.nodes)
                 if (n.choices != null)

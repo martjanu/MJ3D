@@ -29,6 +29,16 @@ namespace Ashvale.Pit
         /// <summary>What Corvin asks for his rope, in portions of food (clean or not; never the meat of the dead).</summary>
         public const int RopePrice = 2;
         public const string NyxPoisonKey = "ch6_nyx_poison", NyxFoodKey = "ch6_nyx_food";
+        /// <summary>Her health (2026-11-07, the user): 1 when he finds her; it mends in the dark once she's clean and fed.</summary>
+        public const string NyxHealthKey = "ch6_nyx_health";
+        /// <summary>Her thirst (2026-11-08, the user): water, 1 when he finds her, as her food.</summary>
+        public const string NyxWaterKey = "ch6_nyx_water";
+        /// <summary>Fed enough to mend and to stand (a full stomach is two portions; the night takes some).</summary>
+        public const int NyxFedEnough = 50;
+        /// <summary>Below this much food or water in her she doesn't mend at all.</summary>
+        public const int NyxMendsFrom = 25;
+        /// <summary>How fast she mends in the dark: whole in about eight game hours from nothing.</summary>
+        public const float NyxHealPerMinute = 100f / (8f * 60f);
         public const string QuestBottom = "q_ch6_bottom", QuestNyx = "q_ch6_nyx", QuestEscape = "q_ch6_escape";
         public const string CorvinNpc = "npc_corvin", NyxNpc = "npc_nyx";
         public const string Shadowstep = "skill_pit_shadowstep";
@@ -51,7 +61,9 @@ namespace Ashvale.Pit
         }
 
         public static int NyxPoison => S != null ? S.Flags.Number(NyxPoisonKey, 100) : 100;
-        public static int NyxFood => S != null ? S.Flags.Number(NyxFoodKey, 0) : 0;
+        public static int NyxFood => Mathf.Max(1, S != null ? S.Flags.Number(NyxFoodKey, 1) : 1);   // (never below 1 %: 2026-11-08, the user)
+        public static int NyxWater => Mathf.Max(1, S != null ? S.Flags.Number(NyxWaterKey, 1) : 1);
+        public static int NyxHealth => S != null ? S.Flags.Number(NyxHealthKey, 1) : 1;
 
         // ------------------------------------------------------------------ Nyx's care (dialogue actions)
 
@@ -63,6 +75,7 @@ namespace Ashvale.Pit
             DialogueActions.Register("nyx_feed_pocket1", () => Feed(UI.HandPlace.Pocket1));
             DialogueActions.Register("nyx_feed_pocket2", () => Feed(UI.HandPlace.Pocket2));
             DialogueActions.Register("nyx_status", Status);
+            DialogueActions.Register("nyx_window", PitNyxPanel.Open);   // her care in a window (2026-11-07)
             DialogueActions.Register("nyx_teach", Teach);
             DialogueActions.Register("corvin_rope", TradeRope);
             DialogueActions.Register("corvin_feed", FeedCorvin);
@@ -184,14 +197,18 @@ namespace Ashvale.Pit
                     break;
                 case PitUse.Antidote:
                     if (poison <= 0) { Say("There's nothing left in me to cure."); return; }
-                    poison = Mathf.Max(0, poison - Mathf.RoundToInt(pm.World.Tuning.antidoteCure * 100f));
-                    Say("Bitter. It burns going down. ...Thank you.");
+                    poison = Mathf.Max(0, poison - Mathf.RoundToInt(pm.World.CureOf(h.id) * 100f));
+                    Say(poison <= 0 ? "...It's gone. The poison's gone." : "Bitter. It burns going down. ...Thank you.");
                     break;
                 case PitUse.Drink:
-                    Say("Water. I'd forgotten.");
+                    if (NyxWater >= 100) { Say("Enough. My stomach's sloshing."); return; }
+                    S.Flags.SetNumber(NyxWaterKey, Mathf.Min(100, NyxWater + Mathf.RoundToInt(PitItems.DrinkWater * 100f)));
+                    Say(NyxWater >= PitStory.NyxFedEnough ? "Water. I'd forgotten how it tastes." : "More. Please.");
                     break;
                 case PitUse.Heal:
-                    Say("That keeps me alive. It doesn't get me up. Food. Something for the poison.");
+                    if (NyxHealth >= 100) { Say("I'm whole. Keep it."); return; }
+                    S.Flags.SetNumber(NyxHealthKey, Mathf.Min(100, NyxHealth + Mathf.RoundToInt(pm.World.Tuning.potionHeal * 100f)));
+                    Say(poison > 0 ? "It keeps me alive. It won't get me up while the poison's in me." : "Warm. That helps.");
                     break;
                 default:
                     Say("What would I do with that?"); return;
@@ -212,10 +229,12 @@ namespace Ashvale.Pit
             UIMessageEvent.Show("Nyx — poison " + p + " %, hunger " + (100 - f) + " %", new Color(0.75f, 0.68f, 0.85f));
         }
 
-        /// <summary>Clean and fed: she stands. (Her scene comes with the chapter's cutscenes.)</summary>
-        static void CheckUp()
+        /// <summary>Clean, fed and whole: she stands (2026-11-07, the user: and then her scene, thanks and the way out).</summary>
+        public static void CheckUp()
         {
-            if (Has(NyxUp) || NyxPoison > 0 || NyxFood < 100) return;
+            if (S == null || Has(NyxUp) || !Has(NyxMet) || NyxPoison > 0 || NyxFood < NyxFedEnough || NyxWater < NyxFedEnough || NyxHealth < 100) return;
+            var pm = PitManager.Current;
+            if (pm == null || pm.World == null || pm.HeroFloor < pm.World.Bottom) return;   // she stands with him there to see it
             Mark(NyxUp);
             TurnIn(QuestNyx);
             S.StartQuest(QuestEscape);
@@ -230,11 +249,27 @@ namespace Ashvale.Pit
             PitHero.Learn(Hero.Current, Shadowstep);
         }
 
+        /// <summary>She mends in the dark (her passive, 2026-11-07, the user): only clean and with something in her; whole, she
+        /// stands. <paramref name="minutes"/> of game time; the fraction is carried by the caller.</summary>
+        public static void NyxMends(ref float carry, float minutes)
+        {
+            if (S == null || !Has(NyxMet) || Has(NyxUp) || NyxPoison > 0 || NyxFood < NyxMendsFrom || NyxWater < NyxMendsFrom) { carry = 0f; return; }
+            int h = NyxHealth;
+            if (h >= 100) { CheckUp(); return; }
+            carry += minutes * NyxHealPerMinute;
+            int add = Mathf.FloorToInt(carry);
+            if (add <= 0) return;
+            carry -= add;
+            S.Flags.SetNumber(NyxHealthKey, Mathf.Min(100, h + add));
+            if (h + add >= 100) CheckUp();
+        }
+
         /// <summary>The Pit's night for her: hungrier, a little less poisoned (until she's up: then she heals in the dark).</summary>
         public static void NyxNight(PitTuning t)
         {
             if (S == null || !Has(NyxMet) || Has(NyxUp)) return;
-            S.Flags.SetNumber(NyxFoodKey, Mathf.Max(0, NyxFood - Mathf.RoundToInt(t.satietyPerDay * 100f)));
+            S.Flags.SetNumber(NyxFoodKey, Mathf.Max(1, NyxFood - Mathf.RoundToInt(t.satietyPerDay * 100f)));
+            S.Flags.SetNumber(NyxWaterKey, Mathf.Max(1, NyxWater - Mathf.RoundToInt(t.satietyPerDay * 100f)));   // thirst as hunger
             S.Flags.SetNumber(NyxPoisonKey, Mathf.Max(0, NyxPoison - Mathf.RoundToInt(t.poisonShedPerSleep * 100f)));
         }
 

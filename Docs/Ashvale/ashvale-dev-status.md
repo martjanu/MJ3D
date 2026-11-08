@@ -5316,3 +5316,66 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
 - Tests: `Cures_ManyOnTheSlab_TakenByNeed_StackedToFour_TheDeepCarrySome_MossDown_ThePureTakesAll`, `TimeSpeed_CyclesOneTwoThreeFive_AndBack`; the older grab test now poisons its taker.
 - **×10 added** to the time speed (the user): ×1 → ×2 → ×3 → ×5 → ×10 → ×1. PitTests 44/44.
 - **Waking from a death** (the user, everywhere): food, water and energy at half as before, now **health at 75 %** (was full) and **the poison halved** (was as saved); mana and stamina full (`GameSession.WakeAfterDeath`, `DeathHealth`, `DeathPoison`). Checked in play on a copy of slot 1: poison 98 % → 49 %, health 409/546.
+- **More Pit fixes (the user):**
+  - the wake-up scene moves any prisoner within 2.5 m of him 3.5 m away first (he woke inside one);
+  - things put down lie untouched 60 game minutes (`FloorItemData.droppedAt`, `PitManager.LongDown`). Then a prisoner goes for one only if they need it (food when hungry, a cure when poisoned, a potion when hurt, a weapon with a free hand, a rope when they have none, water), or anything if cruel, and if it fits their hand (stacks of four); they take one at a time. Checked in play: a dropped stew untouched for the wait, then taken by a cruel floor-mate;
+  - Ember costs **50 mana a second** (was 1.5; asset and PitBuilder);
+  - the Ember writing is on floor 30 **always**, not only after the gas (the test is renamed `EmberOnFloor30_GassedToIsKnown`);
+  - bars never show current over max (1001 / 1000 came from a fractional max under poison: `UIBar.Set` caps the shown current).
+
+## 2026-11-07: Nyx's care in a window, her health, her scene tells the way out (the user)
+- **Her needs, as Chapter IV shows the survivor's and Ezra's** (`Pit/PitNyxNeeds.cs`): her name and three round gauges at the top (food, poison, **health**: new `hud_health` icon drawn by `PitBuilder.MakeHealthIcon`). They update live while he's by her at the Bottom (or her window or talk is open), until she's up.
+- **Giving things in a window, not talk choices** (`Pit/PitNyxPanel.cs`): "Let me see what you need." in her talk (`nyx_window`; dialogue asset and PitBuilder) opens a window with a line on how she is and a "Give" button for each hand and pocket (the four "give her what's in my …" choices are gone). Esc, the cross or walking off closes it.
+  - Food: half a stomach a portion.
+  - Antidotes take their own share (`CureOf`: pure all, moss 15 %).
+  - A healing potion now adds 50 health.
+- **Her health** (`ch6_nyx_health`, starts at 1): she mends in the dark on her own once she's clean and has food in her, about 8 game hours from nothing (`PitStory.NyxMends`, by the clock, so the time speed hurries it).
+- **She stands** (`CheckUp`) when clean, fed to half or more and whole, with him at the Bottom.
+- **Her scene** (`NyxStandsScene`, in the gallery as before) now ends with the way out: the slab turns at the bottom and goes up fast and stops for nobody, they ride it past the top into the kitchen, "Leave the guards to me. You keep up." In a new two-shot from the room's side. The scene also moves his stand-in to her side first (fed from in front of her, he had stood in the camera's way).
+- Checked in play on a copy of slot 1 (the user is at the Bottom with her):
+  - the gauges and the window at 0 / 100 / 1;
+  - a pure antidote and two stews → 100 / 0 / 1 at once;
+  - 4 h → health 54, 8 h → 100 → she stood, her scene played with the way out.
+  - The opening close-up of her is dark (her hood), as before.
+- **2026-11-08 (the user):**
+  - her window is icons now: the four things he holds (both hands and both pockets) as item slots with their counts, a label under each, and a click gives it (`PitNyxPanel` with `ItemSlotView`; the text list is gone);
+  - the next-gas line shows at the Bottom too (it had been hidden there, which looked like it vanished after talking to Nyx).
+  - Checked in play on a copy of slot 1: the icons show, and a click on the pure antidote took her poison 100 → 0 (2 left).
+
+## 2026-11-08: escape music only with Nyx, several ropes, time speed on floor 1, Ember's crackle (the user)
+- **The rising music** (`MusicKind.PitEscape`) only when riding the slab up **with Nyx on her feet** (`PitManager.Escaping`); floor 0's part is unchanged.
+- **Several of his ropes can hang** (`PitData.hung`, a list of `HungRope`; an older save's `ropeFloor` moves into it on load):
+  - a second rope hooks anywhere one isn't already hanging from that rim (no more "your other rope still hangs");
+  - `ropeNotes` keeps the floors where he left them, and while he holds no rope a line top right (under the time button) reads "Your ropes: floors 1, 80";
+  - prisoners still take left ropes (each one, 50 % a night, when he's away);
+  - when he comes to a noted floor and it's gone: "Your rope is gone from floor N. Someone's taken it." and the note goes. Tugging one down clears its note.
+- **Time speed on floor 1**: the "slab near" reset now only acts while the slab comes down (it stood at floor 0 after a run, one floor above, and kept undoing the speed).
+- **Ember's crackle** lives on the flame (`FireSound` on the glow): it stops the moment it's put out (the one-shot fireplace recording had played on).
+- Checked in play on a copy of slot 1:
+  - ×3 held on floor 1;
+  - with one rope hanging from 80, a second was hooked on floor 1 and climbed down, and the line read "Your ropes: floors 1, 80";
+  - Ember's sound playing while lit, stopped on putting it out.
+- PitTests 44/44 (the rope test now covers two ropes and the old-save move).
+- **Nyx's thirst; the slab leaves 12 s after he boards** (2026-11-08, the user):
+  - she has water too (`ch6_nyx_water`, a gauge with the water icon). Water and food start at 1 % and never show below (`NyxFood`/`NyxWater` floor at 1). Each sip of a jug gives her 35;
+  - she mends only with food and water at 25 % or more (`NyxMendsFrom`), and stands with both at 50 % or more, clean and whole. The night takes from her water as from her food;
+  - once he's on the slab at a stop it leaves in **12 s** (`BoardedLeaveSeconds`; the 30 s stops while riding stay);
+  - checked in play on a copy of slot 1: food 1, water 1 → water 71 after two sips; boarded at a stop, 8.8 s left 3.2 s later.
+- **Spells can be set anywhere in the Pit** (2026-11-08, the user: Chapter VI is not a dungeon): `SkillAssignPanel.InTown` is true while `PitManager.Current` exists, so which spell sits on Q/W/E/R can be changed there. Checked in play at the Bottom.
+
+## 2026-11-08: the user's list for Chapters V–VII went into the backlog (planning session; nothing built)
+- The user's notes were clarified in question rounds and written as jobs 54–67 in `ashvale-backlog.md`:
+  - V: the dice den side quest; a manacling-and-escape cutscene before the chase; a new capture cutscene.
+  - VI: the opening (the Council in shadow, Hask's cart, the blow to the head); talking with prisoners; stronger
+    prisoners by depth; no attacks in or 3 s after cutscenes; attacks on the platform; music per floor zone; the stop
+    times (12 / 30 / 8 s); the gas order 60 → 30 → 73 → 6 → 78 → random; Nyx climbing aboard; floor 0 seen from the
+    platform, and the escape scene starting when it stops.
+  - VII: a real night on the title backdrop, a fixed 45° camera over a road with travellers, the Greyspine on the
+    horizon.
+- New story fact for Story line planning: Ezra killed Vellmark's governor on Ruler's Day.
+
+## 2026-11-08: Chapter VII's council: messenger 1 changed (Story line planning; docs only)
+- The user's choice (via Planning, backlog job 57): Chapter VI now opens with the Crown Council talking about Ezra's
+  escape and the Governor's killing, so in Chapter VII's opening council messenger 1 says "the Sword is still not found"
+  and messenger 2 (the Shadow out of the Pit, with the hero) stays the shock. `ashvale-chapter7-design.md`, "Story and
+  cutscenes" 1, updated. The built VII council scene still needs this change (Chapter VII session, with job 57).

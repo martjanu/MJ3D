@@ -99,6 +99,7 @@ namespace Ashvale.UI
                               || InSaltreachSquare || Voyage.VoyageManager.Current != null   // ...and aboard the Kittiwake
                               || Ghost.GhostShipManager.Current != null                      // Chapter IV: the galleon's deck
                               || (City.VellmarkManager.Current != null && City.CityChase.Current == null)   // Chapter V: anywhere in Vellmark, not on the run (2026-10-31)
+                              || Pit.PitManager.Current != null                              // Chapter VI: the Pit isn't a dungeon, he sets his spells anywhere in it (2026-11-08, the user)
                               || (Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold && Player.Hero.Current != null && Player.Hero.Current.InSafeZone);   // ...and the hold's safe corners
 
         /// <summary>Saltreach (Chapter III): spells can be changed anywhere in the town.</summary>
