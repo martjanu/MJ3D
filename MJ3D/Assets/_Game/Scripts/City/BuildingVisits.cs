@@ -11,7 +11,7 @@ namespace Ashvale.City
     public static class BuildingVisits
     {
         /// <summary>The landmarks with a room inside (VellmarkInteriorsBuilder's rooms).</summary>
-        public static readonly string[] Rooms = { "harbour_inn", "market_inn", "guild_inn", "grand_hotel", "flophouse", "cathedral", "cityhall", "magistracy", "warehouses", "smithy", "guild" };
+        public static readonly string[] Rooms = { "harbour_inn", "market_inn", "guild_inn", "grand_hotel", "flophouse", "cathedral", "cityhall", "magistracy", "warehouses", "smithy", "guild", "bones" };
 
         /// <summary>Waiting for you outside whatever their schedule says (a quest sends you to them there).</summary>
         static readonly string[] StayOutside = { "npc_c5_lord_varne" };

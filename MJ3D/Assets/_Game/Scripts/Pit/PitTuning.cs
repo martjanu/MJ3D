@@ -15,12 +15,13 @@ namespace Ashvale.Pit
         /// <summary>Where the gas wakes the hero, in order, then again from the start (he arrives on floor 1, which the
         /// order never comes back to). 2026-11-06, the user: 1 → 60 → 30 → 73 → 6, then 60 → 30 → 73 → 6 again
         /// (was 6, 24, 13, 60, 78, 1, 40).</summary>
-        public int[] heroOrder = { 60, 30, 73, 6 };
+        /// <summary>Where the gas wakes him, in order; after the last, a random floor every time (backlog 64, 2026-11-08).</summary>
+        public int[] heroOrder = { 60, 30, 73, 6, 78 };
         /// <summary>Seconds the platform waits at a floor where someone is alive.</summary>
         public float stopSeconds = 30f;
         /// <summary>Seconds it waits at each floor while he rides it (2026-11-06, the user: a ride from the top took ~42 real
         /// minutes, nearly the whole time between gassings; now ~13). The Bottom keeps the full wait, to step off.</summary>
-        public float riderStopSeconds = 30f;   // riding, as long as anyone waits (2026-11-07, the user: time to step off, walk, use the rope)
+        public float riderStopSeconds = 30f;   // (no longer read: riding stops are PitManager.RiderStopSeconds / AttackedStopSeconds / CalmStopSeconds, backlog 63)
         /// <summary>The chance a day's load carries one weapon (2026-11-06, the user: a rare find; the floors above may take
         /// it first, and the one who took it drops it when killed).</summary>
         public float weaponChance = 0.2f;

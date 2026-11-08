@@ -26,7 +26,7 @@ namespace Ashvale.EditorTools
         const string Art = "Assets/_Game/Art/Chapter5/Interiors/", Mats = "Assets/_Game/Materials/City/";
         const float WallH = 4.6f, WallT = 0.3f, DoorW = 2.4f, DoorH = 3.1f, Spacing = 80f;
 
-        enum Kind { Inn, Hotel, Flophouse, Cathedral, Hall, Court, Warehouse, Smithy, Guild }
+        enum Kind { Inn, Hotel, Flophouse, Cathedral, Hall, Court, Warehouse, Smithy, Guild, Den }
 
         struct Spec { public string id; public Kind kind; public float w, d, lamp; }
 
@@ -44,6 +44,7 @@ namespace Ashvale.EditorTools
             new Spec { id = "warehouses", kind = Kind.Warehouse, w = 24f, d = 10f, lamp = 3.0f },
             new Spec { id = "smithy", kind = Kind.Smithy, w = 10f, d = 8f, lamp = 2.6f },
             new Spec { id = "guild", kind = Kind.Guild, w = 26f, d = 18f, lamp = 3.6f },   // room to move (the user: a click kept catching the door)
+            new Spec { id = "bones", kind = Kind.Den, w = 12f, d = 9f, lamp = 1.8f },   // the Rookery's dice den, a cellar (backlog 54); its door: VellmarkBonesBuilder
         };
 
         [MenuItem("Ashvale/Chapter 5/Build the Vellmark interiors")]
@@ -94,6 +95,7 @@ namespace Ashvale.EditorTools
                 n++;
             }
             Debug.Log("[Interiors] " + n + " doors into the buildings.");
+            VellmarkBonesBuilder.AddCityDoor(root);   // and the cellar door down to Bones (no landmark of its own)
         }
 
         static Vector3 Ground(Vector2 p)
@@ -151,6 +153,7 @@ namespace Ashvale.EditorTools
                 People(r);
                 string title = s.id; VellmarkMap.District dist = VellmarkMap.District.OldTown;
                 foreach (var l in VellmarkMap.Landmarks) if (l.id == s.id) { title = l.name; dist = l.district; }
+                if (s.id == BonesGame.Room) { title = "Bones"; dist = VellmarkMap.District.Rookery; }
                 rooms.Add(new VellmarkInteriors.Room { id = s.id, title = title, centre = r.c, size = new Vector2(s.w, s.d), district = dist });
             }
             mgr.rooms = rooms.ToArray();
@@ -168,6 +171,7 @@ namespace Ashvale.EditorTools
             sso.ApplyModifiedPropertiesWithoutUndo();
             mgr.cityPeople = cityPeople.ToArray(); mgr.spotIds = spotIds.ToArray(); mgr.spotPositions = spotPos.ToArray();
             Visitors(); mgr.visitorPeople = visitors.ToArray();
+            VellmarkBonesBuilder.BuildQuest();
             AssetDatabase.SaveAssets();
             Physics.SyncTransforms();
             surface.BuildNavMesh();
@@ -365,6 +369,33 @@ namespace Ashvale.EditorTools
             var li = lg.AddComponent<Light>(); li.type = LightType.Point; li.range = range; li.intensity = intensity; li.color = new Color(1f, 0.75f, 0.45f); li.shadows = LightShadows.None;
         }
 
+        /// <summary>A Bones table: the felt, four stools, and the clickable table with its seats and camera (BonesTable).</summary>
+        static void DiceTable(Room r, float x, float z, bool own, string dealerLook, string dealerName)
+        {
+            Put(r, "VI_BonesTable", x, z, 0f);
+            var go = new GameObject(own ? "Bones Table (yours)" : "Bones Table"); go.transform.SetParent(r.t, false); go.layer = Layers.Interactable;
+            go.transform.position = r.c + new Vector3(x, 0f, z);
+            var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(2.1f, 0.9f, 2.1f); bc.center = new Vector3(0f, 0.45f, 0f);
+            var t = go.AddComponent<BonesTable>();
+            t.ownTable = own; if (dealerLook != null) { t.dealerLook = dealerLook; t.dealerName = dealerName; }
+            t.diePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "VI_BonesDie.fbx");
+            t.coinsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Art + "VI_BonesCoins.fbx");
+            var dirs = new[] { Vector3.back, Vector3.left, Vector3.forward, Vector3.right };   // 0 yours (south), 2 across the felt
+            t.seats = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var seat = new GameObject("Seat " + i).transform; seat.SetParent(go.transform, false);
+                seat.position = go.transform.position + dirs[i] * 1.25f;
+                seat.rotation = Quaternion.LookRotation(-dirs[i]);
+                t.seats[i] = seat;
+                Put(r, "VI_Stool", x + dirs[i].x * 1.25f, z + dirs[i].z * 1.25f, 0f, false);
+            }
+            var cam = new GameObject("Camera Point").transform; cam.SetParent(go.transform, false);
+            cam.position = go.transform.position + Vector3.back * 2.5f + Vector3.up * 1.95f + Vector3.right * 0.35f;
+            cam.rotation = Quaternion.LookRotation(go.transform.position + Vector3.up * 0.6f - cam.position);
+            t.camPoint = cam;
+        }
+
         /// <summary>A table with seats on some sides and, on the others, a place for a visitor to stand and drink.
         /// sides: 0 south, 1 north, 2 west, 3 east (of the table, before its yaw).</summary>
         static void Table(Room r, string table, string seat, float x, float z, float yaw, float reach, float reachX, int[] seats, int[] stand)
@@ -474,6 +505,10 @@ namespace Ashvale.EditorTools
             Visitor("guild", "guild_rook", "Rook Danner", "Adventurer", "rogue_m", "reading the board", 8f, 12f, 17f, 21f);
             Visitor("guild", "guild_selene", "Selene Ashgrove", "Adventurer", "mage_f", "studying the map", 9f, 13f, 16f, 22f);
             Visitor("guild", "guild_hollis", "Hollis Brand", "Adventurer", "warrior_m", "waiting for a party", 8f, 11f, 18f, 22f);
+            // Bones: the night's gamblers
+            Visitor("bones", "bones_mags", "Lucky Mags", "Gambler", "commoner_f", "watching the dice", 0f, 3f, 21f, 24f);
+            Visitor("bones", "bones_fenn", "Fenn Doyle", "Gambler", "sailor", "losing his pay", 0f, 5f, 20.5f, 24f);
+            Visitor("bones", "bones_sorrel", "Master Sorrel", "Gambler", "noble_m", "betting big", 22f, 24f, 0f, 2f);
         }
 
         static void People(Room r)
@@ -519,6 +554,15 @@ namespace Ashvale.EditorTools
                     break;
                 case "smithy":
                     Person(r, "smithy_apprentice", "Kit Ember", "Apprentice Smith", "smith", -0.4f, 2.0f, 0f, "minding the forge");
+                    break;
+                case "bones":
+                    Person(r, "bones_boss", "Vesper Kine", "Keeper of Bones", "noble_f", W - 1.6f, D - 0.6f, 180f, "counting the house's take");
+                    {
+                        var boss = AssetDatabase.LoadAssetAtPath<Npc.NpcDefinition>("Assets/_Game/Data/Npcs/" + VellmarkBonesBuilder.Boss + ".asset");
+                        if (boss != null) { boss.dialogue = VellmarkBonesBuilder.BossTalk(); EditorUtility.SetDirty(boss); }
+                    }
+                    Person(r, "bones_coll", "Old Coll", "Dealer", "beggar", -3.0f, 3.0f, 180f, "shaking the cup");
+                    Person(r, "bones_tilly", "Two-Thumbs Tilly", "Dealer", "rogue_f", 1.8f, 1.85f, 180f, "shaking the cup");
                     break;
                 case "guild":
                     Spot(r, VellmarkInteriors.GuildDeskSpot, 0f, D - 1.15f, 180f);   // Odile Sparrow, behind the clerk's desk
@@ -694,6 +738,19 @@ namespace Ashvale.EditorTools
                     Put(r, "VI_Crate", W - 0.6f, -D + 2.8f, 15f); Put(r, "VI_Barrel", -W + 0.6f, D - 0.6f, 0f);
                     Put(r, "VI_Table", -2.4f, 2.2f, 0f); Put(r, "VI_Crate", -W + 0.6f, 1.6f, 30f); Put(r, "VI_Stool", -2.4f, 1.3f, 0f, false);   // the bench for the small work
                     Vis(r, 2.4f, -1.2f, 330f); Vis(r, -1.4f, -1.6f, 20f);
+                    break;
+                case "bones":
+                    // Bones: a low cellar, the boss's counter in the corner, two tables of the house and the corner table you can rent
+                    Put(r, "VI_BonesCounter", W - 1.6f, D - 1.3f, 180f);
+                    DiceTable(r, -3.0f, 1.6f, false, "beggar", "Old Coll");
+                    DiceTable(r, 1.8f, 0.4f, false, "rogue_f", "Two-Thumbs Tilly");
+                    DiceTable(r, -3.4f, -2.6f, true, null, null);
+                    Put(r, "VI_Barrel", W - 0.6f, -D + 2.6f, 0f); Put(r, "VI_Barrel", W - 0.6f, -D + 1.8f, 30f); Put(r, "VI_Crate", W - 1.5f, -D + 2.2f, 10f);
+                    Put(r, "VI_Bench", -W + 0.45f, 3.0f - 3.4f, 90f, false);
+                    Hang(r, "VI_WallLamp", 0, -1.0f); Hang(r, "VI_WallLamp", 1, 0.5f); Hang(r, "VI_WallLamp", 2, 2.0f);
+                    Glow(r, -1.0f, 2.1f, D - 0.4f, 6f, 2f); Glow(r, -W + 0.4f, 2.1f, 0.5f, 6f, 2f); Glow(r, W - 0.4f, 2.1f, 2.0f, 6f, 2f);
+                    Put(r, "VI_Candelabrum", 0f, D - 0.6f, 180f, false); Glow(r, 0f, 1.6f, D - 0.6f, 4f, 1.6f);
+                    Vis(r, -4.4f, 1.6f, 90f); Vis(r, -1.6f, 1.6f, 270f); Vis(r, 0.4f, 0.4f, 90f); Vis(r, 3.2f, 0.4f, 270f); Vis(r, W - 2.6f, D - 2.4f, 0f);
                     break;
                 case "guild":
                     // the Adventurers' Guild: the registration desk, the great quest board, rank banners (the shell), the map

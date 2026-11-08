@@ -30,7 +30,7 @@ namespace Ashvale.Pit
         const string Chat = "pit_talk_chat", Deal = "pit_talk_deal", Give = "pit_talk_give", Ask = "pit_talk_ask", Trade = "pit_talk_trade", RopeDeal = "pit_talk_rope";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Current = null; graph = null; }
+        static void ResetStatics() { Current = null; graph = null; said.Clear(); }
 
         static PitManager M => PitManager.Current;
         static PitData D => M != null && M.World != null ? M.World.Data : null;
@@ -83,15 +83,24 @@ namespace Ashvale.Pit
             graph.nodes = new[] { root, chat, deal, reply };
             root.line = Greeting(p);
             root.choices = new[] { Ch("What's it like down here?", "chat", Chat), Ch("Let's deal.", "deal", Deal), Ch("Farewell.", null) };
-            chat.choices = new[] { Ch("Something else.", "root"), Ch("Farewell.", null) };
+            chat.choices = new[] { Ch("Go on.", "chat", Chat), Ch("Something else.", "root"), Ch("Farewell.", null) };   // (their own lines in turn, backlog 58)
             reply.choices = new[] { Ch("Something else.", "root"), Ch("Farewell.", null) };
         }
 
         // ------------------------------------------------------------------ talk
 
+        /// <summary>How far through their own lines each prisoner is (this session).</summary>
+        static readonly Dictionary<string, int> said = new Dictionary<string, int>();
+
         static void OnChat()
         {
             var p = Current; if (p == null || M == null) return;
+            // their own 2–4 lines first, in turn (why they're here, then the Pit, Nyx, the Bottom, the Crown; backlog 58),
+            // then the rumours and tips of the depth
+            var own = PitLines.Of(M.World, p.Data);
+            said.TryGetValue(p.Data.id, out int n);
+            said[p.Data.id] = n + 1;
+            if (n < own.Count) { chat.line = own[n]; return; }
             string rumour = Rumour(p), tip = Tip(p);
             var season = M.World.SeasonOf(M.World.Data.day);
             if (season != PitWorld.Season.Normal && Random.value < 0.35f)

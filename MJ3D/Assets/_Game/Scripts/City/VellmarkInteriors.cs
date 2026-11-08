@@ -45,8 +45,8 @@ namespace Ashvale.City
 
         // still Vellmark: its taxes, its talk and its story's dialogue actions hold indoors (Odile registers you in the
         // Guild's hall: without them "Sign me up" did nothing, the user 2026-11-01)
-        void Awake() { Current = this; Economy.CityTax.Active = true; TownTalk.Register(); VellmarkStory.Register(); }
-        void OnDestroy() { if (Current == this) { Current = null; Economy.CityTax.Active = false; TownTalk.Unregister(); VellmarkStory.Unregister(); } }
+        void Awake() { Current = this; Economy.CityTax.Active = true; TownTalk.Register(); VellmarkStory.Register(); BonesGame.Register(); }
+        void OnDestroy() { if (Current == this) { Current = null; Economy.CityTax.Active = false; TownTalk.Unregister(); VellmarkStory.Unregister(); BonesGame.Unregister(); } }
 
         /// <summary>The door in the city of the building you're in (where directions are given from).</summary>
         public Vector3 CityDoor
@@ -115,6 +115,7 @@ namespace Ashvale.City
             Track();
             if (Time.time >= nextVisits) { nextVisits = Time.time + 3f; Visits(); }
             if (Time.time >= nextWalk) { nextWalk = Time.time + 0.4f; Walk(); }
+            if (RoomId == BonesGame.Room) BonesGame.Tick();   // the dawn bells, and the Watch after them
         }
 
         // ---------------------------------------------------------------- the city's people and the visitors, come in

@@ -24,6 +24,8 @@ namespace Ashvale.City
             { VellmarkStory.HarbourPaid, "npc:" + VellmarkStory.HarbourMaster },
             { VellmarkStory.InnNight, "npc:" + VellmarkStory.Innkeeper },   // Hettie rents the beds, inside the Drowned Gull
             { VellmarkStory.Registered, "npc:" + VellmarkStory.Clerk },
+            { BonesGame.VisitedFlag, "spot:vm_bones_door" },   // Bones: the cellar door in the Rookery (and its tables inside)
+            { BonesGame.PlayedFlag, "spot:vm_bones_door" },
             { VellmarkStory.BoardSeen, "board" },   // the job board in the Guild yard
             { "ch5_trial_won", "npc:" + VellmarkStory.Mira },
             // guild jobs

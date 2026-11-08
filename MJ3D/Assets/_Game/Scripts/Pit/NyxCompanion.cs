@@ -53,8 +53,32 @@ namespace Ashvale.Pit
         public void Ride(Transform platform, Vector3 at)
         {
             if (agent != null) agent.enabled = false;
+            StopAllCoroutines();
+            StartCoroutine(HopOn(platform, at));
+        }
+
+        /// <summary>She jumps aboard after him: a short run-up and a leap onto the slab (backlog 65, 2026-11-08: no more
+        /// appearing on it).</summary>
+        System.Collections.IEnumerator HopOn(Transform platform, Vector3 at)
+        {
+            var anim = GetComponentInChildren<Animator>();
+            Vector3 from = transform.position;
+            var dir = at - from; dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(dir);
+            AnimCue.Fire(anim, "Jump", "Interact");
+            Audio.PitSounds.Hop(from);
+            Vector3 local = platform.InverseTransformPoint(at);   // where on the slab (it may already be moving)
+            for (float t = 0f; t < 1f; t += Time.deltaTime / 0.55f)
+            {
+                if (platform == null) yield break;
+                Vector3 to = platform.TransformPoint(local);
+                var p = Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t)); p.y += Mathf.Sin(t * Mathf.PI) * 0.9f;
+                transform.position = p;
+                yield return null;
+            }
             transform.SetParent(platform, true);
-            transform.position = at;
+            transform.position = platform.TransformPoint(local);
+            Audio.PitSounds.Hop(transform.position);
         }
 
         public void Land(Transform parent, Vector3 near)

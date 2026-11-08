@@ -54,7 +54,9 @@ namespace Ashvale.Pit
                 yield return null;
             }
             yield return null;
-            if (!Has(SeenArrival) && !Cutscene.Active) PitArrivalScene.Play();
+            if (Has(SeenArrival) || Cutscene.Active) yield break;
+            // a new chapter: first the Crown Council and the ride in (backlog 57), then he comes to on the stone
+            if (!Has(PitOpening.SeenOpening)) PitCouncilScene.Play(true); else PitArrivalScene.Play();
         }
 
         /// <summary>Every frame (no scene running): the first time something is seen, its scene.</summary>

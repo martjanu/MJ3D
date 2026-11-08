@@ -167,7 +167,10 @@ def main(mixamo_dir):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=KAYKIT)
     k = arm_named("hips")
-    for a in list(bpy.data.actions): bpy.data.actions.remove(a)   # the source's own 76: the library has them already
+    # the source's own 76 go (the library has them already), all but Idle: the game's own moves start from it
+    idle = next((a for a in bpy.data.actions if a.name.endswith("Idle")), None)
+    for a in list(bpy.data.actions):
+        if a != idle: bpy.data.actions.remove(a)
     made = []
     shape = head_shape(k)
     print("HEAD", tuple(round(x, 3) for x in shape[0]), tuple(round(x, 3) for x in shape[1]))
@@ -178,8 +181,12 @@ def main(mixamo_dir):
         made.append(retarget(k, m, name, travel, shape if name.startswith("Mx_") else None))   # the rope clips stay as approved
         for o in set(bpy.data.objects) - before: bpy.data.objects.remove(o, do_unlink=True)
         for a in list(bpy.data.actions):
-            if a not in made: bpy.data.actions.remove(a)
+            if a not in made and a != idle: bpy.data.actions.remove(a)
         for pb in k.pose.bones: pb.matrix_basis = Matrix()
+    # the game's own moves (own_moves.py, 2026-11-08): keyframed from Idle on this rig
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "own_moves.py")).read().split("# ---------------------------------------------------------------- previews")[0], globals())
+    made.extend(build(k))
+    if idle is not None: bpy.data.actions.remove(idle)
     for a in made: a.use_fake_user = True
     k.animation_data.action = made[0]
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

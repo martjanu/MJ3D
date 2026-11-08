@@ -5379,3 +5379,57 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
   escape and the Governor's killing, so in Chapter VII's opening council messenger 1 says "the Sword is still not found"
   and messenger 2 (the Shadow out of the Pit, with the hero) stays the shock. `ashvale-chapter7-design.md`, "Story and
   cutscenes" 1, updated. The built VII council scene still needs this change (Chapter VII session, with job 57).
+
+## 2026-11-08: Chapter VI backlog 57, 58, 60, 61, 63–66 (Chapter VI session)
+- **57, the opening:** `Cinematics/PitOpeningScenes.cs`:
+  - `PitCouncilScene` ("The Crown Council", four rulers in shadow, the same seats as VII's): the governor dead on
+    Ruler's Day, the Sword gone through "a circle, the Traveller's work", `{Epithet}` sent to the Pit.
+  - `PitRideScene` ("The Ride In"): Hask walks the prison cart up to one small stone house; the hero's privy joke,
+    "the house is only the lid"; a guard's cudgel, black.
+  - A new Pit runs council → ride → `PitArrivalScene` (`PitScenes.ArriveWhenShown`, new flag `ch6_seen_opening`; each
+    scene starts the next only once the last has ended). Both are in the Gallery.
+  - Sets: the menu "Ashvale/Chapter 6/Build Opening Sets" (`Editor/PitOpeningSets.cs`) puts "Opening Sets" in Pit.unity
+    (Council Hall at x −4000, Prison Road at x −4200, both off). New Blender pieces in `pit_kit.py`, group "outside":
+    PK_PrisonHouse, PK_RoadDirt, PK_GroundPatch, PK_Hillock, PK_DeadTree (+ mud, grass_dry, slate, bark materials).
+- **58:** `Pit/PitLines.cs`: each prisoner has 2–4 lines of their own (why here, the Pit, Nyx, the Bottom, the Crown),
+  bitter deep down, fixed by id; "Go on." walks through them, then rumours. Talk never changes attacking.
+- **60:** `EnemyAI.HeldOffByScene`: in the Pit nobody attacks for 3 s after a cutscene (`Cutscene.JustPlayed`).
+- **61:** prisoners of the floors where the slab stops with him aboard are spawned and can attack him.
+- **63:** rider stops: 12 s; 30 s if he's hurt during the stop; after 5 calm stops in a row, 8 s.
+- **64:** gas order 60 → 30 → 73 → 6 → 78, then a random floor (never the one he's on). Old saves go on from there.
+- **65:** Nyx jumps onto the slab (an arc), no teleport.
+- **66:** floor 0 is drawn as the slab rises to it; with Nyx the escape scene starts 1.5 s after the slab stops there.
+- Tests: two new Pit tests (gas order, prisoner lines); the gas-order test updated. Pit/Gallery tests pass except
+  "The Irons" (another session's Gallery entry, no SeenAs key). Opening scenes play-checked from the Gallery (saves
+  backed up, md5 the same, slot 4 removed). 60/61/63/65/66 not play-checked by hand.
+- Still open: 59 (waits for the Balancing numbers), 62 (CC0 music, waits for the user to listen).
+
+## 2026-11-08: backlog 49, 52, 53: own moves, shared moves for everyone, cutscenes watched (Cutscenes session)
+- **49, own moves:** nine keyframed moves on the KayKit rig in Blender (`Blender/tools/own_moves.py`, built into
+  `V_kaykit_extra.fbx` by `mixamo_retarget.py`). They are Mx_TakeHand, Mx_Hug, Mx_HoldBehind, Mx_HandOverEye,
+  Mx_CloakOff, Mx_Fish, Mx_Carry, Mx_Swim and Mx_ClimbUp. The user approved them; they are in
+  `Player.CutsceneMoves` (46 moves now). Used in:
+  - the cemetery (take hand, then the hug);
+  - the news (the mourners cry, the pullers tug the rope);
+  - the Throne (Nyx's hand over her eye, Ezra holding Morwen from behind);
+  - She Stands in the Way (the cloak comes off);
+  - the Chapter IV buddy fisher (fishes when idle, `BuddyFisher.holdingRod`).
+- **52:** `KayKitAnimations.AddSharedMoves` gives the Chapter IV rigs and Kael, Mira and Ysolde the shared triggers
+  (Cheer, Hit, Cast, PickUp, Sit, LieDown and so on) beside their own Idle/Walk/Attack/Die. It also gives them the
+  cutscene moves.
+- **The editor hang, and the batch runner:**
+  - The first "add the cutscene moves to everyone" run held the editor for ~1.5 h: `RemoveState` records undo, and
+    the stack overflowed. The user restarted Unity.
+  - Now `Undo.ClearAll()` runs before each controller.
+  - New `KayKitAnimations.AddCutsceneMovesBatch(size)` (menu: Cutscene moves: next batch of 10 / start the batches
+    over) does a few bodies per editor call and resumes from `Library/AshvaleCutsceneMovesDone.txt`.
+  - Ran in 14 batches (1 × 5, then × 12) of 20–55 s each, with 0 failures; 156 controllers checked to have Mx_Hug,
+    Mx_CloakOff and Mx_Swim.
+- **53 (partly):** nine gallery scenes recorded and watched (The Cemetery, The News, The Opening, She Stands in the
+  Way, Ezra, The ghost ship, Ezra collapses, Kael, the semi-final). Two cameras fixed and re-recorded:
+  - the cemetery hug: the camera sat inside their heads; it now stands back and to the side;
+  - Kael at the stall (Ruler's Day): the camera stood behind Kael's hood; it is now over the hero's shoulder.
+
+  The other gallery scenes are still to watch (backlog 53).
+- EditMode 342/343: the one failure is "The Irons" (another session's new Gallery entry, no SeenAs key). Saves backed
+  up and md5-identical; Title open; slot pref set back to 1.

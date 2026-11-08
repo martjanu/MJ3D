@@ -31,6 +31,8 @@ namespace Ashvale.Wildwood
         public float[] plants = new float[0];
         /// <summary>Or the plants in their own asset (read into <see cref="plants"/> on load).</summary>
         public GrowthPlants source;
+        /// <summary>Drawn this much farther than <see cref="DrawRange"/> (Chapter VII's title looks far down the road).</summary>
+        public float extraRange;
         const float chunk = 24f;   // metres a side of a drawn (and culled) piece
 
         class Chunk
@@ -127,7 +129,7 @@ namespace Ashvale.Wildwood
             if (cam == null || chunks == null) return;
             GeometryUtility.CalculateFrustumPlanes(cam, planes);
             Vector3 cp = cam.transform.position;
-            float range = DrawRange + cp.y;
+            float range = DrawRange + extraRange + cp.y;
             for (int ci = 0; ci < chunks.Length; ci++)
             {
                 var c = chunks[ci];

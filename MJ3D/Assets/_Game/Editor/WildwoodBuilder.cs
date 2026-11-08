@@ -103,57 +103,6 @@ namespace Ashvale.EditorTools
 
         public const string TitleScenePath = SceneDir + "/WildwoodTitle.unity";
 
-        /// <summary>The title menu's backdrop for a Chapter VII save (design: "a night forest with moonlight through the
-        /// trees and hunters' torches moving far off; the camera drifts slowly"): the pinewood around a small clearing,
-        /// moonlight slanting in, and three hunters walking their rounds with torches (<see cref="TitleTorchWalker"/>).
-        /// A scene of its own, scenery only: the Wildwood scene would start a game.</summary>
-        [MenuItem("Ashvale/Build Chapter VII title backdrop (scene)")]
-        public static void BuildTitle()
-        {
-            if (EditorApplication.isPlaying) { Debug.LogWarning("[Wildwood] stop play mode first"); return; }
-            groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall");
-            interactLayer = LayerMask.NameToLayer("Interactable"); triggerLayer = LayerMask.NameToLayer("Trigger");
-            var scene = BuilderUtil.NewEmptyScene();
-            Materials();
-            Lighting();
-            var moon = new GameObject("Moonlight").AddComponent<Light>();
-            moon.type = LightType.Directional; moon.intensity = 0.32f; moon.color = new Color(0.55f, 0.65f, 0.95f); moon.shadows = LightShadows.Soft;
-            moon.transform.rotation = Quaternion.Euler(38f, 205f, 0f);
-            var t = new GameObject("Title Forest").transform;
-            BuilderUtil.Shape(PrimitiveType.Plane, "Ground", t, Vector3.zero, new Vector3(Half / 5f, 1f, Half / 5f), mMoss, true, null, true).isStatic = true;
-            // two rounds the hunters walk, through the trees around the clearing
-            System.Func<float, float, Vector3[]> ring = (r, wobble) =>
-            {
-                var pts = new Vector3[17];
-                for (int i = 0; i < 16; i++) { float a = i * Mathf.PI * 2f / 16; float rr = r + Mathf.Sin(i * 2.3f) * wobble; pts[i] = new Vector3(Mathf.Sin(a) * rr, 0f, Mathf.Cos(a) * rr); }
-                pts[16] = pts[0];
-                return pts;
-            };
-            var inner = ring(17f, 2.5f); var outer = ring(30f, 4f);
-            var paths = new List<Vector3[]> { inner, outer };
-            Trees(t, WildwoodStory.Pines, paths, new List<Vector4> { new Vector4(0f, 0f, 8f, 0f) });
-            Kit("FK_CampRing", t, new Vector3(1.5f, 0f, -2f), 20f, 1f);
-            Kit("FK_Stump", t, new Vector3(-3f, 0f, 1.5f), 0f, 1f);
-            Kit("FK_FallenLog", t, new Vector3(4f, 0f, 3f), 70f, 1f);
-            (string look, Vector3[] path, float at)[] walkers =
-            {
-                ("V5_ww_guard", inner, 0f), ("V5_ww_tracker", inner, 95f), ("V5_ww_volunteer", outer, 40f),
-            };
-            foreach (var w in walkers)
-            {
-                var go = new GameObject("Hunter " + w.look);
-                go.transform.SetParent(t, false);
-                var tw = go.AddComponent<TitleTorchWalker>();
-                tw.visual = w.look; tw.points = new Vector3[16]; System.Array.Copy(w.path, tw.points, 16); tw.startAt = w.at; tw.speed = 1.05f;
-            }
-            EditorSceneManager.SaveScene(scene, TitleScenePath);
-            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (!scenes.Exists(sc => sc.path == TitleScenePath)) scenes.Add(new EditorBuildSettingsScene(TitleScenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-            AssetDatabase.SaveAssets();
-            Debug.Log("[Wildwood] title backdrop built: " + TitleScenePath);
-        }
-
         // ================================================================= data
 
         static void MakeQuests()

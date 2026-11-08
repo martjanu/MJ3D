@@ -1,0 +1,31 @@
+using UnityEngine;
+
+namespace Ashvale.World
+{
+    /// <summary>
+    /// Chapter VII's title backdrop (backlog 67), shared by its builder and the title: where the fixed camera stands and
+    /// looks (high over the forest, about 25° down the great road, the Greyspine on the horizon), the road's line, the
+    /// night's fog and the sky behind it.
+    /// </summary>
+    public static class WildwoodTitleView
+    {
+        public static readonly Vector3 Eye = new Vector3(0f, 32f, -95f);
+        public static readonly Vector3 Look = Eye + Quaternion.Euler(24f, 0f, 0f) * Vector3.forward * 100f;
+        /// <summary>The sky the stars come from (the night HDRI is blended in by the hour).</summary>
+        public const string Sky = "kloofendal_48d_partly_cloudy_puresky_2k";
+        public const float FogStart = 70f, FogEnd = 3600f;
+        public static readonly Color Fog = new Color(0.035f, 0.05f, 0.085f);
+
+        /// <summary>The great road's line from under the camera toward the mountains, winding gently.</summary>
+        public static Vector3[] Road()
+        {
+            var pts = new Vector3[28];
+            for (int i = 0; i < pts.Length; i++)
+            {
+                float z = -150f + i * 50f;
+                pts[i] = new Vector3(Mathf.Sin(z * 0.009f) * 9f + Mathf.Sin(z * 0.023f + 1.3f) * 4f, 0f, z);
+            }
+            return pts;
+        }
+    }
+}

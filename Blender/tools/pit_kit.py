@@ -39,6 +39,7 @@ SPEC = {
     "glass_green": ((0.3, 0.7, 0.28), 0.15), "glass_red": ((0.78, 0.15, 0.13), 0.15), "cork": ((0.55, 0.4, 0.25), 0.9),
     "glass_gold": ((0.95, 0.75, 0.25), 0.12, 0.0, (1.0, 0.8, 0.3), 0.6), "moss_bitter": ((0.2, 0.24, 0.08), 0.95), "moss_tip": ((0.72, 0.68, 0.38), 0.85),
     "chalk": ((0.85, 0.85, 0.8), 0.95), "pebble": ((0.5, 0.49, 0.46), 0.8), "rope": ((0.55, 0.45, 0.3), 0.9),
+    "mud": ((0.27, 0.21, 0.15), 0.95), "grass_dry": ((0.32, 0.34, 0.17), 0.95), "slate": ((0.19, 0.2, 0.22), 0.8), "bark": ((0.23, 0.19, 0.15), 0.95),
     "sack": ((0.62, 0.53, 0.37), 0.95), "card": ((0.88, 0.85, 0.78), 0.8), "card_red": ((0.6, 0.12, 0.1), 0.8),
     "leather": ((0.32, 0.22, 0.14), 0.75), "brass": ((0.7, 0.55, 0.25), 0.35, 0.8), "onion": ((0.75, 0.6, 0.4), 0.6),
     "cheese": ((0.92, 0.76, 0.36), 0.6), "cheese_rind": ((0.72, 0.48, 0.2), 0.7), "fish_skin": ((0.6, 0.6, 0.56), 0.45),
@@ -1328,6 +1329,87 @@ def PK_PlatformLamp():
     disc(p, (0, 0, 2.0), 0.15, 0.15, "iron", 7, 12, 0.05, 0.02)
     lump(p, (0, 0, 2.05), (0.07, 0.07, 0.03), "clay", 4, 0.08, 2)
     _flame(p, (0, 0, 2.08), 0.13)
+    return finish(p)
+
+# ---------------------------------------------------------------- outside the Pit (backlog 57, 2026-11-08: the ride in)
+
+@piece("outside", (0, 30, 0))
+def PK_PrisonHouse():
+    """the Pit from outside: a squat stone house on a bare hill, nothing more — the shaft is under it (front -Y; ~6 x 5 m,
+    3.4 m to the ridge): heavy door banded in iron, one barred window, a slate roof, a short chimney, a lamp bracket,
+    the Crown's plaque over the door"""
+    p = P("PK_PrisonHouse"); rnd = random.Random(101)
+    W, D, H = 6.0, 5.0, 2.6
+    box(p, (0, 0, H / 2), (W, D, H), "stone")
+    for k in range(18):   # proud stones in the walls
+        side = rnd.choice((-1, 1)); along = rnd.uniform(-W / 2 + 0.4, W / 2 - 0.4); z = rnd.uniform(0.3, H - 0.3)
+        box(p, (along, side * (D / 2 + 0.03), z), (rnd.uniform(0.4, 0.8), 0.08, rnd.uniform(0.25, 0.4)), "stone_dark")
+    box(p, (0, 0, 0.1), (W + 0.3, D + 0.3, 0.2), "stone_dark")   # the plinth
+    # the roof: two slate slopes and a ridge
+    for sgn in (-1, 1):
+        cyl_r = 0.0
+        box(p, (0, sgn * D / 4, H + 0.42), (W + 0.5, D / 2 + 0.35, 0.14), "slate", rot=(sgn * -0.32, 0, 0))
+    box(p, (0, 0, H + 0.82), (W + 0.5, 0.18, 0.14), "slate")
+    box(p, (0, 0, H + 0.38), (W - 0.1, D - 0.4, 0.7), "stone")   # the gable fill
+    # the chimney
+    box(p, (W / 2 - 1.0, D / 4, H + 0.9), (0.6, 0.6, 1.2), "stone_dark")
+    # the door: planks, two iron bands, a ring
+    box(p, (0, -D / 2 - 0.02, 1.05), (1.3, 0.12, 2.1), "wood_dark")
+    for z in (0.5, 1.6): box(p, (0, -D / 2 - 0.09, z), (1.34, 0.04, 0.12), "iron")
+    torus(p, (0.38, -D / 2 - 0.12, 1.05), 0.08, 0.015, "iron", 10, 4, rot=(math.radians(90), 0, 0))
+    box(p, (0, -D / 2 - 0.05, 2.2), (1.6, 0.16, 0.18), "stone_dark")   # the lintel
+    # the plaque: the Crown's mark
+    box(p, (0, -D / 2 - 0.06, 2.45), (0.5, 0.05, 0.3), "brass")
+    # one barred window
+    box(p, (-1.8, -D / 2 - 0.01, 1.6), (0.7, 0.06, 0.5), "mortar")
+    for i in range(4): cyl(p, (-2.07 + i * 0.18, -D / 2 - 0.06, 1.36), (-2.07 + i * 0.18, -D / 2 - 0.06, 1.84), 0.018, "iron", 5)
+    # the lamp bracket by the door
+    cyl(p, (0.95, -D / 2 - 0.02, 2.0), (0.95, -D / 2 - 0.35, 2.0), 0.02, "iron", 5)
+    lump(p, (0.95, -D / 2 - 0.38, 1.88), (0.07, 0.07, 0.1), "iron", 3, 0.1, 1)
+    _flame(p, (0.95, -D / 2 - 0.38, 1.86), 0.08)
+    # a worn step
+    box(p, (0, -D / 2 - 0.45, 0.08), (1.8, 0.7, 0.16), "flag")
+    return finish(p)
+
+@piece("outside", (10, 30, 0))
+def PK_RoadDirt():
+    """a stretch of rutted dirt road, 4 m wide and 12 m long (along Y, tiles end to end), the ruts darker, stones at
+    its edges"""
+    p = P("PK_RoadDirt"); rnd = random.Random(103)
+    box(p, (0, 0, -0.05), (4.0, 12.0, 0.1), "mud")
+    for x in (-0.8, 0.8): box(p, (x, 0, 0.002), (0.32, 12.0, 0.02), "soot")
+    for k in range(16):
+        side = rnd.choice((-1, 1))
+        lump(p, (side * rnd.uniform(1.9, 2.3), rnd.uniform(-5.8, 5.8), 0.05), (rnd.uniform(0.12, 0.25), rnd.uniform(0.1, 0.22), 0.08), "stone", k, 0.3, 1)
+    return finish(p)
+
+@piece("outside", (16, 30, 0))
+def PK_GroundPatch():
+    """dry, bare ground round the road, 20 x 20 m, gently uneven"""
+    p = P("PK_GroundPatch"); rnd = random.Random(105)
+    box(p, (0, 0, -0.08), (20.0, 20.0, 0.1), "grass_dry")
+    for k in range(26):
+        lump(p, (rnd.uniform(-9, 9), rnd.uniform(-9, 9), 0.0), (rnd.uniform(0.6, 1.6), rnd.uniform(0.6, 1.6), rnd.uniform(0.05, 0.18)), "grass_dry" if k % 3 else "mud", 200 + k, 0.35, 1)
+    return finish(p)
+
+@piece("outside", (38, 30, 0))
+def PK_Hillock():
+    """a low bare hill, ~8 x 6 m, 1.4 m high"""
+    p = P("PK_Hillock"); rnd = random.Random(107)
+    lump(p, (0, 0, 0.0), (4.0, 3.0, 1.4), "grass_dry", 7, 0.25, 2)
+    for k in range(5): lump(p, (rnd.uniform(-2.5, 2.5), rnd.uniform(-1.8, 1.8), rnd.uniform(0.6, 1.0)), (0.3, 0.25, 0.2), "stone", 40 + k, 0.3, 1)
+    return finish(p)
+
+@piece("outside", (48, 30, 0))
+def PK_DeadTree():
+    """a dead tree, bare, ~4 m, a few crooked branches"""
+    p = P("PK_DeadTree"); rnd = random.Random(109)
+    cyl(p, (0, 0, 0), (0.15, 0.1, 2.6), 0.18, "bark", 7, 0.1)
+    cyl(p, (0.15, 0.1, 2.6), (0.05, 0.25, 3.9), 0.1, "bark", 6, 0.04)
+    for k in range(6):
+        z = rnd.uniform(1.4, 3.4); a = rnd.uniform(0, 6.28); l = rnd.uniform(0.7, 1.4)
+        cyl(p, (0.08, 0.1, z), (0.08 + math.cos(a) * l, 0.1 + math.sin(a) * l, z + rnd.uniform(0.3, 0.8)), 0.05, "bark", 5, 0.015)
+    lump(p, (0, 0, 0.1), (0.35, 0.35, 0.2), "bark", 3, 0.3, 1)   # the root flare
     return finish(p)
 
 @piece("lights", (9, 16, 0))

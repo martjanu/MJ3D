@@ -58,7 +58,7 @@ namespace Ashvale.City
             var hero = Hero.Current;
             if (route.Count == 0 || hero == null) { Debug.LogError("[Chase] no chase route in the scene (VellmarkAct4)"); Finish(false); return; }
             HeroInventory.ItemsLocked = true;
-            Skills.SkillCaster.LockedReason = "No time — run!";
+            Skills.SkillCaster.LockedReason = "Your hands are in irons — run!";   // the guards got them on in the arena (ArenaIronsCutscene)
             Survival.HeroSurvival.FatigueHeld = true;   // no collapsing mid-run (the user, 2026-11-05)
             // and they stand at half for the whole run, whatever they were (the user, 2026-11-06: "let it stay at 50", and
             // the food too)
@@ -75,7 +75,7 @@ namespace Ashvale.City
             FindLadders();
             if (hero.Movement != null && hero.Movement.Agent != null) { heroAgent = hero.Movement.Agent; heroAgent.autoTraverseOffMeshLink = false; }
             ShowMarker();
-            UIMessageEvent.Show("RUN. Out of the arena — follow the arrow, lose them in the streets.", new Color(1f, 0.6f, 0.45f));
+            UIMessageEvent.Show("RUN. Your hands are in irons — no spells, no bag. Follow the arrow, lose them in the streets.", new Color(1f, 0.6f, 0.45f));
             nextSpawn = Time.time + 1.5f;
         }
 

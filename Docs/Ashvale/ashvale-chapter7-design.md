@@ -25,8 +25,9 @@ Length: **~2–3 hours** (each region ~30–40 min, the village ~20 min).
 ## Story and cutscenes (in order)
 1. **The council** (opens the chapter). A stone hall: a long black table, a candelabrum in the middle, tall windows
    with strips of moonlight, four high chairs; only silhouettes, never faces.
-   - They talk of their plans, without spoiling anything. "The Traveler" (the hero) still isn't caught, but it is
-     arranged and he will be.
+   - They talk of their plans, without spoiling anything. "The Traveler" (the hero) is in the Pit, they think, and
+     will never come out. (Changed by the user 2026-11-08: he was caught at the end of Chapter V, so "still not caught"
+     no longer fits; this makes messenger 2 the shock.)
    - Messenger 1: "the Sword" (Ezra) is still not found. (Changed by the user 2026-11-08: Chapter VI now opens with
      this council already talking about Ezra's escape and the Governor's killing on Ruler's Day, so it isn't news here.
      See backlog job 57.)
@@ -201,8 +202,11 @@ hero has to go round it, get into the water and wait, or find some other shelter
 
 ## Decided at the end (2026-10-28)
 - **Cutscene lines: Claude writes them**, and the user corrects whatever doesn't fit.
-- **The title menu for a Chapter VII save**: a night forest with moonlight through the trees and hunters' torches moving
-  far off; the camera drifts slowly. The music is the forest theme (its calm part, without the drums).
+- **The title menu for a Chapter VII save** (changed by the user 2026-11-08, backlog 67): a real night, seen from a
+  fixed camera high over the forest, about 25° down (the user's choice, so the horizon stays in view). The great road
+  runs through the middle, with travellers on it: wagons with lanterns, wardens with torches, a traveller with a
+  lantern, a tracker and his hound. Forest on both sides; the Greyspine's snowy ridges on the horizon under the stars.
+  The music is the forest theme (its calm part, without the drums).
 
 ## Edge cases (decided 2026-10-28)
 - **Saving**: autosave happens only at campfires (0–1 stars). A normal save from the menu returns you to the same place

@@ -122,14 +122,14 @@ namespace Ashvale.Cinematics
             yield return Walk(nyx, nyx.position, nyx.position + right * 2.4f + n * 0.4f, 0.3f);   // she jumps back
             ThroneStory.Mark(ThroneStory.EyeLost);
             var scarred = Nyx(nyx.position, true); scarred.rotation = nyx.rotation; nyx.gameObject.SetActive(false); nyx = scarred;
-            var na2 = Anim(nyx); if (na2 != null) na2.SetTrigger("Interact");
+            Player.AnimCue.Fire(nyx, Player.CutsceneMoves.HandOverEye, "Interact");   // her hand over the lost eye
             yield return Cutscene.Wait(0.6f);
             // 3 — Ezra, from behind
             StartCoroutine(cs.Shot(() => c - n * 5f + Up(2.2f) - right * 3f, () => c - n * 4f + Up(2f) - right * 2.4f, () => c + Up(1.6f), () => c + Up(1.6f), 40f, 36f, 8f, 0.002f));
             yield return Walk(ezra, ezra.position, c - Vector3.Cross(Vector3.up, her.forward) * 0f - her.forward * 0.8f, 0.45f);
             Face(ezra, c);
             AudioDirector.Play(SfxKind.Thud, 1f, 0.6f, c);
-            var ea = Anim(ezra); if (ea != null) ea.SetTrigger("Interact");
+            Player.AnimCue.Fire(ezra, Player.CutsceneMoves.HoldBehind, "Interact");   // his arms locked round her from behind
             yield return cs.Say("Ezra", "Got you. GOT you.", EzraPitch, 0.2f);
             // 4 — the black flames on him
             var burn = ShadowForm.BlackFlames(ezra, Vector3.up * 0.4f, 0.5f, 1.4f, 80f);

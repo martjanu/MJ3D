@@ -57,6 +57,31 @@ namespace Ashvale.Pit
 
         /// <summary>Seconds the slab still waits once he has climbed on.</summary>
         public const float BoardedLeaveSeconds = 12f;
+        /// <summary>Riding (backlog 63, 2026-11-08): a stop lasts 12 s; 30 s when someone goes for him during it; after five
+        /// stops in a row with nobody going for him, 8 s, until someone does.</summary>
+        public const float RiderStopSeconds = 12f, AttackedStopSeconds = 30f, CalmStopSeconds = 8f;
+        public const int CalmStopsToShorten = 5;
+        int calmStops; bool attackedThisStop; float stopStartedAt;
+        float RiderStop() => calmStops >= CalmStopsToShorten ? CalmStopSeconds : RiderStopSeconds;
+
+        /// <summary>He was hit while riding: a stop lengthens to 30 s from its start, and the calm count starts again.</summary>
+        void RiderHurt(Combat.DamageResult r, Combat.DamageInfo info)
+        {
+            if (!Aboard || info.source == null) return;
+            calmStops = 0;
+            if (run != Run.Stopped || rising) return;
+            attackedThisStop = true;
+            stopTimer = Mathf.Max(stopTimer, AttackedStopSeconds - (Time.time - stopStartedAt));
+        }
+        Hero hurtHooked;
+        void HookRiderHurt()
+        {
+            var h = Hero.Current;
+            if (h == hurtHooked) return;
+            if (hurtHooked != null && hurtHooked.Damageable != null) hurtHooked.Damageable.Damaged -= RiderHurt;
+            hurtHooked = h;
+            if (h != null && h.Damageable != null) h.Damageable.Damaged += RiderHurt;
+        }
         enum Run { Idle, Descending, Stopped }
         Run run;
         int targetFloor, stopFloor;
@@ -108,6 +133,7 @@ namespace Ashvale.Pit
         {
             if (Current == this) Current = null;
             Core.GameSpeed.Reset();   // the time speed is the Pit's
+            if (hurtHooked != null && hurtHooked.Damageable != null) hurtHooked.Damageable.Damaged -= RiderHurt;
             Survival.HeroDesertNeeds.ThirstOnly = false;
             Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f;
             Audio.AudioDirector.SceneMusicGain = 1f;   // the Pit's depth no longer quiets the music
@@ -423,6 +449,7 @@ namespace Ashvale.Pit
             NyxTalkTick();
             PrisonerRopesTick();   // prisoners with ropes, seen by day (2026-11-07)
             RopeNotesTick();       // a rope he left that's gone (2026-11-08)
+            HookRiderHurt();       // blows while he rides lengthen the stop (backlog 63)
             // Nyx mends in the dark at the Bottom, by the clock (so the time speed hurries it too)
             double nowMin = s.Clock.TotalMinutes;
             if (nyxLastMinute > 0 && nowMin > nyxLastMinute) PitStory.NyxMends(ref nyxCarry, (float)(nowMin - nyxLastMinute));
@@ -482,8 +509,10 @@ namespace Ashvale.Pit
             Audio.PitSounds.PlatformMoving(p, rising ? RiseSpeed : Speed);
             if (Aboard)
             {
-                int near = Mathf.Clamp(Mathf.RoundToInt(-(p.y - transform.position.y) / FloorHeight) + 1, 1, World.Bottom);
+                int near = Mathf.Clamp(Mathf.RoundToInt(-(p.y - transform.position.y) / FloorHeight) + 1, rising ? 0 : 1, World.Bottom);
                 if (near != viewFloor) BuildAround(near);
+                // riding up, floor 0 is drawn as it comes into view, its staff at their work (backlog 66)
+                if (rising && near <= 1 && spawnedFloor != 0 && !PitStory.Has(PitStory.Escaped)) SpawnFloor(0);
             }
             else if (!hopping && !rising && targetFloor > HeroFloor && p.y < transform.position.y + FloorY(HeroFloor) - FloorHeight * 1.5f)
             {
@@ -509,13 +538,16 @@ namespace Ashvale.Pit
                     World.Data.heroFloor = floor;
                     BuildAround(floor);
                     UIMessageEvent.Show(floor == 1 ? "Floor 1 — get off now, or ride on to the top." : "The top. Floor 0: light, heat, the smell of cooking. And guards.", new Color(0.85f, 0.8f, 0.7f));
+                    // with Nyx, the way out starts once it has stopped and they've seen the kitchen (backlog 66)
+                    if (floor == 0 && NyxCompanion.Current != null && !PitStory.Has(PitStory.Escaped)) StartCoroutine(EscapeOnceSeen());
                 }
                 return;
             }
             if (floor == HeroFloor || Aboard)
             {
                 run = Run.Stopped; stopFloor = floor; raceTimer = 2f;
-                stopTimer = Aboard && floor < World.Bottom ? World.Tuning.riderStopSeconds : World.Tuning.stopSeconds;   // riding: a short stop
+                stopTimer = Aboard && floor < World.Bottom ? RiderStop() : World.Tuning.stopSeconds;   // riding: 12 s, 8 s after five calm stops (backlog 63)
+                stopStartedAt = Time.time; attackedThisStop = false;
                 RidersAt(floor);
                 ContentsChanged();
                 World.Data.platformFloor = floor;
@@ -523,10 +555,19 @@ namespace Ashvale.Pit
                 {
                     World.Data.heroFloor = floor;
                     BuildAround(floor);
+                    // the floor's people come alive while it waits: the ones out for him can reach him from the rim (backlog 61)
+                    if (floor < World.Bottom) SpawnFloor(floor);
                     UIMessageEvent.Show(floor >= World.Bottom ? "The Bottom." : "Floor " + floor + ". The platform stops — right-click the floor to step off.", new Color(0.85f, 0.8f, 0.7f));
                 }
             }
             else FinishOutOfSight(floor);   // he stepped off earlier: the rest of the run without us
+        }
+
+        IEnumerator EscapeOnceSeen()
+        {
+            yield return new WaitForSeconds(1.5f);
+            if (Aboard && HeroFloor == 0 && NyxCompanion.Current != null && !PitStory.Has(PitStory.Escaped) && !Cinematics.Cutscene.Active)
+                Cinematics.PitEscapeScene.Play();
         }
 
         void Leave()
@@ -536,7 +577,9 @@ namespace Ashvale.Pit
                 if (stopFloor == 1) { targetFloor = 0; run = Run.Descending; Audio.PitSounds.PlatformStart(platform.transform.position); }   // on up to floor 0
                 return;
             }
+            if (Aboard && spawnedFloor == stopFloor) DespawnAll();   // riding on: that floor's people are figures again
             World.EatAt(stopFloor);   // whoever lives there ate while it waited
+            if (Aboard) calmStops = attackedThisStop ? 0 : calmStops + 1;   // (backlog 63: five calm stops in a row shorten them)
             if (stopFloor >= World.Bottom)
             {
                 // the Bottom: it shudders, and goes back up fast, without stopping

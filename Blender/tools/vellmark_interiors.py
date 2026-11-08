@@ -210,6 +210,7 @@ def candle(p, X, c, h=0.16, r=0.025, lit=True):
 SPECS = {   # the rooms (interior w x d, as VellmarkInteriorsBuilder.Specs)
     "harbour_inn": (14, 10), "market_inn": (14, 10), "guild_inn": (14, 10), "grand_hotel": (16, 12), "flophouse": (10, 8),
     "cathedral": (14, 28), "cityhall": (18, 10), "magistracy": (20, 12), "warehouses": (24, 10), "smithy": (10, 8), "guild": (26, 18),
+    "bones": (12, 9),   # the dice den "Bones", a Rookery cellar (2026-11-08)
 }
 
 def floor_planks(p, X, w, d, woods, board=0.3, seed=1, gap=0.012, along_x=True):
@@ -521,6 +522,18 @@ def dress_guild(wl, side):
     if side == "W": windows(wl, (-5.5,), 1.8, 1.0, 2.4, "glassAmber", "stonePale")
     for u in ((-2.0, 6.0) if side in "WE" else ()): wl.sconce(u)
 
+def dress_bones(wl, side):
+    # a cellar: rough brick below, damp, soot over the lamps, low black beams, iron grates high up for air
+    wl.box(wl.X["brickDark"], 0, 0.6, 0.02, wl.L, 1.2, 0.04)
+    wl.posts("oakBlack", 3.0, width=0.3, beam_v=3.3)
+    wl.box(wl.X["oakBlack"], 0, 3.6, 0.12, wl.L, 0.26, 0.24)
+    wl.patches("damp", 4, 81 + len(side), 2.8)
+    wl.patches("brickSoot", 2, 91 + len(side), 3.0)
+    if side == "N":
+        for u in (-3.0, 3.0):   # air grates at street level
+            wl.box(wl.X["stoneBlack"], u, 4.0, 0.03, 0.9, 0.4, 0.04)
+            for k in range(5): wl.box(wl.X["iron"], u - 0.36 + k * 0.18, 4.0, 0.06, 0.03, 0.36, 0.03)
+
 LOOKS = {
     "harbour_inn": dict(floor=("planks", ["plankWorn", "driftwood", "oakDark"]), wall="plaster", upper=("plasterDamp", 3.0), dress=dress_harbour_inn, frame="oakBlack"),
     "market_inn": dict(floor=("planks", ["oak", "pine", "oak"]), wall="brick", dress=dress_market_inn, frame="stonePale"),
@@ -533,6 +546,7 @@ LOOKS = {
     "warehouses": dict(floor=("planks", ["plankWorn", "oakDark", "driftwood"]), wall="stone", dress=dress_warehouses, door="plankWorn"),
     "smithy": dict(floor=("flags", ["stoneBlack", "stoneDark", "soot"], 0.9), wall="brickSoot", dress=dress_smithy, frame="stoneBlack"),
     "guild": dict(floor=("planks", ["oak", "oakDark", "oak"]), wall="stone", dress=dress_guild, frame="stonePale", tympanum="green"),
+    "bones": dict(floor=("flags", ["brickDark", "stoneBlack", "brickSoot"], 0.7), wall="stoneDark", dress=dress_bones, frame="oakBlack", door="oakBlack"),
 }
 
 # ------------------------------------------------------------------ the furniture (see vellmark_furniture.py)

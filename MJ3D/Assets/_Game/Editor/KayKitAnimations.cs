@@ -175,7 +175,7 @@ namespace Ashvale.EditorTools
         static Dictionary<string, AnimationClip> Library(bool refreshCutscene = false) => Library(LibDir, 1f, refreshCutscene, System.Linq.Enumerable.Concat(Clips, ExtraClips));
 
         /// <summary>The cutscene moves for a body whose rig was exported at a hundredth of the size (Kael, Mira, Ysolde).</summary>
-        static Dictionary<string, AnimationClip> SmallLibrary(bool refreshCutscene = false) => Library(LibDir + "/Small", SmallScale, refreshCutscene, Player.CutsceneMoves.All);
+        static Dictionary<string, AnimationClip> SmallLibrary(bool refreshCutscene = false) => Library(LibDir + "/Small", SmallScale, refreshCutscene, System.Linq.Enumerable.Concat(Clips, ExtraClips));   // (the shared KayKit moves too, 2026-11-08)
 
         const float SmallScale = 0.01f;
 
@@ -297,6 +297,9 @@ namespace Ashvale.EditorTools
 
         static void Build(AnimatorController ac, Dictionary<string, AnimationClip> lib, string attack)
         {
+            // RemoveState and RemoveParameter record undo; over ~150 controllers the undo stack overflows and every
+            // step crawls (2026-11-08: the editor hung for hours), so the stack is emptied before each controller
+            Undo.ClearAll();
             foreach (var p in ac.parameters) ac.RemoveParameter(p);
             var sm = ac.layers[0].stateMachine;
             foreach (var t in sm.anyStateTransitions) sm.RemoveAnyStateTransition(t);
@@ -402,6 +405,9 @@ namespace Ashvale.EditorTools
         /// everything else returns to the controller's default (idle) state.</summary>
         static void AddCutsceneMoves(AnimatorController ac, Dictionary<string, AnimationClip> lib)
         {
+            // RemoveState and RemoveParameter record undo; over ~150 controllers the undo stack overflows and every
+            // step crawls (2026-11-08: the editor hung for hours), so the stack is emptied before each controller
+            Undo.ClearAll();
             var sm = ac.layers[0].stateMachine;
             foreach (var t in sm.anyStateTransitions)
                 if (t.destinationState != null && t.destinationState.name.StartsWith("Mx_")) sm.RemoveAnyStateTransition(t);
@@ -497,6 +503,95 @@ namespace Ashvale.EditorTools
             AssetDatabase.SaveAssets();
         }
 
+        // ------------------------------------------------------------------ the same, a few bodies per editor call
+
+        /// <summary>Where <see cref="AddCutsceneMovesBatch"/> remembers what it has done (one item per line), so a stop
+        /// or a crash carries on where it was. Delete it (or <see cref="ResetCutsceneMovesBatches"/>) to start over.</summary>
+        const string BatchDoneFile = "Library/AshvaleCutsceneMovesDone.txt";
+        const string BatchLibraryItem = "library";
+
+        /// <summary>Everything <see cref="AddCutsceneMovesToEveryone"/> does, in order: "v:&lt;name&gt;" for each
+        /// V_&lt;name&gt;.controller, then "o:&lt;n&gt;" for each of <see cref="Others"/>.</summary>
+        static List<string> BatchItems()
+        {
+            var items = new List<string>();
+            var names = new List<string>();
+            foreach (var cp in Directory.GetFiles(ArtDir, "V_*.controller")) names.Add(Path.GetFileNameWithoutExtension(cp).Substring(2));
+            names.Sort(System.StringComparer.Ordinal);
+            foreach (var n in names) items.Add("v:" + n);
+            for (int i = 0; i < Others.Length; i++) items.Add("o:" + i);
+            return items;
+        }
+
+        static HashSet<string> BatchDone()
+        {
+            var done = new HashSet<string>();
+            if (File.Exists(BatchDoneFile))
+                foreach (var line in File.ReadAllLines(BatchDoneFile)) { var t = line.Trim(); if (t.Length > 0) done.Add(t.Split('\t')[0]); }
+            return done;
+        }
+
+        /// <summary>The next <paramref name="size"/> bodies of <see cref="AddCutsceneMovesToEveryone"/> in one editor
+        /// call (the whole run in one call held the editor for hours, 2026-11-08). The first call rebuilds the clip
+        /// libraries first. Returns a one-line report; "all done" when nothing is left.
+        /// (No StartAssetEditing: the shared clips made for the first body of a hips height must be loadable for the next.)</summary>
+        public static string AddCutsceneMovesBatch(int size)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return "[Moves] not now: the editor is playing or compiling";
+            var items = BatchItems();
+            var done = BatchDone();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Undo.ClearAll();
+            if (!done.Contains(BatchLibraryItem))
+            {
+                Library(true); SmallLibrary(true);
+                AssetDatabase.SaveAssets();
+                File.AppendAllText(BatchDoneFile, BatchLibraryItem + "\n");
+                done.Add(BatchLibraryItem);
+            }
+            var todo = new List<string>();
+            foreach (var it in items) if (!done.Contains(it)) todo.Add(it);
+            int batches = Mathf.CeilToInt((float)items.Count / Mathf.Max(1, size));
+            int batch = (items.Count - todo.Count) / Mathf.Max(1, size) + 1;
+            int k = 0, skipped = 0, failed = 0;
+            foreach (var it in todo)
+            {
+                if (k >= size) break;
+                string result;
+                try
+                {
+                    if (it.StartsWith("v:")) result = Upgrade(it.Substring(2), false) ? "upgraded" : "skipped";
+                    else { var o = Others[int.Parse(it.Substring(2))]; UpgradeOther(o.fbx, o.controller, o.prefab, o.small); result = "upgraded"; }
+                }
+                catch (System.Exception e) { Debug.LogException(e); result = "failed: " + e.Message.Replace('\n', ' '); failed++; }
+                if (result == "skipped") skipped++;
+                AssetDatabase.SaveAssets();
+                File.AppendAllText(BatchDoneFile, it + "\t" + result + "\n");
+                k++;
+            }
+            Undo.ClearAll();
+            int left = todo.Count - k;
+            string report = left == 0 && k == 0 ? "[Moves] all done (" + items.Count + " items)"
+                : "[Moves] batch " + batch + "/" + batches + " done (" + k + " items, " + skipped + " not KayKit, " + failed + " failed) in "
+                  + sw.Elapsed.TotalSeconds.ToString("0.0") + " s; " + left + " left";
+            Debug.Log(report);
+            return report;
+        }
+
+        [MenuItem("Ashvale/Animation/Cutscene moves: next batch of 10")]
+        static void AddCutsceneMovesNextBatch() => AddCutsceneMovesBatch(10);
+
+        [MenuItem("Ashvale/Animation/Cutscene moves: start the batches over")]
+        public static void ResetCutsceneMovesBatches() { if (File.Exists(BatchDoneFile)) File.Delete(BatchDoneFile); Debug.Log("[Moves] batches start over"); }
+
+        /// <summary>Only the bodies on their own controllers (<see cref="Others"/>): the shared moves and the cutscene moves.</summary>
+        [MenuItem("Ashvale/Animation/Give the shared moves to the Chapter IV crew, Kael, Mira and Ysolde")]
+        public static void UpgradeOthers()
+        {
+            foreach (var o in Others) UpgradeOther(o.fbx, o.controller, o.prefab, o.small);
+            AssetDatabase.SaveAssets();
+        }
+
         static void UpgradeOther(string fbx, string cp, string prefabPath, bool small)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
@@ -516,8 +611,90 @@ namespace Ashvale.EditorTools
                 if (have == null) { have = Rebind(c, rig.name); have.name = prefix + "_" + n; AssetDatabase.CreateAsset(have, path); }
                 s.state.motion = have;
             }
-            AddCutsceneMoves(ac, small ? SmallLibrary() : Library());
+            var lib = small ? SmallLibrary() : Library();
+            AddSharedMoves(ac, lib);
+            AddCutsceneMoves(ac, lib);
             FitRig(prefabPath, rig.name, null, Vector3.zero);
+        }
+
+        /// <summary>The shared KayKit moves a body on its own controller lacks (2026-11-04, backlog 52): each added only
+        /// when the controller has no trigger of that name, as <see cref="Build"/> wires it, beside the body's own states
+        /// (its Idle, Walk, Attack and Die stay as gameplay knows them). Earlier copies are replaced.</summary>
+        static void AddSharedMoves(AnimatorController ac, Dictionary<string, AnimationClip> lib)
+        {
+            // RemoveState and RemoveParameter record undo; over ~150 controllers the undo stack overflows and every
+            // step crawls (2026-11-08: the editor hung for hours), so the stack is emptied before each controller
+            Undo.ClearAll();
+            var sm = ac.layers[0].stateMachine;
+            const string Tag = "Shared ";
+            foreach (var t in sm.anyStateTransitions) if (t.destinationState != null && t.destinationState.name.StartsWith(Tag)) sm.RemoveAnyStateTransition(t);
+            foreach (var s in sm.states) if (s.state.name.StartsWith(Tag)) sm.RemoveState(s.state);
+            // a trigger an earlier run added goes too, unless the body's own states use it (so a second run rebuilds the same)
+            bool UsedByOwn(string n)
+            {
+                foreach (var t in sm.anyStateTransitions) foreach (var c in t.conditions) if (c.parameter == n) return true;
+                foreach (var s in sm.states) foreach (var t in s.state.transitions) foreach (var c in t.conditions) if (c.parameter == n) return true;
+                return false;
+            }
+            foreach (var n in new[] { "Cheer", "Hit", "Cast", "CastLong", "UseItem", "PickUp", "Dodge", "Chop", "RopeThrow", "RopeClimb", "RopeTug", "Sit", "SitFloor", "DieB", "LieDown" })
+                foreach (var p in ac.parameters) if (p.name == n && !UsedByOwn(n)) { ac.RemoveParameter(p); break; }
+            bool Has(string n) { foreach (var p in ac.parameters) if (p.name == n) return true; return false; }
+            AnimatorState Named(string n) { foreach (var s in sm.states) if (s.state.name == n) return s.state; return null; }
+            var idle = sm.defaultState ?? Named("Idle");
+            var walk = Named("Walk");
+            if (idle == null) return;
+            bool hasSpeed = Has("Speed");
+            var added = new HashSet<string>();
+            void Param(string n) { if (!Has(n)) { ac.AddParameter(n, AnimatorControllerParameterType.Trigger); added.Add(n); } }
+            int row = 0;
+            AnimatorState S(string n, string clip) { var st = sm.AddState(Tag + n, new Vector3(1600, -300 + 50 * row++, 0f)); st.motion = lib.TryGetValue(clip, out var c) ? c : idle.motion; st.writeDefaultValues = true; return st; }
+            AnimatorStateTransition T(AnimatorState a, AnimatorState b, float dur, bool exit = false, float exitTime = 0.9f) { var t = a.AddTransition(b); t.hasExitTime = exit; t.exitTime = exitTime; t.duration = dur; return t; }
+            void Any(AnimatorState b, string trigger, bool self = false, float dur = 0.08f) { var t = sm.AddAnyStateTransition(b); t.hasExitTime = false; t.duration = dur; t.canTransitionToSelf = self; t.AddCondition(AnimatorConditionMode.If, 0f, trigger); }
+            void OffWalking(AnimatorState st) { if (walk != null && hasSpeed) T(st, walk, 0.15f).AddCondition(AnimatorConditionMode.Greater, 0.3f, "Speed"); }
+            foreach (var p in new[] { "Stand", "Revive" }) Param(p);
+
+            // one-off moves, back to standing when done
+            foreach (var (trig, clip, self) in new[] { ("Cheer", "Cheer", false), ("Hit", "Hit_A", true), ("Cast", "Spellcast_Shoot", false), ("CastLong", "Spellcast_Long", false),
+                                                     ("UseItem", "Use_Item", false), ("PickUp", "PickUp", false), ("Dodge", "Dodge_Backward", false), ("Chop", "1H_Melee_Attack_Chop", true) })
+            {
+                if (Has(trig)) continue;
+                Param(trig);
+                var st = S(trig, clip); Any(st, trig, self); T(st, idle, 0.12f, true, 0.92f);
+            }
+            // the rope (Chapter VI)
+            if (lib.ContainsKey("Rope_Throw"))
+                foreach (var (trig, clip, loop) in new[] { ("RopeThrow", "Rope_Throw", false), ("RopeClimb", "Rope_Climb", true), ("RopeTug", "Rope_Tug", false) })
+                {
+                    if (Has(trig)) continue;
+                    Param(trig);
+                    var st = S(trig, clip); Any(st, trig, false, 0.12f);
+                    T(st, idle, 0.15f).AddCondition(AnimatorConditionMode.If, 0f, "Stand"); OffWalking(st);
+                    if (!loop) T(st, idle, 0.15f, true, 0.95f);
+                }
+            // sitting on a chair and on the floor: down, sit, up (Stand, or walking off)
+            foreach (var (trig, down, sitClip, up) in new[] { ("Sit", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_StandUp"), ("SitFloor", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_StandUp") })
+            {
+                if (Has(trig)) continue;
+                Param(trig);
+                var d = S(trig + "Down", down); var s = S(trig, sitClip); var u = S(trig + "Up", up);
+                Any(d, trig, false, 0.15f); T(d, s, 0.1f, true, 0.95f);
+                T(s, u, 0.12f).AddCondition(AnimatorConditionMode.If, 0f, "Stand");
+                if (walk != null && hasSpeed) T(s, u, 0.12f).AddCondition(AnimatorConditionMode.Greater, 0.3f, "Speed");
+                T(u, idle, 0.15f, true, 0.9f);
+            }
+            // going down forward, or lying down; Revive gets up off the ground
+            AnimatorState getUp = null;
+            AnimatorState GetUp() { if (getUp == null) { getUp = S("GetUp", "Lie_StandUp"); T(getUp, idle, 0.2f, true, 0.92f); } return getUp; }
+            if (!Has("DieB")) { Param("DieB"); var dieB = S("DieB", "Death_B"); Any(dieB, "DieB"); T(dieB, GetUp(), 0.3f).AddCondition(AnimatorConditionMode.If, 0f, "Revive"); }
+            if (!Has("LieDown"))
+            {
+                Param("LieDown");
+                var ld = S("LieDown", "Lie_Down"); var lie = S("Lie", "Lie_Idle");
+                Any(ld, "LieDown", false, 0.2f); T(ld, lie, 0.15f, true, 0.95f);
+                foreach (var st in new[] { ld, lie }) { T(st, GetUp(), 0.3f).AddCondition(AnimatorConditionMode.If, 0f, "Revive"); T(st, GetUp(), 0.3f).AddCondition(AnimatorConditionMode.If, 0f, "Stand"); }
+            }
+            EditorUtility.SetDirty(ac);
+            if (added.Count > 0) Debug.Log("[KayKit animations] " + ac.name + ": shared moves added: " + string.Join(", ", added));
         }
     }
 }

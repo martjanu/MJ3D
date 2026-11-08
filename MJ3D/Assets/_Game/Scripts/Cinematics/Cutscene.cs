@@ -22,6 +22,12 @@ namespace Ashvale.Cinematics
     {
         public static Cutscene Current { get; private set; }
         public static bool Active => Current != null;
+        /// <summary>When the last scene ended (game time): the Pit's people hold off a moment after (backlog 60).</summary>
+        public static float LastEndedAt { get; private set; } = -99f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLastEnded() => LastEndedAt = -99f;   // (Time.time starts again each play)
+        /// <summary>A scene plays, or one ended less than <paramref name="grace"/> seconds ago.</summary>
+        public static bool JustPlayed(float grace) => Active || Time.time < LastEndedAt + grace;
 
         public Camera Cam { get; private set; }
         public bool SkipRequested { get; private set; }
@@ -118,6 +124,7 @@ namespace Ashvale.Cinematics
         {
             if (ended) return;
             ended = true;
+            LastEndedAt = Time.time;
             foreach (var kv in talking) EndGesture(kv.Key, kv.Value);   // a skipped line leaves no one talking
             talking.Clear();
             Time.timeScale = 1f;

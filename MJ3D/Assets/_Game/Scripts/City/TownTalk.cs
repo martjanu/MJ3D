@@ -110,8 +110,15 @@ namespace Ashvale.City
                 Choice("What's the news in town?", "news"),
                 Choice("Goodbye.", "")));
             nodes.Add(Node("news", false, Pick(id + "/news/" + Day, News),
+                Choice("Anywhere a body can try their luck?", "luck"),
                 Choice("Can you tell me the way somewhere?", "ways1"),
                 Choice("Goodbye.", "")));
+            // Bones, the dice den (backlog 54): whoever you ask has heard of it; asking starts "Try Your Luck"
+            var luck = Node("luck", false, Pick(id + "/luck", Luck),
+                Choice("Can you tell me the way somewhere?", "ways1"),
+                Choice("Goodbye.", ""));
+            luck.onEnter = new[] { Custom(BonesGame.RumourAction) };
+            nodes.Add(luck);
             nodes.Add(Node("ways1", false, manner == Manner.Unhelpful ? Pick(id, WaysUnhelpful) : "Where to?",
                 Choice("An inn — somewhere to sleep.", "w_" + Inn),
                 Choice("The Adventurers' Guild.", "w_guild"),
@@ -334,6 +341,12 @@ namespace Ashvale.City
         };
         static readonly string[] Unhelpful = { "Do I look like a signpost? Ask a guard.", "Find it yourself. Everyone else did.", "Pay me and maybe I'll remember. No? Then I don't." };
         static readonly string[] WaysUnhelpful = { "Depends. Where?", "...Go on, then. Where?" };
+        static readonly string[] Luck =
+        {
+            "Luck? Bones, then. A cellar off a Rookery lane near the Black Market — two dice against the house. After dark only. You didn't hear it from me.",
+            "There's a door down into a cellar in the Rookery. Grub minds it at night. Dice, and no tax on the winnings, because there's no winnings on paper.",
+            "Bones. Vesper Kine's place, under the Rookery. Go after dusk and get out when the Cathedral bells ring — the Watch comes down at a quarter past.",
+        };
         static readonly string[] News =
         {
             "Ruler's Day's coming. The whole city fills up for the tournament — the inns double their tax for it.",

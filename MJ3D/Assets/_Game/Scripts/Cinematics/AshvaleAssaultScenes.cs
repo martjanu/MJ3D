@@ -94,11 +94,15 @@ namespace Ashvale.Cinematics
             yield return cs.Say(love, "Not so fast.", pitch, 0.5f);
             yield return cs.Say(heroName, N("Let us go, {love}. It's over — they're running."), HeroPitch, 0.4f);
             yield return cs.Say(love, "They are. I'm not. Vane wants him... and now he wants you as well.", pitch, 0.4f);
-            var anim = Anim(her); if (anim != null) anim.SetTrigger("Interact");   // the cloak off: white and gold under it
+            Player.AnimCue.Fire(her, Player.CutsceneMoves.CloakOff, "Interact");   // the cloak off: white and gold under it
+            yield return Cutscene.Wait(1.1f);   // her hands at the clasp, then the cloak flung back: the light as it goes
             VFX.SpellVfx.HolyLight(at, 1.6f);
             her.gameObject.SetActive(false);
             her = Actor(Romance.IsLira ? "V5_c9_lira_mage" : "V5_c9_elin_mage", love, at, Color.white);
             Face(her, heroAt);
+            // the arms finish the throw (the new body picks the move up half-way, as the old one left it)
+            var herAnim = her.GetComponentInChildren<Animator>();
+            if (Player.AnimCue.HasState(her, Player.CutsceneMoves.CloakOff)) { herAnim.Rebind(); herAnim.Play(Player.CutsceneMoves.CloakOff, 0, 0.5f); herAnim.Update(0f); }
             AudioDirector.Play(SfxKind.Sting, 0.8f, 1.3f, at);
             yield return Cutscene.Wait(0.8f);
             // in front of Vaelor, between him and her (the camera used to stand inside him; 2026-11-04)

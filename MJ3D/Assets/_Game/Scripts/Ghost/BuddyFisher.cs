@@ -15,6 +15,7 @@ namespace Ashvale.Ghost
         NpcBrain npc;
         Vector3 spot, outboard;
         bool fishing;
+        bool holdingRod;   // the fishing loop (CutsceneMoves.Fish) is on
         float nextCast;
         Transform bobber;
         LineRenderer line;
@@ -51,6 +52,7 @@ namespace Ashvale.Ghost
             // he strikes: the rod snaps up
             if (anim == null) anim = GetComponent<CharacterAnimator>();
             if (anim != null) anim.Interact();
+            holdingRod = false;   // back to the rod after the strike
             yield return new WaitForSeconds(0.15f);
             Vector3 from = Float();
             dip = 0f;
@@ -114,6 +116,7 @@ namespace Ashvale.Ghost
             {
                 if (lying == value) return;
                 lying = value;
+                holdingRod = false;
                 var vis = Visual();
                 if (vis != null)
                 {
@@ -242,7 +245,7 @@ namespace Ashvale.Ghost
         public System.Collections.IEnumerator GoToBed(Vector3 tentDoor, System.Action inside)
         {
             while (away) yield return null;
-            away = true;
+            away = true; holdingRod = false;
             yield return WhileTalking();
             PackUpLine();
             yield return WalkTo(tentDoor, 0.9f);
@@ -257,7 +260,7 @@ namespace Ashvale.Ghost
         /// <summary>Morning: out of the tent and back to his rod on foot.</summary>
         public System.Collections.IEnumerator WakeUp(Vector3 tentDoor, Vector3 rail, Vector3 seaward)
         {
-            away = true;
+            away = true; holdingRod = false;
             var a = npc != null ? npc.Agent : null;
             if (a != null && a.enabled) a.Warp(tentDoor); else transform.position = tentDoor;
             PackUpLine();
@@ -271,7 +274,7 @@ namespace Ashvale.Ghost
         public System.Collections.IEnumerator Stroll(Vector3[] points)
         {
             if (away || lying) yield break;
-            away = true;
+            away = true; holdingRod = false;
             PackUpLine();
             foreach (var p in points)
             {
@@ -287,7 +290,7 @@ namespace Ashvale.Ghost
         public System.Collections.IEnumerator AskForFood(Transform hero, System.Action speak)
         {
             if (away || lying) yield break;
-            away = true;
+            away = true; holdingRod = false;
             PackUpLine();
             var a = npc.Agent;
             float t = 0f;
@@ -311,7 +314,7 @@ namespace Ashvale.Ghost
         public System.Collections.IEnumerator CookTrip(Vector3 roaster)
         {
             if (away || lying || npc == null || npc.Agent == null || !npc.Agent.isOnNavMesh) yield break;
-            away = true;
+            away = true; holdingRod = false;
             if (bobber != null) bobber.gameObject.SetActive(false);
             if (line != null) line.enabled = false;
             var a = npc.Agent;
@@ -333,6 +336,9 @@ namespace Ashvale.Ghost
             if (lying && !fainting && HasFaint()) KeepDown();
             if (!fishing || npc == null || lying || away || fainting) return;
             bool talking = npc.Talking;
+            // the rod held out in both hands while he fishes (the own move, 2026-11-08); he stands to talk
+            if (talking && holdingRod) { AnimCue.Fire(transform, "Stand"); holdingRod = false; }
+            if (!talking && !holdingRod && !landing) { AnimCue.Fire(transform, CutsceneMoves.Fish); holdingRod = true; }
             if (!talking)
             {
                 if (outboard.sqrMagnitude > 0.01f)
@@ -342,6 +348,7 @@ namespace Ashvale.Ghost
                     nextCast = Time.time + Random.Range(8f, 15f);
                     if (anim == null) anim = GetComponent<CharacterAnimator>();
                     if (anim != null) anim.Interact();
+                    holdingRod = false;
                 }
             }
             if (bobber != null)

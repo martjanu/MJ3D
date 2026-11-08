@@ -21,7 +21,7 @@ namespace Ashvale.Pit
         /// <summary>The day of the last gassing (every <see cref="PitTuning.moveEveryDays"/> days).</summary>
         public int lastMoveDay;
         public int heroFloor = 1;
-        /// <summary>How many moves the hero has had (index into <see cref="PitTuning.heroOrder"/>, wrapping).</summary>
+        /// <summary>How many moves the hero has had (index into <see cref="PitTuning.heroOrder"/>; past its end, a random floor).</summary>
         public int heroMoves;
         /// <summary>What the hero holds in each hand (no inventory in the Pit): a dish's portions, a jug, a potion, a scroll,
         /// a weapon. An empty id = an empty hand.</summary>

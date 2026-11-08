@@ -164,13 +164,16 @@ namespace Ashvale.AI
         Renderer bodyRenderer;
         public StatusEffects Status => status;
 
+        /// <summary>In the Pit nobody goes for the hero while a scene plays, nor for 3 s after (backlog 60, 2026-11-08).</summary>
+        static bool HeldOffByScene => Pit.PitManager.Current != null && Cinematics.Cutscene.JustPlayed(3f);
+
         void Update()
         {
             if (state == State.Dead || definition == null) return;
             if (SkillBusy) return;
             if (hero == null) { hero = Hero.Current; if (hero != null) tokens = hero.GetComponent<AttackTokens>(); }
 
-            if (status.IsStunned)
+            if (status.IsStunned || HeldOffByScene)
             {
                 Halt();
                 if (state == State.WindUp) EndAttack(0.3f);

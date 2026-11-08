@@ -23,6 +23,9 @@ namespace Ashvale.Player
         // standing loops until Stand
         public const string Talk = "Mx_Talk", Argue = "Mx_Argue", Dizzy = "Mx_Dizzy", LookAround = "Mx_LookAround", Cry = "Mx_Cry", Think = "Mx_Think";
         // one-off gestures
+        // the game's own moves (Blender/tools/own_moves.py, 2026-11-08): loops until Stand, the cloak a one-off
+        public const string TakeHand = "Mx_TakeHand", Hug = "Mx_Hug", HoldBehind = "Mx_HoldBehind", HandOverEye = "Mx_HandOverEye",
+            Fish = "Mx_Fish", Carry = "Mx_Carry", Swim = "Mx_Swim", ClimbUp = "Mx_ClimbUp", CloakOff = "Mx_CloakOff";
         public const string Angry = "Mx_Angry", Bow = "Mx_Bow", Charge = "Mx_Charge", Clap = "Mx_Clap", No = "Mx_No", Yes = "Mx_Yes",
             Point = "Mx_Point", Relief = "Mx_Relief", Salute = "Mx_Salute", Wave = "Mx_Wave";
 
@@ -35,8 +38,8 @@ namespace Ashvale.Player
         public static readonly string[] Hits = { HitHead, HitBody };
         public static readonly string[] Kneeling = { KneelIdle, KneelInspect, Pray };
         public static readonly string[] Seated = { SitIdle, SitTalk };
-        public static readonly string[] StandingLoops = { Talk, Argue, Dizzy, LookAround, Cry, Think, Wave };   // the Mixamo wave is one short swing: it loops
-        public static readonly string[] Gestures = { Angry, Bow, Charge, Clap, No, Yes, Point, Relief, Salute };
+        public static readonly string[] StandingLoops = { Talk, Argue, Dizzy, LookAround, Cry, Think, Wave, TakeHand, Hug, HoldBehind, HandOverEye, Fish, Carry, Swim, ClimbUp };   // the Mixamo wave is one short swing: it loops
+        public static readonly string[] Gestures = { Angry, Bow, Charge, Clap, No, Yes, Point, Relief, Salute, CloakOff };
 
         /// <summary>Deaths to vary a crowd falling at once: the <paramref name="i"/>-th of a back, side, knees, forward cycle.</summary>
         public static string Death(int i) => Varied[((i % Varied.Length) + Varied.Length) % Varied.Length];
@@ -50,9 +53,10 @@ namespace Ashvale.Player
             KneelDown, KneelIdle, KneelInspect, Pray, KneelUp, SitIdle, SitTalk,
             Talk, Argue, Dizzy, LookAround, Cry, Think,
             Angry, Bow, Charge, Clap, No, Yes, Point, Relief, Salute, Wave,
+            TakeHand, Hug, HoldBehind, HandOverEye, Fish, Carry, Swim, ClimbUp, CloakOff,
         };
 
         /// <summary>The clips that loop.</summary>
-        public static readonly string[] Loops = { LieHurt, Sleep, KneelIdle, KneelInspect, Pray, SitIdle, SitTalk, Talk, Argue, Dizzy, LookAround, Cry, Think, Wave };
+        public static readonly string[] Loops = { LieHurt, Sleep, KneelIdle, KneelInspect, Pray, SitIdle, SitTalk, Talk, Argue, Dizzy, LookAround, Cry, Think, Wave, TakeHand, Hug, HoldBehind, HandOverEye, Fish, Carry, Swim, ClimbUp };
     }
 }

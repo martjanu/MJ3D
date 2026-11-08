@@ -38,7 +38,10 @@ namespace Ashvale.World
         static string loadedDay, loadedLow;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { mat = null; owned = null; loadedDay = loadedLow = null; }
+        static void ResetStatics() { mat = null; owned = null; loadedDay = loadedLow = null; TitleSky = null; }
+
+        /// <summary>The sky behind a title backdrop that wants one (Chapter VII: the night over the Wildwood); null for none.</summary>
+        public static string TitleSky { get; set; }
 
         /// <summary>The day sky for a scene, or null for no sky.</summary>
         public static string DaySky(string scene)
@@ -62,7 +65,7 @@ namespace Ashvale.World
         {
             var cam = Camera.main;
             if (cam == null) return;
-            string daySky = TitleScene.Active ? null : DaySky(SceneManager.GetActiveScene().name);
+            string daySky = TitleScene.Active ? TitleSky : DaySky(SceneManager.GetActiveScene().name);
             bool show = daySky != null && DayNightLighting.Underground <= 0.001f && !(Cinematics.Cutscene.Active && cam != owned);
             if (!show)
             {

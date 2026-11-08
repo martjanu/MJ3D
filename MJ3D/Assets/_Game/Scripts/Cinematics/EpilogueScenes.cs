@@ -64,13 +64,13 @@ namespace Ashvale.Cinematics
             // 2 — Vellmark: the believers weep; the statue comes down
             var mourners = new List<Transform>();
             for (int i = 0; i < 6; i++) mourners.Add(Crowd(VellmarkFolk, i, "Townsfolk", v + new Vector3(-5f + i * 2f, 0f, -9f + (i % 2)), v));
-            foreach (var m in mourners) { var a = Anim(m); if (a != null) a.SetTrigger("Interact"); }
+            foreach (var m in mourners) Player.AnimCue.Fire(m, Player.CutsceneMoves.Cry, "Interact");   // weeping
             var pullers = new List<Transform>();
             for (int i = 0; i < 5; i++) pullers.Add(Crowd(Rebels, i, "Rebel", v + new Vector3(8f + i * 1.2f, 0f, 2f - i * 0.6f), v + Vector3.left * 20f));
             Transform statue = E != null && E.vellmark != null ? E.vellmark.Find("Vane Statue") : null;
             StartCoroutine(cs.Shot(() => v + new Vector3(-6f, 3f, -16f), () => v + new Vector3(-4f, 3.4f, -14f), () => v + Up(5f), () => v + Up(6f), 44f, 40f, 9f, 0.001f));
             yield return cs.Say("", "In Vellmark, those who had believed in it wept in the square.", 1f, 0.5f);
-            foreach (var p in pullers) { var a = Anim(p); if (a != null) a.SetTrigger("Interact"); }
+            foreach (var p in pullers) Player.AnimCue.Fire(p, "RopeTug", "Interact");   // hauling on the ropes
             AudioDirector.Play(SfxKind.TreeCreak, 0.9f, 0.6f, v + Up(6f));   // the stone straining on the ropes
             yield return Cutscene.Wait(1.2f);
             if (statue != null)
@@ -207,14 +207,19 @@ namespace Ashvale.Cinematics
             // he takes her hand; she cries and leans into him
             yield return Walk(hero, hero.position, nyx.position - right * 0.55f, 0.8f);
             Face(hero, nyx.position); Face(nyx, hero.position);
-            var hb = Anim(hero); if (hb != null) hb.SetTrigger("Interact");
+            Player.AnimCue.Fire(hero, Player.CutsceneMoves.TakeHand, "Interact");
             Vector3 two = (hero.position + nyx.position) / 2f;
-            StartCoroutine(cs.Shot(() => two + fwd * 2.2f + Up(1.6f) + right * 0.6f, () => two + fwd * 1.9f + Up(1.6f) + right * 0.5f, () => two + Up(1.5f), () => two + Up(1.5f), 32f, 28f, 10f, 0.001f));
+            // (a step back and to the side: the hug brings their big heads together, and a close camera ended up inside them)
+            StartCoroutine(cs.Shot(() => two + fwd * 4.6f + Up(1.9f) + right * 1.6f, () => two + fwd * 4f + Up(1.8f) + right * 1.3f, () => two + Up(1.2f), () => two + Up(1.2f), 40f, 36f, 10f, 0.001f));
             yield return cs.Say("Nyx", "I'm fine.", NyxPitch * 0.97f, 0.5f);
+            // she cries and leans into him; he holds her
+            Player.AnimCue.Fire(nyx, Player.CutsceneMoves.Hug, "Interact");
+            Player.AnimCue.Fire(hero, Player.CutsceneMoves.Hug, "Interact");
             yield return cs.Say(heroName, "I know.", HeroPitch, 2.4f);
             AudioDirector.Play(SfxKind.Cough, 0.25f, 1.5f, two);   // a breath caught
             yield return Cutscene.Wait(2f);
             // they walk out
+            Player.AnimCue.Fire(nyx, "Stand"); Player.AnimCue.Fire(hero, "Stand");
             StartCoroutine(cs.Shot(() => two - fwd * 10f + Up(4f), () => two - fwd * 14f + Up(6f), () => two, () => gate, 46f, 44f, 8f, 0.001f));
             yield return cs.Say("Nyx", "So. A whole land to fix.", NyxPitch, 0.4f);
             yield return cs.Say(heroName, N("{Epithet} and the Shadow. It has a ring to it."), HeroPitch, 0.3f);

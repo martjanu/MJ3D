@@ -63,6 +63,10 @@ namespace Ashvale.EditorTools
             M("PK_GlassGold", new Color(0.95f, 0.75f, 0.25f), 0.6f, 0f, new Color(1f, 0.8f, 0.3f) * 0.6f, false);   // the pure antidote (2026-11-07)
             M("PK_MossBitter", new Color(0.2f, 0.24f, 0.08f), 0.03f, 0f, null, false);   // the bitter moss
             M("PK_MossTip", new Color(0.72f, 0.68f, 0.38f), 0.1f, 0f, null, false);
+            M("PK_Mud", new Color(0.27f, 0.21f, 0.15f), 0.05f, 0f, null, false);        // the road in (backlog 57)
+            M("PK_GrassDry", new Color(0.32f, 0.34f, 0.17f), 0.05f, 0f, null, false);
+            M("PK_Slate", new Color(0.19f, 0.2f, 0.22f), 0.2f, 0f, null, false);
+            M("PK_Bark", new Color(0.23f, 0.19f, 0.15f), 0.05f, 0f, null, false);
             M("PK_Cork", new Color(0.55f, 0.4f, 0.25f), 0.06f, 0f, null, false);
             M("PK_Chalk", new Color(0.85f, 0.85f, 0.8f), 0.03f, 0f, null, false);
             M("PK_Pebble", new Color(0.5f, 0.49f, 0.46f), 0.12f, 0f, null, false);

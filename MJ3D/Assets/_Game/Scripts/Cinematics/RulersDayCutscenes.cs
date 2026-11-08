@@ -353,7 +353,8 @@ namespace Ashvale.Cinematics
             yield return cs.Shot(() => OverShoulder(hero, kael, 1.0f, 2.2f, 1.7f), () => OverShoulder(hero, kael, 0.9f, 1.9f, 1.6f),
                                  () => Head(kael, 1.1f), () => Head(kael, 1.1f), 42f, 38f, 2.4f, 0.002f);
             Face(hero, kael.position); Face(kael, hero.position);
-            StartCoroutine(cs.Shot(() => Head(kael, 1.3f) - fwd * -2.4f + Vector3.Cross(Vector3.up, fwd) * 0.8f, () => Head(kael, 1.3f) + fwd * 2f + Vector3.Cross(Vector3.up, fwd) * 0.6f,
+            // on his face, from beside the hero (it stood behind Kael and filled the frame with his hood, 2026-11-08)
+            StartCoroutine(cs.Shot(() => Head(kael, 1.2f) - fwd * 3.2f + Vector3.Cross(Vector3.up, fwd) * 1.8f, () => Head(kael, 1.2f) - fwd * 2.9f + Vector3.Cross(Vector3.up, fwd) * 1.6f,
                                    () => Head(kael, 1.15f), () => Head(kael, 1.15f), 36f, 32f, 9f, 0.002f));
             yield return cs.Say(Kael, "There you are. Enjoying the speeches? I hate them. All that talk about order, and not one word about who the crowd actually came to see.", kp, 1.0f);
             yield return cs.Say(Kael, "See you in the semi. This time I won't hold back.", kp, 1.0f);

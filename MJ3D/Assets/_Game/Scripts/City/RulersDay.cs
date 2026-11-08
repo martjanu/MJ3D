@@ -138,7 +138,7 @@ namespace Ashvale.City
             // the chapter's end: a save from there waits at the card; one from the chase (there is none: saving is off
             // while it runs, but a crash leaves the flag) runs it again
             if (Has(CaughtFlag)) { if (!endShown && !UI.StoryScreen.IsOpen) ShowEnd(); return; }
-            if (Has(EzraFlag) && !CityChase.Active) { CityChase.Begin(); return; }
+            if (Has(EzraFlag) && !CityChase.Active && !ironsPending) { CityChase.Begin(); return; }
             // Day 1: the festival opens in the morning (or whenever the hero is first out in it), then the speech at noon
             if (phase == Phase.Day1 && !Has(OpeningFlag) && Hour >= 7f && InTheStreets()) Cinematics.FestivalOpeningCutscene.Play();
             else if (phase == Phase.Day1 && !Has(SpeechFlag) && Hour >= SpeechHour && (Has(OpeningFlag) || !InTheStreets())) Cinematics.GovernorSpeechCutscene.PlayOnce();
@@ -228,7 +228,18 @@ namespace Ashvale.City
         {
             if (S == null) return;
             VellmarkStory.Mark(EzraFlag);
-            CityChase.Begin();
+            // first the irons: the guards get them on his wrists and he breaks away (backlog 55); the chase starts from there
+            ironsPending = true;
+            Cinematics.ArenaIronsCutscene.Play();
+        }
+
+        static bool ironsPending;
+
+        /// <summary>The irons scene is over (its end or a skip): run.</summary>
+        public static void ChaseBegins()
+        {
+            ironsPending = false;
+            if (S != null) CityChase.Begin();
         }
 
         /// <summary>The capture has played (its end or a skip): the city takes everything, the chapter is over. The game
@@ -273,7 +284,7 @@ namespace Ashvale.City
 
         static bool endShown;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetEnd() { endShown = false; keepChosen = false; keptForPit = null; }
+        static void ResetEnd() { endShown = false; keepChosen = false; keptForPit = null; ironsPending = false; }
 
         static void ShowEnd()
         {

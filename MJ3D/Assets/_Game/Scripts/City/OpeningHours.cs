@@ -22,12 +22,13 @@ namespace Ashvale.City
             new Hours { room = "warehouses", open = 6f, close = 20f },
             new Hours { room = "cathedral", open = 6f, close = 22f },
             new Hours { room = "guild", open = 7f, close = 23f },
+            new Hours { room = BonesGame.Room, open = BonesGame.Opens, close = BonesGame.Closes },   // the dice den: dusk till the dawn bells
         };
 
         /// <summary>Is the room's door open at this hour? Rooms not in the table never close.</summary>
         public static bool IsOpen(string room, float hour)
         {
-            foreach (var h in Table) if (h.room == room) return hour >= h.open && hour < h.close;
+            foreach (var h in Table) if (h.room == room) return h.open < h.close ? hour >= h.open && hour < h.close : hour >= h.open || hour < h.close;   // (over midnight)
             return true;
         }
 
@@ -56,6 +57,7 @@ namespace Ashvale.City
             if (room == null || IsOpen(room, s.Clock.Hour) || QuestInside(room)) return null;
             string name = room;
             foreach (var l in VellmarkMap.Landmarks) if (l.id == room) name = l.name;
+            if (room == BonesGame.Room) return "The cellar door's barred. Bones opens at dusk (" + Mathf.FloorToInt(BonesGame.Opens) + ":00).";
             if (!name.StartsWith("The ") && name != "City Hall") name = "The " + name;   // "The Smithy is closed", "City Hall is closed"
             return ClosedMessage(room, name);
         }

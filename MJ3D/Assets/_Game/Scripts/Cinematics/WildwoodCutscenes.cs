@@ -91,8 +91,9 @@ namespace Ashvale.Cinematics
     // ===================================================================== the opening
 
     /// <summary>7.1 The council. A stone hall far from anywhere: a long black table, a candelabrum, moonlight through high
-    /// windows, four rulers who are only shapes. "The Traveler" still isn't caught; then the messengers: the Sword is
-    /// free and the Governor dead; the Shadow is out of the Pit. No names: only the titles. (One of the four is Aurelian
+    /// windows, four rulers who are only shapes. "The Traveler" is in the Pit, they think; then the messengers: the Sword is
+    /// still not found (backlog 57: Chapter VI's council already had his escape); the Shadow is out of the Pit, and {epithet}
+    /// with her. No names: only the titles. (One of the four is Aurelian
     /// Vane, and nothing shows which.)</summary>
     public class CouncilScene : WildScene
     {
@@ -127,9 +128,9 @@ namespace Ashvale.Cinematics
             yield return cs.Say("A voice in the dark", "The tithe is in. The northern lords grumble, but they pay.", cold, 1.2f);
             yield return cs.Say("Another", "And the Traveler?", sharp, 0.8f);
             StartCoroutine(cs.Shot(() => c + new Vector3(2.8f, 2.2f, -2.4f), () => c + new Vector3(2.4f, 2.0f, -2.0f), () => rulers[2].position + Up(1.4f), () => rulers[2].position + Up(1.4f), 34f, 32f, 5f, 0.003f));
-            yield return cs.Say("A third", "Still loose. But the net is drawn — every road, every gate, every ferry. He will be brought in.", dry, 1.2f);
+            yield return cs.Say("A third", "In the Pit, where he belongs. Ten thousand steps down; he'll never see the sun again.", dry, 1.2f);
             StartCoroutine(cs.Shot(() => c + new Vector3(1.1f, 2.1f, -1.3f), () => c + new Vector3(0.9f, 2.0f, -0.9f), () => head.position + Up(1.4f), () => head.position + Up(1.4f), 34f, 32f, 4f, 0.003f));
-            yield return cs.Say("At the head of the table", "Then the plan holds. Patience.", deep, 1.4f);
+            yield return cs.Say("At the head of the table", "Then that thread is tied. The plan holds.", deep, 1.4f);
 
             // the first messenger
             var m1 = Actor("V5_messenger", "Messenger", c + new Vector3(0f, 0f, -7f), Color.white);
@@ -137,11 +138,11 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(-3.2f, 2.0f, -3.2f), () => c + new Vector3(-2.6f, 1.9f, -2.6f), () => m1.position + Up(1.3f), () => c + new Vector3(-0.5f, 1.3f, -3.5f), 42f, 40f, 3f, 0.004f));
             yield return Walk(m1, m1.position, c + new Vector3(-0.5f, 0f, -3.6f), 2.2f);
             Face(m1, head.position);
-            yield return cs.Say("Messenger", "My lords — word from Vellmark. The Sword is free. The Governor is dead, on Ruler's Day, in front of the whole city.", 1.0f, 1.0f);
+            yield return cs.Say("Messenger", "My lords — word from Vellmark. The Sword is still not found. Not a trace of him since Ruler's Day.", 1.0f, 1.0f);
             yield return Cutscene.Wait(0.8f);
             StartCoroutine(cs.Shot(() => c + new Vector3(0f, 6f, -0.5f), () => c + new Vector3(0f, 6.4f, -0.2f), () => c, () => c, 50f, 50f, 4f, 0.002f));
-            yield return cs.Say("The fourth", "Free? Who opened that cage?", sharp * 0.95f, 0.6f);
-            yield return cs.Say("Another", "The Traveler. It has to be.", sharp, 0.8f);
+            yield return cs.Say("The fourth", "Then look harder. A man can't walk out of the world.", sharp * 0.95f, 0.6f);
+            yield return cs.Say("Another", "He'll surface. His kind always does.", sharp, 0.8f);
 
             // the second, running
             var m2 = Actor("V5_messenger", "Second Messenger", c + new Vector3(0.8f, 0f, -8f), Color.white);
@@ -149,9 +150,9 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(3.2f, 2.0f, -1.4f), () => c + new Vector3(2.7f, 1.9f, -1.9f), () => m2.position + Up(1.3f), () => c + new Vector3(0.9f, 1.3f, -4.0f), 42f, 40f, 2.2f, 0.006f));
             yield return Walk(m2, m2.position, c + new Vector3(0.9f, 0f, -4.0f), 1.2f);
             Face(m2, head.position);
-            yield return cs.Say("Second messenger", "My lords! The Pit — the Shadow is out. The staff door broken in, the guards dead to a man.", 1.08f, 0.8f);
+            yield return cs.Say("Second messenger", N("My lords! The Pit — the Shadow is out. The staff door broken in, the guards dead to a man. And {epithet} went out with her."), 1.08f, 0.8f);
             yield return cs.Say("A third", "Out of the Pit? Nobody comes out of the Pit.", dry, 0.6f);
-            yield return cs.Say("The fourth", "The Sword, the Shadow and the Traveler. All in one season.", sharp * 0.95f, 1.0f);
+            yield return cs.Say("The fourth", "How? Who let this happen? The Sword, the Shadow and the Traveler, all three loose at once.", sharp * 0.95f, 1.0f);
             StartCoroutine(cs.Shot(() => c + new Vector3(-1.0f, 2.0f, -1.2f), () => c + new Vector3(-0.8f, 1.95f, -0.7f), () => head.position + Up(1.4f), () => head.position + Up(1.45f), 30f, 26f, 5f, 0.002f));
             yield return cs.Say("At the head of the table", "...Then the plan changes. Find them. All three. Bring them back to me.", deep, 1.6f);
             yield return cs.Fade(Color.black, 1f, 1.5f);

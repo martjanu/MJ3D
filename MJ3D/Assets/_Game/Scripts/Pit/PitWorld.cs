@@ -745,6 +745,18 @@ namespace Ashvale.Pit
         /// <summary>The floor whose wall always teaches Ember (the second of the hero's gas floors, 2026-11-07, the user).</summary>
         public const int EmberFloor = 30;
 
+        /// <summary>The floor the gas wakes him on at his <paramref name="move"/>-th gassing: the fixed order, then a random
+        /// floor (never the one he's on, never the Bottom; backlog 64). Older saves that wrapped the order just go on from
+        /// where they are.</summary>
+        public int HeroGasFloor(int move, SeededRandom rng)
+        {
+            var o = Tuning.heroOrder;
+            if (o != null && move < o.Length) return o[move];
+            int f;
+            do f = rng.RangeInclusive(1, Tuning.floors); while (f == Data.heroFloor && Tuning.floors > 1);
+            return f;
+        }
+
         /// <summary>Whether the gas has ever woken the hero on this floor (his gas floors so far, <see cref="PitTuning.heroOrder"/>).</summary>
         public bool GassedTo(int floor)
         {
@@ -780,7 +792,7 @@ namespace Ashvale.Pit
             for (int i = 0; i < dead; i++) Data.prisoners.Add(NewPrisoner(rng, rng.RangeInclusive(1, Tuning.floors), false));
             if (Data.heroFloor < Bottom)
             {
-                Data.heroFloor = Tuning.heroOrder[Data.heroMoves % Tuning.heroOrder.Length];
+                Data.heroFloor = HeroGasFloor(Data.heroMoves, rng);
                 Data.heroMoves++;
             }
             Data.lastMoveDay = Data.day;

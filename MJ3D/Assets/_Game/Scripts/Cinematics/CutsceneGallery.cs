@@ -58,6 +58,7 @@ namespace Ashvale.Cinematics
             { "The City of Adventurers", "The City of Adventurers" }, { "Separate ways", "Separate Ways" },
             { "Ruler's Day", "Ruler's Day" }, { "The Governor's Speech", "The Governor's Speech" }, { "Kael", "Kael" }, { "Rennick", "Rennick" },
             { "The quarter-final: Old Mordecai Venn", "Ruler's Day · Quarter-final" }, { "The semi-final: Kael Draven", "Ruler's Day · Semi-final" }, { "The final: Rennick Hale", "Ruler's Day · The Final" }, { "The Fall", "The Fall" }, { "Taken", "Taken" }, { "Chapter V ending screen", "Taken" },
+            { "The Crown Council", "The Crown Council" }, { "The Ride In", "The Ride In" },
             { "The Pit", "The Pit" }, { "Gassed", "Gassed" }, { "Over the Edge", "Over the Edge" }, { "The First Platform", "The First Platform" }, { "A Rider", "A Rider" },
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
@@ -317,11 +318,14 @@ namespace Ashvale.Cinematics
             Add("The semi-final: Kael Draven", "Vellmark · the arena", "The semi-final: someone you've beaten before comes out for more", () => OnVellmark(festive: true, start: () => Intro(City.Duels.KaelRematch(), "V5_kael")));
             Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(festive: true, start: () => Intro(City.Duels.RennickFinal(), "V5_rennick")));
             Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(festive: true, start: () => EzraAttackCutscene.Play()));
+            Add("The Irons", "Vellmark · the arena", "The guards get the irons on him; he breaks free with the chain on his wrists and runs", () => OnVellmark(festive: true, start: () => ArenaIronsCutscene.Play()));
             Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(festive: true, start: () => CaptureCutscene.Play()));
             Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
 
             chapterOf = 6;
             // the user's notes for Chapter VI (2026-10-28)
+            Add("The Crown Council", "The Pit · the opening", "In shadow, the Crown Council: the governor dead, the Sword gone, and the one who freed him for the Pit", () => OnPit(6, pm => PitCouncilScene.Play()));
+            Add("The Ride In", "The Pit · the opening", "Hask walks the cart up to one small stone house; a joke, a cudgel, black", () => OnPit(6, pm => PitRideScene.Play()));
             Add("The Pit", "The Pit · floor 6", "He comes to on the cold stone and tries to understand where he is", () => OnPit(6, pm => PitArrivalScene.Play()));
             Add("Gassed", "The Pit · floor 24", "After the gas: he comes to on another floor and finds its number on the wall", () => OnPit(24, pm => PitWokenScene.Play()));
             Add("Over the Edge", "The Pit · the hole", "One look down the hole: the drop, floor after floor, to the Bottom and two eyes", () => OnPit(6, pm => PitDiveScene.Play()));
@@ -337,7 +341,7 @@ namespace Ashvale.Cinematics
             Add("Chapter VI ending screen", "The Pit", "Statistics card at the end of the chapter", EndingScreen6);
 
             chapterOf = 7;
-            Add("The Council", "A hall far from anywhere", "Four rulers in the dark; two messengers: the Sword is free, the Shadow out of the Pit", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => CouncilScene.Play()));
+            Add("The Council", "A hall far from anywhere", "Four rulers in the dark; two messengers: the Sword still not found, the Shadow out of the Pit", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => CouncilScene.Play()));
             Add("Wanted", "The Wildwood · the crossroads", "His face on the post, wardens on the road", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => WantedScene.Play()));
             Add("Across the River", "The Wildwood · the river", "By night, out of Vellmark with Nyx: across the water and in under the trees", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => FlightScene.Play()));
             Add("Nyx's Map", "The Wildwood · the River Road", "A map, a sealed letter, the words for their chief; then she goes her own way", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => NyxFarewellScene.Play()));

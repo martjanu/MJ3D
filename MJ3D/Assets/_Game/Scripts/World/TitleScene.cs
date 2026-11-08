@@ -28,6 +28,8 @@ namespace Ashvale.World
         float yaw;
         // a still view instead of the circling one (Chapter XI: the jungle's edge), with a slow breath of sway
         bool still; Vector3 stillAt, stillLook;
+        // a still view that doesn't breathe at all (Chapter VII: the fixed look down the great road)
+        bool fixedView;
         /// <summary>Another component flies the camera (Chapter VI: TitlePitDescent).</summary>
         bool driven;
         Material treeMaterial;
@@ -325,11 +327,11 @@ namespace Ashvale.World
             }
             else if (SaveInChapter7() && Application.CanStreamedLevelBeLoaded(WildwoodTitleScene))
             {
-                // Chapter VII: the pinewood at night, moonlight through the trees, hunters' torches moving far off
+                // Chapter VII: the great road through the forest at night, travellers' lights on it, the Greyspine far off
                 DayNightLighting.PreviewHour = 23.2f;
                 RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
-                RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.07f);
-                RenderSettings.fogStartDistance = 18f; RenderSettings.fogEndDistance = 85f;
+                RenderSettings.fogColor = WildwoodTitleView.Fog;
+                RenderSettings.fogStartDistance = WildwoodTitleView.FogStart; RenderSettings.fogEndDistance = WildwoodTitleView.FogEnd;
                 yield return StartCoroutine(LoadWildwood());
                 yield break;
             }
@@ -414,7 +416,6 @@ namespace Ashvale.World
         /// <summary>Chapter VII's backdrop scene (built by the Wildwood builder; scenery only).</summary>
         public const string WildwoodTitleScene = "WildwoodTitle";
 
-        /// <summary>Chapter VII: the night forest behind the menu, the camera drifting round the clearing low among the trees.</summary>
         /// <summary>Chapter VIII's backdrop scene (built by the Greyspine builder; scenery only).</summary>
         public const string GreyspineTitleScene = "GreyspineTitle";
 
@@ -435,9 +436,15 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(WildwoodTitleScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             yield return null;
-            center = new Vector3(0f, 1.4f, 0f);
-            radius = 7f; height = 0.8f; sideOffset = 3f;   // low among the trunks, looking out through the trees
-            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; }
+            // backlog 67: a fixed look from high over the forest, about 25° down the great road, the Greyspine on the horizon
+            still = true; fixedView = true;
+            stillAt = WildwoodTitleView.Eye;
+            stillLook = WildwoodTitleView.Look;
+            // a real night: no daylight from the default sky's ambient or reflections, the stars over the mountains
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.reflectionIntensity = 0.12f;
+            SkyDome.TitleSky = WildwoodTitleView.Sky;
+            if (cam != null) { cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = RenderSettings.fogColor; cam.farClipPlane = 3400f; }
             var light = FindFirstObjectByType<DayNightLighting>();
             if (light != null && light.Sun != null) RenderSettings.sun = light.Sun;
             Loaded = true;
@@ -689,6 +696,7 @@ namespace Ashvale.World
         {
             Active = false;
             DayNightLighting.PreviewHour = -1f;
+            SkyDome.TitleSky = null;
             Loaded = false;
         }
 
@@ -697,6 +705,7 @@ namespace Ashvale.World
             if (cam == null || driven) return;
             if (still)
             {
+                if (fixedView) { cam.transform.position = stillAt; cam.transform.LookAt(stillLook); return; }
                 float t = Time.unscaledTime;
                 cam.transform.position = stillAt + new Vector3(Mathf.Sin(t * 0.13f) * 0.35f, Mathf.Sin(t * 0.21f) * 0.12f, 0f);
                 cam.transform.LookAt(stillLook + new Vector3(Mathf.Sin(t * 0.09f) * 6f, 0f, 0f));

@@ -148,17 +148,19 @@ namespace Ashvale.Cinematics
         }
     }
     /// <summary>
-    /// "Taken" (Chapter V, Act 4 — the end of the chase): down the last ladder into the alley behind the roofs, a
-    /// locked gate at its end, and Captain Brannick Hask walking up the alley between his men. He's an honest
-    /// soldier: no gloating, no blows, just the law. The irons go on;
-    /// the gear, the bag and the purse go to the Watch (<see cref="City.RulersDay.Captured"/>). Next morning the hero's
-    /// wanted posters are pasted over the festival banners, and the prison cart rolls out of the north gate, to the Pit.
+    /// "Taken" (Chapter V, Act 4 — the end of the chase; rewritten for backlog 56, 2026-11-08): down the last ladder
+    /// into the alley behind the roofs, a locked gate at its end — and a key turns on the far side: Captain Brannick
+    /// Hask is standing in it. The hero turns back; the Watch fills the open end and one more comes down the ladder.
+    /// He tries to break through and is brought down; Hask (an honest soldier: no gloating, just the law) has him
+    /// chained wrists and ankles, the gear, the bag and the purse go to the Watch (<see cref="City.RulersDay.Captured"/>).
+    /// He's marched to the prisoners' cart in the street and it rolls off to the Pit — Chapter VI opens in that cart.
+    /// Next morning the hero's wanted posters are pasted over the festival banners.
     /// </summary>
     public class CaptureCutscene : RulersDayScene
     {
         public const string Hask = "Captain Brannick Hask";
         public static void Play() => Launch<CaptureCutscene>("Taken");
-        GameObject wantedShown, parked;
+        GameObject wantedShown;
 
         static string HaskVisual => Resources.Load<GameObject>("Visuals/V5_hask") != null ? "V5_hask" : "V5_guard";
 
@@ -181,9 +183,10 @@ namespace Ashvale.Cinematics
             var haskSpot = GameObject.Find("Spot vm_chase_hask");
             Vector3 haskFrom = haskSpot != null ? haskSpot.transform.position : end - fwd * 12f;
             Vector3 ladderFoot = Ground(from);
-            Vector3 haskAt = Ground(heroAt - fwd * 2.4f);
             var hero = HeroActor(heroAt - fwd * 4f); Face(hero, gateAt);
-            var hask = Actor(HaskVisual, Hask, Ground(haskFrom), Color.white);
+            // backlog 56: Hask waits on the far side of the gate. When the hero gets there, a key turns and the captain is in it.
+            Vector3 beyond = Ground(gateAt + fwd * 2.4f);
+            var hask = Actor(HaskVisual, Hask, beyond, Color.white);
             Face(hask, heroAt);
             var guards = new System.Collections.Generic.List<Transform>();
             for (int i = 0; i < 3; i++)
@@ -191,6 +194,7 @@ namespace Ashvale.Cinematics
                 var g = Actor("V5_guard", "City Guard " + i, Ground(haskFrom - fwd * (1.4f + i * 1.2f) + side * ((i - 1f) * 0.9f)), Color.white);
                 Face(g, heroAt); guards.Add(g);
             }
+            var gateGuard = Actor("V5_guard", "City Guard 4", Ground(beyond + fwd * 1.2f + side * 0.9f), Color.white); Face(gateGuard, heroAt);
             // the one who followed over the roofs, halfway down the ladder (its top is marked on the roofs' link)
             Vector3 ladderTop = ladderFoot + Vector3.up * 5.5f;
             if (City.ChaseRoofs.Current != null && City.ChaseRoofs.Current.links != null)
@@ -211,49 +215,100 @@ namespace Ashvale.Cinematics
             yield return Walk(hero, heroAt - fwd * 4f, heroAt, 0.8f);
             for (int i = 0; i < 2; i++) { AudioDirector.Play(SfxKind.Lever, 0.9f, 0.7f + i * 0.08f, gateAt); cs.Shake(0.15f); yield return Cutscene.Wait(0.35f); }   // the bars rattle in the lock
             yield return cs.Say(heroName, "Locked. No — no, no—", HeroPitch, 0.4f);
-            // 2 — boots at the open end, and one down the ladder
+            // 2 — a key turns on the far side: the gate swings open, and Captain Hask is standing in it
+            AudioDirector.Play(SfxKind.Lever, 1f, 0.55f, gateAt);
+            yield return Cutscene.Wait(0.3f);
+            AudioDirector.Play(SfxKind.Creak, 0.9f, 0.7f, gateAt);
+            StartCoroutine(cs.Shot(() => heroAt - fwd * 1.6f + side * 1.2f + Vector3.up * 1.7f, () => heroAt - fwd * 1.3f + side * 1.0f + Vector3.up * 1.6f,
+                                   () => Head(hask, 1.1f), () => Head(hask, 1.1f), 42f, 38f, 3f, 0.002f));
+            Face(hero, beyond);
+            StartCoroutine(Walk(gateGuard, gateGuard.position, Ground(heroAt + fwd * 1.3f + side * 0.9f), 1.2f));
+            yield return Walk(hask, beyond, Ground(heroAt + fwd * 1.0f), 1.2f);
+            yield return cs.Say(Hask, "That's far enough. You ran well — I'll give you that.", hp, 0.4f);
+            // 3 — he turns to run back the way he came: boots at the open end, one more down the ladder. Both ends shut.
+            Face(hero, heroAt - fwd * 5f);
             for (int i = 0; i < guards.Count; i++)
             {
-                // behind the captain, either side of the alley (he walks up the middle)
-                StartCoroutine(Walk(guards[i], guards[i].position, Ground(heroAt - fwd * (3.2f + i * 0.7f) + side * (i % 2 == 0 ? -1.2f : 1.2f)), 2.6f));
+                StartCoroutine(Walk(guards[i], guards[i].position, Ground(heroAt - fwd * (1.8f + i * 0.7f) + side * (i % 2 == 0 ? -0.9f : 0.9f)), 2.4f));
                 AudioDirector.Play(SfxKind.StepStone, 0.8f, 0.9f + i * 0.05f, guards[i].position);
             }
             StartCoroutine(DownTheLadder(onLadder, rungs - toWall * 0.35f, ladderFoot, heroAt));
-            Face(hero, heroAt - fwd * 5f);
-            StartCoroutine(cs.Shot(() => gateAt - fwd * 0.4f + side * 1.4f + Vector3.up * 2.2f, () => gateAt - fwd * 0.6f + side * 1.3f + Vector3.up * 2.1f,
-                                   () => heroAt - fwd * 7f + Vector3.up * 1.3f, () => heroAt - fwd * 5f + Vector3.up * 1.3f, 46f, 42f, 3f, 0.004f));
+            StartCoroutine(cs.Shot(() => gateAt + side * 1.6f + Vector3.up * 2.4f, () => gateAt + side * 1.4f + Vector3.up * 2.2f,
+                                   () => heroAt - fwd * 4f + Vector3.up * 1.2f, () => heroAt - fwd * 2f + Vector3.up * 1.1f, 46f, 42f, 2.6f, 0.004f));
             yield return cs.Say("City Guard", "Got him! Hold the end of the alley!", 0.9f, 0.4f);
-            // 3 — the captain walks up the alley between his men
-            StartCoroutine(Walk(hask, hask.position, haskAt, 2.2f));
-            AudioDirector.Play(SfxKind.StepStone, 0.9f, 0.8f, haskAt);
-            Face(hero, haskAt);
-            StartCoroutine(cs.Shot(() => Head(hask, 1.2f) + fwd * 2.8f + side * 0.6f, () => Head(hask, 1.2f) + fwd * 2.4f + side * 0.5f,
-                                   () => Head(hask, 1.1f), () => Head(hask, 1.1f), 40f, 36f, 9f, 0.002f));
-            yield return Cutscene.Wait(2.0f);
-            yield return cs.Say(Hask, "That's far enough. You ran well — I'll give you that.", hp, 0.6f);
+            // 4 — he tries to break through them; they bring him down
+            yield return Walk(hero, heroAt, Ground(heroAt - fwd * 1.0f), 0.35f);
+            Player.AnimCue.Fire(guards[0], "Attack");
+            AudioDirector.Play(SfxKind.HitPhysical, 1f, 0.7f, heroAt); cs.Shake(0.3f);
+            Player.AnimCue.Fire(hero, "Die");
+            AudioDirector.Play(SfxKind.ChainRattle, 0.9f, 1.0f, heroAt);
+            yield return Cutscene.Wait(0.6f);
+            yield return cs.Say("City Guard", "Down! Keep him down!", 0.95f, 0.4f);
+            Vector3 downAt = hero.position;
+            StartCoroutine(cs.Shot(() => downAt + side * 1.8f - fwd * 0.4f + Vector3.up * 1.2f, () => downAt + side * 1.6f - fwd * 0.3f + Vector3.up * 1.1f,
+                                   () => downAt + Vector3.up * 0.5f, () => downAt + Vector3.up * 0.6f, 40f, 36f, 9f, 0.002f));
+            yield return Walk(hask, hask.position, Ground(downAt + fwd * 0.9f), 0.8f);
             yield return cs.Say(heroName, "I didn't know. He was chained under the sea — I set him free. I didn't know who he was!", HeroPitch, 0.5f);
             yield return cs.Say(Hask, "Maybe so. Then say it to the magistrate. Twenty years I've kept this city's law, and I don't hang anyone in the street.", hp, 0.6f);
-            yield return cs.Say(Hask, "Hands where I can see them. Every man here has orders to take you alive. Don't make them choose.", hp, 1.0f);
-            // 3 — the irons
-            StartCoroutine(cs.Shot(() => heroAt + side * 1.1f - fwd * 0.6f + Vector3.up * 1.3f, () => heroAt + side * 1.0f - fwd * 0.5f + Vector3.up * 1.2f,
-                                   () => heroAt + Vector3.up * 1.1f, () => heroAt + Vector3.up * 1.0f, 40f, 36f, 3f, 0.002f));
-            yield return Walk(hask, haskAt, Ground(heroAt - fwd * 0.9f), 0.8f);
-            AudioDirector.Play(SfxKind.ChainSnap, 0.7f, 1.5f, heroAt);
-            yield return Cutscene.Wait(0.35f);
-            AudioDirector.Play(SfxKind.ChainSnap, 0.7f, 1.6f, heroAt);
-            yield return Cutscene.Wait(0.5f);
+            // 5 — irons, properly this time: wrists and ankles
+            yield return cs.Say(Hask, "And this time chain him properly. Wrists and ankles.", hp, 0.3f);
+            Player.AnimCue.Fire(guards[1], "Interact"); Player.AnimCue.Fire(guards[2], "Interact");
+            for (int i = 0; i < 4; i++) { AudioDirector.Play(i % 2 == 0 ? SfxKind.ChainSnap : SfxKind.ChainRattle, 0.75f, 1.4f + i * 0.06f, downAt); yield return Cutscene.Wait(0.35f); }
             yield return cs.Say(Hask, "Take everything. Blade, bag, purse — all of it, for the court.", hp, 0.5f);
-            AudioDirector.Play(SfxKind.Coin, 0.6f, 0.8f, heroAt);
+            AudioDirector.Play(SfxKind.Coin, 0.6f, 0.8f, downAt);
             yield return Cutscene.Wait(0.3f);
-            AudioDirector.Play(SfxKind.Place, 0.7f, 0.9f, heroAt);
+            AudioDirector.Play(SfxKind.Place, 0.7f, 0.9f, downAt);
+            Player.AnimCue.Fire(hero, "Revive");   // hauled to his feet
+            yield return Cutscene.Wait(1.0f);
+            yield return cs.Fade(Color.black, 1f, 1.0f);
+
+            // 6 — marched out of the alley to the prisoners' cart waiting in the street, and away to the Pit
+            onLadder.gameObject.SetActive(false); gateGuard.gameObject.SetActive(false);
+            Vector3 mouth = Ground(haskFrom - fwd * 3f);
+            Vector3 cartAt = Ground(mouth - fwd * 3.5f);
+            var w = Resources.Load<GameObject>("Visuals/PrisonCart");
+            if (w == null) w = Resources.Load<GameObject>("Visuals/Wagon");
+            Transform cart = w != null ? Instantiate(w, cartAt, Quaternion.LookRotation(-fwd)).transform : null;
+            if (cart != null) cart.SetParent(actors, true);
+            Vector3 heroStart = Ground(mouth + fwd * 3f);
+            hero.position = heroStart; Face(hero, cartAt);
+            hask.position = Ground(heroStart - fwd * 1.6f - side * 0.9f); Face(hask, cartAt);
+            guards[0].position = Ground(heroStart + side * 0.8f); guards[1].position = Ground(heroStart - side * 0.8f);
+            guards[2].position = Ground(heroStart + fwd * 1.0f);
+            foreach (var g in guards) Face(g, cartAt);
+            StartCoroutine(cs.Fade(Color.black, 0f, 1.0f));
+            StartCoroutine(cs.Shot(() => mouth + side * 4.5f - fwd * 1f + Vector3.up * 2.6f, () => mouth + side * 4f - fwd * 2f + Vector3.up * 2.4f,
+                                   () => heroStart + Vector3.up, () => cartAt + Vector3.up, 46f, 42f, 6f, 0.002f));
+            StartCoroutine(Walk(guards[0], guards[0].position, Ground(cartAt + fwd * 1.6f + side * 0.9f), 3.2f));
+            StartCoroutine(Walk(guards[1], guards[1].position, Ground(cartAt + fwd * 1.6f - side * 0.9f), 3.2f));
+            StartCoroutine(Walk(guards[2], guards[2].position, Ground(cartAt + fwd * 2.4f), 3.2f));
+            StartCoroutine(Walk(hask, hask.position, Ground(cartAt + side * 1.9f), 3.2f));
+            StartCoroutine(MarchSteps(heroStart, 3.2f));
+            yield return Walk(hero, heroStart, Ground(cartAt + fwd * 1.4f), 3.2f);
+            AudioDirector.Play(SfxKind.StepWood, 0.7f, 0.9f, cartAt);   // up into the cart
+            if (cart != null) { hero.SetParent(cart, true); hero.localPosition = new Vector3(0f, 0.9f, -1.0f); hero.localRotation = Quaternion.Euler(0f, 180f, 0f); }
+            yield return Cutscene.Wait(0.4f);
+            AudioDirector.Play(SfxKind.DoorOpen, 0.8f, 0.7f, cartAt);   // the cage door slams, the bolt goes home
+            AudioDirector.Play(SfxKind.Lever, 0.8f, 0.9f, cartAt);
+            Face(hask, cartAt);
+            yield return cs.Say(Hask, "The Pit, then. Pray the magistrate believes you. I find I half do.", hp, 0.6f);
+            if (cart != null)
+            {
+                WagonGait.On(cart.gameObject);
+                guards[2].SetParent(cart, true);
+                Vector3 cartFrom = cart.position, cartTo = Ground(cartFrom - fwd * 14f);
+                StartCoroutine(cs.Shot(() => cartFrom + side * 5f + Vector3.up * 2.4f, () => cartFrom + side * 4.5f - fwd * 3f + Vector3.up * 2.2f,
+                                       () => cart.position + Vector3.up, () => cart.position + Vector3.up, 46f, 44f, 4.5f, 0.002f));
+                for (float t = 0f; t < 4.5f; t += Time.unscaledDeltaTime) { cart.position = Ground(Vector3.Lerp(cartFrom, cartTo, t / 4.5f)); yield return null; }
+            }
             yield return cs.Fade(Color.black, 1f, 1.2f);
             AudioDirector.MusicOverride = MusicKind.VellmarkNight;
             foreach (var g in guards) if (g != null) g.gameObject.SetActive(false);
             hask.gameObject.SetActive(false);
-            onLadder.gameObject.SetActive(false);
             hero.gameObject.SetActive(false);
+            if (cart != null) cart.gameObject.SetActive(false);
 
-            // 4 — the morning after: the hero's face over the festival banners
+            // 7 — the morning after: the hero's face over the festival banners
             DayNightLighting.OverrideHour = 7.3f;   // early morning, the sun just up
             var dressing = FindFirstObjectByType<City.FestivalDressing>();
             if (dressing != null && dressing.wanted != null && !dressing.wanted.activeSelf) { dressing.wanted.SetActive(true); wantedShown = dressing.wanted; }
@@ -266,39 +321,14 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(0.6f);
             yield return cs.Say(OpponentIntroCutscene.Herald, N("By order of the Watch! Wanted — {name}, {epithet}, the Champion's Opponent, for conspiracy in the murder of the Lady Governor!"), hep, 0.6f);
             yield return cs.Say(OpponentIntroCutscene.Herald, "The festival is ended! The gates are shut till the Sword of the Three is found!", hep, 0.8f);
-            yield return cs.Fade(Color.black, 1f, 1f);
-
-            // 5 — the cart out of the north gate
-            var gate = City.VellmarkMap.Gates[0];
-            Vector3 northGate = Ground(new Vector3(gate.at.x, 0f, gate.at.y));
-            Vector3 outDir = northGate - StatueAt; outDir.y = 0f; outDir.Normalize();
-            Vector3 cross = Vector3.Cross(Vector3.up, outDir);
-            Vector3 cartFrom = Ground(northGate - outDir * 22f), cartTo = Ground(northGate + outDir * 30f);
-            parked = GameObject.Find(City.GreyWagonsJob.WagonName);   // the Garrison's own wagon waits by this gate: off while ours goes out
-            if (parked != null && parked.activeSelf) parked.SetActive(false); else parked = null;
-            var w = Resources.Load<GameObject>("Visuals/PrisonCart");
-            if (w == null) w = Resources.Load<GameObject>("Visuals/Wagon");
-            Transform cart = w != null ? Instantiate(w, cartFrom, Quaternion.LookRotation(outDir)).transform : null;
-            if (cart != null)
-            {
-                cart.SetParent(actors, true);
-                WagonGait.On(cart.gameObject);
-                var rider = HeroActor(cartFrom); rider.SetParent(cart, true); rider.localPosition = new Vector3(0f, 0.9f, -1.0f); rider.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                var escort = Actor("V5_guard", "City Guard", cartFrom - outDir * 2.5f + cross * 1.4f, Color.white); escort.SetParent(cart, true); escort.localRotation = Quaternion.identity;
-                var hask2 = Actor(HaskVisual, Hask, cartFrom - outDir * 2.5f - cross * 1.4f, Color.white); hask2.SetParent(cart, true); hask2.localRotation = Quaternion.identity;
-            }
-            Vector3 eye = Ground(northGate + outDir * 24f + cross * 7f) + Vector3.up * 2.4f;   // outside, on the road: the cart comes out through the gate
-            StartCoroutine(cs.Shot(() => eye, () => eye + Vector3.up * 1.2f - cross * 1f, () => cart != null ? cart.position + Vector3.up * 1.2f : northGate, () => cart != null ? cart.position + Vector3.up * 1.2f : northGate, 46f, 42f, 9f, 0.002f));
-            StartCoroutine(cs.Fade(Color.black, 0f, 1.2f));
-            bool said = false;
-            for (float t = 0f; t < 9f; t += Time.unscaledDeltaTime)
-            {
-                if (cart != null) cart.position = Ground(Vector3.Lerp(cartFrom, cartTo, t / 9f));
-                if (!said && t > 3f) { said = true; StartCoroutine(cs.Say(Hask, "The Pit, then. Pray the magistrate believes you. I find I half do.", hp, 1.2f)); }
-                yield return null;
-            }
             yield return cs.Fade(Color.black, 1f, 1.4f);
             yield return cs.Title("Chapter V", "The Fall", 2.6f);
+        }
+
+        /// <summary>Marched between the guards: boots, and the chain between his ankles.</summary>
+        IEnumerator MarchSteps(Vector3 at, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += 0.45f) { AudioDirector.Play(SfxKind.StepStone, 0.5f, Random.Range(0.85f, 1.0f), at); AudioDirector.Play(SfxKind.ChainRattle, 0.35f, 1.3f, at); yield return Cutscene.Wait(0.45f); }
         }
 
         /// <summary>Hand over hand down the rungs (each one creaks), a step off, then up the alley toward the hero.</summary>
@@ -331,7 +361,6 @@ namespace Ashvale.Cinematics
         {
             AudioDirector.MusicOverride = null;
             DayNightLighting.OverrideHour = -1f;
-            if (parked != null) parked.SetActive(true);
             RestoreStage();
             if (CutsceneGallery.Testing) { if (wantedShown != null) wantedShown.SetActive(false); return; }
             City.RulersDay.Captured();

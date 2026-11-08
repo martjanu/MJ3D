@@ -102,7 +102,9 @@ namespace Ashvale.Tests
                 w.SimulateDay();
                 if (w.Data.day % 3 == 0) seen.Add(w.Data.heroFloor);
             }
-            CollectionAssert.AreEqual(new[] { 60, 30, 73, 6, 60, 30, 73, 6 }, seen);
+            // the fixed order once (heroOrder), then random floors (backlog 64), never the floor he was on
+            CollectionAssert.AreEqual(new[] { 60, 30, 73, 6, 78 }, seen.Take(5));
+            for (int i = 5; i < seen.Count; i++) Assert.AreNotEqual(seen[i - 1], seen[i]);
         }
 
         [Test]
@@ -878,6 +880,47 @@ namespace Ashvale.Tests
                 var data = SaveSystem.FromJson(File.ReadAllText(file));
                 Assert.IsTrue(data.pit == null || !data.pit.started, Path.GetFileName(file) + " came back with a Pit");
             }
+        }
+
+        [Test]
+        public void GasFloors_FollowTheOrder_ThenGoRandom_NeverWhereHeIs()
+        {
+            var w = NewWorld(4242);
+            var order = w.Tuning.heroOrder;
+            var rng = new Ashvale.Dungeon.SeededRandom(7);
+            for (int i = 0; i < order.Length; i++) Assert.AreEqual(order[i], w.HeroGasFloor(i, rng));
+            var seen = new HashSet<int>();
+            for (int i = 0; i < 200; i++)
+            {
+                w.Data.heroFloor = 1 + i % w.Tuning.floors;
+                int f = w.HeroGasFloor(order.Length + i, rng);
+                Assert.That(f, Is.InRange(1, w.Tuning.floors));
+                Assert.AreNotEqual(w.Data.heroFloor, f, "the gas never leaves him where he was");
+                seen.Add(f);
+            }
+            Assert.Greater(seen.Count, 20, "after the fixed order, the floors are random");
+        }
+
+        [Test]
+        public void PrisonerLines_TwoToFour_SameEachTime_BitterDeep()
+        {
+            var w = NewWorld(99);
+            Assert.IsNotEmpty(w.Data.prisoners);
+            foreach (var p in w.Data.prisoners)
+            {
+                var a = PitLines.Of(w, p);
+                Assert.That(a.Count, Is.InRange(2, 4), p.id);
+                CollectionAssert.AreEqual(a, PitLines.Of(w, p), "the same prisoner says the same things");
+                Assert.AreEqual(a.Count, a.Distinct().Count(), "no line twice");
+            }
+            var deep = w.Data.prisoners.First();
+            int keep = deep.floor, temper = deep.temper;
+            deep.floor = w.Bottom - 1;
+            var bitter = PitLines.Of(w, deep);
+            deep.floor = 1; deep.temper = 0;
+            var top = PitLines.Of(w, deep);
+            deep.floor = keep; deep.temper = temper;
+            Assert.AreNotEqual(bitter[0], top[0], "why he's here reads differently near the top and deep down");
         }
     }
 }

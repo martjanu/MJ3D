@@ -22,6 +22,18 @@ namespace Ashvale.AI
         readonly List<Transform> legsL = new List<Transform>(), legsR = new List<Transform>();
         readonly List<Quaternion> baseL = new List<Quaternion>(), baseR = new List<Quaternion>();
         readonly List<Vector3> footL = new List<Vector3>(), footR = new List<Vector3>();   // the legs' rest positions (for the lift)
+        // a model's lower legs (the "Knee" child the importer cuts off each leg, see CreatureKneeSplitter), the axis each
+        // bends about (foot back and up), and its rest turn; null where a leg has no knee
+        readonly List<Transform> kneeL = new List<Transform>(), kneeR = new List<Transform>();
+        readonly List<Vector3> kneeAxisL = new List<Vector3>(), kneeAxisR = new List<Vector3>();
+        readonly List<Quaternion> kneeBaseL = new List<Quaternion>(), kneeBaseR = new List<Quaternion>();
+        readonly List<Quaternion> kneeFromL = new List<Quaternion>(), kneeFromR = new List<Quaternion>();
+        // a rigged snake's bone chain (Spine_1.. from the neck base to the tail tip, Neck_1.. up to the head): a wave
+        // runs down the body as it goes, each bone turning about the creature's up axis
+        readonly List<Transform> spine = new List<Transform>(), neck = new List<Transform>();
+        readonly List<Quaternion> spineBase = new List<Quaternion>(), neckBase = new List<Quaternion>();
+        readonly List<Vector3> spineAxis = new List<Vector3>(), neckAxis = new List<Vector3>();
+        float slither;
         Quaternion tailBase = Quaternion.identity;
         Transform tail;
         float phase, lunge;
@@ -72,6 +84,8 @@ namespace Ashvale.AI
                 var r = Find(inst.transform, "Leg_R" + i); if (r != null) legsR.Add(r);
             }
             tail = Find(inst.transform, "Tail");
+            for (int i = 1; i <= 24; i++) { var b = Find(inst.transform, "Spine_" + i); if (b == null) break; spine.Add(b); }
+            for (int i = 1; i <= 8; i++) { var b = Find(inst.transform, "Neck_" + i); if (b == null) break; neck.Add(b); }
             bodyBase = body.localPosition;
             var block = new MaterialPropertyBlock();
             // the FBX colours import lighter than authored (linear -> sRGB); the enemy's colour darkens the hide, details stay as authored.
@@ -357,6 +371,8 @@ namespace Ashvale.AI
         bool winding, struckSeen, squashed, fromModel;
         /// <summary>How high a swinging leg rises (the visual's own units: about a hand's height on a wolf).</summary>
         const float LegLift = 0.07f;
+        /// <summary>How far a swinging leg's knee bends at the top of its step, and how far it folds in a fall (degrees).</summary>
+        const float KneeBend = 40f, KneeFold = 55f;
         bool IsWinged => kind == CreatureKind.Vulture || kind == CreatureKind.Bat;
         float rear, flinch;
         Vector3 restScale;
@@ -390,6 +406,53 @@ namespace Ashvale.AI
             foreach (var l in legsL) footL.Add(l != null ? l.localPosition : Vector3.zero);
             foreach (var l in legsR) footR.Add(l != null ? l.localPosition : Vector3.zero);
             if (tail != null) tailBase = tail.localRotation;
+            FindKnees(legsL, kneeL, kneeAxisL, kneeBaseL);
+            FindKnees(legsR, kneeR, kneeAxisR, kneeBaseR);
+            ChainSetup(spine, spineBase, spineAxis);
+            ChainSetup(neck, neckBase, neckAxis);
+        }
+
+        void ChainSetup(List<Transform> bones, List<Quaternion> bases, List<Vector3> axes)
+        {
+            bases.Clear(); axes.Clear();
+            foreach (var b in bones) { bases.Add(b.localRotation); axes.Add(b.InverseTransformDirection(transform.up).normalized); }
+        }
+
+        /// <summary>A rigged snake slithers: a wave travels from the neck to the tail tip, bigger while it moves; the neck
+        /// sways a little against it so the head stays on its line.</summary>
+        void Slither(float stride)
+        {
+            slither += Time.deltaTime * (1.6f + stride * 4.5f);
+            float amp = Mathf.Lerp(5f, 17f, stride) * (1f - 0.6f * Mathf.SmoothStep(0f, 1f, rear));
+            for (int i = 0; i < spine.Count; i++)
+                spine[i].localRotation = Quaternion.AngleAxis(amp * Mathf.Sin(slither - i * 0.85f), spineAxis[i]) * spineBase[i];
+            for (int i = 0; i < neck.Count; i++)
+                neck[i].localRotation = Quaternion.AngleAxis(-amp * 0.25f * Mathf.Sin(slither + 0.6f - i * 0.5f), neckAxis[i]) * neckBase[i];
+        }
+
+        /// <summary>Each leg's knee, and the axis that swings its foot back and a little up (whatever way the leg hangs:
+        /// straight down on a wolf, out to the side on a spider).</summary>
+        void FindKnees(List<Transform> legs, List<Transform> knees, List<Vector3> axes, List<Quaternion> bases)
+        {
+            knees.Clear(); axes.Clear(); bases.Clear();
+            foreach (var l in legs)
+            {
+                var k = l != null && fromModel && !IsWinged ? l.Find("Knee") : null;
+                var axis = Vector3.zero;
+                if (k != null)
+                {
+                    var dir = k.localPosition.sqrMagnitude > 1e-6f ? k.localPosition.normalized : Vector3.down;
+                    var toward = l.InverseTransformDirection(transform.TransformDirection(new Vector3(0f, 0.3f, -0.7f))).normalized;
+                    axis = Vector3.Cross(dir, toward);
+                    if (axis.sqrMagnitude < 1e-4f) k = null; else axis.Normalize();
+                }
+                knees.Add(k); axes.Add(axis); bases.Add(k != null ? k.localRotation : Quaternion.identity);
+            }
+        }
+
+        static void BendKnee(List<Transform> knees, List<Vector3> axes, List<Quaternion> bases, int i, float degrees)
+        {
+            if (i < knees.Count && knees[i] != null) knees[i].localRotation = Quaternion.AngleAxis(degrees, axes[i]) * bases[i];
         }
 
         void OnEnable()
@@ -472,6 +535,9 @@ namespace Ashvale.AI
             legsFromL.Clear(); legsFromR.Clear(); legsToL.Clear(); legsToR.Clear();
             for (int i = 0; i < legsL.Count; i++) { var l = legsL[i]; legsFromL.Add(l != null ? l.localRotation : Quaternion.identity); legsToL.Add(LegTo(baseL, i, legSplay)); }
             for (int i = 0; i < legsR.Count; i++) { var l = legsR[i]; legsFromR.Add(l != null ? l.localRotation : Quaternion.identity); legsToR.Add(LegTo(baseR, i, -legSplay)); }
+            kneeFromL.Clear(); kneeFromR.Clear();
+            foreach (var k in kneeL) kneeFromL.Add(k != null ? k.localRotation : Quaternion.identity);
+            foreach (var k in kneeR) kneeFromR.Add(k != null ? k.localRotation : Quaternion.identity);
             bodyFrom = body != null ? body.localPosition : Vector3.zero;
             // a built body sinks between its splayed legs; a model's legs hang from the body, so it stays with them
             bodyTo = bodyBase + (!fromModel && (kind == CreatureKind.Queen || kind == CreatureKind.Scorpion || kind == CreatureKind.Scarab) ? Vector3.down * 0.25f : Vector3.zero);
@@ -486,11 +552,14 @@ namespace Ashvale.AI
             var toLocal = transform.worldToLocalMatrix;
             bool any = false;
             var b = new Bounds();
-            foreach (var mf in GetComponentsInChildren<MeshFilter>())
+            var meshes = new List<KeyValuePair<Mesh, Transform>>();
+            foreach (var mf in GetComponentsInChildren<MeshFilter>()) meshes.Add(new KeyValuePair<Mesh, Transform>(mf.sharedMesh, mf.transform));
+            foreach (var sk in GetComponentsInChildren<SkinnedMeshRenderer>()) meshes.Add(new KeyValuePair<Mesh, Transform>(sk.sharedMesh, sk.transform));   // a rigged snake (bind pose)
+            foreach (var kv in meshes)
             {
-                if (mf.sharedMesh == null) continue;
-                var mb = mf.sharedMesh.bounds;
-                var mat = toLocal * mf.transform.localToWorldMatrix;
+                if (kv.Key == null) continue;
+                var mb = kv.Key.bounds;
+                var mat = toLocal * kv.Value.localToWorldMatrix;
                 for (int c = 0; c < 8; c++)
                 {
                     var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((c & 1) == 0 ? -1f : 1f, (c & 2) == 0 ? -1f : 1f, (c & 4) == 0 ? -1f : 1f));
@@ -517,6 +586,9 @@ namespace Ashvale.AI
             float le = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(deathT / (FallTime * 0.8f)));
             for (int i = 0; i < legsL.Count; i++) if (legsL[i] != null) legsL[i].localRotation = Quaternion.Slerp(legsFromL[i], legsToL[i], le);
             for (int i = 0; i < legsR.Count; i++) if (legsR[i] != null) legsR[i].localRotation = Quaternion.Slerp(legsFromR[i], legsToR[i], le);
+            // the knees fold as it goes down
+            for (int i = 0; i < kneeL.Count && i < kneeFromL.Count; i++) if (kneeL[i] != null) kneeL[i].localRotation = Quaternion.Slerp(kneeFromL[i], Quaternion.AngleAxis(KneeFold, kneeAxisL[i]) * kneeBaseL[i], le);
+            for (int i = 0; i < kneeR.Count && i < kneeFromR.Count; i++) if (kneeR[i] != null) kneeR[i].localRotation = Quaternion.Slerp(kneeFromR[i], Quaternion.AngleAxis(KneeFold, kneeAxisR[i]) * kneeBaseR[i], le);
             if (body != null) body.localPosition = Vector3.Lerp(bodyFrom, bodyTo, le);
         }
 
@@ -542,12 +614,14 @@ namespace Ashvale.AI
                 float sgn = i % 2 == 0 ? 1f : -1f;
                 legsL[i].localRotation = Quaternion.AngleAxis(sw * 22f * sgn, Vector3.right) * baseL[i];
                 if (i < footL.Count && !IsWinged) legsL[i].localPosition = footL[i] + Vector3.up * Mathf.Max(0f, -cs * sgn) * lift;
+                BendKnee(kneeL, kneeAxisL, kneeBaseL, i, Mathf.Max(0f, -cs * sgn) * stride * KneeBend);
             }
             for (int i = 0; i < legsR.Count && i < baseR.Count; i++) if (legsR[i] != null)
             {
                 float sgn = i % 2 == 0 ? 1f : -1f;
                 legsR[i].localRotation = Quaternion.AngleAxis(-sw * 22f * sgn, Vector3.right) * baseR[i];
                 if (i < footR.Count && !IsWinged) legsR[i].localPosition = footR[i] + Vector3.up * Mathf.Max(0f, cs * sgn) * lift;
+                BendKnee(kneeR, kneeAxisR, kneeBaseR, i, Mathf.Max(0f, cs * sgn) * stride * KneeBend);
             }
             if (tail != null && kind == CreatureKind.Rat) tail.localRotation = tailBase * Quaternion.Euler(0f, Mathf.Sin(phase * 1.3f) * 25f, 0f);
             if (kind == CreatureKind.Vulture || kind == CreatureKind.Bat)
@@ -578,7 +652,8 @@ namespace Ashvale.AI
             var sway = Quaternion.identity;
             if (kind == CreatureKind.Ghost) sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
             // snakes (and the crocodile, built as one) wind from side to side as they go, the body swinging off the line
-            if (kind == CreatureKind.Snake)
+            if (spine.Count > 0) Slither(stride);   // a rigged snake bends itself; no swinging the whole visual
+            else if (kind == CreatureKind.Snake)
             {
                 sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.55f) * 14f * stride, 0f);
                 body.localPosition += Vector3.right * Mathf.Sin(phase * 0.55f + 1.2f) * 0.12f * stride;

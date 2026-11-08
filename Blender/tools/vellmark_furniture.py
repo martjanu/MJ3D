@@ -985,6 +985,75 @@ def guild_armchair(p, X):
         for y in (0.6, 0.95): p.ball(X["brass"], V(sx * 0.3, y, -0.24), 0.015, sub=0)
     p.box(X["fur"], V(0.1, 0.56, 0.05), (0.5, 0.04, 0.5), rot=R(15), bev=0.02)
 
+# ------------------------------------------------------------------ "Bones", the Rookery's dice den (2026-11-08)
+
+DIE = 0.14   # a chunky die: big enough to read on the table screen
+
+def bones_die(p, X):
+    """one die, its middle at the origin + half a side up: 1 up (+y), 6 down, 2 front (+z), 5 back, 3 right (+x), 4 left"""
+    h = DIE / 2; c = V(0, h, 0)
+    p.box(X["bone"], c, (DIE, DIE, DIE), bev=0.018)
+    r = DIE * 0.085; o = DIE * 0.26; f = h + 0.002
+    def pips(normal, right, up, n):
+        layout = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (-1, 1), (1, -1), (1, 1)],
+                  5: [(-1, -1), (-1, 1), (0, 0), (1, -1), (1, 1)], 6: [(-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1)]}[n]
+        for a, b in layout:
+            pt = c + normal * f + right * (a * o) + up * (b * o)
+            p.ball(X["ink"] if n != 1 else X["red"], pt, (r if abs(normal.x) < 0.5 else r * 0.35, r if abs(normal.y) < 0.5 else r * 0.35, r if abs(normal.z) < 0.5 else r * 0.35), sub=1)
+    pips(V(0, 1, 0), V(1, 0, 0), V(0, 0, 1), 1)
+    pips(V(0, -1, 0), V(1, 0, 0), V(0, 0, 1), 6)
+    pips(V(0, 0, 1), V(1, 0, 0), V(0, 1, 0), 2)
+    pips(V(0, 0, -1), V(1, 0, 0), V(0, 1, 0), 5)
+    pips(V(1, 0, 0), V(0, 0, 1), V(0, 1, 0), 3)
+    pips(V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0), 4)
+
+def bones_table(p, X):
+    """a low round gaming table: green felt in a raised oak rim, a chalk ring for the throw, an iron lamp hook"""
+    p.cyl(X["oakDark"], V(0, 0, 0), 0.5, 0.08, n=10)
+    p.cyl(X["oakDark"], V(0, 0.08, 0), 0.16, 0.5, n=10)
+    p.cyl(X["oak"], V(0, 0.58, 0), 1.0, 0.08, n=20)
+    p.cyl(X["green"], V(0, 0.66, 0), 0.9, 0.01, n=20)
+    p.torus(X["oakDark"], V(0, 0.69, 0), 0.94, 0.05, n=24, k=6)
+    p.torus(X["chalk"], V(0, 0.672, 0), 0.32, 0.008, n=20, k=3)
+    for k in range(4):
+        a = math.radians(45 + k * 90)
+        p.box(X["oakBlack"], V(math.cos(a) * 0.3, 0.05, math.sin(a) * 0.3), (0.6, 0.06, 0.08), rot=R(-math.degrees(a)))
+
+def bones_coins(p, X):
+    """a stake on the felt: a short stack of gold coins and two or three spilled beside it (scaled tall for a big stake)"""
+    for k in range(6): p.cyl(X["gold"], V(0.003 * (k % 2), 0.008 * k, 0.002 * (k % 3)), 0.03, 0.008, n=12)
+    for (x, z) in ((0.06, 0.02), (-0.045, 0.05), (0.03, -0.06)): p.cyl(X["gold"], V(x, 0, z), 0.03, 0.007, n=12)
+
+def bones_cup(p, X):
+    """the dealer's leather dice cup"""
+    p.cyl(X["leather"], V(0, 0, 0), 0.06, 0.14, n=12, r2=0.07)
+    p.torus(X["oakDark"], V(0, 0.14, 0), 0.07, 0.008, n=12, k=4)
+
+def bones_counter(p, X):
+    """the boss's corner: a battered counter, the cashbox chained to it, a slate of debts, a bottle"""
+    p.box(X["plankWorn"], V(0, 0.5, 0), (2.2, 1.0, 0.6))
+    p.box(X["oakBlack"], V(0, 1.03, 0), (2.3, 0.06, 0.7))
+    p.box(X["iron"], V(-0.5, 1.16, -0.05), (0.42, 0.22, 0.3), bev=0.02)
+    p.rod(X["iron"], V(-0.3, 1.1, -0.05), V(-0.1, 1.06, 0.1), 0.012, 4)
+    p.box(X["slate"], V(0.4, 1.4, -0.32), (0.7, 0.5, 0.03))
+    for k in range(4): p.box(X["chalk"], V(0.25 + (k % 2) * 0.25, 1.52 - (k // 2) * 0.14, -0.3), (0.18, 0.02, 0.005))
+    bottle(p, X, V(0.75, 1.06, 0.05), "glassBrown")
+    for k in range(5): p.cyl(X["gold"], V(-0.1 + 0.03 * k, 1.06 + 0.008 * k, 0.15), 0.025, 0.008, n=8)
+
+def bones_cellar_door(p, X):
+    """the way down, out in the Rookery: slanted cellar doors in a stone frame, one thrown open on the steps, a lantern"""
+    p.box(X["stoneDark"], V(0, 0.15, 0), (2.0, 0.3, 1.8))
+    p.box(X["soot"], V(0, 0.31, 0.05), (1.5, 0.02, 1.4))   # the dark of the stairwell
+    for k in range(3): p.box(X["stone"], V(0, 0.28 - k * 0.09, 0.4 - k * 0.3), (1.4, 0.06, 0.28))
+    p.box(X["plankWorn"], V(-0.4, 0.45, -0.1), (0.72, 0.05, 1.5), rot=R(0, -18, 0))      # the shut leaf
+    p.box(X["plankWorn"], V(0.82, 0.75, -0.1), (0.05, 0.72, 1.5), rot=R(0, 0, 8))         # the open leaf, thrown back
+    for z in (-0.5, 0.3): p.box(X["iron"], V(-0.4, 0.49, z), (0.7, 0.02, 0.06), rot=R(0, -18, 0))
+    p.rod(X["oakBlack"], V(1.15, 0, 0.7), V(1.15, 2.0, 0.7), 0.04, 6)
+    p.rod(X["iron"], V(1.15, 1.9, 0.7), V(0.95, 1.9, 0.7), 0.015, 4)
+    p.box(X["lantern"], V(0.95, 1.72, 0.7), (0.14, 0.2, 0.14))
+    p.box(X["oakBlack"], V(-1.1, 0.9, -0.6), (0.06, 0.5, 0.4))                                # a painted sign: two dice
+    for k in range(2): p.box(X["bone"], V(-1.06, 0.9, -0.7 + k * 0.2), (0.02, 0.12, 0.12))
+
 # ------------------------------------------------------------------ the list
 
 PIECES = [
@@ -1004,6 +1073,7 @@ PIECES = [
     ("VI_CourtBench", court_bench), ("VI_CourtDock", court_dock), ("VI_CourtPublicBench", court_public_bench), ("VI_CourtScribeDesk", court_scribe_desk), ("VI_CourtWitness", court_witness),
     ("VI_StoreCrates", store_crates), ("VI_StoreSacks", store_sacks), ("VI_StoreHoist", store_hoist), ("VI_StoreTally", store_tally), ("VI_StoreRope", store_rope), ("VI_StoreCart", store_cart),
     ("VI_SmithForge", smith_forge), ("VI_SmithAnvil", smith_anvil), ("VI_SmithQuench", smith_quench), ("VI_SmithBladeRack", smith_blade_rack), ("VI_SmithShoeRack", smith_shoe_rack), ("VI_SmithGrindstone", smith_grindstone),
+    ("VI_BonesDie", bones_die), ("VI_BonesTable", bones_table), ("VI_BonesCup", bones_cup), ("VI_BonesCoins", bones_coins), ("VI_BonesCounter", bones_counter), ("VI_BonesCellarDoor", bones_cellar_door),
     ("VI_GuildBoard", guild_board), ("VI_GuildDesk", guild_desk), ("VI_GuildMapTable", guild_map_table), ("VI_GuildTrophyWall", guild_trophy_wall), ("VI_GuildArmchair", guild_armchair),
 ]
 
