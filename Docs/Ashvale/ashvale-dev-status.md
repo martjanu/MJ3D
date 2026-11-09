@@ -5526,7 +5526,7 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
     street);
   - The Irons into the chase;
   - Taken, three passes with camera fixes (the first cut was blocked by the big heads, a wall and the cart roof).
-- EditMode tests: 344/344. Renders for the user's approval are still pending: the Bones kit
+- EditMode tests: 344/344. **Renders approved by the user (2026-11-09, "patvirtinu")**: the Bones kit
   (`Blender/previews/vi_kit_bones.png`, `vi_kit_bones_small.png`) and the shell (`vi_shell_bones.png`).
 
 ## 2026-11-08: Chapter VII's council (from backlog 57) and the title backdrop (backlog 67)
@@ -5563,3 +5563,142 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
   - the title backdrop: night, travellers' lights moving on the road, the snowy ridges under the night sky;
   - the council from the gallery: it plays, and `{epithet}` fills in.
 - EditMode **344/344**. The user's saves are byte-identical. The editor is on Title.
+
+## Interiors audit, Chapter I: Ashvale's own furniture (backlog 1, 2026-11-09)
+- **What was borrowed** (a scan of Town.unity's five walk-in buildings: the Inn, the Adventurers' Guild, the
+  Blacksmith, the Alchemist and the General Trader):
+  - Saltreach furniture fitted on the shell boxes: SR_Counter in all five, SR_Table ×2 and SR_Fireplace in the Inn,
+    SR_Bench and SR_Painting (the notice board) in the Guild;
+  - 66 Kenney pieces in the Interior Decor: tables, chairs, barrels, chests, pots, potions, shields, swords, spears,
+    banners, lanterns and stall-benches.
+  - The walls, floors and roofs are already Ashvale's own kit (AVK_*), and the decor groups are AV_* (furniture.py).
+- **Now Ashvale's own:** `Blender/tools/av_interiors_own.py` (24 pieces, `Art/Props/Ashvale/Interiors/Own/AV_Own*.fbx`;
+  .blend `Blender/Ashvale_Interiors_Own.blend`):
+  - Every building has its own counter:
+    - the Inn's honey-pine bar with a brass foot-rail and taps;
+    - the Guild's navy desk with gold trim, the crest and a leather writing top;
+    - the Blacksmith's iron-strapped oak slab with horseshoes;
+    - the Alchemist's plum counter with gold moon and star inlays;
+    - the Trader's green counter of drawers.
+  - The Inn's X-legged tables and fieldstone hearth (oak mantel, plates, a crane); the Guild's cushioned bench and its
+    hooded notice board.
+  - In Kenney's places: barrel, ladder-back chair, chest, clay pot, flask, round and town-guard shields, sword, spear,
+    low table, the Guild's banner (crossed swords), red and green wall banners, a hanging lantern and a plank bench.
+- **The swap:** `Editor/AshvaleOwnInteriors.cs` (menu "Ashvale/Chapter 1/Own interiors: replace the borrowed
+  furniture in the open Town"; it can run again).
+  - The big pieces are fitted to the shell boxes, which keep their colliders. Counters and the desk face the door;
+    the hearth, bench and board face into the room.
+  - Each Kenney piece is replaced by its counterpart, fitted into the same bounds; a collider it had moves across.
+    Wall decor still hides with its wall.
+  - The Kenney objects stay switched off and tagged EditorOnly, so builds strip them.
+  - Result: 10 shell pieces and 66 Kenney pieces. Town.unity is saved; checked by rendering each room from above.
+- **Chapter IX's AshvaleRuins** (a copy of the town) is not touched; the user decided it gets its own set in its turn.
+- Renders for the batch approval at the end: `Blender/previews/av_own_counters.png`, `av_own_room.png`,
+  `av_own_small.png`, `av_own_arms.png`.
+
+## The prison cart: no crystal (2026-11-09)
+- At the user's choice ("Pašalinti"), the glowing violet crystal bands on the crates inside the cart are gone. The
+  Chapter VI session had spotted them in "Taken" and the Pit ride. The cart keeps its lantern light (the Taken scene's).
+- `Blender/PrisonWagon.blend`: the 18 Prop_Crystal faces are deleted and the slot is dropped.
+  `Art/Props/Vellmark/PrisonWagon.fbx` is re-exported; its geometry, hubs and pivots match the old FBX exactly
+  (compared in Blender), minus the crystal.
+- `Resources/Visuals/PrisonCart.prefab` (used by "Taken" and `PitOpeningScenes`) needs no change.
+- Vellmark's parked Grey Wagon uses the FBX's meshes with its own material list. Its Prop_Crystal entry is removed,
+  so the seal keeps its colour; Vellmark.unity is saved.
+- Checked by rendering the cart from both sides: no violet. Pit.unity holds no cart.
+- Town's NavMesh is baked when the scene loads (Level/NavMeshBuilder), so the furniture swap needs no editor bake.
+
+## Interiors audit, Chapters II and III (backlog 1, 2026-11-09)
+- **Chapter II (Sunscar): nothing to change** (the user agreed to skip it). There are no walk-in buildings: Sunwell's
+  houses are seen from outside only, and the Temple and the Canyon are dungeons built at runtime. The dungeons'
+  shared prop kit (Resources/Props, Kenney-based) is a separate matter, left for later.
+- **Chapter III (Saltreach):** its houses already use its own SR_* furniture and SRK_* kit. Three things fixed in
+  Coast.unity:
+  - **The Warehouses and the Sea Chapel** were walled with Ashvale's church-stone kit (141 pieces). They now use
+    Saltreach's own sea stone: SRK_StoneWall, SRK_StoneWallWindow (Saltreach's square window, teal shutters),
+    SRK_StoneWallFill and SRK_GableStone (`Blender/tools/sr_own_pieces.py`, .blend `Blender/Saltreach_Own_Pieces.blend`).
+    They are swapped at the same transforms, and the hide lists follow. `TownKitDresser.Path` now picks the SRK stone
+    for Saltreach's buildings. The chapel's AVK_Belfry is still Ashvale's (it was not on the list).
+  - **The Town Hall's** long table, two benches, notice board, five notices and cold hearth were plain cubes. They are
+    now SR_LongTable, SR_LongBench, SR_NoticeBoard, SR_Notice and the existing SR_Fireplace, each fitted to its box;
+    the boxes keep their colliders.
+  - **75 fallen chairs** in the houses were still their cube stand-ins: their boxes sit one level deeper, so
+    `FurnitureSwap` had missed them. It now finds them and puts SR_ChairFallen in.
+    - Also fixed in `FurnitureSwap`: a rerun used to destroy every model already swapped in and never put it back
+      (the destroyed reference read as null). That had never been saved: it was caught on a scratch run here, and the
+      scene was reloaded before the real run.
+  - Tool: `Editor/SaltreachOwnPass.cs` (menu "Ashvale/Chapter 3/Own pieces: …"); the shared box fitting is in
+    `Editor/PieceFit.cs`.
+  - Checked: no AVK wall left in Coast; no empty references in any hide list. Renders: the Warehouse inside and out,
+    the Town Hall, the chapel, the smokehouse.
+- EditMode 344/344. Renders for the batch approval at the end: `Blender/previews/sr_own_stone.png`, `sr_own_hall.png`.
+
+## Interiors audit, Chapters IV and V (backlog 1, 2026-11-09)
+- **Chapter IV (the galleon):** it has no furniture borrowed from another chapter. The hold is a dungeon built at
+  runtime, and many of its props are runtime primitives: about 115 CreatePrimitive sites in Scripts/Ghost (the
+  tent, the roaster, the filter, the deckhouse, braziers, chains, the throne, coffins, the chapel's things…).
+  **The user handed that to the Chapter IV session** ("tegul IV sesija daro"); the brief was sent to it.
+- **Chapter V (Vellmark):** the 11 interiors and Bones are already its own (VI_). The Catacombs (the guild job's
+  crypt) were dressed with six Kenney MiniDungeon pieces through `DungeonManager.styleDecor`. They now have their own
+  six, at the same sizes (`Blender/tools/vellmark_catacombs.py`, .blend `Blender/Vellmark_Catacombs.blend` →
+  `Art/Chapter5/Interiors/VI_Cata*.fbx`, Vellmark's VI_ materials): a crypt pillar with a skull niche, a burial urn,
+  a heap of bones, fallen grave slabs, timber shoring and an ossuary box.
+  - Catacombs.unity is saved with them, and `VellmarkAct2` (the crypt's builder) picks them, falling back to Kenney.
+  - Checked by rendering them in Unity with their materials.
+  - Note: av_interiors_own.py and vellmark_interiors.py both define `OUT`. When run together, the first export went
+    to the wrong folder; it was moved in Unity (guids kept), and the script now has its own `CATA_OUT`.
+- Render for the batch approval: `Blender/previews/vi_catacombs_own.png`.
+
+## 2026-11-09: Chapter IV: the galleon's own props (backlog 1 follow-up), and the new camp tent everywhere
+- **The user** (through the Chapter V session's interiors audit): replace Chapter IV's runtime primitive props with Blender
+  models in the galleon's style. Asked first:
+  - the hold gets its own set, replacing the shared Kenney kit there only (other dungeons unchanged);
+  - the tent is renewed **everywhere** (`CampTent.BuildModel`: Chapter II's camp, its cutscene, and the galleon's deck);
+  - glows and effects stay runtime (flames, embers, drain motes, breath, the bomb's salt ring, fog, rune rings, bars);
+  - the deckhouse becomes a full model.
+- **Blender:** `Blender/tools/c4_galleon_props.py` (uses vellmark_interiors.py's P builder), .blend `Blender/Galleon_Props.blend`.
+  68 FBX → `Art/Resources/Galleon/GL_*.fbx` and `Art/Resources/Camp/Camp_Tent|Camp_FireRing.fbx`.
+  - The palette is the galleon's own (GL_*: drowned grey-brown oak, tar, rust, verdigris, sailcloth, salt, bone).
+  - The tent has its own CT_* materials.
+  - The dead sailor (the frights' hanged and fallen body) is skinned (Skin + Subsurf), not blocky.
+- **Unity:** `Editor/GalleonPropsBuilder.cs` (menu "Ashvale/Chapter 4/Set up the galleon's prop models").
+  - URP materials in `Art/Chapter4/PropMaterials` (lamp/rune glass glows; deckhouse boards emit 0.25 as before).
+  - Imports with no colliders, rig or animation.
+  - Runtime loading goes through the new `World/PropModels.cs` (Local / Place / Swap / Part).
+  - Every caller keeps its old primitives only as a fallback when a model is missing.
+- **Swapped in:**
+  - **The deck** (`GhostProps`, `GhostShipManager`, `BuddyFisher`, `HolyBomb`, `ShipEscape`): roaster, filter, rope bucket,
+    the deckhouse, its two sea-chests, the black stairs' coaming, the rail rod, the float, holy bombs, the loose planks,
+    the boat's davits.
+    - The deckhouse is five pieces (walls and roof) registered in `BuildingInterior`, so the cutaway still hides them.
+    - Its old wall boxes stay as colliders only.
+  - **The hold** (`ShipHoldDress`, `DungeonManager.Hold/Props`, `FrightTrap`): ribs, knees, beam stubs, wall lanterns
+    (lit or dead), cannons with ports, kegs, hammocks, shot, crates, barrels, sacks, rope coils, hanging chains, rotten
+    timbers, sunken crates, skulls, weed, chart pages, the ladder, hatches (open and nailed), the salt circle and its
+    lantern, the nailed stairway.
+    - Hold only (`IsHold`): sea-chests (now turned together with their padlock), ship's keys, and barred gates with
+      timber bars, beam and padlock.
+    - The frights: the plank, the cabin door, its lantern (goes dark through `PropModels.Swap`), the porthole, the dead
+      sailor, the gallows rope.
+  - **The halls:**
+    - Chained Hall: braziers, chain links, shackles, branch stairs.
+    - Chapel: carpet with the compass rose (north red), braziers, plates (a separate face lights up), tables, letters,
+      the hook, the open chest, the powder crates.
+    - Dead decks: shelves and jars.
+    - Captain's hall: coffins and bones, mast stumps, capstans, the bone throne.
+    - Relic pedestals; the hiding cabinets; the Still Hall's cargo stacks and chest.
+- **Seeds:** the hold's dressing draws the same random numbers in the same order as before, so a deck keeps its layout.
+- **Checked:**
+  - EditMode **344/344**.
+  - Play test on slot 4 (the user's slot 1 read-only during it, byte-identical after; slot 4 deleted; slot 1 remembered;
+    Title open). The deck with the camp up, then hold floors 1, 2, 3, 4, 5, 8, 9, 11, 12.
+  - Model counts per floor; no console errors. Screens: the camp, the deckhouse, the poop stairs, the gun deck, the
+    Chained Hall, the Still Hall, the Captain on his throne, the chapel.
+  - The desert tent with its fire built in edit mode (tent, fire ring, embers, light).
+- **Approved by the user (2026-11-09)**; the renders are in `Blender/previews/`: `gl_deck_service`, `gl_deck_rig`, `gl_deckhouse`, `gl_camp_tent`,
+  `gl_hold_hatches`, `gl_hold_frame`, `gl_hold_gundeck`, `gl_hold_cargo`, `gl_hold_frights`, `gl_hold_gate`,
+  `gl_halls_chapel`, `gl_halls_dead`, `gl_halls_relics`, `gl_halls_big`.
+- **Not done (not asked, left for the user):**
+  - The Chained Hall's architecture is still primitives: pillars with iron bands, the grand stairs, the gallery and
+    balusters (`Dungeon/ChainedHall.cs`, walkable geometry).
+  - The sea enemies' dress is too: weed strands, chains, tricorn braids (`AI/SeaDress.cs`, shared enemy code).

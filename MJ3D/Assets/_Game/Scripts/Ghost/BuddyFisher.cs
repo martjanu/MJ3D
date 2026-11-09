@@ -91,12 +91,15 @@ namespace Ashvale.Ghost
             HeldGear.Dress(gameObject, Coast.SaltStash.RodId, "");
             if (bobber == null)
             {
-                var b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                Destroy(b.GetComponent<Collider>());
+                var b = World.PropModels.Local("Galleon/GL_Float", null);   // the galleon's float (Blender); a red ball if it's missing
+                if (b == null)
+                {
+                    b = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    Destroy(b.GetComponent<Collider>());
+                    b.transform.localScale = Vector3.one * 0.16f;
+                    b.GetComponent<Renderer>().sharedMaterial = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.85f, 0.2f, 0.15f) };
+                }
                 b.name = "Float";
-                b.transform.localScale = Vector3.one * 0.16f;
-                var m = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.85f, 0.2f, 0.15f) };
-                b.GetComponent<Renderer>().sharedMaterial = m;
                 bobber = b.transform;
                 bobber.SetParent(transform.parent, true);
                 var lg = new GameObject("Line"); lg.transform.SetParent(transform, false);

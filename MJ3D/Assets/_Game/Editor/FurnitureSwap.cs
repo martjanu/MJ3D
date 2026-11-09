@@ -69,18 +69,25 @@ namespace Ashvale.EditorTools
             var levels = new Dictionary<HouseLevels, Dictionary<Renderer, List<Renderer>>>();
             foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (!t.name.StartsWith("SR_")) continue;
+                if (t == null || !t.name.StartsWith("SR_")) continue;   // (a model destroyed earlier in this loop)
                 var src = AssetDatabase.LoadAssetAtPath<GameObject>(Dir + t.name + ".fbx");
                 if (src == null) continue;
                 if (PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) continue;   // already a model (a fresh build)
                 var old = new List<Renderer>();
+                // the stand-in's boxes: its children, and a group's children (the fallen chair's boxes sit in a "Chair" group,
+                // so they were missed until 2026-11-09)
                 foreach (Transform c in t)
                 {
-                    var mf = c.GetComponent<MeshFilter>();
-                    if (mf != null && c.GetComponent<Renderer>() != null && c.name != "Model") old.Add(c.GetComponent<Renderer>());
+                    if (c.name == "Model") continue;
+                    if (c.GetComponent<MeshFilter>() != null && c.GetComponent<Renderer>() != null) { old.Add(c.GetComponent<Renderer>()); continue; }
+                    if (c.GetComponent<Collider>() != null || c.childCount == 0) continue;   // its collider box, its search spot
+                    foreach (Transform g in c)
+                        if (g.GetComponent<MeshFilter>() != null && g.GetComponent<Renderer>() != null && g.GetComponent<Collider>() == null) old.Add(g.GetComponent<Renderer>());
                 }
+                // nothing left to swap: the model is in already (before 2026-11-09 a rerun destroyed that model first and,
+                // the destroyed reference then reading as null, never put it back)
+                if (old.Count == 0) continue;
                 var prev = t.Find("Model"); if (prev != null) Object.DestroyImmediate(prev.gameObject);
-                if (old.Count == 0 && prev == null) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(src, t);
                 go.name = "Model";
                 go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity; go.transform.localScale = Vector3.one;

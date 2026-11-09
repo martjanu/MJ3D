@@ -104,9 +104,12 @@ namespace Ashvale.Ghost
             foreach (var p in spots)
             {
                 var b = new GameObject("Brazier").transform; b.SetParent(transform, false); b.position = p;
-                PropFactory.Primitive(PrimitiveType.Cylinder, "Leg", b, new Vector3(0f, 0.55f, 0f), new Vector3(0.12f, 0.55f, 0.12f), new Color(0.15f, 0.15f, 0.16f));
-                var bowl = PropFactory.Primitive(PrimitiveType.Cylinder, "Bowl", b, new Vector3(0f, 1.15f, 0f), new Vector3(0.7f, 0.12f, 0.7f), new Color(0.15f, 0.15f, 0.16f));
-                if (iron != null) { var r = bowl.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = iron; }
+                if (World.PropModels.Local("Galleon/GL_Brazier", b) == null)   // the iron brazier (Blender); primitives if it's missing
+                {
+                    PropFactory.Primitive(PrimitiveType.Cylinder, "Leg", b, new Vector3(0f, 0.55f, 0f), new Vector3(0.12f, 0.55f, 0.12f), new Color(0.15f, 0.15f, 0.16f));
+                    var bowl = PropFactory.Primitive(PrimitiveType.Cylinder, "Bowl", b, new Vector3(0f, 1.15f, 0f), new Vector3(0.7f, 0.12f, 0.7f), new Color(0.15f, 0.15f, 0.16f));
+                    if (iron != null) { var r = bowl.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = iron; }
+                }
                 var f = PropFactory.Primitive(PrimitiveType.Sphere, "Embers", b, new Vector3(0f, 1.32f, 0f), new Vector3(0.55f, 0.28f, 0.55f), Color.white);
                 var fr = f.GetComponent<Renderer>(); fr.SetPropertyBlock(null); fr.sharedMaterial = fire; fr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 var l = new GameObject("Fire Light").AddComponent<Light>();
@@ -194,13 +197,18 @@ namespace Ashvale.Ghost
                 float t = k / (float)n;
                 Vector3 p = Vector3.Lerp(ch.a, ch.b, t) + Vector3.down * Mathf.Sin(t * Mathf.PI) * 0.9f;
                 Vector3 next = Vector3.Lerp(ch.a, ch.b, Mathf.Min(1f, t + 0.01f)) + Vector3.down * Mathf.Sin(Mathf.Min(1f, t + 0.01f) * Mathf.PI) * 0.9f;
+                var turn = Quaternion.LookRotation(next - p) * Quaternion.Euler(0f, 0f, k % 2 == 0 ? 0f : 90f);
+                var model = World.PropModels.Place("Galleon/GL_ChainLink", ch.root, p, turn);   // an iron link (Blender), long along the chain
+                if (model != null) { model.name = "Link"; continue; }
                 var link = PropFactory.Primitive(PrimitiveType.Cylinder, "Link", ch.root, Vector3.zero, new Vector3(0.11f, 0.02f, 0.07f), new Color(0.25f, 0.24f, 0.24f));
                 link.transform.position = p;
-                link.transform.rotation = Quaternion.LookRotation(next - p) * Quaternion.Euler(0f, 0f, k % 2 == 0 ? 0f : 90f) * Quaternion.Euler(90f, 0f, 0f);
+                link.transform.rotation = turn * Quaternion.Euler(90f, 0f, 0f);
                 if (iron != null) { var r = link.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = iron; }
             }
             // a shackle round him at that end
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", ch.root, Vector3.zero, new Vector3(0.14f, 0.04f, 0.14f), new Color(0.22f, 0.22f, 0.22f)).transform.position = ch.b;
+            var cuff = World.PropModels.Place("Galleon/GL_Shackle", ch.root, ch.b, Quaternion.identity);
+            if (cuff != null) cuff.name = "Shackle";
+            else PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", ch.root, Vector3.zero, new Vector3(0.14f, 0.04f, 0.14f), new Color(0.22f, 0.22f, 0.22f)).transform.position = ch.b;
             for (int m = 0; m < 4; m++)
             {
                 var mote = PropFactory.Primitive(PrimitiveType.Sphere, "Drain Mote", ch.root, Vector3.zero, Vector3.one * 0.13f, Color.white);
@@ -219,9 +227,12 @@ namespace Ashvale.Ghost
             Vector3 p = L.CellToWorld(ChainedHall.Branches[i]);
             var go = PropFactory.InteractableRoot(ChainedHall.BranchNames[i], transform, p, new Vector3(3.6f, 1.2f, 4f));
             var wood = new Color(0.22f, 0.17f, 0.12f);
-            for (int k = 0; k < 6; k++)   // steps going down into the dark, eastward
-                PropFactory.Primitive(PrimitiveType.Cube, "Step", go.transform, new Vector3(-0.6f + k * 0.42f, -k * 0.22f + 0.05f, 0f), new Vector3(0.42f, 0.1f, 3.6f), wood);
-            PropFactory.Primitive(PrimitiveType.Cube, "Dark", go.transform, new Vector3(1.6f, -1.2f, 0f), new Vector3(2.2f, 0.02f, 3.6f), new Color(0.01f, 0.01f, 0.01f));
+            if (World.PropModels.Local("Galleon/GL_BranchStairs", go.transform) == null)   // the stairs down (Blender): steps, stringers, rope rails, the dark
+            {
+                for (int k = 0; k < 6; k++)   // steps going down into the dark, eastward
+                    PropFactory.Primitive(PrimitiveType.Cube, "Step", go.transform, new Vector3(-0.6f + k * 0.42f, -k * 0.22f + 0.05f, 0f), new Vector3(0.42f, 0.1f, 3.6f), wood);
+                PropFactory.Primitive(PrimitiveType.Cube, "Dark", go.transform, new Vector3(1.6f, -1.2f, 0f), new Vector3(2.2f, 0.02f, 3.6f), new Color(0.01f, 0.01f, 0.01f));
+            }
             var b = go.AddComponent<BranchStairs>(); b.branch = i;
             var l = new GameObject("Glimmer").AddComponent<Light>();
             l.transform.SetParent(go.transform, false); l.transform.localPosition = new Vector3(-1f, 2.2f, 0f);

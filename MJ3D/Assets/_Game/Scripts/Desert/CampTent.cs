@@ -87,10 +87,17 @@ namespace Ashvale.Desert
             return t;
         }
 
-        /// <summary>The tent's look only (no collider, no service): for the camp itself and for cutscenes.</summary>
+        /// <summary>The tent's look only (no collider, no service): for the camp itself, the galleon's deck and for
+        /// cutscenes. The Blender tent and fire ring (Camp/*, the user 2026-11-09: the same new tent everywhere); the
+        /// primitive shapes only when they're missing. The embers and the fire's light are always the game's own.</summary>
         public static void BuildModel(Transform root, bool withFire)
         {
             Color canvas = new Color(0.78f, 0.68f, 0.5f), dark = new Color(0.5f, 0.42f, 0.3f), wood = new Color(0.4f, 0.27f, 0.15f);
+            if (PropModels.Local("Camp/Camp_Tent", root) != null)
+            {
+                if (withFire) Fire(root, new Vector3(0f, 0f, 2.2f), PropModels.Local("Camp/Camp_FireRing", root, new Vector3(0f, 0f, 2.2f), Quaternion.identity) != null);
+                return;
+            }
             // A-frame: two slanted canvas panels, a ridge pole, the back closed
             Part(PrimitiveType.Cube, root, new Vector3(-0.55f, 0.72f, 0f), new Vector3(0.06f, 1.6f, 2.4f), canvas, new Vector3(0f, 0f, -35f));
             Part(PrimitiveType.Cube, root, new Vector3(0.55f, 0.72f, 0f), new Vector3(0.06f, 1.6f, 2.4f), canvas, new Vector3(0f, 0f, 35f));
@@ -98,11 +105,18 @@ namespace Ashvale.Desert
             var back = Part(PrimitiveType.Cube, root, new Vector3(0f, 0.55f, -1.15f), new Vector3(1.5f, 1.1f, 0.05f), dark, Vector3.zero);
             back.localScale = new Vector3(1.4f, 1.1f, 0.05f);
             Part(PrimitiveType.Cube, root, new Vector3(0f, 0.03f, 0f), new Vector3(1.4f, 0.05f, 2.3f), new Color(0.45f, 0.25f, 0.2f), Vector3.zero);   // bedroll
-            if (!withFire) return;
-            // the fire in front of the opening
-            Vector3 f = new Vector3(0f, 0f, 2.2f);
-            for (int i = 0; i < 3; i++) Part(PrimitiveType.Cylinder, root, f + new Vector3(0f, 0.08f, 0f), new Vector3(0.08f, 0.35f, 0.08f), wood, new Vector3(90f, i * 60f, 0f));
-            for (int i = 0; i < 7; i++) { float a = i / 7f * Mathf.PI * 2f; Part(PrimitiveType.Sphere, root, f + new Vector3(Mathf.Sin(a) * 0.45f, 0.06f, Mathf.Cos(a) * 0.45f), new Vector3(0.22f, 0.14f, 0.22f), new Color(0.45f, 0.42f, 0.4f), Vector3.zero); }
+            if (withFire) Fire(root, new Vector3(0f, 0f, 2.2f), false);
+        }
+
+        /// <summary>The fire in front of the opening: the logs and stones (unless the model ring is there), the embers, the light.</summary>
+        static void Fire(Transform root, Vector3 f, bool modelled)
+        {
+            Color wood = new Color(0.4f, 0.27f, 0.15f);
+            if (!modelled)
+            {
+                for (int i = 0; i < 3; i++) Part(PrimitiveType.Cylinder, root, f + new Vector3(0f, 0.08f, 0f), new Vector3(0.08f, 0.35f, 0.08f), wood, new Vector3(90f, i * 60f, 0f));
+                for (int i = 0; i < 7; i++) { float a = i / 7f * Mathf.PI * 2f; Part(PrimitiveType.Sphere, root, f + new Vector3(Mathf.Sin(a) * 0.45f, 0.06f, Mathf.Cos(a) * 0.45f), new Vector3(0.22f, 0.14f, 0.22f), new Color(0.45f, 0.42f, 0.4f), Vector3.zero); }
+            }
             var ember = Part(PrimitiveType.Sphere, root, f + new Vector3(0f, 0.18f, 0f), new Vector3(0.28f, 0.22f, 0.28f), new Color(1f, 0.5f, 0.15f), Vector3.zero, 3f);
             var lg = new GameObject("Fire Light"); lg.transform.SetParent(root, false); lg.transform.localPosition = f + Vector3.up * 0.7f;
             var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.6f, 0.3f); l.range = 9f; l.intensity = 1.8f; l.shadows = LightShadows.None;

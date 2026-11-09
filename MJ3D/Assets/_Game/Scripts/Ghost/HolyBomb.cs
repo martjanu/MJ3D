@@ -63,11 +63,14 @@ namespace Ashvale.Ghost
         {
             born = Time.time;
             var glass = new Color(0.55f, 0.75f, 0.7f);
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Bottle", transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.2f, 0.16f, 0.2f), glass);
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Neck", transform, new Vector3(0f, 0.36f, 0f), new Vector3(0.09f, 0.06f, 0.09f), glass);
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Cork", transform, new Vector3(0f, 0.43f, 0f), new Vector3(0.08f, 0.03f, 0.08f), new Color(0.5f, 0.38f, 0.22f));
-            var wick = PropFactory.Primitive(PrimitiveType.Cube, "Wick", transform, new Vector3(0.04f, 0.5f, 0f), new Vector3(0.05f, 0.14f, 0.03f), new Color(0.85f, 0.85f, 0.8f));
-            wick.transform.localRotation = Quaternion.Euler(0f, 0f, -25f);
+            if (World.PropModels.Local("Galleon/GL_HolyBomb", transform) == null)   // the bottle (Blender); primitives if it's missing
+            {
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Bottle", transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.2f, 0.16f, 0.2f), glass);
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Neck", transform, new Vector3(0f, 0.36f, 0f), new Vector3(0.09f, 0.06f, 0.09f), glass);
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Cork", transform, new Vector3(0f, 0.43f, 0f), new Vector3(0.08f, 0.03f, 0.08f), new Color(0.5f, 0.38f, 0.22f));
+                var wick = PropFactory.Primitive(PrimitiveType.Cube, "Wick", transform, new Vector3(0.04f, 0.5f, 0f), new Vector3(0.05f, 0.14f, 0.03f), new Color(0.85f, 0.85f, 0.8f));
+                wick.transform.localRotation = Quaternion.Euler(0f, 0f, -25f);
+            }
             var ring = PropFactory.Primitive(PrimitiveType.Cylinder, "Salt Ring", transform, new Vector3(0f, 0.01f, 0f), new Vector3(0.7f, 0.01f, 0.7f), new Color(0.92f, 0.92f, 0.88f));
             glow = new GameObject("Glow").AddComponent<Light>();
             glow.transform.SetParent(transform, false); glow.transform.localPosition = Vector3.up * 0.5f;

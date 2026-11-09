@@ -67,9 +67,13 @@ namespace Ashvale.Dungeon
             switch (kind)
             {
                 case FrightKind.Plank:
-                    prop = PropFactory.Primitive(PrimitiveType.Cube, "Loose Plank", transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.45f, 0.05f, 1.9f), new Color(0.3f, 0.24f, 0.17f)).transform;
-                    prop.localRotation = Quaternion.Euler(0f, Random.Range(-8f, 8f), 1.5f);
+                {
+                    var turn = Quaternion.Euler(0f, Random.Range(-8f, 8f), 1.5f);
+                    var plank = World.PropModels.Local(Model + "GL_FrightPlank", transform, new Vector3(0f, 0.03f, 0f), turn);
+                    prop = plank != null ? plank.transform : PropFactory.Primitive(PrimitiveType.Cube, "Loose Plank", transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.45f, 0.05f, 1.9f), new Color(0.3f, 0.24f, 0.17f)).transform;
+                    prop.localRotation = turn;
                     break;
+                }
                 case FrightKind.DoorSlam:
                 {
                     // a door standing open against the wall, and a lantern burning beside it
@@ -77,16 +81,23 @@ namespace Ashvale.Dungeon
                     hinge.SetParent(transform, false);
                     hinge.position = transform.position + wallDir * (wallDist - 0.35f) + Along(Vector3.right) * 0.9f;
                     hinge.rotation = Quaternion.LookRotation(-wallDir) * Quaternion.Euler(0f, 90f, 0f);
-                    PropFactory.Primitive(PrimitiveType.Cube, "Door", hinge, new Vector3(-0.85f, 1.15f, 0f), new Vector3(1.7f, 2.3f, 0.1f), wood);
-                    PropFactory.Primitive(PrimitiveType.Cube, "Band", hinge, new Vector3(-0.85f, 1.8f, 0.06f), new Vector3(1.6f, 0.1f, 0.03f), new Color(0.15f, 0.14f, 0.13f));
-                    PropFactory.Primitive(PrimitiveType.Cube, "Band", hinge, new Vector3(-0.85f, 0.5f, 0.06f), new Vector3(1.6f, 0.1f, 0.03f), new Color(0.15f, 0.14f, 0.13f));
+                    if (World.PropModels.Local(Model + "GL_CabinDoor", hinge) == null)
+                    {
+                        PropFactory.Primitive(PrimitiveType.Cube, "Door", hinge, new Vector3(-0.85f, 1.15f, 0f), new Vector3(1.7f, 2.3f, 0.1f), wood);
+                        PropFactory.Primitive(PrimitiveType.Cube, "Band", hinge, new Vector3(-0.85f, 1.8f, 0.06f), new Vector3(1.6f, 0.1f, 0.03f), new Color(0.15f, 0.14f, 0.13f));
+                        PropFactory.Primitive(PrimitiveType.Cube, "Band", hinge, new Vector3(-0.85f, 0.5f, 0.06f), new Vector3(1.6f, 0.1f, 0.03f), new Color(0.15f, 0.14f, 0.13f));
+                    }
                     prop = hinge;
                     var l = new GameObject("Lantern").transform;
                     l.SetParent(transform, false);
                     l.position = transform.position + wallDir * (wallDist - 0.3f) + Along(Vector3.left) * 1.1f + Vector3.up * 1.9f;
-                    var box = PropFactory.Primitive(PrimitiveType.Cube, "Glass", l, Vector3.zero, new Vector3(0.22f, 0.3f, 0.22f), Color.white);
-                    box.GetComponent<Renderer>().sharedMaterial = glow;
-                    PropFactory.Primitive(PrimitiveType.Cube, "Cap", l, new Vector3(0f, 0.19f, 0f), new Vector3(0.26f, 0.06f, 0.26f), new Color(0.12f, 0.11f, 0.1f));
+                    l.rotation = Quaternion.LookRotation(-wallDir);
+                    if (World.PropModels.Local(Model + "GL_WallLantern", l) == null)
+                    {
+                        var box = PropFactory.Primitive(PrimitiveType.Cube, "Glass", l, Vector3.zero, new Vector3(0.22f, 0.3f, 0.22f), Color.white);
+                        box.GetComponent<Renderer>().sharedMaterial = glow;
+                        PropFactory.Primitive(PrimitiveType.Cube, "Cap", l, new Vector3(0f, 0.19f, 0f), new Vector3(0.26f, 0.06f, 0.26f), new Color(0.12f, 0.11f, 0.1f));
+                    }
                     lamp = new GameObject("Light").AddComponent<Light>();
                     lamp.transform.SetParent(l, false);
                     lamp.type = LightType.Point; lamp.color = new Color(1f, 0.66f, 0.36f); lamp.intensity = 1.4f; lamp.range = 7f; lamp.shadows = LightShadows.None;
@@ -98,10 +109,13 @@ namespace Ashvale.Dungeon
                     p.SetParent(transform, false);
                     p.position = transform.position + wallDir * (wallDist - 0.06f) + Vector3.up * 1.6f;
                     p.rotation = Quaternion.LookRotation(-wallDir);
-                    var rim = PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", p, Vector3.zero, new Vector3(0.75f, 0.04f, 0.75f), new Color(0.48f, 0.38f, 0.2f));
-                    rim.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-                    var glass = PropFactory.Primitive(PrimitiveType.Cylinder, "Glass", p, new Vector3(0f, 0f, 0.02f), new Vector3(0.6f, 0.02f, 0.6f), new Color(0.03f, 0.04f, 0.05f));
-                    glass.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    if (World.PropModels.Local(Model + "GL_Porthole", p) == null)
+                    {
+                        var rim = PropFactory.Primitive(PrimitiveType.Cylinder, "Rim", p, Vector3.zero, new Vector3(0.75f, 0.04f, 0.75f), new Color(0.48f, 0.38f, 0.2f));
+                        rim.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        var glass = PropFactory.Primitive(PrimitiveType.Cylinder, "Glass", p, new Vector3(0f, 0f, 0.02f), new Vector3(0.6f, 0.02f, 0.6f), new Color(0.03f, 0.04f, 0.05f));
+                        glass.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    }
                     // the face behind the glass, hidden until it looks in
                     var face = new GameObject("Face").transform;
                     face.SetParent(p, false);
@@ -180,7 +194,13 @@ namespace Ashvale.Dungeon
                         lamp.intensity = i % 2 == 0 ? 0.2f : 1.1f;
                         yield return new WaitForSeconds(0.08f + i * 0.04f);
                     }
-                    if (lamp != null) { lamp.enabled = false; var g = lamp.transform.parent.Find("Glass"); if (g != null) g.GetComponent<Renderer>().sharedMaterial = dead; }
+                    if (lamp != null)
+                    {
+                        lamp.enabled = false;
+                        var g = lamp.transform.parent.Find("Glass");
+                        if (g != null) g.GetComponent<Renderer>().sharedMaterial = dead;
+                        else World.PropModels.Swap(lamp.transform.parent.gameObject, "GL_LanternGlow", dead);   // the model's glass goes dark
+                    }
                     break;
                 }
                 case FrightKind.Porthole:
@@ -226,7 +246,9 @@ namespace Ashvale.Dungeon
                     swing.SetParent(transform, false);
                     swing.position = pivot;
                     swing.rotation = Quaternion.LookRotation(-fwd);
-                    PropFactory.Primitive(PrimitiveType.Cylinder, "Rope", swing, new Vector3(0f, -1.5f, 0f), new Vector3(0.04f, 1.5f, 0.04f), new Color(0.42f, 0.35f, 0.22f));
+                    // the rope down to the noose round his neck (the model's noose sits at 2.12 m; his neck is 2.33 m down)
+                    if (World.PropModels.Local(Model + "GL_GallowsRope", swing, Vector3.zero, Quaternion.identity, new Vector3(1f, 1.1f, 1f)) == null)
+                        PropFactory.Primitive(PrimitiveType.Cylinder, "Rope", swing, new Vector3(0f, -1.5f, 0f), new Vector3(0.04f, 1.5f, 0.04f), new Color(0.42f, 0.35f, 0.22f));
                     var b = Body("Hanged Sailor", new Color(0.4f, 0.45f, 0.42f));
                     b.SetParent(swing, false);
                     b.localPosition = new Vector3(0f, -3.95f, 0f);
@@ -247,13 +269,16 @@ namespace Ashvale.Dungeon
             }
         }
 
+        const string Model = "Galleon/";
+
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 0.0001f ? v.normalized : Vector3.forward; }
 
-        /// <summary>A dead sailor out of primitives: grey skin, a torn shirt, slack limbs.</summary>
+        /// <summary>A dead sailor: grey skin, a torn shirt, slack limbs (the galleon's model; primitives if it's missing).</summary>
         Transform Body(string name, Color skin)
         {
             var root = new GameObject(name).transform;
             root.SetParent(transform, false);
+            if (World.PropModels.Local(Model + "GL_DeadSailor", root) != null) return root;
             var shirt = new Color(0.36f, 0.33f, 0.28f);
             var breeches = new Color(0.17f, 0.17f, 0.2f);
             PropFactory.Primitive(PrimitiveType.Capsule, "Torso", root, new Vector3(0f, 1.25f, 0f), new Vector3(0.48f, 0.42f, 0.3f), shirt);

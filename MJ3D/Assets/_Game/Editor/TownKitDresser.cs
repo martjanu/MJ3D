@@ -408,11 +408,11 @@ namespace Ashvale.EditorTools
 
         static string Fill(Spec s) => s.walls == Walls.Stone ? "StoneWallFill" : "WallFill";
 
-        /// <summary>The kit a piece comes from: stone walls are Ashvale's (also the Saltreach chapel and warehouses);
-        /// weatherboards are Saltreach's (also Ashvale's barn).</summary>
+        /// <summary>The kit a piece comes from: stone walls are each town's own (Saltreach's sea stone for its chapel and
+        /// warehouses since 2026-11-09, Ashvale's church stone); weatherboards are Saltreach's (also Ashvale's barn).</summary>
         static string Path(Spec s, string piece)
         {
-            if (piece.StartsWith("Stone") || piece == "GableStone") return AV + "AVK_" + piece;
+            if (piece.StartsWith("Stone") || piece == "GableStone") return (s.kit == "SRK" ? SR + "SRK_" : AV + "AVK_") + piece;
             if (s.walls == Walls.Boards && (piece.Contains("Upper") || piece == "Gable")) return SR + "SRK_" + piece;
             return (s.kit == "SRK" ? SR + "SRK_" : AV + "AVK_") + piece;
         }

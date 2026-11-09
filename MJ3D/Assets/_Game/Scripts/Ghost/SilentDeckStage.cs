@@ -86,12 +86,15 @@ namespace Ashvale.Ghost
             root.transform.SetPositionAndRotation(at, Quaternion.LookRotation(facing));
             var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0f, 1f, 0f); box.size = new Vector3(1.1f, 2f, 0.7f);
             var wood = look != null ? look.darkWood : null;
-            var body = PropFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.7f), new Color(0.2f, 0.15f, 0.11f));
-            if (wood != null) { var r = body.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
-            PropFactory.Primitive(PrimitiveType.Cube, "Door L", root.transform, new Vector3(-0.27f, 1f, 0.36f), new Vector3(0.5f, 1.9f, 0.03f), new Color(0.28f, 0.21f, 0.15f));
-            PropFactory.Primitive(PrimitiveType.Cube, "Door R", root.transform, new Vector3(0.27f, 1f, 0.36f), new Vector3(0.5f, 1.9f, 0.03f), new Color(0.28f, 0.21f, 0.15f));
-            PropFactory.Primitive(PrimitiveType.Sphere, "Knob", root.transform, new Vector3(-0.05f, 1f, 0.39f), Vector3.one * 0.06f, new Color(0.5f, 0.4f, 0.2f));
-            for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Cube, "Slat", root.transform, new Vector3(0f, 1.5f + i * 0.12f, 0.38f), new Vector3(0.9f, 0.03f, 0.01f), new Color(0.12f, 0.1f, 0.08f));
+            if (World.PropModels.Local("Galleon/GL_HidingCabinet", root.transform) == null)   // the slop-chest cabinet (Blender)
+            {
+                var body = PropFactory.Primitive(PrimitiveType.Cube, "Body", root.transform, new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.7f), new Color(0.2f, 0.15f, 0.11f));
+                if (wood != null) { var r = body.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
+                PropFactory.Primitive(PrimitiveType.Cube, "Door L", root.transform, new Vector3(-0.27f, 1f, 0.36f), new Vector3(0.5f, 1.9f, 0.03f), new Color(0.28f, 0.21f, 0.15f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Door R", root.transform, new Vector3(0.27f, 1f, 0.36f), new Vector3(0.5f, 1.9f, 0.03f), new Color(0.28f, 0.21f, 0.15f));
+                PropFactory.Primitive(PrimitiveType.Sphere, "Knob", root.transform, new Vector3(-0.05f, 1f, 0.39f), Vector3.one * 0.06f, new Color(0.5f, 0.4f, 0.2f));
+                for (int i = 0; i < 3; i++) PropFactory.Primitive(PrimitiveType.Cube, "Slat", root.transform, new Vector3(0f, 1.5f + i * 0.12f, 0.38f), new Vector3(0.9f, 0.03f, 0.01f), new Color(0.12f, 0.1f, 0.08f));
+            }
             var h = root.AddComponent<HidingSpot>(); h.front = new Vector3(0f, 0f, 0.9f);
             HidingSpot.Mark(root.transform, new Vector3(0f, 1.25f, 0.55f));
             return root;

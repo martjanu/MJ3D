@@ -27,7 +27,14 @@ namespace Ashvale.Ghost
             {
                 var centre = new Vector3((c.xMin + c.xMax) * 0.5f * cs, 0f, (c.yMin + c.yMax) * 0.5f * cs);
                 var size = new Vector3(c.width * cs - 0.3f, 0f, c.height * cs - 0.3f);
-                // a stack: crates and bales to shoulder height, one taller crate on top
+                // a stack: crates and bales to shoulder height, one taller crate on top (Blender, fitted to the space)
+                var topSize = new Vector3(Mathf.Min(1.4f, size.x * 0.6f), 1.1f, Mathf.Min(1.4f, size.z * 0.6f));
+                if (World.PropModels.Place(i % 2 == 0 ? "Galleon/GL_CargoCrates" : "Galleon/GL_CargoBales", transform, centre, Quaternion.identity, new Vector3(size.x / 2.4f, 1f, size.z / 2.4f)) != null)
+                {
+                    World.PropModels.Place("Galleon/GL_Crate", transform, centre + Vector3.up * 1.8f, Quaternion.Euler(0f, i * 23f, 0f), topSize);
+                    i++;
+                    continue;
+                }
                 var g = PropFactory.Primitive(PrimitiveType.Cube, "Cargo", transform, Vector3.zero, new Vector3(size.x, 1.8f, size.z), new Color(0.32f, 0.26f, 0.18f));
                 g.transform.position = centre + Vector3.up * 0.9f;
                 if ((i % 2 == 0 ? wood : sack) != null) { var r = g.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = i % 2 == 0 ? wood : sack; }
@@ -44,8 +51,11 @@ namespace Ashvale.Ghost
             if (s != null && !s.Flags.Has("c4_still_chest"))
             {
                 var chest = PropFactory.InteractableRoot("Sea-Chest", transform, L.CellToWorld(StillHall.StairsUp + new Vector2Int(2, -3)), new Vector3(1.2f, 1f, 0.9f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Box", chest.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.3f, 0.22f, 0.14f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Lid", chest.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.2f, 0.18f, 0.16f));
+                if (World.PropModels.Local("Galleon/GL_SeaChest", chest.transform) == null)
+                {
+                    PropFactory.Primitive(PrimitiveType.Cube, "Box", chest.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.3f, 0.22f, 0.14f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Lid", chest.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.2f, 0.18f, 0.16f));
+                }
                 var loot = chest.AddComponent<Interaction.Corpse>();
                 loot.Fill(null, "Sea-Chest");
                 if (Services.TryGet(out Items.GameDatabase db))

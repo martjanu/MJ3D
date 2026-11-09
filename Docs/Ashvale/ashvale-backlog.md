@@ -20,6 +20,14 @@ When a job is done, remove it here and add a dated section to `ashvale-dev-statu
    - **Vellmark done 2026-11-04** (Chapter V session; see the dev status): 11 shells and 72 pieces, visitors, opening
      hours. The user approved the renders; play-tested the same day. Still open:
      the audit of the other chapters' interiors.
+   - **Chapter I (Ashvale) done 2026-11-09** (Chapter V session): its own counters for all five buildings, the Inn's
+     tables and hearth, the Guild's bench and board, and its own pieces in place of 66 Kenney ones (24 Blender models,
+     `AshvaleOwnInteriors`). The walls, floors and roofs were already Ashvale's own kit. Renders wait for the batch
+     approval. Chapter IX's ruins get their own set later (the user).    - **Chapters II and III done 2026-11-09** (Chapter V session). Chapter II has no walk-in interiors (skipped, the
+     user). Chapter III: the Warehouses and the chapel get Saltreach's own sea-stone walls instead of Ashvale's, the
+     Town Hall gets models instead of boxes, and 75 fallen chairs get their model. EditMode 344/344.
+   - **Chapters IV and V done 2026-11-09.** IV: the runtime primitive props were handed to the Chapter IV session (the
+     user). V: the Catacombs get their own six decor pieces in place of Kenney's. Next: Chapter VI.
 2. **Voice-over** (memory rule): only at the very end, once the whole story's text is final. Kokoro TTS is recommended.
 
 ## Done 2026-11-01
@@ -63,7 +71,7 @@ were fixed on 2026-11-04 with KayKit clips** (the user's order; see the dev stat
 **Handed out 2026-11-08** (the user: "perduok daryti"): 54–56 → Chapter V; 57–66 → Chapter VI (VII's council change →
 Chapter VII); 67 → Chapter VII.
 **Chapter V:**
-54. **Done 2026-11-08** (Chapter V; play-tested, EditMode 344/344; the Bones renders wait for the user's approval). **The dice den, as designed** (`ashvale-chapter5-story.md`, "Dice den"):
+54. **Done 2026-11-08** (Chapter V; play-tested, EditMode 344/344; the Bones renders approved by the user 2026-11-09). **The dice den, as designed** (`ashvale-chapter5-story.md`, "Dice den"):
     - "Bones" in a Rookery basement, with a doorman, open at night;
     - 2 dice against the house, raise / stay / fold, ties to the house;
     - the full table screen with 3D dice and seated NPCs; your own table for a fee.

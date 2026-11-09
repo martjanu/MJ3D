@@ -327,17 +327,20 @@ namespace Ashvale.Ghost
                 railRod.transform.position = p + Vector3.up * 0.02f;
                 railRod.transform.rotation = Quaternion.LookRotation(out_);
                 railRod.layer = Layers.Interactable;
-                // the rod leaning on the rail, its line still out
-                var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(pole.GetComponent<Collider>());
-                pole.name = "Rod"; pole.transform.SetParent(railRod.transform, false);
-                pole.transform.localPosition = new Vector3(0f, 1.0f, 0.55f); pole.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
-                pole.transform.localScale = new Vector3(0.035f, 1.1f, 0.035f);
-                var wood = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.35f, 0.25f, 0.15f) };
-                pole.GetComponent<Renderer>().sharedMaterial = wood;
-                var reel = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(reel.GetComponent<Collider>());
-                reel.transform.SetParent(railRod.transform, false); reel.transform.localPosition = new Vector3(0.05f, 0.45f, 0.2f);
-                reel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f); reel.transform.localScale = new Vector3(0.12f, 0.03f, 0.12f);
-                reel.GetComponent<Renderer>().sharedMaterial = wood;
+                // the rod leaning on the rail, its line still out (Blender; a stick and a reel if it's missing)
+                if (PropModels.Local("Galleon/GL_RailRod", railRod.transform) == null)
+                {
+                    var pole = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(pole.GetComponent<Collider>());
+                    pole.name = "Rod"; pole.transform.SetParent(railRod.transform, false);
+                    pole.transform.localPosition = new Vector3(0f, 1.0f, 0.55f); pole.transform.localRotation = Quaternion.Euler(52f, 0f, 0f);
+                    pole.transform.localScale = new Vector3(0.035f, 1.1f, 0.035f);
+                    var wood = new Material(Core.ShaderLibrary.Lit) { color = new Color(0.35f, 0.25f, 0.15f) };
+                    pole.GetComponent<Renderer>().sharedMaterial = wood;
+                    var reel = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(reel.GetComponent<Collider>());
+                    reel.transform.SetParent(railRod.transform, false); reel.transform.localPosition = new Vector3(0.05f, 0.45f, 0.2f);
+                    reel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f); reel.transform.localScale = new Vector3(0.12f, 0.03f, 0.12f);
+                    reel.GetComponent<Renderer>().sharedMaterial = wood;
+                }
                 var col = railRod.AddComponent<BoxCollider>(); col.center = new Vector3(0f, 0.9f, 0.3f); col.size = new Vector3(0.8f, 1.8f, 1.2f);
                 var fs = railRod.AddComponent<Coast.FishingSpot>();
                 fs.rodHere = true; fs.label = "his line"; fs.water = Coast.FishingSpot.Water.Deep; fs.castDistance = 6.5f; fs.range = 2.6f;

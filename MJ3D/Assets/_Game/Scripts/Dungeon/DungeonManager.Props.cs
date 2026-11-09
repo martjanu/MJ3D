@@ -83,7 +83,11 @@ namespace Ashvale.Dungeon
             {
                 if (diff.lootedChests.Contains(c.id)) continue;
                 var root = PropFactory.InteractableRoot("Chest", propsRoot, Layout.CellToWorld(c.cell), new Vector3(1.2f, 1f, 0.9f));
-                if (KitProps.Spawn("Chest", root.transform, Vector3.zero, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestyaw:" + c.id).Range(0f, 360f), 1.1f) == null)
+                float chestYaw = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestyaw:" + c.id).Range(0f, 360f);
+                GameObject chestLook;
+                if (IsHold) { root.transform.rotation = Quaternion.Euler(0f, chestYaw, 0f); chestLook = World.PropModels.Local("Galleon/GL_SeaChest", root.transform); }   // the galleon's own sea-chest, turned with its padlock
+                else chestLook = KitProps.Spawn("Chest", root.transform, Vector3.zero, chestYaw, 1.1f);
+                if (chestLook == null)
                 {
                     PropFactory.Primitive(PrimitiveType.Cube, "Box", root.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), new Color(0.5f, 0.32f, 0.15f));
                     PropFactory.Primitive(PrimitiveType.Cube, "Lid", root.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), new Color(0.75f, 0.6f, 0.2f));
@@ -115,8 +119,12 @@ namespace Ashvale.Dungeon
                     loot.lockedWithKey = fs.chestKey.id;
                     if (loot.Locked)
                     {
-                        var lockGo = PropFactory.Primitive(PrimitiveType.Cube, "Padlock", root.transform, new Vector3(0f, 0.5f, 0.42f), new Vector3(0.18f, 0.22f, 0.08f), new Color(0.35f, 0.3f, 0.25f));
-                        PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", lockGo.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.7f, 0.12f, 0.4f), new Color(0.3f, 0.27f, 0.24f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        var lockGo = IsHold ? World.PropModels.Local("Galleon/GL_Padlock", root.transform, new Vector3(0f, 0.42f, 0.37f), Quaternion.identity, Vector3.one * 0.6f) : null;
+                        if (lockGo == null)
+                        {
+                            lockGo = PropFactory.Primitive(PrimitiveType.Cube, "Padlock", root.transform, new Vector3(0f, 0.5f, 0.42f), new Vector3(0.18f, 0.22f, 0.08f), new Color(0.35f, 0.3f, 0.25f));
+                            PropFactory.Primitive(PrimitiveType.Cylinder, "Shackle", lockGo.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.7f, 0.12f, 0.4f), new Color(0.3f, 0.27f, 0.24f)).transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        }
                         loot.padlock = lockGo;
                     }
                 }
@@ -196,10 +204,13 @@ namespace Ashvale.Dungeon
                 var col = root.AddComponent<BoxCollider>();
                 col.size = new Vector3(span, 2.4f, 0.6f);
                 col.center = new Vector3(0f, 1.2f, 0f);
-                for (int i = 0; i < Mathf.CeilToInt(span / 0.5f); i++)
-                    PropFactory.Primitive(PrimitiveType.Cube, "Bar", root.transform, new Vector3(-span / 2f + 0.25f + i * 0.5f, 1.1f, 0f), new Vector3(0.16f, 2.2f, 0.16f), new Color(0.2f, 0.18f, 0.16f));
-                PropFactory.Primitive(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, 2.25f, 0f), new Vector3(span, 0.25f, 0.3f), new Color(0.25f, 0.2f, 0.15f));
-                var lockBox = PropFactory.Primitive(PrimitiveType.Cube, "Lock", root.transform, new Vector3(0f, 1.1f, 0.2f), new Vector3(0.4f, 0.4f, 0.2f), new Color(0.85f, 0.7f, 0.3f));
+                if (!IsHold || !HoldGate(root.transform, span))
+                {
+                    for (int i = 0; i < Mathf.CeilToInt(span / 0.5f); i++)
+                        PropFactory.Primitive(PrimitiveType.Cube, "Bar", root.transform, new Vector3(-span / 2f + 0.25f + i * 0.5f, 1.1f, 0f), new Vector3(0.16f, 2.2f, 0.16f), new Color(0.2f, 0.18f, 0.16f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Beam", root.transform, new Vector3(0f, 2.25f, 0f), new Vector3(span, 0.25f, 0.3f), new Color(0.25f, 0.2f, 0.15f));
+                    PropFactory.Primitive(PrimitiveType.Cube, "Lock", root.transform, new Vector3(0f, 1.1f, 0.2f), new Vector3(0.4f, 0.4f, 0.2f), new Color(0.85f, 0.7f, 0.3f));
+                }
                 var door = root.AddComponent<LockedDoor>();
                 door.keyId = d.keyId; door.doorId = d.id;
                 // a lantern over the gate so it can be found in the dark (canyon, deep floors)
@@ -215,7 +226,8 @@ namespace Ashvale.Dungeon
                 if (diff.takenKeys.Contains(k.id)) continue;
                 if (leverDoors) { SpawnDoorLever(k, floor); continue; }
                 var root = PropFactory.InteractableRoot("Key " + k.id, propsRoot, Layout.CellToWorld(k.cell), new Vector3(0.8f, 0.8f, 0.8f));
-                if (KitProps.Spawn("Key", root.transform, new Vector3(0f, 0.3f, 0f), 0f, 1f) == null)
+                if ((IsHold ? World.PropModels.Local("Galleon/GL_ShipsKey", root.transform, new Vector3(0f, 0.3f, 0f), Quaternion.identity)
+                            : KitProps.Spawn("Key", root.transform, new Vector3(0f, 0.3f, 0f), 0f, 1f)) == null)
                 {
                     PropFactory.Primitive(PrimitiveType.Cube, "Bow", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 0.3f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
                     PropFactory.Primitive(PrimitiveType.Cube, "Shaft", root.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.08f, 0.4f, 0.08f), new Color(0.9f, 0.75f, 0.3f));
@@ -445,13 +457,29 @@ namespace Ashvale.Dungeon
             Audio.FireSound.Add(go, Audio.FireSound.Size.Torch);
         }
 
+        /// <summary>The hold's barred gate (the galleon's models): timber uprights shod with iron every half metre, a
+        /// cross-beam over them and a brass padlock. False when the models are missing.</summary>
+        static bool HoldGate(Transform root, float span)
+        {
+            if (!World.PropModels.Has("Galleon/GL_GateBar") || !World.PropModels.Has("Galleon/GL_GateBeam") || !World.PropModels.Has("Galleon/GL_Padlock")) return false;
+            for (int i = 0; i < Mathf.CeilToInt(span / 0.5f); i++)
+                World.PropModels.Local("Galleon/GL_GateBar", root, new Vector3(-span / 2f + 0.25f + i * 0.5f, 0f, 0f), Quaternion.Euler(0f, i * 7f, 0f));
+            World.PropModels.Local("Galleon/GL_GateBeam", root, new Vector3(0f, 2.25f, 0f), Quaternion.identity, new Vector3(span, 1f, 1f));
+            World.PropModels.Local("Galleon/GL_Padlock", root, new Vector3(0f, 1.1f, 0.14f), Quaternion.identity);
+            return true;
+        }
+
         /// <summary>Planks nailed across a stairway's mouth (the hold's last deck: the way down is shut).</summary>
         static void NailShut(Transform root)
         {
             for (int i = 0; i < 4; i++)
             {
-                var p = PropFactory.Primitive(PrimitiveType.Cube, "Plank", root, new Vector3(0f, 0.45f + i * 0.5f, -0.25f), new Vector3(1.7f, 0.2f, 0.06f), new Color(0.33f, 0.25f, 0.17f));
-                p.transform.localRotation = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 1f : -1f) * (6f + i * 2f));
+                var tilt = Quaternion.Euler(0f, 0f, (i % 2 == 0 ? 1f : -1f) * (6f + i * 2f));
+                var at = new Vector3(0f, 0.45f + i * 0.5f, -0.25f);
+                // the galleon's own deck plank (Blender), laid across: its length along x, its face toward the room
+                if (World.PropModels.Local("Galleon/GL_FrightPlank", root, at, tilt * Quaternion.LookRotation(Vector3.right, Vector3.back), new Vector3(0.44f, 1.2f, 0.9f)) != null) continue;
+                var p = PropFactory.Primitive(PrimitiveType.Cube, "Plank", root, at, new Vector3(1.7f, 0.2f, 0.06f), new Color(0.33f, 0.25f, 0.17f));
+                p.transform.localRotation = tilt;
             }
         }
 

@@ -488,12 +488,15 @@ namespace Ashvale.Ghost
             var root = PropFactory.InteractableRoot("Loose Planks", m.Ship.transform, p, new Vector3(1.8f, 0.5f, 1.2f));
             root.transform.rotation = m.Ship.transform.rotation;
             var vis = new GameObject("Planks").transform; vis.SetParent(root.transform, false);
-            for (int k = 0; k < 3; k++)
+            if (PropModels.Local("Galleon/GL_LoosePlanks", vis) == null)   // the pried-up boards (Blender); primitives if it's missing
             {
-                var b = PropFactory.Primitive(PrimitiveType.Cube, "Board", vis, new Vector3((k - 1) * 0.34f, 0.06f + (k == 1 ? 0.05f : 0f), 0f), new Vector3(0.3f, 0.05f, 1.6f), new Color(0.42f, 0.32f, 0.22f));
-                b.transform.localRotation = Quaternion.Euler(k == 1 ? 6f : 0f, (k - 1) * 4f, 0f);
+                for (int k = 0; k < 3; k++)
+                {
+                    var b = PropFactory.Primitive(PrimitiveType.Cube, "Board", vis, new Vector3((k - 1) * 0.34f, 0.06f + (k == 1 ? 0.05f : 0f), 0f), new Vector3(0.3f, 0.05f, 1.6f), new Color(0.42f, 0.32f, 0.22f));
+                    b.transform.localRotation = Quaternion.Euler(k == 1 ? 6f : 0f, (k - 1) * 4f, 0f);
+                }
+                PropFactory.Primitive(PrimitiveType.Cube, "Chalk", vis, new Vector3(0f, 0.13f, 0.5f), new Vector3(0.6f, 0.005f, 0.05f), new Color(0.9f, 0.9f, 0.85f));
             }
-            var chalk = PropFactory.Primitive(PrimitiveType.Cube, "Chalk", vis, new Vector3(0f, 0.13f, 0.5f), new Vector3(0.6f, 0.005f, 0.05f), new Color(0.9f, 0.9f, 0.85f));
             root.AddComponent<LoosePlanks>();
             root.SetActive(Escape.PlanksLeft > 0);
         }
@@ -535,9 +538,11 @@ namespace Ashvale.Ghost
             var boat = MakeBoat(root.transform, new Color(0.45f, 0.34f, 0.22f));
             boat.localScale = new Vector3(1.7f, 1.35f, 1.35f);   // (as in the scenes: room for three)
             boat.localPosition = root.transform.InverseTransformDirection(outb) * 1.6f + Vector3.up * 0.9f;
-            // davits: two bent iron arms over the rail
+            // davits: two bent iron arms over the rail, their falls down to the boat
+            Vector3 outLocal = root.transform.InverseTransformDirection(outb); outLocal.y = 0f; outLocal.Normalize();
             for (int k = -1; k <= 1; k += 2)
             {
+                if (PropModels.Local("Galleon/GL_Davit", root.transform, outLocal * 0.45f + new Vector3(0f, 0f, k * 1.2f), Quaternion.LookRotation(outLocal)) != null) continue;
                 var arm = PropFactory.Primitive(PrimitiveType.Cylinder, "Davit", root.transform, Vector3.zero, new Vector3(0.08f, 1.2f, 0.08f), new Color(0.18f, 0.17f, 0.16f));
                 arm.transform.localPosition = root.transform.InverseTransformDirection(outb) * 0.6f + new Vector3(0f, 1.2f, k * 1.2f);
                 arm.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sign(root.transform.InverseTransformDirection(outb).x) * -35f);

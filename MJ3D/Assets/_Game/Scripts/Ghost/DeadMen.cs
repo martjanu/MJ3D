@@ -61,15 +61,22 @@ namespace Ashvale.Ghost
         {
             var root = PropFactory.InteractableRoot("Shelves", transform, at, new Vector3(2f, 2.2f, 0.8f));
             var wood = look != null ? look.wood : null;
-            for (int k = 0; k < 4; k++)
+            if (World.PropModels.Local("Galleon/GL_Shelves", root.transform) != null)   // the shelves and their jars (Blender)
             {
-                var g = PropFactory.Primitive(PrimitiveType.Cube, "Shelf", root.transform, new Vector3(0f, 0.3f + k * 0.55f, 0f), new Vector3(2f, 0.05f, 0.5f), new Color(0.35f, 0.27f, 0.18f));
-                if (wood != null) { var r = g.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
+                if (!emptied) World.PropModels.Local("Galleon/GL_ShelfJars", root.transform);
             }
-            foreach (float x in new[] { -0.95f, 0.95f }) PropFactory.Primitive(PrimitiveType.Cube, "Upright", root.transform, new Vector3(x, 1.1f, 0f), new Vector3(0.08f, 2.2f, 0.5f), new Color(0.3f, 0.22f, 0.15f));
-            if (!emptied)
-                for (int k = 0; k < 7; k++)   // bottles and jars on the shelves
-                    PropFactory.Primitive(PrimitiveType.Cylinder, "Jar", root.transform, new Vector3(-0.7f + k * 0.23f, 0.42f + (k % 3) * 0.55f, 0f), new Vector3(0.12f, 0.1f, 0.12f), k % 2 == 0 ? new Color(0.55f, 0.35f, 0.3f) : new Color(0.45f, 0.6f, 0.65f));
+            else
+            {
+                for (int k = 0; k < 4; k++)
+                {
+                    var g = PropFactory.Primitive(PrimitiveType.Cube, "Shelf", root.transform, new Vector3(0f, 0.3f + k * 0.55f, 0f), new Vector3(2f, 0.05f, 0.5f), new Color(0.35f, 0.27f, 0.18f));
+                    if (wood != null) { var r = g.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
+                }
+                foreach (float x in new[] { -0.95f, 0.95f }) PropFactory.Primitive(PrimitiveType.Cube, "Upright", root.transform, new Vector3(x, 1.1f, 0f), new Vector3(0.08f, 2.2f, 0.5f), new Color(0.3f, 0.22f, 0.15f));
+                if (!emptied)
+                    for (int k = 0; k < 7; k++)   // bottles and jars on the shelves
+                        PropFactory.Primitive(PrimitiveType.Cylinder, "Jar", root.transform, new Vector3(-0.7f + k * 0.23f, 0.42f + (k % 3) * 0.55f, 0f), new Vector3(0.12f, 0.1f, 0.12f), k % 2 == 0 ? new Color(0.55f, 0.35f, 0.3f) : new Color(0.45f, 0.6f, 0.65f));
+            }
             var l = new GameObject("Candle").AddComponent<Light>(); l.transform.SetParent(root.transform, false); l.transform.localPosition = new Vector3(0f, 2.3f, 0.3f);
             l.type = LightType.Point; l.color = new Color(1f, 0.7f, 0.4f); l.intensity = 1f; l.range = 5f; l.shadows = LightShadows.None;
             if (emptied) return;
@@ -115,11 +122,16 @@ namespace Ashvale.Ghost
             foreach (var g in CaptainsHall.Graves)
             {
                 Vector3 p = L.CellToWorld(g);
-                var coffin = PropFactory.Primitive(PrimitiveType.Cube, "Coffin", transform, Vector3.zero, new Vector3(0.9f, 0.5f, 2.2f), new Color(0.2f, 0.15f, 0.11f));
-                coffin.transform.position = p + Vector3.up * 0.25f; coffin.transform.rotation = Quaternion.Euler(0f, g.x * 17f % 40f - 20f, 0f);
-                if (wood != null) { var r = coffin.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
-                PropFactory.Primitive(PrimitiveType.Cube, "Inside", transform, Vector3.zero, new Vector3(0.7f, 0.1f, 2f), new Color(0.03f, 0.03f, 0.03f)).transform.position = p + Vector3.up * 0.46f;
-                for (int k = 0; k < 4; k++) PropFactory.Primitive(PrimitiveType.Capsule, "Bone", transform, Vector3.zero, new Vector3(0.08f, 0.22f, 0.08f), new Color(0.75f, 0.72f, 0.62f)).transform.SetPositionAndRotation(p + new Vector3(Mathf.Sin(k * 1.9f) * 0.8f, 0.1f, Mathf.Cos(k * 1.3f) * 1.2f), Quaternion.Euler(90f, k * 50f, 0f));
+                var turn = Quaternion.Euler(0f, g.x * 17f % 40f - 20f, 0f);
+                if (World.PropModels.Place("Galleon/GL_Coffin", transform, p, turn) != null) World.PropModels.Place("Galleon/GL_BoneScatter", transform, p, turn);   // an open coffin, bones round it (Blender)
+                else
+                {
+                    var coffin = PropFactory.Primitive(PrimitiveType.Cube, "Coffin", transform, Vector3.zero, new Vector3(0.9f, 0.5f, 2.2f), new Color(0.2f, 0.15f, 0.11f));
+                    coffin.transform.position = p + Vector3.up * 0.25f; coffin.transform.rotation = turn;
+                    if (wood != null) { var r = coffin.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
+                    PropFactory.Primitive(PrimitiveType.Cube, "Inside", transform, Vector3.zero, new Vector3(0.7f, 0.1f, 2f), new Color(0.03f, 0.03f, 0.03f)).transform.position = p + Vector3.up * 0.46f;
+                    for (int k = 0; k < 4; k++) PropFactory.Primitive(PrimitiveType.Capsule, "Bone", transform, Vector3.zero, new Vector3(0.08f, 0.22f, 0.08f), new Color(0.75f, 0.72f, 0.62f)).transform.SetPositionAndRotation(p + new Vector3(Mathf.Sin(k * 1.9f) * 0.8f, 0.1f, Mathf.Cos(k * 1.3f) * 1.2f), Quaternion.Euler(90f, k * 50f, 0f));
+                }
                 var gl = new GameObject("Grave Light").AddComponent<Light>(); gl.transform.SetParent(transform, false); gl.transform.position = p + Vector3.up * 1.2f;
                 gl.type = LightType.Point; gl.color = new Color(0.45f, 0.8f, 0.5f); gl.intensity = 0.9f; gl.range = 5f; gl.shadows = LightShadows.None;
             }
@@ -128,6 +140,7 @@ namespace Ashvale.Ghost
             foreach (var c in CaptainsHall.Cover)
             {
                 var centre = new Vector3((c.xMin + c.xMax) * 0.5f * cs, 0f, (c.yMin + c.yMax) * 0.5f * cs);
+                if (World.PropModels.Place(i % 2 == 0 ? "Galleon/GL_MastStump" : "Galleon/GL_Capstan", transform, centre, Quaternion.Euler(0f, i * 37f, 0f)) != null) { i++; continue; }
                 var post = PropFactory.Primitive(PrimitiveType.Cylinder, i % 2 == 0 ? "Mast Stump" : "Capstan", transform, Vector3.zero, i % 2 == 0 ? new Vector3(1.6f, 2.2f, 1.6f) : new Vector3(2.4f, 0.9f, 2.4f), new Color(0.28f, 0.22f, 0.16f));
                 post.transform.position = centre + Vector3.up * (i % 2 == 0 ? 2.2f : 0.9f);
                 if (wood != null) { var r = post.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = wood; }
@@ -135,8 +148,11 @@ namespace Ashvale.Ghost
             }
             // the throne, the compass behind it, the Captain on it
             Vector3 throne = L.CellToWorld(CaptainsHall.Throne);
-            PropFactory.Primitive(PrimitiveType.Cube, "Throne", transform, Vector3.zero, new Vector3(2.2f, 0.9f, 1.6f), new Color(0.72f, 0.7f, 0.6f)).transform.position = throne + Vector3.up * 0.45f + Vector3.right * 1.5f;
-            PropFactory.Primitive(PrimitiveType.Cube, "Throne Back", transform, Vector3.zero, new Vector3(0.5f, 3.2f, 1.8f), new Color(0.72f, 0.7f, 0.6f)).transform.position = throne + Vector3.up * 1.6f + Vector3.right * 2.4f;
+            if (World.PropModels.Place("Galleon/GL_BoneThrone", transform, throne, Quaternion.identity) == null)   // bones and ship's timbers (Blender)
+            {
+                PropFactory.Primitive(PrimitiveType.Cube, "Throne", transform, Vector3.zero, new Vector3(2.2f, 0.9f, 1.6f), new Color(0.72f, 0.7f, 0.6f)).transform.position = throne + Vector3.up * 0.45f + Vector3.right * 1.5f;
+                PropFactory.Primitive(PrimitiveType.Cube, "Throne Back", transform, Vector3.zero, new Vector3(0.5f, 3.2f, 1.8f), new Color(0.72f, 0.7f, 0.6f)).transform.position = throne + Vector3.up * 1.6f + Vector3.right * 2.4f;
+            }
             RelicPedestal.Make(transform, throne + Vector3.right * 3.6f, Seals.All[1].relicId, "c4_compass_taken", KilledFlag, Seals.All[1].glow);
             var s = World.GameSession.Current;
             if (s != null && s.Flags.Has(KilledFlag)) return;

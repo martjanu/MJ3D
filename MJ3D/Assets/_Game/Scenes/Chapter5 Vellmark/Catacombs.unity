@@ -252,16 +252,21 @@ MonoBehaviour:
   guildJob: 1
   lastFloorFind: {fileID: 8878517455120044154, guid: a3ca0e9c77539c8459f9e6fd3c3ad9ee, type: 3}
   styleDecor:
-  - {fileID: 919132149155446097, guid: a673eaa5b2978ec47a71e8034a4ce7fd, type: 3}
-  - {fileID: 919132149155446097, guid: f6bba82617d76154ab86a2a06b2cf61a, type: 3}
-  - {fileID: 919132149155446097, guid: fabe4a85a603f664098739389a35d33d, type: 3}
-  - {fileID: 919132149155446097, guid: a09a139ff08d256498077e134e2dff42, type: 3}
-  - {fileID: 919132149155446097, guid: 66bfdb611b07cee4e819994bfb93fa7d, type: 3}
-  - {fileID: 919132149155446097, guid: 882601f571bba164fa0e2585b7dfdaff, type: 3}
+  - {fileID: 919132149155446097, guid: 5c86c6696e31adf41875caa0832fef9b, type: 3}
+  - {fileID: 919132149155446097, guid: de1dee64bee0ab749959bfe8415250b0, type: 3}
+  - {fileID: 919132149155446097, guid: be0b7d17fc30dff49bccd12a07e57448, type: 3}
+  - {fileID: 919132149155446097, guid: 4c12cb2391716ef4a82b258bae298fa5, type: 3}
+  - {fileID: 919132149155446097, guid: 401dbac100eb89f4fb8ff9f3471c6531, type: 3}
+  - {fileID: 919132149155446097, guid: 05229939ef0aa08418cf6da10e71646d, type: 3}
   styleDecorScale: 1.5
   puddleMaterial: {fileID: 0}
   styleLight: {r: 0.6, g: 0.75, b: 0.55, a: 1}
   holdLook: {fileID: 0}
+  ninthEnemies: []
+  ninthChestLoot: {fileID: 0}
+  ninthRichLoot: {fileID: 0}
+  travellerBoss: {fileID: 0}
+  vaelorNpc: {fileID: 0}
 --- !u!4 &816800572
 Transform:
   m_ObjectHideFlags: 0

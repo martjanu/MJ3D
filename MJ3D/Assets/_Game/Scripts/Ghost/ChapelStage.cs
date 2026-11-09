@@ -68,16 +68,19 @@ namespace Ashvale.Ghost
             done = s != null && s.Flags.Has(DoneFlag);
             Vector3 centre = L.CellToWorld(Chapel.Centre);
             // the carpet and the compass rose
-            var carpet = PropFactory.Primitive(PrimitiveType.Cylinder, "Carpet", transform, Vector3.zero, new Vector3(9f, 0.02f, 9f), new Color(0.4f, 0.3f, 0.2f));
-            carpet.transform.position = centre + Vector3.up * 0.01f;
-            if (look != null && look.rope != null) { var r = carpet.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = look.rope; }
-            var rose = PropFactory.Primitive(PrimitiveType.Cylinder, "Compass Rose", transform, Vector3.zero, new Vector3(2.4f, 0.015f, 2.4f), new Color(0.6f, 0.48f, 0.25f));
-            rose.transform.position = centre + Vector3.up * 0.03f;
-            for (int k = 0; k < 4; k++)
+            if (World.PropModels.Place("Galleon/GL_ChapelRose", transform, centre, Quaternion.identity) == null)   // the carpet and the brass rose (Blender), north red
             {
-                var pt = PropFactory.Primitive(PrimitiveType.Cube, "Point", transform, Vector3.zero, new Vector3(0.18f, 0.012f, 1.1f), k == 0 ? new Color(0.85f, 0.2f, 0.15f) : new Color(0.25f, 0.2f, 0.14f));
-                pt.transform.position = centre + Vector3.up * 0.045f + Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward * 0.6f;
-                pt.transform.rotation = Quaternion.Euler(0f, k * 90f, 0f);
+                var carpet = PropFactory.Primitive(PrimitiveType.Cylinder, "Carpet", transform, Vector3.zero, new Vector3(9f, 0.02f, 9f), new Color(0.4f, 0.3f, 0.2f));
+                carpet.transform.position = centre + Vector3.up * 0.01f;
+                if (look != null && look.rope != null) { var r = carpet.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = look.rope; }
+                var rose = PropFactory.Primitive(PrimitiveType.Cylinder, "Compass Rose", transform, Vector3.zero, new Vector3(2.4f, 0.015f, 2.4f), new Color(0.6f, 0.48f, 0.25f));
+                rose.transform.position = centre + Vector3.up * 0.03f;
+                for (int k = 0; k < 4; k++)
+                {
+                    var pt = PropFactory.Primitive(PrimitiveType.Cube, "Point", transform, Vector3.zero, new Vector3(0.18f, 0.012f, 1.1f), k == 0 ? new Color(0.85f, 0.2f, 0.15f) : new Color(0.25f, 0.2f, 0.14f));
+                    pt.transform.position = centre + Vector3.up * 0.045f + Quaternion.Euler(0f, k * 90f, 0f) * Vector3.forward * 0.6f;
+                    pt.transform.rotation = Quaternion.Euler(0f, k * 90f, 0f);
+                }
             }
             // statues, braziers, plates
             for (int i = 0; i < 4; i++)
@@ -144,9 +147,12 @@ namespace Ashvale.Ghost
             Vector3 p = L.CellToWorld(Chapel.Braziers[i]);
             var root = PropFactory.InteractableRoot("Brazier of " + Chapel.StatueNames[i].Substring(4), transform, p, new Vector3(1f, 1.6f, 1f));
             var iron = look != null ? look.iron : null;
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Leg", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.12f, 0.5f, 0.12f), new Color(0.15f, 0.15f, 0.16f));
-            var bowl = PropFactory.Primitive(PrimitiveType.Cylinder, "Bowl", root.transform, new Vector3(0f, 1.05f, 0f), new Vector3(0.7f, 0.12f, 0.7f), new Color(0.15f, 0.15f, 0.16f));
-            if (iron != null) { var r = bowl.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = iron; }
+            if (World.PropModels.Local("Galleon/GL_Brazier", root.transform, Vector3.zero, Quaternion.identity, Vector3.one * 0.92f) == null)   // its rim at 1.06
+            {
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Leg", root.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.12f, 0.5f, 0.12f), new Color(0.15f, 0.15f, 0.16f));
+                var bowl = PropFactory.Primitive(PrimitiveType.Cylinder, "Bowl", root.transform, new Vector3(0f, 1.05f, 0f), new Vector3(0.7f, 0.12f, 0.7f), new Color(0.15f, 0.15f, 0.16f));
+                if (iron != null) { var r = bowl.GetComponent<Renderer>(); r.SetPropertyBlock(null); r.sharedMaterial = iron; }
+            }
             var flame = PropFactory.Primitive(PrimitiveType.Sphere, "Flame", root.transform, new Vector3(0f, 1.3f, 0f), new Vector3(0.5f, 0.6f, 0.5f), Color.white);
             flames[i] = flame.GetComponent<Renderer>(); flames[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             fires[i] = new GameObject("Fire").AddComponent<Light>(); fires[i].transform.SetParent(root.transform, false); fires[i].transform.localPosition = new Vector3(0f, 1.8f, 0f);
@@ -157,9 +163,17 @@ namespace Ashvale.Ghost
         void Plate(int i)
         {
             Vector3 p = L.CellToWorld(Chapel.Plates[i]);
-            var g = PropFactory.Primitive(PrimitiveType.Cylinder, "Plate " + i, transform, Vector3.zero, new Vector3(1.3f, 0.03f, 1.3f), new Color(0.5f, 0.45f, 0.3f));
-            g.transform.position = p + Vector3.up * 0.05f;
-            plates[i] = g.GetComponent<Renderer>();
+            // the bronze plate (Blender); its face is the part that lights up
+            var g = World.PropModels.Place("Galleon/GL_CompassPlate", transform, p, Quaternion.identity);
+            var face = World.PropModels.Part(g, "GL_CompassPlate_Face");
+            if (face != null) { g.name = "Plate " + i; plates[i] = face; }
+            else
+            {
+                if (g != null) Destroy(g);
+                g = PropFactory.Primitive(PrimitiveType.Cylinder, "Plate " + i, transform, Vector3.zero, new Vector3(1.3f, 0.03f, 1.3f), new Color(0.5f, 0.45f, 0.3f));
+                g.transform.position = p + Vector3.up * 0.05f;
+                plates[i] = g.GetComponent<Renderer>();
+            }
             plateMats[i] = Unlit(new Color(0.4f, 0.35f, 0.25f));
             plates[i].SetPropertyBlock(null); plates[i].sharedMaterial = plateMats[i];
             var t = g.AddComponent<ChapelPlate>(); t.stage = this; t.index = i;
@@ -181,13 +195,17 @@ namespace Ashvale.Ghost
             Vector3 c = new Vector3((room.xMin + room.xMax) * 0.5f * L.cellSize, 0f, (room.yMin + room.yMax) * 0.5f * L.cellSize);
             var wood = look != null ? look.wood : null;
             // a table with a letter on it
-            var table = PropFactory.Primitive(PrimitiveType.Cube, "Table", transform, Vector3.zero, new Vector3(1.4f, 0.08f, 0.9f), new Color(0.4f, 0.3f, 0.2f));
-            table.transform.position = c + Vector3.up * 0.8f;
-            if (wood != null) { var rr = table.GetComponent<Renderer>(); rr.SetPropertyBlock(null); rr.sharedMaterial = wood; }
-            foreach (var o in new[] { new Vector3(-0.6f, 0f, -0.35f), new Vector3(0.6f, 0f, -0.35f), new Vector3(-0.6f, 0f, 0.35f), new Vector3(0.6f, 0f, 0.35f) })
-                PropFactory.Primitive(PrimitiveType.Cube, "Leg", transform, Vector3.zero, new Vector3(0.08f, 0.8f, 0.08f), new Color(0.3f, 0.22f, 0.15f)).transform.position = c + o + Vector3.up * 0.4f;
+            if (World.PropModels.Place("Galleon/GL_ChapelTable", transform, c, Quaternion.identity) == null)
+            {
+                var table = PropFactory.Primitive(PrimitiveType.Cube, "Table", transform, Vector3.zero, new Vector3(1.4f, 0.08f, 0.9f), new Color(0.4f, 0.3f, 0.2f));
+                table.transform.position = c + Vector3.up * 0.8f;
+                if (wood != null) { var rr = table.GetComponent<Renderer>(); rr.SetPropertyBlock(null); rr.sharedMaterial = wood; }
+                foreach (var o in new[] { new Vector3(-0.6f, 0f, -0.35f), new Vector3(0.6f, 0f, -0.35f), new Vector3(-0.6f, 0f, 0.35f), new Vector3(0.6f, 0f, 0.35f) })
+                    PropFactory.Primitive(PrimitiveType.Cube, "Leg", transform, Vector3.zero, new Vector3(0.08f, 0.8f, 0.08f), new Color(0.3f, 0.22f, 0.15f)).transform.position = c + o + Vector3.up * 0.4f;
+            }
             var paper = PropFactory.InteractableRoot("Letter", transform, c + Vector3.up * 0.85f, new Vector3(0.6f, 0.2f, 0.5f));
-            PropFactory.Primitive(PrimitiveType.Cube, "Page", paper.transform, Vector3.zero, new Vector3(0.4f, 0.01f, 0.5f), new Color(0.9f, 0.86f, 0.72f)).transform.localRotation = Quaternion.Euler(0f, 15f, 0f);
+            if (World.PropModels.Local("Galleon/GL_Letter", paper.transform, Vector3.zero, Quaternion.Euler(0f, 15f, 0f)) == null)
+                PropFactory.Primitive(PrimitiveType.Cube, "Page", paper.transform, Vector3.zero, new Vector3(0.4f, 0.01f, 0.5f), new Color(0.9f, 0.86f, 0.72f)).transform.localRotation = Quaternion.Euler(0f, 15f, 0f);
             var pg = paper.AddComponent<ReadablePage>(); pg.title = "A letter"; pg.text = Letters[r];
             var cl = new GameObject("Candle").AddComponent<Light>(); cl.transform.SetParent(transform, false); cl.transform.position = c + Vector3.up * 1.6f;
             cl.type = LightType.Point; cl.color = new Color(1f, 0.75f, 0.45f); cl.intensity = 1f; cl.range = 6f; cl.shadows = LightShadows.None;
@@ -197,7 +215,7 @@ namespace Ashvale.Ghost
             if (s != null && s.Flags.Has(flag)) return;
             Vector3 at;
             if (r == 0) { at = c + new Vector3(-1.6f, 0f, 1.2f); Chest(at, look); at += Vector3.up * 0.75f; }
-            else if (r == 1) { at = c + new Vector3(1.5f, 1.5f, -1.2f); PropFactory.Primitive(PrimitiveType.Cube, "Hook", transform, Vector3.zero, new Vector3(0.05f, 0.05f, 0.25f), new Color(0.2f, 0.2f, 0.2f)).transform.position = at + Vector3.up * 0.2f; }
+            else if (r == 1) { at = c + new Vector3(1.5f, 1.5f, -1.2f); if (World.PropModels.Place("Galleon/GL_WallHook", transform, at + Vector3.up * 0.2f, Quaternion.identity) == null) PropFactory.Primitive(PrimitiveType.Cube, "Hook", transform, Vector3.zero, new Vector3(0.05f, 0.05f, 0.25f), new Color(0.2f, 0.2f, 0.2f)).transform.position = at + Vector3.up * 0.2f; }
             else { at = c + new Vector3(1.3f, 0f, 1.0f); Crates(at + new Vector3(-0.9f, 0f, -0.3f), look, r); at += Vector3.up * 0.3f; }
             var glass = PropFactory.InteractableRoot("Lamp Glass", transform, at, new Vector3(0.5f, 0.5f, 0.5f));
             int gi = RoomGlass[r];   // as the letters say: the Lookout's red, the Helmsman's gold on his hook, the Gunner's blue behind the crates
@@ -216,6 +234,7 @@ namespace Ashvale.Ghost
 
         void Chest(Vector3 at, ShipHoldLook look)
         {
+            if (World.PropModels.Place("Galleon/GL_SeaChestOpen", transform, at, Quaternion.identity) != null) return;   // the Lookout's chest, standing open
             var box = PropFactory.Primitive(PrimitiveType.Cube, "Sea-Chest", transform, Vector3.zero, new Vector3(1.1f, 0.7f, 0.75f), new Color(0.3f, 0.22f, 0.14f));
             box.transform.position = at + Vector3.up * 0.35f;
             var lid = PropFactory.Primitive(PrimitiveType.Cube, "Lid", transform, Vector3.zero, new Vector3(1.15f, 0.1f, 0.8f), new Color(0.2f, 0.18f, 0.16f));
@@ -226,11 +245,12 @@ namespace Ashvale.Ghost
         {
             // powder crates in front of the glass: click to shove them aside
             var root = PropFactory.InteractableRoot("Powder Crates", transform, at, new Vector3(1.4f, 1.4f, 1.2f));
-            for (int k = 0; k < 3; k++)
-            {
-                var g = PropFactory.Primitive(PrimitiveType.Cube, "Crate", root.transform, new Vector3((k % 2) * 0.5f - 0.25f, 0.4f + (k / 2) * 0.8f, (k % 2) * 0.1f), Vector3.one * 0.8f, new Color(0.38f, 0.3f, 0.2f));
-                if (look != null && look.wood != null) { var rr = g.GetComponent<Renderer>(); rr.SetPropertyBlock(null); rr.sharedMaterial = look.wood; }
-            }
+            if (World.PropModels.Local("Galleon/GL_PowderCrates", root.transform) == null)   // three marked powder crates (Blender)
+                for (int k = 0; k < 3; k++)
+                {
+                    var g = PropFactory.Primitive(PrimitiveType.Cube, "Crate", root.transform, new Vector3((k % 2) * 0.5f - 0.25f, 0.4f + (k / 2) * 0.8f, (k % 2) * 0.1f), Vector3.one * 0.8f, new Color(0.38f, 0.3f, 0.2f));
+                    if (look != null && look.wood != null) { var rr = g.GetComponent<Renderer>(); rr.SetPropertyBlock(null); rr.sharedMaterial = look.wood; }
+                }
             var block = root.AddComponent<UnityEngine.AI.NavMeshObstacle>(); block.carving = true; block.size = new Vector3(1.3f, 1.4f, 1f); block.center = new Vector3(0f, 0.7f, 0f);
             root.AddComponent<PushableCrates>();
             crateBlock = root;

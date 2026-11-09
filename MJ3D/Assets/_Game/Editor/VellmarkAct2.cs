@@ -542,7 +542,15 @@ namespace Ashvale.EditorTools
             EditorUtility.SetDirty(cfg);
             var shrine = ShrinePrefab();
             var decor = new List<GameObject>();
-            foreach (var n in new[] { "column", "pot", "rocks", "stones", "wood-support", "barrel" }) { var g = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Kenney/MiniDungeon/" + n + ".fbx"); if (g != null) decor.Add(g); }
+            // the crypt's own decor (the interiors audit, 2026-11-09: Blender/tools/vellmark_catacombs.py), Kenney's if missing
+            string[] own = { "VI_CataPillar", "VI_CataUrn", "VI_CataBones", "VI_CataRubble", "VI_CataShoring", "VI_CataOssuary" };
+            string[] kenney = { "column", "pot", "rocks", "stones", "wood-support", "barrel" };
+            for (int i = 0; i < own.Length; i++)
+            {
+                var g = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Chapter5/Interiors/" + own[i] + ".fbx")
+                        ?? AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Kenney/MiniDungeon/" + kenney[i] + ".fbx");
+                if (g != null) decor.Add(g);
+            }
             AssetDatabase.SaveAssets();
 
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CatacombsPath) != null) AssetDatabase.DeleteAsset(CatacombsPath);

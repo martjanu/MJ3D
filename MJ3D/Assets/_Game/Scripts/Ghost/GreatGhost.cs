@@ -247,9 +247,12 @@ namespace Ashvale.Ghost
         public static RelicPedestal Make(Transform parent, Vector3 at, string relicId, string takenFlag, string guardedBy, Color glow)
         {
             var root = PropFactory.InteractableRoot("Pedestal", parent, at, new Vector3(1.4f, 1.4f, 1.4f));
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Dais", root.transform, new Vector3(0f, 0.15f, 0f), new Vector3(3.6f, 0.15f, 3.6f), new Color(0.2f, 0.16f, 0.12f));
-            PropFactory.Primitive(PrimitiveType.Cylinder, "Column", root.transform, new Vector3(0f, 0.7f, 0f), new Vector3(0.5f, 0.45f, 0.5f), new Color(0.3f, 0.26f, 0.22f));
-            PropFactory.Primitive(PrimitiveType.Cube, "Top", root.transform, new Vector3(0f, 1.18f, 0f), new Vector3(0.7f, 0.06f, 0.7f), new Color(0.3f, 0.26f, 0.22f));
+            if (World.PropModels.Local("Galleon/GL_RelicPedestal", root.transform) == null)   // dais, column and top (Blender)
+            {
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Dais", root.transform, new Vector3(0f, 0.15f, 0f), new Vector3(3.6f, 0.15f, 3.6f), new Color(0.2f, 0.16f, 0.12f));
+                PropFactory.Primitive(PrimitiveType.Cylinder, "Column", root.transform, new Vector3(0f, 0.7f, 0f), new Vector3(0.5f, 0.45f, 0.5f), new Color(0.3f, 0.26f, 0.22f));
+                PropFactory.Primitive(PrimitiveType.Cube, "Top", root.transform, new Vector3(0f, 1.18f, 0f), new Vector3(0.7f, 0.06f, 0.7f), new Color(0.3f, 0.26f, 0.22f));
+            }
             var s = World.GameSession.Current;
             if (s == null || !s.Flags.Has(takenFlag))
             {

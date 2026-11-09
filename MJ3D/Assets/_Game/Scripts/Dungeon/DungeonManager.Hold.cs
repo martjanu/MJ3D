@@ -63,8 +63,9 @@ namespace Ashvale.Dungeon
             if (cells.Count == 0) cells.Add(Layout.HasSafeZone ? Layout.safeZoneCell : Layout.stairsUp);
             var cell = cells[rng.Range(0, cells.Count)];
             var root = PropFactory.InteractableRoot(title, propsRoot, Layout.CellToWorld(cell), new Vector3(0.9f, 0.6f, 0.9f));
-            var page = PropFactory.Primitive(PrimitiveType.Cube, "Page", root.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.42f, 0.02f, 0.55f), new Color(0.82f, 0.74f, 0.56f));
-            page.transform.localRotation = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+            var turn = Quaternion.Euler(0f, rng.Range(0f, 360f), 0f);
+            if (World.PropModels.Local("Galleon/GL_ChartPage", root.transform, Vector3.zero, turn) == null)
+                PropFactory.Primitive(PrimitiveType.Cube, "Page", root.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.42f, 0.02f, 0.55f), new Color(0.82f, 0.74f, 0.56f)).transform.localRotation = turn;
             root.AddComponent<Ghost.ChartFindMarker>().Show(def.Icon);
             var box = root.AddComponent<Corpse>();
             box.SetTitle(title);
@@ -93,6 +94,7 @@ namespace Ashvale.Dungeon
         void HoldLadder(Transform at)
         {
             var wood = new Color(0.3f, 0.22f, 0.15f);
+            if (World.PropModels.Local("Galleon/GL_HoldLadder", at) != null) { AddLight(at, new Color(0.62f, 0.68f, 0.75f), 1.1f, 6f, at.position + Vector3.up * 3.2f); return; }
             foreach (int s in new[] { -1, 1 })
             {
                 var rail = PropFactory.Primitive(PrimitiveType.Cube, "Rail", at, new Vector3(s * 0.45f, 1.6f, -0.4f), new Vector3(0.1f, 3.4f, 0.1f), wood);
@@ -107,6 +109,11 @@ namespace Ashvale.Dungeon
         void HoldHatch(Transform at, bool nailed)
         {
             var wood = new Color(0.25f, 0.18f, 0.12f);
+            if (World.PropModels.Local(nailed ? "Galleon/GL_HoldHatchNailed" : "Galleon/GL_HoldHatch", at) != null)
+            {
+                if (!nailed) AddLight(at, new Color(0.35f, 0.45f, 0.5f), 0.7f, 4f, at.position + Vector3.down * 0.5f);
+                return;
+            }
             PropFactory.Primitive(PrimitiveType.Cube, "Hole", at, new Vector3(0f, 0.02f, 0f), new Vector3(1.9f, 0.02f, 1.9f), new Color(0.01f, 0.01f, 0.012f));
             foreach (var o in new[] { new Vector3(0f, 0f, 1.05f), new Vector3(0f, 0f, -1.05f), new Vector3(1.05f, 0f, 0f), new Vector3(-1.05f, 0f, 0f) })
                 PropFactory.Primitive(PrimitiveType.Cube, "Coaming", at, o + Vector3.up * 0.12f, o.x != 0f ? new Vector3(0.22f, 0.25f, 2.3f) : new Vector3(2.3f, 0.25f, 0.22f), wood);
@@ -120,6 +127,11 @@ namespace Ashvale.Dungeon
         /// <summary>The hold's safe corner: a ring of salt on the planks and a lantern burning steady inside it.</summary>
         void SaltCircle(Transform at)
         {
+            if (World.PropModels.Local("Galleon/GL_SaltRing", at) != null && World.PropModels.Local("Galleon/GL_SaltLantern", at) != null)
+            {
+                AddLight(at, new Color(1f, 0.78f, 0.5f), 2.2f, 9f, at.position + Vector3.up * 1.1f);
+                return;
+            }
             for (int i = 0; i < 20; i++)
             {
                 float a = i * Mathf.PI * 2f / 20f;

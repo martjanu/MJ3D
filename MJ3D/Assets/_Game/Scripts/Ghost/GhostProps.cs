@@ -7,10 +7,13 @@ namespace Ashvale.Ghost
     /// <summary>
     /// The things on the galleon's deck in Chapter IV, built at runtime: the survivor's tent, the mana roaster and the
     /// water filter (each a <see cref="ServicePoint"/>), and the empty deckhouse with the black stair going down, fog
-    /// pouring up out of it.
+    /// pouring up out of it. Their looks are the galleon's own Blender models (<see cref="PropModels"/>, Galleon/*);
+    /// the primitive shapes below only stand in when a model is missing.
     /// </summary>
     public static class GhostProps
     {
+        const string Model = "Galleon/";
+
         static Material Lit(Color c, float emission = 0f) => Core.RuntimeMaterials.Lit(c, 0.15f, 0f, emission);
 
         static Material Unlit(Color c) => Core.RuntimeMaterials.Unlit(c);
@@ -52,6 +55,7 @@ namespace Ashvale.Ghost
         {
             var root = Service(parent, "Mana Roaster", at, facing, ServicePoint.ManaRoaster, new Vector3(1.0f, 1.0f, 0.8f), 2.4f);
             var t = root.transform;
+            if (PropModels.Local(Model + "GL_Roaster", t) != null) return root;
             var iron = Lit(new Color(0.16f, 0.17f, 0.19f)); var brass = Lit(new Color(0.55f, 0.42f, 0.2f)); var rune = Lit(new Color(0.35f, 0.55f, 1f), 2.2f);
             for (int i = 0; i < 4; i++) Part(PrimitiveType.Cylinder, t, new Vector3(i % 2 == 0 ? -0.36f : 0.36f, 0.1f, i < 2 ? -0.26f : 0.26f), new Vector3(0.07f, 0.1f, 0.07f), iron);
             Part(PrimitiveType.Cube, t, new Vector3(0f, 0.46f, 0f), new Vector3(0.9f, 0.52f, 0.66f), iron);
@@ -69,6 +73,7 @@ namespace Ashvale.Ghost
         {
             var root = Service(parent, "Water Filter", at, facing, ServicePoint.WaterFilter, new Vector3(1.1f, 1.7f, 1.1f), 2.4f);
             var t = root.transform;
+            if (PropModels.Local(Model + "GL_WaterFilter", t) != null) return root;
             var wood = Lit(new Color(0.36f, 0.26f, 0.17f)); var hoop = Lit(new Color(0.2f, 0.2f, 0.22f)); var cloth = Lit(new Color(0.72f, 0.7f, 0.62f));
             for (int i = 0; i < 4; i++) Part(PrimitiveType.Cube, t, new Vector3(i % 2 == 0 ? -0.38f : 0.38f, 0.25f, i < 2 ? -0.38f : 0.38f), new Vector3(0.08f, 0.5f, 0.08f), wood);
             Part(PrimitiveType.Cube, t, new Vector3(0f, 0.5f, 0f), new Vector3(0.9f, 0.06f, 0.9f), wood);
@@ -88,6 +93,7 @@ namespace Ashvale.Ghost
         {
             var root = Service(parent, "Bucket on a Rope", at, outboard, ServicePoint.RopeBucket, new Vector3(0.9f, 1.6f, 0.9f), 2.4f);
             var t = root.transform;
+            if (PropModels.Local(Model + "GL_RopeBucket", t) != null) return root;
             var wood = Lit(new Color(0.38f, 0.28f, 0.18f)); var rope = Lit(new Color(0.62f, 0.55f, 0.4f)); var iron = Lit(new Color(0.2f, 0.2f, 0.22f));
             Part(PrimitiveType.Cube, t, new Vector3(0f, 0.75f, -0.1f), new Vector3(0.12f, 1.5f, 0.12f), wood);                          // the post
             Part(PrimitiveType.Cube, t, new Vector3(0f, 1.5f, 0.45f), new Vector3(0.1f, 0.1f, 1.2f), wood);                             // the spar out over the side
@@ -114,11 +120,15 @@ namespace Ashvale.Ghost
             float w = GhostShipManager.CabinSize.x, d = GhostShipManager.CabinSize.y, h = 2.8f, th = 0.16f, door = 1.6f, doorH = 2.35f;   // the doorway clears the walkable height (2 m) so you can get in
             var plank = Lit(new Color(0.11f, 0.15f, 0.14f), 0.25f); var trim = Lit(new Color(0.06f, 0.08f, 0.08f));
             var walls = new System.Collections.Generic.List<Renderer>(); var normals = new System.Collections.Generic.List<Vector3>();
+            // the house itself is the Blender model (walls, doorway, roof as separate pieces, so the cutaway can hide
+            // them one by one); the boxes below are only its colliders then
+            var model = PropModels.Local(Model + "GL_Deckhouse", root);
             void Wall(string name, Vector3 pos, Vector3 size, Vector3 normal)
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.name = name; go.layer = Layers.Wall;
                 go.transform.SetParent(root, false); go.transform.localPosition = pos; go.transform.localScale = size;
+                if (model != null) { Object.DestroyImmediate(go.GetComponent<MeshRenderer>()); Object.DestroyImmediate(go.GetComponent<MeshFilter>()); return; }
                 go.GetComponent<Renderer>().sharedMaterial = plank;
                 walls.Add(go.GetComponent<Renderer>()); normals.Add(normal);
             }
@@ -132,7 +142,17 @@ namespace Ashvale.Ghost
             Wall("Lintel", new Vector3(-w / 2f, (doorH + h) / 2f, 0f), new Vector3(th, h - doorH, door), Vector3.left);
             Object.DestroyImmediate(root.Find("Lintel").GetComponent<Collider>());   // nothing to bump into overhead: it must not seal the doorway in the NavMesh
             // the roof, and the trim round its edge
-            var roof = Part(PrimitiveType.Cube, root, new Vector3(0f, h + 0.08f, 0f), new Vector3(w + 0.5f, 0.16f, d + 0.5f), trim).GetComponent<Renderer>();
+            Renderer roof;
+            if (model != null)
+            {
+                foreach (var (piece, normal) in new[] { ("Aft", Vector3.back), ("Fore", Vector3.forward), ("Outboard", Vector3.right), ("Inboard", Vector3.left) })
+                {
+                    var r = PropModels.Part(model, "GL_Deckhouse_" + piece);
+                    if (r != null) { walls.Add(r); normals.Add(normal); }
+                }
+                roof = PropModels.Part(model, "GL_Deckhouse_Roof");
+            }
+            else roof = Part(PrimitiveType.Cube, root, new Vector3(0f, h + 0.08f, 0f), new Vector3(w + 0.5f, 0.16f, d + 0.5f), trim).GetComponent<Renderer>();
             var bi = root.gameObject.AddComponent<BuildingInterior>();
             bi.interiorSize = new Vector3(w, h, d);
             bi.roof = new[] { roof };
@@ -145,7 +165,7 @@ namespace Ashvale.Ghost
                 Vector3 local = new Vector3(w / 2f - 0.6f, 0f, (c == 0 ? -1f : 1f) * (d / 2f - 1.1f));
                 var box = Dungeon.PropFactory.InteractableRoot(c == 0 ? "Sea-Chest A" : "Sea-Chest B", root, root.TransformPoint(local), new Vector3(1.2f, 1f, 0.9f));
                 box.transform.rotation = root.rotation * Quaternion.Euler(0f, -90f, 0f);
-                if (Dungeon.KitProps.Spawn("Chest", box.transform, Vector3.zero, 0f, 1.1f) == null)
+                if (PropModels.Local(Model + "GL_SeaChest", box.transform) == null)
                 {
                     Part(PrimitiveType.Cube, box.transform, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.75f), Lit(new Color(0.32f, 0.22f, 0.12f)));
                     Part(PrimitiveType.Cube, box.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.15f, 0.12f, 0.8f), Lit(new Color(0.45f, 0.35f, 0.15f)));
@@ -189,11 +209,14 @@ namespace Ashvale.Ghost
                 Part(PrimitiveType.Quad, root, new Vector3(0f, 0.03f, z), new Vector3(hw * 2f - 0.12f - k * 0.18f, 0.26f, 1f), Unlit(c), new Vector3(90f, 0f, 0f));
                 Part(PrimitiveType.Quad, root, new Vector3(0f, 0.031f, z - 0.12f), new Vector3(hw * 2f - 0.12f - k * 0.18f, 0.025f, 1f), Unlit(Color.Lerp(new Color(0.3f, 0.32f, 0.32f), Color.black, Mathf.Pow(k, 0.6f))), new Vector3(90f, 0f, 0f));
             }
-            // a low coaming round three sides (open where the steps begin), blackened
-            var coal = Lit(new Color(0.03f, 0.035f, 0.035f));
-            Part(PrimitiveType.Cube, root, new Vector3(-hw - 0.06f, 0.16f, 0f), new Vector3(0.12f, 0.32f, len + 0.12f), coal);
-            Part(PrimitiveType.Cube, root, new Vector3(hw + 0.06f, 0.16f, 0f), new Vector3(0.12f, 0.32f, len + 0.12f), coal);
-            Part(PrimitiveType.Cube, root, new Vector3(0f, 0.16f, len / 2f + 0.06f), new Vector3(hw * 2f + 0.24f, 0.32f, 0.12f), coal);
+            // a low coaming round three sides (open where the steps begin), charred
+            if (PropModels.Local(Model + "GL_StairsCoaming", root) == null)
+            {
+                var coal = Lit(new Color(0.03f, 0.035f, 0.035f));
+                Part(PrimitiveType.Cube, root, new Vector3(-hw - 0.06f, 0.16f, 0f), new Vector3(0.12f, 0.32f, len + 0.12f), coal);
+                Part(PrimitiveType.Cube, root, new Vector3(hw + 0.06f, 0.16f, 0f), new Vector3(0.12f, 0.32f, len + 0.12f), coal);
+                Part(PrimitiveType.Cube, root, new Vector3(0f, 0.16f, len / 2f + 0.06f), new Vector3(hw * 2f + 0.24f, 0.32f, 0.12f), coal);
+            }
             // nobody walks into it: a block for the NavMesh, and the click
             var block = new GameObject("Stair Block"); block.transform.SetParent(root, false); block.layer = Layers.Wall;
             var bc = block.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 0.5f, 0f); bc.size = new Vector3(hw * 2f + 0.2f, 1f, len + 0.2f);
