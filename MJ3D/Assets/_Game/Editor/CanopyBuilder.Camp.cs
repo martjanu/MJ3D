@@ -70,7 +70,8 @@ namespace Ashvale.EditorTools
             for (int i = 0; i < 8; i++)
             {
                 float a = i * 45f;
-                Look(PrimitiveType.Cylinder, "Ring Post", props, CanopyMap.SparRing + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 3.6f + Vector3.up * 0.4f, new Vector3(0.15f, 0.4f, 0.15f), rope);
+                Vector3 post = CanopyMap.SparRing + Quaternion.Euler(0f, a, 0f) * Vector3.forward * 3.6f;
+                LookOr("CK_RingPost", Vector3.one, PrimitiveType.Cylinder, "Ring Post", props, HasKit ? post : post + Vector3.up * 0.4f, new Vector3(0.15f, 0.4f, 0.15f), rope, Quaternion.Euler(0f, a, 0f));
             }
             // the hammocks under a thatch on the Sleeping Tree; the one for the hero is a place to sleep and save
             for (int i = 0; i < 5; i++)
@@ -101,15 +102,15 @@ namespace Ashvale.EditorTools
             Lamp(props, CanopyMap.MessTable + Vector3.forward * 2.5f);
 
             // ---------------- things to take below
-            Pickup(walk, "Howler Resin", CanopyStory.ApeResin, "ch10_took_resin", CanopyStory.QuestBoats, CanopyMap.ApeTree.Point(200f, CanopyMap.ApeTree.trunk + 0.3f, CanopyMap.MidY + 5.2f),
-                   "You prise a fist of amber resin out of the bark. Something above you howls.", "Amber resin oozes from the bark. Someone in camp might want it.", new Color(0.95f, 0.6f, 0.15f));
+            Pickup(walk, "Howler Resin", "CK_ResinLump", CanopyStory.ApeResin, "ch10_took_resin", CanopyStory.QuestBoats, CanopyMap.ApeTree.Point(200f, CanopyMap.ApeTree.trunk + 0.3f, CanopyMap.MidY + 5.2f),
+                   CanopyMap.ApeTree, "You prise a fist of amber resin out of the bark. Something above you howls.", "Amber resin oozes from the bark. Someone in camp might want it.", new Color(0.95f, 0.6f, 0.15f));
             var hol = CanopyMap.Hollow.at;
             var fA = new CanopyMap.Tree { at = hol + new Vector2(-30f, -16f), trunk = 2.6f };
             var fB = new CanopyMap.Tree { at = hol + new Vector2(28f, -22f), trunk = 2.6f };
             string take = "You cut a cap of glow-fungus. It lights your fingers green.", wait = "Glow-fungus, cold and green. Nobody's asked for any.";
-            Pickup(walk, "Glow-fungus", CanopyStory.GlowFungus, "ch10_took_fungus_1", CanopyStory.QuestEmber, fA.Point(40f, 3.4f, CanopyMap.DeepY - 1.6f), take, wait, new Color(0.4f, 1f, 0.75f));
-            Pickup(walk, "Glow-fungus", CanopyStory.GlowFungus, "ch10_took_fungus_2", CanopyStory.QuestEmber, fA.Point(250f, 3.4f, CanopyMap.DeepY - 1.6f), take, wait, new Color(0.4f, 1f, 0.75f));
-            Pickup(walk, "Glow-fungus", CanopyStory.GlowFungus, "ch10_took_fungus_3", CanopyStory.QuestEmber, fB.Point(120f, 3.4f, CanopyMap.DeepY + 1.4f), take, wait, new Color(0.4f, 1f, 0.75f));
+            Pickup(walk, "Glow-fungus", "CK_GlowFungus", CanopyStory.GlowFungus, "ch10_took_fungus_1", CanopyStory.QuestEmber, fA.Point(40f, 3.4f, CanopyMap.DeepY - 1.6f), fA, take, wait, new Color(0.4f, 1f, 0.75f));
+            Pickup(walk, "Glow-fungus", "CK_GlowFungus", CanopyStory.GlowFungus, "ch10_took_fungus_2", CanopyStory.QuestEmber, fA.Point(250f, 3.4f, CanopyMap.DeepY - 1.6f), fA, take, wait, new Color(0.4f, 1f, 0.75f));
+            Pickup(walk, "Glow-fungus", "CK_GlowFungus", CanopyStory.GlowFungus, "ch10_took_fungus_3", CanopyStory.QuestEmber, fB.Point(120f, 3.4f, CanopyMap.DeepY + 1.4f), fB, take, wait, new Color(0.4f, 1f, 0.75f));
         }
 
         static void Spot(Transform parent, string id, Vector3 at, Vector3 face)
@@ -148,14 +149,21 @@ namespace Ashvale.EditorTools
             var l = new GameObject("Lantern").AddComponent<Light>();
             l.transform.SetParent(parent, false); l.transform.position = at + Vector3.up * 2.1f;
             l.type = LightType.Point; l.range = 7f; l.intensity = 1.1f; l.color = new Color(1f, 0.75f, 0.45f); l.shadows = LightShadows.None;
+            if (HasKit) { l.transform.position = at + Vector3.up * 1.75f; return; }   // the kit's lantern has its own glass
             Look(PrimitiveType.Sphere, "Lantern Glass", parent, at + Vector3.up * 2.1f, Vector3.one * 0.3f, glow);
         }
 
-        static void Pickup(Transform parent, string name, string item, string flag, string quest, Vector3 at, string takeLine, string waitLine, Color c)
+        /// <summary>Something to take: the kit model <paramref name="kit"/> on the bark of <paramref name="tree"/>, facing out (a
+        /// glowing lump when the kit isn't there), under one clickable object that hides when it's taken.</summary>
+        static void Pickup(Transform parent, string name, string kit, string item, string flag, string quest, Vector3 at, CanopyMap.Tree tree, string takeLine, string waitLine, Color c)
         {
-            var g = Look(PrimitiveType.Sphere, name, parent, at, new Vector3(0.6f, 0.4f, 0.6f), BuilderUtil.SetEmission(BuilderUtil.LitMaterial(MatDir + "/CK_" + name.Replace(" ", "") + ".mat", c, 0.4f), c * 1.2f));
+            var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.position = at;
             g.layer = LayerMask.NameToLayer("Interactable");
-            g.AddComponent<SphereCollider>().radius = 1.2f;
+            g.AddComponent<SphereCollider>().radius = 0.75f;
+            Vector3 outward = at - new Vector3(tree.at.x, at.y, tree.at.y);
+            var face = Quaternion.LookRotation(outward.sqrMagnitude > 0.01f ? outward.normalized : Vector3.forward);
+            if (Kit(kit, g.transform, at - Vector3.up * 0.2f, face, Vector3.one) == null)
+                Look(PrimitiveType.Sphere, name, g.transform, at, new Vector3(0.6f, 0.4f, 0.6f), BuilderUtil.SetEmission(BuilderUtil.LitMaterial(MatDir + "/CK_" + name.Replace(" ", "") + ".mat", c, 0.4f), c * 1.2f));
             var p = g.AddComponent<CanopyPickup>();
             p.itemId = item; p.takenFlag = flag; p.needsQuest = quest; p.takeLine = takeLine; p.notYetLine = waitLine;
         }

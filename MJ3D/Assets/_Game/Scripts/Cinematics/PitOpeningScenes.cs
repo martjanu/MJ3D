@@ -53,7 +53,6 @@ namespace Ashvale.Cinematics
         protected override float FillLight => 0f;   // the hall's own candles and moon
         GameObject hall;
         static readonly Color Shadow = new Color(0.13f, 0.12f, 0.14f);
-
         protected override IEnumerator Run()
         {
             cs.SetVeil(Color.black, 1f);
@@ -69,6 +68,7 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < 4; i++)
             {
                 rulers[i] = Actor("V5_council", "Ruler", c + at[i], Shadow, i == 0 ? 1.06f : 1f);
+                CouncilScene.Silhouette(rulers[i]);   // "only silhouettes, never faces": the one look of every council
                 Face(rulers[i], c + new Vector3(0f, 0f, 0.4f));
             }
             Transform head = rulers[0];

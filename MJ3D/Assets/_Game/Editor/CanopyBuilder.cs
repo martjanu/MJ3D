@@ -189,6 +189,28 @@ namespace Ashvale.EditorTools
             return Solid(PrimitiveType.Cube, name, parent, (a + b) / 2f - rot * Vector3.up * (thick / 2f), new Vector3(width, thick, d.magnitude), m, ground, rot);
         }
 
+        /// <summary>Kit planks (CK_Boardwalk, about 1 m a tile) over a plank walk's shape from <paramref name="a"/> to
+        /// <paramref name="b"/> (its top): the shape keeps its collider and stops being drawn.</summary>
+        static void Boards(GameObject shape, Vector3 a, Vector3 b, float width)
+        {
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_Boardwalk.fbx") == null) return;
+            Vector3 d = b - a;
+            int n = Mathf.Max(1, Mathf.RoundToInt(d.magnitude));
+            var rot = Quaternion.LookRotation(d.normalized, Vector3.up);
+            for (int i = 0; i < n; i++)
+                Kit("CK_Boardwalk", shape.transform.parent, a + d * ((i + 0.5f) / n), rot * Quaternion.Euler(0f, (i % 2) * 180f, 0f), new Vector3(width, 1f, d.magnitude / n));
+            if (shape.TryGetComponent(out Renderer rd)) rd.enabled = false;
+        }
+
+        /// <summary>A rope from <paramref name="a"/> to <paramref name="b"/>: the kit's 10 m rope stretched, or a thin cylinder.</summary>
+        static void Rope(Transform parent, string name, Vector3 a, Vector3 b, float thick)
+        {
+            Vector3 d = b - a;
+            var rot = Quaternion.FromToRotation(Vector3.up, d.normalized);
+            if (Kit("CK_Rope", parent, a, rot, new Vector3(thick, d.magnitude / 10f, thick)) == null)
+                Look(PrimitiveType.Cylinder, name, parent, (a + b) / 2f, new Vector3(0.08f * thick, d.magnitude / 2f, 0.08f * thick), rope, rot);
+        }
+
         static void Trunk(Transform parent, CanopyMap.Tree t, float top)
         {
             var g = Solid(PrimitiveType.Cylinder, t.id + " Trunk", parent, new Vector3(t.at.x, top / 2f, t.at.y), new Vector3(t.trunk * 2f, top / 2f, t.trunk * 2f), bark, wall);
@@ -328,7 +350,8 @@ namespace Ashvale.EditorTools
             // the rope lift from the kitchen deck to the middle band
             links.Add((CanopyMap.LiftTop, CanopyMap.LiftFoot, "Lift"));
             Kit("CK_LiftBasket", walk, CanopyMap.LiftTop, Quaternion.identity, Vector3.one);
-            Look(PrimitiveType.Cylinder, "Lift Rope", walk, (CanopyMap.LiftTop + CanopyMap.LiftFoot) / 2f + Vector3.up * 1.5f, new Vector3(0.08f, (CanopyMap.DeckY - mid) / 2f + 1.5f, 0.08f), rope);
+            Vector3 liftMid = (CanopyMap.LiftTop + CanopyMap.LiftFoot) / 2f + Vector3.up * 1.5f, liftHalf = Vector3.up * ((CanopyMap.DeckY - mid) / 2f + 1.5f);
+            Rope(walk, "Lift Rope", liftMid - liftHalf, liftMid + liftHalf, 1f);
             // the dark storeroom by the lift's foot: a closed hut with one doorway
             Storeroom(walk);
             // the deep band, down a vine ladder in the Dark Hollow: two fungus rings
@@ -381,11 +404,13 @@ namespace Ashvale.EditorTools
             var roof = Solid(PrimitiveType.Cube, "Storeroom Roof", room, c + Vector3.up * 2.7f, new Vector3(4.8f, 0.2f, 4.8f), thatch, wall, rot);
             if (Kit("CK_HutSquare", room, c, rot * Quaternion.Euler(0f, 180f, 0f), new Vector3(1.22f, 1.18f, 1.57f)) != null)
                 foreach (var rd in room.GetComponentsInChildren<Renderer>()) if (rd.name.StartsWith("Storeroom")) rd.enabled = false;
-            Solid(PrimitiveType.Cube, "Storeroom Floor", room, c - Vector3.up * 0.1f, new Vector3(4.4f, 0.2f, 4.4f), plank, ground, rot);
+            var floor = Solid(PrimitiveType.Cube, "Storeroom Floor", room, c - Vector3.up * 0.1f, new Vector3(4.4f, 0.2f, 4.4f), plank, ground, rot);
+            Boards(floor, c - rot * Vector3.forward * 2.2f, c + rot * Vector3.forward * 2.2f, 4.4f);
             // its doorway joins the lift's ring by a short plank walk
             Vector3 door = c + rot * new Vector3(0f, 0f, -2.6f);
             Vector3 ring = new Vector3(t.at.x, c.y, t.at.y) + outDir * 5.6f;
-            Walkway(walk, "Storeroom Walk", ring - outDir * 0.6f, door + outDir * 1.2f, 2.2f, plank, 0.25f);
+            var sw = Walkway(walk, "Storeroom Walk", ring - outDir * 0.6f, door + outDir * 1.2f, 2.2f, plank, 0.25f);
+            Boards(sw, ring - outDir * 0.6f, door + outDir * 1.2f, 2.2f);
             var trig = new GameObject("Storeroom Dark").AddComponent<BoxCollider>();
             trig.transform.SetParent(room, false); trig.transform.SetPositionAndRotation(c + Vector3.up * 1.2f, rot);
             trig.size = new Vector3(4f, 2.4f, 4f); trig.isTrigger = true;
@@ -397,7 +422,16 @@ namespace Ashvale.EditorTools
 
         static void FarJungle(Transform deco)
         {
-            Look(PrimitiveType.Plane, "Jungle Floor", deco, Vector3.zero, new Vector3(400f, 1f, 400f), floorMat);
+            // the forest floor a kilometre down: 5 x 5 tiles of the kit's 200 m floor at 4x (4 km, as wide as the plane it
+            // replaced), each turned a quarter more than the last so they don't read as a repeat (their edges are flat, so they meet)
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_JungleFloor.fbx") != null)
+            {
+                var floor = new GameObject("Jungle Floor").transform; floor.SetParent(deco, false);
+                for (int x = -2; x <= 2; x++)
+                    for (int z = -2; z <= 2; z++)
+                        Kit("CK_JungleFloor", floor, new Vector3(x * 800f, 0f, z * 800f), Quaternion.Euler(0f, ((x + 2) * 5 + z + 2) * 90f, 0f), Vector3.one * 4f);
+            }
+            else Look(PrimitiveType.Plane, "Jungle Floor", deco, Vector3.zero, new Vector3(400f, 1f, 400f), floorMat);
             var rnd = new System.Random(1000);
             for (int i = 0; i < 70; i++)
             {

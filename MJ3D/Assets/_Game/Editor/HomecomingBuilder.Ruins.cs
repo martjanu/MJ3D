@@ -159,6 +159,9 @@ namespace Ashvale.EditorTools
             gsp.id = "gallery_ashvale_ruins"; gsp.transform.SetParent(mgrGo.transform, false);
             gsp.transform.position = new Vector3(20f, 0.1f, 18f);
 
+            // the interiors: Ashvale's own furniture (copied in from Town), damaged (the interiors audit, 2026-11-09)
+            Debug.Log("[Ruins] " + AshvaleRuinsDamage.Run());
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, RuinsPath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);

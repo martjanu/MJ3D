@@ -25,7 +25,6 @@ namespace Ashvale.EditorTools
     {
         public const string CapitalPath = JungleDir + "/Capital.unity";
         const string CapEnemyDir = "Assets/_Game/Data/Enemies/Capital", CapSkillDir = "Assets/_Game/Data/Skills/Capital";
-        static Material mCapStone, mCapIron, mCapWard, mCapSewer;
 
         // the sewer runs 30 m down, from the outfall's shaft to the drain in Ring II where Vaelor pulls the hero out
         const float SewerY = -30f;
@@ -61,11 +60,6 @@ namespace Ashvale.EditorTools
             RenderSettings.fog = true; RenderSettings.fogStartDistance = 60f; RenderSettings.fogEndDistance = 380f; RenderSettings.fogColor = new Color(0.3f, 0.32f, 0.38f);
             var dn = Object.FindFirstObjectByType<DayNightLighting>();
             if (dn != null) { var so = new SerializedObject(dn); so.FindProperty("fogStart").floatValue = 60f; so.FindProperty("fogEnd").floatValue = 380f; so.FindProperty("ambientNight").colorValue = new Color(0.1f, 0.11f, 0.16f); so.ApplyModifiedPropertiesWithoutUndo(); }
-            mCapStone = BuilderUtil.LitMaterial("Assets/_Game/Materials/Jungle/CP Sewer Stone.mat", new Color(0.36f, 0.33f, 0.3f), 0.15f);
-            BuilderUtil.ApplyTextures(mCapStone, "Assets/_Game/Art/Textures/Town/StoneWall");
-            mCapSewer = BuilderUtil.LitMaterial("Assets/_Game/Materials/Jungle/CP Sewer Water.mat", new Color(0.12f, 0.15f, 0.1f), 0.95f);
-            mCapIron = BuilderUtil.LitMaterial("Assets/_Game/Materials/Jungle/CP Iron.mat", new Color(0.14f, 0.14f, 0.15f), 0.5f);
-            mCapWard = BuilderUtil.SetEmission(BuilderUtil.MakeTransparent(BuilderUtil.LitMaterial("Assets/_Game/Materials/Jungle/CP Ward.mat", new Color(0.6f, 0.4f, 1f, 0.35f), 0.8f)), new Color(0.6f, 0.35f, 1.4f));
 
             var rootGo = new GameObject("Capital Night");
             var mgr = rootGo.AddComponent<CapitalManager>();
@@ -84,7 +78,9 @@ namespace Ashvale.EditorTools
                 var b = Box("Shore " + i, walk, mid + Vector3.up * 2f, new Vector3(2f, 4f, Vector3.Distance(p0, p1) + 1f), null, wallLayer);
                 b.transform.rotation = Quaternion.LookRotation(p1 - p0);
             }
-            Strip(walk, "Harbour Mud", P(250f, 160f) + Vector3.up * 0.02f, P(250f, 200f) + Vector3.up * 0.02f, 30f, mJMud, false);
+            var harbourMud = new GameObject("Harbour Mud").transform; harbourMud.SetParent(walk, false);   // 30 m wide: three lanes of mud
+            Vector3 mudSide = Vector3.Cross(Vector3.up, (P(250f, 200f) - P(250f, 160f)).normalized);
+            for (int lane = -1; lane <= 1; lane++) MudWay(harbourMud, P(250f, 160f) + mudSide * lane * 9.5f, P(250f, 200f) + mudSide * lane * 9.5f, 11f, 4400 + lane);
 
             // the Capital itself: the gate street, the Water Gate's square, the winch house and the wardens' square kept
             // clear of houses; no towers on Nyx's stretch of the Harbour Wall (she walks it)
@@ -98,9 +94,9 @@ namespace Ashvale.EditorTools
             var enemyPrefab = AssetDatabase.LoadAssetAtPath<EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
             var marks = new GameObject("Marks").transform; marks.SetParent(rootGo.transform, false);
             var outfall = Mark(marks, "Outfall", P(CapitalLayout.HarbourR + 22f, 196f), 20f);
-            Kit("FK_Culvert", walk, walk.InverseTransformPoint(outfall.position + outfall.forward * 3f), 200f, 1f);
-            Kit("FK_Boardwalk", walk, walk.InverseTransformPoint(P(254f, 186f)), 0f, 1.6f);
-            for (int i = 0; i < 260; i++) { var rng = new System.Random(900 + i); float a = 150f + (float)rng.NextDouble() * 60f, r = 238f + (float)rng.NextDouble() * 26f; if (Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 5f) continue; Kit(rng.NextDouble() < 0.6 ? "FK_Reeds" : "FK_Cattails", walk, P(r, a), (float)rng.NextDouble() * 360f, 1.3f); }
+            AKit("AK_Outfall", walk, walk.InverseTransformPoint(outfall.position + outfall.forward * 3f), 200f, 1.6f);
+            AKit("AK_OldPier", walk, walk.InverseTransformPoint(P(254f, 186f)), 0f, 1.6f);
+            for (int i = 0; i < 260; i++) { var rng = new System.Random(900 + i); float a = 150f + (float)rng.NextDouble() * 60f, r = 238f + (float)rng.NextDouble() * 26f; if (Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 5f) continue; AKit(rng.NextDouble() < 0.6 ? "AK_Papyrus" : "AK_Rushes", walk, P(r, a), (float)rng.NextDouble() * 360f, 1.3f); }
 
             // ---------------- Nyx: the shore, the wall top, the bell tower
             var nyxGo = new GameObject("Mission Nyx"); nyxGo.transform.SetParent(rootGo.transform, false);
@@ -143,8 +139,7 @@ namespace Ashvale.EditorTools
             var ezM = ezGo.AddComponent<EzraMission>(); ezM.run = ezRun; ezM.enemyPrefab = enemyPrefab; ezM.captainKind = foes["captain"];
             ezM.captainAt = Mark(ezGo.transform, "Captain", new Vector3(0f, 0f, -152f), 180f);
             var bars = new GameObject("Water Gate Bars"); bars.transform.SetParent(ezGo.transform, false); bars.transform.position = CapitalLayout.WaterGate;
-            for (int i = 0; i < 7; i++) BuilderUtil.Shape(PrimitiveType.Cube, "Bar " + i, bars.transform, CapitalLayout.WaterGate + new Vector3(-2.7f + i * 0.9f, 4f, 0f), new Vector3(0.18f, 8f, 0.18f), mCapIron, false);
-            for (int i = 0; i < 3; i++) BuilderUtil.Shape(PrimitiveType.Cube, "Rail " + i, bars.transform, CapitalLayout.WaterGate + new Vector3(0f, 1.4f + i * 2.6f, 0f), new Vector3(6f, 0.18f, 0.18f), mCapIron, false);
+            AKit("AK_WaterGate", bars.transform, Vector3.zero, 0f, 1f, false);   // the portcullis, 6.2 x 8 m
             bars.layer = enemyLayer;
             var bc = bars.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 4f, 0f); bc.size = new Vector3(6.2f, 8f, 1f);
             bars.AddComponent<NavMeshObstacle>().carving = true;
@@ -211,7 +206,7 @@ namespace Ashvale.EditorTools
             {
                 var at = CapitalLayout.MageTower + Quaternion.Euler(0f, i * 120f, 0f) * Vector3.forward * 4f + Vector3.up * towerTop;
                 var u = Use(vaGo.transform, vaRun, 2, at, 4f, "Breaking the ward stone", null);
-                Kit("FK_Boulder", u.transform, Vector3.zero, i * 40f, 0.5f, false);
+                AKit("AK_WardStone", u.transform, Vector3.zero, i * 40f, 1f, false);
                 stones.Add(u);
             }
             vaM.wardStones = stones.ToArray();
@@ -222,7 +217,9 @@ namespace Ashvale.EditorTools
                 W(new[] { foes["mage"], foes["mage"] }, "Two more!", CapitalLayout.MageTower + new Vector3(-5f, towerTop, 5f)),
                 W(new[] { foes["mage"], foes["mage"] }, "", CapitalLayout.MageTower + new Vector3(5f, towerTop, -5f)),
             });
-            var ward = BuilderUtil.Shape(PrimitiveType.Cube, "Iron Gate Ward", vaGo.transform, CapitalLayout.IronGate + Vector3.up * 5f, new Vector3(7f, 10f, 0.2f), mCapWard, false);
+            var ward = new GameObject("Iron Gate Ward"); ward.transform.SetParent(vaGo.transform, false); ward.transform.position = CapitalLayout.IronGate;
+            AKit("AK_WardVeil", ward.transform, Vector3.zero, 0f, 1f, false);   // 7 x 10 m, a veil in a lattice of runes
+            ward.AddComponent<WardPulse>();
             vaM.ward = ward;
 
             // ---------------- the hero: the sewer, the flood, Ring II, the winch house
@@ -244,14 +241,22 @@ namespace Ashvale.EditorTools
             var heM = heGo.AddComponent<HeroMission>(); heM.run = heRun; heM.pullOut = pullOut;
             Goal(heRun, 2, winchAt + new Vector3(0f, 0f, 7f));
             heM.keg = Use(heGo.transform, heRun, 0, Vector3.Lerp(SewerPath[1], SewerPath[2], 0.3f) + new Vector3(-7f, SewerY, 4f), 1.5f, "Taking the powder keg", null);
-            Kit("FK_HutChest", heM.keg.transform, Vector3.zero, 30f, 1f, false);
+            AKit("AK_PowderKeg", heM.keg.transform, Vector3.zero, 30f, 1f, false);
             heM.grate = Use(heGo.transform, heRun, 0, SewerPath[2] + Vector3.up * SewerY - new Vector3(3f, 0f, 2f), 1.5f, "Setting the keg against the grate", null);
             heM.grateBars = Bars(heGo.transform, SewerPath[2] + Vector3.up * SewerY, Quaternion.LookRotation(SewerPath[2] - SewerPath[1]));
             heM.valveA = Use(heGo.transform, heRun, 1, Vector3.Lerp(SewerPath[2], SewerPath[3], 0.45f) + new Vector3(-2.5f, SewerY, 0f), 2.5f, "Turning the valve", "The wheel squeals round. Some of the water stops.");
             heM.valveB = Use(heGo.transform, heRun, 1, Vector3.Lerp(SewerPath[3], SewerPath[4], 0.5f) + new Vector3(2.5f, SewerY, 0f), 2.5f, "Turning the valve", "The second valve. The roar drops — a little.");
+            Valve(heM.valveA.transform, SewerPath[2], SewerPath[3]);
+            Valve(heM.valveB.transform, SewerPath[3], SewerPath[4]);
             heM.exitGrate = Bars(heGo.transform, SewerPath[4] + Vector3.up * SewerY, Quaternion.LookRotation(SewerPath[4] - SewerPath[3]));
-            var flood = BuilderUtil.Shape(PrimitiveType.Cube, "Flood Water", heGo.transform, Vector3.Lerp(SewerPath[2], SewerPath[4], 0.5f) + Vector3.up * (SewerY - 0.3f), new Vector3(70f, 0.1f, 120f), mCapSewer, false);
-            flood.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
+            var flood = new GameObject("Flood Water"); flood.transform.SetParent(heGo.transform, false);
+            flood.transform.position = Vector3.Lerp(SewerPath[2], SewerPath[4], 0.5f) + Vector3.up * (SewerY - 0.3f);
+            for (int i = 1; i + 1 < SewerPath.Length; i++)   // the water fills the tunnel from the grate's leg on, wall to wall (the camera sees in)
+            {
+                Vector3 a = SewerPath[i], b = SewerPath[i + 1];
+                var w = AssaultKitSetup.Piece("AK_FloodWater", flood.transform, Vector3.zero, Quaternion.identity, new Vector3(0.69f, 1f, (Vector3.Distance(a, b) + 3f) / 10f), false);
+                if (w != null) w.transform.SetPositionAndRotation(new Vector3((a.x + b.x) / 2f, flood.transform.position.y, (a.z + b.z) / 2f), Quaternion.LookRotation(b - a));
+            }
             var rw = flood.AddComponent<RisingWater>(); rw.low = SewerY - 0.3f; rw.high = SewerY + 1.6f;
             heM.flood = rw;
             heM.sewerThings = Waves(heGo.transform, "Sewer Things", enemyPrefab, new[]
@@ -357,6 +362,19 @@ namespace Ashvale.EditorTools
             e.transform.position = round[0];
             var so = new SerializedObject(e); so.FindProperty("definition").objectReferenceValue = def; so.ApplyModifiedPropertiesWithoutUndo();
             e.name = "Watch " + def.displayName;
+            var tele = e.transform.Find("Telegraph");
+            if (tele != null)   // the strike's ring: shown only while the guard winds up (EnemyAI)
+            {
+                float d = def.isRanged ? 1.6f : (def.attackRange + 0.5f) * 2f / def.scale; tele.localScale = new Vector3(d, 0.01f, d);
+                if (tele.TryGetComponent(out Renderer tr)) tr.enabled = false;
+            }
+            if (def.visualPrefab != null)   // dressed as EnemyFactory dresses a spawned enemy: the guard's model, not the prefab's capsule
+            {
+                foreach (var n in new[] { "Body", "Facing" }) { var c = e.transform.Find(n); if (c != null && c.TryGetComponent(out Renderer r)) r.enabled = false; }
+                var vis = (GameObject)PrefabUtility.InstantiatePrefab(def.visualPrefab, e.transform);
+                vis.name = "Visual"; vis.transform.localPosition = Vector3.zero; vis.transform.localRotation = Quaternion.identity; vis.transform.localScale = Vector3.one;
+                if (e.GetComponent<Player.CharacterAnimator>() == null) e.gameObject.AddComponent<Player.CharacterAnimator>();
+            }
             var w = e.gameObject.AddComponent<WatchGuard>(); w.round = round; w.onWall = wall;
             return w;
         }
@@ -380,9 +398,9 @@ namespace Ashvale.EditorTools
 
         static ManaCrystal Crystal(Transform parent, Vector3 at)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_GlowFungus.fbx");
-            var g = src != null ? (GameObject)PrefabUtility.InstantiatePrefab(src, parent) : new GameObject("Crystal");
-            g.name = "Mana Crystal"; g.transform.position = at; g.transform.localScale = Vector3.one * 0.8f;
+            var g = AKit("AK_ManaCrystal", parent, Vector3.zero, 0f, 1f, false) ?? new GameObject("Crystal");
+            if (g.transform.parent != parent) g.transform.SetParent(parent, false);
+            g.name = "Mana Crystal"; g.transform.position = at;
             var l = new GameObject("Glow").AddComponent<Light>(); l.transform.SetParent(g.transform, false); l.transform.localPosition = Vector3.up * 0.8f;
             l.type = LightType.Point; l.range = 4f; l.intensity = 2f; l.color = PortalCast.Fold; l.shadows = LightShadows.None;
             return g.AddComponent<ManaCrystal>();
@@ -397,7 +415,7 @@ namespace Ashvale.EditorTools
             var em = ps.emission; em.rateOverTime = 14f;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 12f; sh.radius = 0.6f; sh.rotation = new Vector3(-90f, 0f, 0f);
             var r = g.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Smoke, VFX.VfxBlend.Alpha, 1f);
-            Kit("FK_Culvert", parent, parent.InverseTransformPoint(at), 0f, 0.6f);
+            AKit("AK_StreetDrain", parent, parent.InverseTransformPoint(at), 0f, 1f);
             return ps;
         }
 
@@ -434,40 +452,70 @@ namespace Ashvale.EditorTools
         static GameObject Bars(Transform parent, Vector3 at, Quaternion facing)
         {
             var g = new GameObject("Grate"); g.transform.SetParent(parent, false); g.transform.position = at; g.transform.rotation = facing;
-            for (int i = 0; i < 6; i++) BuilderUtil.Shape(PrimitiveType.Cube, "Bar " + i, g.transform, new Vector3(-1.5f + i * 0.6f, 1.6f, 0f), new Vector3(0.14f, 3.2f, 0.14f), mCapIron, false, null, true);
+            AKit("AK_SewerGrate", g.transform, Vector3.zero, 0f, 1f, false);   // six rusted bars in a riveted frame, 3.6 x 3.2 m
             var bc = g.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 1.6f, 0f); bc.size = new Vector3(3.6f, 3.2f, 0.5f);
             g.AddComponent<NavMeshObstacle>().carving = true;
             return g;
         }
 
-        /// <summary>The sewer (stand-in until the Capital's sewer kit): a brick-walled tunnel along <see cref="SewerPath"/>,
-        /// a walkway either side of the channel, the water in the middle, light falling through a few street drains.</summary>
+        /// <summary>The sewer: Chapter XI's brick tunnel (AK_SewerTunnel, 4 m a piece) along <see cref="SewerPath"/>, each leg
+        /// running 1.5 m past its bends so the legs overlap; walkways either side of the channel, the shaft down from the
+        /// street at the outfall end, a brick end wall at either end, light falling through a few street drains. The tunnel
+        /// is walked and walled by invisible boxes.</summary>
         static Transform Sewer(Transform walk)
         {
             var s = new GameObject("Sewer").transform; s.SetParent(walk, false);
             for (int i = 0; i + 1 < SewerPath.Length; i++)
             {
-                Vector3 a = SewerPath[i] + Vector3.up * SewerY, b = SewerPath[i + 1] + Vector3.up * SewerY, mid = (a + b) / 2f;
+                Vector3 a = SewerPath[i] + Vector3.up * SewerY, b = SewerPath[i + 1] + Vector3.up * SewerY, mid = (a + b) / 2f, dir = (b - a).normalized;
                 var rot = Quaternion.LookRotation(b - a);
                 float len = Vector3.Distance(a, b) + 3f;
-                var floor = BuilderUtil.Shape(PrimitiveType.Cube, "Walkways " + i, s, mid + Vector3.down * 0.5f, new Vector3(7f, 1f, len), mCapStone, true, rot);
-                floor.layer = groundLayer; floor.isStatic = true;
-                var ch = BuilderUtil.Shape(PrimitiveType.Cube, "Channel " + i, s, mid + Vector3.up * 0.02f, new Vector3(2.4f, 0.04f, len), mCapSewer, false, rot);
-                ch.isStatic = true;
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var w = BuilderUtil.Shape(PrimitiveType.Cube, "Wall " + i, s, mid + rot * new Vector3(side * 4f, 2f, 0f), new Vector3(1f, 4f, len), mCapStone, true, rot);
-                    w.layer = wallLayer; w.isStatic = true;
-                }
-                var roof = BuilderUtil.Shape(PrimitiveType.Cube, "Vault " + i, s, mid + Vector3.up * 4.2f, new Vector3(9f, 0.4f, len), mCapStone, false, rot);
-                roof.isStatic = true;
+                Hidden("Walkways " + i, s, mid + Vector3.down * 0.5f, new Vector3(7f, 1f, len), rot, groundLayer);
+                for (int side = -1; side <= 1; side += 2) Hidden("Wall " + i, s, mid + rot * new Vector3(side * 4f, 2f, 0f), new Vector3(1f, 4f, len), rot, wallLayer);
+                // the kit's walls and vault are single-sided (the camera above looks in): shadow-only lids keep the sky out
+                ShadowLid("Lid " + i, s, mid + Vector3.up * 4.9f, new Vector3(9.4f, 0.4f, len), rot);
+                for (int side = -1; side <= 1; side += 2) ShadowLid("Lid " + i, s, mid + rot * new Vector3(side * 4.1f, 2.2f, 0f), new Vector3(0.6f, 5.4f, len), rot);
+                int n = Mathf.CeilToInt(len / 4f); float step = len / n;
+                for (int k = 0; k < n; k++)
+                    AssaultKitSetup.Piece("AK_SewerTunnel", s, a - dir * 1.5f + dir * (step * (k + 0.5f)), rot, new Vector3(1f, 1f, step / 4f));
                 var l = new GameObject("Drain Light " + i).AddComponent<Light>(); l.transform.SetParent(s, false); l.transform.position = mid + Vector3.up * 3.6f;
                 l.type = LightType.Point; l.range = 7f; l.intensity = 0.8f; l.color = new Color(0.55f, 0.6f, 0.75f); l.shadows = LightShadows.None;
             }
-            // the shaft at the outfall (the hero's way down) and the dead end past the drain
-            var shaft = BuilderUtil.Shape(PrimitiveType.Cube, "Shaft Floor", s, SewerPath[0] + Vector3.up * (SewerY - 0.5f), new Vector3(6f, 1f, 6f), mCapStone, true);
-            shaft.layer = groundLayer; shaft.isStatic = true;
+            // the shaft at the outfall (the hero's way down, its rungs against the end wall) and the two end walls
+            Vector3 first = (SewerPath[1] - SewerPath[0]).normalized, last = (SewerPath[4] - SewerPath[3]).normalized;
+            Hidden("Shaft Floor", s, SewerPath[0] + Vector3.up * (SewerY - 0.5f), new Vector3(6f, 1f, 6f), Quaternion.identity, groundLayer);
+            AssaultKitSetup.Piece("AK_SewerShaft", s, SewerPath[0] + Vector3.up * SewerY, Quaternion.LookRotation(-first), Vector3.one);
+            AssaultKitSetup.Piece("AK_SewerEnd", s, SewerPath[0] + Vector3.up * SewerY - first * 1.6f, Quaternion.LookRotation(first), Vector3.one);
+            AssaultKitSetup.Piece("AK_SewerEnd", s, SewerPath[4] + Vector3.up * SewerY + last * 1.6f, Quaternion.LookRotation(-last), Vector3.one);
+            Hidden("End Wall 0", s, SewerPath[0] + Vector3.up * (SewerY + 2f) - first * 1.9f, new Vector3(8f, 4f, 0.6f), Quaternion.LookRotation(first), wallLayer);
+            Hidden("End Wall 1", s, SewerPath[4] + Vector3.up * (SewerY + 2f) + last * 1.9f, new Vector3(8f, 4f, 0.6f), Quaternion.LookRotation(last), wallLayer);
             return s;
+        }
+
+        /// <summary>An invisible box collider (world position and rotation, its size in metres): the sewer's floors and walls.</summary>
+        static void Hidden(string name, Transform parent, Vector3 at, Vector3 size, Quaternion rot, int layer)
+        {
+            var g = new GameObject(name); g.transform.SetParent(parent, false); g.transform.SetPositionAndRotation(at, rot);
+            g.AddComponent<BoxCollider>().size = size;
+            g.layer = layer; g.isStatic = true;
+        }
+
+        /// <summary>A box that only casts shadows (never seen, no collider): the sewer's lid against the moon and the sun.</summary>
+        static void ShadowLid(string name, Transform parent, Vector3 at, Vector3 size, Quaternion rot)
+        {
+            var g = BuilderUtil.Shape(PrimitiveType.Cube, name, parent, at, size, mJGround, false, rot);
+            g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            g.isStatic = true;
+        }
+
+        /// <summary>A sluice valve (AK_Valve) at a valve's use point, its pipe toward the nearer wall of the leg a → b.</summary>
+        static void Valve(Transform use, Vector3 a, Vector3 b)
+        {
+            Vector3 d = b - a; d.y = 0f; d.Normalize();
+            Vector3 side = Vector3.Cross(Vector3.up, d);
+            Vector3 toWall = Vector3.Dot(use.position - a, side) >= 0f ? side : -side;
+            var v = AssaultKitSetup.Piece("AK_Valve", use, Vector3.zero, Quaternion.identity, Vector3.one, false);
+            if (v != null) v.transform.rotation = Quaternion.LookRotation(-toWall);   // its front (the wheel) away from the wall
         }
 
         /// <summary>The winch house by the Iron Gate (inside Ring II): four walls, a door to the street, the winch's wheel.</summary>
@@ -480,8 +528,8 @@ namespace Ashvale.EditorTools
             kit.WallSegment(walk, e, a, 5f, 0.6f);
             kit.WallSegment(walk, d, c + new Vector3(1.4f, 0f, 4f), 5f, 0.6f);
             kit.WallSegment(walk, c + new Vector3(-1.4f, 0f, 4f), e, 5f, 0.6f);
-            var wheel = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Kenney/FantasyTown/wheel.fbx");
-            if (wheel != null) { var w = (GameObject)PrefabUtility.InstantiatePrefab(wheel, walk); w.transform.position = c + new Vector3(0f, 1.2f, -2.5f); w.transform.localScale = Vector3.one * 2.4f; w.name = "Winch Wheel"; }
+            var winch = AKit("AK_Winch", walk, c + new Vector3(0f, 0f, -2.5f), 0f, 1f);   // the drum and its great wheel
+            if (winch != null) winch.name = "Winch";
         }
 
         // ================================================================= data

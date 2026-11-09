@@ -47,7 +47,7 @@ MonoBehaviour:
   xp: 80
   masteryKills: 40
   lootTable: {fileID: 0}
-  visualPrefab: {fileID: 919132149155446097, guid: ff78cd860494a824b9c1b787baf64285, type: 3}
+  visualPrefab: {fileID: 919132149155446097, guid: ea9f8cc222225f84ba597e1690a6080d, type: 3}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 0
   creatureModel: 

@@ -101,6 +101,24 @@ namespace Ashvale.Cinematics
         GameObject hall;
         /// <summary>The rulers are only shapes: no face to know them by.</summary>
         static readonly Color Shadow = new Color(0.13f, 0.12f, 0.14f);
+        /// <summary>The colour of a ruler's shape once <see cref="Silhouette"/> has taken his face away.</summary>
+        static readonly Color Unseen = new Color(0.02f, 0.019f, 0.024f);
+
+        /// <summary>Design: "only silhouettes, never faces" (the user, 2026-11-09: the head's face showed in his close
+        /// shot). Every part of the figure is drawn in one flat unlit near-black, so no light shapes the eyes or nose:
+        /// only the outline shows against the candles and the windows.</summary>
+        internal static void Silhouette(Transform who)
+        {
+            var mat = Core.RuntimeAssetOwner.Own(who.gameObject, new Material(Shader.Find("Universal Render Pipeline/Unlit")));
+            mat.color = Unseen;
+            foreach (var r in who.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = new Material[r.sharedMaterials.Length];
+                for (int i = 0; i < mats.Length; i++) mats[i] = mat;
+                r.sharedMaterials = mats;
+                r.SetPropertyBlock(null);
+            }
+        }
 
         protected override IEnumerator Run()
         {
@@ -118,6 +136,7 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < 4; i++)
             {
                 rulers[i] = Actor("V5_council", "Ruler", c + at[i], Shadow, i == 0 ? 1.06f : 1f);
+                Silhouette(rulers[i]);
                 Face(rulers[i], c + new Vector3(0f, 0f, 0.4f));
             }
             Transform head = rulers[0];

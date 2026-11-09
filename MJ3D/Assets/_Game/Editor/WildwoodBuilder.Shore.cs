@@ -50,11 +50,11 @@ namespace Ashvale.EditorTools
             Box("Edge West", walk, new Vector3(-160f, 2f, -55f), new Vector3(2f, 4f, 220f), null, wallLayer);
             Box("Edge East", walk, new Vector3(160f, 2f, -55f), new Vector3(2f, 4f, 220f), null, wallLayer);
             Box("The Water", walk, new Vector3(0f, 2f, 52f), new Vector3(330f, 4f, 2f), null, wallLayer);   // the lake: no swimming to the island
-            Strip(walk, "Mud", new Vector3(-160f, 0.02f, 44f), new Vector3(160f, 0.02f, 44f), 16f, mJMud, false);
+            var mud = new GameObject("Mud").transform; mud.SetParent(walk, false);   // the lake's muddy edge, 16 m deep
+            for (int row = 0; row < 2; row++) MudWay(mud, new Vector3(-160f, 0f, 40f + row * 8f), new Vector3(160f, 0f, 40f + row * 8f), 9f, 4300 + row);
             var lake = BuilderUtil.Shape(PrimitiveType.Plane, "Crown Mere", root.transform, new Vector3(0f, -0.2f, 650f), new Vector3(180f, 1f, 122f), mJWater, false, null, true);
             lake.isStatic = true;
-            var island = BuilderUtil.Shape(PrimitiveType.Cylinder, "Island", root.transform, ShoreCapital + Vector3.down * 0.6f, new Vector3(640f, 1f, 640f), mJGround, false, null, true);
-            island.isStatic = true;
+            AssaultKitSetup.Piece("AK_Island", root.transform, ShoreCapital + Vector3.up * 0.4f, Quaternion.identity, new Vector3(320f, 1f, 320f));
             var capital = CapitalShape.Build(root.transform, ShoreCapital, false);
 
             // the reeds along the water, the camp hidden in them
@@ -66,15 +66,15 @@ namespace Ashvale.EditorTools
             {
                 var p = new Vector3((float)(rng.NextDouble() * 2 - 1) * 155f, 0f, 6f + (float)rng.NextDouble() * 36f);
                 if (Blocked(p, new List<Vector3[]>(), keep, 0f)) continue;
-                Kit(rng.NextDouble() < 0.6 ? "FK_Reeds" : "FK_Cattails", walk, p, (float)rng.NextDouble() * 360f, 1.2f + (float)rng.NextDouble() * 0.6f);
+                AKit(rng.NextDouble() < 0.6 ? "AK_Papyrus" : "AK_Rushes", walk, p, (float)rng.NextDouble() * 360f, 1.2f + (float)rng.NextDouble() * 0.6f);
             }
-            var campGo = Kit("FK_Stones", walk, campAt, 0f, 1f, false) ?? new GameObject("Camp");
+            var campGo = AKit("AK_ColdCamp", walk, campAt, 0f, 1f, false) ?? new GameObject("Camp");
             campGo.name = "Cold Camp";
             campGo.layer = interactLayer;
             var cc = campGo.AddComponent<SphereCollider>(); cc.radius = 1.2f;
             var camp = campGo.AddComponent<JungleCamp>(); camp.talk = 2; camp.cold = true;
-            Kit("FK_Tent", walk, campAt + new Vector3(3.5f, 0f, -1.5f), 200f, 0.9f);
-            Kit("FK_HollowLog", walk, campAt + new Vector3(-2.8f, 0f, 1f), 70f, 0.9f);
+            AKit("AK_Shelter", walk, campAt + new Vector3(3.5f, 0f, -1.5f), 200f, 1f);
+            AKit("AK_DriftLog", walk, campAt + new Vector3(-2.8f, 0f, 1f), 70f, 1f);
             var spots = new Transform[3];
             for (int i = 0; i < 3; i++) { spots[i] = new GameObject("Camp Spot " + i).transform; spots[i].SetParent(walk, false); spots[i].localPosition = campAt + Quaternion.Euler(0f, 30f + i * 100f, 0f) * Vector3.forward * 3f; }
 
@@ -83,17 +83,17 @@ namespace Ashvale.EditorTools
             {
                 var p = new Vector3((float)(rng.NextDouble() * 2 - 1) * 155f, 0f, -160f + (float)rng.NextDouble() * 150f);
                 if (p.z > -40f && rng.NextDouble() < 0.7) continue;   // thinner toward the water
-                string k = rng.NextDouble() < 0.4 ? "FK_AncientTree" : rng.NextDouble() < 0.5 ? "FK_Oak" : "FK_BushThick";
-                var t = Kit(k, walk, p, (float)rng.NextDouble() * 360f, 0.9f + (float)rng.NextDouble() * 0.5f);
+                string k = rng.NextDouble() < 0.4 ? "AK_StranglerFig" : rng.NextDouble() < 0.5 ? "AK_RubberTree" : "AK_BananaPlant";
+                var t = AKit(k, walk, p, (float)rng.NextDouble() * 360f, 0.9f + (float)rng.NextDouble() * 0.5f);
                 if (t == null) continue;
-                if (k != "FK_BushThick") { var col = new GameObject("Trunk"); col.transform.SetParent(t.transform, false); col.layer = wallLayer; col.isStatic = true; var cap = col.AddComponent<CapsuleCollider>(); cap.radius = k == "FK_AncientTree" ? 1.3f : 0.4f; cap.height = 3f; cap.center = Vector3.up * 1.5f; }
+                if (k != "AK_BananaPlant") { var col = new GameObject("Trunk"); col.transform.SetParent(t.transform, false); col.layer = wallLayer; col.isStatic = true; var cap = col.AddComponent<CapsuleCollider>(); cap.radius = k == "AK_StranglerFig" ? 1.6f : 0.4f; cap.height = 3f; cap.center = Vector3.up * 1.5f; }
                 n++;
             }
 
             // the outfall: the drains come out under the water here, by the old pier
             var outfall = new GameObject("Outfall").transform; outfall.SetParent(walk, false); outfall.localPosition = new Vector3(80f, 0f, 40f);
-            Kit("FK_Culvert", walk, new Vector3(80f, 0f, 44f), 0f, 2.2f);
-            Kit("FK_Boardwalk", walk, new Vector3(92f, 0.05f, 46f), 0f, 1.2f);
+            AKit("AK_Outfall", walk, new Vector3(80f, 0f, 44f), 0f, 1.6f);
+            AKit("AK_OldPier", walk, new Vector3(92f, 0.05f, 46f), 0f, 1.2f);
 
             // three spyglass spots, each watching one patrol on the Harbour Wall
             (float a0, float a1, Vector3 at, string learnt)[] watch =
@@ -115,7 +115,7 @@ namespace Ashvale.EditorTools
                 if (vis != null) { var v = (GameObject)PrefabUtility.InstantiatePrefab(vis, pat.transform); v.transform.localPosition = Vector3.zero; v.transform.localScale = Vector3.one * 2.2f; }   // (seen at 400 m over the merlons)
                 var lamp = new GameObject("Lantern").AddComponent<Light>(); lamp.transform.SetParent(pat.transform, false); lamp.transform.localPosition = new Vector3(0.4f, 1.6f, 0.3f);
                 lamp.type = LightType.Point; lamp.range = 8f; lamp.intensity = 3f; lamp.color = new Color(1f, 0.7f, 0.35f); lamp.shadows = LightShadows.None;
-                var spot = Kit(i == 1 ? "FK_Boulder" : "FK_FallenLog", walk, watch[i].at, i * 50f, 0.9f, false) ?? new GameObject("Spyglass Spot");
+                var spot = AKit(i == 1 ? "AK_ShoreRock" : "AK_ShoreLog", walk, watch[i].at, i * 50f, 0.9f, false) ?? new GameObject("Spyglass Spot");
                 spot.name = "Spyglass " + (i + 1);
                 spot.layer = interactLayer;
                 var sc = spot.AddComponent<SphereCollider>(); sc.radius = 1.4f; sc.center = Vector3.up * 0.6f;

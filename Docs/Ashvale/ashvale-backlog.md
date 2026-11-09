@@ -27,7 +27,21 @@ When a job is done, remove it here and add a dated section to `ashvale-dev-statu
      user). Chapter III: the Warehouses and the chapel get Saltreach's own sea-stone walls instead of Ashvale's, the
      Town Hall gets models instead of boxes, and 75 fallen chairs get their model. EditMode 344/344.
    - **Chapters IV and V done 2026-11-09.** IV: the runtime primitive props were handed to the Chapter IV session (the
-     user). V: the Catacombs get their own six decor pieces in place of Kenney's. Next: Chapter VI.
+     user). V: the Catacombs get their own six decor pieces in place of Kenney's.
+   - **Chapter VI done 2026-11-09:** the Crown Council Hall set (in the Pit, Wildwood and Westlands scenes) gets the
+     Keep's own CK_ pieces instead of Ashvale's and Kenney's; its banners now hang inside.
+   - **Chapter VII checked 2026-11-09:** it has no interiors beyond the Council Hall (done).
+   - **Chapter VIII done 2026-11-09:** the hero's house in Emberfall gets its own Greyspine cabin, bed, hearth and
+     chest instead of the forest kit's.
+   - **Chapter IX done 2026-11-09:** the ruined Ashvale's five interiors get Ashvale's own furniture, damaged
+     (knocked-over pieces, rubble, broken planks, scorch marks).
+   - **Chapter X checked 2026-11-09:** no borrowed interiors; its visible primitives were handed to the Chapter X
+     session (the user).
+   - **Chapter XI checked 2026-11-09:** no building interiors. The Capital's primitive sewer, its borrowed glow fungus
+     and the guards' stand-ins were handed to the Chapter XI session (the user).
+   - **Chapter XII checked 2026-11-09:** its borrowed pieces and stand-ins were handed to the Chapter XII session.
+   - **The audit is done (2026-11-09).** Still open: the renders for the batch approval (listed in the dev status),
+     and the work handed to the Chapter IV, X, XI and XII sessions.
 2. **Voice-over** (memory rule): only at the very end, once the whole story's text is final. Kokoro TTS is recommended.
 
 ## Done 2026-11-01

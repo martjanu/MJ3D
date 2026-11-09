@@ -43,6 +43,9 @@ MonoBehaviour:
   attackInterval: 1
   range: 1.4
   twoHanded: 0
+  bleedChance: 0
+  bleedPerSecond: 0
+  bleedSeconds: 0
   armor: 8
   maxDurability: 0
   restoreHealth: 0

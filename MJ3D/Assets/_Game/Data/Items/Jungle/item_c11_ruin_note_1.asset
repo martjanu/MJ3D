@@ -29,6 +29,7 @@ MonoBehaviour:
   canRollRarity: 0
   maxRarity: 2
   role: 0
+  bestAttribute: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -36,6 +37,9 @@ MonoBehaviour:
   attackInterval: 1
   range: 1.4
   twoHanded: 0
+  bleedChance: 0
+  bleedPerSecond: 0
+  bleedSeconds: 0
   armor: 0
   maxDurability: 0
   restoreHealth: 0

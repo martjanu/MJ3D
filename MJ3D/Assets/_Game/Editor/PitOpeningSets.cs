@@ -37,36 +37,37 @@ namespace Ashvale.EditorTools
 
         static void CouncilHall(Transform sets)
         {
+            const string CK = CouncilHallOwnPass.Dir;   // the Keep's own set (the interiors audit, 2026-11-09)
             var hall = new GameObject("Council Hall").transform;
             hall.SetParent(sets, false); hall.position = HallAt;
             for (int x = -2; x <= 2; x++)
-                for (int z = -4; z <= 3; z++) Prop(AV + "Kit/AVK_FloorStone.fbx", hall, new Vector3(x * 2f, 0f, z * 2f), 0f, Vector3.one);
+                for (int z = -4; z <= 3; z++) Prop(CK + "CK_FloorStone.fbx", hall, new Vector3(x * 2f, 0f, z * 2f), 0f, Vector3.one);
             for (int i = -2; i <= 2; i++)
                 for (int k = 0; k < 2; k++)
                 {
-                    Prop(AV + "Kit/AVK_StoneWall.fbx", hall, new Vector3(i * 2f, k * 3.4f, 7.2f), 180f, Vector3.one);
-                    if (i != 0 || k == 1) Prop(AV + "Kit/AVK_StoneWall.fbx", hall, new Vector3(i * 2f, k * 3.4f, -9.2f), 0f, Vector3.one);
+                    Prop(CK + "CK_Wall.fbx", hall, new Vector3(i * 2f, k * 3.4f, 7.2f), 180f, Vector3.one);
+                    if (i != 0 || k == 1) Prop(CK + "CK_Wall.fbx", hall, new Vector3(i * 2f, k * 3.4f, -9.2f), 0f, Vector3.one);
                 }
             for (int i = -4; i <= 3; i++)
                 for (int k = 0; k < 2; k++)
                 {
-                    string piece = AV + (k == 1 && (i & 1) == 0 ? "Kit/AVK_StoneWallWindow.fbx" : "Kit/AVK_StoneWall.fbx");
+                    string piece = CK + (k == 1 && (i & 1) == 0 ? "CK_WallWindow.fbx" : "CK_Wall.fbx");
                     Prop(piece, hall, new Vector3(-5.2f, k * 3.4f, i * 2f), 90f, Vector3.one);
                     Prop(piece, hall, new Vector3(5.2f, k * 3.4f, i * 2f), -90f, Vector3.one);
                 }
             for (int i = 0; i < 4; i++)
             {
                 float z = -6f + i * 4f;
-                Prop(MD + "column.fbx", hall, new Vector3(-3.6f, 0f, z), 0f, Vector3.one * 4f);
-                Prop(MD + "column.fbx", hall, new Vector3(3.6f, 0f, z), 0f, Vector3.one * 4f);
+                Prop(CK + "CK_Column.fbx", hall, new Vector3(-3.6f, 0f, z), 0f, Vector3.one * 4f);
+                Prop(CK + "CK_Column.fbx", hall, new Vector3(3.6f, 0f, z), 0f, Vector3.one * 4f);
             }
-            Prop(MD + "banner.fbx", hall, new Vector3(-1.6f, 2.2f, 7.4f), 180f, Vector3.one * 3f);
-            Prop(MD + "banner.fbx", hall, new Vector3(1.6f, 2.2f, 7.4f), 180f, Vector3.one * 3f);
-            Prop(MD + "table.fbx", hall, new Vector3(0f, 0f, -0.3f), 90f, Vector3.one * 2.4f);
-            Prop(MD + "table.fbx", hall, new Vector3(0f, 0f, 1.8f), 90f, Vector3.one * 2.4f);
-            Prop(AV + "Interiors/AV_AdventurersGuild_CandleRing.fbx", hall, new Vector3(0f, 0.74f, 0.75f), 0f, Vector3.one * 0.45f);
-            Prop(AV + "Interiors/AV_Alchemist_Candlestick_12x120x12.fbx", hall, new Vector3(-1f, 0.7f, 4.3f), 0f, Vector3.one * 0.6f);
-            Prop(AV + "Interiors/AV_Alchemist_Candlestick_12x120x12.fbx", hall, new Vector3(1f, 0.7f, 4.3f), 0f, Vector3.one * 0.6f);
+            Prop(CK + "CK_Banner.fbx", hall, new Vector3(-1.6f, 2.2f, 8.0f), 0f, Vector3.one * 3f);   // hung inward (until 2026-11-09 they hung behind the wall)
+            Prop(CK + "CK_Banner.fbx", hall, new Vector3(1.6f, 2.2f, 8.0f), 0f, Vector3.one * 3f);   // hung inward (until 2026-11-09 they hung behind the wall)
+            Prop(CK + "CK_Table.fbx", hall, new Vector3(0f, 0f, -0.3f), 90f, Vector3.one * 2.4f);
+            Prop(CK + "CK_Table.fbx", hall, new Vector3(0f, 0f, 1.8f), 90f, Vector3.one * 2.4f);
+            Prop(CK + "CK_CandleCrown.fbx", hall, new Vector3(0f, 0.74f, 0.75f), 0f, Vector3.one * 0.45f);
+            Prop(CK + "CK_Candlestick.fbx", hall, new Vector3(-1f, 0.7f, 4.3f), 0f, Vector3.one * 0.6f);
+            Prop(CK + "CK_Candlestick.fbx", hall, new Vector3(1f, 0.7f, 4.3f), 0f, Vector3.one * 0.6f);
             Light(hall, new Vector3(0f, 1.6f, 0.75f), new Color(1f, 0.62f, 0.32f), 4f, 0.6f);
             Light(hall, new Vector3(-1f, 1.6f, 4.3f), new Color(1f, 0.6f, 0.3f), 2.5f, 0.7f);
             Light(hall, new Vector3(1f, 1.6f, 4.3f), new Color(1f, 0.6f, 0.3f), 2.5f, 0.7f);

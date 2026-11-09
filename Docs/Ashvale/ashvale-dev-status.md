@@ -5702,3 +5702,178 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
   - The Chained Hall's architecture is still primitives: pillars with iron bands, the grand stairs, the gallery and
     balusters (`Dungeon/ChainedHall.cs`, walkable geometry).
   - The sea enemies' dress is too: weed strands, chains, tricorn braids (`AI/SeaDress.cs`, shared enemy code).
+
+## Interiors audit, Chapter VI: the Crown Council Hall's own set (backlog 1, 2026-11-09)
+- **The Pit itself** uses Chapter VI's own PitKit. **The Council Hall** set was the borrowed part: it is in Pit.unity
+  (Opening Sets, `PitOpeningSets`) and also in Wildwood.unity (VII) and Westlands.unity (IX)
+  (`WildwoodBuilder.CouncilHall`). It was built from Ashvale's stone kit (floor, walls, windows), Ashvale's guild
+  candle ring and alchemist candlesticks, and Kenney's column, table and banner.
+- The user chose one set of the Keep's own for all three: `Blender/tools/crown_hall.py` (.blend
+  `Blender/Crown_Hall.blend`) → `Art/Props/CrownKeep/CK_*.fbx`, shared materials in `CrownKeep/Materials`.
+  - The walls are pale Keep granite with a dark dado and a gilt rail; the windows are tall and round-headed with
+    leaded blue glass. The floor is a marble chequer.
+  - Fluted columns with gilt bands; the Crown's crimson banner with a gold crown on both faces; a black-oak council
+    table with a crimson runner; a crown of candles; tall iron candlesticks.
+  - Same pivots and proportions as the pieces they replace.
+- `Editor/CouncilHallOwnPass.cs` (menu "Ashvale/Council Hall: its own pieces (open scene)") swapped 106 pieces in
+  each scene, in place. Both builders now use CK pieces (`CouncilHallOwnPass.Dir`).
+- **Fixed in passing:** the hall's two banners hung behind the back wall, so they never showed (Kenney's did the
+  same). They now hang inward (z 8.0, no turn), in the builders and in all three scenes.
+- Checked by rendering the hall from inside (Westlands and Pit). The VI, VII and IX sessions were told.
+- Renders for the batch approval: `Blender/previews/ck_hall_furniture.png`, `ck_hall_walls.png`.
+- **Chapter VII (the Wildwood), checked 2026-11-09: nothing more to change.** Wildwood.unity and WildwoodTitle.unity
+  have no walk-in interiors (no BuildingInterior or HouseLevels). The only indoor set, the Council Hall, got the CK_
+  pieces above. Noted, though outside this audit:
+  - the regions' roads, river and ground are plain cubes and planes with materials (Wildwood: 3+3 roads, a river,
+    5 grounds; the title backdrop: 27 road cubes and a ground plane);
+  - the shared `Props/Wagon.fbx`.
+
+## Interiors audit, Chapter VIII: Emberfall's own cabin (backlog 1, 2026-11-09)
+- The Greyspine's only walk-in interior, **the hero's house in Emberfall** (`GreyspineBuilder.Emberfall.HeroHouse`),
+  was Chapter VII's forest-kit log hut with its bed, hearth and chest (FK_Hut, FK_HutBed, FK_Hearth, FK_HutChest).
+- It now has the Greyspine's own: `Blender/tools/gk_cabin.py` (loads greyspine_kit.py; .blend
+  `Blender/Greyspine_Cabin.blend`) → `Art/GreyspineKit/GK_Cabin`, `GK_CabinBed`, `GK_CabinHearth`, `GK_CabinChest`.
+  - The cabin has a fieldstone footing, cold plaster in dark timber framing, a steep snowy slate roof, and a stone
+    chimney over the hearth. Its envelope is the old one's: inside 5 x 4 m, the door gap in the same wall.
+  - The bed is a box bed with a fur. The hearth is stone with a slate mantel, a crane and a pot. The chest is
+    iron-bound with straps and a rolled blanket.
+  - Only existing FK_ material names are used, so `GreyspineKitSetup` maps them onto the kit's materials.
+- They were swapped in Greyspine.unity with `ReplacePrefabAssetOfPrefabInstance`, which keeps everything added under
+  them: the wall blocks, the bed, hearth and chest services, the hearth's light and warmth, and the shelter zone.
+  The root keeps its name "His House" (GreyspineCutscenes finds it by name). The builder uses the GK pieces.
+- The trees, rocks and marsh pools outside (FK_Pine, FK_Rock, FK_Boulder, FK_MarshPool) are the forest kit's too,
+  but they are outside and not part of this audit. The mine's decor is already GK.
+- Checked by renders: the cabin outside and in, in the village. Renders for the batch approval:
+  `Blender/previews/gk_cabin_out.png`, `gk_cabin_in.png`, `forestkit_cabin.png`.
+
+## 2026-11-09: Chapter VII's council rulers are true silhouettes
+- **The user** ("yes, hide the faces"): in the close shot at the table's head the ruler's face showed, against the design's
+  "only silhouettes, never faces".
+- **`CouncilScene.Silhouette`** (`WildwoodCutscenes.cs`) draws every part of each ruler in one flat unlit near-black
+  (URP Unlit, owned by the ruler through `RuntimeAssetOwner`), so no light shapes the eyes or nose. Only the outline
+  shows against the candles and the windows. A darker tint alone wasn't enough: the eyes and nose are geometry.
+- Checked in the gallery after Chapter V's CK_ set swap: all four are black shapes in the wide shots and in the head's
+  close shot. The new banners are not in this scene's frames.
+- EditMode **344/344**. The user's saves are byte-identical. The editor is on Title.
+- Chapter VI's opening council (`PitOpeningScenes`) and Chapter IX's (`HomecomingScenes`) use the same `V5_council` and
+  tint, so their faces still show; their sessions were told.
+
+## 2026-11-09: Chapter IX's council: only silhouettes (the user)
+- The user chose the same treatment as Chapter VII's council: the four rulers in `CouncilNineScene`
+  (`Cinematics/HomecomingScenes.cs`, "Name him… the fourth villain") are drawn in one flat unlit near-black.
+- No copy of the code: `CouncilScene.Silhouette` (`WildwoodCutscenes.cs`) is now `internal static`, and IX calls it.
+- Compiles; EditMode **344/344**. Not watched in the gallery yet: Chapter V's session had AshvaleRuins open in the
+  editor, so no Play mode was started. The same call already shows only black shapes in Chapter VII's council.
+
+## Interiors audit, Chapter IX: Ashvale's furniture, damaged (backlog 1, 2026-11-09)
+- **AshvaleRuins.unity** has the same five walk-in interiors as Chapter I's Town, a copy, with Saltreach's and
+  Kenney's furniture. Westlands has no interiors (its Council Hall got the CK_ set, see Chapter VI).
+- The design says Ashvale is "damaged, not burned". **The user chose** Ashvale's own furniture, the same AV_Own pieces
+  Chapter I now uses (it is the same town), damaged:
+  - `AshvaleOwnInteriors` puts them in: 10 shell pieces and 66 in Kenney's places.
+  - `Editor/AshvaleRuinsDamage.cs` (menu "Ashvale/Chapter 9/Ruins: Ashvale's furniture, damaged (open
+    AshvaleRuins)"), seeded per building:
+    - it knocks 7 loose pieces onto their sides (chairs, stall benches, pots, bottles; nothing with a collider);
+    - it lays a heap of rubble, a tumble of broken planks and a scorch mark in each room (15 pieces;
+      `Blender/tools/av_ruin_debris.py` → `AV_RuinRubble`, `AV_RuinPlanks`, `AV_RuinScorch`). They keep 1.9 m from
+      people's spots and service points and clear of the door line and anything standing, and have no colliders.
+  - Re-runs: AshvaleOwnInteriors also removes knocked pieces, and the damage pass leaves a room it has already
+    knocked about alone.
+- The buildings that are ruins from outside (e.g. the General Trader) keep their interior objects as they were (off
+  or hidden); the pass doesn't care.
+- Checked: no empty references in the walls lists; renders of the Inn and the Blacksmith. Render of the debris for
+  the batch approval: `Blender/previews/av_ruin_debris.png`.
+- **Chapter X (the Canopy), checked 2026-11-09:** no borrowed interiors; the huts, the mess hall and their furniture
+  are the Canopy kit's own (CK_ in Art/Resources/Canopy). The few *visible* primitives were **handed to the Chapter X
+  session (the user)**: 8 ring posts, the lantern glass, glow fungus, the Howler resin, the zip posts and lines, the
+  lift rope, the storeroom floor and walk, 4 stair landings and the jungle floor plane.
+  - Note: the Crown Keep set (Art/Props/CrownKeep) also uses the CK_ prefix. The names don't collide, but the two
+    are different sets.
+- **Chapter XI (Jungle, Shore, the Capital), checked 2026-11-09:** no building interiors. The Capital's sewer (the
+  only indoor space) is built of visible primitive cubes (walls, channels, walkways, vaults, grate bars) and borrows
+  Chapter X's CK_GlowFungus ×3. The guards' bodies are capsule stand-ins, and the island, ground and water are planes.
+  **All of it was handed to the Chapter XI session (the user).**
+- **Chapter XII (the Keep), checked 2026-11-09:** the Keep's inside is still partly stand-ins (plane floors, box walls;
+  KP_/KW_ pieces where approved). It borrows Chapter X's CK_Brazier and Kenney's stairs, wall-door, chest and cart.
+  **Handed to the Chapter XII session (the user)**, with a note to keep the Keep and the Crown Council Hall's CK_ set
+  in step. The History Sets' pieces from other chapters show those very places, so they stay.
+
+### The interiors audit: summary (2026-11-09)
+| Chapter | Result |
+|---|---|
+| 0 Homestead | the house and cellar are its own (HS_*), but it has 4 Kenney chests and primitive cubes (176 in the scene, not yet sorted into visible and colliders); waiting for the user's decision |
+| I Ashvale | own furniture (24 AV_Own models), Kenney and Saltreach out |
+| II Sunscar | no interiors (skipped, the user) |
+| III Saltreach | sea-stone walls, Town Hall furniture and fallen chairs: own models |
+| IV Galleon | runtime primitives handed to the Chapter IV session |
+| V Vellmark | interiors already own; the Catacombs' decor made own |
+| VI Pit | the Crown Council Hall gets the CK_ Keep set (also in VII and IX) |
+| VII Wildwood | nothing more |
+| VIII Greyspine | Emberfall's cabin, bed, hearth and chest made own |
+| IX Ashvale ruins | Ashvale's furniture, damaged |
+| X Canopy | own; visible primitives handed to the Chapter X session |
+| XI Jungle/Capital | sewer primitives, borrowed fungus and guard stand-ins handed to the Chapter XI session |
+| XII Keep | borrowed brazier, stairs, door, chest and cart, and the stand-ins, handed to the Chapter XII session |
+
+## 2026-11-09: Chapter X, the canopy's last primitives made from Blender models (from the interiors audit)
+- **New kit pieces** (`Blender/tools/canopy_kit_extra.py`, its own `Blender/CanopyKitExtra.blend`; **approved by the user in one batch**, exported to `Art/Resources/Canopy`):
+  - `CK_RingPost` (spar-ring post with rope lashing and a red cloth);
+  - `CK_Rope` (10 m of twisted rope, stretched for the zip lines and the lift);
+  - `CK_ZipPost` (a zip line's foot post with the line tied off and a stopping sack);
+  - `CK_Boardwalk` (1 m of planks, tiled over plank walks);
+  - `CK_ResinLump` (amber resin in lifted bark, a soft glow);
+  - `CK_JungleFloor` (200 m of forest floor: low hills, mud, litter and moss, giant roots, thickets).
+- Previews: `Blender/previews/forestkit_canopy_extra*.png`. `CanopyKitSetup` now also reads the new script's colours (`amber` glows).
+- **Swapped in `CanopyBuilder`**; each one falls back to the old shape if its FBX is missing:
+  - the 8 ring posts;
+  - the lantern's floating "Lantern Glass" sphere is gone (`CK_Lantern` has its own glass; the light sits at it);
+  - the resin and 3 glow-fungus pickups are now an empty clickable object (collider radius 0.75) holding `CK_ResinLump` / `CK_GlowFungus`, facing out from the bark;
+  - zip lines and the lift rope are `CK_Rope` (`Rope` helper);
+  - the zip posts are `CK_ZipPost`;
+  - the storeroom floor, the storeroom walk and the 4 stair landings are `CK_Boardwalk` tiles (`Boards` helper; the shapes stay as colliders, hidden);
+  - the Jungle Floor plane is now 5 x 5 tiles of `CK_JungleFloor` at 4x (4 km, like the plane).
+- Canopy rebuilt ("Ashvale/Chapter 10/Build Canopy (scene)"): **0 visible primitives**. Checked in editor renders: ring, resin, zip post, storeroom and the floor from above.
+  - Found: the floor's ground sheet had faces pointing down, so it was invisible in Unity. Fixed in the script.
+- Not played by hand (the pickups' click range at the new radius, the zip ride).
+- **Also fixed:** the scene build runs "Build data", which rewrote `dlg_c10_bram` / `dlg_c10_kip` back to "The fourth villain"
+  (the epithet pass had changed only the assets). `CanopyBuilder.People.cs` now says `{Epithet}` in both lines.
+  The rebuild also gave the Canopy item assets their newer default fields (harmless).
+- EditMode: full run 343/344, the one failure being that epithet line. After the fix, `HeroEpithetTests` and `CanopyTests` pass
+  (12/12). The Title scene is open.
+
+## 2026-11-09: Chapter XII: the Keep has its own models (the interiors audit, backlog 1; the user)
+- Handed over by the Chapter V session. The user chose: **new Keep-only walls and floors** (not the Crown Council Hall's CK_ set), **Ashvale's AV_ furniture replaced too**, all modelled in one go with renders approved together at the end.
+- **`Blender/tools/ch12_keep_kit.py`** (built on forest_kit.py; `Blender/Ch12_KeepKit.blend`; exported to `Art/Resources/Keep`), in the Crown Council Hall's palette (pale granite in ashlar over a dark dado, marble, black oak, crimson and gold), 33 pieces:
+  - shell: `KW_WallBay` (4 m, both faces dressed), `KW_WallPier` (fluted, at corners and door jambs), `KW_DoorArch` (over every 3 m door), `KW_FloorHall`, `KW_FloorDark`, `KW_CaveFloor`, `KW_LawnTile`, `KW_MeadowTile`, `KW_GravelTile` (the avenue), `KW_LaneTile`, `KW_Runner`, `KW_Hedge`, `KW_CityGround`;
+  - props: `KW_Brazier`, `KW_Stairs` and `KW_GrandStair` (each climbing to a dark stairwell in a dressed stair tower), `KW_Chest`, `KW_Cart`, `KW_WardCrystal`, `KW_CrystalShards`, `KW_Dais`, `KW_Balcony`, `KW_GardenUrn`;
+  - furniture: `KW_ArchiveShelf`/`B`, `KW_ClerkDesk`, `KW_ArmourStand`, `KW_GoldHoard`, `KW_PayCounter`, `KW_RuneTable`, `KW_SanctumDesk`, `KW_JudgeBench`, `KW_CourtPew`.
+  - Colours: the `keep_*` keys in the script's table; `CanopyKitSetup` now reads this script too (glow for keep_ember/flame/violet/crystal). The Keep builder runs it.
+- **`WildwoodBuilder.Keep.cs`**: `Floor` = a box collider + tiles; `Wall` = one collider + OcclusionGroup per run, bays scaled to fit, piers deduplicated, arches over gaps; `KStrip` (runners, avenue, lane), `Hedge`, `Piece` (a model with an offset collider). Gone from the Keep: Chapter X's CK_Brazier, Kenney's stairs/wall-door/chest/cart, the Ashvale AV_ furniture, the mine's crystal cluster (also the Ward/Growing Crystal enemies' look), the city kit's walls, plinths and benches, and every plane/cube floor, strip and hedge. The Great Hall's runner now stops at the Grand Staircase (foot at z 15.4, the stairs' point moved there).
+- Left as they were: the gardens' Golden Wall, trees, fountain, chapel and the Keep's front (the Capital's own kit from Chapter XI, the same island); in the history sets the village's shacks/crates/trees, the crypt's walls and graves and the mine's GK/FK/MK pieces (past places). The palace history set now uses the Keep's walls.
+- **The Epilogue builder is unchanged** (its sets still lay textured planes; `KeepMaterials` and a `Floor(…, Material)` overload are kept for it). **The Prologue builder** (its long-ago Throne Hall, village, mine, workshop) was switched to the same Keep pieces so it compiles; its scene was **not rebuilt**.
+- Keep.unity rebuilt: 2071 pieces packed. Checked in editor shots: the Great Hall, War, Law, Magic, the Throne, the gardens.
+- **Fixed (was there before; the old NavMesh gave the same):** several neighbouring rooms stood 2–4 m apart with no floor between their doors, so the hero could not walk from an arrival to Stroud (War), Graive or the crewmate's desk (Law), Kestrel (Magic) or Morwen (the Throne), nor reach three of the four stair points. The user chose to join them: `DoorPassages` (run after the rooms) lays a passage of dark flags, walled on both sides, from each door to the next room's floor, or a 2.5 m landing where nothing is near (the stairs' feet); 21 passages. NavMesh checked: every arrival reaches its stairs, the bosses' spots, the crewmate's desk and the door behind the throne (the Vault only once its ledger wall opens, as designed).
+- EditMode **344/344**. No play test (only the scene and NavMesh were checked in the editor); the Title scene is open.
+- **Renders approved by the user (2026-11-09)**: `Blender/previews/ch12_keep_shell.png`, `ch12_keep_props.png`, `ch12_keep_furniture.png`, `ch12_keep_hall.png`, `ch12_keep_throne.png`, `ch12_keep_gardens.png`.
+
+## 2026-11-09: Chapter XI has its own models (the interiors audit, backlog 1; the user)
+- The user's scope: all of Chapter XI. The guards' capsules hidden in the editor too; outdoor planes (ground, the lake) stay planes, but the cube and cylinder surfaces become models; the ward and the flood become a model plus an effect.
+- **New kit** `Blender/tools/assault_kit.py` → `Blender/AssaultKit.blend`, 61 pieces exported to `Art/Resources/Assault` (`AK_*`). Materials come from `Editor/AssaultKitSetup.cs` (menu "Ashvale/Chapter 11/Set Up Assault Kit Materials", also run by the XI builders). Leaves and grass sway (Wind Lit) and are double-sided; the veil is see-through; the runes and crystals glow.
+- **Jungle:** kapok giants (trunk, crown, lianas), strangler figs, rubber trees, cecropias and palms in place of Wildwood/canopy trees. Undergrowth: monstera, banana, elephant ear, heliconia, papyrus, rot log, fallen trunk, bracket fungus, moss rock. The ground's growth is the kit's seven kinds. Ruins are carved pillars, blocks and stones (no more Keep columns). Also: the ridge's basalt outcrop, the camps (spit, seat logs, firewood), the cache, the fever leaf. The trail and the river are mud patches and river reaches; the sandbank, the swamp pools and the island are kit pieces.
+- **Shore:** the cold camp, the lean-to, the drift log, the spyglass rock and log, the outfall arch, the old pier, papyrus and rushes, the jungle edge from the kit, the mud edge, the island.
+- **Capital:**
+  - The sewer is 4 m tunnel pieces along each leg, plus the shaft (rungs against an end wall), two end walls, two grates, two valves (new at the valve spots), the powder keg and the flood water. It is walked and walled by invisible boxes (`Hidden`).
+  - Outside: the Water Gate portcullis, the ward veil with the new `Assault/WardPulse` (it breathes), mana crystals, ward stones, the street drain, the winch, the harbour mud, the outfall, the pier and the reeds.
+  - **Bug fixed:** the Watch guards (two Spearmen, the Crossbowman, the Bell Guard) were placed from the bare Enemy prefab and were **capsules in play**. `Watcher` now dresses them like `EnemyFactory`: their model and animator, the capsule and Facing hidden, the strike ring sized and hidden until a wind-up.
+- Removed: the six materials nothing uses any more (`JG Mud`, `JG River`, `CP Sewer Stone`, `CP Sewer Water`, `CP Iron`, `CP Ward`). Still planes, as agreed: the jungle and shore ground, the Island Ground and Crown Mere.
+- Jungle, Shore and Capital rebuilt. Every file is under 10 MB.
+- Checked in editor renders: the sewer, the shaft, the ward, the Water Gate, a guard, the trail, the camps, the shore camp, the outfall.
+- EditMode **344/344**.
+- **Play test (2026-11-09):** test slot 4. The user's slot 1, its `.bak` and `seen_cutscenes.json` were read-only during the test and byte-identical after it; slot 4 never written; slot 1 remembered; Title open.
+  - **Found and fixed: the sewer could not be seen.** The game camera is about 15 m above the hero, and it looked onto the tunnel's roof. The old primitive vault had the same flaw, which the earlier driven runs never noticed.
+  - Fix: the tunnel's walls, vault and rib, the shaft and the end walls are now single-sided faces turned inward (`face_in` / `arch_in` / `finish_open` in `assault_kit.py`). The camera above looks through the roof and the near wall, a cutaway.
+  - Shadow-only lids (`ShadowLid`) over each leg keep the sky's light out.
+  - The flood water became one piece per flooded leg, wall to wall, in place of a 70 × 120 m sheet that showed outside the tunnel.
+  - Seen in play: the hero at the shaft from the game camera; stage 2's water rising; the ward pulsing (its glow and see-through level change); the jungle's ground growth by the sandbank.
+- EditMode **344/344** after the fixes.
+- **Approved by the user (2026-11-09, one batch):** `Blender/previews/ch11kit_trees.png`, `ch11kit_under.png`, `ch11kit_growth.png`, `ch11kit_camp.png`, `ch11kit_shore.png`, `ch11kit_ground.png`, `ch11kit_sewer.png`, `ch11kit_capital.png`, plus views `ch11kit_jungle_view.png`, `ch11kit_sewer_view.png`.

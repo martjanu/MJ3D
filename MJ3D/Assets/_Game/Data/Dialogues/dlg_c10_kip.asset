@@ -20,8 +20,8 @@ MonoBehaviour:
     - kind: 1
       key: ch10_met_kip
       value: 0
-    line: "You're HIM. {Epithet}! Can you really fold the air? Can you do it now?
-      ...Later? Promise?"
+    line: You're HIM. {Epithet}! Can you really fold the air? Can you do it now?
+      ...Later? Promise?
     choices:
     - text: Later.
       next: 

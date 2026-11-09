@@ -40,7 +40,8 @@ namespace Ashvale.Cinematics
             Vector3 c = hall.transform.position;
             var rulers = new Transform[4];
             Vector3[] at = { new Vector3(0f, 0f, 3.2f), new Vector3(-1.6f, 0f, 1.2f), new Vector3(1.6f, 0f, 1.2f), new Vector3(-1.6f, 0f, -1.2f) };
-            for (int i = 0; i < 4; i++) { rulers[i] = Actor("V5_council", "Ruler", c + at[i], Shadow, i == 0 ? 1.06f : 1f); Face(rulers[i], c + new Vector3(0f, 0f, 0.4f)); }
+            // only silhouettes, never faces (the user, 2026-11-09), as in Chapter VII's council
+            for (int i = 0; i < 4; i++) { rulers[i] = Actor("V5_council", "Ruler", c + at[i], Shadow, i == 0 ? 1.06f : 1f); CouncilScene.Silhouette(rulers[i]); Face(rulers[i], c + new Vector3(0f, 0f, 0.4f)); }
             Transform head = rulers[0];
             float deep = 0.72f, cold = 0.86f, dry = 0.95f, sharp = 1.05f;
             StartCoroutine(cs.Shot(() => c + new Vector3(0f, 5.5f, -9f), () => c + new Vector3(0f, 3.4f, -6f), () => c + Up(1f), () => c + Up(1.2f), 40f, 36f, 7f, 0.004f));

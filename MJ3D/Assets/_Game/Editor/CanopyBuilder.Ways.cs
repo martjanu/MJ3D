@@ -40,7 +40,7 @@ namespace Ashvale.EditorTools
             int steps = Mathf.CeilToInt(drop / (perStep * 0.5f));
             float degPerStep = perStep / (2f * Mathf.PI * r) * 360f;
             float startDeg = endDeg - steps * degPerStep;
-            Walkway(root, "Stair Landing", t.Point(startDeg, t.deck - 0.8f, fromY), t.Point(startDeg, r, fromY), 1.6f, plank, 0.12f);
+            Landing(root, t.Point(startDeg, t.deck - 0.8f, fromY), t.Point(startDeg, r, fromY));
             for (int i = 0; i < steps; i++)
             {
                 float a0 = startDeg + i * degPerStep, a1 = a0 + degPerStep;
@@ -49,8 +49,10 @@ namespace Ashvale.EditorTools
                 var w = Walkway(root, "Stair", p0, p1, 1.6f, plank, 0.12f);
                 Skin(w, "CK_StairStep", (p0 + p1) / 2f, Quaternion.LookRotation(p1 - p0) * Quaternion.Euler(0f, 90f, 0f), Vector3.one);
             }
-            Walkway(root, "Stair Landing", t.Point(endDeg, r, toY), t.Point(endDeg, ringR - 0.8f, toY), 1.6f, plank, 0.12f);
+            Landing(root, t.Point(endDeg, r, toY), t.Point(endDeg, ringR - 0.8f, toY));
         }
+
+        static void Landing(Transform root, Vector3 a, Vector3 b) => Boards(Walkway(root, "Stair Landing", a, b, 1.6f, plank, 0.12f), a, b, 1.6f);
 
         /// <summary>A zip line from the edge of one tree's deck down to another's ring: an anchor post at the top, the
         /// rope, and a one-way "Zip" link (he rides it down; there's no way back up it).</summary>
@@ -62,8 +64,10 @@ namespace Ashvale.EditorTools
             if (Kit("CK_ZipAnchor", walk, a + dir * 0.6f, Quaternion.LookRotation(-dir), Vector3.one) == null)
                 Look(PrimitiveType.Cylinder, "Zip Anchor", walk, a + dir * 0.6f + Vector3.up * 1.3f, new Vector3(0.3f, 1.3f, 0.3f), plank);
             Vector3 r0 = a + dir * 0.6f + Vector3.up * 2.3f, r1 = b + Vector3.up * 2.2f;
-            Look(PrimitiveType.Cylinder, "Zip Line", walk, (r0 + r1) / 2f, new Vector3(0.05f, Vector3.Distance(r0, r1) / 2f, 0.05f), rope, Quaternion.FromToRotation(Vector3.up, (r1 - r0).normalized));
-            Look(PrimitiveType.Cylinder, "Zip Post", walk, b + dir * 0.4f + Vector3.up * 1.2f, new Vector3(0.25f, 1.2f, 0.25f), bark);
+            Rope(walk, "Zip Line", r0, r1, 0.6f);
+            // the foot post: its tied-off line and stopping sack face the rope coming down
+            if (Kit("CK_ZipPost", walk, b + dir * 0.4f, Quaternion.LookRotation(-dir), Vector3.one) == null)
+                Look(PrimitiveType.Cylinder, "Zip Post", walk, b + dir * 0.4f + Vector3.up * 1.2f, new Vector3(0.25f, 1.2f, 0.25f), bark);
         }
 
         static void ZipLinks(Transform parent, int agent)

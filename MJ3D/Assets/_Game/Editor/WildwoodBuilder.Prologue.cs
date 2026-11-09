@@ -38,7 +38,8 @@ namespace Ashvale.EditorTools
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.46f, 0.46f, 0.5f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 160f; RenderSettings.fogEndDistance = 900f;
             RenderSettings.fogColor = new Color(0.78f, 0.74f, 0.72f);
-            KeepMaterials();
+            CanopyKitSetup.Run();   // the Keep kit's materials (its hall is Chapter XII's)
+            piers.Clear();
             kKit = CapitalShape.Kit(out kGold);
 
             var rootGo = new GameObject("The Prologue");
@@ -115,10 +116,10 @@ namespace Ashvale.EditorTools
             const float S = 1.6f;
             float hallW = 13f * S, hallD = 32f * S;
             Vector3 hall = HallAt;
-            Room(g, "The Throne Hall", hall, hallW, hallD, mKFloor, "S");
-            Strip(g, "Runner (faded)", hall + new Vector3(0f, 0.02f, -hallD / 2f), hall + new Vector3(0f, 0.02f, hallD / 2f - 6f), 3.4f, mKCarpet, false);
+            Room(g, "The Throne Hall", hall, hallW, hallD, FHall, "S");
+            KStrip(g, "Runner (faded)", hall + new Vector3(0f, 0.01f, -hallD / 2f), hall + new Vector3(0f, 0.01f, hallD / 2f - 8f), 3.4f, "KW_Runner", 4f, 2f);
             Vector3 throne = hall + new Vector3(0f, 0f, hallD / 2f - 4f);
-            kGold.Plinth(g, throne + new Vector3(0f, 0f, 0.6f), 0f, 8f, 0.6f, "The Dais");
+            Piece("KW_Dais", g, throne, 180f, new Vector3(0f, 0.3f, 0f), new Vector3(8.3f, 0.6f, 8f)).name = "The Dais";
             Model(KP("KP_Throne", KW + "KW_Table.fbx"), g, throne + Vector3.up * 0.6f, 180f, 1f);
             bool rose = AssetDatabase.LoadAssetAtPath<GameObject>(KW + "KP_RoseWindow.fbx") != null;
             if (rose) Model(KW + "KP_RoseWindow.fbx", g, throne + new Vector3(0f, 3.2f, 5.6f), 180f, 1.2f);
@@ -157,8 +158,8 @@ namespace Ashvale.EditorTools
         {
             var h = new GameObject("The Village").transform;
             Vector3 village = VillageAt;
-            Floor(h, "Village Ground", village, 44f, 34f, mKGrass);
-            Strip(h, "Village Lane", village + new Vector3(-18f, 0.02f, 0f), village + new Vector3(18f, 0.02f, 0f), 4f, mKGravel, false);
+            Floor(h, "Village Ground", village, 44f, 34f, FMeadow);
+            KStrip(h, "Village Lane", village + new Vector3(-18f, 0.01f, 0f), village + new Vector3(18f, 0.01f, 0f), 4f, "KW_LaneTile", 4f, 4f);
             foreach (var (x, z, yaw) in new[] { (-10f, 7f, 180f), (0f, 8f, 190f), (10f, 7f, 170f), (-8f, -8f, 0f), (8f, -8f, 10f) }) kKit.Shack(h, village + new Vector3(x, 0f, z), yaw, 6f, 5f);
             kKit.Crate(h, village + new Vector3(1f, 0f, 1.6f), 0f, true); kKit.Crate(h, village + new Vector3(2f, 0f, 1.2f), 30f, false);
             Model("Assets/_Game/Art/Kenney/FantasyTown/cart.fbx", h, village + new Vector3(4f, 0f, 2.2f), 90f, 1.6f);
@@ -172,7 +173,7 @@ namespace Ashvale.EditorTools
         {
             var h = new GameObject("The Mine").transform;
             Vector3 mine = MineAt;
-            Floor(h, "Mine Floor", mine, 26f, 26f, mKDark);
+            Floor(h, "Mine Floor", mine, 26f, 26f, FCave);
             Model("Assets/_Game/Art/GreyspineKit/GK_MineSupport.fbx", h, mine + new Vector3(-4f, 0f, -2f), 0f, 1.4f);
             Model("Assets/_Game/Art/GreyspineKit/GK_MineSupport.fbx", h, mine + new Vector3(4f, 0f, -2f), 0f, 1.4f);
             Model("Assets/_Game/Art/GreyspineKit/GK_MineCart.fbx", h, mine + new Vector3(6f, 0f, -5f), 30f, 1.2f);
@@ -189,7 +190,7 @@ namespace Ashvale.EditorTools
         {
             var h = new GameObject("The Workshop").transform;
             Vector3 w = ShopAt;
-            Room(h, "The Workshop", w, 16f, 12f, mKDark, "S");
+            Room(h, "The Workshop", w, 16f, 12f, FDark, "S");
             Vector3 bench = w + new Vector3(-3f, 0f, 2.5f), burnt = w + new Vector3(4f, 0f, 2f), table = w + new Vector3(0f, 0f, -2.5f);
             Model(PR + "PRP_WorkBench.fbx", h, bench, 0f, 1f, true, new Vector3(2.4f, 1f, 0.9f));
             Model(PR + "PRP_ScorchMark.fbx", h, burnt, 30f, 1.4f);

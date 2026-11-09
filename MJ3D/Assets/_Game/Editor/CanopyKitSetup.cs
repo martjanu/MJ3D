@@ -14,7 +14,7 @@ namespace Ashvale.EditorTools
     public static class CanopyKitSetup
     {
         static readonly string[] Dirs = { "Assets/_Game/Art/Resources/Canopy", "Assets/_Game/Art/Resources/Keep" };
-        static readonly string[] Scripts = { "../Blender/tools/forest_kit.py", "../Blender/tools/canopy_kit.py" };
+        static readonly string[] Scripts = { "../Blender/tools/forest_kit.py", "../Blender/tools/canopy_kit.py", "../Blender/tools/canopy_kit_extra.py", "../Blender/tools/ch12_keep_kit.py" };
 
         [MenuItem("Ashvale/Chapter 10/Set Up Canopy Kit Materials")]
         public static void Run()
@@ -34,11 +34,14 @@ namespace Ashvale.EditorTools
                     foreach (Match m in rx.Matches(File.ReadAllText(path)))
                     {
                         string key = m.Groups[1].Value;
+                        if (key.StartsWith("keep_") && !dir.EndsWith("/Keep")) continue;   // ch12_keep_kit.py's colours are the Keep's alone
                         float F(int i) => float.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
                         var c = new Color(F(2), F(3), F(4));
                         float rough = F(5), metal = m.Groups[6].Success ? F(6) : 0f;
                         float smooth = key == "water" ? 0.95f : (1f - rough) * 0.6f;
-                        Color? glow = key == "glow_cap" ? new Color(0.3f, 1.2f, 0.8f) : key == "ember" ? new Color(1.6f, 0.6f, 0.15f) : key == "glass" ? new Color(1.2f, 0.85f, 0.45f) : (Color?)null;
+                        Color? glow = key == "glow_cap" ? new Color(0.3f, 1.2f, 0.8f) : key == "ember" ? new Color(1.6f, 0.6f, 0.15f) : key == "glass" ? new Color(1.2f, 0.85f, 0.45f) : key == "amber" ? new Color(0.9f, 0.45f, 0.08f)
+                            : key == "keep_ember" ? new Color(1.6f, 0.6f, 0.15f) : key == "keep_flame" ? new Color(1.4f, 0.9f, 0.4f)
+                            : key == "keep_violet" ? new Color(0.9f, 0.5f, 1.6f) : key == "keep_crystal" ? new Color(0.35f, 0.18f, 0.6f) : (Color?)null;
                         BlenderPropMaterials.Make(folder, "FK_" + Title(key), lit, c, smooth, metal, glow);
                         n++;
                     }

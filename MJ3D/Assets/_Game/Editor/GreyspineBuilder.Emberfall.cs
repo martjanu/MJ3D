@@ -138,11 +138,11 @@ namespace Ashvale.EditorTools
             return sp;
         }
 
-        /// <summary>His house: the forest kit's walk-in cabin, its door to the square; a bed (sleep, save), a hearth that
+        /// <summary>His house: Emberfall's own walk-in cabin (GK_Cabin; until 2026-11-09 the forest kit's hut), its door to the square; a bed (sleep, save), a hearth that
         /// warms and cooks, a chest (the storage), and a roof that keeps the weather out.</summary>
         static void HeroHouse(Transform root, Shape sh, Vector3 c, Vector3 at)
         {
-            var hut = Piece("FK_Hut", root, at, Face(at, Vector3.zero), sh, c);
+            var hut = Piece("GK_Cabin", root, at, Face(at, Vector3.zero), sh, c);
             if (hut == null) return;
             hut.name = "His House";
             var t = hut.transform;
@@ -151,16 +151,16 @@ namespace Ashvale.EditorTools
                                                 (new Vector3(2.6f, 1.3f, 0f), new Vector3(0.4f, 2.6f, 4.6f)), (new Vector3(-1.75f, 1.3f, 2.1f), new Vector3(2.1f, 2.6f, 0.4f)),
                                                 (new Vector3(1.75f, 1.3f, 2.1f), new Vector3(2.1f, 2.6f, 0.4f)) })
                 Solid(hut, pos, size);
-            var bed = Kit("FK_HutBed", t, new Vector3(-1.55f, 0.1f, -0.9f), 0f, 1f, false);
+            var bed = Kit("GK_CabinBed", t, new Vector3(-1.55f, 0.1f, -0.9f), 0f, 1f, false);
             if (bed != null) Service(bed.transform, GreyspineStory.HouseBedService, 2.2f);
-            var hearth = Kit("FK_Hearth", t, new Vector3(1.6f, 0.1f, -1.4f), 0f, 1f, false);
+            var hearth = Kit("GK_CabinHearth", t, new Vector3(1.6f, 0.1f, -1.4f), 0f, 1f, false);
             if (hearth != null)
             {
                 Service(hearth.transform, ServicePoint.Hearth, 2.2f);
                 Lamp(hearth.transform, new Vector3(0f, 0.8f, 0.3f), 6f, 1.8f, true);
                 var w = new GameObject("Warmth"); w.transform.SetParent(hearth.transform, false); w.AddComponent<WarmthSource>().radius = 3f;
             }
-            var chest = Kit("FK_HutChest", t, new Vector3(1.8f, 0.1f, 0.9f), -90f, 1f, false);
+            var chest = Kit("GK_CabinChest", t, new Vector3(1.8f, 0.1f, 0.9f), -90f, 1f, false);
             if (chest != null) Service(chest.transform, UI.StorageWindow.ServiceId, 2.2f);
             var roof = new GameObject("Under the Roof"); roof.transform.SetParent(t, false); roof.transform.localPosition = new Vector3(0f, 1.5f, 0f);
             roof.AddComponent<BoxCollider>().size = new Vector3(4.8f, 3f, 3.8f);

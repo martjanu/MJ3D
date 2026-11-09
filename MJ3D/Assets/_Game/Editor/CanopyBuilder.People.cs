@@ -224,7 +224,7 @@ namespace Ashvale.EditorTools
             CampPeople.Clear();
             string spar = "Spar with me?";
             CampPeople.Add(Person(CanopyStory.Bram, "Bram Coldwater", "Leader of the camp", "V5_ww_traveller", Graph("dlg_c10_bram",
-                N("start", "So. The fourth villain, a kilometre up a tree. Welcome to the camp. Nobody here knows you, and half of them think you're a story. Go round and introduce yourself to everyone. And the smith at the armoury's been asking after you — says he knows you.", true,
+                N("start", "So. {Epithet}, a kilometre up a tree. Welcome to the camp. Nobody here knows you, and half of them think you're a story. Go round and introduce yourself to everyone. And the smith at the armoury's been asking after you — says he knows you.", true,
                     When(QS(CanopyStory.QuestIntroduce, QuestState.Unavailable)),
                     Ch("I'll go round.", null, null, E(EffectKind.StartQuest, CanopyStory.QuestIntroduce), E(EffectKind.StartQuest, CanopyStory.QuestGarrick), Set(CanopyStory.MetPrefix + "bram"))),
                 N("news4", "Vaelor's timing, Fenn's boats, Aldren's patrols. Ha. For the first time this looks like a plan and not a wish.", true,
@@ -336,7 +336,7 @@ namespace Ashvale.EditorTools
                 HealerShop, 7f, "c10_healer", "at the healer's shelf", 21f, "c10_huts", "asleep"));
 
             CampPeople.Add(Person(CanopyStory.Kip, "Kip", "Runner and scout", "V5_c10_kip", Graph("dlg_c10_kip",
-                Meet("kip", "You're HIM. The fourth villain! Can you really fold the air? Can you do it now? ...Later? Promise?", Bye("Later.")),
+                Meet("kip", "You're HIM. {Epithet}! Can you really fold the air? Can you do it now? ...Later? Promise?", Bye("Later.")),
                 N("news", "You're running the news? I'm the runner! ...Fine, you run it, I'll run next to you. Faster than you, though.", true,
                     When(QS(CanopyStory.QuestNews, QuestState.Active)), Bye()),
                 N("hello", "I've been down to the deep branches twice. Three times. Don't tell Bram.", true, null, Bye())),

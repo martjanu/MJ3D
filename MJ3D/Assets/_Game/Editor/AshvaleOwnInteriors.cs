@@ -146,7 +146,7 @@ namespace Ashvale.EditorTools
             var wallMap = new Dictionary<Renderer, List<Renderer>>();
             // a re-run: our earlier pieces go, the switched-off Kenney ones are fitted again
             var all = new List<Transform>(bi.GetComponentsInChildren<Transform>(true));
-            foreach (var t in all) if (t != null && t.name.EndsWith(OwnTag) && t.parent != bi.transform && t.GetComponentInParent<BuildingInterior>(true) == bi)
+            foreach (var t in all) if (t != null && (t.name.EndsWith(OwnTag) || t.name.EndsWith(OwnTag + " [knocked]")) && t.parent != bi.transform && t.GetComponentInParent<BuildingInterior>(true) == bi)
                 {
                     foreach (var r in t.GetComponentsInChildren<Renderer>(true)) wallMap[r] = null;
                     Object.DestroyImmediate(t.gameObject);

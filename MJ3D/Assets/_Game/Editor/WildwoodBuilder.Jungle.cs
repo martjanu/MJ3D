@@ -27,7 +27,7 @@ namespace Ashvale.EditorTools
         public const string JungleDir = "Assets/_Game/Scenes/Chapter11 Jungle", JunglePath = JungleDir + "/Jungle.unity";
         const string JungleMatDir = "Assets/_Game/Materials/Jungle", JungleEnemyDir = "Assets/_Game/Data/Enemies/Jungle", JungleItemDir = "Assets/_Game/Data/Items/Jungle";
         const float JHalf = JungleMap.Half;
-        static Material mJGround, mJMud, mJWater, mJRuin, mJDeep;
+        static Material mJGround, mJWater, mJRuin;
 
         static Vector3 JungleOrigin(int region) => JungleMap.Origin(region);
         static Vector3[] JungleRoute(int region) => JungleMap.Route(region);
@@ -69,8 +69,7 @@ namespace Ashvale.EditorTools
             Vector3 capAt = JungleOrigin(AssaultStory.HighForest) + new Vector3(-60f, -28f, JHalf + 900f);
             var lake = BuilderUtil.Shape(PrimitiveType.Plane, "Crown Mere", mgrGo.transform, capAt + new Vector3(0f, -0.2f, -200f), new Vector3(200f, 1f, 160f), mJWater, false, null, true);
             lake.isStatic = true;
-            var island = BuilderUtil.Shape(PrimitiveType.Cylinder, "Island", mgrGo.transform, capAt + Vector3.down * 0.6f, new Vector3(640f, 1f, 640f), mJGround, false, null, true);
-            island.isStatic = true;
+            AssaultKitSetup.Piece("AK_Island", mgrGo.transform, capAt + Vector3.up * 0.4f, Quaternion.identity, new Vector3(320f, 1f, 320f));
             var capital = CapitalShape.Build(mgrGo.transform, capAt, false);
 
             Physics.SyncTransforms();
@@ -103,10 +102,9 @@ namespace Ashvale.EditorTools
 
         static void JungleMaterials()
         {
+            AssaultKitSetup.Run();   // Chapter XI's own kit (Blender/tools/assault_kit.py)
             mJGround = BuilderUtil.LitMaterial(JungleMatDir + "/JG Ground.mat", new Color(0.2f, 0.27f, 0.13f), 0.05f);
-            mJMud = BuilderUtil.LitMaterial(JungleMatDir + "/JG Mud.mat", new Color(0.27f, 0.21f, 0.14f), 0.25f);
             mJWater = BuilderUtil.LitMaterial(JungleMatDir + "/JG Water.mat", new Color(0.16f, 0.22f, 0.15f), 0.92f);
-            mJDeep = BuilderUtil.LitMaterial(JungleMatDir + "/JG River.mat", new Color(0.18f, 0.25f, 0.2f), 0.9f);
             mJRuin = BuilderUtil.LitMaterial(JungleMatDir + "/JG Ruin Stone.mat", new Color(0.42f, 0.44f, 0.36f), 0.1f);
         }
 
@@ -243,7 +241,8 @@ namespace Ashvale.EditorTools
             var paths = new List<Vector3[]> { route };
             var keepClear = new List<Vector4>();
             foreach (var p in route) keepClear.Add(new Vector4(p.x, p.z, 9f, 0f));
-            for (int i = 0; i + 1 < route.Length; i++) Strip(t, "Trail", route[i] + Vector3.up * 0.02f, route[i + 1] + Vector3.up * 0.02f, 3f, mJMud, false);
+            var trail = new GameObject("Trail").transform; trail.SetParent(t, false);
+            for (int i = 0; i + 1 < route.Length; i++) MudWay(trail, route[i], route[i + 1], 3f, 14000 + index * 100 + i);
             var routeRoot = new GameObject("Route").transform; routeRoot.SetParent(t, false);
             var routeT = new Transform[route.Length];
             for (int i = 0; i < route.Length; i++) { routeT[i] = new GameObject("Stop " + i).transform; routeT[i].SetParent(routeRoot, false); routeT[i].localPosition = route[i]; }
@@ -263,7 +262,7 @@ namespace Ashvale.EditorTools
             }
             region.exit = new GameObject("Exit (next camp)").transform;
             region.exit.SetParent(t, false); region.exit.localPosition = route[route.Length - 1];
-            Kit("FK_CampRing", region.exit, Vector3.zero, 30f, 1f);
+            AKit("AK_CampRing", region.exit, Vector3.zero, 30f, 1f);
 
             var dens = go.AddComponent<JungleDens>();
             var denList = new List<JungleDens.Den>();
@@ -276,7 +275,8 @@ namespace Ashvale.EditorTools
             if (low)
             {
                 // the river down the west edge; they come ashore on its sandbank at the south-west corner
-                Strip(t, "River", new Vector3(-JHalf + 24f, 0.03f, -JHalf), new Vector3(-JHalf + 24f, 0.03f, JHalf), 36f, mJDeep, false);
+                var river = new GameObject("River").transform; river.SetParent(t, false);
+                for (float z = -JHalf + 20f; z < JHalf; z += 40f) AKit("AK_RiverReach", river, new Vector3(-JHalf + 24f, 0.03f, z), 0f, 1f);   // 36 m wide, 40 m a piece
                 Box("River Bank", t, new Vector3(-JHalf + 4f, 2f, 0f), new Vector3(4f, 4f, JHalf * 2f), null, wallLayer);   // too deep to swim the far side
                 Water(t, new Vector3(-JHalf + 24f, 0f, 0f), new Vector2(17f, JHalf), true);
                 growthClear.Add(new Vector4(-JHalf + 24f, 0f, 19f, JHalf));
@@ -284,8 +284,7 @@ namespace Ashvale.EditorTools
                 region.sandbank.SetParent(t, false);
                 region.sandbank.localPosition = new Vector3(-JHalf + 46f, 0f, -290f);
                 region.sandbank.localRotation = Quaternion.Euler(0f, 90f, 0f);   // facing out of the river, east
-                var sand = BuilderUtil.Shape(PrimitiveType.Cylinder, "Sandbank", t, t.TransformPoint(new Vector3(-JHalf + 44f, 0.02f, -290f)), new Vector3(16f, 0.02f, 22f), mSand != null ? mSand : mJMud, false);
-                sand.isStatic = true;
+                AKit("AK_Sandbank", t, new Vector3(-JHalf + 44f, 0.02f, -290f), 0f, 1f);   // 16 x 22 m
                 keepClear.Add(new Vector4(-JHalf + 44f, -290f, 14f, 0f));
                 // swamp pools along the way: wading water, reeds; crocodiles in the river and the big pools, leeches in the small
                 var pools = new[] { new Vector3(-60f, 0f, -200f), new Vector3(90f, 0f, -110f), new Vector3(-110f, 0f, 10f), new Vector3(60f, 0f, 120f), new Vector3(-30f, 0f, 220f), new Vector3(160f, 0f, -300f) };
@@ -293,12 +292,12 @@ namespace Ashvale.EditorTools
                 {
                     var p = pools[i];
                     float rx = 14f + (i % 3) * 5f, rz = 10f + (i % 2) * 6f;
-                    var pool = BuilderUtil.Shape(PrimitiveType.Cylinder, "Swamp Pool " + i, t, t.TransformPoint(p + Vector3.up * 0.03f), new Vector3(rx * 2f, 0.01f, rz * 2f), mJWater, false);
-                    pool.isStatic = true;
+                    var pool = AssaultKitSetup.Piece("AK_SwampPool", t, p + Vector3.up * 0.03f, Quaternion.identity, new Vector3(rx, 1f, rz));   // radius 1, scaled
+                    if (pool != null) pool.name = "Swamp Pool " + i;
                     Water(t, p, new Vector2(rx, rz), false);
                     growthClear.Add(new Vector4(p.x, p.z, rx + 1f, rz + 1f));
-                    for (int k = 0; k < 10; k++) { float a = k * Mathf.PI * 2f / 10f; Kit(k % 2 == 0 ? "FK_Reeds" : "FK_Cattails", t, p + new Vector3(Mathf.Sin(a) * (rx + 0.6f), 0f, Mathf.Cos(a) * (rz + 0.6f)), k * 37f, 1.2f); }
-                    Kit("FK_Lilypads", t, p + new Vector3(2f, 0.04f, 1f), i * 50f, 1.4f);
+                    for (int k = 0; k < 10; k++) { float a = k * Mathf.PI * 2f / 10f; AKit(k % 2 == 0 ? "AK_Papyrus" : "AK_Rushes", t, p + new Vector3(Mathf.Sin(a) * (rx + 0.6f), 0f, Mathf.Cos(a) * (rz + 0.6f)), k * 37f, 1.2f); }
+                    AKit("AK_LotusPads", t, p + new Vector3(2f, 0.04f, 1f), i * 50f, 1.4f);
                     if (i % 2 == 0) Den("croc_pool_" + i, JungleCreature.Kind.Crocodile, p, 1);
                     else Den("leech_pool_" + i, JungleCreature.Kind.Leech, p, 3);
                     Den("mosq_pool_" + i, JungleCreature.Kind.Mosquito, p + new Vector3(rx + 6f, 0f, 0f), 4, true);
@@ -323,13 +322,13 @@ namespace Ashvale.EditorTools
                     for (int k = 0; k < 6; k++)
                     {
                         float a = k * Mathf.PI * 2f / 6f;
-                        var col = KeepPiece("KW_Column", t, c + new Vector3(Mathf.Sin(a) * 9f, 0f, Mathf.Cos(a) * 9f), k * 23f, k % 3 == 0 ? 0.55f : 1f);
+                        var col = AKit("AK_RuinPillar", t, c + new Vector3(Mathf.Sin(a) * 9f, 0f, Mathf.Cos(a) * 9f), k * 23f, k % 3 == 0 ? 0.6f : 1f);
                         if (col != null && k % 3 == 1) col.transform.localRotation = Quaternion.Euler(84f, k * 40f, 0f);   // fallen
                         if (col != null && k % 3 != 1) Solid(col, new Vector3(1.4f, 4f, 1.4f));
                     }
-                    Kit("FK_Stones", t, c + new Vector3(3f, 0f, -2f), i * 40f, 1.6f);
-                    Kit("FK_Boulder", t, c + new Vector3(-4f, 0f, 4f), i * 70f, 1.2f);
-                    Kit("FK_MossPatch", t, c, 0f, 2f);
+                    AKit("AK_RuinStones", t, c + new Vector3(3f, 0f, -2f), i * 40f, 1.6f);
+                    AKit("AK_RuinBlock", t, c + new Vector3(-4f, 0f, 4f), i * 70f, 1.2f);
+                    AKit("AK_MossMound", t, c, 0f, 2f);
                     Den("beetle_ruin_" + i, JungleCreature.Kind.Beetle, c + new Vector3(0f, 0f, 14f), 2 + i % 2);
                 }
                 JungleFindAt(t, "note_ruin_1", ruins[0] + new Vector3(0f, 0f, 2f), new[] { AssaultStory.RuinNote1 }, new[] { 1 }, "A carving under the moss. You take a rubbing of it.", false);
@@ -345,7 +344,7 @@ namespace Ashvale.EditorTools
                 region.ridge.SetParent(t, false);
                 region.ridge.localPosition = route[JungleMap.RidgeStop];
                 region.ridge.localRotation = Quaternion.identity;   // facing north, over the lake
-                Kit("FK_RockHill", t, route[5] + new Vector3(-30f, 0f, -14f), 90f, 1.2f);   // beside the lookout, never in front of it
+                AKit("AK_RidgeRock", t, route[5] + new Vector3(-30f, 0f, -14f), 90f, 1.2f);   // beside the lookout, never in front of it
                 keepClear.Add(new Vector4(route[5].x, route[5].z, 16f, 0f));
             }
             dens.SetDens(denList.ToArray());
@@ -356,21 +355,28 @@ namespace Ashvale.EditorTools
             return region;
         }
 
-        static GameObject KeepPiece(string name, Transform parent, Vector3 local, float yaw, float scale)
+        /// <summary>A piece of Chapter XI's own kit (Blender/tools/assault_kit.py, Art/Resources/Assault).</summary>
+        static GameObject AKit(string name, Transform parent, Vector3 local, float yaw, float scale, bool isStatic = true)
+            => AssaultKitSetup.Piece(name, parent, local, yaw, scale, isStatic);
+
+        /// <summary>A trodden mud way from <paramref name="a"/> to <paramref name="b"/> (local), <paramref name="w"/> wide:
+        /// mud patches laid along it, overlapping, each a little turned.</summary>
+        static void MudWay(Transform parent, Vector3 a, Vector3 b, float w, int seed)
         {
-            var src = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Keep/" + name + ".fbx");
-            if (src == null) return null;
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(src, parent);
-            go.transform.localPosition = local; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); go.transform.localScale = Vector3.one * scale;
-            go.isStatic = true;
-            return go;
+            Vector3 d = b - a; d.y = 0f; float len = d.magnitude; if (len < 0.1f) return;
+            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg - 90f, s = w / 3.6f;   // the patch: 5.2 m along its X, 3.6 m across
+            int n = Mathf.Max(1, Mathf.CeilToInt(len / (4f * s)));
+            var rng = new System.Random(seed);
+            for (int i = 0; i <= n; i++)
+                AKit("AK_MudPatch", parent, new Vector3(a.x, 0f, a.z) + d * (i / (float)n) + Vector3.up * (0.015f + i % 3 * 0.004f),
+                     yaw + (float)(rng.NextDouble() * 16 - 8), s * (0.9f + (float)rng.NextDouble() * 0.25f));
         }
 
         /// <summary>A camp: a ring of stones with a fire (out until the first night's camp is made), log seats, the
         /// <see cref="JungleCamp"/> to open its menu.</summary>
         static Transform JungleCampAt(Transform parent, Vector3 local, int talk, bool firstNight)
         {
-            var g = Kit("FK_CampRing", parent, local, 20f, 1f, false);
+            var g = AKit("AK_CampRing", parent, local, 20f, 1f, false);
             if (g == null) g = new GameObject("Camp");
             g.name = "Camp";
             g.layer = interactLayer;
@@ -378,15 +384,15 @@ namespace Ashvale.EditorTools
             var camp = g.AddComponent<JungleCamp>(); camp.talk = talk;
             var fire = Ashvale.Canopy.CanopyFire.Add(g.transform, g.transform.position + Vector3.up * 0.15f, 0.5f, 0.7f, true, true);
             fire.gameObject.SetActive(!firstNight);
-            Kit("FK_FallenLog", parent, local + new Vector3(2.6f, 0f, 0.6f), 80f, 0.8f);
-            Kit("FK_FallenLog", parent, local + new Vector3(-2.4f, 0f, 1.2f), 110f, 0.8f);
-            Kit("FK_LogPile", parent, local + new Vector3(0.8f, 0f, -2.6f), 20f, 0.6f);
+            AKit("AK_SeatLog", parent, local + new Vector3(2.6f, 0f, 0.6f), 80f, 1f);
+            AKit("AK_SeatLog", parent, local + new Vector3(-2.4f, 0f, 1.2f), 110f, 1f);
+            AKit("AK_Firewood", parent, local + new Vector3(0.8f, 0f, -2.6f), 20f, 1f);
             return g.transform;
         }
 
         static void JungleFindAt(Transform parent, string id, Vector3 local, string[] items, int[] counts, string message, bool chest)
         {
-            var g = chest ? Kit("FK_HutChest", parent, local, local.x * 7f % 360f, 1f, false) : Kit("FK_Fern", parent, local, local.z * 5f % 360f, 0.8f, false);
+            var g = chest ? AKit("AK_Cache", parent, local, local.x * 7f % 360f, 1f, false) : AKit("AK_FeverLeaf", parent, local, local.z * 5f % 360f, 1.2f, false);
             if (g == null) { g = new GameObject("Find"); g.transform.SetParent(parent, false); g.transform.localPosition = local; }
             g.name = "Find " + id;
             g.layer = interactLayer;
@@ -419,15 +425,15 @@ namespace Ashvale.EditorTools
 
         // ================================================================= the green
 
-        /// <summary>The jungle's trees: giants (the canopy kit's trunk, a crown on top, vines down it) among the forest kit's
-        /// ancients and oaks; thick, but off the trail, the camps and the ruins. Each trunk blocks the way.</summary>
+        /// <summary>The jungle's trees: kapok giants (a buttressed trunk, a crown on top, lianas down it) among strangler figs,
+        /// rubber trees, cecropias and palms; thick, but off the trail, the camps and the ruins. Each trunk blocks the way.</summary>
         static void JungleTrees(Transform parent, int index, List<Vector3[]> paths, List<Vector4> keepClear)
         {
             var f = new GameObject("Trees").transform; f.SetParent(parent, false);
             var rng = new System.Random(11000 + index);
-            var trunkSrc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_Trunk.fbx");
-            var crownSrc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/" + (index == AssaultStory.Lowlands ? "CK_CrownDark" : "CK_Crown") + ".fbx");
-            var vineSrc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Resources/Canopy/CK_Vines.fbx");
+            var trunkSrc = AssetDatabase.LoadAssetAtPath<GameObject>(AssaultKitSetup.Dir + "/AK_GiantTrunk.fbx");
+            var crownSrc = AssetDatabase.LoadAssetAtPath<GameObject>(AssaultKitSetup.Dir + "/" + (index == AssaultStory.Lowlands ? "AK_GiantCrownDark" : "AK_GiantCrown") + ".fbx");
+            var vineSrc = AssetDatabase.LoadAssetAtPath<GameObject>(AssaultKitSetup.Dir + "/AK_Lianas.fbx");
             float trunkH = Height(trunkSrc);
             int want = index == AssaultStory.Lowlands ? 1300 : 1500, n = 0, giants = 0;
             for (int i = 0; i < want * 6 && n < want; i++)
@@ -460,12 +466,12 @@ namespace Ashvale.EditorTools
                 }
                 else
                 {
-                    string kind = rng.NextDouble() < 0.35 ? "FK_AncientTree" : rng.NextDouble() < 0.5 ? "FK_Oak" : "FK_OakB";
-                    tree = Kit(kind, f, p, (float)rng.NextDouble() * 360f, 0.9f + (float)rng.NextDouble() * 0.5f);
+                    string kind = rng.NextDouble() < 0.35 ? "AK_StranglerFig" : rng.NextDouble() < 0.5 ? "AK_RubberTree" : rng.NextDouble() < 0.5 ? "AK_Cecropia" : "AK_Palm";
+                    tree = AKit(kind, f, p, (float)rng.NextDouble() * 360f, 0.9f + (float)rng.NextDouble() * 0.5f);
                     if (tree == null) continue;
                     var col = new GameObject("Trunk"); col.transform.SetParent(tree.transform, false); col.transform.localPosition = Vector3.up * 1.5f;
                     col.layer = wallLayer; col.isStatic = true;
-                    var cap = col.AddComponent<CapsuleCollider>(); cap.radius = kind == "FK_AncientTree" ? 1.3f : 0.4f; cap.height = 3f;
+                    var cap = col.AddComponent<CapsuleCollider>(); cap.radius = kind == "AK_StranglerFig" ? 1.6f : kind == "AK_RubberTree" ? 0.4f : 0.25f; cap.height = 3f;
                     Canopy(tree, kind);
                 }
                 n++;
@@ -493,33 +499,33 @@ namespace Ashvale.EditorTools
         {
             var f = new GameObject("Undergrowth").transform; f.SetParent(parent, false);
             var rng = new System.Random(12000 + index);
-            string[] kinds = index == AssaultStory.Lowlands ? new[] { "FK_Fern", "FK_Fern", "FK_BushThick", "FK_TallGrass", "FK_Reeds", "FK_Bush", "FK_HollowLog", "FK_Mushrooms" }
-                                                            : new[] { "FK_Fern", "FK_Fern", "FK_BushThick", "FK_Bush", "FK_Bracken", "FK_FallenLog", "FK_Rock", "FK_Mushrooms" };
+            string[] kinds = index == AssaultStory.Lowlands ? new[] { "AK_Monstera", "AK_ElephantEar", "AK_BananaPlant", "AK_Heliconia", "AK_Papyrus", "AK_ElephantEar", "AK_RotLog", "AK_BracketFungus" }
+                                                            : new[] { "AK_Monstera", "AK_Monstera", "AK_BananaPlant", "AK_ElephantEar", "AK_Heliconia", "AK_FallenTrunk", "AK_MossRock", "AK_BracketFungus" };
             int want = 1400, n = 0;
             for (int i = 0; i < want * 4 && n < want; i++)
             {
                 var p = new Vector3((float)(rng.NextDouble() * 2 - 1) * (JHalf - 3f), 0f, (float)(rng.NextDouble() * 2 - 1) * (JHalf - 3f));
                 if (Blocked(p, paths, keepClear, 2.2f) || InPool(p)) continue;
                 var k = kinds[rng.Next(kinds.Length)];
-                if (Kit(k, f, p, (float)rng.NextDouble() * 360f, 1f + (float)rng.NextDouble() * 1.2f) != null) n++;
+                if (AKit(k, f, p, (float)rng.NextDouble() * 360f, 1f + (float)rng.NextDouble() * 1.2f) != null) n++;
             }
         }
 
         /// <summary>The ground growth (GPU-instanced, <see cref="GroundGrowth"/>) over the whole of a jungle region: thick
-        /// bracken, sedge, wild grass and moss; off the trail, the camps and the water.</summary>
+        /// ground ferns, swamp grass, jungle grass and leaf litter; off the trail, the camps and the water.</summary>
         static void JungleGrowth(Transform parent, int index, List<Vector3[]> paths, List<Vector4> keepClear)
         {
-            string[] names = { "FK_Bracken", "FK_Sedge", "FK_GrassWild", "FK_MossPatch", "FK_ShrubLow", "FK_Sapling", "FK_GrassTuft" };
+            string[] names = { "AK_GroundFern", "AK_SwampGrass", "AK_JungleGrass", "AK_LeafLitter", "AK_Seedling", "AK_PalmSapling", "AK_Tuft" };
             int[] mix = index == AssaultStory.Lowlands ? new[] { 18, 26, 14, 12, 6, 3, 10 } : new[] { 26, 6, 12, 18, 10, 6, 8 };
             var kinds = new List<GroundGrowth.Kind>(); var map = new int[names.Length];
             for (int k = 0; k < names.Length; k++)
             {
                 map[k] = -1;
-                var src = AssetDatabase.LoadAssetAtPath<GameObject>(ForestKitSetup.Dir + "/" + names[k] + ".fbx");
+                var src = AssetDatabase.LoadAssetAtPath<GameObject>(AssaultKitSetup.Dir + "/" + names[k] + ".fbx");
                 var mf = src != null ? src.GetComponentInChildren<MeshFilter>() : null; var mr = src != null ? src.GetComponentInChildren<MeshRenderer>() : null;
                 if (mf == null || mr == null) continue;
                 map[k] = kinds.Count;
-                kinds.Add(new GroundGrowth.Kind { name = names[k], mesh = mf.sharedMesh, materials = mr.sharedMaterials, shadows = names[k] == "FK_Bracken" || names[k] == "FK_ShrubLow" || names[k] == "FK_Sapling" });
+                kinds.Add(new GroundGrowth.Kind { name = names[k], mesh = mf.sharedMesh, materials = mr.sharedMaterials, shadows = names[k] == "AK_GroundFern" || names[k] == "AK_Seedling" || names[k] == "AK_PalmSapling" });
             }
             if (kinds.Count == 0) { growthClear.Clear(); return; }
             int sum = 0; foreach (var w in mix) sum += w;
