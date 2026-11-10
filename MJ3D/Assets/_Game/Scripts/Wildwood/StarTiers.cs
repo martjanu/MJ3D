@@ -28,6 +28,9 @@ namespace Ashvale.Wildwood
 
         /// <summary>These tiers apply (Chapter VII); Chapter IX keeps the search as it was built.</summary>
         public static bool On => !WildwoodStory.Ch9;
+        /// <summary>Chapter VII: the stars cross into the next region whole (the user, 2026-11-10: "you may go on, only
+        /// the stars go with you"; before that half of them came along). Running for the next region shakes nobody off.</summary>
+        public const float RegionKeep = 1f;
 
         static int I(int stars) => Mathf.Clamp(stars, 0, 5);
 

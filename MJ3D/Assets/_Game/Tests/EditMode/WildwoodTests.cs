@@ -59,6 +59,11 @@ namespace Ashvale.Tests
             s.NewRegion();
             Assert.AreEqual(2f, s.Value, 1e-4f);
             Assert.AreEqual(2f, s.RegionPeak, 1e-4f);
+            // Chapter VII: all of it crosses with him, and the new region's peak starts there
+            var hunted = Fresh(4f);
+            hunted.NewRegion(StarTiers.RegionKeep);
+            Assert.AreEqual(4f, hunted.Value, 1e-4f, "the stars go with him into the next region");
+            Assert.AreEqual(4f, hunted.RegionPeak, 1e-4f);
             var calm = Fresh(0f);
             calm.NewRegion();
             Assert.AreEqual(0f, calm.RegionPeak, "a region left at zero starts the next at zero (Nobody saw)");
@@ -290,6 +295,15 @@ namespace Ashvale.Tests
             Assert.IsTrue(ForestSounds.BirdDay(10f)); Assert.IsFalse(ForestSounds.BirdDay(22f)); Assert.IsTrue(ForestSounds.DawnChorus(6f)); Assert.IsFalse(ForestSounds.DawnChorus(12f));
             Assert.IsTrue(ForestSounds.FrogHours(21f)); Assert.IsFalse(ForestSounds.FrogHours(13f));
             for (float hr = 0f; hr < 24f; hr += 0.5f) Assert.IsFalse(ForestSounds.DeepNight(hr) && ForestSounds.BirdDay(hr), "no hour has both owls and day birds: " + hr);
+            // a walker's steps are heard only close by, louder the nearer; a cart only as it passes
+            Assert.AreEqual(0f, ForestSounds.StepLoudness(ForestSounds.StepsWithin + 1f));
+            Assert.Greater(ForestSounds.StepLoudness(2f), ForestSounds.StepLoudness(10f));
+            Assert.Less(RoadCart.HeardWithin, 40f);
+            // the way on to the next region is shut while he has any star (Chapter VII only)
+            Assert.IsTrue(RegionExit.StarsRefuse(1, true)); Assert.IsTrue(RegionExit.StarsRefuse(5, true));
+            Assert.IsFalse(RegionExit.StarsRefuse(0, true)); Assert.IsFalse(RegionExit.StarsRefuse(3, false), "Chapter IX's flight goes on with its stars");
+            // hunted, he doesn't mend (Chapter VII only)
+            Assert.IsTrue(WildwoodManager.HealthHeldBack(1, true)); Assert.IsFalse(WildwoodManager.HealthHeldBack(0, true)); Assert.IsFalse(WildwoodManager.HealthHeldBack(4, false));
             // the four marks stand in four different quarters of the old wood
             for (int i = 0; i < WildwoodMap.Marks.Length; i++)
                 for (int j = i + 1; j < WildwoodMap.Marks.Length; j++)

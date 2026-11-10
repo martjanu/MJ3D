@@ -51,6 +51,7 @@ namespace Ashvale.Wildwood
             var hero = Hero.Current;
             if (wm == null || hero == null || Cinematics.Cutscene.Active) return;
             Vector3 h = hero.transform.position;
+            Steps(h);
             if (!WildwoodStory.Ch9 && wm.Region >= WildwoodStory.Village) { Murmur(h); return; }
             var s = GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
@@ -114,6 +115,33 @@ namespace Ashvale.Wildwood
                 AudioDirector.Play(SfxKind.Horn, 0.7f, 1f, who != null ? who.transform.position : Around(h, 30f, 45f));
             }
             lastStars = stars;
+        }
+
+        /// <summary>People's steps are heard from this near (m): a hunter walking up on him can be heard coming.</summary>
+        public const float StepsWithin = 13f;
+        readonly System.Collections.Generic.Dictionary<int, float> nextStep = new System.Collections.Generic.Dictionary<int, float>();
+
+        /// <summary>How loud a walker's step is at this distance (plain rule, for the tests): nothing beyond
+        /// <see cref="StepsWithin"/>, loudest beside him.</summary>
+        public static float StepLoudness(float distance) => distance >= StepsWithin ? 0f : 0.32f * (1f - Mathf.Clamp01(distance / StepsWithin));
+
+        /// <summary>The footsteps of the people near him (not the animals: they go softly): the user, 2026-11-10.</summary>
+        void Steps(Vector3 h)
+        {
+            foreach (var x in HunterSenses.All)
+            {
+                if (x == null || x.IsBody || x.Ai == null || x.Ai.IsDead || x.GetComponent<WildAnimal>() != null) continue;
+                float d = Vector3.Distance(x.transform.position, h);
+                float loud = StepLoudness(d);
+                if (loud <= 0.01f) continue;
+                var agent = x.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                float speed = agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
+                if (speed < 0.5f) continue;
+                int id = x.GetInstanceID();
+                if (nextStep.TryGetValue(id, out float at) && Time.time < at) continue;
+                nextStep[id] = Time.time + Mathf.Clamp(1.7f / speed, 0.26f, 0.62f);   // a walk about two steps a second, a run faster
+                AudioDirector.Play(SfxKind.StepGrass, loud, Random.Range(0.82f, 0.95f), x.transform.position);
+            }
         }
 
         /// <summary>The hamlet: now and then a few low words from one of its people near him.</summary>

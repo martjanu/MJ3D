@@ -29,6 +29,8 @@ namespace Ashvale.Wildwood
                             BarricadePassed = "ch7_barricade_passed", HerbGiven = "ch7_herb_given", BogCrossed = "ch7_bog_crossed",
                             BellsDown = "ch7_bells_down", MarksFound = "ch7_marks_found";
         // steps along the way
+        /// <summary>He has looked the bridge's post over (its scene has played, or he was driven up to it with the hunt on him).</summary>
+        public const string PostSeen = "ch7_post_seen";
         public const string RaftBuilt = "ch7_raft_built", RaftNorthBank = "ch7_raft_north", GearGot = "ch7_warden_gear",
                             BarricadeOpen = "ch7_barricade_open", PathKnown = "ch7_path_known", MarkPrefix = "ch7_mark_", BellPrefix = "ch7_bell_";
         // things
@@ -106,7 +108,39 @@ namespace Ashvale.Wildwood
         /// usual). Running in it gives him away like anyone running.</summary>
         public const float DisguiseSeenWithin = 3.5f, DisguiseAwareness = 0.3f;
 
-        /// <summary>A road warden went down by the hero's hand with nobody looking: his gear is the hero's (once).</summary>
+        /// <summary>A road warden's four pieces go into what he carries (his pockets while he's out cold, his body when he's
+        /// dead): those the hero doesn't have yet. Taking them is the hero's own doing (the loot window).</summary>
+        public static void GearInto(Interaction.Corpse body, Hero hero)
+        {
+            if (body == null) return;
+            foreach (string id in WardenGear)
+            {
+                var d = Item(id);
+                if (d == null || Count(hero, id) > 0) continue;
+                bool there = false;
+                foreach (var it in body.Items) if (it != null && it.Definition == d) { there = true; break; }
+                if (!there) body.AddItem(new ItemInstance(d, 1));
+            }
+        }
+
+        /// <summary>All four pieces are in his bag or on him for the first time: he's told what they're for (once).</summary>
+        public static void NoticeGear(Hero hero)
+        {
+            if (hero == null || Has(GearGot)) return;
+            foreach (string id in WardenGear) if (Count(hero, id) <= 0 && !Wearing(hero, id)) return;
+            WildwoodStory.Mark(GearGot);
+            UIMessageEvent.Show("The cap, the tabard, the gloves, the boots. Near enough your size. Wearing all four, you're a road warden to anyone who doesn't look twice.", new Color(0.8f, 0.9f, 1f));
+        }
+
+        static bool Wearing(Hero hero, string id)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv == null || inv.Gear == null) return false;
+            return Worn(inv.Gear, WornSlot.Helmet) == id || Worn(inv.Gear, WornSlot.Chest) == id || Worn(inv.Gear, WornSlot.Gloves) == id || Worn(inv.Gear, WornSlot.Boots) == id;
+        }
+
+        /// <summary>(Before 2026-11-10 the gear was handed over the moment a warden went down unseen; kept for older callers.)
+        /// A road warden went down by the hero's hand with nobody looking: his gear is the hero's (once).</summary>
         public static void WardenDown(Hero hero)
         {
             if (hero == null || Has(GearGot)) return;

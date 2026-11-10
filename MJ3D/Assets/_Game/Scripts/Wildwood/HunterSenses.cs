@@ -137,6 +137,7 @@ namespace Ashvale.Wildwood
             {
                 nextThink = Time.time + Think;
                 if (RefusesTheBog(wm)) return;
+                if (CantGetAtHim(hero)) return;
                 if (hunts) Ai.DamageShare = StarTiers.On && wm != null && wm.Search != null ? StarTiers.Strength(wm.Search.Stars) : 1f;
                 Look(hero);
                 FindBodies(wm);
@@ -213,6 +214,37 @@ namespace Ashvale.Wildwood
             {
                 woken = true; WakeUp(); Awareness = 0.6f; lookAt = hero.transform.position; lookTimer = 2f;
                 return false;
+            }
+            return true;
+        }
+
+        float blockedUntil, blockedSaid;
+        /// <summary>How long a man who can't reach him stands off before he looks for a way again (s).</summary>
+        public const float StandOffSeconds = 9f;
+
+        /// <summary>The hero is somewhere this one's feet can't take him (across the Cleft's bar, the barricade, a gap): a
+        /// man with no bow doesn't stand pressed against the fence (the user, 2026-11-10: "it looks stupid, them leaning on
+        /// that bar"). He gives the chase up for a few breaths, falls back a few paces and shouts the others on; archers
+        /// stay and shoot. Then he looks for a way again.</summary>
+        bool CantGetAtHim(Hero hero)
+        {
+            if (Time.time < blockedUntil) return true;
+            if (blockedUntil > 0f) { blockedUntil = 0f; Ai.Passive = true; }   // (his own eyes again from here)
+            if (!Ai.IsAggro || hero == null || !hero.IsAlive || Ai.AltTarget != null || Ai.Definition == null || Ai.Definition.isRanged) return false;
+            var agent = Ai.Agent;
+            if (agent == null || !agent.enabled || !agent.isOnNavMesh || agent.pathPending || !agent.hasPath) return false;
+            if (agent.pathStatus == UnityEngine.AI.NavMeshPathStatus.PathComplete) return false;
+            if (agent.remainingDistance > 1.6f) return false;   // still on his way to the nearest he can get
+            Vector3 to = hero.transform.position - transform.position; to.y = 0f;
+            if (to.magnitude < Ai.Definition.attackRange + 1.5f) return false;   // near enough to strike anyway
+            blockedUntil = Time.time + StandOffSeconds;
+            Ai.Passive = true; Ai.GiveUp();
+            if (TryGetComponent(out HunterPatrol pat)) pat.FleeFrom(hero.transform.position, 1.6f);   // a few paces back from the fence
+            if (Kind != HunterKind.Hound && GetComponent<WildAnimal>() == null && Time.time >= blockedSaid)
+            {
+                blockedSaid = Time.time + 25f;
+                string who = Ai.Definition.displayName;
+                UIMessageEvent.Show(who + ": “He's on the far side! Round the other way — cut him off!”", new Color(1f, 0.7f, 0.5f));
             }
             return true;
         }
@@ -445,14 +477,47 @@ namespace Ashvale.Wildwood
             if (Ai.Agent != null && Ai.Agent.enabled && Ai.Agent.isOnNavMesh) Ai.Agent.ResetPath();
             if (anim != null) anim.KnockDown();
             Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.8f, 0.9f, transform.position);
-            UIMessageEvent.Show("Out cold. He'll be up in a few minutes — and shouting.", new Color(0.8f, 0.85f, 0.95f));
-            if (Kind == HunterKind.Guard) WildTasks.WardenDown(hero);   // his cap, tabard, gloves and boots (region 1's post)
+            UIMessageEvent.Show("Out cold. He'll be up in a few minutes — and shouting. Search him while he's down.", new Color(0.8f, 0.85f, 0.95f));
+            Pockets(hero);
             var prog = hero.GetComponent<HeroProgression>();
             if (prog != null && knockoutXp > 0) prog.GiveXp(knockoutXp, transform.position);
         }
 
+        // ---- a man out cold can be searched (the user, 2026-11-10: "knock a warden out and you can take all his things, but
+        // he isn't dead"): what he carries is rolled once, the first time he goes down; what the hero leaves is still his
+        // when he wakes, and all there is on him if he's killed later. A road warden's are his cap, tabard, gloves and boots.
+        readonly System.Collections.Generic.List<Items.ItemInstance> carried = new System.Collections.Generic.List<Items.ItemInstance>();
+        int carriedGold;
+        bool searchedOnce;
+        Interaction.Corpse pockets;
+
+        void Pockets(Hero hero)
+        {
+            if (GetComponent<WildAnimal>() != null) return;
+            pockets = GetComponent<Interaction.Corpse>();
+            if (pockets == null) pockets = gameObject.AddComponent<Interaction.Corpse>();
+            string who = (Ai.Definition != null ? Ai.Definition.displayName : "Hunter") + " (out cold)";
+            if (!searchedOnce)
+            {
+                searchedOnce = true;
+                pockets.Fill(Ai.Definition != null ? Ai.Definition.lootTable : null, who);
+                if (Kind == HunterKind.Guard) WildTasks.GearInto(pockets, hero);
+            }
+            else { pockets.Restore(carried, carriedGold); pockets.SetTitle(who); }
+            Remember();
+            pockets.Changed -= Remember; pockets.Changed += Remember;
+        }
+
+        /// <summary>What is on him now (kept through his waking and his death: the game rolls a dead man's loot afresh).</summary>
+        void Remember()
+        {
+            if (pockets == null) return;
+            carried.Clear(); carried.AddRange(pockets.Items); carriedGold = pockets.Gold;
+        }
+
         void Wake(Hero hero, WildwoodManager wm)
         {
+            if (pockets != null) { Remember(); pockets.Changed -= Remember; Destroy(pockets); pockets = null; if (Ai.Damageable != null) Ai.Damageable.SetTint(Color.white); }
             KnockedOut = false; BodyFound = false;
             Ai.enabled = true;
             Ai.Passive = true;
@@ -469,11 +534,24 @@ namespace Ashvale.Wildwood
             }
         }
 
+        /// <summary>A frame after he dies (his body's loot is rolled by then): a man searched while he was out has only what
+        /// was left on him; a warden killed outright carries his gear like any other.</summary>
+        System.Collections.IEnumerator DeadMansThings(Hero hero)
+        {
+            yield return null;
+            var body = GetComponent<Interaction.Corpse>();
+            if (body == null) yield break;
+            if (searchedOnce) body.Restore(carried, carriedGold);
+            else if (Kind == HunterKind.Guard) WildTasks.GearInto(body, hero);
+            pockets = null;
+        }
+
         void OnDied()
         {
             KnockedOut = false;
             var hero = Hero.Current;
-            if (Kind == HunterKind.Guard && hitByHero) WildTasks.WardenDown(hero);
+            if (pockets != null) { pockets.Changed -= Remember; }
+            StartCoroutine(DeadMansThings(hero));
             if (peaceful && hitByHero && WildwoodManager.Current != null && hero != null && hero.IsAlive) WildwoodManager.Current.ReportPeacefulKilled();
         }
     }

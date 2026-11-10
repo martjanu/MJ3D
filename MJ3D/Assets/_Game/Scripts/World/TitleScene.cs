@@ -30,6 +30,7 @@ namespace Ashvale.World
         bool still; Vector3 stillAt, stillLook;
         // a still view that doesn't breathe at all (Chapter VII: the fixed look down the great road)
         bool fixedView;
+        float fixedSince = -1f;
         /// <summary>Another component flies the camera (Chapter VI: TitlePitDescent).</summary>
         bool driven;
         Material treeMaterial;
@@ -705,7 +706,14 @@ namespace Ashvale.World
             if (cam == null || driven) return;
             if (still)
             {
-                if (fixedView) { cam.transform.position = stillAt; cam.transform.LookAt(stillLook); return; }
+                if (fixedView)
+                {
+                    // Chapter VII: no breathing sway, but a slow drift on over the forest toward the Greyspine
+                    if (fixedSince < 0f) fixedSince = Time.unscaledTime;
+                    WildwoodTitleView.Drift(Time.unscaledTime - fixedSince, out var eye, out var look);
+                    cam.transform.position = eye; cam.transform.LookAt(look);
+                    return;
+                }
                 float t = Time.unscaledTime;
                 cam.transform.position = stillAt + new Vector3(Mathf.Sin(t * 0.13f) * 0.35f, Mathf.Sin(t * 0.21f) * 0.12f, 0f);
                 cam.transform.LookAt(stillLook + new Vector3(Mathf.Sin(t * 0.09f) * 6f, 0f, 0f));

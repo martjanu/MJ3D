@@ -53,6 +53,7 @@ namespace Ashvale.EditorTools
             Lighting();
             var specs = MakeHunters();   // after the new scene, like the materials
             AnimalLoot(specs);
+            HunterLoot(specs);
             var mgr = new GameObject("Wildwood").AddComponent<WildwoodManager>();
             var dir = mgr.gameObject.AddComponent<SearchDirector>();
             mgr.gameObject.AddComponent<WildwoodWeather>();

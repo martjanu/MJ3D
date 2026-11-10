@@ -348,6 +348,55 @@ namespace Ashvale.Cinematics
 
     // ===================================================================== on the way
 
+    /// <summary>7.4b The bridge's post (the user, 2026-11-10: "near it, a scene: he sees the guard post, and the warden at
+    /// the bridge's end; he thinks he has to get past that bridge somehow; then the quest"). It plays the first time he
+    /// comes near the post with nobody after him. The wardens it shows are the real ones, held where they stand like
+    /// everyone else while a scene plays. When it ends the task is his (<see cref="WildTasks.QPost"/>): take a warden's
+    /// gear, and cross as one of them.</summary>
+    public class BridgePostScene : WildScene
+    {
+        protected override bool OnForestGround => true;
+        public const string SceneName = "The Bridge Post";
+        public static void Play() { Chain = false; Launch<BridgePostScene>("The Bridge Post"); }
+
+        protected override IEnumerator Run()
+        {
+            cs.Letterbox(true);
+            yield return null;
+            var hero = HeroHere();
+            Vector2 post = WildwoodMap.BridgePost, bridge = WildwoodMap.Bridge;
+            Vector3 postAt = R(post.x + 1f, post.y + 3f);            // between the two who stand there
+            Vector3 lipS = R(39.3f, bridge.y - 7f), lipN = R(40.9f, bridge.y + 7.2f);   // the bridge's two ends (the Cleft lies between)
+            Vector3 gate = lipN - Vector3.forward * 1f;
+            Vector3 dir = postAt - hero.position; dir.y = 0f;
+            dir = dir.sqrMagnitude > 0.01f ? dir.normalized : Vector3.forward;
+            Vector3 side = Vector3.Cross(Vector3.up, dir);
+            Face(hero, postAt);
+            // over his shoulder: the post up the road
+            StartCoroutine(cs.Shot(() => hero.position - dir * 3.4f + side * 1.3f + Up(2.3f), () => hero.position - dir * 2.6f + side * 1.1f + Up(2.1f), () => postAt + Up(1.4f), () => postAt + Up(1.4f), 44f, 38f, 5f, 0.003f));
+            yield return Cutscene.Wait(1.6f);
+            yield return cs.Say(heroName, "One bridge over the Cleft. And the watch sitting on it.", HeroPitch, 0.6f);
+            // the post itself: its hut, the two wardens who stand there day and night
+            StartCoroutine(cs.Shot(() => postAt + new Vector3(-2.5f, 3.4f, -12f), () => postAt + new Vector3(-2f, 3.0f, -10f), () => postAt + Up(1.3f), () => postAt + Up(1.3f), 40f, 36f, 6f, 0.003f));
+            yield return Cutscene.Wait(2.6f);
+            // along the bridge to its far end: the bar, and the man behind it
+            StartCoroutine(cs.Shot(() => lipS + new Vector3(0.9f, 1.9f, 1f), () => lipS + new Vector3(0.6f, 1.75f, 5f), () => gate + Up(1.15f), () => gate + Up(1.15f), 34f, 26f, 6.5f, 0.002f));
+            yield return Cutscene.Wait(1.4f);
+            yield return cs.Say(heroName, "A bar across the far end, and a man behind it who looks at every face.", HeroPitch, 0.6f);
+            yield return cs.Say(heroName, "He lifts it for his own without a second glance. Anyone in their cap and tabard.", HeroPitch, 0.7f);
+            // back to him, deciding
+            StartCoroutine(cs.Shot(() => hero.position + dir * 2.6f + side * 1.2f + Up(1.6f), () => hero.position + dir * 2.2f + side * 1.0f + Up(1.55f), () => hero.position + Up(1.3f), () => hero.position + Up(1.3f), 36f, 33f, 5f, 0.002f));
+            yield return cs.Say(heroName, "So I need a warden's gear. One of them, alone, where the others can't see.", HeroPitch, 0.9f);
+        }
+
+        protected override void Finish()
+        {
+            if (CutsceneGallery.Testing) return;
+            WildwoodStory.Mark(WildTasks.PostSeen);
+            WildTasks.Reach(WildTasks.QPost, null);
+        }
+    }
+
     /// <summary>7.5 A new region (the pines, the fen, the old wood): a look at it, then Varek Thorne, some hours behind,
     /// reading what the hero left there.</summary>
     public class RegionScene : WildScene

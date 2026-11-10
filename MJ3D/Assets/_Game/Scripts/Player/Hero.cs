@@ -51,6 +51,8 @@ namespace Ashvale.Player
 
         /// <summary>Multiplier for HP/mana/stamina regen (town and safe zones use higher values).</summary>
         public float RegenMultiplier { get; set; } = 1f;
+        /// <summary>No health comes back for now (Chapter VII: while he has any search star; set by its manager every frame).</summary>
+        public bool NoHealthRegen { get; set; }
         /// <summary>Multiplier for stamina coming back (Chapter XI: a fever slows it).</summary>
         public float StaminaRegenMultiplier { get; set; } = 1f;
         float baseAcceleration;
@@ -155,7 +157,7 @@ namespace Ashvale.Player
             float dt = Time.deltaTime;
             // underground only mana and stamina come back on their own; HP needs potions, food, a campfire or town
             bool underground = Ashvale.Dungeon.DungeonManager.Current != null && !InSafeZone;
-            Damageable.RegenMultiplier = underground ? 0f : RegenMultiplier;
+            Damageable.RegenMultiplier = underground || NoHealthRegen ? 0f : RegenMultiplier;
             Mana.Tick(dt, RegenMultiplier);
             UpdateLoad();
             UpdateRunning(dt);

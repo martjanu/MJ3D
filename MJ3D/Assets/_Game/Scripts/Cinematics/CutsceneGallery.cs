@@ -63,7 +63,7 @@ namespace Ashvale.Cinematics
             { "The Drip", "The Drip" }, { "The Rot", "The Rot" }, { "The Hungry", "The Hungry" }, { "The Bottom", "The Bottom" },
             { "In the Dark", "In the Dark" }, { "Nyx Stands", "Nyx Stands" }, { "Out", "Out" },
             { "Chapter VI ending screen", ChapterSixEndKey },
-            { "The Council", "The Council" }, { "Wanted", "Wanted" }, { "Across the River", "Across the River" }, { "Nyx's Map", "Nyx's Map" },
+            { "The Council", "The Council" }, { "Wanted", "Wanted" }, { "Across the River", "Across the River" }, { "Nyx's Map", "Nyx's Map" }, { "The Bridge Post", "The Bridge Post" },
             { "The Pinewood", "The Pinewood" }, { "The Fenmire", "The Fenmire" }, { "The Old Wood", "The Old Wood" }, { "The Fen Fire", "The Fen Fire" }, { "Varek Thorne", "Varek Thorne" },
             { "The Door in the Hill", "The Door in the Hill" }, { "The Letter", "The Letter" }, { "Over the Greyspine", "Over the Greyspine" },
             { "Chapter VII ending screen", "Over the Greyspine" },
@@ -345,6 +345,7 @@ namespace Ashvale.Cinematics
             Add("Wanted", "The Wildwood · the crossroads", "His face on the post, wardens on the road", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => WantedScene.Play()));
             Add("Across the River", "The Wildwood · the river", "By night, out of Vellmark with Nyx: across the water and in under the trees", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => FlightScene.Play()));
             Add("Nyx's Map", "The Wildwood · the River Road", "A map, a sealed letter, the words for their chief; then she goes her own way", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => NyxFarewellScene.Play()));
+            Add("The Bridge Post", "The Wildwood · the Cleft's bridge", "He looks the wardens' post over, and the bar at the bridge's far end", () => OnWildwood(Wildwood.WildwoodStory.Road, NearBridgePost, () => BridgePostScene.Play()));
             Add("The Pinewood", "The Wildwood · the pines", "The second region, and Varek Thorne reading his tracks", () => OnWildwood(Wildwood.WildwoodStory.Pines, null, () => RegionScene.Play(Wildwood.WildwoodStory.Pines)));
             Add("The Fenmire", "The Wildwood · the fen", "The third region; Varek loses him in the water, and finds the reeds", () => OnWildwood(Wildwood.WildwoodStory.Marsh, null, () => RegionScene.Play(Wildwood.WildwoodStory.Marsh)));
             Add("The Fen Fire", "The Wildwood · the fen, by night", "A hunting party's torch falls in the dry reeds, and the fen goes up", () => OnWildwood(Wildwood.WildwoodStory.Marsh, NearFenCamp, () => FenFireScene.Play()));
@@ -698,6 +699,15 @@ namespace Ashvale.Cinematics
             var f = Wildwood.FenFire.Current;
             if (f == null) return;
             GameSession.PlaceHero(f.CampWorld - Vector3.forward * 22f, 0f);
+        }
+
+        /// <summary>On the great road, some thirty metres short of the Cleft's bridge post, facing it.</summary>
+        static void NearBridgePost()
+        {
+            var wm = Wildwood.WildwoodManager.Current;
+            if (wm == null || wm.ActiveRegion == null) return;
+            Vector2 post = Wildwood.WildwoodMap.BridgePost;
+            GameSession.PlaceHero(Wildwood.WildwoodGround.At(wm.ActiveRegion, post.x - 6f, post.y - 30f), 10f);
         }
 
         static void NearVarek()

@@ -127,7 +127,8 @@ Chapter VII); 67 → Chapter VII.
   rung by a loaded game);
 - done 2026-11-10 (late): the review sheets rebuilt;
 - left: a full run of the chapter by hand, balance;
-- a question for the user: should the way out of a region refuse above one star? (Now it only refuses while a hunter
+- answered 2026-11-10, then changed the same night: the way out of a region is shut while he has any star.
+  The question was: should the way out of a region refuse above one star? (Now it only refuses while a hunter
   chases within 45 m.) And mounted wardens were replaced by runners on foot (the user's choice).
 
 The jobs as the user gave them:

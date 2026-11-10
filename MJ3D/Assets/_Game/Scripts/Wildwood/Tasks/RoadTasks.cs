@@ -1,4 +1,5 @@
 using Ashvale.Player;
+using Ashvale.World;
 using UnityEngine;
 
 namespace Ashvale.Wildwood
@@ -21,6 +22,14 @@ namespace Ashvale.Wildwood
             alder = s.Find(WildwoodMap.Alder); cleft = s.Find(WildwoodMap.Cleft);
         }
 
+        /// <summary>Somebody sees him or is after him.</summary>
+        static bool Hunted()
+        {
+            foreach (var h in HunterSenses.All)
+                if (h != null && !h.IsBody && (h.SeesHero || (h.Ai != null && h.Ai.IsAggro))) return true;
+            return false;
+        }
+
         /// <summary>(Not in the region's first moments: the hero is put at its start a frame or two after it wakes.)</summary>
         void OnEnable() => next = Time.time + 2f;
 
@@ -39,11 +48,23 @@ namespace Ashvale.Wildwood
                 else if (side > alder.width * 0.5f + 2f)
                     WildTasks.Finish(WildTasks.QRiver, WildTasks.RiverCrossed, "Across the Alder. The dogs will have to find their own way over.");
             }
+            WildTasks.NoticeGear(hero);
             if (!WildTasks.Has(WildTasks.PostPassed))
             {
                 float side = p.y - cleft.ZAt(p.x);
-                if (side < 0f && (p - WildwoodMap.BridgePost).magnitude < 42f)
-                    WildTasks.Reach(WildTasks.QPost, "One bridge over the Cleft, and the watch sitting on it, looking at every face. They wave their own through without a glance...");
+                float toPost = (p - WildwoodMap.BridgePost).magnitude;
+                if (side < 0f && toPost < 42f && !WildTasks.Has(WildTasks.PostSeen) && GameSession.Current != null
+                    && GameSession.Current.Quests.StateOf(WildTasks.QPost) == Quests.QuestState.Unavailable && !Cinematics.CutsceneGallery.Testing)
+                {
+                    // its scene, the first time he comes near with nobody after him: he looks the post over, and the task is his.
+                    // With the hunt on his heels there's no time to look: he gets the thought alone, once he's right up against it.
+                    if (!Hunted()) Cinematics.BridgePostScene.Play();
+                    else if (toPost < 16f)
+                    {
+                        WildwoodStory.Mark(WildTasks.PostSeen);
+                        WildTasks.Reach(WildTasks.QPost, "One bridge over the Cleft, and the watch sitting on it, a bar across its far end. They lift it for their own without a glance. In a warden's cap and tabard...");
+                    }
+                }
                 else if (side > cleft.width * 0.5f + 5f)
                     WildTasks.Finish(WildTasks.QPost, WildTasks.PostPassed, "Over the Cleft, under their noses.");
             }

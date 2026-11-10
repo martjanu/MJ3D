@@ -20,8 +20,8 @@ namespace Ashvale.EditorTools
         {
             Quest(WildTasks.QRiver, "The Alder", "The river is too deep and too fast to wade. Nyx's map says the deer know where to cross; and an old ferry landing is marked upstream. Get across.",
                   "", WildTasks.RiverCrossed, "Cross the Alder", 250);
-            Quest(WildTasks.QPost, "The Bridge Post", "One bridge crosses the Cleft, and the road wardens hold it: a bar across its far end, lifted only for their own. Anyone in their cap, tabard, gloves and boots would look like one of them, from a little way off.",
-                  "", WildTasks.PostPassed, "Get over the Cleft's bridge", 300);
+            Quest(WildTasks.QPost, "The Bridge Post", "One bridge crosses the Cleft, and the road wardens hold it: a bar across its far end, lifted only for their own. Take a warden down where the others can't see (a blow from behind knocks him out; or kill him), search him for his cap, tabard, gloves and boots, put them on, and walk up to the bar like a man with nothing to hide.",
+                  "", WildTasks.PostPassed, "Take a warden's gear and cross the Cleft's bridge as one of them", 300);
             Quest(WildTasks.QBridge, "Splitrock", "The rope bridge over Splitrock hangs in ribbons. Its ropes hold; it wants new planks, and rope to lash them down. Woodcutters would have both.",
                   "", WildTasks.BridgeMended, "Mend the rope bridge", 250);
             Quest(WildTasks.QBarricade, "The Barricade", "The woodcutters and the hunt have walled the valley and barred the gate from the far side. They won't open it for you. They would leave it for a bear: there's one denned in the eastern hills, and wild hives in the western meadow.",

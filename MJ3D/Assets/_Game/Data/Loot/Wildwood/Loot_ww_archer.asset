@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11119604b2f9cb84ca4d3e405595dca4, type: 3}
+  m_Name: Loot_ww_archer
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
+  goldMin: 4
+  goldMax: 14
+  entries:
+  - item: {fileID: 11400000, guid: 366b331bcfbfd9149b59f9b391d8b439, type: 2}
+    chance: 0.45
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: c8666596e88984f458e2ad98ed10af03, type: 2}
+    chance: 0.4
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
+    chance: 0.2
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 5cd32e7df9dcff24185cb5069b174f79, type: 2}
+    chance: 0.0125
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: f3bc748d9b824114587b362038407a57, type: 2}
+    chance: 0.0125
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: e2cacd282ae95da4b9f821865f565970, type: 2}
+    chance: 0.0125
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: e4c18412dab88594c87801226a5f91c9, type: 2}
+    chance: 0.0125
+    min: 1
+    max: 1
+  gearChance: 0
+  gearPool: []
+  luck: 0

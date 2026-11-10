@@ -5945,3 +5945,9 @@ From the user's own play the same night: the Alder could be walked across anywhe
 layer the NavMesh bake skips; fixed, the scene rebuilt), and hiding places are now hidden in real time with sleep as a
 choice of hours, not a forced hour behind a black screen (`HidingPlace.cs`). The day forest bed lost its owl-like
 synth notes, the forest's animal calls keep to day and night (`ForestSounds.cs`), and the river's loop is long and smooth.
+Then: all stars cross into the next region, spells can be changed anywhere in the Wildwood, far more to forage, the
+hunters drop food, coin and (rarely) skill books, carts and people are heard only close by, and the Chapter VII title
+camera drifts toward the mountains.
+Later still: a new cutscene, "The Bridge Post" (in the gallery), gives the post's task; a knocked-out man can be
+searched and stays alive; archers can hit a man on the bridge (rail walls removed, projectiles follow hilly ground);
+and a region's way out is shut while he has any star.

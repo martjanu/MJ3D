@@ -79,6 +79,8 @@ namespace Ashvale.Wildwood
             if (Current == this) Current = null;
             Survival.HeroDesertNeeds.ThirstOnly = false;
             AI.EnemyAI.GlobalDamageMultiplier = 1f;
+            Combat.Projectile.HugGround = false;
+            if (Hero.Current != null) Hero.Current.NoHealthRegen = false;
         }
 
         IEnumerator Start()
@@ -178,6 +180,7 @@ namespace Ashvale.Wildwood
             Trail.Break();
             LastKnownTime = 0f;
             if (Director != null) Director.RegionBegan(ActiveRegion);
+            Combat.Projectile.HugGround = ActiveRegion != null && ActiveRegion.terrain != null;   // on the hills arrows and spells follow the ground
             WaterEdge.Ensure(transform);       // drinking at any water he comes to
             ForageSpot.WatchWhatHeEats();      // (the pale caps)
         }
@@ -227,10 +230,15 @@ namespace Ashvale.Wildwood
                 }
             }
             seenFlag = false; firstSightFlag = false; InCover = false;
+            // hunted, he doesn't mend (the user, 2026-11-10: "with stars on me, my health doesn't come back"): Chapter VII only
+            if (hero != null) hero.NoHealthRegen = HealthHeldBack(Search.Stars, StarTiers.On);
             WordGetsRound(hero);
             if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
             if (Time.frameCount % 15 == 0) Persist();
         }
+
+        /// <summary>His health stays where it is (plain rule, for the tests): Chapter VII, with any star.</summary>
+        public static bool HealthHeldBack(int stars, bool chapterSeven) => chapterSeven && stars > 0;
 
         float nextWord;
         /// <summary>From three stars (<see cref="StarTiers"/>) the searchers hear where he is, however well he hid: closer
@@ -342,7 +350,7 @@ namespace Ashvale.Wildwood
                 if (prog != null) prog.GiveXp(UnseenRegionXp, hero.transform.position);
                 UIMessageEvent.Show("Not one of them saw you the whole way through.", new Color(0.8f, 0.9f, 1f));
             }
-            Search.NewRegion();
+            if (StarTiers.On) Search.NewRegion(StarTiers.RegionKeep); else Search.NewRegion();   // (Chapter IX keeps its half)
             if (s != null) s.Flags.SetNumber(WildwoodStory.RegionKey, next);
             persisted = -1;
             Activate(next);

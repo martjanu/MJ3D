@@ -126,10 +126,19 @@ namespace Ashvale.EditorTools
             if (span != null) span.transform.localScale = new Vector3(1f, 1f, 1.3f);
             var deck = BuilderUtil.Shape(PrimitiveType.Cube, "Bridge Deck", t, (a + b) * 0.5f + Vector3.down * 0.15f, new Vector3(3.6f, 0.3f, (b - a).magnitude + 1.5f), null, true, Quaternion.LookRotation(b - a), true);
             deck.GetComponent<Renderer>().enabled = false; deck.layer = groundLayer; deck.isStatic = true;
-            foreach (float side in new[] { -2.1f, 2.1f })
+            // (no unseen walls along its rails: they stood on the Wall layer from the boards' level up, so nobody off the
+            // bridge had a line of sight to a man on it and no archer ever loosed at him: the user, 2026-11-10. What keeps
+            // anyone from stepping off its sides onto the Cleft's banks, and so round the bar at its north end, is a strip of
+            // "not walkable" along each side instead: no collider, nothing in an arrow's or an eye's way.)
+            foreach (float side in new[] { -3.5f, 3.5f })
             {
-                var rail = BuilderUtil.Shape(PrimitiveType.Cube, "Bridge Rail", t, (a + b) * 0.5f + Quaternion.LookRotation(b - a) * new Vector3(side, 0.6f, 0f), new Vector3(0.3f, 1.6f, (b - a).magnitude + 1.5f), null, true, Quaternion.LookRotation(b - a), true);
-                rail.GetComponent<Renderer>().enabled = false; rail.layer = wallLayer; rail.isStatic = true;
+                var strip = new GameObject("No Walking bridge side").AddComponent<Unity.AI.Navigation.NavMeshModifierVolume>();
+                strip.gameObject.layer = groundLayer;   // (a surface skips modifier volumes whose layer isn't in its mask)
+                strip.transform.SetParent(t, false);
+                strip.transform.localPosition = (a + b) * 0.5f + Quaternion.LookRotation(b - a) * new Vector3(side, 0f, 0f);
+                strip.transform.localRotation = Quaternion.LookRotation(b - a);
+                strip.size = new Vector3(3.2f, 8f, (b - a).magnitude + 5f); strip.center = Vector3.zero;
+                strip.area = 1;   // Not Walkable
             }
             // the post at the bridge's south end: its hut, two wardens who stand there day and night
             Solid(Kit("FK_GuardPost", t, G(s, post.x + 7f, post.y - 3f), 270f, 1f), new Vector3(3.4f, 2.4f, 2.4f));

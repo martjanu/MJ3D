@@ -72,6 +72,9 @@ namespace Ashvale.Player
         void HandleTargetClicked(Collider c)
         {
             var d = c.GetComponentInParent<Damageable>();
+            // someone alive who can be searched (a man knocked out cold, Chapter VII): the click goes through his pockets;
+            // it's a blow only once there's nothing left on him
+            if (d != null && d.IsAlive && d.TryGetComponent(out Interaction.Corpse pockets) && !pockets.IsEmpty) { ClearTarget(); return; }
             if (d != null && d.IsAlive && !d.IsPlayer && !d.Friendly) target = d;
             else ClearTarget();   // clicked a corpse/chest/NPC: stop attacking
         }

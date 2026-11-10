@@ -220,3 +220,60 @@ Prisoner, PRW_Marks. Still to do: a full run of the chapter by hand, balance.
 - **The river sounded like a leaking pipe** (the user): `Sfx/WaterFlow` was a 1.9 s loop. It is a 24 s seamless loop
   now (filtered noise with the old recording mixed in low, same loudness). Not listened to by Claude: made and checked
   by its spectrum only; the user's ear decides.
+- **Leaving a region with stars** (the question that was open; the user, 2026-11-10): the way out stays open whatever
+  the stars (it still refuses only while a hunter chases within 45 m), but **all the stars cross with him**
+  (`StarTiers.RegionKeep` = 1; half of them came along before). Chapter IX keeps its half.
+- **Spells can be changed anywhere in Chapter VII** (the user, 2026-11-10): `SkillAssignPanel.InTown` counts the
+  Wildwood (not Chapter IX's Westlands, which run on the same manager). Before this they could not be changed in the
+  chapter at all: it has no town.
+
+## 2026-11-10 (late): six more notes from the user's play
+
+- **The bridges walked** in play after the river fix: the Cleft's bridge end to end with its bar up, the rope bridge
+  over Splitrock once mended. Both complete paths, the hero on the boards all the way.
+- **Food he couldn't find.** Region 1 had 19 forage spots on 700 x 700 m. Now 48 (34 berry bushes, 14 mushrooms);
+  region 2: 50, region 3: 33, region 4: 42. Other food: the animals' meat (cooked at a hidden camp), the huts'
+  stashes, and now the hunters.
+- **The hunters carry things** (`WildwoodBuilder.Food.cs`, `HunterLoot`; tables `Data/Loot/Wildwood/Loot_ww_*`): a
+  purse and rations by kind (bread, apples, salted fish, cooked meat, a waterskin, a potion now and then), and one of
+  the four Wildwood skill books at 3 to 5 % a kill. Only the dead give it up; a man knocked out keeps his. Hounds: none.
+- **Hooves and a creak from nowhere**: both were the road's carts, played wherever they were. Now only within 30 m of
+  the hero, louder the nearer (`RoadCart.HeardWithin`).
+- **People's footsteps**: hunters and travellers within 13 m are heard walking (`ForestSounds.Steps`), louder the
+  nearer; not the animals.
+- **The title's camera** drifts on over the forest toward the Greyspine at 1.5 m/s for 900 m, easing to a stop
+  (`WildwoodTitleView.Drift`); it stood still before (backlog 67).
+
+## 2026-11-10 (night): the bridge post's scene, searching a man out cold, shots on the hills, the way out
+
+- **"The Bridge Post"** (the user): the first time he comes within 42 m of the Cleft's post with nobody after him, a
+  scene: over his shoulder to the post, the post itself, along the bridge to the bar and the warden behind it, then his
+  decision ("So I need a warden's gear..."). When it ends the task is his (`q_ch7_post`, its text now says how: take a
+  warden down unseen, search him for the four pieces, wear them, walk up to the bar). `BridgePostScene` in
+  `WildwoodCutscenes.cs`, triggered by `RoadTasks`, flag `ch7_post_seen`; in the Cutscene Gallery ("The Bridge Post").
+  With the hunt on him there is no scene: the thought and the task come when he is right up against the post. A save
+  that already has the task does not get the scene.
+- **A man knocked out can be searched** (the user: "you can take all his things, but he isn't dead"). `HunterSenses`:
+  out cold, he carries a loot window ("... (out cold)"): his purse and rations, and a road warden's cap, tabard, gloves
+  and boots (they were handed over automatically before). What is left on him is still his when he wakes, and all there
+  is on his body if he is killed later (no second roll). A click on him searches him; it is a blow only once nothing is
+  left on him (`PlayerCombat`). A warden killed outright has the gear on his body.
+- **Nobody could hit him on the bridge** (the user). Two causes. The Cleft bridge had unseen Wall boxes along its rails
+  from the boards up: no line of sight to a man on it, so no archer loosed. Removed (the deck's edge is the NavMesh's
+  edge). And projectiles flew dead level from the shooter's height, so on slopes they passed over or under: while a
+  hill region is up they now keep their height over the ground they cross (`Projectile.HugGround`, set by
+  `WildwoodManager`; off everywhere else). Checked in play: an archer on the road hits the hero on the boards.
+- **The way out is shut while he has any star** (the user changed his mind the same night: first "you may go on, the
+  stars go with you", then "after all, you can't go on with stars"). `RegionExit.StarsRefuse`, Chapter VII only.
+  `StarTiers.RegionKeep` = 1 stays but no longer matters.
+- **Round the bar** (found while checking, same night): with the rail walls gone a man could step off the deck onto
+  the Cleft's bank and walk round the bar. A strip of "not walkable" runs along each side of the bridge now
+  (`NavMeshModifierVolume`, no collider). Checked in play: bar down, no path over; bar up, a complete path.
+- **Shadowstep past the bar** (the user): in the Wildwood the step only goes where his feet could have taken him
+  (`PitSpells.StepBlocked`: a complete walkable path to the man, and no long way round); "There's no way through to
+  him." The Pit, where Nyx taught it, is as it was.
+- **Men leaning on the fence** (the user): a hunter without a bow whose way to him is cut (the bar, the barricade, a
+  gap) gives the chase up for nine seconds, falls back a few paces and shouts the others on, then looks for a way
+  again (`HunterSenses.CantGetAtHim`). Archers stay and shoot. Not watched in play yet.
+- **No mending while hunted** (the user): in Chapter VII his health doesn't come back while he has any star
+  (`Hero.NoHealthRegen`, set by `WildwoodManager`).

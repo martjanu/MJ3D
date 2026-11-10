@@ -80,10 +80,11 @@ namespace Ashvale.Wildwood
         public void Slept(float hours) => Lower(t.fallPerSleptHour * Mathf.Max(0f, hours));
         public void HidingPlace() => Lower(t.hidingPlaceDrop);
 
-        /// <summary>A new region: half of it comes along, and the region's peak starts again from there.</summary>
-        public void NewRegion()
+        /// <summary>A new region: a share of it comes along (<paramref name="keep"/>; the tuning's half when not given),
+        /// and the region's peak starts again from there. Chapter VII keeps all of it (<see cref="StarTiers.RegionKeep"/>).</summary>
+        public void NewRegion(float keep = -1f)
         {
-            Value = Mathf.Max(Floor, Value * t.regionKeep);
+            Value = Mathf.Max(Floor, Value * (keep >= 0f ? Mathf.Clamp01(keep) : t.regionKeep));
             if (Value < 0.05f) Value = 0f;
             RegionPeak = Value;
         }

@@ -55,6 +55,20 @@ namespace Ashvale.Combat
         /// <summary>Thrown at enemies (the hero's), not by them.</summary>
         public bool HitsEnemies => (spec.targetMask & Core.Layers.EnemyMask) != 0;
 
+        /// <summary>Hilly ground (Chapter VII's regions set this while one of them is up): projectiles follow the ground
+        /// instead of flying dead level. Off everywhere else: flat floors and decks behave as they always did.</summary>
+        public static bool HugGround;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetHug() => HugGround = false;
+        float heightOverGround = 1.2f;
+
+        /// <summary>The walkable ground under a point (terrain, a bridge's deck), looked for a little above it and well below.</summary>
+        static bool GroundUnder(Vector3 p, out float y)
+        {
+            if (Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out var hit, 12f, Layers.GroundMask, QueryTriggerInteraction.Ignore)) { y = hit.point.y; return true; }
+            y = 0f; return false;
+        }
+
         public void Launch(ProjectileSpec s)
         {
             spec = s;
@@ -69,6 +83,7 @@ namespace Ashvale.Combat
             if (rend != null) rend.enabled = false;
             float ts = Mathf.Clamp((s.visualScale > 0f ? s.visualScale : 0.4f) / 0.45f, 0.5f, 1.6f);
             baseY = s.origin.y;
+            heightOverGround = HugGround && GroundUnder(s.origin, out float g0) ? Mathf.Clamp(s.origin.y - g0, 0.6f, 2.5f) : 1.2f;
             trail = s.blueFire ? VFX.SpellVfx.BlueFlames(transform, ts * 0.8f, 30f) : VFX.SpellVfx.Trail(transform, spec.damage.type, s.color, ts);
             if (s.twin)
             {
@@ -107,13 +122,22 @@ namespace Ashvale.Combat
                 return;
             }
 
-            if (Physics.SphereCast(transform.position, spec.radius, spec.direction, out var hit, step, mask, QueryTriggerInteraction.Ignore))
+            // on hills it keeps its height over the ground it flies across (a bridge's boards count): flying dead level
+            // from the shooter's own height, it passed over or under anyone standing higher or lower (the user, 2026-11-10)
+            Vector3 move = spec.direction * step;
+            if (HugGround)
+            {
+                Vector3 next = transform.position + move;
+                if (GroundUnder(next, out float gy)) { next.y = Mathf.MoveTowards(transform.position.y, gy + heightOverGround, step * 1.5f); move = next - transform.position; }
+            }
+            float reach = move.magnitude;
+            if (reach > 0.0001f && Physics.SphereCast(transform.position, spec.radius, move / reach, out var hit, reach, mask, QueryTriggerInteraction.Ignore))
             {
                 Impact(hit.point, hit.collider);
                 return;
             }
 
-            transform.position += spec.direction * step;
+            transform.position += move;
             travelled += step;
             if (travelled >= spec.maxDistance) Impact(transform.position, null);
         }

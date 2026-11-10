@@ -81,6 +81,53 @@ namespace Ashvale.EditorTools
             }
         }
 
+        /// <summary>What the hunters carry (the user, 2026-11-10: "killed, the others can drop things: skill books at a
+        /// small chance, but food and other things surely"): each kind his own purse and rations, a potion now and then,
+        /// and rarely one of the Wildwood's four skill books. A man only knocked out keeps it all; the dead give it up.
+        /// The hounds carry nothing.</summary>
+        static void HunterLoot(List<HunterSpec> specs)
+        {
+            if (!AssetDatabase.IsValidFolder(WildLootDir)) AssetDatabase.CreateFolder("Assets/_Game/Data/Loot", "Wildwood");
+            ItemDefinition It(string id)
+            {
+                var d = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/_Game/Data/Items/" + id + ".asset");
+                if (d == null) d = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ForageItemDir + "/" + id + ".asset");
+                if (d == null) Debug.LogWarning("[Wildwood] loot item missing: " + id);
+                return d;
+            }
+            string[] books = { "item_book_skill_ww_hailstorm", "item_book_skill_ww_mending_rain", "item_book_skill_ww_shadow_lance", "item_book_skill_ww_ward_thorns" };
+            LootTable Table(string id, int goldMin, int goldMax, float bookChance, params (string item, float chance, int min, int max)[] rows)
+            {
+                string path = WildLootDir + "/Loot_" + id + ".asset";
+                var t = AssetDatabase.LoadAssetAtPath<LootTable>(path);
+                if (t == null) { t = ScriptableObject.CreateInstance<LootTable>(); AssetDatabase.CreateAsset(t, path); }
+                t.goldMin = goldMin; t.goldMax = goldMax; t.gearChance = 0f; t.gearPool = new ItemDefinition[0];
+                var list = new List<LootEntry>();
+                foreach (var r in rows) { var d = It(r.item); if (d != null) list.Add(new LootEntry { item = d, chance = r.chance, min = r.min, max = r.max }); }
+                // one of the four books, each at a quarter of the kind's chance
+                foreach (string bk in books) { var d = It(bk); if (d != null && bookChance > 0f) list.Add(new LootEntry { item = d, chance = bookChance / books.Length, min = 1, max = 1 }); }
+                t.entries = list.ToArray();
+                EditorUtility.SetDirty(t);
+                return t;
+            }
+            foreach (var s in specs)
+            {
+                if (s == null || s.def == null) continue;
+                switch (s.kind)
+                {
+                    case HunterKind.Volunteer: s.def.lootTable = Table("ww_volunteer", 0, 4, 0f, ("item_bread", 0.5f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.12f, 1, 1)); break;
+                    case HunterKind.Guard: s.def.lootTable = Table("ww_guard", 4, 14, 0.03f, ("item_bread", 0.5f, 1, 2), ("item_salted_fish", 0.4f, 1, 2), ("item_cooked_meat", 0.3f, 1, 1), ("item_refill_waterskin", 0.25f, 1, 1), ("item_minor_health_potion", 0.2f, 1, 1)); break;
+                    case HunterKind.Adventurer: s.def.lootTable = Table("ww_adventurer", 6, 18, 0.05f, ("item_cooked_meat", 0.45f, 1, 2), ("item_bread", 0.4f, 1, 1), ("item_minor_health_potion", 0.3f, 1, 1), ("item_minor_mana_potion", 0.2f, 1, 1)); break;
+                    case HunterKind.Archer: s.def.lootTable = Table("ww_archer", 4, 14, 0.05f, ("item_salted_fish", 0.45f, 1, 2), ("item_red_apple", 0.4f, 1, 2), ("item_minor_health_potion", 0.2f, 1, 1)); break;
+                    case HunterKind.Tracker: s.def.lootTable = Table("ww_tracker", 3, 10, 0.04f, ("item_cooked_meat", 0.55f, 1, 2), ("item_salted_fish", 0.3f, 1, 1), ("item_refill_waterskin", 0.3f, 1, 1)); break;
+                    case HunterKind.Runner: s.def.lootTable = Table("ww_runner", 2, 8, 0.03f, ("item_bread", 0.4f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.3f, 1, 1)); break;
+                    case HunterKind.Traveller: s.def.lootTable = Table("ww_traveller", 2, 10, 0f, ("item_bread", 0.5f, 1, 2), ("item_red_apple", 0.5f, 1, 2)); break;
+                    default: continue;
+                }
+                EditorUtility.SetDirty(s.def);
+            }
+        }
+
         /// <summary>What grows to eat in a region: berry bushes, blueberries, mushrooms, and the pale caps that look like them.</summary>
         static void Forage(int index, Transform t, WildwoodMap.Shape s, List<Vector4> clear)
         {
@@ -88,10 +135,10 @@ namespace Ashvale.EditorTools
             var rng = new System.Random(8800 + index);
             // (model, item, what he's told, how many, min, max)
             (string model, string item, string what, int count, int min, int max)[] kinds =
-                index == WildwoodStory.Road ? new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 14, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 5, 2, 3) }
-              : index == WildwoodStory.Pines ? new[] { ("FK_Blueberry", ForageSpot.BerriesId, "handfuls of blueberries", 12, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 8, 2, 4), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 2, 2, 3) }
-              : index == WildwoodStory.Marsh ? new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 4, 2, 3), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 6, 2, 3), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 7, 2, 4) }
-              : new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 6, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 10, 2, 4), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 4, 2, 3) };
+                index == WildwoodStory.Road ? new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 34, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 14, 2, 3) }
+              : index == WildwoodStory.Pines ? new[] { ("FK_Blueberry", ForageSpot.BerriesId, "handfuls of blueberries", 30, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 18, 2, 4), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 2, 2, 3) }
+              : index == WildwoodStory.Marsh ? new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 12, 2, 3), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 14, 2, 3), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 7, 2, 4) }
+              : new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 18, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 20, 2, 4), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 4, 2, 3) };
             int n = 0;
             foreach (var k in kinds)
             {

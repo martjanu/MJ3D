@@ -28,6 +28,8 @@ namespace Ashvale.Wildwood
         public bool startBackwards;
 
         public static RoadCart Riding { get; private set; }
+        /// <summary>A cart's hooves and wheels are heard from this near (m), louder the nearer.</summary>
+        public const float HeardWithin = 30f;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Riding = null;
 
@@ -63,8 +65,14 @@ namespace Ashvale.Wildwood
             if (Time.time >= nextSound && Time.time >= waitUntil)
             {
                 nextSound = Time.time + 0.55f;
-                Audio.AudioDirector.Play(Audio.SfxKind.StepDirt, 0.35f, 0.7f, transform.position);   // hooves on the road
-                if (Random.value < 0.25f) Audio.AudioDirector.Play(Audio.SfxKind.Creak, 0.25f, 0.9f, transform.position);   // the wheels
+                // heard only as it goes by (the user, 2026-11-10: hooves and a creak came from nowhere all over the region)
+                var listener = Hero.Current;
+                float near = listener != null ? 1f - Mathf.Clamp01(Vector3.Distance(listener.transform.position, transform.position) / HeardWithin) : 0f;
+                if (near > 0.01f)
+                {
+                    Audio.AudioDirector.Play(Audio.SfxKind.StepDirt, 0.35f * near, 0.7f, transform.position);   // hooves on the road
+                    if (Random.value < 0.25f) Audio.AudioDirector.Play(Audio.SfxKind.Creak, 0.25f * near, 0.9f, transform.position);   // the wheels
+                }
             }
         }
 

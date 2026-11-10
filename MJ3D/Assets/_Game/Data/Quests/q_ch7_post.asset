@@ -15,8 +15,10 @@ MonoBehaviour:
   id: q_ch7_post
   title: The Bridge Post
   description: 'One bridge crosses the Cleft, and the road wardens hold it: a bar
-    across its far end, lifted only for their own. Anyone in their cap, tabard, gloves
-    and boots would look like one of them, from a little way off.'
+    across its far end, lifted only for their own. Take a warden down where the others
+    can''t see (a blow from behind knocks him out; or kill him), search him for his
+    cap, tabard, gloves and boots, put them on, and walk up to the bar like a man
+    with nothing to hide.'
   main: 1
   giver: 
   turnInHint: 
@@ -24,7 +26,7 @@ MonoBehaviour:
   - kind: 5
     key: ch7_post_passed
     count: 1
-    text: Get over the Cleft's bridge
+    text: Take a warden's gear and cross the Cleft's bridge as one of them
   reward:
     gold: 0
     xp: 300

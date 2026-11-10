@@ -29,7 +29,9 @@ namespace Ashvale.Skills
                     return Target(hero, aim, s.range) == null ? "There's nobody there to hold still." : null;
                 case SkillKind.Shadowstep:
                     if (!InDark(hero)) return "You need the dark. Put out your light and step away from the lamps.";
-                    return Target(hero, aim, s.range) == null ? "There's nobody in reach to step behind." : null;
+                    var near = Target(hero, aim, s.range);
+                    if (near == null) return "There's nobody in reach to step behind.";
+                    return StepBlocked(hero, near, s.range) ? "There's no way through to him. The step takes you where your feet could, not through a bar or over a drop." : null;
                 default:
                     return null;
             }
@@ -89,13 +91,27 @@ namespace Ashvale.Skills
             else UIMessageEvent.Show("Your nose finds nothing worth knowing here.", new Color(0.75f, 0.7f, 0.6f));
         }
 
+        /// <summary>In the Wildwood the step only goes where he could have walked (the user, 2026-11-10: "couldn't I just
+        /// step past the bar, behind its warden?"): a walkable way to the man, and not a long way round. Elsewhere (the
+        /// Pit, where Nyx taught it) it is as it was.</summary>
+        public static bool StepBlocked(Hero hero, Damageable t, float range)
+        {
+            if (Wildwood.WildwoodManager.Current == null || hero == null || t == null) return false;
+            if (!NavMesh.SamplePosition(hero.transform.position, out var a, 2f, NavMesh.AllAreas) || !NavMesh.SamplePosition(t.transform.position, out var b, 2.5f, NavMesh.AllAreas)) return true;
+            var path = new NavMeshPath();
+            if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return true;
+            float len = 0f;
+            for (int i = 1; i < path.corners.Length; i++) len += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+            return len > Mathf.Max(range * 1.6f, Vector3.Distance(a.position, b.position) * 2f);
+        }
+
         /// <summary>Shadowstep's strike into an enemy not yet fighting (balance, 2026-10-28: it had killed anything in one blow).</summary>
         public const float UnawareBonus = 1.5f;
 
         public static void Shadowstep(SkillDefinition s, Hero hero, Vector3 aim)
         {
             var t = Target(hero, aim, s.range);
-            if (t == null) return;
+            if (t == null || StepBlocked(hero, t, s.range)) return;
             var from = hero.transform.position;
             var behind = t.transform.position - t.transform.forward * 1.2f;
             if (NavMesh.SamplePosition(behind, out var hit, 1.5f, NavMesh.AllAreas)) behind = hit.position;
