@@ -664,5 +664,41 @@
    0.55,
    0.2
   ]
+ },
+ "item_warden_cap": {
+  "slot": 3,
+  "name": "Road Warden's Cap",
+  "color": [
+   0.33,
+   0.24,
+   0.15
+  ]
+ },
+ "item_warden_tabard": {
+  "slot": 4,
+  "name": "Road Warden's Tabard",
+  "color": [
+   0.26,
+   0.31,
+   0.15
+  ]
+ },
+ "item_warden_gloves": {
+  "slot": 5,
+  "name": "Road Warden's Gloves",
+  "color": [
+   0.36,
+   0.25,
+   0.15
+  ]
+ },
+ "item_warden_boots": {
+  "slot": 6,
+  "name": "Road Warden's Boots",
+  "color": [
+   0.3,
+   0.2,
+   0.12
+  ]
  }
 }

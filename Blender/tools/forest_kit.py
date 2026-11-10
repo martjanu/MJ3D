@@ -42,6 +42,12 @@ SPEC = {
     # the ground's growth (2026-10-29)
     "berry": ((0.72, 0.07, 0.1), 0.5), "heather": ((0.55, 0.28, 0.55), 0.85), "blueberry": ((0.16, 0.2, 0.45), 0.6),
     "clover": ((0.28, 0.5, 0.2), 0.85), "sedge": ((0.42, 0.46, 0.22), 0.9), "moss_light": ((0.3, 0.43, 0.15), 0.95),
+    # the tasks' pieces (2026-11-10)
+    "rag_red": ((0.8, 0.1, 0.07), 0.9), "band_yellow": ((0.82, 0.66, 0.14), 0.8), "rope_tar": ((0.2, 0.16, 0.12), 0.85),
+    "honey": ((0.86, 0.52, 0.08), 0.3), "comb": ((0.9, 0.72, 0.3), 0.7), "fenwort": ((0.47, 0.58, 0.5), 0.85),
+    "fenwort_dark": ((0.33, 0.44, 0.38), 0.85), "fenwort_flower": ((0.86, 0.84, 0.62), 0.8),
+    # (felled timber: the bark colours again, on materials that do not sway in the wind)
+    "log": ((0.3, 0.21, 0.13), 0.9), "log_dark": ((0.2, 0.15, 0.11), 0.9), "log_grey": ((0.38, 0.36, 0.33), 0.9),
 }
 MATS = {}
 def M(key):
@@ -798,7 +804,7 @@ def FK_MarkPost():
 
 def _glyph(p, kind, c, r):
     """a raised sign at c on a plate facing -Y (x across, z up), about r across"""
-    c = Vector(c); key = "ink"
+    c = Vector(c); key = "char" if r > 0.4 else "ink"
     if kind == "wolf":       # a wolf's head: two ears, a long snout to the right
         lump(p, c, (r * 0.35, 0.02, r * 0.3), key, 461, 0.0)
         for s_ in (-1, 1): cyl(p, c + Vector((s_ * r * 0.18, 0, r * 0.2)), c + Vector((s_ * r * 0.24, 0, r * 0.5)), r * 0.09, key, 4, 0.0)
@@ -829,6 +835,333 @@ def FK_MarkRing():
         r_ = math.radians(a)
         _glyph(p, kind, (math.cos(r_) * 0.27, -0.075, math.sin(r_) * 0.27), 0.24)
     return finish(p)
+
+# ================================================================ the mandatory tasks' pieces (2026-11-10, the rebuild)
+#   tasks      FK_Raft (a log raft, its origin on the water), FK_GatePosts + FK_GateBar (the bridge post's bar: the bar's
+#              origin is its pivot, it runs along -X = Unity +X), FK_RopeBridge / FK_RopeBridgeBroken (13.2 m between the
+#              posts along Y, the deck's top at z = 0), FK_Barricade (a 5.4 m run of palisade), FK_BarricadeGate (its
+#              leaf: origin at the hinge, along -X), FK_Beehive (a wild hive in a hollow trunk), FK_PlankStack,
+#              FK_RopeCoil (hangs from its origin), FK_Fenwort, FK_RagStake (a stake with the eel-catcher's red rags),
+#              FK_BellPost + FK_BellCord (a 2 m run of cord with a bell, origin at its middle), FK_MarkStone_Wolf /
+#              _Moon / _Raven / _Eye (Nyx's marks: the sign and its strokes cut in a standing stone's -Y face),
+#              FK_Snare / FK_SnareSprung (Varek's snares in the dell: the noose at the origin, the sapling at +X)
+
+def _rope(p, a, b, r, key="rope", sag=0.0, n=1):
+    """a rope from a to b hanging sag metres at its middle, in n straight runs"""
+    a, b = Vector(a), Vector(b); prev = a
+    for i in range(1, n + 1):
+        t = i / n
+        q = a.lerp(b, t) - Vector((0, 0, sag * 4 * t * (1 - t)))
+        cyl(p, prev, q, r, key, 5); prev = q
+
+def _ring(p, c, r, thick, key, n=12, axis='Y', tilt=0.0, squash=1.0):
+    """a ring of rope round c (in the XZ plane for axis Y, the XY plane for axis Z), leaning tilt about X"""
+    c = Vector(c); pts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        v = Vector((math.cos(a) * r, 0, math.sin(a) * r * squash)) if axis == 'Y' else Vector((math.cos(a) * r, math.sin(a) * r * squash, 0))
+        if tilt: v = Euler((tilt, 0, 0)).to_matrix() @ v
+        pts.append(c + v)
+    for i in range(n): cyl(p, pts[i], pts[(i + 1) % n], thick, key, 5)
+
+@piece("tasks", (0, 220, 0))
+def FK_Raft():
+    """a raft of six logs lashed over two cross-poles, 3.3 m long (along Y), its pole lying on it; origin on the water"""
+    p = P("FK_Raft"); rnd = random.Random(601)
+    for i in range(6):
+        x = -0.85 + i * 0.34; a = -1.6 + rnd.uniform(-0.12, 0.12); b = 1.6 + rnd.uniform(-0.15, 0.15)
+        cyl(p, (x, a, 0.02), (x, b, 0.02), 0.17, "log" if i % 2 else "log_dark", 7)
+        for y in (a - 0.004, b + 0.004): cyl(p, (x, y, 0.02), (x, y + (0.002 if y > 0 else -0.002), 0.02), 0.14, "wood_cut", 7)   # the end grain
+    for y in (-1.15, 1.15):
+        cyl(p, (-1.12, y, 0.22), (1.12, y, 0.22), 0.055, "beam", 6)
+        for i in range(6):
+            x = -0.85 + i * 0.34
+            box(p, (x, y, 0.2), (0.07, 0.16, 0.09), "rope")
+    cyl(p, (-0.55, -1.9, 0.26), (0.5, 1.7, 0.3), 0.035, "wood_cut", 6)            # the pole
+    _ring(p, (0.62, -0.2, 0.2), 0.2, 0.025, "rope", 10, 'Z')                       # a coil of its mooring rope
+    _ring(p, (0.62, -0.2, 0.235), 0.16, 0.025, "rope", 10, 'Z')
+    return finish(p)
+
+@piece("tasks", (6, 220, 0))
+def FK_GatePosts():
+    """the bar's two posts, the gate's middle at the origin: the pivot's pair at Unity x = -1.9 (the pin 1 m up), the
+    forked rest and its chain at the other end; a wardens' yellow board on the pivot's side"""
+    p = P("FK_GatePosts")
+    for y in (-0.16, 0.16):
+        cyl(p, (1.9, y, -0.2), (1.9, y, 1.4), 0.085, "beam", 7)
+    cyl(p, (1.9, -0.26, 1.0), (1.9, 0.26, 1.0), 0.03, "iron", 6)
+    box(p, (1.9, 0, 0.12), (0.3, 0.55, 0.12), "beam")
+    cyl(p, (-2.05, 0, -0.2), (-2.05, 0, 0.9), 0.1, "beam", 7)
+    for y in (-0.12, 0.12): box(p, (-2.05, y, 1.05), (0.12, 0.06, 0.4), "beam")
+    box(p, (-2.05, 0, 0.88), (0.16, 0.32, 0.06), "iron")
+    for k in range(5): _ring(p, (-2.05, -0.2, 0.8 - k * 0.07), 0.03, 0.01, "iron", 6, 'Y' if k % 2 else 'Z')    # the chain
+    box(p, (-2.05, -0.2, 0.42), (0.09, 0.04, 0.11), "iron")                                                    # and its lock
+    cyl(p, (1.9, -0.2, 1.35), (1.9, -0.2, 1.8), 0.03, "beam", 5)
+    box(p, (1.9, -0.26, 1.62), (0.5, 0.04, 0.3), "plank"); box(p, (1.9, -0.285, 1.62), (0.42, 0.012, 0.09), "band_yellow")
+    for x in (1.9, -2.05): lump(p, (x, 0, 0.03), (0.32, 0.36, 0.1), "mud", 611 + int(x), 0.25)
+    return finish(p)
+
+@piece("tasks", (12, 220, 0))
+def FK_GateBar():
+    """the bar: 4.2 m of pole in the wardens' yellow bands, a stone lashed on as its counterweight; origin at its pivot"""
+    p = P("FK_GateBar")
+    cyl(p, (0.75, 0, 0), (-4.15, 0, 0), 0.07, "plank", 8, 0.055)
+    for k in range(5): cyl(p, (-0.55 - k * 0.85, 0, 0), (-0.85 - k * 0.85, 0, 0), 0.076, "band_yellow", 8)
+    lump(p, (0.62, 0, -0.16), (0.2, 0.17, 0.17), "stone", 615, 0.2)
+    for x in (0.52, 0.72): _ring(p, (x, 0, -0.1), 0.2, 0.015, "rope", 8, 'Y', math.radians(90))
+    cyl(p, (0, -0.085, 0), (0, 0.085, 0), 0.11, "iron", 8)
+    _ring(p, (-4.0, 0, -0.1), 0.04, 0.012, "iron", 6, 'Y')
+    return finish(p)
+
+def _bridge_ends(p, L=13.2):
+    """the rope bridge's four posts, their stays and anchor stakes (shared by the whole and the broken bridge)"""
+    for sy in (-1, 1):
+        y = sy * (L / 2 + 0.5)
+        for sx in (-1, 1):
+            x = sx * 0.85
+            cyl(p, (x, y, -0.5), (x, y, 1.5), 0.11, "log", 7, 0.09)
+            cyl(p, (x, y, 1.5), (x, y, 1.505), 0.08, "wood_cut", 7)
+            box(p, (x, y, 1.3), (0.26, 0.26, 0.09), "rope")
+            cyl(p, (x * 1.5, y + sy * 1.5, -0.2), (x * 1.42, y + sy * 1.35, 0.45), 0.06, "log_dark", 6)      # the anchor stake
+            _rope(p, (x, y, 1.3), (x * 1.44, y + sy * 1.4, 0.3), 0.022)
+        box(p, (0, y, -0.06), (2.0, 0.24, 0.16), "beam")                                                    # the sill the deck hangs from
+
+@piece("tasks", (18, 220, 0))
+def FK_RopeBridge():
+    """the rope bridge over Splitrock, mended: 13.2 m of planks on two ropes between four posts, hand ropes each side"""
+    p = P("FK_RopeBridge"); L = 13.2; rnd = random.Random(631)
+    _bridge_ends(p, L)
+    n = int((L + 1.0) / 0.36)
+    for i in range(n):
+        y = -(L + 1.0) / 2 + 0.18 + i * 0.36
+        new = 10 < i < n - 12 and i % 2 == 0          # the fresh planks he laid, among the old
+        box(p, (rnd.uniform(-0.03, 0.03), y, -0.028), (1.5 + rnd.uniform(-0.08, 0.08), 0.31, 0.05), "wood_cut" if new else ("plank_old" if i % 3 else "plank"), (0, 0, rnd.uniform(-0.03, 0.03)))
+    for sx in (-1, 1):
+        x = sx * 0.62
+        cyl(p, (x, -L / 2 - 0.5, -0.075), (x, L / 2 + 0.5, -0.075), 0.03, "rope", 5)
+        a = Vector((sx * 0.85, -L / 2 - 0.5, 1.3)); b = Vector((sx * 0.85, L / 2 + 0.5, 1.3))
+        _rope(p, a, b, 0.024, "rope", 0.4, 12)
+        for k in range(1, 9):
+            t = k / 9; top = a.lerp(b, t) - Vector((0, 0, 0.4 * 4 * t * (1 - t)))
+            cyl(p, top, (sx * 0.72, top.y, -0.03), 0.012, "rope", 4)
+    return finish(p)
+
+@piece("tasks", (24, 220, 0))
+def FK_RopeBridgeBroken():
+    """the same bridge as he finds it: the foot ropes parted, the deck hanging down the south wall, a hand rope left"""
+    p = P("FK_RopeBridgeBroken"); L = 13.2; rnd = random.Random(641)
+    _bridge_ends(p, L)
+    for i in range(4):                                                             # a few boards still lie at each end
+        for sy in (-1, 1):
+            if sy > 0 and i > 2: continue
+            y = sy * ((L + 1.0) / 2 - 0.18 - i * 0.36)
+            box(p, (rnd.uniform(-0.04, 0.04), y, -0.028 - i * 0.012), (1.5, 0.31, 0.05), "plank_old" if i % 2 else "plank", (rnd.uniform(-0.05, 0.05) - sy * i * 0.03, 0, rnd.uniform(-0.05, 0.05)))
+    y0 = -L / 2 + 0.75                                                             # the deck's hanging end, down the south wall
+    for i in range(11):
+        z = -0.25 - i * 0.37
+        if i in (3, 4, 8): continue
+        box(p, (rnd.uniform(-0.05, 0.05), y0 + 0.06 + rnd.uniform(-0.03, 0.03), z), (1.5, 0.05, 0.31), "plank_old" if i % 3 else "plank", (rnd.uniform(-0.06, 0.06), rnd.uniform(-0.08, 0.08), 0))
+    for sx in (-1, 1):
+        cyl(p, (sx * 0.62, y0, -0.07), (sx * 0.62 + rnd.uniform(-0.1, 0.1), y0 + 0.05, -4.6), 0.03, "rope", 5)
+    cyl(p, (0.62, L / 2 + 0.5, -0.075), (0.62, L / 2 - 0.9, -0.12), 0.03, "rope", 5)       # the parted foot ropes' stumps
+    cyl(p, (0.62, L / 2 - 0.9, -0.12), (0.6, L / 2 - 1.3, -1.5), 0.03, "rope", 5)
+    cyl(p, (-0.62, L / 2 + 0.5, -0.075), (-0.62, L / 2 - 0.8, -0.14), 0.03, "rope", 5)
+    cyl(p, (-0.62, L / 2 - 0.8, -0.14), (-0.64, L / 2 - 1.1, -1.1), 0.03, "rope", 5)
+    _rope(p, (-0.85, -L / 2 - 0.5, 1.3), (-0.85, L / 2 + 0.5, 1.3), 0.024, "rope", 1.1, 12)  # the one hand rope left, slack
+    cyl(p, (0.85, -L / 2 - 0.5, 1.3), (0.9, -L / 2 + 0.3, -0.9), 0.024, "rope", 5)           # the other hangs from each post
+    cyl(p, (0.85, L / 2 + 0.5, 1.3), (0.88, L / 2 - 0.2, -0.6), 0.024, "rope", 5)
+    return finish(p)
+
+@piece("tasks", (30, 220, 0))
+def FK_Barricade():
+    """a 5.4 m run of the woodcutters' palisade (along X): sharpened logs to the height of two men, two rails lashed
+    across and two props behind (the camp's side, +Y)"""
+    p = P("FK_Barricade"); rnd = random.Random(651)
+    n = 14
+    for i in range(n):
+        x = -2.7 + 0.193 + i * 0.386; h = 3.2 + rnd.uniform(-0.15, 0.3); r = 0.185 + rnd.uniform(-0.02, 0.015)
+        cyl(p, (x, rnd.uniform(-0.04, 0.04), -0.3), (x, rnd.uniform(-0.03, 0.03), h), r, ("log", "log_dark", "log")[i % 3], 7)
+        cyl(p, (x, 0, h), (x + rnd.uniform(-0.03, 0.03), 0, h + 0.5), r, "wood_cut", 7, 0.02)
+    for z in (1.0, 2.5):
+        cyl(p, (-2.7, 0.24, z), (2.7, 0.24, z + 0.05), 0.085, "beam", 6)
+        for i in range(0, n, 3): box(p, (-2.7 + 0.193 + i * 0.386, 0.2, z + 0.02), (0.09, 0.22, 0.24), "rope")
+    for x in (-1.5, 1.5):
+        cyl(p, (x, 0.25, 2.3), (x + 0.1, 1.9, -0.1), 0.1, "log_dark", 6)
+    lump(p, (-0.4, -0.35, 0.1), (0.45, 0.25, 0.2), "stone", 655, 0.25); lump(p, (1.7, -0.3, 0.08), (0.3, 0.22, 0.16), "stone_moss", 656, 0.25)
+    return finish(p)
+
+@piece("tasks", (37, 220, 0))
+def FK_BarricadeGate():
+    """the barricade's gate leaf, 4.8 m wide and 2.9 m high: split planks on three rails and a brace, iron straps at
+    its hinge; origin at the hinge's foot, the leaf along -X (Unity +X)"""
+    p = P("FK_BarricadeGate"); rnd = random.Random(661)
+    W = 4.8; n = 16
+    for i in range(n):
+        x = -(i + 0.5) * W / n; h = 2.75 + rnd.uniform(-0.08, 0.15)
+        box(p, (x, 0, 0.1 + h / 2), (W / n - 0.025, 0.07, h), ("plank", "plank_old", "plank", "beam")[i % 4])
+    for z in (0.5, 1.5, 2.5):
+        box(p, (-W / 2, -0.07, z), (W, 0.08, 0.2), "beam")
+        box(p, (-0.3, -0.115, z), (0.6, 0.02, 0.1), "iron")
+    box(p, (-W / 2, -0.075, 1.5), (W * 1.02, 0.07, 0.18), "beam", (0, math.atan2(2.0, W), 0))
+    cyl(p, (0, 0, 0), (0, 0, 2.95), 0.1, "beam", 7)
+    box(p, (-W + 0.5, 0.09, 1.25), (0.9, 0.08, 0.14), "beam")                      # the bar's bracket, on the camp's side
+    for x in (-W + 0.15, -W + 0.85): box(p, (x, 0.07, 1.25), (0.08, 0.1, 0.3), "iron")
+    return finish(p)
+
+@piece("tasks", (44, 220, 0))
+def FK_Beehive():
+    """a wild hive: a hollow dead trunk split open down its front (-Y), the combs hanging in the dark, honey running out"""
+    p = P("FK_Beehive"); rnd = random.Random(671)
+    n = 11; R = 0.42
+    for i in range(n):
+        a = math.radians(-90) + 2 * math.pi * i / n
+        if i in (0, 1, n - 1): continue                                            # the split
+        h = 1.55 + rnd.uniform(-0.25, 0.3); c = Vector((math.cos(a) * R, math.sin(a) * R, 0))
+        box(p, c + Vector((0, 0, h / 2 - 0.1)), (0.27, 0.11, h), "log_grey" if i % 2 else "log", (0, 0, a + math.pi / 2))
+        cyl(p, c + Vector((0, 0, h - 0.1)), c * 0.92 + Vector((0, 0, h + 0.22)), 0.09, "log_grey", 4, 0.0)
+    cyl(p, (0, 0.03, -0.1), (0, 0.03, 1.45), 0.36, "char", 9)                      # the dark inside
+    for k, (x, z, w, h) in enumerate(((-0.13, 0.95, 0.2, 0.42), (0.06, 1.02, 0.22, 0.5), (0.2, 0.9, 0.14, 0.34), (-0.03, 0.62, 0.2, 0.3))):
+        lump(p, (x, -0.3 - k * 0.012, z), (w / 2, 0.035, h / 2), "comb", 672 + k, 0.08, 1)
+    lump(p, (0.0, -0.4, 0.34), (0.1, 0.05, 0.16), "honey", 678, 0.1); lump(p, (0.05, -0.47, 0.06), (0.16, 0.12, 0.035), "honey", 679, 0.15)
+    for i in range(4):
+        a = i * 1.7 + 0.3
+        cyl(p, (math.cos(a) * 0.38, math.sin(a) * 0.38, 0.0), (math.cos(a) * 0.75, math.sin(a) * 0.75, -0.08), 0.1, "log", 5, 0.04)
+    lump(p, (0.3, 0.25, 0.05), (0.3, 0.28, 0.12), "moss", 680, 0.3)
+    for i in range(7):                                                             # the bees about its mouth
+        box(p, (rnd.uniform(-0.3, 0.3), -0.5 - rnd.uniform(0, 0.3), 0.6 + rnd.uniform(0, 0.8)), (0.03, 0.045, 0.03), "flower_y" if i % 2 else "ink", (rnd.uniform(0, 1), 0, rnd.uniform(0, 3)))
+    return finish(p)
+
+@piece("tasks", (48, 220, 0))
+def FK_PlankStack():
+    """a stack of sawn planks 2.4 m long on two bearers, the top bundle tied ready for the cart"""
+    p = P("FK_PlankStack"); rnd = random.Random(681)
+    for x in (-0.75, 0.75): box(p, (x, 0, 0.06), (0.12, 1.0, 0.12), "beam")
+    for layer in range(8):
+        for k in range(4):
+            if layer == 7 and k in (0, 3): continue
+            box(p, ((rnd.uniform(-0.04, 0.04)), -0.36 + k * 0.24, 0.15 + layer * 0.062), (2.4 + rnd.uniform(-0.1, 0.1), 0.22, 0.05), ("wood_cut", "plank", "wood_cut")[(layer + k) % 3], (0, 0, rnd.uniform(-0.012, 0.012)))
+    for x in (-0.55, 0.55):
+        box(p, (x, 0, 0.6), (0.06, 0.54, 0.14), "rope_tar")
+    box(p, (0.3, -0.75, 0.3), (1.6, 0.2, 0.05), "wood_cut", (math.radians(62), 0, 0.1))      # one stood against the stack
+    lump(p, (-0.9, 0.7, 0.03), (0.3, 0.25, 0.05), "straw", 685, 0.3)                        # sawdust
+    return finish(p)
+
+@piece("tasks", (52, 220, 0))
+def FK_RopeCoil():
+    """a coil of tarred rope hanging from a peg (the origin is the peg), bound round at its top"""
+    p = P("FK_RopeCoil")
+    for k in range(5):
+        _ring(p, (0.0, -0.03 - k * 0.018 + (k % 2) * 0.01, -0.26), 0.2 + (k % 3) * 0.012, 0.022, "rope" if k % 2 else "rope_tar", 12, 'Y', 0.0, 1.25)
+    box(p, (0, -0.06, -0.03), (0.09, 0.14, 0.13), "rope_tar")
+    cyl(p, (0, 0.06, 0.0), (0, -0.14, 0.02), 0.022, "beam", 6)                      # the peg
+    cyl(p, (0.03, -0.07, -0.08), (0.1, -0.09, -0.36), 0.02, "rope", 5)              # its loose end
+    return finish(p)
+
+@piece("tasks", (55, 220, 0))
+def FK_Fenwort():
+    """fenwort: a rosette of broad grey-green leaves and three pale flower spikes, knee high"""
+    p = P("FK_Fenwort"); rnd = random.Random(691)
+    for i in range(9):
+        a = 2 * math.pi * i / 9 + rnd.uniform(-0.2, 0.2)
+        blade(p, (math.cos(a) * 0.04, math.sin(a) * 0.04, 0), 0.26 + rnd.uniform(0, 0.12), 0.15, 0.24 + rnd.uniform(0, 0.1), a, "fenwort" if i % 3 else "fenwort_dark")
+    for i in range(3):
+        a = i * 2.1 + 0.5; b = Vector((math.cos(a) * 0.05, math.sin(a) * 0.05, 0)); t = b + Vector((math.cos(a) * 0.07, math.sin(a) * 0.07, 0.46 + i * 0.06))
+        cyl(p, b, t, 0.012, "fenwort_dark", 4)
+        for k in range(5): lump(p, b.lerp(t, 0.62 + k * 0.095), (0.035 - k * 0.004, 0.035 - k * 0.004, 0.03), "fenwort_flower", 692 + i * 5 + k, 0.15, 1)
+    return finish(p)
+
+@piece("tasks", (57, 220, 0))
+def FK_RagStake():
+    """one of the eel-catcher's old stakes in the bog, her red rag tied at eye height: a knot and two tails in the wind"""
+    p = P("FK_RagStake")
+    cyl(p, (0, 0, -0.4), (0.07, 0.03, 1.85), 0.055, "log_grey", 6, 0.035)
+    lump(p, (0.055, 0.02, 1.55), (0.085, 0.085, 0.06), "rag_red", 701, 0.12)
+    box(p, (0.2, 0.02, 1.43), (0.36, 0.012, 0.13), "rag_red", (0, math.radians(38), 0))
+    box(p, (0.36, 0.03, 1.25), (0.2, 0.012, 0.11), "rag_red", (0, math.radians(62), 0.2))
+    box(p, (0.0, -0.08, 1.38), (0.11, 0.012, 0.34), "rag_red", (math.radians(-14), 0, 0.3))
+    for k in range(3): blade(p, (0.1 * math.cos(k * 2.1), 0.1 * math.sin(k * 2.1), 0), 0.5, 0.03, 0.12, k * 2.1, "sedge")
+    lump(p, (0, 0, 0.0), (0.2, 0.2, 0.06), "mud", 702, 0.25)
+    return finish(p)
+
+@piece("tasks", (59, 220, 0))
+def FK_BellPost():
+    """a short stake of Varek's bell line, the cord made fast 0.42 m up"""
+    p = P("FK_BellPost")
+    cyl(p, (0, 0, -0.25), (0.02, 0.03, 0.62), 0.045, "log_dark", 6, 0.035)
+    box(p, (0.008, 0.012, 0.42), (0.1, 0.1, 0.045), "rope")
+    lump(p, (0, 0, 0.0), (0.14, 0.14, 0.05), "moss", 705, 0.3)
+    return finish(p)
+
+@piece("tasks", (61, 220, 0))
+def FK_BellCord():
+    """a 2 m run of the bell line (along X, origin at its middle, the cord at z = 0): a thin cord and one small brass bell"""
+    p = P("FK_BellCord")
+    _rope(p, (-1, 0, 0), (1, 0, 0), 0.008, "rope", 0.03, 4)
+    cyl(p, (0, 0, -0.03), (0, 0, -0.06), 0.004, "rope", 4)
+    cyl(p, (0, 0, -0.055), (0, 0, -0.115), 0.016, "brass", 7, 0.036)
+    lump(p, (0, 0, -0.125), (0.012, 0.012, 0.012), "iron", 707, 0.0)
+    return finish(p)
+
+def _sapling(p, pts, r0=0.035, r1=0.012):
+    """a thin young trunk through pts, tapering, a few leaves at its top"""
+    n = len(pts) - 1
+    for i in range(n):
+        cyl(p, pts[i], pts[i + 1], r0 + (r1 - r0) * i / n, "log", 5, r0 + (r1 - r0) * (i + 1) / n)
+    tip = Vector(pts[-1]); back = (Vector(pts[-1]) - Vector(pts[-2])).normalized()
+    for k in range(4):
+        q = tip - back * (0.08 + 0.1 * k)
+        lump(p, q + Vector((0, (0.07 if k % 2 else -0.07), 0.03)), (0.09, 0.06, 0.035), "leaf" if k % 2 else "leaf_light", 760 + k, 0.2)
+
+@piece("tasks", (75, 220, 0))
+def FK_Snare():
+    """one of Varek's snares, set (its noose at the origin): a sapling bent right over and held by a notched peg, the
+    cord down to a noose laid flat on the path, dead leaves half over it"""
+    p = P("FK_Snare"); rnd = random.Random(751)
+    pts = [(1.0, 0, -0.1), (0.98, 0, 0.45), (0.86, 0, 0.9), (0.62, 0, 1.18), (0.36, 0, 1.12), (0.2, 0, 0.9)]
+    _sapling(p, pts)
+    cyl(p, (0.2, 0, 0.9), (0.24, 0.0, 0.16), 0.008, "rope", 4)                     # the cord, taut
+    cyl(p, (0.26, 0.02, -0.1), (0.24, 0.0, 0.22), 0.022, "log_dark", 5)            # the notched peg that holds it
+    box(p, (0.235, 0.0, 0.16), (0.07, 0.03, 0.03), "log_dark")
+    _ring(p, (0, 0, 0.012), 0.27, 0.009, "rope", 14, 'Z')                          # the noose
+    cyl(p, (0.24, 0.0, 0.16), (0.26, 0.0, 0.015), 0.008, "rope", 4)
+    for k in range(6):                                                             # dead leaves scattered over it
+        a = rnd.uniform(0, 6.28); r = rnd.uniform(0.1, 0.36)
+        disc(p, (math.cos(a) * r, math.sin(a) * r, 0.016 + k * 0.002), 0.07, 0.045, "grass_dry" if k % 2 else "leaf_old", 752 + k, 6, 0.2, 0.0)
+    return finish(p)
+
+@piece("tasks", (78, 220, 0))
+def FK_SnareSprung():
+    """the same snare sprung or cut loose: the sapling stands up again, the cord and its empty noose swinging from it"""
+    p = P("FK_SnareSprung")
+    pts = [(1.0, 0, -0.1), (0.98, 0, 0.5), (0.95, 0, 1.0), (0.9, 0, 1.5), (0.84, 0, 1.95), (0.78, 0, 2.3)]
+    _sapling(p, pts)
+    cyl(p, (0.78, 0, 2.3), (0.7, 0.02, 1.25), 0.008, "rope", 4)
+    _ring(p, (0.7, 0.02, 1.1), 0.15, 0.009, "rope", 10, 'Y')
+    cyl(p, (0.26, 0.02, -0.1), (0.24, 0.0, 0.22), 0.022, "log_dark", 5)
+    box(p, (0.235, 0.0, 0.16), (0.07, 0.03, 0.03), "log_dark")
+    return finish(p)
+
+def _mark_stone(kind, strokes, seed):
+    """a standing stone man-high, mossed at its foot; on its smoothed -Y face Nyx's sign, and under it its strokes"""
+    p = P("FK_MarkStone_" + kind.title())
+    lump(p, (0, 0.08, 0.85), (0.62, 0.42, 1.12), "stone", seed, 0.13, 2, (0.06, 0.04, seed % 5 * 0.1))
+    lump(p, (0.45, 0.25, 0.2), (0.4, 0.38, 0.3), "stone_dark", seed + 1, 0.25); lump(p, (-0.5, 0.1, 0.12), (0.3, 0.3, 0.2), "stone_moss", seed + 2, 0.25)
+    box(p, (0, -0.31, 1.02), (0.74, 0.1, 1.0), "stone_dark", (math.radians(-3), 0, 0))    # the dressed face
+    _glyph(p, kind, (0, -0.37, 1.2), 0.56)
+    for k in range(strokes): box(p, ((k - (strokes - 1) / 2) * 0.12, -0.368, 0.74), (0.045, 0.025, 0.17), "char")
+    lump(p, (-0.2, -0.3, 0.1), (0.4, 0.2, 0.14), "moss", seed + 3, 0.3); lump(p, (0.3, -0.05, 1.86), (0.25, 0.2, 0.08), "moss_light", seed + 4, 0.3)
+    for k in range(4): blade(p, (-0.5 + k * 0.33, -0.45 - (k % 2) * 0.08, 0), 0.4, 0.05, 0.1, k * 1.3, "fern")
+    return finish(p)
+
+@piece("tasks", (63, 220, 0))
+def FK_MarkStone_Wolf(): return _mark_stone("wolf", 1, 711)
+@piece("tasks", (66, 220, 0))
+def FK_MarkStone_Moon(): return _mark_stone("moon", 2, 721)
+@piece("tasks", (69, 220, 0))
+def FK_MarkStone_Raven(): return _mark_stone("raven", 3, 731)
+@piece("tasks", (72, 220, 0))
+def FK_MarkStone_Eye(): return _mark_stone("eye", 4, 741)
+
 
 # ================================================================ build, render, export
 
@@ -942,14 +1275,16 @@ def render_scenes():
     _shoot("scene_pines", (24, -336, 24), (0, -302, 0))
     for o in made: o.hide_render = True
 
-def render_all():
+def render_all(only=None):
     setup_render()
-    for g in ("trees", "under", "rocks", "hiding", "road", "marsh", "camp", "hut", "door"): render_cards(g)
+    groups = ("trees", "under", "rocks", "hiding", "road", "marsh", "camp", "hut", "door", "tasks")
+    for g in (only or groups): render_cards(g)
+    if only: return
     render_scenes()
 
-def export_all():
+def export_all(names=None):
     os.makedirs(OUT, exist_ok=True)
-    for n in PIECES:
+    for n in (names or PIECES):
         ob = bpy.data.objects[n]; keep = ob.location.copy(); ob.location = (0, 0, 0)
         bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
         bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, n + ".fbx"), use_selection=True, object_types={'MESH'},
@@ -963,5 +1298,6 @@ if __name__ == "__main__" and "--" in sys.argv:
     if "build" in args:
         clear(); faces = build(); bpy.ops.wm.save_as_mainfile(filepath=BLEND)
         print("FORESTKIT faces", json.dumps(faces))
-    if "render" in args: render_all()
-    if "export" in args: export_all()
+    only = [x[6:] for x in args if x.startswith("group=")]      # e.g. group=tasks: just that group's sheet / export
+    if "render" in args: render_all(only or None)
+    if "export" in args: export_all([n for n in PIECES if PIECES[n][0] in only] if only else None)

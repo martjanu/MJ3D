@@ -118,6 +118,68 @@ Chapter VII); 67 → Chapter VII.
     - a road through the middle, with NPCs travelling along it, and forest on both sides;
     - the mountains of Chapter VIII (the Greyspine) on the horizon.
 
+**Chapter VII, the user's play notes (2026-11-10).** The user's go-ahead came the same day ("eik dirbti"). **Built
+2026-11-10 in code, with forest-kit stand-ins for the new models** (plan and progress:
+`ashvale-chapter7-rebuild-plan.md`; the dev status has the section). **Still to do:**
+- done 2026-11-10 (evening and night): the Blender batch (approved, exported, in the scene), the deer herds, the ten
+  icons, Varek's six snares in the dell (a hazard, not a task: the user), truer sounds for the new actions;
+- done 2026-11-10 (late): the twelve cutscenes checked on the new ground (actors held on the terrain; bells no longer
+  rung by a loaded game);
+- done 2026-11-10 (late): the review sheets rebuilt;
+- left: a full run of the chapter by hand, balance;
+- a question for the user: should the way out of a region refuse above one star? (Now it only refuses while a hunter
+  chases within 45 m.) And mounted wardens were replaced by runners on foot (the user's choice).
+
+The jobs as the user gave them:
+68. **Food and water in the forest.** Today there is only one hut stash per region (a little food, a waterskin). You
+    can't drink from the river or the fen, the berries and mushrooms are decoration, and there is little to cook. The
+    user chose all four:
+    - drink from rivers and streams, and fill a waterskin there (the fen's water maybe only boiled at a campfire);
+    - pick berries and mushrooms (they grow back; some mushrooms are poisonous);
+    - hunt (boar, deer) and cook the raw meat at a campfire;
+    - more stores in huts, hunters' camps and carts.
+69. **A mark over every hiding place**, always visible (the user's choice): an icon over the hollow log, the rock
+    and the overturned cart, also on Nyx's map. A used one is greyed or struck through.
+70. **The stars must matter** (the user: at 5 stars he could still travel calmly). Today more stars only bring more
+    searchers (0/2/3/5/6/8). They walk to where he was last seen, run slower than he does (6.5 against 7.2 m/s), and
+    give up after 7 s unseen. The user wants all of these:
+    - the more stars, **the stronger and the more numerous** the enemies;
+    - from 3–4 stars they head for where he really is, and the dogs are always on the trail;
+    - more archers, and some runners as fast as he is; at 5 stars, mounted wardens on the roads;
+    - at high stars they search longer (20–30 s) and over a wider area;
+    - from high stars the level falls more slowly, so a real hiding place is needed.
+71. **No void at the map's edges.** Each region is a 240 m square with invisible walls and nothing beyond. The user
+    chose: the forest goes on to the horizon (hills, then the Greyspine), and at the region's edge a visible physical
+    barrier he can't pass: thick undergrowth, rock walls, steep slopes or the river.
+72. **Bigger regions, and you can't just run through** (the user, 2026-11-10). Today start to exit is about 230 m a
+    region (about 920 m and 3.5 minutes' walk for all four), so running straight through works. The user chose:
+    - regions about **700 × 700 m** (30–40 minutes each, as designed);
+    - every region a chain of **mandatory** tasks (no side quests): you can't leave the region without them;
+    - a task appears when you reach its obstacle: the hero says a thought, and the task goes into the journal (J).
+      **No arrows and no map marks** (unlike Chapter V); only hints (Nyx's map, people's talk, tracks).
+73. **The mandatory tasks per region** (agreed 2026-11-10):
+    - **1, the river and the great road:**
+      1. *Across the river*: too deep and fast to wade. Find the ford (at dawn the deer cross there), or tie a raft
+         from logs with rope from the hut.
+      2. *Past the bridge post*: the post checks everyone. Knock out one warden unseen, take his tabard, and walk
+         through in disguise (they may know you if you linger close). Riding hidden in a cart stays as a way along
+         the road, but the post must still be passed in disguise.
+    - **2, the pinewood and the woodcutters' camps:**
+      1. *The rope bridge*: broken over a ravine; gather planks and rope in the camp and mend it.
+      2. *The woodcutters' barricade*: a log barricade with guards closes the valley. Steal honey from the hives
+         and lure the bear into the camp; while it scatters them, you get past.
+    - **3, the fen and the fog:**
+      1. *The eel-catcher*: a hermit who alone knows the way; in return she wants a healing herb from the snake
+         island.
+      2. *The safe path*: following her words, find the old stakes with rags in the fog. Off the path you sink in
+         the bog and lose health. The fen fire stays as the night event.
+    - **4, the old wood:**
+      1. *Varek's snares*: bell lines and traps ring the way to the hill. Find and take them down; touch one and it
+         rings and the stars jump.
+      2. *The four marks*: wolf, moon, raven and eye are carved in four different places in the region. Only with
+         all four found do you know the plates' order.
+      3. Varek's fight and the door in the hill stay as they are.
+
 ## For the user to do
 3. **Steamworks:** create the achievements made since the last upload: Chapters VIII–IX (10), X (5), XI (6) and XII (7),
    with the same API names.

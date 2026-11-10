@@ -42,7 +42,15 @@ namespace Ashvale.Wildwood
 
         public FireGrid Grid => grid;
         public WildwoodRegion Region { get; private set; }
-        public Vector3 CampWorld => transform.parent != null ? transform.parent.TransformPoint(camp) : camp;
+        public Vector3 CampWorld => OnGround(transform.parent != null ? transform.parent.TransformPoint(camp) : camp);
+
+        /// <summary>The spot on the region's ground (its hills since 2026-11-10; the old flat floor has none).</summary>
+        Vector3 OnGround(Vector3 world)
+        {
+            if (Region == null) Region = GetComponentInParent<WildwoodRegion>();
+            if (Region != null && Region.terrain != null) world.y = WildwoodGround.Y(Region, world);
+            return world;
+        }
         /// <summary>0..1 how thick the smoke is where the hero stands.</summary>
         public float SmokeAtHero { get; private set; }
         /// <summary>The hero is standing in flames.</summary>
@@ -115,7 +123,7 @@ namespace Ashvale.Wildwood
         public Vector3 CellWorld(int x, int z)
         {
             var local = new Vector3(bandMin.x + (x + 0.5f) * cell, 0f, bandMin.y + (z + 0.5f) * cell);
-            return transform.parent != null ? transform.parent.TransformPoint(local) : local;
+            return OnGround(transform.parent != null ? transform.parent.TransformPoint(local) : local);
         }
 
         public bool CellOf(Vector3 world, out int x, out int z)

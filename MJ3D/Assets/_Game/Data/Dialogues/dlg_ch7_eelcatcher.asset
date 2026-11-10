@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0098df3cbe805654999d53b9734281cf, type: 3}
+  m_Name: dlg_ch7_eelcatcher
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Dialogue.DialogueGraph
+  id: dlg_ch7_eelcatcher
+  nodes:
+  - id: after
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch7_herb_given
+      value: 0
+    line: Rag to rag, and never between. Where there's no rag there's no ground.
+      Go on with you, before the fog lifts and somebody sees you standing at my door.
+    choices:
+    - text: Thank you, Ysbet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: first
+    entry: 1
+    entryConditions:
+    - kind: 1
+      key: ch7_herb_given
+      value: 0
+    line: Don't stand in the reeds like a heron. I heard you a furlong off. ...Nobody
+      comes here unless they're lost, or sent. Which?
+    choices:
+    - text: Sent. Nyx told me you know the way over the bog.
+      next: nyx
+      conditions: []
+      effects: []
+    - text: Lost. I'll go.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: nyx
+    entry: 0
+    entryConditions: []
+    line: Nyx. Hah. That one pulled my boy out of the Watch's cells and never asked
+      a penny. So I owe her, and she knows it. ...I know the way. I set the stakes
+      forty years ago. But look at these.
+    choices:
+    - text: Your hands.
+      next: hands
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: hands
+    entry: 0
+    entryConditions: []
+    line: 'Shake like eels in a basket. Can''t tie a rag, can''t hold a pole. There''s
+      a herb for it: fenwort. Grows on the island in the mere, west of here, and
+      nowhere else. The adders like it too. Bring me a plant and I''ll mark your
+      path myself.'
+    choices:
+    - text: Here. Fenwort, root and all.
+      next: give
+      conditions:
+      - kind: 4
+        key: item_fenwort
+        value: 0
+      effects:
+      - kind: 5
+        key: item_fenwort
+        value: 0
+    - text: I'll find it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: give
+    entry: 0
+    entryConditions: []
+    line: (She crushes a leaf under her nose and breathes, and her hands go still.)
+      ...There. Now listen. The old stakes still stand; you'd never pick them from
+      the reeds. I'll tie my rags to them, red, at the height of your eye. Rag to
+      rag, and never between.
+    choices:
+    - text: Rag to rag.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c7_eel_path
+        value: 0
+    onEnter: []

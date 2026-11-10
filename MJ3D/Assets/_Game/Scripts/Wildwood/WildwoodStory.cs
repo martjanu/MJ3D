@@ -22,6 +22,9 @@ namespace Ashvale.Wildwood
         public static string DeathsAtSaveKey => Ch9 ? Homecoming.HomecomingStory.DeathsAtSaveKey : "ch7_deaths_at_save";
         /// <summary>A hiding place used (its id is added): each one takes the stars down once.</summary>
         public static string HidPrefix => Ch9 ? Homecoming.HomecomingStory.HidPrefix : "ch7_hid_";
+        /// <summary>Which layout the save was made in (<see cref="WildwoodMap.Layout"/>): a save from the old flat regions
+        /// starts its region again, on the new ground.</summary>
+        public const string LayoutKey = "ch7_layout";
         /// <summary>For the achievements: a region left without a single star, five stars shaken off, Varek Thorne driven off.</summary>
         public const string NobodySaw = "ch7_nobody_saw", ShookFive = "ch7_shook_five", VarekFled = "ch7_varek_fled";
         /// <summary>Nyx's map of the way (Tab) and her sealed letter for her people's chief (both quest items).</summary>

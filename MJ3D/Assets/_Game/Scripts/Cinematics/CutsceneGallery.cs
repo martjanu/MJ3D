@@ -672,6 +672,10 @@ namespace Ashvale.Cinematics
             gs.Flags.Set(Wildwood.WildwoodStory.VarekFled, true);   // no fight in the gallery (the clearing would start it)
             gs.Flags.Set(Wildwood.HiddenDoor.OpenFlag, region >= Wildwood.WildwoodStory.Village);
             gs.Flags.Set(Wildwood.FenFire.BurnedFlag, false);   // the fen unburnt (its scene needs it)
+            // nobody is looking for him: the stars a hunter raised in the last scene's forest would carry over, and from four
+            // of them the hunt posts a watch at the region's way out (two of them stood at the door in its own scene)
+            gs.Flags.SetNumber(Wildwood.WildwoodStory.StarsKey, 0);
+            gs.Flags.Set(Wildwood.WildwoodStory.AtFive, false);
             var wm = Wildwood.WildwoodManager.Current;
             if (SceneManager.GetActiveScene().name != GameSession.WildwoodScene || gs.IsTraveling || wm == null || wm.Region != region)
             {

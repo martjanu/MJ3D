@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Ashvale.Wildwood
 {
     /// <summary>
-    /// A Wildwood animal (wolf, bear, boar, snake, spider): it goes for whoever living is nearest within its range, the
+    /// A Wildwood animal (wolf, bear, boar, snake, spider; the deer, which only runs): it goes for whoever living is nearest within its range, the
     /// hero or a hunter (design: "wolves and the bear attack everyone, hunters included, and you can use that"). On a
     /// hunter it sets its <see cref="EnemyAI.AltTarget"/>; the hunter fights back at it (<see cref="HunterSenses"/>).
     /// Animals never raise the search level.
@@ -13,6 +13,9 @@ namespace Ashvale.Wildwood
     [RequireComponent(typeof(EnemyAI))]
     public class WildAnimal : MonoBehaviour
     {
+        /// <summary>Game (an animal with no aggro range: the deer) bolts when the hero is this near.</summary>
+        public const float ShyWithin = 9f;
+
         EnemyAI ai;
         float next, nextFlee;
 
@@ -33,6 +36,14 @@ namespace Ashvale.Wildwood
             }
             float range = ai.Definition != null ? ai.Definition.aggroRange : 10f;
             var hero = Hero.Current;
+            if (range <= 0f)
+            {
+                // game (the deer): it goes for nobody, and bolts from the hero when he comes near
+                if (hero != null && hero.IsAlive && !ai.IsAggro && Time.time >= nextFlee
+                    && (hero.transform.position - transform.position).sqrMagnitude < ShyWithin * ShyWithin && TryGetComponent(out HunterPatrol shy))
+                { nextFlee = Time.time + 2f; shy.FleeFrom(hero.transform.position, 5f); }
+                return;
+            }
             float best = range * range;
             Combat.Damageable pick = null;
             bool heroNearest = false;

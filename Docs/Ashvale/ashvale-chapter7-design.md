@@ -2,6 +2,18 @@
 
 Planning only; no code yet. Every answer below is the user's. The work list at the end is the build order.
 
+## Rebuilt 2026-11-10 (read this first)
+The user played the chapter and changed its shape (backlog 68–73). What is below still holds for the story, the
+cutscenes, the hunters, the fen fire, the boss and the hamlet, **but these parts are replaced**:
+- **The regions** are about 700 × 700 m on real hills, with forest on to the horizon and a barrier at the edge.
+- **Every region is a chain of mandatory tasks**, with no arrows and no map marks: the Alder and the bridge's post;
+  Splitrock's rope bridge and the woodcutters' barricade; the eel-catcher and the bog's safe path; Varek's bells and
+  Nyx's four marks.
+- **The stars matter**: more, stronger and smarter searchers with every star (up to 12; runners instead of riders).
+- **Hiding places are marked**; **food and water** can be found in the forest.
+
+The decisions, the architecture and the progress: **`ashvale-chapter7-rebuild-plan.md`**.
+
 ## The point of the chapter
 **The player must feel hunted.** The hero has just come out of the Pit: weak, in rags, with only the Pit's spells, almost
 no gear. The forest is full of people looking for him and they are **stronger than him**: they hit hard, some shoot, and

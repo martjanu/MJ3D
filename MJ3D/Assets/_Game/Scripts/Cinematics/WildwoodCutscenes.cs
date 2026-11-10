@@ -50,11 +50,40 @@ namespace Ashvale.Cinematics
             if (h != null) h.Damageable.Invulnerable = heroWasInvulnerable;
         }
 
+        // ---- on the hills (the rebuild, 2026-11-10): a scene that plays out on the forest's ground keeps its people on it.
+        // Actors are placed by flat offsets from a known spot and walk in straight lines; on a slope that leaves them in the
+        // air or in the hill, so every actor of such a scene is put on the terrain and held there while it plays.
+        /// <summary>This scene's actors stand on the region's terrain (not a hall's floor, a deck or a flat region).</summary>
+        protected virtual bool OnForestGround => false;
+        readonly List<Transform> grounded = new List<Transform>();
+
+        Transform Grounded(Transform t)
+        {
+            if (t == null || !OnForestGround || WildwoodGround.Shape == null) return t;
+            t.position = WildwoodGround.Snap(t.position);
+            grounded.Add(t);
+            return t;
+        }
+
+        protected new Transform Actor(string prefabName, string name, Vector3 pos, Color tint, float scale = 1f) => Grounded(base.Actor(prefabName, name, pos, tint, scale));
+        protected new Transform HeroActor(Vector3 pos) => Grounded(base.HeroActor(pos));
+
+        void LateUpdate()
+        {
+            for (int i = 0; i < grounded.Count; i++)
+            {
+                var t = grounded[i];
+                if (t == null) continue;
+                Vector3 p = t.position; float y = WildwoodGround.Y(p);
+                if (Mathf.Abs(p.y - y) > 0.004f) { p.y = y; t.position = p; }
+            }
+        }
+
         protected static Vector3 Up(float y) => Vector3.up * y;
         protected static Animator Anim(Transform t) => t != null ? t.GetComponentInChildren<Animator>() : null;
         protected static WildwoodRegion Region => WildwoodManager.Current != null ? WildwoodManager.Current.ActiveRegion : null;
         /// <summary>A point of the hero's region, by its local coordinates.</summary>
-        protected static Vector3 R(float x, float z) => Region != null ? Region.transform.TransformPoint(new Vector3(x, 0f, z)) : new Vector3(x, 0f, z);
+        protected static Vector3 R(float x, float z) => Region != null ? WildwoodGround.At(Region, x, z) : new Vector3(x, 0f, z);
         protected float NyxPitch => Pitch("npc_nyx");
         protected float VarekPitch => Pitch("npc_varek");
         protected float MarenPitch => Pitch(HamletStory.MarenNpc);
@@ -74,7 +103,7 @@ namespace Ashvale.Cinematics
             var root = new GameObject(model).transform;
             root.SetParent(actors, false); root.position = at; root.localScale = Vector3.one * scale;
             AI.CreatureVisual.Build(AI.CreatureKind.Jackal, root, tint, 1f, model);
-            return root;
+            return Grounded(root);
         }
 
         /// <summary>A flickering torch carried by an actor (the hunters at night).</summary>
@@ -189,6 +218,7 @@ namespace Ashvale.Cinematics
     /// with his face on it.</summary>
     public class WantedScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static void Play(bool chain = false) { Chain = chain; Launch<WantedScene>("Wanted"); }
 
         protected override IEnumerator Run()
@@ -197,7 +227,7 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             yield return null;
             var post = WildwoodScenes.Find("FK_Poster");
-            Vector3 p = post != null ? post.position : R(-46f, 15f);
+            Vector3 p = post != null ? post.position : R(WildwoodMap.Crossroads.x + 18f, WildwoodMap.Crossroads.y + 8f);
             // the notice is on the board's front (the kit's +Z)
             Vector3 front = post != null ? post.forward : Vector3.forward;
             Vector3 side = post != null ? post.right : Vector3.right;
@@ -225,6 +255,7 @@ namespace Ashvale.Cinematics
     /// and go in under the trees; hunters' torches far off; then dark, and hidden.</summary>
     public class FlightScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static void Play(bool chain = false) { Chain = chain; Launch<FlightScene>("Across the River"); }
 
         protected override IEnumerator Run()
@@ -233,16 +264,16 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             DayNightLighting.OverrideHour = 23.5f;
             yield return null;
-            // the river runs along the region's south edge (local z −116, 7 m wide)
-            Vector3 a = R(-34f, -119f), b = R(-31f, -110f), c = R(-26f, -96f);
+            // the stream runs along the region's south edge (WildwoodMap.Stream: local z about −329, 7 m wide)
+            Vector3 a = R(-34f, -336f), b = R(-32f, -322f), c = R(-25f, -307f);
             var hero = HeroActor(a);
             var nyx = Actor("V5_nyx", "Nyx", a + new Vector3(1.4f, 0f, -0.3f), Color.white);
-            var far1 = Actor("V5_ww_guard", "Torch", R(44f, -108f), Color.white); Torch(far1);
-            var far2 = Actor("V5_ww_volunteer", "Torch", R(51f, -110f), Color.white); Torch(far2);
+            var far1 = Actor("V5_ww_guard", "Torch", R(44f, -322f), Color.white); Torch(far1);
+            var far2 = Actor("V5_ww_volunteer", "Torch", R(51f, -324f), Color.white); Torch(far2);
             StartCoroutine(Walk(far1, far1.position, far1.position + new Vector3(-20f, 0f, 0f), 14f));
             StartCoroutine(Walk(far2, far2.position, far2.position + new Vector3(-22f, 0f, 0f), 14f));
             // the river from along its bank: wading through, splashing
-            StartCoroutine(cs.Shot(() => R(-18f, -113f) + Up(2.0f), () => R(-21f, -112f) + Up(1.9f), () => hero.position + Up(1f), () => hero.position + Up(1f), 46f, 42f, 4.5f, 0.006f));
+            StartCoroutine(cs.Shot(() => R(-18f, -328f) + Up(2.0f), () => R(-21f, -327f) + Up(1.9f), () => hero.position + Up(1f), () => hero.position + Up(1f), 46f, 42f, 4.5f, 0.006f));
             StartCoroutine(Walk(nyx, nyx.position, b + new Vector3(1.4f, 0f, 0f), 3.2f));
             yield return cs.Fade(Color.black, 0f, 1.2f);
             AudioDirector.Play(SfxKind.Splash, 0.9f, 0.9f, a);
@@ -277,6 +308,7 @@ namespace Ashvale.Cinematics
     /// to go and leaves on her own business. The chapter's title. (The items: <see cref="WildwoodManager"/>.)</summary>
     public class NyxFarewellScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static void Play(bool chain = false) { Chain = chain; Launch<NyxFarewellScene>("Nyx's Map"); }
 
         protected override IEnumerator Run()
@@ -320,6 +352,7 @@ namespace Ashvale.Cinematics
     /// reading what the hero left there.</summary>
     public class RegionScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static int ForRegion;
         public static void Play(int region) { ForRegion = region; Chain = false; Launch<RegionScene>(WildwoodStory.RegionName(region)); }
 
@@ -359,6 +392,7 @@ namespace Ashvale.Cinematics
     /// and the fen goes up (<see cref="FenFire"/>). The hero watches from the dark.</summary>
     public class FenFireScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static void Play() { Chain = false; Launch<FenFireScene>("The Fen Fire"); }
 
         protected override IEnumerator Run()
@@ -446,6 +480,7 @@ namespace Ashvale.Cinematics
     /// (<see cref="VarekFight"/>).</summary>
     public class VarekArrivalScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static System.Action Then;
         public static void Play(System.Action then) { Then = then; Chain = false; Launch<VarekArrivalScene>("Varek Thorne"); }
 
@@ -479,6 +514,7 @@ namespace Ashvale.Cinematics
     /// <summary>7.7 The door in the hill: the boulder rolls aside (the door moves it; the scene watches), and the dark way in.</summary>
     public class DoorOpenScene : WildScene
     {
+        protected override bool OnForestGround => true;
         public static void Play() { Chain = false; Launch<DoorOpenScene>("The Door in the Hill"); }
 
         protected override IEnumerator Run()

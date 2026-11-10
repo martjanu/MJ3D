@@ -57,6 +57,7 @@ namespace Ashvale.Wildwood
             // the hunters run you down (not the dogs: they're fast already; not the animals: their own pace)
             var wm = WildwoodManager.Current;
             Ai.ChaseSpeedShare = spec.animal || spec.kind == HunterKind.Hound || peaceful || caller ? 1f : wm != null ? wm.Tuning.chaseSpeed : 1.6f;
+            hunts = !spec.animal && !peaceful;
         }
 
         public static readonly List<HunterSenses> All = new List<HunterSenses>();
@@ -78,6 +79,10 @@ namespace Ashvale.Wildwood
         public bool SeesHero { get; private set; }
 
         float nextThink, koUntil, lookTimer, unseenInChase;
+        /// <summary>One of the hunt (not an animal, not a peaceful traveller): the stars make him hit harder.</summary>
+        bool hunts;
+        /// <summary>The hero is in a warden's gear and passing for one (this think).</summary>
+        bool disguised;
         bool hitByHero;
         Vector3 lastSeen;
         bool wasAggro;
@@ -131,6 +136,8 @@ namespace Ashvale.Wildwood
             if (Time.time >= nextThink)
             {
                 nextThink = Time.time + Think;
+                if (RefusesTheBog(wm)) return;
+                if (hunts) Ai.DamageShare = StarTiers.On && wm != null && wm.Search != null ? StarTiers.Strength(wm.Search.Stars) : 1f;
                 Look(hero);
                 FindBodies(wm);
             }
@@ -161,7 +168,7 @@ namespace Ashvale.Wildwood
                 else Ai.ChasePoint = lastSeen;
                 // out of sight long enough (hidden, or simply gone): he loses the trail and walks back
                 unseenInChase = SeesHero || dist < Stealth.CoverFoundAt ? 0f : unseenInChase + dt;
-                if (unseenInChase >= LoseTrackSeconds)
+                if (unseenInChase >= (StarTiers.On && wm != null && wm.Search != null ? StarTiers.LoseTrack(wm.Search.Stars) : LoseTrackSeconds))
                 {
                     unseenInChase = 0f;
                     Ai.Passive = true;   // walking back he looks with his own eyes again (not "anyone in range")
@@ -178,7 +185,7 @@ namespace Ashvale.Wildwood
             }
             if (SeesHero)
             {
-                Awareness = Mathf.Min(1f, Awareness + Stealth.AwarenessRate(dist, CurrentSight, hero.IsRunning) * dt);
+                Awareness = Mathf.Min(1f, Awareness + Stealth.AwarenessRate(dist, CurrentSight, hero.IsRunning) * (disguised ? WildTasks.DisguiseAwareness : 1f) * dt);
                 lookAt = hp; lookTimer = 1.5f;
             }
             else Awareness = Mathf.Max(0f, Awareness - Stealth.Forget * dt);
@@ -210,6 +217,25 @@ namespace Ashvale.Wildwood
             return true;
         }
 
+        /// <summary>The fen's bog (region 3): nobody of the hunt, man or dog, follows a man into it. At its edge he gives
+        /// the chase up and backs off to firm ground.</summary>
+        bool RefusesTheBog(WildwoodManager wm)
+        {
+            if (wm == null || wm.Region != WildwoodStory.Marsh || WildwoodStory.Ch9 || wm.ActiveRegion == null || wm.ActiveRegion.terrain == null) return false;
+            Vector2 p = WildwoodGround.Local(wm.ActiveRegion, transform.position);
+            if (!WildwoodMap.InBog(p.x, p.y)) return false;
+            if (Ai.IsAggro)
+            {
+                Ai.Passive = true; Ai.GiveUp(); Spotted = false; Awareness = 0.4f;
+                string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                if (Kind != HunterKind.Hound) UIMessageEvent.Show(who + ": “Not in there. The bog can have him.”", new Color(0.9f, 0.8f, 0.6f));
+            }
+            // back toward the nearest firm ground: south of the belt or north of it, whichever is nearer
+            float toZ = p.y - WildwoodMap.BogSouth < WildwoodMap.BogNorth - p.y ? WildwoodMap.BogSouth - 8f : WildwoodMap.BogNorth + 8f;
+            if (TryGetComponent(out HunterPatrol pat)) pat.FleeFrom(WildwoodGround.At(wm.ActiveRegion, p.x, p.y + (p.y - toZ)), 4f);
+            return true;
+        }
+
         void WakeUp()
         {
             Asleep = false;
@@ -235,6 +261,9 @@ namespace Ashvale.Wildwood
             bool inCone = Stealth.InCone(eye, transform.forward, hp, CurrentSight);
             if (inCone && !Stealth.HiddenByCover(WildwoodCover.HeroHidden, dist) && Mathf.Abs(hp.y - transform.position.y) < 4f)
                 canSeeNow = CombatQuery.HasLineOfSight(eye, hp + Vector3.up * 1.2f, Layers.WallMask);
+            // in a road warden's gear he's one of the watch to anyone not right beside him (unless he runs, or they're already after him)
+            disguised = !nose && !Ai.IsAggro && !hero.IsRunning && WildTasks.DisguisedNow;
+            if (disguised && dist > WildTasks.DisguiseSeenWithin) canSeeNow = false;
             // a dog's nose: close by, cover or not, unless the water's washed him clean
             if (nose && !canSeeNow && dist <= NoseRange && !WildwoodWater.HeroIn) canSeeNow = true;
             // his ears: a running hero cracks branches; walking is heard close by
@@ -417,6 +446,7 @@ namespace Ashvale.Wildwood
             if (anim != null) anim.KnockDown();
             Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.8f, 0.9f, transform.position);
             UIMessageEvent.Show("Out cold. He'll be up in a few minutes — and shouting.", new Color(0.8f, 0.85f, 0.95f));
+            if (Kind == HunterKind.Guard) WildTasks.WardenDown(hero);   // his cap, tabard, gloves and boots (region 1's post)
             var prog = hero.GetComponent<HeroProgression>();
             if (prog != null && knockoutXp > 0) prog.GiveXp(knockoutXp, transform.position);
         }
@@ -443,6 +473,7 @@ namespace Ashvale.Wildwood
         {
             KnockedOut = false;
             var hero = Hero.Current;
+            if (Kind == HunterKind.Guard && hitByHero) WildTasks.WardenDown(hero);
             if (peaceful && hitByHero && WildwoodManager.Current != null && hero != null && hero.IsAlive) WildwoodManager.Current.ReportPeacefulKilled();
         }
     }

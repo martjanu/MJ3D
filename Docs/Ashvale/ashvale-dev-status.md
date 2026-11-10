@@ -5877,3 +5877,66 @@ lean/feast runs, prisoners reacting to Nyx, Corvin's fate, Nyx talking.
   - Seen in play: the hero at the shaft from the game camera; stage 2's water rising; the ward pulsing (its glow and see-through level change); the jungle's ground growth by the sandbank.
 - EditMode **344/344** after the fixes.
 - **Approved by the user (2026-11-09, one batch):** `Blender/previews/ch11kit_trees.png`, `ch11kit_under.png`, `ch11kit_growth.png`, `ch11kit_camp.png`, `ch11kit_shore.png`, `ch11kit_ground.png`, `ch11kit_sewer.png`, `ch11kit_capital.png`, plus views `ch11kit_jungle_view.png`, `ch11kit_sewer_view.png`.
+
+## 2026-11-10: Chapter VII rebuilt on hills: bigger regions, tasks, stars that matter (backlog 68–73)
+The user played Chapter VII: the regions were too small (about 230 m from start to exit: he could run through), five
+stars changed nothing, the map's edges were a void, and there was no food or water in the forest. He chose: regions
+about 700 m on real hilly terrain, a chain of mandatory tasks in each, no arrows. The plan, the user's decisions and
+the step-by-step progress are in **`ashvale-chapter7-rebuild-plan.md`**. Short version:
+
+- **The ground** (`Wildwood/WildwoodMap`, `WildwoodBuilder.Hills.cs`): regions 1–4 are 1120 m terrains (700 m to walk
+  in, forest and rising hills round it, so no void). Rivers and clefts are cut into the ground. Trees, bushes and
+  rocks are data drawn instanced (`ForestStand`, about 15–25 thousand a region; real colliders and cover only near
+  the hero); the ground's growth is grown at run time (`WildGrowth`). The hamlet (region 5) is unchanged.
+- **Old saves:** a save made on the old flat regions starts its region again (`ch7_layout`). No id was renamed.
+- **The stars** (`StarTiers`): searchers 0/2/4/6/9/12 and up to 1.6x stronger; archers from 2 stars; runners as fast
+  as the hero and more hounds from 3; from 3 stars word of where he is reaches them every 20/10/5 s; they search
+  longer and wider; high stars fall slowly, and at 5 not at all while he moves.
+- **Hiding places** carry a closed-eye mark seen through the trees (`HidingMark`), also on Nyx's map.
+- **Food and water:** a drop mark at any water to drink and fill (`WaterEdge`; the fen's water is foul unless boiled at
+  a camp), berries and mushrooms to pick (`ForageSpot`; pale caps poison), raw meat on boars, bears and wolves, six
+  supply chests, three huts a region.
+- **The tasks** (`WildTasks`, `Scripts/Wildwood/Tasks/`; quests `q_ch7_river`, `_post`, `_ropebridge`, `_barricade`,
+  `_eelcatcher`, `_bog`, `_bells`, `_marks`): each appears when he reaches its obstacle.
+  1. Cross the Alder (the deer's ford, or a raft: rope from the hut); pass the bridge's bar in a road warden's cap,
+     tabard, gloves and boots (taken from a warden knocked out or killed unseen).
+  2. Mend the rope bridge (planks and rope from the southern camp); open the barricade (a honeycomb laid near the
+     camp brings the bear, and the men flee).
+  3. Bring Ysbet the eel-catcher fenwort from the mere's island; cross the bog by her stakes (off them the bog takes
+     5 % health a second; the hunt won't follow).
+  4. Cut Varek's three bell lines; find Nyx's four carved marks (the door's plates refuse until both are done).
+- **Nyx's map** is drawn from the new regions, with new notes as hints.
+- **New ids:** flags `ch7_layout`, `ch7_river_crossed`, `ch7_post_passed`, `ch7_bridge_mended`,
+  `ch7_barricade_passed`, `ch7_barricade_open`, `ch7_herb_given`, `ch7_path_known`, `ch7_bog_crossed`,
+  `ch7_bells_down`, `ch7_bell_<n>`, `ch7_marks_found`, `ch7_mark_<n>`, `ch7_raft_built`, `ch7_raft_north`,
+  `ch7_warden_gear`, `ch7_got_<id>`, `ch7_forage_<id>`; items `item_coil_rope`, `item_plank_bundle`,
+  `item_honeycomb`, `item_fenwort`, `item_warden_cap/_tabard/_gloves/_boots`, `item_forest_mushrooms`,
+  `item_pale_caps`; enemy `ww_runner`; NPC `npc_ch7_eelcatcher`; hunter kinds `Runner`, `Deer` (appended).
+- **Checked in play** (test slot 4, each time deleted after): the terrain, the stand and the growth; five stars (12
+  searchers, 1.6x, runners, word of him every 5 s); the marks; the raft; the disguise and the bar (0 stars); the
+  bridge mended; the bear opening the barricade; the bog and Ysbet's turn; the bells and marks and the door's
+  refusal. EditMode **347/347** (three new tests). The user's saves are byte-identical. The editor is on Title.
+- **Not finished** (the backlog's Chapter VII note has the list): the Blender models (everything new stands as a
+  forest-kit stand-in), the deer, the dell's traps, recorded sounds, the cutscenes on the new ground, the review
+  sheets, a full hand run, balance.
+- **Gotchas:** the NavMesh pathfinder returns a partial path for ways over about 450 m; `ForestStand`/`WildGrowth`
+  cull against `Camera.main`; `GameSession.BeginNewGame` now starts the Prologue (for a test, `CreateRig()` then
+  `BeginChapter7()`); a region's task watchers wait 2 s after the region wakes (the hero is placed a frame later).
+
+### 2026-11-10 (evening): Chapter VII's own models for the rebuild
+
+Approved by the user and exported: the forest kit's new "tasks" group (raft, gate posts and bar, rope bridge whole and
+broken, palisade and its gate, wild hive, plank stack, rope coil, fenwort, rag stake, bell post and cord, four mark
+stones), the Deer, the bounty runner (`V5_ww_runner`), Ysbet the eel-catcher (`V5_ww_eelcatcher`), and the road warden's
+cap, tabard, gloves and boots as worn models. All kit stand-ins in `WildwoodBuilder.Tasks.cs` are replaced, deer herds
+placed (they bolt from the hero: `WildAnimal.ShyWithin`), the Wildwood scene rebuilt. Details and what is left:
+`ashvale-chapter7-rebuild-plan.md`.
+
+Later the same night: play-tested (gear on the hero, deer, the bar, the raft; the rope coil moved out of the hut's wall);
+ten new item icons (`ch7_icons.py`), Varek's six snares in the dell (`Snare.cs`, a hazard, not a task: the user), and
+truer sounds for the tasks (bells, bees, chain, planks, the bear). EditMode tests pass.
+
+Then the twelve cutscenes checked on the hills: scene actors are now held on the terrain (`WildScene.OnForestGround`),
+and a real bug fixed: a bell line rang when the hero was *put* across it (a loaded game north of the dell gave 4.5 stars
+and a watch at the door); only a walked step counts now (`BellLine.IsStep`).
+The review sheets (`Docs/Ashvale/Sheets`) were rebuilt for the whole game afterwards.

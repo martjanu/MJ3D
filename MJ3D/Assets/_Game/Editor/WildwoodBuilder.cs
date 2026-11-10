@@ -42,6 +42,8 @@ namespace Ashvale.EditorTools
             if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Chapter7 Wildwood");
             MakeQuests();
             MakeItems();
+            MakeForageItems();
+            MakeTasks();
             MakeSpells();
             MakeSearchIcon();
             AssetDatabase.SaveAssets();
@@ -50,13 +52,19 @@ namespace Ashvale.EditorTools
             Materials();   // after the new scene: opening it unloads assets nothing refers to yet
             Lighting();
             var specs = MakeHunters();   // after the new scene, like the materials
+            AnimalLoot(specs);
             var mgr = new GameObject("Wildwood").AddComponent<WildwoodManager>();
             var dir = mgr.gameObject.AddComponent<SearchDirector>();
             mgr.gameObject.AddComponent<WildwoodWeather>();
             mgr.gameObject.AddComponent<ForestSounds>();
             WireDirector(dir, specs);
             var surfaces = new List<NavMeshSurface>();
-            for (int r = WildwoodStory.Road; r <= WildwoodStory.Village; r++) surfaces.Add(Region(mgr.transform, r));
+            hillPaint.Clear(); navOnly.Clear();
+            // the four forest regions on their hills (the rebuild of 2026-11-10); the hamlet's cavern as it was
+            for (int r = WildwoodStory.Road; r <= WildwoodStory.OldForest; r++) surfaces.Add(HillRegion(mgr.transform, r));
+            var hamlet = Region(mgr.transform, WildwoodStory.Village);
+            hamlet.transform.position = WildwoodMap.Origin(WildwoodStory.Village);
+            surfaces.Add(hamlet);
 
             Physics.SyncTransforms();
             for (int i = 0; i < surfaces.Count; i++)
@@ -67,9 +75,14 @@ namespace Ashvale.EditorTools
                 AssetDatabase.DeleteAsset(nav);
                 AssetDatabase.CreateAsset(s.navMeshData, nav);
             }
+            foreach (var g in navOnly) if (g != null) Object.DestroyImmediate(g);   // the stand's trunks were only there for the bake
+            navOnly.Clear();
             // every region but the first starts switched off (the manager turns on the hero's)
             for (int i = 1; i < surfaces.Count; i++) surfaces[i].gameObject.SetActive(false);
             CouncilHall();
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            PaintHills();   // the terrains' paint only sticks once the scene is saved
+            AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(scene, ScenePath);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (!scenes.Exists(sc => sc.path == ScenePath)) scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
@@ -285,6 +298,15 @@ namespace Ashvale.EditorTools
             mMud = BuilderUtil.LitMaterial(MatDir + "/WW Mud.mat", new Color(0.2f, 0.19f, 0.13f), 0.35f);
             mWater = BuilderUtil.LitMaterial(MatDir + "/WW Water.mat", new Color(0.12f, 0.2f, 0.22f), 0.9f);
             mStone = BuilderUtil.LitMaterial(MatDir + "/WW Stone.mat", new Color(0.36f, 0.35f, 0.33f), 0.1f);
+            // the hiding places' mark (HidingMark): an asset, so a build keeps the marker shader
+            const string markPath = "Assets/_Game/Materials/Resources/Materials/HidingMark.mat";
+            var markShader = Shader.Find("Ashvale/Marker");
+            if (markShader != null)
+            {
+                var mark = AssetDatabase.LoadAssetAtPath<Material>(markPath);
+                if (mark == null) { mark = new Material(markShader); AssetDatabase.CreateAsset(mark, markPath); }
+                else if (mark.shader != markShader) { mark.shader = markShader; EditorUtility.SetDirty(mark); }
+            }
         }
 
         static void Lighting()
@@ -530,10 +552,18 @@ namespace Ashvale.EditorTools
         /// whether someone lives there (regions 1 and 3: asleep in bed at night, awake by day).</summary>
         static readonly (string[] items, int[] counts, int gold, bool occupied)[] HutLoot =
         {
-            (new[] { "item_worn_shortsword", "item_leather_boots", "item_bread", "item_waterskin" }, new[] { 1, 1, 2, 1 }, 12, true),
+            (new[] { "item_worn_shortsword", "item_leather_boots", "item_bread", "item_refill_waterskin" }, new[] { 1, 1, 2, 1 }, 12, true),   // (a skin he can fill at the river: 2026-11-10)
             (new[] { "item_boarding_axe", "item_studded_vest", "item_cooked_meat", "item_wild_berries" }, new[] { 1, 1, 2, 3 }, 8, false),
-            (new[] { "item_rondel_dagger", "item_leather_gloves", "item_salted_fish", "item_waterskin", "item_minor_health_potion" }, new[] { 1, 1, 2, 1, 1 }, 5, true),
+            (new[] { "item_rondel_dagger", "item_leather_gloves", "item_salted_fish", "item_refill_waterskin", "item_minor_health_potion" }, new[] { 1, 1, 2, 1, 1 }, 5, true),
             (new[] { "item_hunting_spear", "item_leather_cap", "item_red_apple", "item_minor_health_potion" }, new[] { 1, 1, 3, 2 }, 20, false),
+            // the bigger regions' further huts (2026-11-10; ids hut_r1b … hut_r4c): food and water, a little coin
+            (new[] { "item_bread", "item_salted_fish", "item_waterskin" }, new[] { 2, 2, 1 }, 6, false),
+            (new[] { "item_cooked_meat", "item_red_apple", "item_waterskin" }, new[] { 2, 3, 1 }, 9, true),
+            (new[] { "item_salted_fish", "item_bread", "item_minor_health_potion" }, new[] { 3, 1, 1 }, 4, false),
+            (new[] { "item_cooked_meat", "item_wild_berries", "item_waterskin" }, new[] { 2, 4, 1 }, 14, false),
+            (new[] { "item_bread", "item_red_apple", "item_minor_health_potion" }, new[] { 2, 2, 1 }, 7, true),
+            (new[] { "item_salted_fish", "item_wild_berries", "item_waterskin" }, new[] { 2, 3, 1 }, 5, false),
+            (new[] { "item_cooked_meat", "item_bread", "item_minor_mana_potion" }, new[] { 2, 2, 1 }, 11, false),
         };
 
         static void Hut(Transform parent, Vector3 local, float yaw, string id, int region)
@@ -987,6 +1017,8 @@ namespace Ashvale.EditorTools
             Add(HunterKind.Volunteer, Person("ww_volunteer", "Village Volunteer", "V5_ww_volunteer", 60f, 8f, 4.0f, 0f, 12), 16f, caller: true, xp: 15);
             Add(HunterKind.Guard, Person("ww_guard", "Road Warden", "V5_ww_guard", 240f, 28f, 3.8f, 8f, 60), 18f, xp: 45);
             Add(HunterKind.Tracker, Person("ww_tracker", "Tracker", "V5_ww_tracker", 140f, 20f, 4.1f, 3f, 35), 18f, xp: 35);
+            // the runner (the stars' tiers, 2026-11-10): light and fast, he runs as fast as the hero does (4.4 m/s x the chase's 1.6)
+            Add(HunterKind.Runner, Person("ww_runner", "Bounty Runner", AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_ww_runner.prefab") != null ? "V5_ww_runner" : "V5_ww_tracker", 105f, 17f, 4.4f, 0f, 35), 20f, xp: 35);
             var hound = Person("ww_hound", "Tracker's Hound", null, 70f, 14f, 7.6f, 0f, 20);   // faster than a running man (balance, 2026-10-29)
             hound.creature = CreatureKind.Jackal; hound.creatureModel = "Hound"; hound.color = new Color(0.42f, 0.32f, 0.22f); hound.attackRange = 1.1f; EditorUtility.SetDirty(hound);
             Add(HunterKind.Hound, hound, 10f, nose: true, xp: 20);
@@ -998,6 +1030,10 @@ namespace Ashvale.EditorTools
             bear.attackRange = 1.9f; bear.windup = 0.8f; bear.knockback = 2f; bear.armor = 4f; EditorUtility.SetDirty(bear);
             Beast(HunterKind.Bear, bear);
             Beast(HunterKind.Boar, Animal("ww_boar", "Wild Boar", CreatureKind.Jackal, "Boar", new Color(0.25f, 0.19f, 0.14f), 130f, 15f, 5.6f, 6f, 35));
+            // the deer (2026-11-10): game to hunt; it never attacks first, and bolts when he comes near (WildAnimal)
+            var deer = Animal("ww_deer", "Red Deer", CreatureKind.Jackal, "Deer", new Color(0.55f, 0.36f, 0.2f), 60f, 6f, 5.0f, 0f, 15);
+            deer.leashRange = 12f; deer.packAlertRadius = 0f; EditorUtility.SetDirty(deer);
+            Beast(HunterKind.Deer, deer);
             var snake = Animal("ww_snake", "Fen Adder", CreatureKind.Snake, "Cobra", new Color(0.24f, 0.3f, 0.15f), 45f, 8f, 3.4f, 5f, 18);
             snake.poisonPerSecond = 3f; snake.poisonSeconds = 5f; snake.scale = 0.8f; EditorUtility.SetDirty(snake);
             Beast(HunterKind.Snake, snake);

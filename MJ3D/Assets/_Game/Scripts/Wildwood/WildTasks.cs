@@ -1,0 +1,122 @@
+using Ashvale.Core;
+using Ashvale.Items;
+using Ashvale.Player;
+using Ashvale.World;
+using UnityEngine;
+
+namespace Ashvale.Wildwood
+{
+    /// <summary>
+    /// Chapter VII's mandatory tasks (the user, 2026-11-10; backlog 72–73): every region is a chain of things that must
+    /// be done to get through. A task isn't given by anyone: it appears when the hero comes up against its obstacle
+    /// (a thought of his, then the journal). No arrows, no marks on the map; Nyx's notes and what people say are the
+    /// only hints. Ids are permanent (saves).
+    /// <list type="bullet">
+    /// <item>1, the river and the road: cross the Alder (the deer's ford, or a raft); pass the bridge's post in a
+    /// warden's gear.</item>
+    /// <item>2, the pinewood: mend the rope bridge over Splitrock; get the woodcutters off their barricade (honey and
+    /// the bear).</item>
+    /// <item>3, the fen: bring the eel-catcher her herb; cross the bog by the path she shows.</item>
+    /// <item>4, the old wood: take down Varek's bell lines; find Nyx's four marks.</item>
+    /// </list>
+    /// </summary>
+    public static class WildTasks
+    {
+        // quests (one flag each) and their flags
+        public const string QRiver = "q_ch7_river", QPost = "q_ch7_post", QBridge = "q_ch7_ropebridge", QBarricade = "q_ch7_barricade",
+                            QEel = "q_ch7_eelcatcher", QBog = "q_ch7_bog", QBells = "q_ch7_bells", QMarks = "q_ch7_marks";
+        public const string RiverCrossed = "ch7_river_crossed", PostPassed = "ch7_post_passed", BridgeMended = "ch7_bridge_mended",
+                            BarricadePassed = "ch7_barricade_passed", HerbGiven = "ch7_herb_given", BogCrossed = "ch7_bog_crossed",
+                            BellsDown = "ch7_bells_down", MarksFound = "ch7_marks_found";
+        // steps along the way
+        public const string RaftBuilt = "ch7_raft_built", RaftNorthBank = "ch7_raft_north", GearGot = "ch7_warden_gear",
+                            BarricadeOpen = "ch7_barricade_open", PathKnown = "ch7_path_known", MarkPrefix = "ch7_mark_", BellPrefix = "ch7_bell_";
+        // things
+        public const string Rope = "item_coil_rope", Planks = "item_plank_bundle", Honeycomb = "item_honeycomb", Fenwort = "item_fenwort";
+        public static readonly string[] WardenGear = { "item_warden_cap", "item_warden_tabard", "item_warden_gloves", "item_warden_boots" };
+        public const string EelCatcherNpc = "npc_ch7_eelcatcher";
+
+        static GameSession S => GameSession.Current;
+        public static bool Has(string flag) => WildwoodStory.Has(flag);
+
+        /// <summary>The hero comes up against an obstacle: his thought, and its task in the journal (once).</summary>
+        public static void Reach(string quest, string thought)
+        {
+            var s = S;
+            if (s == null || Cinematics.CutsceneGallery.Testing || s.Quests.StateOf(quest) != Quests.QuestState.Unavailable) return;
+            if (!string.IsNullOrEmpty(thought)) UIMessageEvent.Show(thought, new Color(0.9f, 0.88f, 0.75f));
+            s.StartQuest(quest);
+        }
+
+        /// <summary>A task's end: its flag, and its quest handed in (started first if he never met its obstacle head on).</summary>
+        public static void Finish(string quest, string flag, string line = null)
+        {
+            var s = S;
+            if (s == null || Cinematics.CutsceneGallery.Testing || Has(flag)) return;
+            if (s.Quests.StateOf(quest) == Quests.QuestState.Unavailable) s.StartQuest(quest);
+            WildwoodStory.Mark(flag);
+            if (s.Quests.StateOf(quest) != Quests.QuestState.TurnedIn) s.CompleteQuest(quest);
+            if (!string.IsNullOrEmpty(line)) UIMessageEvent.Show(line, new Color(0.8f, 0.9f, 1f));
+        }
+
+        public static ItemDefinition Item(string id) => Services.TryGet(out GameDatabase db) ? db.FindItem(id) : null;
+
+        public static int Count(Hero hero, string id)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            var d = Item(id);
+            return inv != null && d != null ? inv.CountOf(d) : 0;
+        }
+
+        public static bool Give(Hero hero, string id, int n = 1)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            var d = Item(id);
+            return inv != null && d != null && inv.Add(new ItemInstance(d, n)) > 0;
+        }
+
+        public static bool Take(Hero hero, string id, int n = 1)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            var d = Item(id);
+            return inv != null && d != null && inv.RemoveItems(d, n);
+        }
+
+        // ----------------------------------------------------------------- the warden's gear
+
+        /// <summary>Which of the four pieces are on (plain rule, for the tests): all four make the disguise.</summary>
+        public static bool Disguised(string helmet, string chest, string gloves, string boots)
+            => helmet == WardenGear[0] && chest == WardenGear[1] && gloves == WardenGear[2] && boots == WardenGear[3];
+
+        static string Worn(Equipment gear, WornSlot slot) { var it = gear != null ? gear[slot] : null; return it != null ? it.Definition.id : null; }
+
+        /// <summary>The hero wears a road warden's cap, tabard, gloves and boots: from a little way off he's one of them.</summary>
+        public static bool DisguisedNow
+        {
+            get
+            {
+                var hero = Hero.Current;
+                var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+                if (inv == null || inv.Gear == null) return false;
+                return Disguised(Worn(inv.Gear, WornSlot.Helmet), Worn(inv.Gear, WornSlot.Chest), Worn(inv.Gear, WornSlot.Gloves), Worn(inv.Gear, WornSlot.Boots));
+            }
+        }
+
+        /// <summary>How near a hunter must be to see through the warden's gear, and how fast he grows sure (a share of the
+        /// usual). Running in it gives him away like anyone running.</summary>
+        public const float DisguiseSeenWithin = 3.5f, DisguiseAwareness = 0.3f;
+
+        /// <summary>A road warden went down by the hero's hand with nobody looking: his gear is the hero's (once).</summary>
+        public static void WardenDown(Hero hero)
+        {
+            if (hero == null || Has(GearGot)) return;
+            foreach (var h in HunterSenses.All) if (h != null && !h.IsBody && (h.SeesHero || h.Ai.IsAggro)) return;   // not with the others watching
+            var inv = hero.GetComponent<HeroInventory>();
+            if (inv == null) return;
+            foreach (string id in WardenGear) if (Item(id) == null) return;
+            foreach (string id in WardenGear) if (Count(hero, id) <= 0 && !Give(hero, id)) { UIMessageEvent.Warn("No room in your bag for his gear."); return; }
+            WildwoodStory.Mark(GearGot);
+            UIMessageEvent.Show("You strip him fast: the cap, the tabard, the gloves, the boots. Near enough your size. Wearing all four, you're a road warden to anyone who doesn't look twice.", new Color(0.8f, 0.9f, 1f));
+        }
+    }
+}

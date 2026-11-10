@@ -32,6 +32,9 @@ namespace Ashvale.Wildwood
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => busy = false;
 
+        /// <summary>Its mark floats over it, seen from far off and through the trees (the user, 2026-11-10).</summary>
+        void Start() => HidingMark.Attach(this);
+
         public string Label => kind == Kind.HollowTree ? "Hollow Tree" : kind == Kind.UnderRock ? "Hollow Under the Rock" : "Overturned Cart";
 
         public void Interact(Hero hero)

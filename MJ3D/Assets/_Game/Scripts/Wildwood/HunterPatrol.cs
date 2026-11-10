@@ -26,6 +26,8 @@ namespace Ashvale.Wildwood
         public Mode mode = Mode.Route;
         /// <summary>Sent by the stars (the <see cref="SearchDirector"/> may call him off); not one of the region's own.</summary>
         public bool searcher;
+        /// <summary>Goes at its full pace even while idle (the bear after the honey).</summary>
+        public bool hurry;
 
         const float WalkShare = 0.42f, Think = 0.5f;
 
@@ -76,7 +78,7 @@ namespace Ashvale.Wildwood
             if (ai == null || ai.IsDead || !ai.enabled || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
             if (!ai.IsIdle) { ai.IdleSpeedShare = 1f; return; }
             bool fleeing = mode == Mode.Flee && Time.time < fleeUntil;
-            ai.IdleSpeedShare = fleeing ? 1f : WalkShare;
+            ai.IdleSpeedShare = fleeing || hurry ? 1f : WalkShare;
             if (!fleeing && senses != null && senses.Awareness >= 0.45f)
             {
                 // something caught his eye or ear: he stops and looks
@@ -117,7 +119,7 @@ namespace Ashvale.Wildwood
                         if (pauseUntil <= 0f) { pauseUntil = Time.time + Random.Range(1.5f, 4f); break; }
                         if (Time.time < pauseUntil) break;
                         pauseUntil = 0f;
-                        radius = Mathf.Min(28f, radius + 2f);
+                        radius = Mathf.Min(StarTiers.On && wm != null && wm.Search != null ? StarTiers.SearchRadius(wm.Search.Stars) : 28f, radius + 2f);
                         Go(Around(center, radius));
                     }
                     break;
@@ -141,6 +143,7 @@ namespace Ashvale.Wildwood
 
         void Go(Vector3 p)
         {
+            p = WildwoodGround.Snap(p);   // on the hills the spot's height is the ground's there, not his own
             if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
         }
     }

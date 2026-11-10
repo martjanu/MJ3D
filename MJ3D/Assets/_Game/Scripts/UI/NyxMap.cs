@@ -58,11 +58,17 @@ namespace Ashvale.UI
             return false;
         }
 
+        /// <summary>Half a region's side: the hills of 2026-11-10 are 700 m across; the old flat regions were 240 m.</summary>
+        static float Half
+        {
+            get { var wm = WildwoodManager.Current; return wm == null || (wm.ActiveRegion != null && wm.ActiveRegion.terrain == null && wm.Region < WildwoodStory.Village) ? 120f : WildwoodMap.Half; }
+        }
+
         /// <summary>Where a spot of region <paramref name="region"/> (its local x, z: ±120 m) lies on the sheet, in sheet units
         /// (0..1 across, 0..1 up): the four regions are four bands from the bottom, the hamlet the top tip.</summary>
         public static Vector2 OnSheet(int region, Vector3 local)
         {
-            const float half = 120f;
+            float half = Half;
             if (region >= WildwoodStory.Village) return new Vector2(0.5f, 0.95f);
             float u = Mathf.Clamp01((local.x + half) / (half * 2f));
             float v = ((region - 1) + Mathf.Clamp01((local.z + half) / (half * 2f))) / 4f;
@@ -92,13 +98,18 @@ namespace Ashvale.UI
             var img = mapRect.gameObject.AddComponent<RawImage>();
             img.texture = Draw();
 
-            Note("the river — we crossed it here", new Vector2(0.5f, 0.015f));
-            Note("the great road. Cross it at night,\nor in the culvert under it. Not by day.", new Vector2(0.3f, 0.18f));
-            Note("pines — woodcutters, and their camps.\nThe adventurers hunt here.", new Vector2(0.62f, 0.36f));
-            Note("the fen. Wade the water:\nthe dogs lose you in it.", new Vector2(0.35f, 0.58f));
-            Note("the old wood. Quiet. Too quiet.", new Vector2(0.62f, 0.78f));
+            // her notes: hints, never the answer (the tasks have no arrows: the user, 2026-11-10)
+            Note("the stream — we crossed it here", At(1, -40f, -343f));
+            Note("the Alder. Too deep to wade.\nThe deer know where to cross.", At(1, 130f, -205f));
+            Note("an old ferry landing. No ferry now.", At(1, -215f, -110f));
+            Note("the great road. Its bridge is the only way\nover the Cleft — and the watch holds it.", At(1, -110f, 128f));
+            Note("Splitrock. There was a rope bridge.", At(2, 150f, -30f));
+            Note("pines — woodcutters, and their camps.\nThey've shut the valley, I hear.", At(2, -150f, 240f));
+            Note("the fen. Wade the water:\nthe dogs lose you in it.", At(3, -150f, -250f));
+            Note("the bog takes men whole.\nThe eel-catcher knows the way. She owes me.", At(3, 150f, 40f));
+            Note("the old wood. Quiet. Too quiet.", At(4, 150f, -290f));
+            Note("my four marks are cut in the wood:\nwolf · moon · raven · eye. Find them all.", At(4, 0f, 60f));
             Note("my people", new Vector2(0.5f, 0.985f));
-            Note("the marks: wolf · moon · raven · eye", new Vector2(0.5f, 0.885f));
 
             guessMark = UIFactory.Rect("Guess", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 40f);
             var gi = guessMark.gameObject.AddComponent<RawImage>(); gi.texture = Ring(); gi.color = new Color(0.75f, 0.12f, 0.1f, 0.85f);
@@ -106,6 +117,36 @@ namespace Ashvale.UI
             var hr = hint.rectTransform; hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0f); hr.pivot = new Vector2(0.5f, 0f);
             hr.anchoredPosition = new Vector2(0f, 12f); hr.sizeDelta = new Vector2(600f, 24f);
             panel.gameObject.SetActive(false);
+        }
+
+        /// <summary>A region's spot (local x, z on the new hills) on the sheet.</summary>
+        static Vector2 At(int region, float x, float z)
+        {
+            float u = Mathf.Clamp01((x + WildwoodMap.Half) / (WildwoodMap.Half * 2f)), v = ((region - 1) + Mathf.Clamp01((z + WildwoodMap.Half) / (WildwoodMap.Half * 2f))) / 4f;
+            return new Vector2(0.08f + u * 0.84f, 0.03f + v * 0.88f);
+        }
+
+        readonly List<RectTransform> hideMarks = new List<RectTransform>();
+
+        /// <summary>The hiding places Nyx knows of, as small marks on the sheet (a used one greyed and struck through):
+        /// laid out again each time the map is opened.</summary>
+        void MarkHidingPlaces()
+        {
+            foreach (var m in hideMarks) if (m != null) { upright.Remove(m); Destroy(m.gameObject); }
+            hideMarks.Clear();
+            foreach (var hp in FindObjectsByType<HidingPlace>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var region = hp.GetComponentInParent<WildwoodRegion>(true);
+                if (region == null || region.index >= WildwoodStory.Village) continue;
+                Vector3 local = region.transform.InverseTransformPoint(hp.transform.position);
+                var r = UIFactory.Rect("Hiding Mark", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ToMap(OnSheet(region.index, local)), Vector2.one * 20f);
+                var img = r.gameObject.AddComponent<RawImage>();
+                img.texture = HidingMark.Tex(hp.Used);
+                img.color = hp.Used ? new Color(0.45f, 0.4f, 0.35f, 0.75f) : new Color(0.25f, 0.5f, 0.3f, 1f);
+                img.raycastTarget = false;
+                r.SetSiblingIndex(guessMark.GetSiblingIndex());
+                hideMarks.Add(r); upright.Add(r);
+            }
         }
 
         void Note(string text, Vector2 sheet)
@@ -121,6 +162,7 @@ namespace Ashvale.UI
         {
             if (!HeroHasMap()) { Core.UIMessageEvent.Show("You have no map of the Wildwood."); return; }
             panel.gameObject.SetActive(true);
+            MarkHidingPlaces();
             nextDrift = 0f;
         }
 
@@ -133,13 +175,14 @@ namespace Ashvale.UI
             var hero = Hero.Current;
             if (wm == null || wm.ActiveRegion == null) { Close(); return; }
             // her map can't say exactly where you are: the circle wanders a little around the truth
-            if (Time.unscaledTime >= nextDrift) { nextDrift = Time.unscaledTime + 6f; driftTo = Random.insideUnitCircle * Guess; }
-            drift = Vector2.MoveTowards(drift, driftTo, Time.unscaledDeltaTime * 3f);
+            float wide = Half / 120f;   // the hills are bigger: the guess is as loose on the sheet as it was
+            if (Time.unscaledTime >= nextDrift) { nextDrift = Time.unscaledTime + 6f; driftTo = Random.insideUnitCircle * Guess * wide; }
+            drift = Vector2.MoveTowards(drift, driftTo, Time.unscaledDeltaTime * 3f * wide);
             if (hero != null)
             {
                 Vector3 local = wm.ActiveRegion.transform.InverseTransformPoint(hero.transform.position) + new Vector3(drift.x, 0f, drift.y);
                 guessMark.anchoredPosition = ToMap(OnSheet(wm.Region, local));
-                float px = CircleMetres * 2f / 240f * 0.84f * W;
+                float px = CircleMetres * wide * 2f / (Half * 2f) * 0.84f * W;
                 guessMark.sizeDelta = Vector2.one * px;
             }
             var rig = CameraSystem.IsoCameraRig.Main;
@@ -162,12 +205,12 @@ namespace Ashvale.UI
         /// <summary>The world spot for a point on the sheet (the inverse of <see cref="OnSheet"/>), kept to the part of the wood the hero is in.</summary>
         static Vector3 FromSheet(WildwoodManager wm, Vector2 sheet)
         {
-            const float half = 120f;
+            float half = Half;
             float u = Mathf.Clamp01((sheet.x - 0.08f) / 0.84f);
             float bands = (sheet.y - 0.03f) / 0.88f * 4f;
             int cur = Mathf.Clamp(wm.Region, 1, 4);
             float v = Mathf.Clamp(bands - (cur - 1), 0f, 1f);   // another band: this one's top or bottom edge
-            return wm.ActiveRegion.transform.TransformPoint(new Vector3(u * half * 2f - half, 0f, v * half * 2f - half));
+            return WildwoodGround.Snap(wm.ActiveRegion.transform.TransformPoint(new Vector3(u * half * 2f - half, 0f, v * half * 2f - half)));
         }
 
         // ------------------------------------------------------------------ the drawing
@@ -188,30 +231,43 @@ namespace Ashvale.UI
                     px[y * TexW + x] = new Color(0.93f * k, 0.84f * k, 0.66f * k, 1f);
                 }
             var ink = new Color(0.2f, 0.12f, 0.07f, 1f);
-            // the river along the bottom: two wavy lines
-            for (int x = 10; x < TexW - 10; x++)
+            // each part of the wood as Nyx knows it: its waters (two wavy lines), its clefts (a hard jagged line), its
+            // roads and trails (dashes; the great road heavier), the fen's mere
+            for (int band = WildwoodStory.Road; band <= WildwoodStory.OldForest; band++)
             {
-                float y0 = 34f + Mathf.Sin(x * 0.03f) * 6f;
-                Dot(px, x, y0, 1.6f, ink); Dot(px, x, y0 + 16f, 1.6f, ink);
+                var shape = WildwoodMap.Of(band);
+                if (shape == null) continue;
+                foreach (var c in shape.channels)
+                {
+                    var line = System.Array.ConvertAll(c.line, q => new Vector3(Mathf.Clamp(q.x, -WildwoodMap.Half, WildwoodMap.Half), 0f, q.y));
+                    if (c.Wet) { Path(px, ink, band, line, c.width > 10f ? 1.5f : 1f, false, 0f, 3f); if (c.width > 10f) Path(px, ink, band, line, 1.5f, false, 5f, 3f); }
+                    else Path(px, ink, band, line, 2.2f, false, 0f, 0f, true);
+                }
+                for (int i = 0; i < shape.paths.Count; i++)
+                    Path(px, ink, band, System.Array.ConvertAll(shape.paths[i], q => new Vector3(q.x, 0f, q.y)), shape.pathWidths[i] > 4f ? 2.6f : 1.2f, true);
+                foreach (var pond in shape.ponds)
+                {
+                    if (pond.island <= 0f) continue;
+                    var c0 = OnSheet(band, new Vector3(pond.at.x, 0f, pond.at.y));
+                    float rr = pond.radius / (WildwoodMap.Half * 2f) * 0.84f * TexW;
+                    for (float a = 0f; a < Mathf.PI * 2f; a += 0.04f) Dot(px, c0.x * TexW + Mathf.Cos(a) * rr, c0.y * TexH + Mathf.Sin(a) * rr * 0.9f, 1.1f, ink);
+                    Crown(px, c0.x * TexW, c0.y * TexH, 4f, ink);
+                }
             }
-            // the great road across region 1 (the builder's path, drawn in dashes)
-            Path(px, ink, WildwoodStory.Road, new[] { new Vector3(-120f, 0f, 4f), new Vector3(-40f, 0f, 10f), new Vector3(20f, 0f, -2f), new Vector3(120f, 0f, 6f) }, 3f, true);
-            // the trail through the pines
-            Path(px, ink, WildwoodStory.Pines, new[] { new Vector3(-20f, 0f, -120f), new Vector3(10f, 0f, -30f), new Vector3(-15f, 0f, 40f), new Vector3(20f, 0f, 120f) }, 1.6f, true);
             // trees: round crowns by the road, pines above, sparse marsh trees with water dashes, big old trees at the top
             for (int band = 1; band <= 4; band++)
                 for (int i = 0; i < (band == 3 ? 18 : 34); i++)
                 {
-                    var p = OnSheet(band, new Vector3((float)(rng.NextDouble() * 2 - 1) * 110f, 0f, (float)(rng.NextDouble() * 2 - 1) * 110f));
+                    var p = OnSheet(band, new Vector3((float)(rng.NextDouble() * 2 - 1) * (WildwoodMap.Half - 14f), 0f, (float)(rng.NextDouble() * 2 - 1) * (WildwoodMap.Half - 14f)));
                     float x = p.x * TexW, y = p.y * TexH;
-                    if (band == 1 && Mathf.Abs(y - OnSheet(1, new Vector3(0f, 0f, 4f)).y * TexH) < 22f) continue;   // off the road
+                    if (Inked(px, x, y, 14f)) continue;   // not over a road or a river
                     if (band == 2) Pine(px, x, y, 9f, ink);
                     else if (band == 4) Crown(px, x, y, 10f, ink);
                     else Crown(px, x, y, 6f, ink);
                 }
             for (int i = 0; i < 40; i++)
             {
-                var p = OnSheet(WildwoodStory.Marsh, new Vector3((float)(rng.NextDouble() * 2 - 1) * 110f, 0f, (float)(rng.NextDouble() * 2 - 1) * 110f));
+                var p = OnSheet(WildwoodStory.Marsh, new Vector3((float)(rng.NextDouble() * 2 - 1) * (WildwoodMap.Half - 14f), 0f, (float)(rng.NextDouble() * 2 - 1) * (WildwoodMap.Half - 14f)));
                 for (int d = -7; d <= 7; d++) Dot(px, p.x * TexW + d, p.y * TexH, 1f, ink);
             }
             // the way north, dotted, and the X
@@ -223,19 +279,33 @@ namespace Ashvale.UI
             return t;
         }
 
-        static void Path(Color32[] px, Color ink, int region, Vector3[] pts, float w, bool dashed)
+        /// <summary>A line through a region's points: dashed (a road), shifted up by <paramref name="lift"/> pixels (a
+        /// river's second bank), wavy (water) or jagged with ticks (a cleft).</summary>
+        static void Path(Color32[] px, Color ink, int region, Vector3[] pts, float w, bool dashed, float lift = 0f, float wave = 0f, bool jagged = false)
         {
+            int run = 0;
             for (int i = 0; i + 1 < pts.Length; i++)
             {
                 Vector2 a = OnSheet(region, pts[i]), b = OnSheet(region, pts[i + 1]);
-                int steps = Mathf.CeilToInt(Vector2.Distance(a, b) * TexH);
-                for (int s = 0; s <= steps; s++)
+                int steps = Mathf.CeilToInt(Vector2.Distance(new Vector2(a.x * TexW, a.y * TexH), new Vector2(b.x * TexW, b.y * TexH)));
+                for (int s = 0; s <= steps; s++, run++)
                 {
-                    if (dashed && (s / 6) % 2 == 1) continue;
+                    if (dashed && (run / 6) % 2 == 1) continue;
                     var p = Vector2.Lerp(a, b, s / (float)Mathf.Max(1, steps));
-                    Dot(px, p.x * TexW, p.y * TexH, w, ink);
+                    float y = p.y * TexH + lift + (wave > 0f ? Mathf.Sin(run * 0.16f) * wave : 0f) + (jagged ? ((run / 5) % 2 == 0 ? 1.5f : -1.5f) : 0f);
+                    Dot(px, p.x * TexW, y, w, ink);
+                    if (jagged && run % 14 == 0) for (int k = 2; k <= 6; k++) Dot(px, p.x * TexW + ((run / 14) % 2 == 0 ? 1.2f : -1.2f), y - k, 0.8f, ink);
                 }
             }
+        }
+
+        /// <summary>Something is already drawn within <paramref name="r"/> pixels (a tree isn't drawn over a road).</summary>
+        static bool Inked(Color32[] px, float cx, float cy, float r)
+        {
+            for (int y = Mathf.Max(0, (int)(cy - r)); y <= Mathf.Min(TexH - 1, (int)(cy + r)); y += 2)
+                for (int x = Mathf.Max(0, (int)(cx - r)); x <= Mathf.Min(TexW - 1, (int)(cx + r)); x += 2)
+                    if (px[y * TexW + x].r < 110) return true;
+            return false;
         }
 
         static void Pine(Color32[] px, float x, float y, float h, Color ink)

@@ -1,5 +1,6 @@
 using Ashvale.Wildwood;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Ashvale.Tests
 {
@@ -150,8 +151,143 @@ namespace Ashvale.Tests
             var s = Fresh(5f);
             Assert.AreEqual(0, SearchParties.Wanted(Fresh(0f), false, 12f));
             Assert.Greater(SearchParties.Wanted(s, false, 12f), SearchParties.Wanted(s, false, 1f));
-            Assert.LessOrEqual(SearchParties.Wanted(s, false, 12f), new WildwoodTuning().maxSearchers);
+            Assert.LessOrEqual(SearchParties.Wanted(s, false, 12f), StarTiers.MaxSearchers);
             Assert.GreaterOrEqual(SearchParties.Wanted(Fresh(1f), false, 1f), 1, "even at night one star sends someone");
+        }
+
+        [Test]
+        public void Stars_MoreAndStrongerAndSmarter_TheHigherTheyGo()
+        {
+            for (int st = 1; st <= 5; st++)
+            {
+                Assert.GreaterOrEqual(StarTiers.Searchers(st), StarTiers.Searchers(st - 1), "never fewer searchers with more stars");
+                Assert.GreaterOrEqual(StarTiers.Strength(st), StarTiers.Strength(st - 1));
+                Assert.GreaterOrEqual(StarTiers.LoseTrack(st), StarTiers.LoseTrack(st - 1));
+                Assert.GreaterOrEqual(StarTiers.SearchRadius(st), StarTiers.SearchRadius(st - 1));
+                Assert.LessOrEqual(StarTiers.FallShare(st), StarTiers.FallShare(st - 1), "high stars fall more slowly");
+            }
+            Assert.Greater(StarTiers.Searchers(5), StarTiers.Searchers(1) * 3, "five stars is a different game from one");
+            Assert.AreEqual(0f, StarTiers.WordEvery(2), "below three stars they only know where he was last seen");
+            Assert.Greater(StarTiers.WordEvery(3), StarTiers.WordEvery(5), "word of him comes more often the higher it goes");
+            Assert.Less(StarTiers.WordError(5), StarTiers.WordError(3), "and closer");
+            // runners only from three stars; archers from two; every region gets its runners at five
+            for (int region = WildwoodStory.Road; region <= WildwoodStory.OldForest; region++)
+            {
+                bool runnerLow = false, runnerHigh = false, archer = false;
+                for (int i = 0; i < 8; i++)
+                {
+                    foreach (var k in StarTiers.Party(region, i, 1)) runnerLow |= k == HunterKind.Runner;
+                    foreach (var k in StarTiers.Party(region, i, 5)) { runnerHigh |= k == HunterKind.Runner; archer |= k == HunterKind.Archer; }
+                }
+                Assert.IsFalse(runnerLow, "no runners at one star in region " + region);
+                Assert.IsTrue(runnerHigh, "runners at five stars in region " + region);
+                if (region != WildwoodStory.Marsh) Assert.IsTrue(archer, "archers at five stars in region " + region);
+            }
+            // at five stars nothing falls while he keeps moving; standing hidden it still does, slowly
+            var five = Fresh(5f);
+            for (int i = 0; i < 600; i++) five.Unseen(1f, LyingLow.Moving);
+            Assert.AreEqual(5f, five.Value, 0.001f, "five stars don't fall on the move");
+            for (int i = 0; i < 600; i++) five.Unseen(1f, LyingLow.InCover);
+            Assert.Less(five.Value, 5f, "in cover they do");
+        }
+
+        [Test]
+        public void Hills_EveryRegion_StartsDry_PathsWalkable_WatersWhereTheyShouldBe()
+        {
+            for (int region = WildwoodStory.Road; region <= WildwoodStory.OldForest; region++)
+            {
+                var s = WildwoodMap.Of(region);
+                Assert.IsNotNull(s, "region " + region);
+                Assert.IsNull(s.WaterAt(s.start.x, s.start.y), "the start is dry in region " + region);
+                Assert.Less(s.Steepness(s.start.x, s.start.y), 20f, "the start is level in region " + region);
+                Assert.Less(Mathf.Abs(s.start.y), WildwoodMap.Half, "the start is inside the square");
+                // heights stay inside the terrain's range everywhere on the terrain
+                for (float x = -WildwoodMap.TerrainHalf; x <= WildwoodMap.TerrainHalf; x += 70f)
+                    for (float z = -WildwoodMap.TerrainHalf; z <= WildwoodMap.TerrainHalf; z += 70f)
+                    {
+                        float y = s.HeightAt(x, z);
+                        Assert.That(y >= 0.5f && y < WildwoodMap.MaxHeight - 10f, "height " + y + " at " + x + ", " + z + " in region " + region);
+                    }
+                // a path is easy ground along its whole length, out of the water (but for fords and bridges)
+                for (int p = 0; p < s.paths.Count; p++)
+                    for (int i = 0; i + 1 < s.paths[p].Length; i++)
+                        for (float t = 0f; t <= 1f; t += 0.1f)
+                        {
+                            var q = Vector2.Lerp(s.paths[p][i], s.paths[p][i + 1], t);
+                            if (Mathf.Abs(q.x) > WildwoodMap.Half - 22f || Mathf.Abs(q.y) > WildwoodMap.Half - 22f) continue;   // the rim's notch
+                            if (s.InChannel(q.x, q.y, 6f) || s.OnWall(q.x, q.y, 2f)) continue;
+                            Assert.Less(s.Steepness(q.x, q.y), 34f, "path " + p + " too steep at " + q + " in region " + region);
+                        }
+            }
+            var road = WildwoodMap.Of(WildwoodStory.Road);
+            var alder = road.Find(WildwoodMap.Alder);
+            Assert.IsTrue(alder.barrier && alder.Wet);
+            Assert.IsTrue(alder.AtFord(WildwoodMap.Ford.x, WildwoodMap.Ford.y), "the ford is on the Alder");
+            Assert.Less(alder.Distance(WildwoodMap.Ford.x, WildwoodMap.Ford.y, out _), 2f);
+            Assert.Greater(alder.water - road.HeightAt(-60f, -135f), 2f, "the Alder is deep in its middle");
+            Assert.Less(alder.water - road.HeightAt(WildwoodMap.Ford.x, WildwoodMap.Ford.y), 0.6f, "and shallow at the ford");
+            var cleft = road.Find(WildwoodMap.Cleft);
+            Assert.Greater(road.HeightAt(WildwoodMap.Bridge.x - 6f, WildwoodMap.Bridge.y - 14f) - road.HeightAt(WildwoodMap.Bridge.x + 40f, 176f), 8f, "the Cleft is a real drop");
+            Assert.IsFalse(cleft.Wet);
+            // the fen: the bog takes him off the safe path, not on it
+            Assert.IsFalse(WildwoodMap.InBog(WildwoodMap.SafePath[2].x, WildwoodMap.SafePath[2].y));
+            Assert.IsTrue(WildwoodMap.InBog(200f, 60f));
+            Assert.IsFalse(WildwoodMap.InBog(200f, -200f), "firm ground south of the belt");
+            var fen = WildwoodMap.Of(WildwoodStory.Marsh);
+            Assert.IsNotNull(fen.PondAt(WildwoodMap.SnakeIsland.x + 40f, WildwoodMap.SnakeIsland.y), "the mere's water");
+            Assert.IsNull(fen.PondAt(WildwoodMap.SnakeIsland.x, WildwoodMap.SnakeIsland.y), "the island is dry");
+        }
+
+        [Test]
+        public void Tasks_PlainRules_Disguise_Bog_Bells_Forage()
+        {
+            // the disguise is all four pieces, each in its place
+            var g = WildTasks.WardenGear;
+            Assert.IsTrue(WildTasks.Disguised(g[0], g[1], g[2], g[3]));
+            Assert.IsFalse(WildTasks.Disguised(g[0], g[1], g[2], null), "no boots, no disguise");
+            Assert.IsFalse(WildTasks.Disguised(g[0], "item_padded_tunic", g[2], g[3]));
+            Assert.IsFalse(WildTasks.Disguised(null, null, null, null));
+            // the bog takes him anywhere in the belt until he knows the path; then only off it
+            var onPath = WildwoodMap.SafePath[3];
+            Assert.IsTrue(FenTasks.Takes(onPath.x, onPath.y, false), "blind, even the path is no use");
+            Assert.IsFalse(FenTasks.Takes(onPath.x, onPath.y, true), "knowing it, the path bears him");
+            Assert.IsTrue(FenTasks.Takes(250f, 60f, true), "off the path the bog still takes him");
+            Assert.IsFalse(FenTasks.Takes(0f, WildwoodMap.BogSouth - 20f, false), "firm ground south of the belt");
+            Assert.IsFalse(FenTasks.Takes(0f, WildwoodMap.BogNorth + 20f, false), "and north of it");
+            // the safe path leads from the belt's south edge to its north edge
+            Assert.LessOrEqual(WildwoodMap.SafePath[0].y, WildwoodMap.BogSouth + 1f);
+            Assert.GreaterOrEqual(WildwoodMap.SafePath[WildwoodMap.SafePath.Length - 1].y, WildwoodMap.BogNorth - 1f);
+            // a bell line rings when his step crosses it, not when he walks beside it or stops short
+            var a = new Vector2(-20f, 0f); var b = new Vector2(20f, 0f);
+            Assert.IsTrue(BellLine.Crossed(new Vector2(1f, -1f), new Vector2(1f, 1f), a, b));
+            Assert.IsFalse(BellLine.Crossed(new Vector2(1f, -3f), new Vector2(1f, -1f), a, b), "stopped short");
+            Assert.IsFalse(BellLine.Crossed(new Vector2(30f, -1f), new Vector2(30f, 1f), a, b), "past its end");
+            // being put somewhere (a loaded game, a scene) is not a step through the cord
+            Assert.IsTrue(BellLine.IsStep(new Vector3(0f, 0f, 0f), new Vector3(0.2f, 0f, 0.1f)));
+            Assert.IsFalse(BellLine.IsStep(new Vector3(0f, 0f, -318f), new Vector3(0f, 0f, 296f)), "from the region's start to Varek's clearing in one go");
+            // what he picked grows back after a day and a bit
+            Assert.IsFalse(ForageSpot.Regrown(10.0, 10.0 + ForageSpot.RegrowHours - 1.0));
+            Assert.IsTrue(ForageSpot.Regrown(10.0, 10.0 + ForageSpot.RegrowHours));
+            // the Alder runs west to east: a spot north of it is across
+            var alder = WildwoodMap.Of(WildwoodStory.Road).Find(WildwoodMap.Alder);
+            Assert.Greater(WildwoodMap.RaftNorth.y, alder.ZAt(WildwoodMap.RaftNorth.x), "the raft's far bank is north of the river");
+            Assert.Less(WildwoodMap.Of(WildwoodStory.Road).start.y, alder.ZAt(0f), "the start is south of it");
+            // Varek's snares lie in the dell, south of his clearing, before and between the bell lines, no two together
+            Assert.IsTrue(Snare.Springs(new Vector2(0.3f, 0.3f), Vector2.zero), "a foot in the noose springs it");
+            Assert.IsFalse(Snare.Springs(new Vector2(1.2f, 0f), Vector2.zero), "a step beside it does not");
+            var snares = WildwoodMap.Snares;
+            for (int i = 0; i < snares.Length; i++)
+            {
+                Assert.Greater(snares[i].y, WildwoodMap.DellSouth.y, "snare " + i + " is in the dell");
+                Assert.Less(snares[i].y, WildwoodMap.VarekClearing.y - 20f, "and short of the clearing");
+                Assert.Less(WildwoodMap.Of(WildwoodStory.OldForest).Steepness(snares[i].x, snares[i].y), 30f, "on ground he walks");
+                foreach (float line in WildwoodMap.BellLines) Assert.Greater(Mathf.Abs(snares[i].y - line), 2f, "not under a bell line");
+                for (int j = i + 1; j < snares.Length; j++) Assert.Greater((snares[i] - snares[j]).magnitude, 4f);
+            }
+            // the four marks stand in four different quarters of the old wood
+            for (int i = 0; i < WildwoodMap.Marks.Length; i++)
+                for (int j = i + 1; j < WildwoodMap.Marks.Length; j++)
+                    Assert.Greater((WildwoodMap.Marks[i] - WildwoodMap.Marks[j]).magnitude, 200f, "marks " + i + " and " + j + " are far apart");
         }
 
         [Test]

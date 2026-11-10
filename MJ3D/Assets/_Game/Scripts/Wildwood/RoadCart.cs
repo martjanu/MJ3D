@@ -111,7 +111,8 @@ namespace Ashvale.Wildwood
             float range = Stealth.SightRange(14f, hour, wm.Rain, wm.ActiveRegion != null && wm.ActiveRegion.fog, light != null && light.LitRange > 0.1f, true);
             Vector3 eye = transform.position + Vector3.up * 2.2f, hp = hero.transform.position;
             float dist = Vector3.Distance(new Vector3(eye.x, 0f, eye.z), new Vector3(hp.x, 0f, hp.z));
-            bool sees = Stealth.InCone(eye, transform.forward, hp, range) && !Stealth.HiddenByCover(WildwoodCover.HeroHidden, dist)
+            bool sees = !(WildTasks.DisguisedNow && !hero.IsRunning && dist > WildTasks.DisguiseSeenWithin)   // a warden on the road: nothing to shout about
+                        && Stealth.InCone(eye, transform.forward, hp, range) && !Stealth.HiddenByCover(WildwoodCover.HeroHidden, dist)
                         && CombatQuery.HasLineOfSight(eye, hp + Vector3.up * 1.2f, Layers.WallMask);
             aware = sees ? aware + Stealth.AwarenessRate(dist, range, hero.IsRunning) * dt : Mathf.Max(0f, aware - Stealth.Forget * dt);
             if (aware < 1f) return;

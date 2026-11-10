@@ -15,5 +15,7 @@ namespace Ashvale.Wildwood
         public float startYaw;
         /// <summary>Always foggy (the marsh).</summary>
         public bool fog;
+        /// <summary>The region's hills (the rebuild of 2026-11-10); none on the old flat floors (the hamlet, Chapter IX).</summary>
+        public Terrain terrain;
     }
 }

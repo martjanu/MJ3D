@@ -61,6 +61,22 @@ namespace Ashvale.Wildwood
         public void Turn(int i)
         {
             if (IsOpen || rolling || i < 0 || i >= turns.Length) return;
+            // the old wood's tasks first (2026-11-10; not on Chapter IX's roads, and not on a floor without hills)
+            var region = GetComponentInParent<WildwoodRegion>();
+            if (region != null && region.terrain != null && !WildwoodStory.Ch9)
+            {
+                if (!WildTasks.Has(WildTasks.BellsDown))
+                {
+                    Core.UIMessageEvent.Show("Not with Varek's bells still strung across the dell behind you: one touch of a cord and the whole wood would know where this door is.", new Color(0.9f, 0.88f, 0.75f));
+                    return;
+                }
+                if (!CarvedMark.Ready)
+                {
+                    WildTasks.Reach(WildTasks.QMarks, null);
+                    Core.UIMessageEvent.Show("Four posts, four plates, the same four signs on each: wolf, moon, raven, eye. Which goes where? Nyx's marks are cut somewhere in this wood, each with its place. (" + CarvedMark.FoundCount + " of 4 found)", new Color(0.9f, 0.88f, 0.75f));
+                    return;
+                }
+            }
             turns[i] = (turns[i] + 1) % 4;
             plates[i].Show(turns[i], false);
             Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.6f, 1.1f, plates[i].transform.position);

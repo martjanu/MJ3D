@@ -27,7 +27,8 @@ namespace Ashvale.EditorTools
         /// <summary>Chapter VII's people (Blender/tools/ch7_people.py, approved 2026-10-29): the hunters, Varek Thorne, the
         /// hidden hamlet's rogues and its chief Maren Grau, the council's rulers and their messenger.</summary>
         public static readonly string[] Chapter7 = { "ww_adventurer", "ww_archer", "ww_volunteer", "ww_guard", "ww_tracker", "ww_traveller",
-            "varek", "maren", "rogue_runner", "rogue_archer", "rogue_thief", "council", "messenger" };
+            "varek", "maren", "rogue_runner", "rogue_archer", "rogue_thief", "council", "messenger",
+            "ww_runner", "ww_eelcatcher" };   // the rebuild (2026-11-10): the bounty runner, Ysbet the eel-catcher
         /// <summary>Chapter VIII's people (Blender/tools/ch8_people.py, 2026-10-29): Wren Morne, Vaelor's sister.</summary>
         public static readonly string[] Chapter8 = { "wren" };
         /// <summary>Chapter IX's people (Blender/tools/ch9_people.py, 2026-10-30): the government's army in white and gold
@@ -52,7 +53,7 @@ namespace Ashvale.EditorTools
             ["nyx"] = "Dualwield_Melee_Attack_Stab", ["pr_killer_1"] = "1H_Melee_Attack_Stab", ["pr_killer_2"] = "1H_Melee_Attack_Stab", ["pr_killer_3"] = "1H_Melee_Attack_Chop",
             ["pr_killer_4"] = "1H_Melee_Attack_Chop", ["pr_killer_5"] = "1H_Melee_Attack_Stab", ["pit_guard"] = "1H_Melee_Attack_Chop", ["pit_cook"] = "1H_Melee_Attack_Chop",
             ["ww_adventurer"] = "1H_Melee_Attack_Slice_Diagonal", ["ww_archer"] = "1H_Ranged_Shoot", ["ww_volunteer"] = "2H_Melee_Attack_Stab",
-            ["ww_guard"] = "2H_Melee_Attack_Stab", ["ww_tracker"] = "1H_Melee_Attack_Chop", ["varek"] = "1H_Ranged_Shoot", ["maren"] = "1H_Melee_Attack_Stab",
+            ["ww_guard"] = "2H_Melee_Attack_Stab", ["ww_tracker"] = "1H_Melee_Attack_Chop", ["ww_runner"] = "1H_Melee_Attack_Stab", ["varek"] = "1H_Ranged_Shoot", ["maren"] = "1H_Melee_Attack_Stab",
             ["rogue_runner"] = "Dualwield_Melee_Attack_Slice", ["rogue_archer"] = "1H_Ranged_Shoot", ["rogue_thief"] = "1H_Melee_Attack_Stab",
             ["wren"] = "Spellcast_Shoot",
             ["c9_soldier"] = "1H_Melee_Attack_Slice_Diagonal", ["c9_army_archer"] = "1H_Ranged_Shoot", ["c9_battle_mage"] = "Spellcast_Shoot",

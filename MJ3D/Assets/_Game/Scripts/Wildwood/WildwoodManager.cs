@@ -99,8 +99,12 @@ namespace Ashvale.Wildwood
                 Search.ShookThemOff += () => WildwoodStory.Mark(WildwoodStory.ShookFive);
             }
             Activate(Region);
-            if (loading) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
+            // a save from the old flat regions (before the hills of 2026-11-10): its place means nothing on the new
+            // ground, so the region starts again from its start
+            bool oldGround = loading && !Ninth && Region < WildwoodStory.Village && s.Flags.Number(WildwoodStory.LayoutKey) != WildwoodMap.Layout;
+            if (loading && !oldGround) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
             else PlaceAtStart();
+            if (!Ninth && s != null) s.Flags.SetNumber(WildwoodStory.LayoutKey, WildwoodMap.Layout);
             if (s == null) yield break;
             if (Ninth) { yield return StartNinth(s, loading); yield break; }
             if (WildwoodStory.Has(WildwoodStory.Done)) { UI.StoryScreen.ShowChapterSevenEnding(); yield break; }   // a save made at the chapter's end
@@ -174,6 +178,8 @@ namespace Ashvale.Wildwood
             Trail.Break();
             LastKnownTime = 0f;
             if (Director != null) Director.RegionBegan(ActiveRegion);
+            WaterEdge.Ensure(transform);       // drinking at any water he comes to
+            ForageSpot.WatchWhatHeEats();      // (the pale caps)
         }
 
         void PlaceAtStart()
@@ -221,8 +227,24 @@ namespace Ashvale.Wildwood
                 }
             }
             seenFlag = false; firstSightFlag = false; InCover = false;
+            WordGetsRound(hero);
             if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
             if (Time.frameCount % 15 == 0) Persist();
+        }
+
+        float nextWord;
+        /// <summary>From three stars (<see cref="StarTiers"/>) the searchers hear where he is, however well he hid: closer
+        /// and more often with every star. Not while he rides hidden in a cart, lies in a hiding place's hour, or the fen burns.</summary>
+        void WordGetsRound(Hero hero)
+        {
+            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null) return;
+            float every = StarTiers.WordEvery(Search.Stars);
+            if (every <= 0f) { nextWord = Time.time + 6f; return; }
+            if (Time.time < nextWord) return;
+            nextWord = Time.time + every;
+            Vector2 off = Random.insideUnitCircle * StarTiers.WordError(Search.Stars);
+            LastKnown = WildwoodGround.Snap(hero.transform.position + new Vector3(off.x, 0f, off.y));
+            LastKnownTime = Time.time;
         }
 
         /// <summary>Chapter IX: wading the long river by night throws the dogs off; from then on the stars can fall.</summary>

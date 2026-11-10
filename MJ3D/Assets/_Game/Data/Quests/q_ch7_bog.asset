@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch7_bog
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch7_bog
+  title: The Safe Path
+  description: The eel-catcher has tied her rags to the old stakes. Follow them across
+    the bog, rag to rag. Where there's no rag there's no ground.
+  main: 1
+  giver: 
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch7_bog_crossed
+    count: 1
+    text: Cross the bog by the eel-catcher's path
+  reward:
+    gold: 0
+    xp: 300
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

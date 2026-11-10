@@ -171,8 +171,8 @@ namespace Ashvale.UI
                 }
                 case ServicePoint.Fountain:
                 {
-                    Title.text = "Fountain";
                     string where = string.IsNullOrEmpty(label) ? "the fountain" : label;
+                    Title.text = Wildwood.WildwoodManager.Current != null ? "The Water's Edge" : "Fountain";   // (Chapter VII and IX: a river, a stream, a pool)
                     var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
                     var bag = hero.GetComponent<HeroInventory>();
                     int skins = 0, empty = 0;
@@ -216,6 +216,9 @@ namespace Ashvale.UI
                         camp ? "You bank a tiny fire behind the stones and lie down beside it..." : "You curl up out of sight and close your eyes...",
                         camp ? "You wake by the embers. Nobody came." : "You wake stiff and cold, still hidden."));
                     if (camp) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    // the fen's water is foul: over a fire it can be boiled, drunk and carried
+                    if (camp && wm != null && wm.ActiveRegion != null && wm.ActiveRegion.fog)
+                        actions.Add(new Action { label = "Boil fen water (drink, fill the waterskins)", enabled = true, run = () => Wildwood.WaterEdge.BoilAndFill(hero) });
                     break;
                 }
                 case Canopy.CanopyStory.HammockService:

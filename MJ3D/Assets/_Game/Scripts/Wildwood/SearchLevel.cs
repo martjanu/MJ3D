@@ -68,6 +68,12 @@ namespace Ashvale.Wildwood
             unseen += dt;
             if (unseen < t.calmDelay) return;
             float rate = how == LyingLow.InCover ? t.fallInCover : how == LyingLow.Still ? t.fallStill : t.fallMoving;
+            if (StarTiers.On)
+            {
+                // the more stars, the longer they keep looking: at five nothing falls while he's on the move
+                if (how == LyingLow.Moving && !StarTiers.FallsOnTheMove(Stars)) return;
+                rate *= StarTiers.FallShare(Stars);
+            }
             Lower(rate * dt);
         }
 

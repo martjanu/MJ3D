@@ -9,7 +9,11 @@ namespace Ashvale.Wildwood
         // the Wildwood's animals (step C9): not hunters; they attack anyone (WildAnimal)
         Wolf, Bear, Boar, Snake, Spider,
         // Chapter IX: the government's army (the flight home)
-        Soldier, ArmyArcher, BattleMage }
+        Soldier, ArmyArcher, BattleMage,
+        // Chapter VII's stars (2026-11-10): a light, fast bounty hunter who runs as fast as the hero does
+        Runner,
+        // Chapter VII's food (2026-11-10): a deer; it runs from everyone, and is hunted for its meat
+        Deer }
 
     /// <summary>One kind's enemy and how it hunts.</summary>
     [Serializable]
@@ -49,6 +53,9 @@ namespace Ashvale.Wildwood
             ? new[] { HunterKind.Guard, HunterKind.Guard } : new[] { HunterKind.Soldier, HunterKind.ArmyArcher };
 
         public static HunterKind[] Party(int region, int index) => WildwoodStory.Ch9 ? PartyNine(region, index) : PartySeven(region, index);
+
+        /// <summary>The party for these stars (Chapter VII's tiers: <see cref="StarTiers"/>; Chapter IX's as they were).</summary>
+        public static HunterKind[] Party(int region, int index, int stars) => StarTiers.On ? StarTiers.Party(region, index, stars) : Party(region, index);
 
         /// <summary>Chapter IX's parties: wardens and volunteers in the meadows, wardens and bounty hunters among the empty
         /// farms; in the flight the army's squads, the trackers with their dogs, and the bounty hunters after the price.</summary>
@@ -93,6 +100,11 @@ namespace Ashvale.Wildwood
         public static int Wanted(SearchLevel level, bool eased, float hour)
         {
             int n = level.Searchers(eased);
+            if (StarTiers.On)
+            {
+                n = StarTiers.Searchers(level.Stars);
+                if (eased) n = UnityEngine.Mathf.FloorToInt(n * 0.75f);
+            }
             if (n <= 0) return 0;
             return UnityEngine.Mathf.Max(1, UnityEngine.Mathf.RoundToInt(n * HourShare(hour)));
         }

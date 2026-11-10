@@ -119,6 +119,13 @@ def hat(item, m):
         P("cheeks", "head", lambda bm: [box(bm, Vector((s * HR.x * 0.99, 0.02, BROW - 0.2)), (0.05, 0.26, 0.26)) for s in (-1, 1)], m["main"])
         P("crest", "head", lambda bm: box(bm, Vector((0, HC.y, 2.3)), (0.06, 0.62, 0.1)), m["dark"])
         P("plume", "head", lambda bm: [ball(bm, Vector((0, HC.y + 0.2 - 0.14 * k, 2.42 + 0.03 * k)), (0.08, 0.16, 0.12), 2) for k in range(4)], m["red"])
+    elif i == "item_warden_cap":   # Chapter VII (2026-11-10): the road wardens' boiled-leather cap, a yellow band, a short peak, a neck flap
+        yellow = wmat("WG_warden_yellow", (0.82, 0.66, 0.14), 0.8)
+        P("cap", "head", lambda bm: dome(bm, 1.91, 1.04, 0.42), m["main"])
+        P("band", "head", lambda bm: band(bm, BROW + 0.03, HR.x * 1.06, 0.045), yellow)
+        P("peak", "head", lambda bm: ball(bm, Vector((0, -HR.y * 0.98, BROW + 0.0)), (0.34, 0.2, 0.04), 2), m["dark"])
+        P("flap", "head", lambda bm: box(bm, Vector((0, HR.y * 0.92, BROW - 0.2)), (0.62, 0.05, 0.36), rot=(math.radians(-10), 0, 0)), m["dark"])
+        P("knob", "head", lambda bm: ball(bm, Vector((0, HC.y + 0.01, 2.33)), (0.05, 0.05, 0.04), 1), m["dark"])
     elif i == "item_leather_cap":
         P("cap", "head", lambda bm: dome(bm, 1.9, 1.02, 0.4), m["main"])
         P("peak", "head", lambda bm: ball(bm, Vector((0, -HR.y * 0.95, BROW + 0.02)), (0.32, 0.18, 0.04), 2), m["dark"])
@@ -222,6 +229,19 @@ def chest(item, m):
         P("belt", "hips", lambda bm: belt(bm, 0.56), m["leather"])
         P("collar", "chest", lambda bm: collar_ring(bm, 1.26, 0.3, 0.05), m["dark"])
         sleeves("sleeve", m, m["main"])
+    elif i == "item_warden_tabard":   # Chapter VII: the road watch's olive tabard over a padded coat, its yellow band across the chest
+        yellow = wmat("WG_warden_yellow", (0.82, 0.66, 0.14), 0.8)
+        coat = wmat("WG_warden_coat", (0.36, 0.3, 0.2), 0.9)
+        P("coat", "chest", lambda bm: torso_shell(bm, 0.5, 1.27), coat)
+        sleeves("sleeve", m, coat)
+        # the tabard hugs the coat: a shell a finger wider than it, the coat's own sleeves out at its sides
+        P("tabard", "chest", lambda bm: shell(bm, 0.58, 1.2, TX + 0.055, 0.405, TX + 0.045, 0.395, dome_top=True), m["main"])
+        P("skirt_f", "hips", lambda bm: box(bm, Vector((0, TY_FRONT - 0.03, 0.47)), (0.52, 0.035, 0.3), rot=(math.radians(5), 0, 0)), m["main"])
+        P("skirt_b", "hips", lambda bm: box(bm, Vector((0, TY_BACK + 0.03, 0.47)), (0.52, 0.035, 0.3), rot=(math.radians(-5), 0, 0)), m["main"])
+        P("band", "chest", lambda bm: shell(bm, 0.93, 1.03, TX + 0.067, 0.417, TX + 0.065, 0.415, rows=1), yellow)
+        P("hem", "hips", lambda bm: box(bm, Vector((0, TY_FRONT - 0.05, 0.345)), (0.53, 0.02, 0.05)), yellow)
+        P("belt", "hips", lambda bm: belt(bm, 0.56), m["leather"])
+        P("buckle", "hips", lambda bm: box(bm, Vector((0, TY_FRONT - 0.09, 0.56)), (0.1, 0.03, 0.09)), m["steel"])
     elif i == "item_studded_vest":
         P("vest", "chest", lambda bm: torso_shell(bm, 0.52, 1.27), m["main"])
         P("opening", "chest", lambda bm: box(bm, Vector((0, TY_FRONT - 0.02, 0.98)), (0.16, 0.02, 0.62)), m["dark"])
@@ -320,6 +340,10 @@ def glove(item, m):
         cuff_len = 0.28 if i == "item_silk_gloves" else 0.12
         flare = 1.3 if "gauntlet" in i else 1.0
         P("cuff_" + side, "hand." + side, lambda bm, s=s, cl=cuff_len, fl=flare, big=big: cyl(bm, Vector((s * 0.78, 0, 1.1)), Vector((s * (0.78 - cl), 0, 1.1)), 0.15 * big, 0.15 * big * fl, 16), m["dark"] if i != "item_fur_mittens" else m["fur"])
+        if i == "item_warden_gloves":   # Chapter VII: stiff gauntlet gloves, a long olive cuff edged in the watch's yellow
+            olive = wmat("WG_warden_olive", (0.26, 0.31, 0.15), 0.9); yellow = wmat("WG_warden_yellow", (0.82, 0.66, 0.14), 0.8)
+            P("gauntlet_" + side, "hand." + side, lambda bm, s=s: cyl(bm, Vector((s * 0.79, 0, 1.1)), Vector((s * 0.65, 0, 1.1)), 0.165, 0.2, 16), olive)
+            P("edge_" + side, "hand." + side, lambda bm, s=s: ring_x(bm, Vector((s * 0.65, 0, 1.1)), 0.195, 0.022, 16, 4), yellow)
         if i == "item_barnacle_gauntlets":
             P("barnacles_" + side, "hand." + side, lambda bm, s=s: [ball(bm, Vector((s * (0.82 + 0.04 * k), 0.12 * math.cos(k * 2.1), 1.1 + 0.12 * math.sin(k * 2.1))), (0.035, 0.035, 0.035), 1) for k in range(5)], m["barnacle"])
         if i == "item_c9_deepguard_gauntlets":
@@ -341,7 +365,7 @@ def boot(item, m):
             P("end_" + side, "lowerleg." + side, lambda bm, x=x, s=s: box(bm, Vector((x + s * 0.13, 0.04, 0.3)), (0.03, 0.06, 0.16), rot=(0, s * 0.3, 0)), m["dark"])
         return
     tall = {"item_sea_boots": 0.46, "item_boarding_boots": 0.42, "item_fur_boots": 0.36, "item_iron_greaves": 0.46, "item_c11_guard_boots": 0.42,
-            "item_c9_deepguard_boots": 0.44, "item_c5_fest_riding_boots": 0.46, "item_furlined_boots": 0.32, "item_leather_boots": 0.28, "item_swift_boots": 0.3, "item_soft_slippers": 0.0}[i]
+            "item_c9_deepguard_boots": 0.44, "item_c5_fest_riding_boots": 0.46, "item_furlined_boots": 0.32, "item_leather_boots": 0.28, "item_warden_boots": 0.4, "item_swift_boots": 0.3, "item_soft_slippers": 0.0}[i]
     for s, side in ((1, "l"), (-1, "r")):
         x = s * 0.17
         P("shoe_" + side, "foot." + side, lambda bm, x=x: ball(bm, Vector((x, -0.08, 0.08)), (0.14, 0.21, 0.1 if i != "item_soft_slippers" else 0.08), 2), m["main"])
@@ -350,6 +374,11 @@ def boot(item, m):
             P("shaft_" + side, "lowerleg." + side, lambda bm, x=x: cyl(bm, Vector((x, 0.0, 0.06)), Vector((x, 0.0, tall)), 0.14, 0.15 if i != "item_sea_boots" else 0.17, 16), m["main"])
             top = m["fur"] if "fur" in i else m["dark"]
             P("top_" + side, "lowerleg." + side, lambda bm, x=x: torus(bm, Vector((x, 0.0, tall)), 0.15, 0.04 if "fur" not in i else 0.07, 16, 6), top)
+        if i == "item_warden_boots":   # Chapter VII: heavy road boots, nailed soles, an olive turn-down at the knee
+            olive = wmat("WG_warden_olive", (0.26, 0.31, 0.15), 0.9)
+            P("fold_" + side, "lowerleg." + side, lambda bm, x=x: cyl(bm, Vector((x, 0.0, 0.3)), Vector((x, 0.0, 0.41)), 0.165, 0.175, 16), olive)
+            P("strap_" + side, "lowerleg." + side, lambda bm, x=x: torus(bm, Vector((x, 0.0, 0.16)), 0.148, 0.022, 16, 4), m["dark"])
+            P("nails_" + side, "foot." + side, lambda bm, x=x: [ball(bm, Vector((x + dx, -0.08 + dy, 0.0)), (0.022, 0.022, 0.012), 1) for dx in (-0.07, 0.07) for dy in (-0.14, 0.0, 0.14)], m["steel"])
         if i == "item_boarding_boots": P("buckle_" + side, "lowerleg." + side, lambda bm, x=x: box(bm, Vector((x, -0.15, 0.24)), (0.08, 0.02, 0.06)), m["steel"])
         if i == "item_c5_fest_riding_boots": P("shin_" + side, "lowerleg." + side, lambda bm, x=x: ball(bm, Vector((x, -0.13, 0.3)), (0.12, 0.05, 0.15), 2), m["steel"])
         if i == "item_iron_greaves": P("plate_" + side, "lowerleg." + side, lambda bm, x=x: ball(bm, Vector((x, -0.13, 0.28)), (0.13, 0.05, 0.16), 2), m["dark"])

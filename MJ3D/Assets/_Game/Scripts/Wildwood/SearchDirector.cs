@@ -63,7 +63,8 @@ namespace Ashvale.Wildwood
                 var route = m.Route();
                 for (int i = 0; i < m.group.Length; i++)
                 {
-                    Vector3 at = route[0] + new Vector3((i % 2) * 1.4f, 0f, (i / 2) * 1.4f);
+                    Vector3 at = WildwoodGround.Snap(route[0] + new Vector3((i % 2) * 1.4f, 0f, (i / 2) * 1.4f));
+                    if (NavMesh.SamplePosition(at, out var onMesh, 6f, NavMesh.AllAreas)) at = onMesh.position;
                     var spec = Spec(m.group[i]);
                     if (spec != null && spec.animal) { SpawnAnimal(spec, at, route, m.post); continue; }
                     var h = Spawn(m.group[i], at, Random.Range(0f, 360f));
@@ -132,17 +133,20 @@ namespace Ashvale.Wildwood
 
         void SendParty(WildwoodManager wm, Hero hero, int room)
         {
-            var kinds = SearchParties.Party(wm.Region, partyIndex++);
+            int stars = wm.Search.Stars;
+            var kinds = SearchParties.Party(wm.Region, partyIndex++, stars);
+            float strong = StarTiers.On ? StarTiers.Strength(stars) : 1f;
             Vector3 focus = wm.LastKnownTime > 0f ? wm.LastKnown : hero.transform.position;
             if (!HiddenSpot(hero, out var at)) return;
             for (int i = 0; i < kinds.Length && i < room; i++)
             {
-                var h = Spawn(kinds[i], at + new Vector3(i * 1.3f, 0f, 0f), Random.Range(0f, 360f));
+                var h = Spawn(kinds[i], WildwoodGround.Snap(at + new Vector3(i * 1.3f, 0f, 0f)), Random.Range(0f, 360f));
                 if (h == null) continue;
                 var p = h.GetComponent<HunterPatrol>();
                 p.searcher = true;
                 p.SearchAround(focus, 10f);
                 if (h.nose) p.FollowTrail();
+                if (strong > 1.001f) { h.Ai.Damageable.Health.SetMax(h.Ai.Damageable.Health.Max * strong, true); h.Ai.Damageable.Health.Fill(); }   // sent at these stars: hardier
                 if (wm.Eased) h.Ai.Damageable.Health.Drain(h.Ai.Damageable.Health.Max * (1f - wm.Tuning.easedStrength));
                 searchers.Add(h);
             }
@@ -172,7 +176,7 @@ namespace Ashvale.Wildwood
             for (int tries = 0; tries < 24; tries++)
             {
                 float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(SpawnMin, SpawnMax);
-                Vector3 p = hp + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                Vector3 p = WildwoodGround.Snap(hp + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r));
                 if (!NavMesh.SamplePosition(p, out var hit, 3f, NavMesh.AllAreas)) continue;
                 p = hit.position;
                 if (InView(cam, p)) continue;
@@ -198,6 +202,16 @@ namespace Ashvale.Wildwood
             e.gameObject.AddComponent<WildAnimal>();
             var p = e.gameObject.AddComponent<HunterPatrol>();
             if (post || route.Length < 2) p.SearchAround(route[0], 6f); else p.Walk(route, false);
+        }
+
+        /// <summary>Brings an animal out at a spot (the pinewood: another bear comes down for the honey if none is left).</summary>
+        public void BringAnimal(HunterKind kind, Vector3 at)
+        {
+            var spec = Spec(kind);
+            if (spec == null || !spec.animal || root == null) return;
+            at = WildwoodGround.Snap(at);
+            if (NavMesh.SamplePosition(at, out var hit, 8f, NavMesh.AllAreas)) at = hit.position;
+            SpawnAnimal(spec, at, new[] { at }, true);
         }
 
         HunterSenses Spawn(HunterKind kind, Vector3 at, float yaw)

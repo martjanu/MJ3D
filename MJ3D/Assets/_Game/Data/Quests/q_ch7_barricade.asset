@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch7_barricade
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch7_barricade
+  title: The Barricade
+  description: 'The woodcutters and the hunt have walled the valley and barred the
+    gate from the far side. They won''t open it for you. They would leave it for
+    a bear: there''s one denned in the eastern hills, and wild hives in the western
+    meadow.'
+  main: 1
+  giver: 
+  turnInHint: 
+  objectives:
+  - kind: 5
+    key: ch7_barricade_passed
+    count: 1
+    text: Get through the barricade
+  reward:
+    gold: 0
+    xp: 300
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: 
+  requiresFlag: 
+  endsChapter: 0

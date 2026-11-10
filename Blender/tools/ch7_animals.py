@@ -151,16 +151,59 @@ def boar(at):
     tail.build(r, ox + V(0, 0.8, 0.72), c)
     return r
 
+# ============================================================== the deer (2026-11-10, the rebuild: game to hunt and cook)
+
+def deer(at):
+    """a red deer stag: a light body high on thin legs, a long neck carried up, a narrow head, ears out, a pale rump
+    and belly, a short tail, a small rack of antlers"""
+    c = collection("C_Deer")
+    ox = V(*at); r = root("Deer", c, ox)
+    hide = mat("Hide_Deer", (0.55, 0.36, 0.2), 0.85)
+    pale = mat("Deer_Pale", (0.86, 0.8, 0.66), 0.9)
+    dark = mat("Deer_Dark", (0.07, 0.05, 0.04), 0.4)
+    antler = mat("Deer_Antler", (0.8, 0.72, 0.56), 0.6)
+    b = Mesh("Body")
+    b.ellipsoid(hide, ox + V(0, 0.08, 1.0), (0.25, 0.62, 0.28), seg=(12, 9), smooth=False)             # the barrel
+    b.ellipsoid(hide, ox + V(0, -0.38, 1.04), (0.24, 0.3, 0.3), seg=(10, 8), smooth=False)             # the chest
+    b.ellipsoid(hide, ox + V(0, 0.52, 1.03), (0.25, 0.3, 0.29), seg=(10, 8), smooth=False)             # the haunches
+    b.ellipsoid(pale, ox + V(0, 0.1, 0.8), (0.19, 0.5, 0.1), seg=(10, 6), smooth=False)                # the pale belly
+    b.ellipsoid(pale, ox + V(0, 0.76, 1.05), (0.17, 0.08, 0.2), seg=(8, 6), smooth=False)              # the rump patch
+    b.tube(hide, [ox + V(0, -0.5, 1.12), ox + V(0, -0.72, 1.42), ox + V(0, -0.8, 1.66)], [0.19, 0.13, 0.11], n=9, smooth=False)   # the neck, carried up
+    b.ellipsoid(pale, ox + V(0, -0.69, 1.3), (0.09, 0.06, 0.16), seg=(8, 5), smooth=False)             # the throat
+    b.tube(hide, [ox + V(0, -0.76, 1.7), ox + V(0, -0.95, 1.66), ox + V(0, -1.12, 1.58)], [0.125, 0.1, 0.055], n=9, smooth=False)  # the head
+    b.ellipsoid(dark, ox + V(0, -1.14, 1.585), (0.045, 0.03, 0.04), seg=(8, 5))                        # the nose
+    for s in (-1, 1):
+        b.cone(hide, ox + V(s * 0.1, -0.76, 1.76), ox + V(s * 0.27, -0.7, 1.86), 0.06, 5)              # ears out to the sides
+        b.ellipsoid(dark, ox + V(s * 0.095, -0.93, 1.71), (0.02, 0.025, 0.025), seg=(6, 4))             # eyes
+        beam = [ox + V(s * 0.06, -0.78, 1.8), ox + V(s * 0.16, -0.7, 2.02), ox + V(s * 0.26, -0.66, 2.2), ox + V(s * 0.26, -0.74, 2.36)]
+        b.tube(antler, beam, [0.03, 0.025, 0.02, 0.008], n=5, smooth=False)                             # the antler's beam
+        b.cone(antler, beam[1], beam[1] + V(s * 0.02, -0.2, 0.08), 0.02, 4)                             # and its tines
+        b.cone(antler, beam[2], beam[2] + V(s * 0.12, 0.02, 0.14), 0.018, 4)
+        b.cone(antler, beam[2], beam[2] + V(-s * 0.04, -0.16, 0.1), 0.016, 4)
+    b.build(r, ox + V(0, 0, 1.0), c)
+    for side, s in (("L", 1), ("R", -1)):
+        for k, y in ((0, -0.4), (1, 0.55)):
+            leg = Mesh("Leg_" + side + str(k))
+            hip = ox + V(s * 0.15, y, 0.95)
+            knee = ox + V(s * 0.15, y + (0.05 if k else -0.02), 0.5)
+            leg.tube(hide, [hip, knee, ox + V(s * 0.15, y, 0.07)], [0.1 if k else 0.085, 0.045, 0.035], n=7, smooth=False)
+            leg.ellipsoid(dark, ox + V(s * 0.15, y - 0.02, 0.035), (0.04, 0.055, 0.035), seg=(6, 4))    # the hoof
+            leg.build(r, hip, c)
+    tail = Mesh("Tail")
+    tail.ellipsoid(pale, ox + V(0, 0.84, 1.1), (0.05, 0.05, 0.1), seg=(6, 5), smooth=False)
+    tail.build(r, ox + V(0, 0.8, 1.18), c)
+    return r
+
 # ============================================================== build, render, export
 
-NAMES = ("Hound", "Bear", "Boar")
+NAMES = ("Hound", "Bear", "Boar", "Deer")
 
 def build():
     for n in NAMES:
         old = bpy.data.objects.get(n)
         if old:
             for o in [old] + list(old.children_recursive): bpy.data.objects.remove(o, do_unlink=True)
-    hound((4, 0, 0)); bear((8, 0, 0)); boar((12, 0, 0))
+    hound((4, 0, 0)); bear((8, 0, 0)); boar((12, 0, 0)); deer((16, 0, 0))
     bpy.ops.wm.save_as_mainfile(filepath=SAVE)
 
 def render():
@@ -196,9 +239,9 @@ def render():
     out = bpy.data.images.new("A7", w * len(files), h); out.pixels = big.ravel()
     out.filepath_raw = os.path.join(PREV, "ch7_animals.png"); out.file_format = 'PNG'; out.save(); bpy.data.images.remove(out)
 
-def export():
+def export(only=None):
     folder = OUT
-    for name in NAMES:
+    for name in (only or NAMES):
         r = bpy.data.objects[name]
         for o in r.children_recursive:
             base = o.name.split(".")[0]
@@ -219,4 +262,4 @@ if "--" in sys.argv:
     args = sys.argv[sys.argv.index("--") + 1:]
     if "build" in args: build()
     if "render" in args: render()
-    if "export" in args: export()
+    if "export" in args: export([a[5:] for a in args if a.startswith("only=")] or None)   # e.g. only=Deer

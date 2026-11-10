@@ -48,6 +48,8 @@ namespace Ashvale.AI
 
         /// <summary>Multiplies all enemy melee/ranged damage (the dungeon raises it at night).</summary>
         public static float GlobalDamageMultiplier = 1f;
+        /// <summary>This one's own share of its kind's damage (Chapter VII: the hunt hits harder as the stars rise).</summary>
+        public float DamageShare { get; set; } = 1f;
 
         const float ThinkInterval = 0.2f;
 
@@ -306,7 +308,7 @@ namespace Ashvale.AI
         void Strike(Vector3 heroPos, float dist)
         {
             Struck?.Invoke();
-            float dmg = definition.attackDamage * GlobalDamageMultiplier * (IsRallied ? 1f + rallyDamage : 1f);
+            float dmg = definition.attackDamage * GlobalDamageMultiplier * DamageShare * (IsRallied ? 1f + rallyDamage : 1f);
             var info = DamageInfo.Simple(dmg, definition.attackType, gameObject);
             info.knockback = definition.knockback;
             info.poisonPerSecond = definition.poisonPerSecond;

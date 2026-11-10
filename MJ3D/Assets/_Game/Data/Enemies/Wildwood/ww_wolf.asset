@@ -46,7 +46,7 @@ MonoBehaviour:
   spook: 0
   xp: 25
   masteryKills: 40
-  lootTable: {fileID: 0}
+  lootTable: {fileID: 11400000, guid: 60e995763925a54409cf7c5e18bd8af3, type: 2}
   visualPrefab: {fileID: 0}
   visualTint: {r: 1, g: 1, b: 1, a: 1}
   creature: 8

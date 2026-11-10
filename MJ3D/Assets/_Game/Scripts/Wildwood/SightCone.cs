@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Player;
 using Ashvale.VFX;
 using UnityEngine;
@@ -47,11 +48,65 @@ namespace Ashvale.Wildwood
             if (mr.enabled != show) mr.enabled = show;
             if (!show) return;
             float r = senses.CurrentSight;
-            transform.localScale = new Vector3(r / Mathf.Max(0.01f, senses.transform.lossyScale.x), 1f, r / Mathf.Max(0.01f, senses.transform.lossyScale.z));
-            transform.rotation = Quaternion.Euler(0f, senses.transform.eulerAngles.y, 0f);
+            if (WildwoodGround.Shape != null) Drape(r);
+            else
+            {
+                transform.localScale = new Vector3(r / Mathf.Max(0.01f, senses.transform.lossyScale.x), 1f, r / Mathf.Max(0.01f, senses.transform.lossyScale.z));
+                transform.rotation = Quaternion.Euler(0f, senses.transform.eulerAngles.y, 0f);
+            }
             Color c = senses.SeesHero || senses.Ai.IsAggro ? Seen : Color.Lerp(Calm, Wary, Mathf.Clamp01(senses.Awareness / 0.6f));
             block.SetColor(ColorId, c);
             mr.SetPropertyBlock(block);
+        }
+
+        // on the hills (2026-11-10) the fan lies on the ground: its own mesh, in rings, each point at the ground's height
+        const int Rings = 4;
+        Mesh draped;
+        Vector3[] drapedV;
+        float nextDrape;
+
+        void Drape(float r)
+        {
+            if (draped == null)
+            {
+                int n = 1 + Rings * (Segments + 1);
+                drapedV = new Vector3[n];
+                var col = new Color[n];
+                var tri = new List<int>();
+                col[0] = new Color(1f, 1f, 1f, 0.4f);
+                for (int ring = 0; ring < Rings; ring++)
+                    for (int i = 0; i <= Segments; i++)
+                    {
+                        col[1 + ring * (Segments + 1) + i] = new Color(1f, 1f, 1f, Mathf.Lerp(0.4f, 0.05f, (ring + 1f) / Rings));
+                        if (i == Segments) continue;
+                        int a = 1 + ring * (Segments + 1) + i, b = a + 1;
+                        if (ring == 0) { tri.Add(0); tri.Add(a); tri.Add(b); }
+                        else { int c = a - (Segments + 1), d = c + 1; tri.Add(c); tri.Add(a); tri.Add(b); tri.Add(c); tri.Add(b); tri.Add(d); }
+                    }
+                draped = new Mesh { name = "Sight Fan (draped)" };
+                draped.MarkDynamic();
+                draped.vertices = drapedV; draped.colors = col; draped.triangles = tri.ToArray();
+                Core.RuntimeAssetOwner.Own(gameObject, draped);
+                GetComponent<MeshFilter>().sharedMesh = draped;
+                transform.localScale = Vector3.one;
+            }
+            transform.rotation = Quaternion.identity;
+            var st = senses.transform.lossyScale;
+            transform.localScale = new Vector3(1f / Mathf.Max(0.01f, st.x), 1f / Mathf.Max(0.01f, st.y), 1f / Mathf.Max(0.01f, st.z));
+            if (Time.time < nextDrape) return;
+            nextDrape = Time.time + 0.08f;
+            Vector3 o = transform.position;
+            float yaw = senses.transform.eulerAngles.y, half = Stealth.FieldOfView * 0.5f;
+            drapedV[0] = new Vector3(0f, WildwoodGround.Y(o) + 0.1f - o.y, 0f);
+            for (int ring = 0; ring < Rings; ring++)
+                for (int i = 0; i <= Segments; i++)
+                {
+                    float a = Mathf.Deg2Rad * (yaw + Mathf.Lerp(-half, half, i / (float)Segments)), d = r * (ring + 1f) / Rings;
+                    Vector3 w = o + new Vector3(Mathf.Sin(a) * d, 0f, Mathf.Cos(a) * d);
+                    drapedV[1 + ring * (Segments + 1) + i] = new Vector3(w.x - o.x, WildwoodGround.Y(w) + 0.1f - o.y, w.z - o.z);
+                }
+            draped.vertices = drapedV;
+            draped.RecalculateBounds();
         }
 
         /// <summary>A unit fan (radius 1, the field of view wide): bright at the hunter, fading out to its edge.</summary>
