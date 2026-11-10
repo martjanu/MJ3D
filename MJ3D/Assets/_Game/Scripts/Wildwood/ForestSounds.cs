@@ -9,7 +9,9 @@ namespace Ashvale.Wildwood
     /// The forest's life between the beds of birds and crickets (design, "Sound and music"; the rule: whatever would
     /// sound, sounds):
     /// <list type="bullet">
-    /// <item>owls by night, somewhere in the trees around him (not in the rain);</item>
+    /// <item>by day, birds calling in the trees around him, thick and fast in the dawn chorus (not in the rain);</item>
+    /// <item>owls only in the true dark (<see cref="DeepNight"/>), somewhere in the trees (not in the rain);</item>
+    /// <item>frogs from dusk to dawn at the nearest water (anywhere in the fen), gnats whining in the fen at dusk;</item>
     /// <item>wolves howling at night, from where the region's wolves really are;</item>
     /// <item>a farm dog far off by the great road at 0–1 stars; with the hunt on, the hounds bay (<see cref="HunterSenses"/>);</item>
     /// <item>the hunters' horn when the search climbs to a new star from two up, from the nearest hunter;</item>
@@ -19,7 +21,17 @@ namespace Ashvale.Wildwood
     /// </summary>
     public class ForestSounds : MonoBehaviour
     {
-        float nextOwl, nextHowl, nextDog, nextMurmur, hornReady;
+        float nextOwl, nextHowl, nextDog, nextMurmur, hornReady, nextBird, nextFrog, nextGnat;
+
+        /// <summary>The true dark, when the owls are out (plain rule, for the tests): the user heard hooting by day,
+        /// 2026-11-10. The beds change at dusk; an owl waits for night.</summary>
+        public static bool DeepNight(float hour) { hour = Mathf.Repeat(hour, 24f); return hour >= 20.5f || hour < 4.5f; }
+        /// <summary>Full day, when the day's birds call; the dawn chorus is its first two hours.</summary>
+        public static bool BirdDay(float hour) { hour = Mathf.Repeat(hour, 24f); return hour >= 5.5f && hour < 19f; }
+        public static bool DawnChorus(float hour) { hour = Mathf.Repeat(hour, 24f); return hour >= 5.5f && hour < 7.5f; }
+        /// <summary>Dusk to dawn: the frogs.</summary>
+        public static bool FrogHours(float hour) { hour = Mathf.Repeat(hour, 24f); return hour >= 18.5f || hour < 5.5f; }
+
         int lastStars;
 
         void Start()
@@ -28,6 +40,9 @@ namespace Ashvale.Wildwood
             nextHowl = Time.time + Random.Range(30f, 60f);
             nextDog = Time.time + Random.Range(20f, 45f);
             nextMurmur = Time.time + 3f;
+            nextBird = Time.time + Random.Range(3f, 8f);
+            nextFrog = Time.time + Random.Range(5f, 12f);
+            nextGnat = Time.time + Random.Range(10f, 25f);
         }
 
         void Update()
@@ -44,7 +59,41 @@ namespace Ashvale.Wildwood
             if (Time.time >= nextOwl)
             {
                 nextOwl = Time.time + Random.Range(25f, 60f);
-                if (night && !wet) AudioDirector.Play(SfxKind.Owl, Random.Range(0.35f, 0.55f), Random.Range(0.92f, 1.06f), Around(h, 18f, 32f));
+                if (DeepNight(hour) && !wet) AudioDirector.Play(SfxKind.Owl, Random.Range(0.35f, 0.55f), Random.Range(0.92f, 1.06f), Around(h, 18f, 32f));
+            }
+            if (Time.time >= nextBird)
+            {
+                // the day's birds: a call from one tree, sometimes answered from another; many at dawn
+                bool dawn = DawnChorus(hour);
+                nextBird = Time.time + (dawn ? Random.Range(2.5f, 6f) : Random.Range(8f, 20f));
+                if (BirdDay(hour) && !wet)
+                {
+                    AudioDirector.Play(SfxKind.Birdcall, Random.Range(0.14f, 0.26f), Random.Range(0.85f, 1.25f), Around(h, 14f, 34f));
+                    if (Random.value < (dawn ? 0.6f : 0.3f)) AudioDirector.Play(SfxKind.Birdcall, Random.Range(0.1f, 0.18f), Random.Range(0.9f, 1.35f), Around(h, 24f, 45f));
+                }
+            }
+            bool fen = !WildwoodStory.Ch9 && wm.Region == WildwoodStory.Marsh;
+            if (Time.time >= nextFrog)
+            {
+                nextFrog = Time.time + Random.Range(4f, 11f);
+                if (FrogHours(hour))
+                {
+                    // frogs keep to water: the nearest of it within earshot (the fen is wet everywhere)
+                    Vector3 at = Vector3.zero; float bd = 45f * 45f; bool found = false;
+                    foreach (var w in WildwoodWater.Everything)
+                    {
+                        if (w == null || !w.isActiveAndEnabled) continue;
+                        Vector3 p = w.Nearest(h); float d = (p - h).sqrMagnitude;
+                        if (d < bd) { bd = d; at = p; found = true; }
+                    }
+                    if (!found && fen) { at = Around(h, 10f, 26f); found = true; }
+                    if (found) AudioDirector.Play(SfxKind.Croak, Random.Range(0.2f, 0.34f), Random.Range(0.85f, 1.15f), at + Vector3.up * 0.2f);
+                }
+            }
+            if (Time.time >= nextGnat)
+            {
+                nextGnat = Time.time + Random.Range(14f, 32f);
+                if (fen && !wet && hour >= 17.5f && hour < 21f) AudioDirector.Play(SfxKind.Buzz, 0.1f, Random.Range(1.1f, 1.3f), Around(h, 1.5f, 3f));   // the fen's gnats at dusk
             }
             if (Time.time >= nextHowl)
             {

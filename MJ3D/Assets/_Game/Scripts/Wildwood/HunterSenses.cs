@@ -247,7 +247,7 @@ namespace Ashvale.Wildwood
         void Look(Hero hero)
         {
             canSeeNow = false;
-            if (!hero.IsAlive || RoadCart.Riding != null) return;   // under a cart's canvas: nothing to see or hear
+            if (!hero.IsAlive || RoadCart.Riding != null || HidingPlace.Inside != null) return;   // under a cart's canvas, or lying in a hiding place: nothing to see or hear
             var light = hero.GetComponent<HeroLight>();
             bool lit = light != null && light.LitRange > 0.1f;
             // in the fen fire's thick smoke he can hardly be made out, unless he's right there

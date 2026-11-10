@@ -237,7 +237,7 @@ namespace Ashvale.Wildwood
         /// and more often with every star. Not while he rides hidden in a cart, lies in a hiding place's hour, or the fen burns.</summary>
         void WordGetsRound(Hero hero)
         {
-            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null) return;
+            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null) return;
             float every = StarTiers.WordEvery(Search.Stars);
             if (every <= 0f) { nextWord = Time.time + 6f; return; }
             if (Time.time < nextWord) return;

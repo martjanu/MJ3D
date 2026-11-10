@@ -47,7 +47,7 @@ namespace Ashvale.Wildwood
             float best = range * range;
             Combat.Damageable pick = null;
             bool heroNearest = false;
-            if (hero != null && hero.IsAlive)
+            if (hero != null && hero.IsAlive && HidingPlace.Inside == null)   // (lying in a hiding place he's nobody's prey)
             {
                 float d = (hero.transform.position - transform.position).sqrMagnitude;
                 if (d < best) { best = d; heroNearest = true; }

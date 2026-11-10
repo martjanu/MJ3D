@@ -192,6 +192,10 @@ namespace Ashvale.EditorTools
                         foreach (var f in c.fords) if ((new Vector2(f.x, f.y) - m).magnitude < f.z + 3.5f) { crossing = true; break; }
                         if (crossing) continue;
                         var vol = new GameObject("No Walking " + c.name).AddComponent<NavMeshModifierVolume>();
+                        // (on the ground's layer: a NavMeshSurface skips every modifier volume whose layer is not in its
+                        // own layer mask. Left on Default, none of these counted, and the Alder could be walked across
+                        // along its bed anywhere: the user, 2026-11-10)
+                        vol.gameObject.layer = groundLayer;
                         vol.transform.SetParent(root, false);
                         vol.transform.localPosition = new Vector3(m.x, s.HeightAt(m.x, m.y), m.y);
                         vol.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);

@@ -5940,3 +5940,8 @@ Then the twelve cutscenes checked on the hills: scene actors are now held on the
 and a real bug fixed: a bell line rang when the hero was *put* across it (a loaded game north of the dell gave 4.5 stars
 and a watch at the door); only a walked step counts now (`BellLine.IsStep`).
 The review sheets (`Docs/Ashvale/Sheets`) were rebuilt for the whole game afterwards.
+
+From the user's own play the same night: the Alder could be walked across anywhere (the no-walking volumes were on a
+layer the NavMesh bake skips; fixed, the scene rebuilt), and hiding places are now hidden in real time with sleep as a
+choice of hours, not a forced hour behind a black screen (`HidingPlace.cs`). The day forest bed lost its owl-like
+synth notes, the forest's animal calls keep to day and night (`ForestSounds.cs`), and the river's loop is long and smooth.

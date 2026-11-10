@@ -193,3 +193,30 @@ The review sheets were rebuilt the same night (Ashvale > Build Review Sheets, wh
 snares (models), the Deer and the bounty runner (enemies), Ysbet and the hero in the warden's four pieces (characters).
 The tool reported four subjects with no visible model, none of them Chapter VII's: Shadow of the Great Sandworm, Killer,
 Prisoner, PRW_Marks. Still to do: a full run of the chapter by hand, balance.
+
+## 2026-11-10 (the user's play): the river walked across, hiding places
+
+- **The Alder could be walked across along its bed anywhere** (the user). The "No Walking" `NavMeshModifierVolume`s
+  along the barrier channels were on the Default layer, and a `NavMeshSurface` skips every modifier volume whose layer
+  is not in its own layer mask (ground and wall here), so none of them counted; the Cleft and Splitrock only held
+  because their walls are too steep. They are on the ground layer now (`WildwoodBuilder.Hills.cs`), the scene rebuilt.
+  Checked every 2 m along all three: the Alder is open only at the deer's ford (x 254 to 272), the Cleft and Splitrock
+  nowhere; the Cleft's bridge is a complete path once its bar is up.
+- **Hiding places are no longer a forced sleep** (the user: "I can hide there, or sleep there too"; he chose hiding in
+  real time, and picking the hours to sleep). `HidingPlace`: a click and he crawls in and stays, unseen and unheard
+  (`HunterSenses`), no prey for animals, no scent, no word of him going round; the search falls three times as fast as
+  in a bush (three stars to under two in about 20 s). A right-click brings him out; a click on the place opens the
+  hidden-sleep window with its 2 / 4 / 6 / 8 h and until dawn or dusk. It works any number of times now (it used to
+  work once, skip an hour behind a black screen and take three stars off). `HidingPlace.Used` is always false; the old
+  `ch7_hid_*` flags mean nothing.
+- Asked and left alone: starting the chapter with full stats (the user: skip it). Dying is the game-wide rule in
+  `GameSession.Death.cs` (`WakeAfterDeath`): 75 % health, full mana and stamina, food, rest and water at half, poison
+  halved (the user's rule of 2026-11-07). Asked whether health, mana and stamina should drop to 50 % too: the user, 2026-11-10: leave it as it is.
+- **An owl by day** (the user). The code only ever hooted at night; the hooting was in the day bed itself: four low
+  synth notes (about 476 Hz) twice in every 81 s loop of `Ambience/Forest`. Notched out of the file (the original is in
+  git). `ForestSounds` now keeps the animals to their hours: owls only in the true dark (20:30 to 04:30), the day's
+  birds by day with a dawn chorus, frogs from dusk to dawn at the nearest water (anywhere in the fen), gnats in the fen
+  at dusk. A test holds the hours apart.
+- **The river sounded like a leaking pipe** (the user): `Sfx/WaterFlow` was a 1.9 s loop. It is a 24 s seamless loop
+  now (filtered noise with the old recording mixed in low, same loudness). Not listened to by Claude: made and checked
+  by its spectrum only; the user's ear decides.

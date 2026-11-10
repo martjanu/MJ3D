@@ -284,6 +284,12 @@ namespace Ashvale.Tests
                 foreach (float line in WildwoodMap.BellLines) Assert.Greater(Mathf.Abs(snares[i].y - line), 2f, "not under a bell line");
                 for (int j = i + 1; j < snares.Length; j++) Assert.Greater((snares[i] - snares[j]).magnitude, 4f);
             }
+            // the forest's voices keep their hours: owls only in the true dark, the day's birds by day, frogs dusk to dawn
+            Assert.IsFalse(ForestSounds.DeepNight(12f)); Assert.IsFalse(ForestSounds.DeepNight(19f), "dusk is not the owls' hour yet");
+            Assert.IsTrue(ForestSounds.DeepNight(23f)); Assert.IsTrue(ForestSounds.DeepNight(2f)); Assert.IsFalse(ForestSounds.DeepNight(6f));
+            Assert.IsTrue(ForestSounds.BirdDay(10f)); Assert.IsFalse(ForestSounds.BirdDay(22f)); Assert.IsTrue(ForestSounds.DawnChorus(6f)); Assert.IsFalse(ForestSounds.DawnChorus(12f));
+            Assert.IsTrue(ForestSounds.FrogHours(21f)); Assert.IsFalse(ForestSounds.FrogHours(13f));
+            for (float hr = 0f; hr < 24f; hr += 0.5f) Assert.IsFalse(ForestSounds.DeepNight(hr) && ForestSounds.BirdDay(hr), "no hour has both owls and day birds: " + hr);
             // the four marks stand in four different quarters of the old wood
             for (int i = 0; i < WildwoodMap.Marks.Length; i++)
                 for (int j = i + 1; j < WildwoodMap.Marks.Length; j++)
