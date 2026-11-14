@@ -26,8 +26,49 @@ namespace Ashvale.Wildwood
         static readonly float[] wordError = { 0f, 0f, 0f, 14f, 7f, 2f };
         static readonly float[] fallShare = { 1f, 1f, 1f, 0.7f, 0.45f, 0.25f };
 
+        // ---- the search zone (the user, 2026-11-14: "at no stars everyone walks their own ways; at one star there are a
+        // few more of them round me, they only guess that side; with every star more of them guess where I am and come
+        // that way, even one at the far end of the map: not attacking, just moving toward my spot; at four they know
+        // quite exactly, at five everyone knows"; his choices: wide at first, the zone follows by the stars, the people
+        // drawn from the whole region)
+        static readonly float[] zoneRadius = { 0f, 150f, 100f, 60f, 30f, 10f };
+        static readonly float[] zoneShare = { 0f, 0.15f, 0.30f, 0.50f, 0.75f, 1f };
+        static readonly float[] zoneEvery = { 0f, 60f, 40f, 20f, 10f, 5f };
+        /// <summary>How wide the circle is that the hunt believes he is somewhere inside (m; 0 = they have no idea).</summary>
+        public static float ZoneRadius(int stars) => zoneRadius[I(stars)];
+        /// <summary>The share of the region's own people (not its posted guards) who leave their rounds and make for the circle.</summary>
+        public static float ZoneShare(int stars) => zoneShare[I(stars)];
+        /// <summary>How often the circle moves after him (seconds).</summary>
+        public static float ZoneEvery(int stars) => zoneEvery[I(stars)];
+
         /// <summary>These tiers apply (Chapter VII); Chapter IX keeps the search as it was built.</summary>
         public static bool On => !WildwoodStory.Ch9;
+
+        // ---- the moon (the user, 2026-11-12: "at night it must be pitch black unless the moon is full")
+        /// <summary>The moon is full one night in this many.</summary>
+        public const int MoonCycle = 6;
+        /// <summary>The night that began on this day (its evening; after midnight the clock's day has moved on, so the
+        /// hour is needed too) has a full moon (plain rule, for the tests).</summary>
+        public static bool FullMoonNight(int day, float hour)
+        {
+            int night = hour < 12f ? day - 1 : day;
+            return ((night % MoonCycle) + MoonCycle) % MoonCycle == MoonCycle - 2;
+        }
+        /// <summary>How much of the full moon's light there is at an hour of its night, 0..1 (plain rule, for the tests):
+        /// it rises through the evening (19:00 to 20:30) and stays until the day has come: the sun's own light takes
+        /// over from it (the user, 2026-11-13: "when the full moon is down it's dark at once, as if someone switched
+        /// the light off": it went out at 06:00, before the sun was up).</summary>
+        public static float MoonStrength(int day, float hour)
+        {
+            if (!FullMoonNight(day, hour)) return 0f;
+            if (hour >= 12f) return Mathf.Clamp01((hour - 19f) / 1.5f);
+            return Mathf.Clamp01((MoonGone - hour) / 1.5f);
+        }
+        /// <summary>The hour by which the full moon's light is gone (well into the morning's daylight).</summary>
+        public const float MoonGone = 9.5f;
+
+        /// <summary>How far a hunter sees on a full-moon night, as a share of his daylight sight (the black nights: <see cref="Stealth.NightShare"/>).</summary>
+        public const float FullMoonSight = 0.75f;
         /// <summary>Chapter VII: the stars cross into the next region whole (the user, 2026-11-10: "you may go on, only
         /// the stars go with you"; before that half of them came along). Running for the next region shakes nobody off.</summary>
         public const float RegionKeep = 1f;

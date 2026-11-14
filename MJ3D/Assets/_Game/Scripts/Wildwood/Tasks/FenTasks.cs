@@ -22,7 +22,10 @@ namespace Ashvale.Wildwood
         public Transform eelSpot;
 
         WildwoodRegion region;
-        float next, sinking, nextWarn, wake;
+        float next, sinking, nextWarn, wake, nextBite;
+        /// <summary>How long the bog lets him stand in it before it bites, how often it bites and how much of his health
+        /// each bite takes (about 4 % a second: it was 5 %, dealt every frame).</summary>
+        public const float BogGrace = 2.5f, BogBiteEvery = 1.5f, BogBiteShare = 0.06f;
         bool spawned;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -63,17 +66,28 @@ namespace Ashvale.Wildwood
             bool known = WildTasks.Has(WildTasks.PathKnown);
             if (Takes(p.x, p.y, known))
             {
+                // said the moment he steps in, before it costs him anything (the user, 2026-11-13: "the picture shakes,
+                // pounding sounds, it all goes very fast: I can't tell what happened")
+                if (sinking <= 0f && Time.time >= nextWarn)
+                {
+                    nextWarn = Time.time + 5f;
+                    Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.6f, 0.6f, hero.transform.position);
+                    UIMessageEvent.Warn(known ? "Off the path! This is the bog: it swallows you. Back to the rags!"
+                                              : "This is the bog: the ground gives under you, and it will swallow you. Back the way you came! Only the eel-catcher knows the way across.");
+                }
                 sinking += Time.deltaTime;
                 if (hero.Status != null) hero.Status.ApplySlow(0.42f, 0.4f);
-                if (sinking > 1.5f)
+                if (sinking > BogGrace && Time.time >= nextBite)
                 {
-                    // it has him: a twentieth of his health a second until he's back on firm ground
-                    hero.Damageable.ApplyDamage(DamageInfo.Simple(hero.Damageable.Health.Max * 0.05f * Time.deltaTime, DamageType.Physical, gameObject));
+                    // it has him: a bite of his health every moment until he's back on firm ground (one blow a moment,
+                    // not one every frame: that was the shaking and the pounding)
+                    nextBite = Time.time + BogBiteEvery;
+                    hero.Damageable.ApplyDamage(DamageInfo.Simple(hero.Damageable.Health.Max * BogBiteShare, DamageType.Physical, gameObject));
+                    Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.5f, 0.55f, hero.transform.position);
                     if (Time.time >= nextWarn)
                     {
-                        nextWarn = Time.time + 5f;
-                        Audio.AudioDirector.Play(Audio.SfxKind.Splash, 0.6f, 0.6f, hero.transform.position);
-                        UIMessageEvent.Warn(known ? "Off the path! The bog has your legs — back to the rags!" : "The ground gives under you, to the knee, to the thigh. Back! Back the way you came!");
+                        nextWarn = Time.time + 6f;
+                        UIMessageEvent.Warn(known ? "The bog has your legs — back to the rags!" : "You're sinking: to the knee, to the thigh. Turn back, now!");
                     }
                 }
             }

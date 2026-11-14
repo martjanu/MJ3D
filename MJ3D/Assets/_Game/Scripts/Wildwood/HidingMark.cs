@@ -10,7 +10,9 @@ namespace Ashvale.Wildwood
     /// </summary>
     public class HidingMark : MonoBehaviour
     {
-        public const float ShowWithin = 140f, Height = 3.4f;
+        /// <summary>(1000 m, a region from corner to corner: with the camera drawn back he sees every hiding place of the part of the wood he is in. It was
+        /// 140 m: the user, 2026-11-14, "always, so that zoomed out I see from far off where to go to hide".)</summary>
+        public const float ShowWithin = 1000f, Height = 3.4f;
         static readonly Color Fresh = new Color(0.72f, 1f, 0.78f, 0.95f), Spent = new Color(0.62f, 0.62f, 0.62f, 0.7f);
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
         static Texture2D freshTex, spentTex;
@@ -61,7 +63,7 @@ namespace Ashvale.Wildwood
             if (!show) return;
             transform.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);
             // the same size on the screen from anywhere (about 1.5 m across at the game camera's distance), a little smaller when used
-            float size = Mathf.Clamp(d / 15f, 1f, 8f) * (spent ? 0.8f : 1f);
+            float size = Mathf.Clamp(d / 15f, 1f, 70f) * (spent ? 0.8f : 1f);
             var ps = transform.parent != null ? transform.parent.lossyScale : Vector3.one;
             transform.localScale = new Vector3(size / Mathf.Max(0.01f, ps.x), size / Mathf.Max(0.01f, ps.y), size / Mathf.Max(0.01f, ps.z));
             var c = spent ? Spent : Fresh;

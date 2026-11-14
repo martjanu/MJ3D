@@ -31,6 +31,14 @@ MonoBehaviour:
     chance: 0.2
     min: 1
     max: 1
+  - item: {fileID: 11400000, guid: 3cb0e7d67c2d7834ba21fe385dc67233, type: 2}
+    chance: 0.5
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    chance: 0.6
+    min: 1
+    max: 1
   - item: {fileID: 11400000, guid: 5cd32e7df9dcff24185cb5069b174f79, type: 2}
     chance: 0.0125
     min: 1

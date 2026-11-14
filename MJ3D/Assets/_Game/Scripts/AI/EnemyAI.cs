@@ -32,6 +32,12 @@ namespace Ashvale.AI
         public bool IsDead => state == State.Dead;
         /// <summary>Doesn't go for the hero on sight, only when hurt (Chapter VI: a prisoner who leaves you be).</summary>
         public bool Passive { get; set; }
+        /// <summary>A share of its speed that something else sets (Chapter VII: a hunter who has run himself out of
+        /// breath stands, then jogs: <see cref="Wildwood.HunterSenses"/>). 1 = its own speed.</summary>
+        public float SpeedShare { get; set; } = 1f;
+        /// <summary>It never turns back for being far from where it started (Chapter VII's hunters: their one aim is to
+        /// catch him; they stopped after 60 m and walked home: the user, 2026-11-14).</summary>
+        public bool NoLeash { get; set; }
         /// <summary>Never fights at all, not even when hit (Chapter VI: Old Corvin Ash).</summary>
         public bool Peaceful { get; set; }
         public bool IsAggro => state == State.Chase || state == State.WindUp || state == State.Recover;
@@ -182,7 +188,7 @@ namespace Ashvale.AI
                 return;
             }
             float speedMul = status.SpeedMultiplier * (IsRallied ? 1f + rallySpeed : 1f) * (state == State.Flee ? definition.fleeSpeedMultiplier : 1f);
-            agent.speed = definition.moveSpeed * speedMul * (state == State.Idle ? IdleSpeedShare : state == State.Flee ? 1f : ChaseSpeedShare);
+            agent.speed = definition.moveSpeed * speedMul * (state == State.Idle ? IdleSpeedShare : state == State.Flee ? 1f : ChaseSpeedShare) * SpeedShare;
             // its own clock: nextThink stands still while winding up or recovering, which made this run every frame
             if (definition.role == EnemyRole.Captain && Time.time >= nextRally) { nextRally = Time.time + ThinkInterval; Rally(); }
 
@@ -208,7 +214,7 @@ namespace Ashvale.AI
                     break;
 
                 case State.Chase:
-                    if (!heroAlive || (!definition.relentless && (transform.position - home).magnitude > definition.leashRange)) { GoHome(); break; }
+                    if (!heroAlive || (!definition.relentless && !NoLeash && (transform.position - home).magnitude > definition.leashRange)) { GoHome(); break; }
                     if (ChasePoint.HasValue && !alt)
                     {
                         // lost sight of him (Chapter VII): go where he was last seen, no blows at what it can't see

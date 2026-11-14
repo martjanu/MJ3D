@@ -74,6 +74,8 @@ namespace Ashvale.Wildwood
         {
             public Vector2 at;
             public float radius, island, water, depth = 0.6f;
+            /// <summary>A spring on the hills (sweet water to drink and fill a skin at), not a fen pool.</summary>
+            public bool spring;
             public bool Wet(float x, float z) { float d = (new Vector2(x, z) - at).magnitude; return d < radius && d > island; }
         }
 
@@ -355,6 +357,7 @@ namespace Ashvale.Wildwood
             s.passes.Add(new Vector3(0f, Half, 7f)); s.passes.Add(new Vector3(-20f, -Half, 7f));
             s.Pad(s.start.x, s.start.y, 9f); s.Pad(PlankCamp.x, PlankCamp.y, 12f); s.Pad(BigCamp.x, BigCamp.y, 16f); s.Pad(Hives.x, Hives.y, 12f); s.Pad(BearDen.x, BearDen.y, 9f);
             s.Pad(RopeBridge.x, RopeBridge.y - 12f, 7f); s.Pad(RopeBridge.x, RopeBridge.y + 12f, 7f); s.Pad(Barricade.x, Barricade.y, 9f);
+            foreach (var at in PineSprings) Spring(s, at);
             return s;
         }
 
@@ -366,6 +369,18 @@ namespace Ashvale.Wildwood
         public static readonly Vector2 EelHut = V(122f, -232f), SnakeIsland = V(-205f, -122f), FireCamp = V(0f, -144f);
         public const float BogSouth = -40f, BogNorth = 172f, MereRadius = 72f, IslandRadius = 20f, FenWater = 4.6f;
         public static readonly Vector2 FireBandMin = V(-60f, -150f), FireBandMax = V(60f, -74f);
+        /// <summary>The fen fire burns this far to each side of the region's middle (m): right across.</summary>
+        public const float FireHalfWidth = 300f;
+        /// <summary>And this far north (local z): on past the band of real trees, to the bog's edge (it burns a bigger
+        /// piece of the fen, and for longer: the user, 2026-11-14).</summary>
+        public const float FireNorth = -50f;
+        /// <summary>The fen's clean water (the user, 2026-11-14: "you can't drink from the bog: that region needs other,
+        /// more sensible sources, some very small pond, a little spring"): three springs on firm ground, two south of
+        /// the bog and one north of it. The fen's own pools and its mere can't be drunk from.</summary>
+        public static readonly Vector2[] FenSprings = { V(80f, -290f), V(-110f, -205f), V(20f, 262f) };
+        /// <summary>A region's springs (local x, z).</summary>
+        public static Vector2[] Springs(int region)
+            => region == WildwoodStory.Pines ? PineSprings : region == WildwoodStory.Marsh ? FenSprings : region == WildwoodStory.OldForest ? OldSprings : new Vector2[0];
         public static readonly Vector2[] SafePath = { V(10f, -40f), V(-60f, 6f), V(-150f, 40f), V(-112f, 100f), V(18f, 88f), V(92f, 130f), V(60f, 174f) };
 
         static Shape Fen()
@@ -378,6 +393,7 @@ namespace Ashvale.Wildwood
             s.passes.Add(new Vector3(60f, Half, 7f)); s.passes.Add(new Vector3(0f, -Half, 7f));
             s.Pad(s.start.x, s.start.y, 9f); s.Pad(EelHut.x, EelHut.y, 10f);
             s.ponds.Add(new Pond { at = SnakeIsland, radius = MereRadius, island = IslandRadius, water = FenWater, depth = 0.7f });
+            foreach (var at in FenSprings) Spring(s, at);   // (before the pools: they keep clear of them)
             // the fen's pools: scattered, wadeable (they break a trail); none on a path, in the fire's band or at the hut
             var rng = new System.Random(3300);
             for (int i = 0; i < 400 && s.ponds.Count < 27; i++)
@@ -422,6 +438,19 @@ namespace Ashvale.Wildwood
         public static readonly Vector2[] Snares = { V(4f, 232f), V(7f, 239f), V(1f, 243.5f), V(-3.5f, 251f), V(5f, 259f), V(-2f, 266.5f) };
         public static readonly Vector2[] Marks = { V(-262f, -122f), V(242f, -204f), V(-204f, 138f), V(232f, 96f) };   // wolf, moon, raven, eye
 
+        /// <summary>Where sweet water rises (the user, 2026-11-13: "it isn't clear where to find water: there should be
+        /// one or two, a brook maybe, where I could fill up"): two springs in the pines, one on each side of Splitrock,
+        /// and two in the old wood. Region 1 has the stream and the Alder; the fen its pools (foul unless boiled).
+        /// Nyx's map shows them.</summary>
+        public static readonly Vector2[] PineSprings = { V(-52f, -196f), V(62f, 96f) }, OldSprings = { V(60f, -170f), V(-60f, 150f) };
+
+        /// <summary>A spring's pool, set into the ground as it lies there.</summary>
+        static void Spring(Shape s, Vector2 at)
+        {
+            float ground = s.HeightAt(at.x, at.y);
+            s.ponds.Add(new Pond { at = at, radius = 3.5f, water = ground - 0.5f, depth = 0.6f, spring = true });
+        }
+
         static Shape OldWood()
         {
             var s = new Shape { index = WildwoodStory.OldForest, baseY = 18f, roll = 15f, ridge = 8f, start = V(0f, -318f), exit = V(DoorHill.x, DoorHill.y) };
@@ -436,6 +465,7 @@ namespace Ashvale.Wildwood
             s.passes.Add(new Vector3(0f, -Half, 7f));
             s.Pad(s.start.x, s.start.y, 9f); s.Pad(VarekClearing.x, VarekClearing.y - 2f, 30f);
             foreach (var m in Marks) s.Pad(m.x, m.y, 7f);
+            foreach (var at in OldSprings) Spring(s, at);
             return s;
         }
     }

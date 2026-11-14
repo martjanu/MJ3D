@@ -40,9 +40,15 @@ namespace Ashvale.Wildwood
         }
 
         /// <summary>How far a hunter sees the hero right now.</summary>
+        /// <summary>0..1 a full moon tonight (Chapter VII sets it): everyone sees further by it.</summary>
+        public static float Moonlight;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetMoon() => Moonlight = 0f;
+
         public static float SightRange(float baseRange, float hour, float rain01, bool fog, bool heroLit, bool hunterTorch)
         {
             float day = Daylight(hour);
+            if (Moonlight > 0f && day < StarTiers.FullMoonSight) day = Mathf.Lerp(day, StarTiers.FullMoonSight, Mathf.Clamp01(Moonlight));
             float r = baseRange * day;
             if (hunterTorch && day < 0.99f) r = Mathf.Max(r, TorchSight);
             r *= 1f - 0.35f * Mathf.Clamp01(rain01);

@@ -437,7 +437,7 @@ namespace Ashvale.World
             var op = SceneManager.LoadSceneAsync(WildwoodTitleScene, LoadSceneMode.Additive);
             while (op != null && !op.isDone) yield return null;
             yield return null;
-            // backlog 67: a fixed look from high over the forest, about 20° down the great road, the Greyspine on the horizon
+            // backlog 67: the great road by night, the Greyspine on the horizon; low over the road since 2026-11-13 (WildwoodTitleView)
             still = true; fixedView = true;
             stillAt = WildwoodTitleView.Eye;
             stillLook = WildwoodTitleView.Look;

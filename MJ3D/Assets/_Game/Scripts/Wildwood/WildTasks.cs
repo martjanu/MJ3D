@@ -92,6 +92,35 @@ namespace Ashvale.Wildwood
 
         static string Worn(Equipment gear, WornSlot slot) { var it = gear != null ? gear[slot] : null; return it != null ? it.Definition.id : null; }
 
+        /// <summary>How many of the four pieces these are (plain rule, for the tests).</summary>
+        public static int PiecesWorn(string helmet, string chest, string gloves, string boots)
+            => (helmet == WardenGear[0] ? 1 : 0) + (chest == WardenGear[1] ? 1 : 0) + (gloves == WardenGear[2] ? 1 : 0) + (boots == WardenGear[3] ? 1 : 0);
+
+        /// <summary>How many of the warden's four pieces the hero has on now.</summary>
+        public static int PiecesWornNow
+        {
+            get
+            {
+                var hero = Hero.Current;
+                var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+                if (inv == null || inv.Gear == null) return 0;
+                return PiecesWorn(Worn(inv.Gear, WornSlot.Helmet), Worn(inv.Gear, WornSlot.Chest), Worn(inv.Gear, WornSlot.Gloves), Worn(inv.Gear, WornSlot.Boots));
+            }
+        }
+
+        /// <summary>What he's told when what he wears changes (plain rule, for the tests; null: nothing to say). Found
+        /// 2026-11-13 in the user's own save: he had changed the tabard for a better tunic, kept the cap, gloves and
+        /// boots on, and "nine times in ten they knew him": nothing had told him the disguise wants all four.</summary>
+        public static string GearWord(int before, int now)
+        {
+            if (now == before) return null;
+            if (now == 4) return "Cap, tabard, gloves and boots: you look like one of the road wardens. Walk, don't run, and nobody looks twice. A hound still knows your smell.";
+            if (before == 4) return "Without all four pieces nobody takes you for a warden: it wants the cap, the tabard, the gloves and the boots.";
+            return null;
+        }
+        /// <summary>Said once after a game is loaded with only part of the gear on.</summary>
+        public const string GearPartWord = "Part of a warden's gear fools nobody: it wants the cap, the tabard, the gloves and the boots, all four.";
+
         /// <summary>The hero wears a road warden's cap, tabard, gloves and boots: from a little way off he's one of them.</summary>
         public static bool DisguisedNow
         {
@@ -107,6 +136,15 @@ namespace Ashvale.Wildwood
         /// <summary>How near a hunter must be to see through the warden's gear, and how fast he grows sure (a share of the
         /// usual). Running in it gives him away like anyone running.</summary>
         public const float DisguiseSeenWithin = 3.5f, DisguiseAwareness = 0.3f;
+
+        /// <summary>Does someone this far off see through the gear (plain rule, for the tests)? Nobody does while no star
+        /// is up, however near he walks past them (the user, 2026-11-13: "only the first wardens let me through; for
+        /// everyone after them the gear does nothing: nine times in ten they know me": every party that passed within
+        /// <see cref="DisguiseSeenWithin"/> of him saw through it). With a star up they are looking for a man, and one
+        /// who comes close enough is looked at twice. A dog's nose was never fooled (<see cref="HunterSenses"/>).</summary>
+        public static bool SeenThrough(float distance, float stars) => stars >= DisguiseHoldsBelow && distance <= DisguiseSeenWithin;
+        /// <summary>The stars from which the gear can be seen through from close by.</summary>
+        public const float DisguiseHoldsBelow = 1f;
 
         /// <summary>A road warden's four pieces go into what he carries (his pockets while he's out cold, his body when he's
         /// dead): those the hero doesn't have yet. Taking them is the hero's own doing (the loot window).</summary>

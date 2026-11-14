@@ -39,7 +39,9 @@ namespace Ashvale.Audio
         // someone, salt scraped, a whetstone, water poured
         ShopFood, ShopDrink, ShopSteel, ShopArmour, ShopPotion, ShopBook, Refuse, Sleep, HotFood, Feed, Salts, Whetstone, Pour,
         // people (2026-11-01, append only): the "hm?" of someone you click, a laugh nearby
-        Greet, Laugh
+        Greet, Laugh,
+        // 2026-11-13 (append only), Chapter VII: a hunter's pea whistle (he has the hero in his torch's light)
+        Whistle
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -296,6 +298,7 @@ namespace Ashvale.Audio
                 // a centipede: a dry rapid ticking
                 case SfxKind.Chitter: return Make("sfx_chitter", 0.4f, (d, r, rng) => { for (int k = 0; k < 14; k++) { float t = k * 0.026f + (float)rng.NextDouble() * 0.008f; NoiseBurst(d, r, rng, t, 0.012f, 0.5f, 0.0004f, 0.004f, 0.9f); Tone(d, r, t, 0.01f, 4200f, 0.12f, 0.0005f, 0.004f); } return d; });
                 // a dry cough: two hoarse bursts
+                case SfxKind.Whistle: return Make("sfx_whistle", 0.75f, (d, r, rng) => { double ph = 0.0; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float f = 2550f + 220f * Mathf.Sin(t * 2f * Mathf.PI * 30f) + 150f * Mathf.Clamp01(t / 0.08f); ph += 2.0 * System.Math.PI * f / r; float env = Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.75f - t) / 0.06f); d[i] += (float)System.Math.Sin(ph) * 0.42f * env + Noise(rng) * 0.03f * env; } return d; });
                 case SfxKind.Cough: return Make("sfx_cough", 0.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.7f, 0.004f, 0.05f, 0.18f); Tone(d, r, 0f, 0.14f, 150f, 0.25f, 0.004f, 0.05f, 2, -1f); NoiseBurst(d, r, rng, 0.24f, 0.16f, 0.5f, 0.004f, 0.045f, 0.2f); Tone(d, r, 0.24f, 0.12f, 140f, 0.18f, 0.004f, 0.045f, 2, -1f); return d; });
                 // something hard dragged over stone: a gritty stroke
                 case SfxKind.Scratch: return Make("sfx_scratch", 0.45f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float env = Mathf.Clamp01(t / 0.04f) * Mathf.Clamp01((0.45f - t) / 0.12f); float x = Noise(rng) * (rng.NextDouble() < 0.02 ? 3f : 1f); y += (x - y) * 0.45f; y2 += (y - y2) * 0.6f; d[i] += (y - y2) * env * 0.9f; } return d; });

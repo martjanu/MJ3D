@@ -106,6 +106,7 @@ namespace Ashvale.Wildwood
         {
             All.Add(this);
             Ai.Passive = true;
+            Ai.NoLeash = StarTiers.On && GetComponent<WildAnimal>() == null;   // Chapter VII: a hunter after him stays after him
             Ai.Peaceful = peaceful;
             Ai.Damageable.Intercept = OnBlow;
             Ai.Damageable.Died += OnDied;
@@ -162,11 +163,18 @@ namespace Ashvale.Wildwood
             {
                 // in a chase: every moment he still has the hero in sight keeps the search climbing
                 if (SeesHero && wm != null) wm.ReportSeen(false);
-                if (Kind == HunterKind.Hound && Time.time >= nextBark) Bark(0.8f);   // and a hound on the trail bays
                 Awareness = 1f;
-                // he chases what he sees; out of sight, he goes to where the hero was last seen
-                if (SeesHero || dist < Stealth.CoverFoundAt) { lastSeen = hp; Ai.ChasePoint = null; }
-                else Ai.ChasePoint = lastSeen;
+                Breath(dt, hp);
+                // (lying in a hiding place he is found only by those who saw him go in: HidingPlace)
+                bool knows = HidingPlace.Inside == null && (SeesHero || dist < Stealth.CoverFoundAt);
+                if (Kind == HunterKind.Hound && StarTiers.On) Bay(hero, hp, dist, knows);   // Chapter VII's hound holds him at bay and gives tongue
+                else
+                {
+                    if (Kind == HunterKind.Hound && Time.time >= nextBark) Bark(0.8f);   // and a hound on the trail bays
+                    // he chases what he sees; out of sight, he goes to where the hero was last seen
+                    if (knows) { lastSeen = hp; Ai.ChasePoint = null; }
+                    else Ai.ChasePoint = lastSeen;
+                }
                 // out of sight long enough (hidden, or simply gone): he loses the trail and walks back
                 unseenInChase = SeesHero || dist < Stealth.CoverFoundAt ? 0f : unseenInChase + dt;
                 if (unseenInChase >= (StarTiers.On && wm != null && wm.Search != null ? StarTiers.LoseTrack(wm.Search.Stars) : LoseTrackSeconds))
@@ -182,11 +190,13 @@ namespace Ashvale.Wildwood
             if (Spotted)
             {
                 // the chase is over (lost him, went home): watchful, and back to his eyes only
-                Spotted = false; Ai.Passive = true; Awareness = 0.5f;
+                Spotted = false; Ai.Passive = true; Awareness = 0.5f; bayTold = false;
+                chaseClock = 0f; Ai.SpeedShare = 1f;
             }
             if (SeesHero)
             {
                 Awareness = Mathf.Min(1f, Awareness + Stealth.AwarenessRate(dist, CurrentSight, hero.IsRunning) * (disguised ? WildTasks.DisguiseAwareness : 1f) * dt);
+                if (inLight) Awareness = 1f;   // in the light of his own torch: no doubt about it
                 lookAt = hp; lookTimer = 1.5f;
             }
             else Awareness = Mathf.Max(0f, Awareness - Stealth.Forget * dt);
@@ -295,7 +305,15 @@ namespace Ashvale.Wildwood
                 canSeeNow = CombatQuery.HasLineOfSight(eye, hp + Vector3.up * 1.2f, Layers.WallMask);
             // in a road warden's gear he's one of the watch to anyone not right beside him (unless he runs, or they're already after him)
             disguised = !nose && !Ai.IsAggro && !hero.IsRunning && WildTasks.DisguisedNow;
-            if (disguised && dist > WildTasks.DisguiseSeenWithin) canSeeNow = false;
+            if (disguised && !WildTasks.SeenThrough(dist, StarsNow)) canSeeNow = false;
+            // by night, inside the circle of his own torch: seen at once, whichever way he's looking (the user,
+            // 2026-11-13: "if I walk into their light they must go for me straight away, and whistle"). Cover still
+            // hides, a warden's gear still passes, a wall still stands between
+            inLight = false;
+            if (StarTiers.On && InTorchLight(torch && !nose, Hour, dist) && !(disguised && !WildTasks.SeenThrough(dist, StarsNow))
+                && !Stealth.HiddenByCover(WildwoodCover.HeroHidden, dist) && Mathf.Abs(hp.y - transform.position.y) < 4f
+                && CombatQuery.HasLineOfSight(eye, hp + Vector3.up * 1.2f, Layers.WallMask))
+            { canSeeNow = true; inLight = true; }
             // a dog's nose: close by, cover or not, unless the water's washed him clean
             if (nose && !canSeeNow && dist <= NoseRange && !WildwoodWater.HeroIn) canSeeNow = true;
             // his ears: a running hero cracks branches; walking is heard close by
@@ -305,6 +323,104 @@ namespace Ashvale.Wildwood
             {
                 if (Awareness < 0.5f) Awareness = 0.5f;
                 lookAt = hp; lookTimer = 2.5f;
+            }
+        }
+
+        /// <summary>The stars up now (0 where there is no search).</summary>
+        public static float StarsNow { get { var w = WildwoodManager.Current; return w != null && w.Search != null ? w.Search.Stars : 0f; } }
+
+        bool inLight, bayTold;
+        float chaseClock, nextPant;
+
+        /// <summary>How long a hunter can sprint after him, how long he then stands winded, how long he only jogs after
+        /// that; his speed in each, as a share of his own (the user, 2026-11-14: "make the ones chasing me a little
+        /// slower; they must always chase; but if they sprint they run out of breath and stand in one place, and then I
+        /// can get away and hide"; his choice: 10 s, then 5 s standing).</summary>
+        public const float SprintSeconds = 10f, WindedSeconds = 5f, JogSeconds = 10f, SprintShare = 0.95f, JogShare = 0.75f;
+
+        /// <summary>His speed's share this long into a chase (plain rule, for the tests): sprint, stand, jog, and round again.</summary>
+        public static float BreathShare(float chaseSeconds)
+        {
+            float t = Mathf.Repeat(Mathf.Max(0f, chaseSeconds), SprintSeconds + WindedSeconds + JogSeconds);
+            return t < SprintSeconds ? SprintShare : t < SprintSeconds + WindedSeconds ? 0f : JogShare;
+        }
+
+        /// <summary>A man in a chase runs himself out of breath (not a hound, not Chapter IX's soldiers).</summary>
+        void Breath(float dt, Vector3 hp)
+        {
+            if (!StarTiers.On || Kind == HunterKind.Hound || GetComponent<WildAnimal>() != null) return;
+            float was = BreathShare(chaseClock);
+            chaseClock += dt;
+            float now = BreathShare(chaseClock);
+            Ai.SpeedShare = now;
+            if (now <= 0f && was > 0f && Time.time >= nextPant && (hp - transform.position).sqrMagnitude < 40f * 40f)
+            {
+                nextPant = Time.time + 4f;
+                Audio.AudioDirector.Play(Audio.SfxKind.Cough, 0.5f, Random.Range(0.8f, 0.95f), transform.position);
+                string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+                UIMessageEvent.Show(who + " is out of breath: he stops, bent double.", new Color(0.8f, 0.9f, 1f));
+            }
+        }
+
+        /// <summary>How near a man's mates must be to notice him go down (m).</summary>
+        public const float MateNotice = 9f;
+
+        /// <summary>A man goes down (knocked out, or killed by the hero): whoever walks with him knows at once and turns on
+        /// the hero (the user, 2026-11-14: "if two walk together and I take one, the other turns on me straight away: he
+        /// sees his mate's light is gone. Those who walk alone I can take unseen; out of a group, everyone turns").</summary>
+        void MatesNotice(Hero hero, WildwoodManager wm)
+        {
+            if (!StarTiers.On || hero == null) return;
+            bool any = false;
+            foreach (var h in new System.Collections.Generic.List<HunterSenses>(All))
+            {
+                if (h == null || h == this || h.IsBody || h.Asleep || h.Ai == null || h.Ai.IsDead || h.GetComponent<WildAnimal>() != null) continue;
+                if ((h.transform.position - transform.position).sqrMagnitude > MateNotice * MateNotice) continue;
+                if (h.Spotted || h.Ai.IsAggro) continue;
+                h.Awareness = 1f; h.inLight = false;
+                h.Spot(hero, wm);
+                any = true;
+            }
+            if (any) UIMessageEvent.Show("The man beside him turns: he saw him go down.", new Color(1f, 0.7f, 0.5f));
+        }
+        /// <summary>How far a torch's light reaches round the man who carries it, how far his whistle is heard, how far
+        /// off a hound stands to bay and how far its baying carries (m).</summary>
+        public const float TorchLight = 7f, WhistleHeard = 55f, HoundStandOff = 5f, BayHeard = 45f;
+
+        /// <summary>Is someone this far from a torch-bearer standing in his light (plain rule, for the tests)? By night only.</summary>
+        public static bool InTorchLight(bool carriesTorch, float hour, float distance)
+            => carriesTorch && distance <= TorchLight && Stealth.Daylight(hour) < 0.6f;
+
+        /// <summary>He blows his whistle: everyone who hears it comes for where the hero stands.</summary>
+        void Whistle(Hero hero)
+        {
+            Audio.AudioDirector.Play(Audio.SfxKind.Whistle, 1f, Random.Range(0.95f, 1.05f), transform.position);
+            string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
+            UIMessageEvent.Show(who + " has you in his light, and blows his whistle. Everyone who hears it is coming.", new Color(1f, 0.6f, 0.45f));
+            AlertOthers(WhistleHeard, hero.transform.position);
+        }
+
+        /// <summary>Chapter VII's hound (the user, 2026-11-13: "a dog that's on me doesn't attack: it keeps some 5 m off
+        /// and barks, and the barking tells the people round about where I am: they go to where the dog is. I have to
+        /// kill it quickly and move on, or it just keeps barking"). It never bites: it stands off, and every bark calls
+        /// in whoever hears it, to the hound.</summary>
+        void Bay(Hero hero, Vector3 hp, float dist, bool knows)
+        {
+            if (!knows) { Ai.ChasePoint = lastSeen; if (Time.time >= nextBark) Bark(0.8f); return; }
+            lastSeen = hp;
+            // it comes up to its distance and holds there; if he walks at it, it stands its ground and keeps baying
+            Vector3 away = transform.position - hp; away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = -hero.transform.forward;
+            Ai.ChasePoint = dist > HoundStandOff + 1.5f ? hp + away.normalized * HoundStandOff : transform.position;
+            if (dist <= HoundStandOff + 2f) TurnTowards(hp, Time.deltaTime);
+            if (Time.time < nextBark) return;
+            nextBark = Time.time + Random.Range(1.1f, 1.9f);
+            Audio.AudioDirector.Play(Audio.SfxKind.Bark, 1f, Random.Range(0.85f, 1.0f), transform.position);
+            AlertAround(transform.position, BayHeard, transform.position, this);
+            if (!bayTold)
+            {
+                bayTold = true;
+                UIMessageEvent.Show("A hound has you. It won't bite, and it won't stop baying: everyone in earshot is coming to it. Kill it, or lose it.", new Color(1f, 0.7f, 0.5f));
             }
         }
 
@@ -319,6 +435,7 @@ namespace Ashvale.Wildwood
         {
             Spotted = true;
             if (wm != null) wm.ReportSeen(true);
+            if (inLight && Kind != HunterKind.Hound) Whistle(hero);
             if (caller)
             {
                 // a volunteer: he shouts the hunters in and runs for it
@@ -479,6 +596,7 @@ namespace Ashvale.Wildwood
             Audio.AudioDirector.Play(Audio.SfxKind.Thud, 0.8f, 0.9f, transform.position);
             UIMessageEvent.Show("Out cold. He'll be up in a few minutes — and shouting. Search him while he's down.", new Color(0.8f, 0.85f, 0.95f));
             Pockets(hero);
+            MatesNotice(hero, wm);
             var prog = hero.GetComponent<HeroProgression>();
             if (prog != null && knockoutXp > 0) prog.GiveXp(knockoutXp, transform.position);
         }
@@ -552,6 +670,7 @@ namespace Ashvale.Wildwood
             var hero = Hero.Current;
             if (pockets != null) { pockets.Changed -= Remember; }
             StartCoroutine(DeadMansThings(hero));
+            if (hitByHero && hero != null && hero.IsAlive) MatesNotice(hero, WildwoodManager.Current);
             if (peaceful && hitByHero && WildwoodManager.Current != null && hero != null && hero.IsAlive) WildwoodManager.Current.ReportPeacefulKilled();
         }
     }

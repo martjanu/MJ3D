@@ -79,7 +79,10 @@ MonoBehaviour:
     - text: I'll find it.
       next: 
       conditions: []
-      effects: []
+      effects:
+      - kind: 0
+        key: ch7_herb_asked
+        value: 0
     onEnter: []
   - id: give
     entry: 0

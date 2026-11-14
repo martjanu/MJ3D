@@ -28,6 +28,8 @@ namespace Ashvale.Wildwood
     {
         public const string BurnedFlag = "ch7_fen_burned";
         public const float TriggerRange = 40f, FlameDamageShare = 0.22f, SmokeChokeShare = 0.01f;
+        /// <summary>How far from a flame its smoke reaches (m).</summary>
+        public const float SmokeReach = 20f;
 
         /// <summary>The burning band, in the region's local space (x, z).</summary>
         public Vector2 bandMin = new Vector2(-60f, -36f), bandMax = new Vector2(60f, 40f);
@@ -81,7 +83,7 @@ namespace Ashvale.Wildwood
             {
                 // burnt in this game already: the same fire, run to its end, laid out at once
                 Ignite();
-                grid.RunToEnd();
+                while ((grid.Active || !AllLit) && grid.Time < 1500f) { LightSpots(); grid.Tick(); }
                 started = false; done = true;
                 look.ShowBurnt();
             }
@@ -103,6 +105,16 @@ namespace Ashvale.Wildwood
                 foreach (Transform t in region.GetComponentsInChildren<Transform>(true))
                     if (t.name == "Trunk" && t.parent != null && t.parent.name.StartsWith("FK_")) Paint(g, region.InverseTransformPoint(t.position), 2.2f, Fuel.Tree);
             }
+            // the fire runs in fans of fingers right across the band (FireGrid.Fingers): dry peat along them, wet ground
+            // between that never catches
+            int sx = Mathf.Clamp(Mathf.FloorToInt((camp.x - bandMin.x) / cell), 0, w - 1), sz = Mathf.Clamp(Mathf.FloorToInt((camp.z + 3.5f - bandMin.y) / cell), 0, d - 1);
+            var fingers = FireGrid.Fingers(w, d, seed, sx, sz, out spots);
+            for (int z = 0; z < d; z++)
+                for (int x = 0; x < w; x++)
+                {
+                    if (!fingers[z * w + x]) g.SetFuel(x, z, Fuel.None);
+                    else if (g.FuelAt(x, z) == Fuel.Grass) g.SetFuel(x, z, Fuel.Peat);   // (reeds and trees on a finger burn as they are)
+                }
             for (int z = 0; z < d; z++)
                 for (int x = 0; x < w; x++)
                 {
@@ -140,13 +152,27 @@ namespace Ashvale.Wildwood
         public void Ignite()
         {
             if (grid == null || started || done) return;
-            if (CellOf(IgnitePoint, out int x, out int z))
-            {
-                if (grid.FuelAt(x, z) == Fuel.None) grid.SetFuel(x, z, Fuel.Reeds);
-                grid.Ignite(x, z);
-            }
+            nextSpot = 0;
+            LightSpots();
             started = true;
         }
+
+        /// <summary>The fans' roots, the torch's own first; the next one catches every <see cref="SpotEvery"/> seconds of
+        /// the fire's own time (sparks on the wind, along the band to both sides).</summary>
+        int[] spots = new int[0];
+        int nextSpot;
+        public const float SpotEvery = 4f;
+
+        void LightSpots()
+        {
+            while (nextSpot < spots.Length && grid.Time >= nextSpot * SpotEvery)
+            {
+                int i = spots[nextSpot++], x = i % grid.width, z = i / grid.width;
+                if (grid.FuelAt(x, z) == Fuel.None) grid.SetFuel(x, z, Fuel.Peat);
+                grid.Ignite(x, z);
+            }
+        }
+        bool AllLit => nextSpot >= spots.Length;
 
         void Update()
         {
@@ -167,9 +193,9 @@ namespace Ashvale.Wildwood
                 return;
             }
             acc += Time.deltaTime;
-            while (acc >= FireGrid.Step) { acc -= FireGrid.Step; grid.Tick(); }
+            while (acc >= FireGrid.Step) { acc -= FireGrid.Step; LightSpots(); grid.Tick(); }
             if (Time.time >= nextHurt) { nextHurt = Time.time + 0.25f; Hurt(hero); }
-            if (!grid.Active) BurnedOut();
+            if (!grid.Active && AllLit) BurnedOut();
         }
 
         /// <summary>Four times a second: the flames and the smoke on the hero; the flames on anyone else caught in them.</summary>
@@ -212,24 +238,19 @@ namespace Ashvale.Wildwood
         public float Smoke(Vector3 world)
         {
             if (grid == null || !grid.Active) return 0f;
+            // smoke keeps to the flames (the user, 2026-11-13: "at most 20 m from the nearest fire: further off the smoke
+            // must not simply choke me"): only burning cells within SmokeReach of him count, wherever he stands (outside
+            // the band too: it used to be carried 30 m on past the band's edge)
             float fade = 1f;
-            if (!CellOf(world, out int cx, out int cz))
-            {
-                // outside the band: the smoke drifting off its edge, thinning with the distance (fast upwind, to the
-                // south; slower downwind, where the wind carries it)
-                Vector3 l = transform.parent != null ? transform.parent.InverseTransformPoint(world) : world;
-                float ox = Mathf.Max(bandMin.x - l.x, l.x - bandMax.x, 0f), south = Mathf.Max(bandMin.y - l.z, 0f), north = Mathf.Max(l.z - bandMax.y, 0f);
-                fade = Mathf.Clamp01(1f - ox / 14f) * Mathf.Clamp01(1f - south / 8f) * Mathf.Clamp01(1f - north / 30f);
-                if (fade <= 0f) return 0f;
-                cx = Mathf.Clamp(Mathf.FloorToInt((l.x - bandMin.x) / cell), 0, grid.width - 1);
-                cz = Mathf.Clamp(Mathf.FloorToInt((l.z - bandMin.y) / cell), 0, grid.depth - 1);
-            }
+            Vector3 l = transform.parent != null ? transform.parent.InverseTransformPoint(world) : world;
+            int cx = Mathf.FloorToInt((l.x - bandMin.x) / cell), cz = Mathf.FloorToInt((l.z - bandMin.y) / cell);
             float sum = 0f;
             for (int dz = -4; dz <= 8; dz++)
                 for (int dx = -5; dx <= 5; dx++)
                 {
                     int x = cx + dx, z = cz - dz;   // cells south of him (upwind) send their smoke his way
                     if (!grid.Inside(x, z) || grid.StateAt(x, z) != CellFire.Burning) continue;
+                    if ((dx * dx + dz * dz) * cell * cell > SmokeReach * SmokeReach) continue;
                     float k = 1f / (1f + 0.15f * (dx * dx + dz * dz));
                     sum += dz >= 0 ? k : k * 0.4f;
                 }

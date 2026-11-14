@@ -35,6 +35,21 @@ namespace Ashvale.World
         [Tooltip("With pitch-black nights: the dusk gloom before the black (dark, but shapes still show).")]
         [SerializeField] Color duskAmbient = new Color(0.15f, 0.17f, 0.24f);
         [SerializeField, Range(0f, 1f)] float duskMoon = 0.3f;
+        [Tooltip("With pitch-black nights: the hour the black sets in and the hour it has lifted (below 0: Saltreach's own hours, from after one in the morning).")]
+        [SerializeField] float blackFrom = -1f;
+        [SerializeField] float blackUntil = 5.5f;
+        /// <summary>0 by day and in the dusk gloom, 1 in the black hours: thickening over the hour before
+        /// <paramref name="from"/>, thinning over the three quarters of an hour before <paramref name="until"/>.</summary>
+        public static float OwnBlackness(float hour, float from, float until)
+        {
+            hour = Mathf.Repeat(hour, 24f);
+            float sinceDusk = Mathf.Repeat(hour - (from - 1f), 24f);          // 0 at the start of the fall-in
+            float night = Mathf.Repeat(until - (from - 1f), 24f);             // how long from there to the end
+            if (sinceDusk >= night) return 0f;
+            if (sinceDusk < 1f) return Mathf.SmoothStep(0f, 1f, sinceDusk);
+            if (sinceDusk > night - 0.75f) return Mathf.SmoothStep(0f, 1f, (night - sinceDusk) / 0.75f);
+            return 1f;
+        }
         static readonly Color Black = new Color(0.004f, 0.004f, 0.005f);   // not quite zero (some shaders misbehave at exactly 0)
 
         [Tooltip("Lamps light up when daylight falls below this.")]
@@ -137,7 +152,7 @@ namespace Ashvale.World
             var sunColor = Color.Lerp(lowSunColor, noonColor, Mathf.Clamp01(height * 1.6f));
             sun.color = Color.Lerp(moonColor, sunColor, day);
             float cloud = Mathf.Clamp01(Overcast);
-            float black = pitchBlackNights ? Coast.CoastTime.Blackness(hour) : 0f;   // 0 in the dusk gloom, 1 in the dead of night
+            float black = !pitchBlackNights ? 0f : blackFrom >= 0f ? OwnBlackness(hour, blackFrom, blackUntil) : Coast.CoastTime.Blackness(hour);   // 0 in the dusk gloom, 1 in the dead of night
             float fm = Mathf.Clamp01(FullMoon) * (1f - day);
             black *= 1f - fm;   // a full moon: no black hours
             float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f * MoonBright, fm);

@@ -144,7 +144,7 @@ namespace Ashvale.Wildwood
                     long key = Key(cx, cz);
                     if (!chunks.TryGetValue(key, out var c))
                     {
-                        if (grown >= 6) continue;   // a few a frame: no hitch when the camera jumps
+                        if (grown >= 1) continue;   // one a frame: six at once was a hitch each time a new row came into range as he walked (the user, 2026-11-12)
                         c = Grow(cx, cz); chunks[key] = c; grown++;
                     }
                     c.lastSeen = frame;

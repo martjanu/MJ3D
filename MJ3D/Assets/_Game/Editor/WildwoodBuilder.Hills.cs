@@ -70,7 +70,10 @@ namespace Ashvale.EditorTools
             if (index < WildwoodStory.OldForest)
             {
                 var ex = new GameObject("Exit North").transform; ex.SetParent(t, false); ex.localPosition = G(s, s.exit, 1.5f);
-                var bc = ex.gameObject.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(14f, 6f, 4f);
+                // from the way out on to the region's very edge, and tall: it was 4 m deep and 6 m high, and a hero turned
+                // back at it (a star up) who walked on past it up the rim stood behind it for good, with nothing to tell
+                // him the way out was ten metres back (the user, 2026-11-13: "where do I go now?", at the fen's door)
+                var bc = ex.gameObject.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(18f, 40f, 30f); bc.center = new Vector3(0f, 8f, 11f);
                 ex.gameObject.layer = triggerLayer;
                 ex.gameObject.AddComponent<RegionExit>();
             }
@@ -212,8 +215,8 @@ namespace Ashvale.EditorTools
                 var w = new GameObject("Water Area pool").AddComponent<WildwoodWater>();
                 w.transform.SetParent(root, false); w.transform.localPosition = new Vector3(p.at.x, p.water, p.at.y);
                 w.halfSize = new Vector2(p.radius, p.radius); w.hole = p.island;
-                w.label = p.island > 0f ? "the mere" : "the pool";
-                w.foul = s.index == WildwoodStory.Marsh;   // the fen's standing water: boil it first
+                w.label = p.spring ? "the spring" : p.island > 0f ? "the mere" : "the pool";
+                w.foul = s.index == WildwoodStory.Marsh && !p.spring;   // the fen's standing water is not for drinking; its springs are
             }
         }
 

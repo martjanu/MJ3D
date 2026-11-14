@@ -25,7 +25,7 @@ namespace Ashvale.UI
         public const float Guess = 14f, CircleMetres = 22f;
 
         static NyxMap instance;
-        RectTransform panel, mapRect, guessMark;
+        RectTransform panel, mapRect, guessMark, zoneMark;
         readonly List<RectTransform> upright = new List<RectTransform>();
         Vector2 drift, driftTo;
         float nextDrift;
@@ -104,16 +104,27 @@ namespace Ashvale.UI
             Note("an old ferry landing. No ferry now.", At(1, -215f, -110f));
             Note("the great road. Its bridge is the only way\nover the Cleft — and the watch holds it.", At(1, -110f, 128f));
             Note("Splitrock. There was a rope bridge.", At(2, 150f, -30f));
+            Note("a ferryman's hut. He kept good rope.", At(1, WildwoodMap.RopeHut.x + 40f, WildwoodMap.RopeHut.y + 26f));
+            Note("the cutters' sawpit. Planks, rope, carts:\nthey sleep sound after dark.", At(2, WildwoodMap.PlankCamp.x, WildwoodMap.PlankCamp.y - 34f));   // (right under its tent)
+            Note("wild bees in the west meadow.\nBears walk a long way for honey.", At(2, WildwoodMap.Hives.x + 30f, WildwoodMap.Hives.y - 34f));
+            Note("an island in the mere. Adders,\nand a grey herb that grows nowhere else.", At(3, WildwoodMap.SnakeIsland.x + 20f, WildwoodMap.SnakeIsland.y - 60f));
             Note("pines — woodcutters, and their camps.\nThey've shut the valley, I hear.", At(2, -150f, 240f));
             Note("the fen. Wade the water:\nthe dogs lose you in it.", At(3, -150f, -250f));
             Note("the bog takes men whole.\nThe eel-catcher knows the way. She owes me.", At(3, 150f, 40f));
             Note("the old wood. Quiet. Too quiet.", At(4, 150f, -290f));
             Note("my four marks are cut in the wood:\nwolf · moon · raven · eye. Find them all.", At(4, 0f, 60f));
+            foreach (var sp in WildwoodMap.PineSprings) Note("a spring. Sweet water.", At(2, sp.x, sp.y - 26f));
+            foreach (var sp in WildwoodMap.FenSprings) Note("a spring: the only water\nin the fen fit to drink", At(3, sp.x, sp.y - 30f));
+            foreach (var sp in WildwoodMap.OldSprings) Note("a spring", At(4, sp.x, sp.y - 26f));
             Note("my people", new Vector2(0.5f, 0.985f));
 
+            // where the hunt believes he is (WildwoodManager.ZoneCentre): a dark ring, wide at one star, closing with every star
+            zoneMark = UIFactory.Rect("Hunt's Guess", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 40f);
+            var zi = zoneMark.gameObject.AddComponent<RawImage>(); zi.texture = Ring(); zi.color = new Color(0.12f, 0.07f, 0.04f, 0.9f); zi.raycastTarget = false;
+            zoneMark.gameObject.SetActive(false);
             guessMark = UIFactory.Rect("Guess", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 40f);
             var gi = guessMark.gameObject.AddComponent<RawImage>(); gi.texture = Ring(); gi.color = new Color(0.75f, 0.12f, 0.1f, 0.85f);
-            var hint = UIFactory.Text("Hint", panel, "Where you are is only a guess.   Tab · close", 14, new Color(0.85f, 0.8f, 0.7f, 0.8f));
+            var hint = UIFactory.Text("Hint", panel, "Red: where you are, at a guess.   Dark ring: where the hunt thinks you are.   Tab · close", 14, new Color(0.85f, 0.8f, 0.7f, 0.8f));
             var hr = hint.rectTransform; hr.anchorMin = hr.anchorMax = new Vector2(0.5f, 0f); hr.pivot = new Vector2(0.5f, 0f);
             hr.anchoredPosition = new Vector2(0f, 12f); hr.sizeDelta = new Vector2(600f, 24f);
             panel.gameObject.SetActive(false);
@@ -185,6 +196,13 @@ namespace Ashvale.UI
                 float px = CircleMetres * wide * 2f / (Half * 2f) * 0.84f * W;
                 guessMark.sizeDelta = Vector2.one * px;
             }
+            bool zone = wm.ZoneOn && wm.Region < WildwoodStory.Village;
+            if (zoneMark.gameObject.activeSelf != zone) zoneMark.gameObject.SetActive(zone);
+            if (zone)
+            {
+                zoneMark.anchoredPosition = ToMap(OnSheet(wm.Region, wm.ActiveRegion.transform.InverseTransformPoint(wm.ZoneCentre)));
+                zoneMark.sizeDelta = Vector2.one * Mathf.Max(14f, wm.ZoneRadius * 2f / (Half * 2f) * 0.84f * W);
+            }
             var rig = CameraSystem.IsoCameraRig.Main;
             float yaw = rig != null ? rig.Yaw : 0f;
             mapRect.localRotation = Quaternion.Euler(0f, 0f, yaw);
@@ -254,6 +272,21 @@ namespace Ashvale.UI
                     Crown(px, c0.x * TexW, c0.y * TexH, 4f, ink);
                 }
             }
+            // the springs: a ring with a drop of water in it
+            for (int band = WildwoodStory.Pines; band <= WildwoodStory.OldForest; band++)
+                foreach (var sp in WildwoodMap.Springs(band))
+                {
+                    var c0 = OnSheet(band, new Vector3(sp.x, 0f, sp.y));
+                    for (float a = 0f; a < Mathf.PI * 2f; a += 0.08f) Dot(px, c0.x * TexW + Mathf.Cos(a) * 9f, c0.y * TexH + Mathf.Sin(a) * 9f, 1.5f, ink);
+                    for (float k = 0f; k <= 1f; k += 0.1f) Dot(px, c0.x * TexW, c0.y * TexH - 3f + 6f * k, 2.4f - 1.6f * k, ink);
+                }
+            // the woodcutters' camps in the pines, each a little tent (the user, 2026-11-13: "make the camp show on the
+            // map": he was sent to the cutters' camp for planks and rope and had only her note to find it by)
+            foreach (var camp in Camps)
+            {
+                var c0 = OnSheet(WildwoodStory.Pines, new Vector3(camp.x, 0f, camp.y));
+                Tent(px, c0.x * TexW, c0.y * TexH, 17f, ink);   // twice a pine's mark: it must not be taken for one
+            }
             // trees: round crowns by the road, pines above, sparse marsh trees with water dashes, big old trees at the top
             for (int band = 1; band <= 4; band++)
                 for (int i = 0; i < (band == 3 ? 18 : 34); i++)
@@ -296,6 +329,29 @@ namespace Ashvale.UI
                     Dot(px, p.x * TexW, y, w, ink);
                     if (jagged && run % 14 == 0) for (int k = 2; k <= 6; k++) Dot(px, p.x * TexW + ((run / 14) % 2 == 0 ? 1.2f : -1.2f), y - k, 0.8f, ink);
                 }
+            }
+        }
+
+        /// <summary>The camps her map shows (region 2, local x, z): the cutters' southern camp with the sawpit, and the
+        /// big camp north of Splitrock.</summary>
+        public static readonly Vector2[] Camps = { WildwoodMap.PlankCamp, WildwoodMap.BigCamp };
+
+        /// <summary>A tent: two heavy sloping sides crossing at the peak (the poles stick out), the ground under it, its
+        /// door a dark wedge.</summary>
+        static void Tent(Color32[] px, float cx, float cy, float s, Color ink)
+        {
+            float ground = cy - s * 0.6f;
+            for (float k = 0f; k <= 1.12f; k += 0.02f)
+            {
+                Dot(px, cx - s + s * k, ground + s * 1.5f * k, 2.2f, ink);
+                Dot(px, cx + s - s * k, ground + s * 1.5f * k, 2.2f, ink);
+            }
+            for (float k = 0f; k <= 1f; k += 0.02f)
+            {
+                Dot(px, cx - s * 1.35f + s * 2.7f * k, ground, 1.6f, ink);
+                // the door: a wedge filled in, widest at the ground
+                float h = s * 0.85f * k, half = s * 0.3f * (1f - k);
+                for (float x = -half; x <= half; x += 1f) Dot(px, cx + x, ground + h, 1.2f, ink);
             }
         }
 

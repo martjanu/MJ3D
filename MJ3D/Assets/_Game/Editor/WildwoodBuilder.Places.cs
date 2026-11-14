@@ -106,6 +106,7 @@ namespace Ashvale.EditorTools
             Forage(index, t, s, clear);
             Supplies(index, t, s);
             HillTasks(index, t, s, region);
+            Crowd(index, t, s);   // the hunt, everywhere: up to 60 people a region (WildwoodBuilder.Crowd)
         }
 
         // ----------------------------------------------------------------- 1: the river and the great road
@@ -166,7 +167,7 @@ namespace Ashvale.EditorTools
             Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(240f, 300f), XZ(300f, 240f), XZ(180f, 320f)));
             // deer (2026-11-10): a herd that waters at its ford on the Alder, another in the south-west
             Animals(t, new[] { HunterKind.Deer, HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(230f, -175f), XZ(258f, -150f), XZ(195f, -160f)));
-            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(-200f, -160f), XZ(-150f, -120f), XZ(-230f, -100f)));
+            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(-185f, -112f), XZ(-150f, -120f), XZ(-230f, -100f)));   // (its first point, (-200, -160), could not be reached from the others: moved, 2026-11-13)
         }
 
         // ----------------------------------------------------------------- 2: the pinewood
@@ -191,9 +192,22 @@ namespace Ashvale.EditorTools
             Animals(t, new[] { HunterKind.Bear }, true, false, G(s, WildwoodMap.BearDen));
             Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(250f, -260f), XZ(300f, -190f), XZ(210f, -200f)));
             Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(-280f, 60f), XZ(-300f, 130f), XZ(-230f, 120f)));
-            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(-260f, -100f), XZ(-300f, -40f), XZ(-210f, -60f)));
+            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(-260f, -112f), XZ(-300f, -150f), XZ(-210f, -128f)));   // (south of Splitrock, all of it: the old line crossed the ravine, and a wolf asking the way over searched the whole region's NavMesh, 2026-11-13)
             Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(240f, 240f), XZ(300f, 290f), XZ(200f, 300f)));
             Animals(t, new[] { HunterKind.Deer, HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(-190f, 10f), XZ(-240f, -20f), XZ(-170f, -40f)));   // deer in the hive meadow's south
+            // along the trail he walks (2026-11-12, the user: "I walked the pine forest and met not one person or creature":
+            // the parties above keep to the flanks, and the trail's first 450 m had nobody within a hundred metres)
+            Patrol(t, new[] { HunterKind.Adventurer, HunterKind.Archer }, false, false, Route(s, XZ(-70f, -285f), XZ(30f, -245f), XZ(-25f, -185f), XZ(45f, -130f), XZ(-25f, -185f), XZ(30f, -245f)));
+            Patrol(t, new[] { HunterKind.Tracker, HunterKind.Hound }, false, false, Route(s, XZ(-90f, -115f), XZ(10f, -105f), XZ(95f, -150f)));
+            Patrol(t, new[] { HunterKind.Volunteer, HunterKind.Volunteer }, false, true, Route(s, XZ(35f, -300f), XZ(85f, -250f), XZ(25f, -215f)));   // cutters' lads fetching wood, by day
+            Patrol(t, new[] { HunterKind.Traveller, HunterKind.Traveller }, false, true, Route(s, XZ(20f, -230f), XZ(80f, -215f), XZ(WildwoodMap.PlankCamp.x - 8f, WildwoodMap.PlankCamp.y), XZ(80f, -215f)));   // woodcutters on the camp's track
+            Patrol(t, new[] { HunterKind.Adventurer, HunterKind.Adventurer }, false, false, Route(s, XZ(-10f, -35f), XZ(-30f, 25f), XZ(10f, 95f), XZ(-30f, 25f)));   // on the trail north of Splitrock
+            Patrol(t, new[] { HunterKind.Adventurer, HunterKind.Archer }, false, true, Route(s, XZ(60f, -40f), XZ(120f, 10f), XZ(40f, 40f)));
+            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(55f, -275f), XZ(100f, -300f), XZ(70f, -235f)));
+            Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(-75f, -215f), XZ(-110f, -260f), XZ(-45f, -250f)));
+            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(-70f, 60f), XZ(-110f, 100f), XZ(-50f, 110f)));
+            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(50f, -170f), XZ(-40f, -150f), XZ(20f, -200f)));
+            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(-60f, 30f), XZ(40f, 70f), XZ(-20f, 110f)));
         }
 
         // ----------------------------------------------------------------- 3: the fen
@@ -225,6 +239,17 @@ namespace Ashvale.EditorTools
                 Animals(t, new[] { HunterKind.Snake }, true, false, G(s, sp));
             Animals(t, new[] { HunterKind.Spider, HunterKind.Spider, HunterKind.Spider }, false, false, Route(s, XZ(-280f, 60f), XZ(-300f, 130f), XZ(-240f, 120f)));
             Animals(t, new[] { HunterKind.Spider, HunterKind.Spider }, false, false, Route(s, XZ(280f, -220f), XZ(310f, -160f)));
+            // along the way he walks (2026-11-12, the same look as the pinewood's: from the fire camp on, nobody came
+            // within 70 m of the path). South of the bog and north of it only: the bog's belt keeps its own silence, the
+            // ground takes whoever walks it
+            Patrol(t, new[] { HunterKind.Tracker, HunterKind.Hound }, false, false, Route(s, XZ(45f, -125f), XZ(62f, -62f), XZ(-50f, -55f), XZ(-72f, -120f)));   // round the camp and the reeds north of it
+            Patrol(t, new[] { HunterKind.Traveller, HunterKind.Traveller }, false, true, Route(s, XZ(40f, -268f), XZ(100f, -240f), XZ(62f, -212f)));   // fen folk on the hut's track, by day
+            Patrol(t, new[] { HunterKind.Volunteer, HunterKind.Volunteer }, false, true, Route(s, XZ(-40f, -290f), XZ(-70f, -232f), XZ(-12f, -240f)));   // reed cutters
+            Patrol(t, new[] { HunterKind.Adventurer, HunterKind.Archer }, false, false, Route(s, XZ(22f, 205f), XZ(110f, 215f), XZ(92f, 300f), XZ(32f, 282f)));   // on the firm ground past the bog
+            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(-90f, -170f), XZ(-120f, -112f), XZ(-72f, -92f)));
+            Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(92f, -62f), XZ(140f, -92f), XZ(112f, -48f)));
+            Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(120f, 200f), XZ(160f, 250f), XZ(112f, 280f)));
+            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(-70f, -100f), XZ(50f, -95f), XZ(0f, -55f)));
         }
 
         /// <summary>The fen fire: the night party's camp on the way north, and the fire's band across the firm ground
@@ -239,7 +264,9 @@ namespace Ashvale.EditorTools
             var f = new GameObject("Fen Fire").AddComponent<FenFire>();
             f.transform.SetParent(t, false);
             f.camp = new Vector3(c.x, 0f, c.y);
-            f.bandMin = WildwoodMap.FireBandMin; f.bandMax = WildwoodMap.FireBandMax;
+            // the fire's own band runs right across the fen (nobody walks round it); the band of real trees it burns one
+            // by one is still the middle of it (FireBandMin, FireBandMax)
+            f.bandMin = new Vector2(-WildwoodMap.FireHalfWidth, WildwoodMap.FireBandMin.y); f.bandMax = new Vector2(WildwoodMap.FireHalfWidth, WildwoodMap.FireNorth);
         }
 
         /// <summary>The fire's band keeps real trees and bushes (the fire burns each of them, one by one, and leaves its
@@ -323,6 +350,13 @@ namespace Ashvale.EditorTools
             Animals(t, new[] { HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(150f, -150f), XZ(200f, -110f), XZ(120f, -90f)));   // deer under the old trees
             Animals(t, new[] { HunterKind.Spider, HunterKind.Spider }, false, false, Route(s, XZ(40f, -280f), XZ(90f, -300f)));
             Animals(t, new[] { HunterKind.Spider, HunterKind.Spider }, false, false, Route(s, XZ(-120f, 130f), XZ(-160f, 170f)));
+            // the trail's middle (2026-11-12: 150 m of it had nobody within 70 m). The dell at the end stays quiet on
+            // purpose: Varek's snares and bells are what waits there
+            Patrol(t, new[] { HunterKind.Adventurer, HunterKind.Archer }, false, false, Route(s, XZ(15f, -70f), XZ(-20f, 10f), XZ(5f, 90f), XZ(-20f, 10f)));
+            Patrol(t, new[] { HunterKind.Tracker, HunterKind.Hound }, false, false, Route(s, XZ(-70f, -40f), XZ(40f, -20f), XZ(60f, 60f), XZ(-50f, 50f)));
+            Animals(t, new[] { HunterKind.Deer, HunterKind.Deer, HunterKind.Deer }, false, false, Route(s, XZ(40f, 20f), XZ(80f, -10f), XZ(60f, 50f)));
+            Animals(t, new[] { HunterKind.Boar, HunterKind.Boar }, false, false, Route(s, XZ(-60f, -70f), XZ(-100f, -30f), XZ(-50f, 0f)));
+            Animals(t, new[] { HunterKind.Wolf, HunterKind.Wolf }, false, true, Route(s, XZ(-50f, -10f), XZ(30f, 40f), XZ(-30f, 80f)));
         }
     }
 }

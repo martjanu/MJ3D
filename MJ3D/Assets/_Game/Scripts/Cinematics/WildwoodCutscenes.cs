@@ -65,8 +65,53 @@ namespace Ashvale.Cinematics
             return t;
         }
 
-        protected new Transform Actor(string prefabName, string name, Vector3 pos, Color tint, float scale = 1f) => Grounded(base.Actor(prefabName, name, pos, tint, scale));
-        protected new Transform HeroActor(Vector3 pos) => Grounded(base.HeroActor(pos));
+        protected new Transform Actor(string prefabName, string name, Vector3 pos, Color tint, float scale = 1f)
+        {
+            var t = Grounded(base.Actor(prefabName, name, pos, tint, scale));
+            if (t != null && DarkNow && prefabName.StartsWith("V5_")) Torch(t);   // by night everyone out here carries a light
+            return t;
+        }
+
+        protected new Transform HeroActor(Vector3 pos)
+        {
+            var t = Grounded(base.HeroActor(pos));
+            if (t != null && DarkNow)
+            {
+                // his own light if he carries one; if not, just enough to make him out
+                var hl = Hero.Current != null ? Hero.Current.GetComponent<HeroLight>() : null;
+                bool lit = hl != null && hl.LitRange > 0.1f;
+                var l = new GameObject("Torch").AddComponent<Light>();
+                l.transform.SetParent(t, false); l.transform.localPosition = new Vector3(0.35f, 1.6f, 0.2f);
+                l.type = LightType.Point; l.shadows = LightShadows.None;
+                l.range = lit ? 7f : 4f; l.intensity = lit ? 2f : 0.6f; l.color = lit ? new Color(1f, 0.62f, 0.3f) : new Color(0.6f, 0.65f, 0.8f);
+            }
+            return t;
+        }
+
+        /// <summary>A scene on the forest's ground, played at the game's own hour, in the dark of a Chapter VII night: it
+        /// is as dark as the night round it, so its people bring their own light.</summary>
+        protected bool DarkNow
+        {
+            get
+            {
+                if (!OnForestGround || !StarTiers.On || DayNightLighting.OverrideHour >= 0f) return false;
+                var s = GameSession.Current;
+                return s != null && s.Clock != null && Stealth.Daylight(s.Clock.Hour) < 0.6f;
+            }
+        }
+
+        /// <summary>The forest's people, held still while a scene plays, are let go before it ends (the fen fire: they run
+        /// from it the moment it catches, not when the scene is over).</summary>
+        protected void ReleaseHeld()
+        {
+            foreach (var e in held)
+            {
+                if (e == null) continue;
+                e.enabled = true;
+                var ag = e.GetComponent<UnityEngine.AI.NavMeshAgent>(); if (ag != null && ag.enabled && ag.isOnNavMesh) ag.isStopped = false;
+            }
+            held.Clear();
+        }
 
         void LateUpdate()
         {
@@ -103,18 +148,32 @@ namespace Ashvale.Cinematics
             var root = new GameObject(model).transform;
             root.SetParent(actors, false); root.position = at; root.localScale = Vector3.one * scale;
             AI.CreatureVisual.Build(AI.CreatureKind.Jackal, root, tint, 1f, model);
+            root.gameObject.AddComponent<BeastIdle>();   // it breathes, wags, sniffs and looks about: no statues
             return Grounded(root);
         }
 
         /// <summary>A flickering torch carried by an actor (the hunters at night).</summary>
         protected static void Torch(Transform who)
         {
+            if (who == null || who.Find("Torch") != null) return;   // (one each)
             var l = new GameObject("Torch").AddComponent<Light>();
             l.transform.SetParent(who, false); l.transform.localPosition = new Vector3(0.35f, 1.9f, 0.2f);
             l.type = LightType.Point; l.range = 7f; l.intensity = 2.2f; l.color = new Color(1f, 0.62f, 0.3f); l.shadows = LightShadows.None;
         }
 
         protected void Next(System.Action play) { if (Chain && !CutsceneGallery.Active) play(); else Chain = false; }
+
+        /// <summary>Nyx's Shadowstep, as the game draws the hero's (<see cref="Skills.PitSpells.Shadowstep"/>): a puff of
+        /// dark where she was, another where she is.</summary>
+        protected static void ShadowStep(Transform who, Vector3 to)
+        {
+            Combat.CombatFx.Burst(who.position + Vector3.up * 0.8f, 1f, new Color(0.15f, 0.1f, 0.2f), 0.35f);
+            Vector3 way = to - who.position; way.y = 0f;
+            if (way.sqrMagnitude > 0.01f) who.rotation = Quaternion.LookRotation(way);   // she comes out of it facing the way she went
+            who.position = WildwoodGround.Shape != null ? WildwoodGround.Snap(to) : to;
+            Combat.CombatFx.Burst(who.position + Vector3.up * 0.8f, 1f, new Color(0.25f, 0.15f, 0.35f), 0.35f);
+            AudioDirector.Play(SfxKind.Swing, 0.55f, 0.6f, who.position);   // a low rush of air
+        }
     }
 
     // ===================================================================== the opening
@@ -252,7 +311,10 @@ namespace Ashvale.Cinematics
     }
 
     /// <summary>7.3 Across the river: by night, the hero and Nyx come out of Vellmark's outskirts at a run, wade the river
-    /// and go in under the trees; hunters' torches far off; then dark, and hidden.</summary>
+    /// and go in under the trees; hunters' torches far off; then dark, and hidden. A searcher comes along their own bank,
+    /// alone: Nyx shows what Shadowstep is for out here (the user, 2026-11-13: "at the start Nyx shows how Shadowstep
+    /// works and that it will be useful here"): out of the dark behind him, one blow, no shout. If he never learned it
+    /// in the Pit, he learns it now.</summary>
     public class FlightScene : WildScene
     {
         protected override bool OnForestGround => true;
@@ -285,27 +347,72 @@ namespace Ashvale.Cinematics
             StartCoroutine(Walk(nyx, nyx.position, c + new Vector3(1.2f, 0f, 0.6f), 2.6f));
             yield return Walk(hero, b, c, 3f);
             // crouched in the dark, hidden, while the torches pass
-            Player.AnimCue.Fire(hero, "SitFloor", "Sit");
-            Player.AnimCue.Fire(nyx, "SitFloor", "Sit");
+            Player.AnimCue.Fire(hero, "SitFloor", "Sit");   // (Nyx stays on her feet, close against a trunk)
+            Face(nyx, far1.position);
             // from behind them, low among the trunks: the torches passing on the far bank
             Vector3 toward = far1.position - c; toward.y = 0f; toward.Normalize();
             Vector3 across = Vector3.Cross(Vector3.up, toward);
             StartCoroutine(cs.Shot(() => c - toward * 3.2f + across * 0.9f + Up(1.5f), () => c - toward * 2.8f + across * 0.8f + Up(1.4f), () => far1.position + Up(1.4f), () => far1.position + Up(1.4f), 40f, 36f, 4.5f, 0.002f));
             yield return Cutscene.Wait(2.0f);
             yield return cs.Say(heroName, "...They didn't see us.", HeroPitch, 0.4f);
-            yield return cs.Say("Nyx", "Not this time. North. We walk until the trees close over us.", NyxPitch, 1.0f);
+            // one of them on this bank, alone, his torch coming along the trees
+            Vector3 m0 = R(-2f, -299f), m1 = R(-14f, -303.5f);
+            var man = Actor("V5_ww_volunteer", "Searcher", m0, Color.white); Torch(man);
+            Face(nyx, m1);
+            StartCoroutine(Walk(man, m0, m1, 5.5f));
+            StartCoroutine(cs.Shot(() => c + new Vector3(-2.4f, 1.7f, -2.2f), () => c + new Vector3(-2.0f, 1.6f, -1.8f), () => man.position + Up(1.3f), () => man.position + Up(1.3f), 40f, 36f, 5.5f, 0.002f));
+            yield return cs.Say("Nyx", "One did. This side of the water, and alone. Stay down, and watch: you'll want this out here.", NyxPitch, 0.6f);
+            yield return Cutscene.Wait(1.6f);
+            // from in front of him: the dark at his back, and then her in it
+            Vector3 along = (m1 - m0); along.y = 0f; along.Normalize();
+            Vector3 beside = Vector3.Cross(Vector3.up, along);
+            StartCoroutine(cs.Shot(() => m1 + along * 4.2f + beside * 1.6f + Up(1.5f), () => m1 + along * 3.8f + beside * 1.4f + Up(1.5f), () => m1 + Up(1.3f), () => m1 + Up(1.2f), 36f, 34f, 4f, 0.002f));
+            yield return Cutscene.Wait(1.5f);
+            ShadowStep(nyx, m1 - along * 1.1f);
+            Face(nyx, man.position);
+            var nanim = Anim(nyx); if (nanim != null) nanim.SetTrigger("Attack");
+            AudioDirector.Play(SfxKind.Swing, 0.8f, 1.1f, man.position);
+            yield return Cutscene.Wait(0.28f);
+            AudioDirector.Play(SfxKind.HitPhysical, 0.9f, 0.8f, man.position);
+            Player.AnimCue.Fire(man, Player.CutsceneMoves.DeathKnees, "Die");   // to his knees and over, without a sound
+            var torch = man.Find("Torch"); if (torch != null) Destroy(torch.gameObject, 0.7f);   // the torch goes out in the wet grass
+            yield return Cutscene.Wait(0.9f);
+            AudioDirector.Play(SfxKind.Thud, 0.5f, 0.9f, man.position);
+            yield return Cutscene.Wait(0.8f);
+            bool knows = Hero.Current != null && Pit.PitHero.Knows(Hero.Current, Pit.PitStory.Shadowstep);
+            // from past the man on the ground, back at her: her face, him at her feet
+            StartCoroutine(cs.Shot(() => m1 + along * 3.6f + beside * 1.7f + Up(1.25f), () => m1 + along * 3.1f + beside * 1.4f + Up(1.3f), () => nyx.position + Up(1.2f), () => nyx.position + Up(1.25f), 38f, 35f, 8f, 0.002f));
+            yield return cs.Say("Nyx", "Shadowstep. Out of the dark, in behind him, one blow. He never drew the breath to shout.", NyxPitch, 0.6f);
+            if (knows)
+            {
+                yield return cs.Say("Nyx", "The step I taught you in the Pit. All it asks for is the dark, and this forest has long nights.", NyxPitch, 0.6f);
+                yield return cs.Say("Nyx", "A man alone, from behind: take him, and nobody comes looking.", NyxPitch, 0.8f);
+            }
+            else
+            {
+                yield return cs.Say("Nyx", "You should have had it from me in the Pit. Have it now: don't look at the ground between. Look at the dark behind him, and be there.", NyxPitch, 0.6f);
+                yield return cs.Say("Nyx", "All it asks for is night, and this forest has long ones. A man alone, from behind: take him, and nobody comes looking.", NyxPitch, 0.8f);
+            }
+            yield return cs.Say(heroName, "And when there are two of them?", HeroPitch, 0.4f);
+            yield return cs.Say("Nyx", "Then you wait until there is one. North. We walk until the trees close over us.", NyxPitch, 1.0f);
             yield return cs.Fade(Color.black, 1f, 1.4f);
         }
 
         protected override void Finish()
         {
             DayNightLighting.OverrideHour = -1f;
+            // he never had it from her in the Pit: he has it from her here (not from a replay in the gallery)
+            if (!CutsceneGallery.Testing && Hero.Current != null && !Pit.PitHero.Knows(Hero.Current, Pit.PitStory.Shadowstep)
+                && Pit.PitHero.Learn(Hero.Current, Pit.PitStory.Shadowstep))
+                WildwoodStory.Mark(Pit.PitStory.Taught);
             Next(() => NyxFarewellScene.Play(true));
         }
     }
 
     /// <summary>7.4 Nyx's map. At first light, deep in the forest, she gives him the map and the sealed letter, tells him where
-    /// to go and leaves on her own business. The chapter's title. (The items: <see cref="WildwoodManager"/>.)</summary>
+    /// to go and leaves on her own business: alone, because she has no time and he would be too slow for her (the user,
+    /// 2026-11-13), and by the last of the dark under the trees, step after step. The chapter's title. (The items:
+    /// <see cref="WildwoodManager"/>.)</summary>
     public class NyxFarewellScene : WildScene
     {
         protected override bool OnForestGround => true;
@@ -331,10 +438,19 @@ namespace Ashvale.Cinematics
             yield return cs.Say("Nyx", "They'll give you shelter, clothes, whatever you need to go on. And there's someone there who'll tell you how to travel safely.", NyxPitch, 0.6f);
             yield return cs.Say("Nyx", "Give the letter to their chief, nobody else. And tell him this, word for word: the cage is empty. He holds the key. Three will knock at the high door.", NyxPitch, 1.0f);
             yield return cs.Say(heroName, "What does it mean?", HeroPitch, 0.4f);
-            yield return cs.Say("Nyx", "It means you were useful. Travel by night. Keep off the roads. And don't die, Traveler — I'd hate to have dragged you out of that hole for nothing.", NyxPitch, 0.8f);
-            StartCoroutine(cs.Shot(() => at + Up(2.4f) - fwd * 2f, () => at + Up(3f) - fwd * 3f, () => nyx.position + Up(1.2f), () => nyx.position + fwd * 6f + Up(1f), 44f, 48f, 4f, 0.003f));
-            yield return Walk(nyx, nyx.position, nyx.position + fwd * 9f + right * 3f, 3.4f);
-            yield return Cutscene.Wait(0.5f);
+            yield return cs.Say("Nyx", "It means you were useful. Travel by night. Keep off the roads.", NyxPitch, 0.6f);
+            yield return cs.Say(heroName, "Come with me. Two are harder to take than one.", HeroPitch, 0.4f);
+            yield return cs.Say("Nyx", "Not at my pace. I've no time to lose, and you'd slow me down. Don't die, Traveler — I'd hate to have dragged you out of that hole for nothing.", NyxPitch, 0.8f);
+            // gone the way she taught him: from one tree's dark to the next, faster than a man runs
+            Vector3 n0 = nyx.position;
+            StartCoroutine(cs.Shot(() => at + Up(2.4f) - fwd * 2f, () => at + Up(3f) - fwd * 3f, () => n0 + fwd * 3f + Up(1.2f), () => n0 + fwd * 16f + Up(1f), 44f, 48f, 4f, 0.003f));
+            Face(nyx, n0 + fwd * 8f);
+            yield return Cutscene.Wait(0.6f);
+            Vector3[] steps = { n0 + fwd * 7f + right * 2.5f, n0 + fwd * 15f - right * 1.5f, n0 + fwd * 25f + right * 3f };
+            foreach (var step in steps) { ShadowStep(nyx, step); yield return Cutscene.Wait(0.55f); }
+            Combat.CombatFx.Burst(nyx.position + Up(0.8f), 1f, new Color(0.15f, 0.1f, 0.2f), 0.35f);
+            nyx.gameObject.SetActive(false);
+            yield return Cutscene.Wait(1.2f);
             yield return cs.Title("Chapter VII", "The Wildwood", 2.4f);
         }
 
@@ -508,14 +624,17 @@ namespace Ashvale.Cinematics
             // the reeds catch round it
             if (fire != null) fire.Ignite(); else VFX.SpellVfx.Burst(drop, 0.6f, new Color(1f, 0.5f, 0.2f));
             AudioDirector.Play(SfxKind.Gather, 0.9f, 1.6f, drop);
-            yield return Cutscene.Wait(1.6f);
-            yield return cs.Say("Tracker", "The reeds — stamp it out! STAMP IT—", 1.05f, 0.1f);
+            // everyone runs the moment it catches (the user, 2026-11-14: "when it drops and flares up the NPCs just stand
+            // there with the fire on them: they should run at once"): the forest's own people are let go, and the three
+            // at the fire are off, shouting as they go, every way but the fire's
+            ReleaseHeld();
+            yield return Cutscene.Wait(0.5f);
+            StartCoroutine(Walk(guard, guard.position, guard.position - toCamp * 30f + side * 12f, 5.5f));
+            StartCoroutine(Walk(tracker, tracker.position, tracker.position + side * 14f - toCamp * 30f, 5.6f));
+            StartCoroutine(Walk(volunteer, volunteer.position, volunteer.position - side * 16f - toCamp * 30f, 5.2f));
+            yield return cs.Say("Tracker", "The reeds are alight — RUN!", 1.05f, 0.1f);
             cs.Shake(0.2f);
             yield return cs.Say("Village Volunteer", "It's dry as tinder! Leave it — RUN!", 1.2f, 0.1f);
-            // they run for it, every way but the fire's
-            StartCoroutine(Walk(guard, guard.position, guard.position - toCamp * 14f + side * 6f, 2.4f));
-            StartCoroutine(Walk(tracker, tracker.position, tracker.position + side * 16f, 2.6f));
-            StartCoroutine(Walk(volunteer, volunteer.position, volunteer.position - side * 16f - toCamp * 4f, 2.4f));
             // and the fen goes up
             StartCoroutine(cs.Shot(() => c - toCamp * 12f + side * 6f + Up(9f), () => c - toCamp * 14f + side * 8f + Up(12f), () => c + toCamp * 6f, () => c + toCamp * 14f, 48f, 54f, 7f, 0.004f));
             yield return Cutscene.Wait(5f);

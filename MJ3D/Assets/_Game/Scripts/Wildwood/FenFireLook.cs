@@ -146,6 +146,7 @@ namespace Ashvale.Wildwood
                     seen[i] = g.StateAt(x, z);
                     if (seen[i] == CellFire.Burnt) { Strip(i); Char(i); }
                 }
+            CharCamp();
             ashDirty = true; RebuildAsh();
         }
 
@@ -157,7 +158,7 @@ namespace Ashvale.Wildwood
             Vector3 hp = hero != null ? hero.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
             float vol = GameSettings.MasterVolume * GameSettings.EffectsVolume;
             if (Time.time >= nextScan) { nextScan = Time.time + FireGrid.Step; Scan(g, hp); Sound(g, hp, vol); }
-            if (burning.Count > 0) Emit(g);
+            if (shown.Count > 0) Emit(g);
             if ((g.BurntCount == 0 || g.Active) && !WildwoodStory.Has(FenFire.BurnedFlag)) CampFire();   // their own fire burns on in the ring
             Smoulder(g);
             if (Time.time >= nextAsh && ashDirty) { nextAsh = Time.time + 0.75f; RebuildAsh(); }
@@ -168,13 +169,15 @@ namespace Ashvale.Wildwood
         /// <summary>Which cells burn now; what changed since the last look (plants burn away, trees go black, the reeds rush).</summary>
         void Scan(FireGrid g, Vector3 hp)
         {
-            burning.Clear();
+            burning.Clear(); shown.Clear();
             for (int z = 0; z < g.depth; z++)
                 for (int x = 0; x < g.width; x++)
                 {
                     int i = z * g.width + x;
                     var s = g.StateAt(x, z);
                     if (s == CellFire.Burning) burning.Add(i);
+                    // (the band is 600 m wide now: the flames are drawn where he can see them)
+                    if (s == CellFire.Burning && (fire.CellWorld(x, z) - hp).sqrMagnitude < DrawWithin * DrawWithin) shown.Add(i);
                     if (s == seen[i]) continue;
                     var was = seen[i]; seen[i] = s;
                     if (s == CellFire.Burning)
@@ -186,6 +189,7 @@ namespace Ashvale.Wildwood
                     else if (s == CellFire.Burnt)
                     {
                         burntAt[i] = Time.time; ashDirty = true; Char(i);
+                        if (!campCharred && g.BurntCount > 20) CharCamp();
                         if (g.FuelAt(x, z) == Fuel.Tree && Time.time >= nextFall && (fire.CellWorld(x, z) - hp).sqrMagnitude < 55f * 55f && trees.ContainsKey(i) && Random.value < 0.35f)
                         {
                             nextFall = Time.time + 5f;
@@ -193,6 +197,27 @@ namespace Ashvale.Wildwood
                         }
                     }
                 }
+        }
+
+        bool campCharred;
+        static readonly string[] CampThings = { "FK_Tent", "FK_LogPile", "FK_Stump", "FK_CampRing" };
+
+        /// <summary>The party's camp, where it began, is burnt black and stays so (the user, 2026-11-14: "the camp they set
+        /// alight has to be there on the map, and afterwards simply be burnt"): its tent, its logs, its stumps, its ring.</summary>
+        void CharCamp()
+        {
+            campCharred = true;
+            var region = fire.Region != null ? fire.Region.transform : transform.parent;
+            if (region == null) return;
+            Vector3 c = fire.CampWorld;
+            charBlock.SetColor("_BaseColor", new Color(0.07f, 0.06f, 0.055f));
+            foreach (Transform t in region)
+            {
+                if ((t.position - c).sqrMagnitude > 9f * 9f) continue;
+                bool camp = false; foreach (string n in CampThings) if (t.name.StartsWith(n)) camp = true;
+                if (!camp) continue;
+                foreach (var r in t.GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(charBlock);
+            }
         }
 
         void Strip(int i)
@@ -222,8 +247,13 @@ namespace Ashvale.Wildwood
             }
         }
 
+        /// <summary>Flames, smoke and embers are drawn for the burning cells within this of the hero (m).</summary>
+        public const float DrawWithin = 90f;
+        readonly List<int> shown = new List<int>();
+
         void Emit(FireGrid g)
         {
+            var burning = shown;
             float dt = Time.deltaTime;
             int n = Mathf.Min(520, Mathf.CeilToInt(burning.Count * 15f * dt));
             var ep = new ParticleSystem.EmitParams();
@@ -231,13 +261,13 @@ namespace Ashvale.Wildwood
             {
                 int i = burning[Random.Range(0, burning.Count)];
                 int x = i % g.width, z = i / g.width;
-                bool tree = g.FuelAt(x, z) == Fuel.Tree;
+                bool tree = g.FuelAt(x, z) == Fuel.Tree, peat = g.FuelAt(x, z) == Fuel.Peat;
                 float left = g.BurnLeft(x, z) / FireGrid.BurnTime(g.FuelAt(x, z));
                 Vector3 p = fire.CellWorld(x, z) + new Vector3(Random.Range(-1f, 1f) * g.cell * 0.5f, 0f, Random.Range(-1f, 1f) * g.cell * 0.5f);
-                p.y += tree ? Random.Range(0.3f, 6.5f) : Random.Range(0f, 0.6f);
+                p.y += tree ? Random.Range(0.3f, 6.5f) : peat ? Random.Range(0f, 2.2f) : Random.Range(0f, 0.6f);
                 ep.position = p;
                 ep.velocity = new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(1.2f, 2.6f), Random.Range(0.2f, 0.8f));
-                ep.startSize = (tree ? Random.Range(2.2f, 4.2f) : Random.Range(1.0f, 2.2f)) * Mathf.Lerp(0.6f, 1.15f, left);
+                ep.startSize = (tree ? Random.Range(2.2f, 4.2f) : peat ? Random.Range(1.6f, 3.2f) : Random.Range(1.0f, 2.2f)) * Mathf.Lerp(0.6f, 1.15f, left);
                 ep.startLifetime = Random.Range(0.6f, 1.1f);
                 ep.rotation = Random.Range(0f, 360f);
                 ep.startColor = Color.white;
@@ -249,9 +279,10 @@ namespace Ashvale.Wildwood
                 int i = burning[Random.Range(0, burning.Count)];
                 Vector3 p = fire.CellWorld(i % g.width, i / g.width) + Vector3.up * Random.Range(1f, 4f);
                 ep.position = p;
-                ep.velocity = new Vector3(Random.Range(-0.3f, 0.3f), Random.Range(1.4f, 2.4f), Random.Range(1.2f, 2.4f));   // up, and away north on the wind
-                ep.startSize = Random.Range(4f, 8f);
-                ep.startLifetime = Random.Range(6f, 10f);
+                // up, and a little north on the wind: it thins out within some 15 m of its flame (it drifted 25 m and more)
+                ep.velocity = new Vector3(Random.Range(-0.3f, 0.3f), Random.Range(1.4f, 2.4f), Random.Range(0.5f, 1.3f));
+                ep.startSize = Random.Range(3.5f, 6.5f);
+                ep.startLifetime = Random.Range(5f, 8f);
                 ep.rotation = Random.Range(0f, 360f);
                 ep.startColor = Color.white;
                 smoke.Emit(ep, 1);

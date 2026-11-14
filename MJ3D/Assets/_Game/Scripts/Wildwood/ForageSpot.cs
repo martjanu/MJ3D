@@ -56,6 +56,7 @@ namespace Ashvale.Wildwood
         {
             if (visual != null) fullScale = visual.localScale;
             Show(Ready);
+            ForageMark.Attach(this);   // its picture over it, once he's near
         }
 
         void Update()

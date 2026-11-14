@@ -115,13 +115,13 @@ namespace Ashvale.EditorTools
                 if (s == null || s.def == null) continue;
                 switch (s.kind)
                 {
-                    case HunterKind.Volunteer: s.def.lootTable = Table("ww_volunteer", 0, 4, 0f, ("item_bread", 0.5f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.12f, 1, 1)); break;
-                    case HunterKind.Guard: s.def.lootTable = Table("ww_guard", 4, 14, 0.03f, ("item_bread", 0.5f, 1, 2), ("item_salted_fish", 0.4f, 1, 2), ("item_cooked_meat", 0.3f, 1, 1), ("item_refill_waterskin", 0.25f, 1, 1), ("item_minor_health_potion", 0.2f, 1, 1)); break;
-                    case HunterKind.Adventurer: s.def.lootTable = Table("ww_adventurer", 6, 18, 0.05f, ("item_cooked_meat", 0.45f, 1, 2), ("item_bread", 0.4f, 1, 1), ("item_minor_health_potion", 0.3f, 1, 1), ("item_minor_mana_potion", 0.2f, 1, 1)); break;
-                    case HunterKind.Archer: s.def.lootTable = Table("ww_archer", 4, 14, 0.05f, ("item_salted_fish", 0.45f, 1, 2), ("item_red_apple", 0.4f, 1, 2), ("item_minor_health_potion", 0.2f, 1, 1)); break;
-                    case HunterKind.Tracker: s.def.lootTable = Table("ww_tracker", 3, 10, 0.04f, ("item_cooked_meat", 0.55f, 1, 2), ("item_salted_fish", 0.3f, 1, 1), ("item_refill_waterskin", 0.3f, 1, 1)); break;
-                    case HunterKind.Runner: s.def.lootTable = Table("ww_runner", 2, 8, 0.03f, ("item_bread", 0.4f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.3f, 1, 1)); break;
-                    case HunterKind.Traveller: s.def.lootTable = Table("ww_traveller", 2, 10, 0f, ("item_bread", 0.5f, 1, 2), ("item_red_apple", 0.5f, 1, 2)); break;
+                    case HunterKind.Volunteer: s.def.lootTable = Table("ww_volunteer", 0, 4, 0f, ("item_bread", 0.5f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.45f, 1, 1), ("item_torch", 0.4f, 1, 1)); break;
+                    case HunterKind.Guard: s.def.lootTable = Table("ww_guard", 4, 14, 0.03f, ("item_bread", 0.5f, 1, 2), ("item_salted_fish", 0.4f, 1, 2), ("item_cooked_meat", 0.3f, 1, 1), ("item_refill_waterskin", 0.6f, 1, 1), ("item_torch", 0.6f, 1, 1), ("item_lantern", 0.1f, 1, 1), ("item_minor_health_potion", 0.2f, 1, 1)); break;
+                    case HunterKind.Adventurer: s.def.lootTable = Table("ww_adventurer", 6, 18, 0.05f, ("item_cooked_meat", 0.45f, 1, 2), ("item_bread", 0.4f, 1, 1), ("item_minor_health_potion", 0.3f, 1, 1), ("item_minor_mana_potion", 0.2f, 1, 1), ("item_refill_waterskin", 0.5f, 1, 1), ("item_torch", 0.6f, 1, 1)); break;
+                    case HunterKind.Archer: s.def.lootTable = Table("ww_archer", 4, 14, 0.05f, ("item_salted_fish", 0.45f, 1, 2), ("item_red_apple", 0.4f, 1, 2), ("item_minor_health_potion", 0.2f, 1, 1), ("item_refill_waterskin", 0.45f, 1, 1), ("item_torch", 0.5f, 1, 1)); break;
+                    case HunterKind.Tracker: s.def.lootTable = Table("ww_tracker", 3, 10, 0.04f, ("item_cooked_meat", 0.55f, 1, 2), ("item_salted_fish", 0.3f, 1, 1), ("item_refill_waterskin", 0.6f, 1, 1), ("item_torch", 0.6f, 1, 1), ("item_lantern", 0.1f, 1, 1)); break;
+                    case HunterKind.Runner: s.def.lootTable = Table("ww_runner", 2, 8, 0.03f, ("item_bread", 0.4f, 1, 1), ("item_red_apple", 0.4f, 1, 2), ("item_refill_waterskin", 0.5f, 1, 1)); break;
+                    case HunterKind.Traveller: s.def.lootTable = Table("ww_traveller", 2, 10, 0f, ("item_bread", 0.5f, 1, 2), ("item_red_apple", 0.5f, 1, 2), ("item_refill_waterskin", 0.5f, 1, 1), ("item_lantern", 0.15f, 1, 1)); break;
                     default: continue;
                 }
                 EditorUtility.SetDirty(s.def);

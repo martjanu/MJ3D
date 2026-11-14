@@ -155,6 +155,10 @@ namespace Ashvale.EditorTools
             var pivot = Spot(gate.transform, "Bar", new Vector3(-1.9f, 1.0f, 0f));
             Kit("FK_GatePosts", gate.transform, new Vector3(0f, -0.05f, 0f), 0f, 1f, false);   // (its pin is at the pivot: Blender +X is Unity -X)
             Kit("FK_GateBar", pivot, Vector3.zero, 0f, 1f, false);
+            // (where a hand finds the chain: with no warden left at the bar the hero lifts it himself)
+            var handle = new GameObject("Bar Handle") { layer = interactLayer };
+            handle.transform.SetParent(gate.transform, false); handle.transform.localPosition = new Vector3(-1.2f, 1.0f, 0f);
+            handle.AddComponent<SphereCollider>().radius = 1.3f;
             pg.bar = pivot;
             Patrol(t, new[] { HunterKind.Guard }, true, false, G(s, 41.6f, bridge.y + 11.5f), G(s, 40.5f, bridge.y));
         }
@@ -269,7 +273,7 @@ namespace Ashvale.EditorTools
                   Ch("Your hands.", "hands")),
                 N("hands", "Shake like eels in a basket. Can't tie a rag, can't hold a pole. There's a herb for it: fenwort. Grows on the island in the mere, west of here, and nowhere else. The adders like it too. Bring me a plant and I'll mark your path myself.", false, null,
                   Ch("Here. Fenwort, root and all.", "give", new[] { C(Has, WildTasks.Fenwort) }, E(Ashvale.Dialogue.EffectKind.TakeItem, WildTasks.Fenwort)),
-                  Ch("I'll find it.", null)),
+                  Ch("I'll find it.", null, null, E(Ashvale.Dialogue.EffectKind.SetFlag, WildWay.HerbAsked))),   // (from here a tracked quest points at the mere's island, roughly)
                 N("give", "(She crushes a leaf under her nose and breathes, and her hands go still.) ...There. Now listen. The old stakes still stand; you'd never pick them from the reeds. I'll tie my rags to them, red, at the height of your eye. Rag to rag, and never between.", false, null,
                   Ch("Rag to rag.", null, null, E(Ashvale.Dialogue.EffectKind.Custom, "c7_eel_path"))));
         }

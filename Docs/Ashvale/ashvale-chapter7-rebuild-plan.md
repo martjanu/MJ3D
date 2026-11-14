@@ -277,3 +277,239 @@ Prisoner, PRW_Marks. Still to do: a full run of the chapter by hand, balance.
   again (`HunterSenses.CantGetAtHim`). Archers stay and shoot. Not watched in play yet.
 - **No mending while hunted** (the user): in Chapter VII his health doesn't come back while he has any star
   (`Hero.NoHealthRegen`, set by `WildwoodManager`).
+
+## 2026-11-12: the warden lifts the bar himself, the stutter at the bridge
+
+- **"The wardens don't move or react after the scene"** (the user): not a freeze. Looked at his running game: 04:00, no
+  light on him, so a warden sees 7 m and only ahead, and he stood right behind the post's two. Played the scene three
+  ways (skipped, to its end, from his own save copied to the test slot): everyone is given back his wits when it ends.
+  Left as it is; posted wardens still never look round (offered, no answer).
+- **The bar is lifted by its warden** (the user: "by the warden himself, not by itself"). `PostGate`: for a disguised,
+  walking, unhunted hero the gate's warden says so, walks to the bar's end, throws the chain off, heaves it up, holds
+  it while he passes, lets it down and goes back to his place. With no warden left standing at it the hero can lift it
+  himself (click the bar: a "Bar Handle" collider). Checked in play from the user's save: bar up with the warden at
+  it, the hero through (task done), bar down, the warden back at his post.
+- **Stutter when walking at the bridge** (the user): `PlayerMovement.ClickReachable` worked out a whole path
+  12 times a second while the button was held; on a spot he can't get to (beyond the bar) that searched the whole
+  region's NavMesh each time. A straight walkable line now needs no path, and the same question within half a second
+  gets the same answer. Shared code (every chapter): the answers are the same, only asked less often. Not measured.
+- **Bright nights** (the user, unsure): there are no moon phases in Chapter VII; at 03:00 from his save the night is
+  dark (moon 0.18, ambient near black). Not found; to look at again if he sees it, with the hour.
+
+## 2026-11-12 (later): hitches, black nights, an empty pinewood, food made plain
+
+- **Short hitches while walking** (the user): two things were done all at once as he crossed a line. `WildGrowth`
+  grew up to six new 24 m chunks in one frame: now one a frame. `ForestStand.MakeReal` switched every trunk, rock and
+  bush collider of the new ring on and off in the frame he had moved 4 m: now `Settle` does six a frame, nearest
+  first (what is within 6 m of him at once). Not measured; his own play decides.
+- **Nights are pitch black unless the moon is full** (the user). The Wildwood's `DayNightLighting` has
+  `pitchBlackNights` with its own hours (`blackFrom` 20:30, `blackUntil` 05:30; `OwnBlackness`): no moon, no ambient,
+  only carried lights. One night in six (`StarTiers.FullMoonNight`) the moon is full: bright blue, and hunters see
+  three quarters of their daylight range (`Stealth.Moonlight`). He is told at moonrise, and once on a black night.
+  Shadowstep still only asks for night.
+- **"Not one person or creature in the pine forest"** (the user): the parties kept to the flanks; the trail's first
+  450 m had nobody within 100 m. Twelve more people and seven more animals along the way he walks (32 people, 15
+  animals by day). Regions 3 and 4 were not looked at for the same.
+- **Food and water made plain** (the user): a hint the first time he is thirsty and the first time hungry (flags
+  `ch7_hint_water`, `ch7_hint_food`); and a small mark over each plant ready to pick (`ForageMark`: its item's icon,
+  half a metre across, in the world over the plant, within 26 m, hidden by trees: his second word on it was "not in the
+  foreground, a little mark over the mushroom"; shader `Ashvale/World Mark`, material `Resources/Materials/ForageMark`).
+- **Nyx's map hints** (the user: "a hunch on the map about who has the rope"): four new notes in her hand: the
+  ferryman's hut ("he kept good rope"), the cutters' sawpit ("planks, rope, carts: they sleep sound after dark"), the
+  wild bees ("bears walk a long way for honey"), the mere's island ("a grey herb that grows nowhere else").
+- **Varek's dog stood like a statue** (the user): `BeastIdle` on every scene animal: it breathes, wags in bursts,
+  drops its head to sniff, looks about. Not watched in a scene yet.
+- **The fen and the old wood looked at the same way** (the user: "yes, check 3-4"; measured along each region's path,
+  "nobody within 70 m"). The fen had 615 m of it, from the fire camp to the bog's far side; the old wood 150 m in the
+  trail's middle. Added in the fen, south and north of the bog only: a tracker and hound round the camp, fen folk and
+  reed cutters by day, a pair on the firm ground past the bog, deer, two pairs of boar, wolves by night (18 people, 18
+  animals by day). In the old wood: a pair on the trail, a tracker and hound, deer, boar, wolves by night (15 people,
+  13 animals). Left quiet on purpose: the bog's belt itself (about 370 m of the safe path) and Varek's dell.
+  Spawned and counted in play, all on the NavMesh; not walked by hand.
+
+## 2026-11-13: "I loaded my save and can't walk", the title low over the road, Nyx's lesson
+
+- **"I loaded my save and can't walk"** (the user). His save was in the pinewood at night. Unity finds paths for
+  everybody in one queue, 100 steps a frame; the night wolves' round in the pinewood crossed Splitrock (an old line),
+  and a wolf asking the way over the ravine searched the whole region's NavMesh first. Everyone behind it waited,
+  the hero's own click with them: hundreds of frames before he took a step. Reproduced with a copy of his save (19 of
+  46 agents waiting, his among them), fixed two ways: the forest does `WildwoodManager.PathIterations` = 5000 steps a
+  frame (measured 0.6 ms; restored when the scene goes), and the wolves' round is south of the ravine. Every patrol
+  and animal round of all four regions was then walked through the NavMesh leg by leg: one more that could not be
+  reached (a deer round in region 1) moved; 221 legs, none bad. With the copy of his save he walks at once.
+- **The title, nature only** (the user): the wagons' hooves and creaking are gone (`TitleRoadTraveller`); the forest's
+  night ambience and the chapter's music stay.
+- **The title, close to the ground** (the user: "from up there the quality is rubbish"; his choice: over the road,
+  about 5 m). `WildwoodTitleView`: the camera rides 5 m over the great road's own line, between the trees, looking
+  on along it (turned 15 degrees left so the road sits in the part of the screen the menu leaves free), still
+  drifting toward the Greyspine. Seen on the title.
+- **Nyx shows Shadowstep, and goes alone** (the user; his choices: at night on a searcher; she leaves in shadow steps
+  and teaches it if he never learned it). "Across the River": after the torches pass, one searcher comes along their
+  own bank alone; Nyx steps out of the dark behind him and drops him, and says what it is for out here (night is all
+  it asks; a man alone, from behind). A hero who never had it from her in the Pit learns it there (flag
+  `ch6_shadowstep_taught`, not from a gallery replay). "Nyx's Map": he asks her to come; she has no time and he would
+  slow her down; she is gone in three steps from tree to tree. Both watched in play.
+- **Scenes at night are moonlit** (found on the way): with the black nights "Across the River" was a black screen
+  with two torches. While a scene plays the night is lit as by a full moon (`WildwoodManager.Moon`); the hunters'
+  sight keeps to the real moon.
+- Not done: the hitches were still not measured; the title's mountains hardly show from down there at night.
+- **The camps on Nyx's map** (the user, later the same day: "make the camp show on the map"; he was looking for the
+  cutters' camp for Splitrock's planks and rope). The two woodcutters' camps of the pinewood are drawn as tents, twice
+  a pine's mark (`NyxMap.Camps`, `Tent`); the sawpit note sits under its tent. Seen on the map.
+- **"Why is it so light at night, with shadows?"** (the user, Day 95, 03:36): that night's moon is full (the night of
+  day 94: one in six). Nothing had told him: the word came only at moonrise, and he had loaded into the night. A game
+  loaded into a full-moon night now says so a few seconds in.
+
+## 2026-11-13 (later): sixty people a region, he tires, the gear, long messages, the moon sets
+
+- **Sixty people a region** (the user: "far more NPCs, I really meet nobody; they're meant to find me; the map is big,
+  hiding is very easy; some 60"; his choice: about 60 people in each region). `WildwoodBuilder.Crowd` (a new file)
+  fills each region up to `PeoplePerRegion` = 60 after its own parties and posts: 20, 16, 27 and 24 more search
+  parties, spread at least 46 m apart, each on a round of its own that crosses no river, cleft or ridge and keeps out
+  of the bog's belt, the mere and Varek's dell. Villagers and travellers go home at dusk, so nights have fewer. All
+  521 legs of every round in the four regions were walked through the NavMesh in play: none bad (one spot in the old
+  wood is on a no-go list). Not played for balance: in one test a single sighting among so many went to five stars
+  fast; his own play decides.
+- **He tires** (the user: "for some reason fatigue doesn't go down"). The forest counted as a town, where tiredness
+  only mends: his energy stood at full. In Chapter VII's four regions he now tires as in the Pit (rested to collapsing
+  in about one game day; `WildwoodManager.Tiring`), and only sleep gives it back (a hiding place, a hidden camp, a
+  hut). Not in Nyx's hamlet; Chapter IX as it was. Seen in play (5 % in a minute and a half).
+- **The warden's gear** (the user: "only the first wardens let me through; for all the others the gear does nothing,
+  nine times in ten they know me"). Two things. In his save he wore the cap, gloves and boots but a padded tunic in
+  place of the tabard: the disguise wants all four, and nothing said so: he is now told when it starts to work, when
+  it stops, and once after loading with part of it on (`WildTasks.GearWord`). And a party passing within 3.5 m saw
+  through it: now nobody does while no star is up, however near (`WildTasks.SeenThrough`); with a star up, from close
+  by, as before. Hounds were never fooled. Seen in play: 2 m in front of a bounty hunter in full gear, no notice.
+- **Long messages** (the user: "sometimes a message is so long it doesn't fit the screen"): the messages at the top
+  wrap onto as many lines as they need (1000 wide) and a long one stays up longer (`Toasts`, every chapter). Seen.
+- **The full moon sets** (the user: "after the full moon it's dark at once, as if someone switched the light off"):
+  it went out at 06:00, before the sun was up. `StarTiers.MoonStrength`: it rises from 19:00 to 20:30 and stays until
+  the morning's daylight has taken over (gone by 09:30). Not watched through a dawn.
+- **The way out reaches the edge** (the user, at the pinewood's north rim: "where do I go now?", then "move my player
+  to the fen's entrance"). He stood ten metres past the exit: its box was 4 m deep and 6 m high, and a hero turned
+  back at it once (a star up, or chased) who walked on up the rim was behind it for good. He was sent on through the
+  game's own region change while he played. The exits of regions 1 to 3 now run from the way out to the region's
+  very edge and are 40 m tall (`WildwoodBuilder.Hills`). Seen in play: placed 10 m past region 1's exit, he went on.
+
+## 2026-11-13 (evening): the fen fire in fingers, torchlight and whistles, the baying hound, water
+
+- **The fen fire runs in fingers** (the user: "not a circle spreading every way: it branches here and there, so I
+  have to pick my way between the fires"). `FireGrid.Fingers`: a fan of five fingers from where the torch fell, each
+  wandering north on the wind and throwing off side branches, about 6 m wide; the ground between them is wet and
+  never catches. About a quarter of the band burns (540 of 2280 cells), all of it within two minutes, with lanes
+  between. What stands on a finger burns as it is. Seen burning in the scene (its cells read out; one screenshot).
+- **Smoke keeps to the flames** (the user: "at most 20 m from the nearest fire"): `FenFire.SmokeReach` = 20 m, wherever
+  he stands (it was carried 30 m past the band's edge); the smoke particles drift half as far.
+- **Caught in a torch's light** (the user: "at night, if I walk into their light they go for me at once, and signal
+  with whistles; everyone who hears, within a range, comes"). By night anyone inside a torch-bearer's 7 m circle is
+  seen at once whichever way the man faces (`HunterSenses.InTorchLight`; cover, a wall and a warden's gear still
+  hold); he blows a whistle (a new sound, `SfxKind.Whistle`), and every hunter within 55 m comes for the spot. Seen in
+  play: placed 5 m behind a warden at 23:00, caught in under five seconds, his partner with him.
+- **The hound bays** (the user: "a dog that's on me doesn't attack: it keeps 5 m off and barks, and that tells the
+  people where I am; they go to where the dog is; I must kill it quickly or it keeps barking"). Chapter VII's hound
+  never bites: it stands off 5 m, barks every second or two, and each bark calls whoever is within 45 m to the hound
+  (`HunterSenses.Bay`). Seen in play: it held at 5.7 m, an archer and a warden came. Chapter IX's hounds as they were.
+- **Water, and their things** (the user: "it isn't clear where to find water: a brook somewhere to fill up; and
+  mainly, step behind people with Shadowstep and take their things; I should be able to get their light"). Four
+  springs: two in the pines (one each side of Splitrock), two in the old wood (`WildwoodMap.PineSprings`,
+  `OldSprings`), each a small pool to drink and fill skins at, drawn and noted on Nyx's map. What the hunters carry:
+  a waterskin on about half of them (it was 12 to 30 %, and none on three kinds), a torch on about half, a lantern
+  now and then. Shadowstep behind a man who hasn't seen him already knocks him out, and he can be searched (as
+  before). His own save has a torch in the off hand: it lights by night. Not played: the springs were only found on
+  the ground and the NavMesh, nobody drank from one; no loot was rolled.
+- With 60 people a region the stars went to five within half a minute of the hound's first bark: balance is his to
+  judge in play.
+- **The fire right across the fen** (the user, of the first fingers: "I just walked round its right side and there was
+  no fire: it has to keep spreading and spreading, a great deal of flame"). The band of real trees was 120 m wide in a
+  700 m region, and one fan left both its sides open. The fire's own band is now 600 m wide
+  (`WildwoodMap.FireHalfWidth`): fifteen fans of fingers side by side, one every 38 m, each kept to its own winding
+  strip, with a lane some 10 to 20 m wide between two strips that never burns. Sparks carry along the band: the next
+  fan catches every 4 seconds of the fire's time, outward to both sides. The fingers are peat (`Fuel.Peat`: burns 70 s,
+  taller flames): about a third of the band burns, some 1900 cells alight a minute in, all out after about 200 s.
+  Flames are drawn within 90 m of him. Seen in play: standing in a lane, tall flames on both sides, smoke 0.2, no
+  frame-time cost (16 ms). The real trees' band in the middle is as it was.
+- **The bog, plainly** (the user: "in the bog the picture shakes, pounding sounds, everything very fast: I can't tell
+  what happened"). It hurt him every frame: a blow, a shake and a sound sixty times a second. Now it says what it is
+  the moment he steps in (and that only the eel-catcher knows the way), gives him 2.5 s, then takes 6 % of his health
+  every 1.5 s with one wet sound (`FenTasks.BogBiteEvery`). Seen: the message at once; 31 % gone after 13 s.
+- **An arrow for a task he follows** (the user: "the eel-catcher gives the quest for the herb and says roughly where;
+  when I click that quest there should be a pointer to roughly where to look, and when I have it the pointer goes
+  back"). This replaces "the tasks have no arrows" of 2026-11-10 for a task he chooses to track: click it in the log
+  (J), as in Vellmark, and one gold arrow at the screen's edge points the way, with the distance (`WildWay`, on
+  `QuestCompass`'s leading arrow). A thing to look for is pointed at 14 m off, the same way each time; a person or a
+  place exactly. The eel-catcher: to her hut; once she has asked (`ch7_herb_asked`, set by "I'll find it."), "Fenwort"
+  roughly at the mere's island; with the herb on him, back to her. The others: the Alder's ford, the bridge post,
+  planks and rope then Splitrock's bridge, the hives then the big camp, the bog's first rag (none across the bog: the
+  rags are the way), the dell. Nyx's four marks get none (a riddle). A task of a region further on points at this
+  region's way north. Seen in play with a copy of his save: all three steps of the herb; the arrow on screen.
+
+## 2026-11-14: a hundred and fifty a region, the chase, hiding seen or unseen, real light in scenes
+
+All on the user's word of that morning (his answers to the questions in brackets).
+
+- **150 people a region by day, about 80 by night** ("with 60 I still travel and meet nobody; guards of a gate or a
+  bridge may stand, a camp keeps one or two, everyone else walks all over the map; make it 150, at night some 80";
+  each of the four regions, not the chapter). `WildwoodBuilder.Crowd`: `PeopleByDay` 150, `PeopleByNight` 80; about 70
+  more parties a region, 30 m apart at least, on long rounds (30 to 95 m out, three to five points); a quarter of the
+  people alone, three quarters in twos and threes ("75 % in twos and threes, 25 % alone"); enough go home at dusk to
+  leave 80. All 1340 legs of every round walked through the NavMesh in play: none bad (four spots on the no-go
+  list). Cost with 157 hunters alive: scripts 7.6 ms, path-finding 3 ms, drawing 15.5 ms a frame in the editor. Five
+  stars came within 20 s of one knock-out among them: the balance is his to judge.
+- **The chase** ("make the ones after me a little slower; they just decide not to follow any more: they must always
+  chase; if they sprint they run out of breath and stand"; 10 s sprint, 5 s standing). They no longer turn back 60 m
+  from where they started (`EnemyAI.NoLeash`). A man in a chase sprints 10 s at 95 % of his speed, stands winded 5 s,
+  jogs 10 s at 75 %, and round again (`HunterSenses.BreathShare`). Seen: shares 0.95, 0, 0.75 on men in a chase.
+  Out of sight long enough they still lose him, as before.
+- **A hiding place, seen or unseen** ("if they plainly saw me get in they know I'm there; if they had fallen back when
+  I got in, they don't"; within 15 m and seeing him). He may crawl in with the hunt after him (it was refused). A
+  pursuer who sees him from within 15 m knows: the first to reach the place has him out. Otherwise they go to where
+  they last saw him and lose him. Seen: going in unseen. Not seen: being dragged out.
+- **His mate notices** ("if two walk together and I take one, the other turns at once; those alone I can take unseen;
+  out of a group everyone turns"): a knock-out or a kill by the hero is seen by every man within 9 m
+  (`HunterSenses.MatesNotice`). Seen: a warden knocked out, the tracker 2 m off on him at once.
+- **Scenes at the real hour, with real light** ("in the scene it's much lighter though there's no fire or light: the
+  same hour as the game, and some light source"). The moon no longer lights a scene played at the game's own hour;
+  only the opening's own night keeps it (a scene with an hour of its own). In the dark, a scene's people carry
+  torches, and the hero his own light (or a faint one). Not watched in play.
+- **The fen fire**: the forest's people are let go the moment it catches and the three at the fire run at once
+  ("they just stand there with the fire on them"); peat burns 150 s and trees 130 s, and the fire's band goes on north
+  to the bog's edge ("it should burn much longer, and can burn a bigger piece"); the party's camp (tent, logs, stumps,
+  ring) is burnt black afterwards and stays so ("only burnt"). Not watched in play after these changes.
+- **Hiding marks from afar**: shown to 600 m (it was 140), the same size on screen.
+- **No drinking from the fen** ("drinking from the bog is nonsense: its mark walked me into the bog"): the fen's pools
+  and mere show no water mark. Three springs of clean water on firm ground instead (`WildwoodMap.FenSprings`: two
+  south of the bog, one north), on Nyx's map. Boiling at a hidden camp is still there.
+- **A light on a quick key, in every chapter** ("a torch or a lantern can go in quick slot 1 or 2: the key takes it
+  into my off hand, pressed again it puts it away; the slot only points at it, there is only ever the one torch").
+  `HeroInventory.QuickLight`. Seen: key 1 took the torch out and put it away; the slot kept pointing at it.
+- **The search zone** (the user: "at no stars everyone walks their own ways; at one star a few more gather round me,
+  they only guess that side; with every star more of them guess where I am and come, even from the far end of the
+  map: not attacking, just moving toward my spot; at four they know quite exactly, at five everyone knows; and a
+  second circle on the map that closes with the stars"; his choices: wide at first, the zone follows by the stars,
+  the people drawn from the whole region). A circle the hunt believes he is somewhere inside (never its middle):
+  radius 150, 100, 60, 30, 10 m at one to five stars; it moves after him every 60, 40, 20, 10, 5 s, and stays put
+  while he lies hidden (`WildwoodManager.Zone`, `StarTiers.ZoneRadius`, `ZoneShare`, `ZoneEvery`). Each walking party
+  of the region has a lot from 0 to 1, and while the stars' share (15, 30, 50, 75, 100 %) is above it, the party
+  leaves its round, steps out for the circle at a brisk walk and combs it like searchers; when the stars fall it goes
+  back to its round (`HunterPatrol.draw`, `CalledToTheZone`). Posted guards stay at their posts. The searchers the
+  stars send, and the word that reaches them from three stars, are as before. Nyx's map shows the circle as a dark
+  ring beside his own red one. Seen in play: at two stars 63 of 149 walking people called, one from 667 m off; at
+  five, all 145 not already fighting; the ring on the map.
+- **The day's work played through** (the user: "now test that what we made today works"; the editor muted for it, by
+  his new rule). Seen working: the search zone at one star (150 m, 17 of 149 called), two (63 of 149) and five (all);
+  dragged out of a hiding place by an archer who saw him go in from 9 m; a knocked-out warden's pockets (waterskin,
+  torch, all four pieces of gear), a tracker's (meat, fish, waterskin, torch, lantern); the gear's word on putting
+  the fourth piece on; no water mark at a fen pool, one at a fen spring, and its window (drink, fill); the fen fire's
+  scene by night, lit by the party's fire and torches; a real tracker 16 m from the camp 86 m off when the scene
+  ended; 3461 cells alight 84 s in, right across and north to the bog's edge; the camp's ring, logs, tent and stumps
+  burnt black; Varek's scene in the old wood by night, lit by his own torch.
+- **Found by it, and mended: no crown ever faded.** The trees' shader (`Ashvale/Wind Lit`) writes depth and never
+  blends, so the see-through copy `ForestStand` draws of a crown between the camera and the hero was as solid as the
+  tree: in every region. Under the old wood's great trees he could not be seen at all. The copy is drawn with the
+  plain lit shader now; a crown is taken as half as wide again as its radius; and a great crown, many boughs over
+  one another, is drawn much thinner (6 % against 22 %). Seen: at the old wood's start he stands clear under an
+  ancient tree.
+- Hiding marks now show to 1000 m (one of twelve was past 600).
+- Not settled by the test: three and four stars could not be held long enough to count (a sighting took them to
+  five); the leash could not be staged by moving the hero in jumps (he breaks their line of sight), only seen in the
+  earlier run, where wardens came on from 140 and 220 m.

@@ -28,6 +28,11 @@ namespace Ashvale.Wildwood
         public bool searcher;
         /// <summary>Goes at its full pace even while idle (the bear after the honey).</summary>
         public bool hurry;
+        /// <summary>His party's lot, 0..1 (the same for all of a party; below 0: never called, a posted guard or a
+        /// searcher). While the stars' share (<see cref="StarTiers.ZoneShare"/>) is above it, his party leaves its round
+        /// and makes for the circle the hunt believes the hero is in (<see cref="WildwoodManager.ZoneCentre"/>).</summary>
+        public float draw = -1f;
+        bool inZone; int zoneStamp = -1; float zoneFar;
 
         const float WalkShare = 0.42f, Think = 0.5f;
 
@@ -78,7 +83,7 @@ namespace Ashvale.Wildwood
             if (ai == null || ai.IsDead || !ai.enabled || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
             if (!ai.IsIdle) { ai.IdleSpeedShare = 1f; return; }
             bool fleeing = mode == Mode.Flee && Time.time < fleeUntil;
-            ai.IdleSpeedShare = fleeing || hurry ? 1f : WalkShare;
+            ai.IdleSpeedShare = fleeing || hurry ? 1f : inZone && zoneFar > 0f ? ZoneWalkShare : WalkShare;
             if (!fleeing && senses != null && senses.Awareness >= 0.45f)
             {
                 // something caught his eye or ear: he stops and looks
@@ -91,6 +96,7 @@ namespace Ashvale.Wildwood
             ai.SetHome(transform.position);
             bool arrived = !agent.pathPending && (!agent.hasPath || agent.remainingDistance <= agent.stoppingDistance + 0.6f);
             var wm = WildwoodManager.Current;
+            CalledToTheZone(wm);
             switch (mode)
             {
                 case Mode.Post:
@@ -134,6 +140,36 @@ namespace Ashvale.Wildwood
                     if (away.sqrMagnitude < 0.01f) { var r2 = Random.insideUnitCircle; away = new Vector3(r2.x, 0f, r2.y); }
                     Go(transform.position + away.normalized * 10f);
                     break;
+            }
+        }
+
+        /// <summary>On the way to the circle he steps out (a brisk walk, not a run): he has somewhere to be.</summary>
+        public const float ZoneWalkShare = 0.7f;
+
+        /// <summary>Is a party with this lot called at these stars (plain rule, for the tests)?</summary>
+        public static bool Called(float draw, int stars) => draw >= 0f && draw < StarTiers.ZoneShare(stars);
+
+        /// <summary>The stars call his party in, or let it go back to its round.</summary>
+        void CalledToTheZone(WildwoodManager wm)
+        {
+            if (searcher || draw < 0f || !StarTiers.On || wm == null || wm.Search == null || mode == Mode.Flee || mode == Mode.Post) return;
+            bool called = wm.ZoneOn && Called(draw, wm.Search.Stars);
+            if (called)
+            {
+                Vector3 to = wm.ZoneCentre - transform.position; to.y = 0f;
+                zoneFar = to.magnitude > wm.ZoneRadius + 15f ? 1f : 0f;
+                if (inZone && zoneStamp == wm.ZoneStamp) return;
+                inZone = true; zoneStamp = wm.ZoneStamp;
+                // somewhere in the circle, each party its own spot; from there they comb outward like searchers
+                SearchAround(Around(wm.ZoneCentre, wm.ZoneRadius * 0.6f), Mathf.Min(14f, wm.ZoneRadius));
+                if (senses != null && senses.nose) FollowTrail();
+                Go(center);
+            }
+            else if (inZone)
+            {
+                inZone = false; zoneFar = 0f; zoneStamp = -1;
+                if (senses != null && senses.nose) { SearchAround(route != null ? route[0] : transform.position); FollowTrail(); }
+                else if (route != null) { mode = Mode.Route; pauseUntil = 0f; Go(route[leg % route.Length]); }
             }
         }
 

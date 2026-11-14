@@ -31,7 +31,7 @@ namespace Ashvale.World
         Light lampLight;
         int next;
         bool back;
-        float seed, nextSound;
+        float seed;
         bool wagon;
 
         void Start()
@@ -110,12 +110,7 @@ namespace Ashvale.World
             }
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), (wagon ? 45f : 120f) * Time.deltaTime);
             transform.position = Vector3.MoveTowards(transform.position, new Vector3(to.x, transform.position.y, to.z), speed * Time.deltaTime);
-            if (wagon && Time.time >= nextSound)
-            {
-                nextSound = Time.time + 0.55f;
-                Audio.AudioDirector.Play(Audio.SfxKind.StepDirt, 0.35f, 0.7f, transform.position);   // hooves on the road
-                if (Random.value < 0.25f) Audio.AudioDirector.Play(Audio.SfxKind.Creak, 0.25f, 0.9f, transform.position);   // the wheels
-            }
+            // (no hooves, no wheels: the title has the forest's own sounds and nothing else: the user, 2026-11-13)
         }
     }
 }

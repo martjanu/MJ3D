@@ -52,6 +52,117 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void TheTitleRidesLowOverTheRoad_AndTheForestFindsItsPathsQuickly()
+        {
+            // the user, 2026-11-13: "closer to the ground": over the road's own line, a few metres up, all the way
+            for (float t = 0f; t < 900f; t += 37f)
+            {
+                Ashvale.World.WildwoodTitleView.Drift(t, out var eye, out var look);
+                Assert.AreEqual(Ashvale.World.WildwoodTitleView.Height, eye.y, 0.001f);
+                Assert.LessOrEqual(Ashvale.World.WildwoodTitleView.Height, 8f, "low: among the trees, not over them");
+                Assert.AreEqual(Ashvale.World.WildwoodTitleView.RoadX(eye.z), eye.x, 0.001f, "over the road's middle");
+                Assert.Greater(look.z, eye.z, "looking on along the road");
+                Assert.LessOrEqual(eye.z, Ashvale.World.WildwoodTitleView.StartZ + Ashvale.World.WildwoodTitleView.DriftLength + 0.01f);
+            }
+            // the warden's gear: nobody sees through it while no star is up, however near; with one up, from close by
+            Assert.IsFalse(WildTasks.SeenThrough(0.5f, 0f));
+            Assert.IsFalse(WildTasks.SeenThrough(0.5f, 0.9f));
+            Assert.IsTrue(WildTasks.SeenThrough(3f, 1f));
+            Assert.IsFalse(WildTasks.SeenThrough(6f, 3f));
+            Assert.AreEqual(3, WildTasks.PiecesWorn(WildTasks.WardenGear[0], "item_padded_tunic", WildTasks.WardenGear[2], WildTasks.WardenGear[3]));
+            Assert.IsNotNull(WildTasks.GearWord(3, 4)); Assert.IsNotNull(WildTasks.GearWord(4, 3));
+            Assert.IsNull(WildTasks.GearWord(2, 3)); Assert.IsNull(WildTasks.GearWord(4, 4));
+            // the arrow of a tracked task: to her first; once she's asked, roughly to the island; with the herb, back to her
+            System.Func<string, bool> none = _ => false;
+            Assert.IsTrue(WildWay.Where(WildTasks.QEel, none, none, -300f, out int wr, out Vector2 wat, out string wt, out bool wrough));
+            Assert.AreEqual(WildwoodStory.Marsh, wr); Assert.AreEqual(WildwoodMap.EelHut, wat); Assert.IsFalse(wrough);
+            Assert.IsTrue(WildWay.Where(WildTasks.QEel, f => f == WildWay.HerbAsked, none, -300f, out wr, out wat, out wt, out wrough));
+            Assert.AreEqual(WildwoodMap.SnakeIsland, wat); Assert.IsTrue(wrough, "roughly: he still has to look");
+            Assert.IsTrue(WildWay.Where(WildTasks.QEel, f => f == WildWay.HerbAsked, i => i == WildTasks.Fenwort, -300f, out wr, out wat, out wt, out wrough));
+            Assert.AreEqual(WildwoodMap.EelHut, wat, "back to her with it"); Assert.IsFalse(wrough);
+            Assert.IsFalse(WildWay.Where(WildTasks.QEel, f => f == WildTasks.HerbGiven, none, -300f, out wr, out wat, out wt, out wrough));
+            Assert.IsFalse(WildWay.Where(WildTasks.QBog, none, none, 20f, out wr, out wat, out wt, out wrough), "no arrow across the bog: the rags are the way");
+            Assert.AreEqual(WildWay.Rough, WildWay.Off(WildTasks.QEel).magnitude, 0.01f);
+            Assert.AreEqual(WildWay.Off(WildTasks.QEel), WildWay.Off(WildTasks.QEel));
+            // the search zone: none at no stars; with every star a smaller circle, more of the region called, sooner
+            Assert.AreEqual(0f, StarTiers.ZoneRadius(0), 0.001f); Assert.AreEqual(0f, StarTiers.ZoneShare(0), 0.001f);
+            for (int st = 2; st <= 5; st++)
+            {
+                Assert.Less(StarTiers.ZoneRadius(st), StarTiers.ZoneRadius(st - 1));
+                Assert.Greater(StarTiers.ZoneShare(st), StarTiers.ZoneShare(st - 1));
+                Assert.Less(StarTiers.ZoneEvery(st), StarTiers.ZoneEvery(st - 1));
+            }
+            Assert.AreEqual(1f, StarTiers.ZoneShare(5), 0.001f, "at five everyone comes");
+            Assert.IsTrue(HunterPatrol.Called(0.1f, 1)); Assert.IsFalse(HunterPatrol.Called(0.2f, 1));
+            Assert.IsTrue(HunterPatrol.Called(0.2f, 2)); Assert.IsFalse(HunterPatrol.Called(-1f, 5), "a posted guard stays at his post");
+            // a chase: he sprints, stands winded, jogs, and round again; never faster than his own speed
+            Assert.AreEqual(HunterSenses.SprintShare, HunterSenses.BreathShare(3f), 0.001f);
+            Assert.AreEqual(0f, HunterSenses.BreathShare(12f), 0.001f, "winded: he stands");
+            Assert.AreEqual(HunterSenses.JogShare, HunterSenses.BreathShare(18f), 0.001f);
+            Assert.AreEqual(HunterSenses.SprintShare, HunterSenses.BreathShare(26f), 0.001f, "his breath back");
+            Assert.Less(HunterSenses.SprintShare, 1f);
+            // a hiding place: known to a man who sees him go in from close by, to nobody else
+            Assert.IsTrue(HidingPlace.Known(true, 10f));
+            Assert.IsFalse(HidingPlace.Known(true, 20f));
+            Assert.IsFalse(HidingPlace.Known(false, 3f));
+            Assert.AreEqual(3, WildwoodMap.Springs(WildwoodStory.Marsh).Length, "the fen has clean water of its own");
+            Assert.GreaterOrEqual(HidingMark.ShowWithin, 500f);
+            // caught in a torch's light: by night, within its circle, only a man who carries one
+            Assert.IsTrue(HunterSenses.InTorchLight(true, 23f, 6f));
+            Assert.IsFalse(HunterSenses.InTorchLight(true, 23f, 9f));
+            Assert.IsFalse(HunterSenses.InTorchLight(true, 13f, 3f), "not by day");
+            Assert.IsFalse(HunterSenses.InTorchLight(false, 23f, 3f), "a hound carries no torch");
+            Assert.Greater(HunterSenses.WhistleHeard, HunterSenses.TorchLight * 4f);
+            Assert.AreEqual(5f, HunterSenses.HoundStandOff, 0.001f);
+            // the fen fire runs in fans of fingers right across the band: every fan's root burns, the same seed gives
+            // the same fire, more lane than fire, and a man can walk from its south edge to its north on ground that
+            // never burns (a lane right through)
+            const int fw = 300, fd = 38;
+            var fingers = FireGrid.Fingers(fw, fd, 7303, 150, 4, out int[] spots);
+            Assert.GreaterOrEqual(spots.Length, 9, "fans right across");
+            Assert.AreEqual(4 * fw + 150, spots[0], 6, "the torch's own fan first");
+            foreach (int sp in spots) Assert.IsTrue(fingers[sp]);
+            CollectionAssert.AreEqual(fingers, FireGrid.Fingers(fw, fd, 7303, 150, 4, out _), "the same seed, the same fire");
+            int burns = 0; foreach (bool f in fingers) if (f) burns++;
+            Assert.Greater(burns, fw * fd / 8, "a great deal of fire");
+            Assert.Less(burns, fw * fd / 2, "more lane than fire");
+            var reach = new bool[fw * fd]; var queue = new System.Collections.Generic.Queue<int>();
+            for (int x = 0; x < fw; x++) if (!fingers[x]) { reach[x] = true; queue.Enqueue(x); }
+            int lanesOut = 0;
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue(), x = i % fw, z = i / fw;
+                foreach (int j in new[] { x > 0 ? i - 1 : -1, x < fw - 1 ? i + 1 : -1, z > 0 ? i - fw : -1, z < fd - 1 ? i + fw : -1 })
+                    if (j >= 0 && !fingers[j] && !reach[j]) { reach[j] = true; queue.Enqueue(j); }
+            }
+            for (int x = 20; x < fw - 20; x++) if (reach[(fd - 1) * fw + x]) lanesOut++;
+            Assert.Greater(lanesOut, 20, "lanes come out at the north");
+            Assert.Greater(FireGrid.BurnTime(Fuel.Peat), 120f);
+            Assert.Greater(FenTasks.BogBiteEvery, 1f, "the bog bites once a moment, not every frame");
+            Assert.LessOrEqual(FenFire.SmokeReach, 20f);
+            // the full moon rises and sets: no switch (06:00 was dark at once)
+            Assert.AreEqual(0f, StarTiers.MoonStrength(4, 19f), 0.001f);
+            Assert.AreEqual(1f, StarTiers.MoonStrength(4, 23f), 0.001f);
+            Assert.AreEqual(1f, StarTiers.MoonStrength(5, 6f), 0.001f, "still up at dawn: the sun takes over from it");
+            Assert.Less(StarTiers.MoonStrength(5, 9f), 0.5f);
+            Assert.AreEqual(0f, StarTiers.MoonStrength(5, 9.5f), 0.001f);
+            Assert.AreEqual(0f, StarTiers.MoonStrength(5, 23f), 0.001f, "the next night is black");
+            // a long message stays up longer; a short one as it did
+            Assert.AreEqual(3f, Ashvale.UI.Toasts.Lifetime(3f, 40), 0.001f);
+            Assert.Greater(Ashvale.UI.Toasts.Lifetime(3f, 160), 6f);
+            Assert.LessOrEqual(Ashvale.UI.Toasts.Lifetime(3f, 4000), 9f);
+            // "for some reason fatigue doesn't go down": he tires in Chapter VII's wood, not in the hamlet, not in Chapter IX
+            Assert.IsTrue(WildwoodManager.WildwoodTires(true, WildwoodStory.Road));
+            Assert.IsTrue(WildwoodManager.WildwoodTires(true, WildwoodStory.OldForest));
+            Assert.IsFalse(WildwoodManager.WildwoodTires(true, WildwoodStory.Village));
+            Assert.IsFalse(WildwoodManager.WildwoodTires(false, WildwoodStory.Pines));
+            Assert.AreEqual(0.5f, WildwoodManager.TiringScale(720f, 1440f), 0.001f, "rested to collapsing in one day");
+            Assert.AreEqual(1f, WildwoodManager.TiringScale(720f, 300f), 0.001f, "never faster than the usual");
+            // "I loaded my save and can't walk": one unreachable beast's search must not hold the hero's own click up
+            Assert.GreaterOrEqual(WildwoodManager.PathIterations, 2000);
+        }
+
+        [Test]
         public void ANewRegion_KeepsHalf_AndStartsItsPeakOver()
         {
             var s = Fresh(4f);
@@ -304,6 +415,23 @@ namespace Ashvale.Tests
             Assert.IsFalse(RegionExit.StarsRefuse(0, true)); Assert.IsFalse(RegionExit.StarsRefuse(3, false), "Chapter IX's flight goes on with its stars");
             // hunted, he doesn't mend (Chapter VII only)
             Assert.IsTrue(WildwoodManager.HealthHeldBack(1, true)); Assert.IsFalse(WildwoodManager.HealthHeldBack(0, true)); Assert.IsFalse(WildwoodManager.HealthHeldBack(4, false));
+            // the moon is full one night in six, and the same night before and after midnight
+            int fulls = 0; for (int d = 1; d <= 60; d++) if (StarTiers.FullMoonNight(d, 22f)) fulls++;
+            Assert.AreEqual(60 / StarTiers.MoonCycle, fulls);
+            for (int d = 1; d <= 12; d++) Assert.AreEqual(StarTiers.FullMoonNight(d, 23f), StarTiers.FullMoonNight(d + 1, 2f), "one night, either side of midnight: day " + d);
+            // by its light a hunter sees further than on a black night, and no further than by day
+            float black = Stealth.SightRange(18f, 1f, 0f, false, false, false);
+            Stealth.Moonlight = 1f;
+            float moonlit = Stealth.SightRange(18f, 1f, 0f, false, false, false), noon = Stealth.SightRange(18f, 12f, 0f, false, false, false);
+            Stealth.Moonlight = 0f;
+            Assert.Greater(moonlit, black); Assert.Less(moonlit, noon);
+            // the wood's black hours: none by day or at dusk, full black through the night, eased at both ends
+            Assert.AreEqual(0f, Ashvale.World.DayNightLighting.OwnBlackness(12f, 20.5f, 5.5f)); Assert.AreEqual(0f, Ashvale.World.DayNightLighting.OwnBlackness(19f, 20.5f, 5.5f));
+            Assert.AreEqual(1f, Ashvale.World.DayNightLighting.OwnBlackness(23f, 20.5f, 5.5f)); Assert.AreEqual(1f, Ashvale.World.DayNightLighting.OwnBlackness(3f, 20.5f, 5.5f));
+            Assert.AreEqual(0f, Ashvale.World.DayNightLighting.OwnBlackness(6f, 20.5f, 5.5f));
+            float easing = Ashvale.World.DayNightLighting.OwnBlackness(20f, 20.5f, 5.5f); Assert.Greater(easing, 0f); Assert.Less(easing, 1f);
+            // the mark over something to eat shows only near it
+            Assert.AreEqual(0f, ForageMark.Strength(ForageMark.ShowWithin + 1f)); Assert.AreEqual(1f, ForageMark.Strength(5f));
             // the four marks stand in four different quarters of the old wood
             for (int i = 0; i < WildwoodMap.Marks.Length; i++)
                 for (int j = i + 1; j < WildwoodMap.Marks.Length; j++)

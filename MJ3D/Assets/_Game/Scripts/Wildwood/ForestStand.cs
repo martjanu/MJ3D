@@ -43,7 +43,7 @@ namespace Ashvale.Wildwood
         public float drawRange = 150f;
 
         const int S = StandData.Stride;
-        const float ChunkSize = 32f, Real = 46f, CoverReal = 26f, FadeAlpha = 0.22f, FadeSpeed = 3.5f;
+        const float ChunkSize = 32f, Real = 46f, CoverReal = 26f, FadeAlpha = 0.22f, FadeSpeed = 3.5f, FadeReach = 1.5f, BigCrownAlpha = 0.06f;
 
         class Chunk
         {
@@ -147,6 +147,7 @@ namespace Ashvale.Wildwood
             var hero = Hero.Current;
             var cam = Camera.main;
             if (hero != null && (hero.transform.position - realAt).sqrMagnitude > 16f) MakeReal(hero.transform.position);
+            if (hero != null && (dropSolid.Count > 0 || dropCover.Count > 0 || want.Count > 0)) Settle(hero.transform.position);
             if (cam != null && hero != null) Fade(cam.transform.position, hero.transform.position + Vector3.up * 1.2f);
             if (dirty.Count > 0) { foreach (var c in dirty) Fill(c); dirty.Clear(); }
             if (cam == null || chunks == null) return;
@@ -201,19 +202,49 @@ namespace Ashvale.Wildwood
                 }
         }
 
+        // what MakeReal found to do, done a few a frame by Settle: switching dozens of colliders on and off in the one
+        // frame he crossed a 4 m line was a short hitch every few steps (the user, 2026-11-12: "it lags as I walk")
+        readonly Queue<int> dropSolid = new Queue<int>(), dropCover = new Queue<int>(), want = new Queue<int>();
+        /// <summary>How many colliders are switched in a frame.</summary>
+        public const int SettlePerFrame = 6;
+
         void MakeReal(Vector3 hero)
         {
             realAt = hero;
             // let go of what he has left behind
-            fadeKeys.Clear();
-            foreach (var kv in solids) if ((World(kv.Key) - hero).sqrMagnitude > (Real + 8f) * (Real + 8f)) fadeKeys.Add(kv.Key);
-            foreach (int i in fadeKeys) { var g = solids[i]; solids.Remove(i); g.SetActive(false); (kinds[KindOf(i)].trunk > 0f ? trunkPool : boxPool).Push(g); }
-            fadeKeys.Clear();
-            foreach (var kv in covers) if ((World(kv.Key) - hero).sqrMagnitude > (CoverReal + 8f) * (CoverReal + 8f)) fadeKeys.Add(kv.Key);
-            foreach (int i in fadeKeys) { var c = covers[i]; covers.Remove(i); c.gameObject.SetActive(false); coverPool.Push(c.gameObject); }
-
+            dropSolid.Clear(); dropCover.Clear(); want.Clear();
+            foreach (var kv in solids) if ((World(kv.Key) - hero).sqrMagnitude > (Real + 8f) * (Real + 8f)) dropSolid.Enqueue(kv.Key);
+            foreach (var kv in covers) if ((World(kv.Key) - hero).sqrMagnitude > (CoverReal + 8f) * (CoverReal + 8f)) dropCover.Enqueue(kv.Key);
             Near(hero, Real);
-            foreach (int i in scratch)
+            // nearest first: what he is about to walk into is solid before what stands at the edge of the ring
+            scratch.Sort((a, b) => (World(a) - hero).sqrMagnitude.CompareTo((World(b) - hero).sqrMagnitude));
+            foreach (int i in scratch) want.Enqueue(i);
+        }
+
+        void Settle(Vector3 hero)
+        {
+            int done = 0;
+            // what is right beside him can't wait a frame
+            while (want.Count > 0 && (done < SettlePerFrame || (World(want.Peek()) - hero).sqrMagnitude < 36f)) { if (Make(want.Dequeue(), hero)) done++; }
+            while (done < SettlePerFrame && dropSolid.Count > 0)
+            {
+                int i = dropSolid.Dequeue();
+                if (!solids.TryGetValue(i, out var g) || (World(i) - hero).sqrMagnitude <= (Real + 8f) * (Real + 8f)) continue;
+                solids.Remove(i); g.SetActive(false); (kinds[KindOf(i)].trunk > 0f ? trunkPool : boxPool).Push(g); done++;
+            }
+            while (done < SettlePerFrame && dropCover.Count > 0)
+            {
+                int i = dropCover.Dequeue();
+                if (!covers.TryGetValue(i, out var c) || (World(i) - hero).sqrMagnitude <= (CoverReal + 8f) * (CoverReal + 8f)) continue;
+                covers.Remove(i); c.gameObject.SetActive(false); coverPool.Push(c.gameObject); done++;
+            }
+        }
+
+        /// <summary>The item's collider and cover, if it has none yet and he is still near it. True when something was switched on.</summary>
+        bool Make(int i, Vector3 hero)
+        {
+            bool made = false;
+            if ((World(i) - hero).sqrMagnitude > (Real + 4f) * (Real + 4f)) return false;
             {
                 var kind = kinds[KindOf(i)];
                 float sc = ScaleOf(i);
@@ -234,6 +265,7 @@ namespace Ashvale.Wildwood
                     else { var bc = g.GetComponent<BoxCollider>(); bc.size = kind.solid * sc; bc.center = new Vector3(0f, kind.solid.y * sc * 0.5f, 0f); }
                     g.SetActive(true);
                     solids[i] = g;
+                    made = true;
                 }
                 if (kind.cover > 0f && !covers.ContainsKey(i) && (World(i) - hero).sqrMagnitude <= CoverReal * CoverReal)
                 {
@@ -255,8 +287,10 @@ namespace Ashvale.Wildwood
                     g.transform.position = World(i);
                     g.SetActive(true);
                     covers[i] = c;
+                    made = true;
                 }
             }
+            return made;
         }
 
         // ----------------------------------------------------------------- the crowns between the camera and the hero
@@ -276,7 +310,10 @@ namespace Ashvale.Wildwood
                     float sc = ScaleOf(i);
                     Vector3 crown = World(i) + Vector3.up * kind.crownY * sc;
                     float t = Mathf.Clamp(Vector3.Dot(crown - cam, line), 0f, len - 1.5f);
-                    if ((cam + line * t - crown).sqrMagnitude < kind.crownRadius * sc * kind.crownRadius * sc) wanted.Add(i);
+                    // (half as wide again as the crown's own radius: a crown is no ball, and the old wood's great trees hid
+                    // him whole under boughs that reach past it; seen 2026-11-14 at the old wood's start)
+                    float reach = kind.crownRadius * sc * FadeReach;
+                    if ((cam + line * t - crown).sqrMagnitude < reach * reach) wanted.Add(i);
                 }
             }
             foreach (int i in wanted) if (!fade.ContainsKey(i)) { fade[i] = 1f; dirty.Add(chunks[Index(items[i * S], items[i * S + 2])]); }
@@ -310,7 +347,11 @@ namespace Ashvale.Wildwood
                     var g = ghosts[k][s];
                     if (g == null) continue;
                     var col = kind.materials[s].HasProperty(BaseColorId) ? kind.materials[s].GetColor(BaseColorId) : Color.white;
-                    col.a = kv.Value;
+                    // a great crown is many boughs one over another: at the usual see-through share eight layers of it
+                    // were as good as solid, and the old wood's trees hid him whole (seen 2026-11-14). The bigger the
+                    // crown, the thinner it is drawn
+                    float big = Mathf.InverseLerp(3.5f, 6f, kind.crownRadius * ScaleOf(kv.Key));
+                    col.a = Mathf.Lerp(1f, Mathf.Lerp(FadeAlpha, BigCrownAlpha, big), Mathf.InverseLerp(1f, FadeAlpha, kv.Value));
                     block.SetColor(BaseColorId, col);
                     var rp = new RenderParams(g) { matProps = block, layer = gameObject.layer, receiveShadows = false, shadowCastingMode = ShadowCastingMode.Off, worldBounds = new Bounds(m.GetColumn(3), Vector3.one * 40f) };
                     Graphics.RenderMesh(rp, kind.mesh, s, m);
@@ -323,6 +364,10 @@ namespace Ashvale.Wildwood
         {
             if (src == null) return null;
             var g = new Material(src) { name = src.name + " (ghost)" };
+            // the trees' own shader (Ashvale/Wind Lit) writes depth and never blends: a ghost made of it was as solid as
+            // the tree, and no crown ever faded (found 2026-11-14 under the old wood's great trees). The ghost is drawn
+            // with the plain lit shader instead: it stands still while it is see-through, which nobody will notice
+            if (src.shader != null && src.shader.name == "Ashvale/Wind Lit" && Core.ShaderLibrary.Lit != null) g.shader = Core.ShaderLibrary.Lit;
             g.SetFloat("_Surface", 1f);
             g.SetFloat("_Blend", 0f);
             g.SetOverrideTag("RenderType", "Transparent");

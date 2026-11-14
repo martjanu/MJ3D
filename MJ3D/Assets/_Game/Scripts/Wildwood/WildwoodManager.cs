@@ -72,14 +72,29 @@ namespace Ashvale.Wildwood
             Current = this;
             regions = GetComponentsInChildren<WildwoodRegion>(true);
             Director = GetComponent<SearchDirector>();
+            pathIterationsBefore = UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame;
+            UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = PathIterations;
         }
+
+        /// <summary>How much path-finding the forest does in a frame. Unity's own 100 steps a frame is one queue for
+        /// everybody: on ground this wide, one beast asking the way to somewhere it can't reach (across Splitrock) searched
+        /// the whole region first, hundreds of frames of it, and the hero's own click waited behind it: he stood still
+        /// (the user, 2026-11-13: "I loaded my save and can't walk"; it was night, the wolves were out). Measured: 0.6 ms
+        /// a frame with this.</summary>
+        public const int PathIterations = 5000;
+        int pathIterationsBefore = 100;
 
         void OnDestroy()
         {
             if (Current == this) Current = null;
+            UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = pathIterationsBefore;
+            WildWay.Clear();
+            if (StarTiers.On) { Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f; }
             Survival.HeroDesertNeeds.ThirstOnly = false;
             AI.EnemyAI.GlobalDamageMultiplier = 1f;
             Combat.Projectile.HugGround = false;
+            if (StarTiers.On) { World.DayNightLighting.FullMoon = 0f; }
+            Stealth.Moonlight = 0f;
             if (Hero.Current != null) Hero.Current.NoHealthRegen = false;
         }
 
@@ -181,9 +196,29 @@ namespace Ashvale.Wildwood
             LastKnownTime = 0f;
             if (Director != null) Director.RegionBegan(ActiveRegion);
             Combat.Projectile.HugGround = ActiveRegion != null && ActiveRegion.terrain != null;   // on the hills arrows and spells follow the ground
+            Tiring(region);
             WaterEdge.Ensure(transform);       // drinking at any water he comes to
             ForageSpot.WatchWhatHeEats();      // (the pale caps)
         }
+
+        /// <summary>On the run he tires (the user, 2026-11-13: "for some reason fatigue doesn't go down"): the forest
+        /// counted as a town, where tiredness only ever mends, so his energy stood at full and the hiding places' sleep
+        /// was for nothing. In Chapter VII's four regions he tires as in the Pit (rested to collapsing in about one of
+        /// the game's days: <see cref="TiringScale"/>), and only sleep gives it back: a hiding place, a hidden camp, a
+        /// hut. Not in Nyx's hamlet, and not on Chapter IX's roads (as they were).</summary>
+        void Tiring(int region)
+        {
+            bool on = WildwoodTires(StarTiers.On, region);
+            Survival.HeroSurvival.NoRestHere = on;
+            var s = GameSession.Current;
+            var surv = Hero.Current != null ? Hero.Current.GetComponent<Survival.HeroSurvival>() : null;
+            Survival.HeroSurvival.FatigueRateScale = on && surv != null && s != null && s.Clock != null ? TiringScale(surv.SecondsToCollapse, s.Clock.DayLengthSeconds) : 1f;
+        }
+
+        /// <summary>He tires here (plain rule, for the tests): Chapter VII, in the wood itself.</summary>
+        public static bool WildwoodTires(bool chapterSeven, int region) => chapterSeven && region >= WildwoodStory.Road && region < WildwoodStory.Village;
+        /// <summary>How fast against the usual: from rested to collapsing in about one day of the game's clock.</summary>
+        public static float TiringScale(float secondsToCollapse, float dayLengthSeconds) => Mathf.Clamp(secondsToCollapse / Mathf.Max(60f, dayLengthSeconds), 0.1f, 1f);
 
         void PlaceAtStart()
         {
@@ -230,12 +265,91 @@ namespace Ashvale.Wildwood
                 }
             }
             seenFlag = false; firstSightFlag = false; InCover = false;
+            Moon(s);
+            Hints(hero);
+            GearWord(hero);
+            WildWay.Tick(this);   // the arrow to a task he has chosen to follow (J)
             // hunted, he doesn't mend (the user, 2026-11-10: "with stars on me, my health doesn't come back"): Chapter VII only
             if (hero != null) hero.NoHealthRegen = HealthHeldBack(Search.Stars, StarTiers.On);
             WordGetsRound(hero);
+            Zone(hero);
             if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
             if (Time.frameCount % 15 == 0) Persist();
         }
+
+        bool moonWas, moonKnown;
+        float moonLight, realMoon;   // what lights the night (a scene's moon too), and the moon the hunters see by
+        /// <summary>Chapter VII's nights are black, but for the full moon's (one night in <see cref="StarTiers.MoonCycle"/>):
+        /// then the wood is silver, and anyone looking sees far. He's told as it rises.</summary>
+        void Moon(GameSession s)
+        {
+            if (!StarTiers.On || s == null || s.Clock == null) return;
+            float hour = s.Clock.Hour;
+            bool night = hour >= 19f || hour < 6f;
+            bool full = night && StarTiers.FullMoonNight(s.Clock.Day, hour);
+            // a scene by night is lit as by a full moon whatever the night: black nights left "Across the River" a black
+            // screen with two torches in it (seen 2026-11-13). The hunters' sight keeps to the real moon
+            // (only a scene with an hour of its own, the opening's night: a scene played at the real hour is as dark as
+            // the night round it, and its people carry torches: the user, 2026-11-14, "it's much lighter in the scene
+            // though there's no fire or light: the scene must be the same hour, with real light sources")
+            bool scene = Cinematics.Cutscene.Active && World.DayNightLighting.OverrideHour >= 0f;
+            if (scene) moonLight = Mathf.MoveTowards(moonLight, 1f, Time.unscaledDeltaTime * 4f);
+            // (the moon comes up through the evening and stays until daylight has taken over: no switch at 06:00)
+            float moon = StarTiers.MoonStrength(s.Clock.Day, hour);
+            if (!scene) moonLight = Mathf.MoveTowards(moonLight, moon, Time.deltaTime * (moonLight > realMoon + 0.01f && moonLight > moon ? 1.5f : 0.2f));
+            realMoon = Mathf.MoveTowards(realMoon, moon, Time.deltaTime * 0.2f);
+            World.DayNightLighting.FullMoon = moonLight;
+            Stealth.Moonlight = realMoon;
+            // a game loaded into a full-moon night says so too, a moment after he's in (the user, 2026-11-13, in a bright
+            // night with shadows: "why is it so light at night?": nothing had told him the moon was full)
+            if (!moonKnown) { if (Time.timeSinceLevelLoad < 4f || scene) return; moonKnown = true; moonWas = false; }
+            if (moonKnown && full && !moonWas && !Cinematics.Cutscene.Active)
+                UIMessageEvent.Show("A full moon tonight. The wood is silver, and you can see your way: so can everyone looking for you.", new Color(0.75f, 0.82f, 1f));
+            if (moonKnown && !full && night && moonWas == false && hour >= 20.5f && hour < 20.6f && !saidBlack)
+            { saidBlack = true; UIMessageEvent.Show("No moon tonight. Under the trees you can't see your own hand: a light shows the way, and shows you.", new Color(0.7f, 0.74f, 0.85f)); }
+            if (hour > 7f && hour < 19f) saidBlack = false;
+            moonWas = full; moonKnown = true;
+        }
+        bool saidBlack;
+
+        float nextHint;
+        int gearWas = -1; float nextGear;
+        /// <summary>He's told when the warden's gear starts to work and when it stops (<see cref="WildTasks.GearWord"/>).</summary>
+        void GearWord(Hero hero)
+        {
+            if (hero == null || !hero.IsAlive || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing || Time.time < nextGear) return;
+            nextGear = Time.time + 0.5f;
+            int now = WildTasks.PiecesWornNow;
+            if (gearWas < 0)
+            {
+                if (Time.timeSinceLevelLoad < 6f) return;
+                gearWas = now;
+                if (now > 0 && now < 4) UIMessageEvent.Show(WildTasks.GearPartWord, new Color(0.9f, 0.8f, 0.6f));
+                return;
+            }
+            string word = WildTasks.GearWord(gearWas, now);
+            gearWas = now;
+            if (word != null) UIMessageEvent.Show(word, new Color(0.9f, 0.8f, 0.6f));
+        }
+
+        /// <summary>How he keeps himself fed and watered out here, said once each when it first matters (the user,
+        /// 2026-11-12: "make it clear how to get water and food").</summary>
+        void Hints(Hero hero)
+        {
+            if (!StarTiers.On || hero == null || !hero.IsAlive || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing || Time.time < nextHint) return;
+            nextHint = Time.time + 3f;
+            if (!WildwoodStory.Has(WaterHint) && hero.TryGetComponent(out Survival.HeroDesertNeeds dn) && dn.Water < 0.6f)
+            {
+                WildwoodStory.Mark(WaterHint);
+                UIMessageEvent.Show("Thirsty. Any stream or river will do: go to the water's edge and click the drop that shows there. It fills your waterskin too. (The fen's standing water wants boiling at a hidden camp first.)", new Color(0.6f, 0.85f, 1f));
+            }
+            else if (!WildwoodStory.Has(FoodHint) && hero.TryGetComponent(out Survival.HeroSurvival sv) && sv.Needs != null && sv.Needs.Satiety < 0.6f)
+            {
+                WildwoodStory.Mark(FoodHint);
+                UIMessageEvent.Show("Hungry. The wood feeds those who look: berry bushes and brown mushrooms (a small picture shows over them when you're near; leave the pale caps), deer and boar for meat to cook at a hidden camp's fire, and whatever the hunters carry.", new Color(0.8f, 0.9f, 0.7f));
+            }
+        }
+        public const string WaterHint = "ch7_hint_water", FoodHint = "ch7_hint_food";
 
         /// <summary>His health stays where it is (plain rule, for the tests): Chapter VII, with any star.</summary>
         public static bool HealthHeldBack(int stars, bool chapterSeven) => chapterSeven && stars > 0;
@@ -243,6 +357,31 @@ namespace Ashvale.Wildwood
         float nextWord;
         /// <summary>From three stars (<see cref="StarTiers"/>) the searchers hear where he is, however well he hid: closer
         /// and more often with every star. Not while he rides hidden in a cart, lies in a hiding place's hour, or the fen burns.</summary>
+        /// <summary>Where the hunt believes he is (<see cref="StarTiers.ZoneRadius"/>): a circle he is somewhere inside,
+        /// never at its middle; none at no stars. It moves after him every so often by the stars, and stays where it is
+        /// while he lies hidden. <see cref="ZoneStamp"/> changes whenever it moves or goes.</summary>
+        public bool ZoneOn { get; private set; }
+        public Vector3 ZoneCentre { get; private set; }
+        public float ZoneRadius { get; private set; }
+        public int ZoneStamp { get; private set; }
+        int zoneStars; float nextZone;
+
+        void Zone(Hero hero)
+        {
+            int stars = StarTiers.On && Search != null && hero != null && hero.IsAlive && !BossFight && !changing ? Search.Stars : 0;
+            if (stars <= 0) { if (ZoneOn) { ZoneOn = false; ZoneStamp++; } zoneStars = 0; return; }
+            bool hidden = HidingPlace.Inside != null || RoadCart.Riding != null;
+            if (ZoneOn && stars == zoneStars && (hidden || Time.time < nextZone)) return;
+            float r = StarTiers.ZoneRadius(stars);
+            if (!ZoneOn || !hidden)
+            {
+                Vector2 off = Random.insideUnitCircle * r * 0.7f;
+                ZoneCentre = WildwoodGround.Snap(hero.transform.position + new Vector3(off.x, 0f, off.y));
+            }
+            ZoneRadius = r; ZoneOn = true; zoneStars = stars; ZoneStamp++;
+            nextZone = Time.time + StarTiers.ZoneEvery(stars);
+        }
+
         void WordGetsRound(Hero hero)
         {
             if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null) return;

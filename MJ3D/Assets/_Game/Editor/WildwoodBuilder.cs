@@ -308,6 +308,15 @@ namespace Ashvale.EditorTools
                 if (mark == null) { mark = new Material(markShader); AssetDatabase.CreateAsset(mark, markPath); }
                 else if (mark.shader != markShader) { mark.shader = markShader; EditorUtility.SetDirty(mark); }
             }
+            // the food marks' (ForageMark): the same, but hidden by what stands in front of it
+            const string foodPath = "Assets/_Game/Materials/Resources/Materials/ForageMark.mat";
+            var foodShader = Shader.Find("Ashvale/World Mark");
+            if (foodShader != null)
+            {
+                var food = AssetDatabase.LoadAssetAtPath<Material>(foodPath);
+                if (food == null) { food = new Material(foodShader); AssetDatabase.CreateAsset(food, foodPath); }
+                else if (food.shader != foodShader) { food.shader = foodShader; EditorUtility.SetDirty(food); }
+            }
         }
 
         static void Lighting()
@@ -327,6 +336,8 @@ namespace Ashvale.EditorTools
             dso.FindProperty("dayIntensity").floatValue = 1.1f;
             dso.FindProperty("ambientDay").colorValue = new Color(0.36f, 0.42f, 0.36f);
             dso.FindProperty("ambientNight").colorValue = new Color(0.025f, 0.03f, 0.05f);
+            dso.FindProperty("blackFrom").floatValue = 20.5f; dso.FindProperty("blackUntil").floatValue = 5.5f;   // black from half past eight to first light
+            dso.FindProperty("pitchBlackNights").boolValue = true;   // the black hours are black (the user, 2026-11-12); a full moon lifts them (StarTiers.FullMoonNight)
             dso.FindProperty("skyDay").colorValue = new Color(0.55f, 0.66f, 0.7f);
             dso.FindProperty("skyDusk").colorValue = new Color(0.75f, 0.5f, 0.38f);
             dso.FindProperty("skyNight").colorValue = new Color(0.015f, 0.02f, 0.04f);

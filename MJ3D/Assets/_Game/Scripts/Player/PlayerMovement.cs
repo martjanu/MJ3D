@@ -103,6 +103,28 @@ namespace Ashvale.Player
             if (!NavMesh.SamplePosition(point, out var navHit, 2f, NavMesh.AllAreas)) return true;
             if (clickPath == null) clickPath = new NavMeshPath();
             var from = Agent.nextPosition;
+            // a straight walk there: nothing to work out (the usual case while the button is held and he follows the cursor)
+            if (!NavMesh.Raycast(from, navHit.position, out _, NavMesh.AllAreas)) return true;
+            // the same question about the same spot from the same place, asked again within a moment: the same answer. With
+            // the button held on somewhere he can't get to (the far side of the Cleft's bar), the whole of a big region's
+            // NavMesh was searched a dozen times a second: the game stuttered whenever he walked there (the user, 2026-11-10)
+            if (Time.unscaledTime - askedAt < 0.5f && (navHit.position - askedPoint).sqrMagnitude < 1f && (from - askedFrom).sqrMagnitude < 1f)
+            { refusal = askedRefusal; return askedRefusal == null; }
+            bool ok = Judge(from, navHit.position, out refusal);
+            askedAt = Time.unscaledTime; askedPoint = navHit.position; askedFrom = from; askedRefusal = refusal;
+            return ok;
+        }
+
+        static float askedAt = -99f;
+        static Vector3 askedPoint, askedFrom;
+        static string askedRefusal;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAsked() { askedAt = -99f; askedRefusal = null; }
+
+        static bool Judge(Vector3 from, Vector3 to, out string refusal)
+        {
+            refusal = null;
+            var navHit = new NavMeshHit { position = to };
             if (!NavMesh.CalculatePath(from, navHit.position, NavMesh.AllAreas, clickPath) || clickPath.corners.Length == 0) { refusal = "You can't get there from here."; return false; }
             var corners = clickPath.corners;
             float len = 0f; for (int i = 1; i < corners.Length; i++) len += Vector3.Distance(corners[i - 1], corners[i]);

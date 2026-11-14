@@ -7,7 +7,10 @@ using UnityEngine;
 
 namespace Ashvale.Player
 {
-    /// <summary>The two quick slots (keys 1 / 2): which kind each holds, the stacks they carry, using and saving them.</summary>
+    /// <summary>The two quick slots (keys 1 / 2): which kind each holds, the stacks they carry, using and saving them.
+    /// A light for the off hand (a torch, a lantern) can go on a key too (the user, 2026-11-14, for the whole game): the
+    /// slot only points at it; the key takes it into the off hand, and pressed again puts it away. There is only ever
+    /// the one torch: in the bag, or in his hand.</summary>
     public partial class HeroInventory
     {
         // ---------- quick slots (keys 1 / 2) ----------
@@ -37,7 +40,8 @@ namespace Ashvale.Player
             if (s != null) return s.Count;
             var d = QuickItem(q);
             if (d == null || Holdable(d)) return 0;
-            int n = 0;   // a linked kind (waterskin, oil): how many are in the bags
+            int n = 0;   // a linked kind (waterskin, oil, a light): how many are in the bags
+            if (QuickLight(d) && LightInHand(d)) n++;   // (and the one in his hand)
             for (int i = 0; i < Bag.Capacity; i++) if (Bag[i] != null && Bag[i].Definition == d) n += Bag[i].Count;
             return n;
         }
@@ -53,10 +57,13 @@ namespace Ashvale.Player
         }
 
         /// <summary>Anything you use up or drink from can go on a quick key.</summary>
-        static bool QuickAllowed(ItemDefinition d) => d != null && (d.IsConsumable || d.id == Ghost.HolyBomb.ItemId);   // (a holy bomb: the key sets one down)
+        static bool QuickAllowed(ItemDefinition d) => d != null && (d.IsConsumable || d.id == Ghost.HolyBomb.ItemId || QuickLight(d));   // (a holy bomb: the key sets one down; a light: the key takes it out and puts it away)
+        /// <summary>A light he carries in his off hand (a torch, a lantern): it can go on a quick key (plain rule).</summary>
+        public static bool QuickLight(ItemDefinition d) => d != null && d.IsLight && !d.IsConsumable;
+        bool LightInHand(ItemDefinition d) { var it = Gear != null ? Gear[WornSlot.OffHand] : null; return it != null && it.Definition == d; }
         /// <summary>Plain stacks (potions, food, tea) move into the slot itself. Things with charges or wear (a waterskin,
         /// lamp oil) stay in the bag: the slot just points at them.</summary>
-        static bool Holdable(ItemDefinition d) => QuickAllowed(d) && d.refuelLight <= 0f && !d.refillable && !d.Breakable;
+        static bool Holdable(ItemDefinition d) => QuickAllowed(d) && !QuickLight(d) && d.refuelLight <= 0f && !d.refillable && !d.Breakable;
 
         /// <summary>Drag a bag stack onto a quick slot: it moves into the slot (the slot's old stack goes back to the bag).</summary>
         public bool SetQuickFromBag(int q, int bagIndex)
@@ -65,7 +72,7 @@ namespace Ashvale.Player
             var it = bagIndex >= 0 && bagIndex < Bag.Capacity ? Bag[bagIndex] : null;
             if (it == null) return false;
             var d = it.Definition;
-            if (!QuickAllowed(d)) { UIMessageEvent.Show("Only things you can use up — potions, food, drink — go in a quick slot."); return false; }
+            if (!QuickAllowed(d)) { UIMessageEvent.Show("Only things you can use up (potions, food, drink) or a light for your off hand go in a quick slot."); return false; }
             var cur = quickStacks[q];
             if (!Holdable(d))
             {
@@ -136,6 +143,25 @@ namespace Ashvale.Player
             var d = QuickItem(q);
             if (d == null) { UIMessageEvent.Show("Quick slot " + (q + 1) + " is empty. Drag a potion, food or drink onto it in the inventory."); return false; }
             var st = quickStacks[q];
+            if (QuickLight(d))
+            {
+                // a light: out into the off hand, or back into the bag (the same one item: the slot only points at it)
+                if (LightInHand(d))
+                {
+                    if (!Unequip(WornSlot.OffHand)) return false;
+                    UIMessageEvent.Show("You put the " + d.displayName.ToLowerInvariant() + " away.", new Color(0.85f, 0.85f, 0.9f));
+                    return true;
+                }
+                for (int i = 0; i < Bag.Capacity; i++)
+                    if (Bag[i] != null && Bag[i].Definition == d)
+                    {
+                        if (!Equip(i)) return false;
+                        UIMessageEvent.Show("You take out the " + d.displayName.ToLowerInvariant() + ".", new Color(1f, 0.85f, 0.6f));
+                        return true;
+                    }
+                UIMessageEvent.Warn("No " + d.displayName + " left.");
+                return false;
+            }
             if (d.id == Ghost.HolyBomb.ItemId)
             {
                 // the key sets a bomb down where you stand, like right-clicking one in the bag

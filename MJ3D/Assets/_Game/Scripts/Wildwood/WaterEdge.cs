@@ -84,6 +84,7 @@ namespace Ashvale.Wildwood
                     foreach (var w in WildwoodWater.Everything)
                     {
                         if (w == null || !w.isActiveAndEnabled) continue;
+                        if (w.foul) continue;   // nobody drinks the fen (the user, 2026-11-14: "drinking from the bog is nonsense": its mark led him into the bog itself)
                         Vector3 p = w.Nearest(hero.transform.position);
                         float d = Vector3.Distance(new Vector3(p.x, 0f, p.z), new Vector3(hero.transform.position.x, 0f, hero.transform.position.z));
                         if (d < best) { best = d; water = w; at = p; }

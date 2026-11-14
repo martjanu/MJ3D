@@ -5951,3 +5951,39 @@ camera drifts toward the mountains.
 Later still: a new cutscene, "The Bridge Post" (in the gallery), gives the post's task; a knocked-out man can be
 searched and stays alive; archers can hit a man on the bridge (rail walls removed, projectiles follow hilly ground);
 and a region's way out is shut while he has any star.
+
+### 2026-11-12: Chapter VII: the bar's warden, a stutter fixed
+
+The Cleft bridge's bar is lifted by its warden with his own hands (he walks to it, lifts, holds, lowers, goes back);
+with no warden left the hero lifts it. Walking with the button held on an unreachable spot no longer searches the
+whole NavMesh a dozen times a second (`PlayerMovement.ClickReachable`, shared by every chapter).
+Later the same day: walking hitches spread over frames (ground growth, stand colliders), pitch-black nights with a full
+moon one night in six (`DayNightLighting.OwnBlackness`, shared code with new optional fields), a livelier pinewood,
+hints and marks for food and water, four new notes on Nyx's map, and an idle for scene animals (`BeastIdle`).
+The fen and the old wood got the same look for empty stretches (more patrols and animals by their paths; the bog's
+belt and Varek's dell stay quiet on purpose).
+2026-11-13: a loaded save could not walk at night (one path-finding queue, a wolf round across a ravine: the forest
+now does 5000 path steps a frame, `WildwoodManager.PathIterations`, and the rounds were checked leg by leg); Chapter
+VII's title rides 5 m over the road with nature's sounds only; Nyx shows Shadowstep on a searcher in "Across the
+River" (and teaches it to a hero who never learned it) and leaves alone in shadow steps; scenes at night are moonlit.
+Later that day: the two cutters' camps drawn on Nyx's map; about 60 people in each region (`WildwoodBuilder.Crowd`);
+he tires in Chapter VII's wood (it counted as a town); the warden's gear holds at any distance while no star is up and
+he is told when it works; the top messages wrap and long ones stay longer (`Toasts`, shared by every chapter); the full
+moon rises and sets instead of switching.
+That evening: the region exits reach the region's edge; the fen fire burns in fingers with lanes between
+(`FireGrid.Fingers`) and its smoke keeps within 20 m; by night a torch's light gives him away at once and the man
+whistles the others in; Chapter VII's hounds stand off and bay instead of biting; four springs (pines, old wood) on
+the ground and on Nyx's map; hunters carry water and torches more often. New sound: `SfxKind.Whistle`.
+Later still: the fen fire burns right across the fen in fifteen fans with lanes between (`Fuel.Peat`, the fire's band
+600 m wide); the bog bites once every 1.5 s and says what it is; a tracked Chapter VII quest has an arrow (`WildWay`,
+on `QuestCompass`: the old "no arrows" rule now holds only for untracked tasks).
+2026-11-14: 150 people a region by day and 80 by night (`WildwoodBuilder.PeopleByDay`); Chapter VII's hunters never
+turn back and run themselves out of breath (`EnemyAI.NoLeash`, `SpeedShare`: new shared fields, off by default); a
+hiding place works in a chase unless he is seen going in; a downed man's mates notice; scenes at the game's hour are
+no longer moonlit (their people carry torches); the fen has springs and its pools can't be drunk from. Whole game: a
+torch or lantern can sit on a quick key (1 / 2) and is taken out and put away with it (`HeroInventory.QuickLight`).
+The same day: the stars draw the region's own people in (a search zone that closes with every star, shown on Nyx's
+map as a second ring; `StarTiers.ZoneRadius`, `HunterPatrol.draw`).
+A play-through of the day's work found that no crown ever faded between the camera and the hero (the wind shader can't
+blend): `ForestStand`'s see-through copies now use the plain lit shader. Play tests are run with the editor muted
+(`EditorUtility.audioMasterMute`), by the user's rule of 2026-11-14.

@@ -61,6 +61,7 @@ namespace Ashvale.Wildwood
             {
                 if ((m.dayOnly && !day) || (m.nightOnly && day)) continue;
                 var route = m.Route();
+                float draw = m.post ? -1f : Random.value;   // the party's lot for the stars' call (HunterPatrol.draw)
                 for (int i = 0; i < m.group.Length; i++)
                 {
                     Vector3 at = WildwoodGround.Snap(route[0] + new Vector3((i % 2) * 1.4f, 0f, (i / 2) * 1.4f));
@@ -72,6 +73,7 @@ namespace Ashvale.Wildwood
                     var p = h.GetComponent<HunterPatrol>();
                     if (h.nose) { p.SearchAround(route[0]); p.FollowTrail(); }
                     else p.Walk(route, m.post);
+                    p.draw = draw;
                     h.sleeper = m.sleeper;
                     placed.Add(h);
                 }

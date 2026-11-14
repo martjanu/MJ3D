@@ -51,15 +51,24 @@ namespace Ashvale.Wildwood
             if (hero == null || !hero.IsAlive) return;
             if (Inside == this) { OpenSleep(); return; }
             if (Inside != null) return;
-            if (Watched()) { UIMessageEvent.Warn("Not with them watching! Lose them first."); return; }
+            known = SeenGoingIn(hero.transform.position);
             Enter(hero);
+            if (known) UIMessageEvent.Warn("They saw you crawl in. They're coming for this very spot.");
         }
 
-        /// <summary>Somebody has him in sight or is after him: no slipping into a hole in front of them.</summary>
-        static bool Watched()
+        /// <summary>How near a pursuer must be, with him in sight, to see where he went to ground (m).</summary>
+        public const float SeenWithin = 15f;
+        /// <summary>Did someone see him go in (plain rule, for the tests)? Only a man who has him in sight from close by.</summary>
+        public static bool Known(bool seesHim, float distance) => seesHim && distance <= SeenWithin;
+        bool known;
+
+        /// <summary>He may crawl in with the hunt on his heels (the user, 2026-11-14: "if they plainly saw me get into the
+        /// hiding place, they know I'm there; if they had fallen back a way when I got in, they no longer know where I
+        /// am"): it only saves him from those who didn't see it.</summary>
+        static bool SeenGoingIn(Vector3 hero)
         {
             foreach (var h in HunterSenses.All)
-                if (h != null && !h.IsBody && (h.SeesHero || h.Ai.IsAggro)) return true;
+                if (h != null && !h.IsBody && Known(h.SeesHero, Vector3.Distance(h.transform.position, hero))) return true;
             return false;
         }
 
@@ -97,6 +106,18 @@ namespace Ashvale.Wildwood
             {
                 wm.InCover = true; wm.Trail.Break();
                 if (wm.Search != null && !wm.BossFight) wm.Search.Unseen(Time.deltaTime * (FallBoost - 1f), LyingLow.InCover);   // (the manager's own tick is the first share)
+            }
+            // they saw him go in: the first of them to reach the place has him out by the collar
+            if (known)
+            {
+                bool stillAfter = false;
+                foreach (var h in HunterSenses.All)
+                {
+                    if (h == null || h.IsBody || !h.Ai.IsAggro) continue;
+                    stillAfter = true;
+                    if ((h.transform.position - transform.position).sqrMagnitude < 3.4f * 3.4f) { Leave(hero, "A hand closes on your collar. They saw you go in."); return; }
+                }
+                if (!stillAfter) known = false;
             }
             // dragged out: something found him after all (an animal nosing in, the fen's fire)
             float hp = hero.Damageable.Health.Current;
