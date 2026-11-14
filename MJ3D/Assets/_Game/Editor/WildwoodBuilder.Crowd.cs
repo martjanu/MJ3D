@@ -120,6 +120,7 @@ namespace Ashvale.EditorTools
             foreach (var w in s.walls) if (LineDistance(w.line, p) < w.halfWidth + 9f) return false;
             foreach (var pond in s.ponds) if ((pond.at - p).magnitude < pond.radius + 5f) return false;
             if (index == WildwoodStory.Marsh && p.y > WildwoodMap.BogSouth - 10f && p.y < WildwoodMap.BogNorth + 10f) return false;
+            if (index == WildwoodStory.Marsh && (p - WildwoodMap.EelHut).magnitude < 26f) return false;   // nobody's round goes by the eel-catcher's door
             if (index == WildwoodStory.OldForest && p.y > WildwoodMap.DellSouth.y - 14f) return false;
             return true;
         }
@@ -132,6 +133,7 @@ namespace Ashvale.EditorTools
             foreach (var w in s.walls) if (Crosses(w.line, a, b)) return false;
             foreach (var pond in s.ponds) if (SegmentDistance(a, b, pond.at) < pond.radius + 3f) return false;
             if (s.index == WildwoodStory.Marsh && (a.y < WildwoodMap.BogSouth) != (b.y < WildwoodMap.BogSouth)) return false;
+            if (s.index == WildwoodStory.Marsh && SegmentDistance(a, b, WildwoodMap.EelHut) < 18f) return false;
             return true;
         }
 

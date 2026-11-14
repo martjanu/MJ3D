@@ -25,7 +25,7 @@ namespace Ashvale.Wildwood
         MeshRenderer mr;
         MaterialPropertyBlock block;
         Color tint;
-        float nextCheck, bobAt;
+        float nextCheck, bobAt, nextLook;
         bool ready = true;
 
         public static ForageMark Attach(ForageSpot spot)
@@ -56,10 +56,22 @@ namespace Ashvale.Wildwood
 
         void LateUpdate()
         {
-            var hero = Player.Hero.Current; var cam = Camera.main;
-            if (hero == null || cam == null || spot == null) return;
-            if (Time.time >= nextCheck) { nextCheck = Time.time + 1f; ready = spot.Ready; }
+            // (some 170 of these in a region: a mark far from him looks again only now and then, and none of them all in
+            // the same frame; every one of them every frame, with the camera looked up each time, was 2 ms a frame and
+            // 30 ms when their checks fell together: measured 2026-11-14)
+            if (Time.time < nextLook) return;
+            var hero = Player.Hero.Current;
+            if (hero == null || spot == null) return;
             float d = Vector3.Distance(hero.transform.position, spot.transform.position);
+            if (d > ShowWithin + 12f)
+            {
+                nextLook = Time.time + (d > 90f ? 2.2f : 0.5f) * Random.Range(0.8f, 1.2f);
+                if (mr.enabled) mr.enabled = false;
+                return;
+            }
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (Time.time >= nextCheck) { nextCheck = Time.time + Random.Range(0.8f, 1.3f); ready = spot.Ready; }
             float k = ready && !Cinematics.Cutscene.Active ? Strength(d) : 0f;
             bool show = k > 0.01f;
             if (mr.enabled != show) mr.enabled = show;

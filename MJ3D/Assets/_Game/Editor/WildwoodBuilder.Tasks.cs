@@ -26,7 +26,7 @@ namespace Ashvale.EditorTools
                   "", WildTasks.BridgeMended, "Mend the rope bridge", 250);
             Quest(WildTasks.QBarricade, "The Barricade", "The woodcutters and the hunt have walled the valley and barred the gate from the far side. They won't open it for you. They would leave it for a bear: there's one denned in the eastern hills, and wild hives in the western meadow.",
                   "", WildTasks.BarricadePassed, "Get through the barricade", 300);
-            Quest(WildTasks.QEel, "The Eel-Catcher", "A belt of quaking bog lies across the fen, and it swallows whoever walks it blind. Nyx wrote that the eel-catcher knows the way, and owes her. Her hut stands at the fen's southern edge.",
+            Quest(WildTasks.QEel, "The Eel-Catcher", "A belt of quaking bog lies across the fen, and it swallows whoever walks it blind. Nyx wrote that the eel-catcher knows the way, and owes her. Her hut stands at the fen's southern edge, east of the way in: where the track forks, take the right-hand way. Her map shows it as a little house.",
                   WildTasks.EelCatcherNpc, WildTasks.HerbGiven, "Learn the way across the bog from the eel-catcher", 250);
             Quest(WildTasks.QBog, "The Safe Path", "The eel-catcher has tied her rags to the old stakes. Follow them across the bog, rag to rag. Where there's no rag there's no ground.",
                   "", WildTasks.BogCrossed, "Cross the bog by the eel-catcher's path", 300);
@@ -230,10 +230,7 @@ namespace Ashvale.EditorTools
             var tasks = region.gameObject.AddComponent<FenTasks>();
             // her hut at the fen's southern edge (lived in: nothing to search), and where she stands before it
             Vector2 h = WildwoodMap.EelHut;
-            Hut(t, G(s, h), 200f, "hut_eel", 0);
-            tasks.eelSpot = Spot(t, "Eel-Catcher's Spot", G(s, h.x - 1.5f, h.y - 4.2f), 200f);
-            Kit("FK_CampRing", t, G(s, h.x - 4.5f, h.y - 5f), 0f, 0.8f);
-            for (int i = 0; i < 3; i++) Kit("FK_Cattails", t, G(s, h.x + 4f + i * 0.8f, h.y - 2f + i * 0.5f), i * 50f, 1f);
+            tasks.eelSpot = EelHouse(t, G(s, h), 200f);
             tasks.eelCatcher = NpcDef(WildTasks.EelCatcherNpc, "Ysbet", "Eel-catcher of the Fenmire",
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Resources/Visuals/V5_ww_eelcatcher.prefab") != null ? "V5_ww_eelcatcher" : "V5_commoner_f", EelCatcher());
             // the fenwort on the mere's island
@@ -256,6 +253,117 @@ namespace Ashvale.EditorTools
             Kit("FK_RagStake", stakes, G(s, path[path.Length - 1]), 0f, 1f, false);
             stakes.gameObject.SetActive(false);
             tasks.stakes = stakes.gameObject;
+        }
+
+        /// <summary>The eel-catcher's house (the user, 2026-11-14: "let me go into her house: a save zone, at no stars;
+        /// otherwise locked; some food and water to fill up from, she has a butt; bigger than the huts, or two people and
+        /// the furniture won't fit": 10 x 8 m inside, his choice). Its own model (FK_EelHouse), a door that opens to him
+        /// only with no star up (<see cref="EelDoor"/>), and inside: her hearth with the water butt beside it, her bed
+        /// and a spare one he may sleep in, a table, shelves, and her larder (taken once). She stands by her hearth.
+        /// Returns where she stands.</summary>
+        static Transform EelHouse(Transform parent, Vector3 local, float yaw)
+        {
+            const float W = 10f, D = 8f, H = 2.4f, Gap = 1.1f;
+            var house = Kit("FK_EelHouse", parent, local, yaw, 1f);
+            if (house == null) { Hut(parent, local, yaw, "hut_eel", 0); return Spot(parent, "Eel-Catcher's Spot", local + new Vector3(-1.5f, 0f, -4.2f), yaw); }
+            house.name = "Eel House";
+            // walls and roof ghost together when they hide him; what stands inside stays solid
+            house.AddComponent<OcclusionGroup>().Only(house.GetComponentsInChildren<Renderer>());
+            var ht = house.transform;
+            void Wall(Vector3 c, Vector3 size) { var w = new GameObject("Wall"); w.transform.SetParent(ht, false); w.transform.localPosition = c; w.layer = wallLayer; w.isStatic = true; w.AddComponent<BoxCollider>().size = size; }
+            Wall(new Vector3(0f, H / 2f, -D / 2f - 0.1f), new Vector3(W + 0.6f, H, 0.4f));                     // back (-Z)
+            Wall(new Vector3(-W / 2f - 0.1f, H / 2f, 0f), new Vector3(0.4f, H, D + 0.6f));
+            Wall(new Vector3(W / 2f + 0.1f, H / 2f, 0f), new Vector3(0.4f, H, D + 0.6f));
+            float side = (W + 0.6f - Gap) / 2f;
+            Wall(new Vector3(-(Gap / 2f + side / 2f), H / 2f, D / 2f + 0.1f), new Vector3(side, H, 0.4f));     // front (+Z), each side of the door
+            Wall(new Vector3(Gap / 2f + side / 2f, H / 2f, D / 2f + 0.1f), new Vector3(side, H, 0.4f));
+            // the roof's two slopes, so the camera's line to him meets it and the whole house ghosts while he is inside
+            // (the house is too wide for the walls alone to be in the way); nothing walks on it
+            const float Rise = 2.3f, HalfRoof = W / 2f + 0.2f;
+            float pitch = Mathf.Atan2(Rise, HalfRoof) * Mathf.Rad2Deg;
+            for (int sgn = -1; sgn <= 1; sgn += 2)
+            {
+                var r = new GameObject("Roof"); r.transform.SetParent(ht, false);
+                r.transform.localPosition = new Vector3(sgn * HalfRoof / 2f, H + Rise / 2f, 0f); r.transform.localRotation = Quaternion.Euler(0f, 0f, -sgn * pitch);
+                r.layer = wallLayer;
+                r.AddComponent<BoxCollider>().size = new Vector3(Mathf.Sqrt(HalfRoof * HalfRoof + Rise * Rise), 0.2f, D + 1f);
+                r.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            }
+            GameObject In(string n, Vector3 at, float y) { var g = Kit(n, ht, at, y, 1f); if (g != null) g.transform.localPosition = at; return g; }
+            // her hearth under the chimney (back right), the water butt beside it
+            var hearth = In("FK_Hearth", new Vector3(3.7f, 0.1f, -3.3f), 0f);
+            if (hearth != null) hearth.AddComponent<HearthFire>();   // lit at dusk, out in the morning
+            var butt = In("FK_WaterButt", new Vector3(1.9f, 0.1f, -3.2f), 0f);
+            if (butt != null)
+            {
+                butt.name = "Water Butt"; butt.layer = interactLayer;
+                var bc = butt.AddComponent<CapsuleCollider>(); bc.radius = 0.5f; bc.height = 1.4f; bc.center = Vector3.up * 0.7f;
+                var sp = butt.AddComponent<Ashvale.World.ServicePoint>(); sp.serviceId = Ashvale.World.ServicePoint.Fountain; sp.range = 2.2f;
+                var ob = butt.AddComponent<UnityEngine.AI.NavMeshObstacle>(); ob.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule; ob.radius = 0.5f; ob.height = 1.4f; ob.center = Vector3.up * 0.7f; ob.carving = true;
+            }
+            // her bed in the back corner, a spare one along the left wall; the table, the shelves
+            In("FK_HutBed", new Vector3(-4.3f, 0.1f, -2.7f), 0f);
+            In("FK_HutBed", new Vector3(-4.3f, 0.1f, 0.4f), 0f);
+            In("FK_HutTable", new Vector3(-0.6f, 0.1f, -0.9f), 0f);
+            In("FK_HutShelf", new Vector3(-1.2f, 0.1f, -3.78f), 0f);
+            In("FK_HutShelf", new Vector3(4.78f, 0.1f, 0.2f), 90f);
+            // the larder: what she can spare, once
+            var chest = In("FK_HutChest", new Vector3(4.3f, 0.1f, 2.6f), 90f);
+            if (chest != null)
+            {
+                chest.name = "Larder"; chest.layer = interactLayer;
+                var bc = chest.AddComponent<BoxCollider>(); bc.size = new Vector3(1.0f, 0.7f, 0.65f); bc.center = new Vector3(0f, 0.35f, 0f);
+                chest.AddComponent<Ashvale.Interaction.Corpse>();
+                var stash = chest.AddComponent<HutStash>();
+                stash.id = "hut_eel";
+                string[] food = { "item_salted_fish", "item_bread", "item_red_apple" };
+                stash.items = System.Array.ConvertAll(food, n => AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/_Game/Data/Items/" + n + ".asset"));
+                stash.counts = new[] { 2, 2, 2 }; stash.gold = 0;
+                foreach (var it in stash.items) if (it == null) Debug.LogWarning("[Wildwood] a larder item is missing");
+            }
+            // the spare bed: he may sleep here
+            var bed = new GameObject("Hut Bed").AddComponent<WildwoodCover>();
+            bed.transform.SetParent(ht, false); bed.transform.localPosition = new Vector3(-4.3f, 0f, 0.4f);
+            bed.thick = true; bed.radius = 1.2f; bed.label = "The Spare Bed"; bed.gameObject.layer = interactLayer;
+            var sc = bed.gameObject.AddComponent<SphereCollider>(); sc.radius = 1.0f; sc.center = Vector3.up * 0.5f;
+            // the door: hinged at the doorway's right-hand post, barred from inside
+            var doorGo = new GameObject("Eel Door") { layer = interactLayer };
+            doorGo.transform.SetParent(ht, false); doorGo.transform.localPosition = new Vector3(0f, 0f, D / 2f + 0.1f);
+            var click = doorGo.AddComponent<BoxCollider>(); click.size = new Vector3(Gap + 0.2f, 2.1f, 0.5f); click.center = new Vector3(0f, 1.05f, 0f); click.isTrigger = true;
+            var hinge = new GameObject("Hinge").transform; hinge.SetParent(doorGo.transform, false); hinge.localPosition = new Vector3(Gap / 2f - 0.02f, 0.1f, 0f);
+            var leaf = Kit("FK_HutDoor", hinge, Vector3.zero, 0f, 1f, false);
+            var block = new GameObject("Bar") { layer = wallLayer };
+            block.transform.SetParent(doorGo.transform, false); block.transform.localPosition = new Vector3(0f, H / 2f, 0f);
+            block.AddComponent<BoxCollider>().size = new Vector3(Gap, H, 0.3f);
+            // (left out of the NavMesh's baking: baked in, the doorway had no way through even with the door open; the
+            // obstacle below shuts it while the bar is across)
+            block.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            var bo = block.AddComponent<UnityEngine.AI.NavMeshObstacle>(); bo.shape = UnityEngine.AI.NavMeshObstacleShape.Box; bo.size = new Vector3(Gap + 0.3f, H, 0.5f); bo.carving = true;
+            var door = doorGo.AddComponent<EelDoor>();
+            // the way through: the doorway is too narrow for the NavMesh to run through it (1.1 m, less a man's width on
+            // each side), so a link carries him over the threshold, and only while the door stands open: shut, there is
+            // no way in at all, for him or for anyone
+            var way = new GameObject("Way In");
+            way.transform.SetParent(doorGo.transform, false);
+            var link = way.AddComponent<Unity.AI.Navigation.NavMeshLink>();
+            link.startPoint = new Vector3(0f, 0f, -0.75f); link.endPoint = new Vector3(0f, 0f, 0.8f); link.width = 0.5f; link.bidirectional = true;
+            way.SetActive(false);
+            // the whole house answers a click while it is barred to him (the reason is said); see EelDoor.houseClick
+            var houseClick = new GameObject("House Click") { layer = interactLayer };
+            houseClick.transform.SetParent(doorGo.transform, false); houseClick.transform.localPosition = new Vector3(0f, 0f, -(D / 2f + 0.1f));
+            var hc = houseClick.AddComponent<BoxCollider>(); hc.isTrigger = true; hc.size = new Vector3(W + 0.8f, 4.6f, D + 0.8f); hc.center = new Vector3(0f, 2.3f, 0f);
+            houseClick.SetActive(false);
+            door.houseClick = houseClick;
+            door.leaf = hinge; door.block = block; door.way = way; door.house = ht; door.inside = new Vector2(W / 2f, D / 2f);
+            if (leaf == null) Debug.LogWarning("[Wildwood] the eel-catcher's door has no model");
+            // the lantern by the door, lit by night (on the side away from the eel rack)
+            var lantern = Kit("FK_DoorLantern", ht, new Vector3(Gap / 2f + 0.5f, 2.0f, D / 2f + 0.16f), 0f, 1f);
+            if (lantern != null) { lantern.transform.localPosition = new Vector3(Gap / 2f + 0.5f, 2.0f, D / 2f + 0.16f); lantern.name = "Door Lantern"; lantern.AddComponent<DoorLantern>(); }
+            // out front: her fire ring, and reeds by the wall
+            Kit("FK_CampRing", ht, new Vector3(-3.2f, 0f, D / 2f + 4.2f), 0f, 0.8f);
+            for (int i = 0; i < 3; i++) Kit("FK_Cattails", ht, new Vector3(3.6f + i * 0.8f, 0f, D / 2f + 1.4f + i * 0.4f), i * 50f, 1f);
+            // she stands by her hearth, facing the door
+            return Spot(ht, "Eel-Catcher's Spot", new Vector3(2.6f, 0f, -1.4f), 0f);
         }
 
         /// <summary>Ysbet the eel-catcher (the name and the lines are Claude's, for the user to correct): she owes Nyx,

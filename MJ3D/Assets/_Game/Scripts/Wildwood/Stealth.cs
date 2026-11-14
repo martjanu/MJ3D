@@ -32,6 +32,9 @@ namespace Ashvale.Wildwood
 
         /// <summary>1 in daylight, <see cref="NightShare"/> in the dark, eased through dawn (5–7) and dusk (18–20).</summary>
         public const float NightShare = 0.4f;
+        /// <summary>Chapter VII: the share of his daylight sight a hunter keeps, in the dead of night, for a hero who
+        /// carries no light.</summary>
+        public const float UnlitNightShare = 0.18f;
         public static float Daylight(float hour)
         {
             hour = Mathf.Repeat(hour, 24f);
@@ -49,7 +52,12 @@ namespace Ashvale.Wildwood
         {
             float day = Daylight(hour);
             if (Moonlight > 0f && day < StarTiers.FullMoonSight) day = Mathf.Lerp(day, StarTiers.FullMoonSight, Mathf.Clamp01(Moonlight));
-            float r = baseRange * day;
+            // Chapter VII's black nights: a hero with no light in his hand is far harder to make out, from dusk on (the
+            // user, 2026-11-14: "at night or at dusk their field of sight shrinks, it's harder for them to make me out:
+            // a great deal less if I carry no light"). Without a light he is seen at under a fifth of the daylight
+            // range, which leaves a torch-bearer his own torch's circle and no more
+            float share = StarTiers.On && !heroLit ? Mathf.Lerp(UnlitNightShare, 1f, Mathf.InverseLerp(NightShare, 1f, day)) : day;
+            float r = baseRange * share;
             if (hunterTorch && day < 0.99f) r = Mathf.Max(r, TorchSight);
             r *= 1f - 0.35f * Mathf.Clamp01(rain01);
             if (fog) r *= 0.6f;

@@ -370,7 +370,7 @@ namespace Ashvale.Wildwood
         {
             int stars = StarTiers.On && Search != null && hero != null && hero.IsAlive && !BossFight && !changing ? Search.Stars : 0;
             if (stars <= 0) { if (ZoneOn) { ZoneOn = false; ZoneStamp++; } zoneStars = 0; return; }
-            bool hidden = HidingPlace.Inside != null || RoadCart.Riding != null;
+            bool hidden = HidingPlace.Inside != null || RoadCart.Riding != null || EelDoor.HeroInside;
             if (ZoneOn && stars == zoneStars && (hidden || Time.time < nextZone)) return;
             float r = StarTiers.ZoneRadius(stars);
             if (!ZoneOn || !hidden)
@@ -384,7 +384,7 @@ namespace Ashvale.Wildwood
 
         void WordGetsRound(Hero hero)
         {
-            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null) return;
+            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside) return;
             float every = StarTiers.WordEvery(Search.Stars);
             if (every <= 0f) { nextWord = Time.time + 6f; return; }
             if (Time.time < nextWord) return;
@@ -434,6 +434,9 @@ namespace Ashvale.Wildwood
             s.Flags.SetNumber(WildwoodStory.DeathsAtSaveKey, s.Statistics.Deaths);
             return s.SaveCheckpoint();
         }
+
+        /// <summary>A save under a roof that takes him in (the eel-catcher's house: <see cref="EelDoor"/>).</summary>
+        public bool SaveAt(int spot) => SaveHere(spot);
 
         /// <summary>Sat down at a campfire: it saves at 0–1 stars (and says why not, above that).</summary>
         public void SitAt(WildwoodCampfire fire)

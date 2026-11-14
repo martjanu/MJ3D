@@ -72,11 +72,16 @@ namespace Ashvale.Wildwood
             for (int cz = cz0; cz <= cz1; cz++) for (int cx = cx0; cx <= cx1; cx++) chunks.Remove(Key(cx, cz));   // grown again without the burnt cells
         }
 
+        /// <summary>How far round the eel-catcher's house the ground is bare (m: the house is 10 x 8 m).</summary>
+        public const float BareHouse = 7.5f;
+
         bool Grows(float x, float z)
         {
             if (Mathf.Abs(x) > WildwoodMap.TerrainHalf - 2f || Mathf.Abs(z) > WildwoodMap.TerrainHalf - 2f) return false;
             if (burnt.Count > 0 && burnt.Contains(Key(Mathf.FloorToInt(x / 2f), Mathf.FloorToInt(z / 2f)))) return false;
             if (shape == null) return true;
+            // nothing grows through the eel-catcher's floor (her house in the fen)
+            if (region == WildwoodStory.Marsh && (new Vector2(x, z) - WildwoodMap.EelHut).sqrMagnitude < BareHouse * BareHouse) return false;
             if (shape.PathDistance(x, z) < 0.6f) return false;
             if (shape.WaterAt(x, z) != null || shape.PondAt(x, z) != null) return false;
             foreach (var c in shape.channels) if (!c.Wet && c.Distance(x, z, out _) < c.width * 0.5f + c.bank) return false;

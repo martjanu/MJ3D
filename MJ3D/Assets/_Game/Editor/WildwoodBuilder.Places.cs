@@ -27,7 +27,7 @@ namespace Ashvale.EditorTools
         {
             new[] { XZ(-120f, -230f), XZ(-150f, 52f), XZ(90f, -250f), XZ(280f, -230f), XZ(-300f, -110f), XZ(-20f, -80f), XZ(150f, -60f), XZ(300f, 20f), XZ(-250f, 120f), XZ(120f, 110f), XZ(-200f, 260f), XZ(200f, 250f) },
             new[] { XZ(-110f, -260f), XZ(110f, -280f), XZ(-280f, -160f), XZ(270f, -230f), XZ(-150f, -20f), XZ(120f, -20f), XZ(290f, -20f), XZ(-300f, 100f), XZ(90f, 110f), XZ(-90f, 110f), XZ(-220f, 250f), XZ(230f, 260f) },
-            new[] { XZ(-110f, -280f), XZ(170f, -160f), XZ(-290f, -230f), XZ(290f, -120f), XZ(-90f, -60f), XZ(210f, -30f), XZ(-250f, 250f), XZ(170f, 260f), XZ(-60f, 290f), XZ(300f, 300f) },
+            new[] { XZ(-110f, -280f), XZ(170f, -160f), XZ(-290f, -230f), XZ(290f, -120f), XZ(-90f, -60f), XZ(210f, -64f), XZ(-250f, 250f), XZ(170f, 260f), XZ(-60f, 290f), XZ(300f, 300f) },
             new[] { XZ(-130f, -270f), XZ(140f, -280f), XZ(-290f, -220f), XZ(300f, -100f), XZ(-110f, -60f), XZ(120f, -20f), XZ(-300f, 60f), XZ(300f, 20f), XZ(-80f, 100f), XZ(100f, 190f), XZ(-260f, 190f), XZ(250f, 200f) },
         };
         /// <summary>Huts: x, z, yaw, and which stash (<see cref="HutLoot"/>'s index + 1).</summary>
@@ -60,6 +60,7 @@ namespace Ashvale.EditorTools
                 case WildwoodStory.Marsh:
                     s.Pad(WildwoodMap.FireCamp.x, WildwoodMap.FireCamp.y, 7f);
                     clear.Add(new Vector4(WildwoodMap.FireCamp.x, WildwoodMap.FireCamp.y, 7f, 0f));
+                    clear.Add(new Vector4(WildwoodMap.EelHut.x, WildwoodMap.EelHut.y, 11f, 0f));   // (her house, 10 x 8 m)
                     break;
                 case WildwoodStory.OldForest:
                     clear.Add(new Vector4(WildwoodMap.VarekClearing.x, WildwoodMap.VarekClearing.y, 26f, 0f));

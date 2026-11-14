@@ -51,7 +51,7 @@ namespace Ashvale.Wildwood
             var hero = Hero.Current;
             if (wm == null || hero == null || Cinematics.Cutscene.Active) return;
             Vector3 h = hero.transform.position;
-            Steps(h);
+            if (Time.frameCount % 3 == 0) Steps(h);   // (a step lasts a quarter of a second at the least: every third frame will do)
             if (!WildwoodStory.Ch9 && wm.Region >= WildwoodStory.Village) { Murmur(h); return; }
             var s = GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
@@ -130,11 +130,13 @@ namespace Ashvale.Wildwood
         {
             foreach (var x in HunterSenses.All)
             {
-                if (x == null || x.IsBody || x.Ai == null || x.Ai.IsDead || x.GetComponent<WildAnimal>() != null) continue;
+                // (how far first: only the few near him are asked anything else)
+                if (x == null) continue;
                 float d = Vector3.Distance(x.transform.position, h);
                 float loud = StepLoudness(d);
                 if (loud <= 0.01f) continue;
-                var agent = x.GetComponent<UnityEngine.AI.NavMeshAgent>();
+                if (x.IsBody || x.Ai == null || x.Ai.IsDead || x.Animal) continue;
+                var agent = x.Ai.Agent;
                 float speed = agent != null && agent.enabled ? agent.velocity.magnitude : 0f;
                 if (speed < 0.5f) continue;
                 int id = x.GetInstanceID();
@@ -188,7 +190,7 @@ namespace Ashvale.Wildwood
             HunterSenses best = null; float bd = 90f * 90f;
             foreach (var x in HunterSenses.All)
             {
-                if (x == null || x.IsBody || x.peaceful || x.GetComponent<WildAnimal>() != null || x.Kind == HunterKind.Hound) continue;
+                if (x == null || x.IsBody || x.peaceful || x.Animal || x.Kind == HunterKind.Hound) continue;
                 float d = (x.transform.position - h).sqrMagnitude;
                 if (d < bd) { bd = d; best = x; }
             }

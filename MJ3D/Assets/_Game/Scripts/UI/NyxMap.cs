@@ -110,7 +110,8 @@ namespace Ashvale.UI
             Note("an island in the mere. Adders,\nand a grey herb that grows nowhere else.", At(3, WildwoodMap.SnakeIsland.x + 20f, WildwoodMap.SnakeIsland.y - 60f));
             Note("pines — woodcutters, and their camps.\nThey've shut the valley, I hear.", At(2, -150f, 240f));
             Note("the fen. Wade the water:\nthe dogs lose you in it.", At(3, -150f, -250f));
-            Note("the bog takes men whole.\nThe eel-catcher knows the way. She owes me.", At(3, 150f, 40f));
+            Note("the bog takes men whole.\nNot a step without her rags to walk by.", At(3, 150f, 40f));
+            Note("the eel-catcher's hut.\nShe knows the way over the bog. She owes me.", At(3, WildwoodMap.EelHut.x + 10f, WildwoodMap.EelHut.y - 34f));
             Note("the old wood. Quiet. Too quiet.", At(4, 150f, -290f));
             Note("my four marks are cut in the wood:\nwolf · moon · raven · eye. Find them all.", At(4, 0f, 60f));
             foreach (var sp in WildwoodMap.PineSprings) Note("a spring. Sweet water.", At(2, sp.x, sp.y - 26f));
@@ -270,6 +271,19 @@ namespace Ashvale.UI
                     float rr = pond.radius / (WildwoodMap.Half * 2f) * 0.84f * TexW;
                     for (float a = 0f; a < Mathf.PI * 2f; a += 0.04f) Dot(px, c0.x * TexW + Mathf.Cos(a) * rr, c0.y * TexH + Mathf.Sin(a) * rr * 0.9f, 1.1f, ink);
                     Crown(px, c0.x * TexW, c0.y * TexH, 4f, ink);
+                }
+            }
+            // the eel-catcher's hut at the fen's southern edge: a little house (the one person who knows the way over the bog)
+            {
+                var c0 = OnSheet(WildwoodStory.Marsh, new Vector3(WildwoodMap.EelHut.x, 0f, WildwoodMap.EelHut.y));
+                float hx = c0.x * TexW, hy = c0.y * TexH, s2 = 11f;
+                for (float k = 0f; k <= 1f; k += 0.03f)
+                {
+                    Dot(px, hx - s2 + 2f * s2 * k, hy - s2 * 0.7f, 1.8f, ink);                       // the floor
+                    Dot(px, hx - s2, hy - s2 * 0.7f + s2 * 1.1f * k, 1.8f, ink);                     // the walls
+                    Dot(px, hx + s2, hy - s2 * 0.7f + s2 * 1.1f * k, 1.8f, ink);
+                    Dot(px, hx - s2 * 1.3f + s2 * 1.3f * k, hy + s2 * 0.4f + s2 * 0.9f * k, 2f, ink);   // the roof
+                    Dot(px, hx + s2 * 1.3f - s2 * 1.3f * k, hy + s2 * 0.4f + s2 * 0.9f * k, 2f, ink);
                 }
             }
             // the springs: a ring with a drop of water in it

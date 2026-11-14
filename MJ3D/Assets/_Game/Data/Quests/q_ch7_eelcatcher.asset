@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
   id: q_ch7_eelcatcher
   title: The Eel-Catcher
-  description: A belt of quaking bog lies across the fen, and it swallows whoever
+  description: 'A belt of quaking bog lies across the fen, and it swallows whoever
     walks it blind. Nyx wrote that the eel-catcher knows the way, and owes her. Her
-    hut stands at the fen's southern edge.
+    hut stands at the fen''s southern edge, east of the way in: where the track forks,
+    take the right-hand way. Her map shows it as a little house.'
   main: 1
   giver: npc_ch7_eelcatcher
   turnInHint: 

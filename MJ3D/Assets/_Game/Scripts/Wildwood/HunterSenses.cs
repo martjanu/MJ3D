@@ -93,6 +93,36 @@ namespace Ashvale.Wildwood
         CharacterAnimator anim;
         const float Think = 0.15f;
 
+        // ---- cheap with a hundred and eighty of them (the user, 2026-11-14: "it lags when I walk": measured, a frame
+        // in which they all thought at once cost 65 to 116 ms here alone)
+        int animalSince = -1; bool animal;
+        /// <summary>It is one of the wood's animals (asked once: asking every frame, of everybody, was the cost).</summary>
+        public bool Animal
+        {
+            get
+            {
+                if (animalSince < 0 || Time.frameCount < animalSince + 3) { animal = GetComponent<WildAnimal>() != null; if (animalSince < 0) animalSince = Time.frameCount; }
+                return animal;
+            }
+        }
+
+        /// <summary>How often he looks about, by how far off the hero is (plain rule, for the tests): a man 150 m away
+        /// can't see him anyway, and need not look seven times a second.</summary>
+        public static float ThinkEvery(float distance) => distance > 120f ? Think * 8f : distance > 60f ? Think * 3f : Think;
+
+        static int bodiesFrame = -1;
+        static readonly System.Collections.Generic.List<HunterSenses> bodies = new System.Collections.Generic.List<HunterSenses>();
+        /// <summary>Who lies about unfound, worked out once a frame (each of them asked each of them: 32 000 looks a round).</summary>
+        static System.Collections.Generic.List<HunterSenses> Bodies()
+        {
+            if (bodiesFrame == Time.frameCount) return bodies;
+            bodiesFrame = Time.frameCount; bodies.Clear();
+            foreach (var b in All) if (b != null && b.IsBody && !b.BodyFound) bodies.Add(b);
+            return bodies;
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetBodies() { bodiesFrame = -1; bodies.Clear(); }
+
         void Awake()
         {
             Ai = GetComponent<EnemyAI>();
@@ -106,7 +136,7 @@ namespace Ashvale.Wildwood
         {
             All.Add(this);
             Ai.Passive = true;
-            Ai.NoLeash = StarTiers.On && GetComponent<WildAnimal>() == null;   // Chapter VII: a hunter after him stays after him
+            Ai.NoLeash = StarTiers.On && !Animal;   // Chapter VII: a hunter after him stays after him
             Ai.Peaceful = peaceful;
             Ai.Damageable.Intercept = OnBlow;
             Ai.Damageable.Died += OnDied;
@@ -136,7 +166,7 @@ namespace Ashvale.Wildwood
 
             if (Time.time >= nextThink)
             {
-                nextThink = Time.time + Think;
+                nextThink = Time.time + ThinkEvery(Vector3.Distance(hero.transform.position, transform.position)) * Random.Range(0.85f, 1.15f);
                 if (RefusesTheBog(wm)) return;
                 if (CantGetAtHim(hero)) return;
                 if (hunts) Ai.DamageShare = StarTiers.On && wm != null && wm.Search != null ? StarTiers.Strength(wm.Search.Stars) : 1f;
@@ -144,6 +174,8 @@ namespace Ashvale.Wildwood
                 FindBodies(wm);
             }
 
+            // nothing on his mind and nothing in sight: there is nothing more to do this frame (most of them, most frames)
+            if (!Ai.IsAggro && !canSeeNow && !Spotted && Awareness <= 0f) { SeesHero = false; wasAggro = false; return; }
             Vector3 eye = transform.position + Vector3.up * 1.6f;
             Vector3 hp = hero.transform.position;
             float dist = Vector3.Distance(new Vector3(eye.x, 0f, eye.z), new Vector3(hp.x, 0f, hp.z));
@@ -166,7 +198,7 @@ namespace Ashvale.Wildwood
                 Awareness = 1f;
                 Breath(dt, hp);
                 // (lying in a hiding place he is found only by those who saw him go in: HidingPlace)
-                bool knows = HidingPlace.Inside == null && (SeesHero || dist < Stealth.CoverFoundAt);
+                bool knows = HidingPlace.Inside == null && !EelDoor.HeroInside && (SeesHero || dist < Stealth.CoverFoundAt);
                 if (Kind == HunterKind.Hound && StarTiers.On) Bay(hero, hp, dist, knows);   // Chapter VII's hound holds him at bay and gives tongue
                 else
                 {
@@ -250,7 +282,7 @@ namespace Ashvale.Wildwood
             blockedUntil = Time.time + StandOffSeconds;
             Ai.Passive = true; Ai.GiveUp();
             if (TryGetComponent(out HunterPatrol pat)) pat.FleeFrom(hero.transform.position, 1.6f);   // a few paces back from the fence
-            if (Kind != HunterKind.Hound && GetComponent<WildAnimal>() == null && Time.time >= blockedSaid)
+            if (Kind != HunterKind.Hound && !Animal && Time.time >= blockedSaid)
             {
                 blockedSaid = Time.time + 25f;
                 string who = Ai.Definition.displayName;
@@ -289,7 +321,7 @@ namespace Ashvale.Wildwood
         void Look(Hero hero)
         {
             canSeeNow = false;
-            if (!hero.IsAlive || RoadCart.Riding != null || HidingPlace.Inside != null) return;   // under a cart's canvas, or lying in a hiding place: nothing to see or hear
+            if (!hero.IsAlive || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside) return;   // under a cart's canvas, lying in a hiding place, or behind the eel-catcher's barred door: nothing to see or hear
             var light = hero.GetComponent<HeroLight>();
             bool lit = light != null && light.LitRange > 0.1f;
             // in the fen fire's thick smoke he can hardly be made out, unless he's right there
@@ -348,7 +380,7 @@ namespace Ashvale.Wildwood
         /// <summary>A man in a chase runs himself out of breath (not a hound, not Chapter IX's soldiers).</summary>
         void Breath(float dt, Vector3 hp)
         {
-            if (!StarTiers.On || Kind == HunterKind.Hound || GetComponent<WildAnimal>() != null) return;
+            if (!StarTiers.On || Kind == HunterKind.Hound || Animal) return;
             float was = BreathShare(chaseClock);
             chaseClock += dt;
             float now = BreathShare(chaseClock);
@@ -374,7 +406,7 @@ namespace Ashvale.Wildwood
             bool any = false;
             foreach (var h in new System.Collections.Generic.List<HunterSenses>(All))
             {
-                if (h == null || h == this || h.IsBody || h.Asleep || h.Ai == null || h.Ai.IsDead || h.GetComponent<WildAnimal>() != null) continue;
+                if (h == null || h == this || h.IsBody || h.Asleep || h.Ai == null || h.Ai.IsDead || h.Animal) continue;
                 if ((h.transform.position - transform.position).sqrMagnitude > MateNotice * MateNotice) continue;
                 if (h.Spotted || h.Ai.IsAggro) continue;
                 h.Awareness = 1f; h.inLight = false;
@@ -504,7 +536,7 @@ namespace Ashvale.Wildwood
             foreach (var h in All)
             {
                 if (h == null || h.IsBody || h.peaceful || h.caller || !h.Ai.IsAggro || h.Ai.AltTarget != null) continue;
-                if (h.GetComponent<WildAnimal>() != null) continue;
+                if (h.Animal) continue;
                 if ((h.transform.position - hero).sqrMagnitude < within * within) return true;
             }
             return false;
@@ -519,7 +551,7 @@ namespace Ashvale.Wildwood
         {
             foreach (var h in All)
             {
-                if (h == except || h.peaceful || h.caller || h.IsBody || h.Asleep || h.Ai.IsAggro || h.GetComponent<WildAnimal>() != null) continue;
+                if (h == except || h.peaceful || h.caller || h.IsBody || h.Asleep || h.Ai.IsAggro || h.Animal) continue;
                 if ((h.transform.position - from).sqrMagnitude > radius * radius) continue;
                 h.Awareness = 1f; h.Spotted = true; h.Ai.Passive = false; h.lastSeen = heroAt; h.Ai.ChasePoint = heroAt; h.Ai.Notice(false);
             }
@@ -538,8 +570,10 @@ namespace Ashvale.Wildwood
         void FindBodies(WildwoodManager wm)
         {
             if (peaceful) return;
+            var down = Bodies();
+            if (down.Count == 0) return;
             Vector3 eye = transform.position + Vector3.up * 1.6f;
-            foreach (var b in All)
+            foreach (var b in down)
             {
                 if (b == this || !b.IsBody || b.BodyFound) continue;
                 Vector3 bp = b.transform.position;
@@ -611,7 +645,7 @@ namespace Ashvale.Wildwood
 
         void Pockets(Hero hero)
         {
-            if (GetComponent<WildAnimal>() != null) return;
+            if (Animal) return;
             pockets = GetComponent<Interaction.Corpse>();
             if (pockets == null) pockets = gameObject.AddComponent<Interaction.Corpse>();
             string who = (Ai.Definition != null ? Ai.Definition.displayName : "Hunter") + " (out cold)";

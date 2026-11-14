@@ -513,3 +513,69 @@ All on the user's word of that morning (his answers to the questions in brackets
 - Not settled by the test: three and four stars could not be held long enough to count (a sighting took them to
   five); the leash could not be staged by moving the hero in jumps (he breaks their line of sight), only seen in the
   earlier run, where wardens came on from 140 and 220 m.
+- **"It lags when I walk"** (the user, in the afternoon, with 150 people a region). Measured with the editor's
+  profiler on a copy of his save, walking the fen with 177 hunters alive (frame by frame, 16 s). The spikes: every
+  hunter looking for bodies asked every other hunter (180 x 180 looks a round): 65 to 116 ms in a frame where they all
+  thought together; every animal asking each of 180 people what it was, twice a second: 20 to 47 ms and 1.3 MB of
+  garbage; 170 forage marks each looking up the camera every frame, their once-a-second checks all in one frame: up
+  to 31 ms. Mended: the unfound bodies are worked out once a frame (`HunterSenses.Bodies`, usually none); what a
+  hunter is, is asked once (`HunterSenses.Animal`); a hunter far from the hero looks about less often
+  (`ThinkEvery`: 0.15 s within 60 m, 0.45 s to 120 m, 1.2 s beyond) and one with nothing on his mind does nothing
+  more that frame; the animals and the forage marks no longer all fall in the same frame, and a mark far from him
+  looks again every half second or two; footsteps are worked out every third frame. After: hunters 4.8 ms a frame on
+  average in a five-star chase with 28 of them after him (20 to 26 ms at worst, from 116), animals 0.5 ms, the forage
+  marks off the list; 467 frames in the 16 s that gave 289 before. All in the editor with the profiler on: his own
+  play is the judge.
+- **"How do I cross that bog? Is there someone by it?"** (the user, at the bog's western end, the eel-catcher's task
+  untracked). A Chapter VII task is now followed from the moment he has it (once: stopping it in the log stays
+  stopped; flag `ch7_way_told_<quest>`), so the gold arrow points at her hut at once; seen with a copy of his save.
+  Her hut is drawn on Nyx's map as a little house with her note beside it (the note stood in the middle of the bog),
+  and the task's text says where it is.
+- One of the fen's ten hiding places (`r3_5`) stood in the bog itself, where the ground takes him: moved 34 m south
+  onto firm ground (found when the user asked where the fen's hiding places are, 2026-11-14). The fen's 327 legs
+  walked again: none bad.
+- **The water marks, always** (the user, 2026-11-14: "the water marks and the hiding marks must always be visible").
+  Every spring carries a standing drop over it, seen from anywhere in its region and through the trees like the
+  hiding places' marks (`WaterMark`; it steps aside within 7 m, where the mark he clicks takes over). The clickable
+  mark at the water's edge stands at the nearest drinkable water from any distance (`WaterEdge.SeenFrom`; it showed
+  only within 5.5 m), the same size on screen. Seen in the fen with a copy of his save: three spring marks shown at
+  243 to 466 m, the edge mark at 240 m, all ten hiding marks. They are marks in the world: one outside the camera's
+  view is not on the screen.
+- **Harder to see by night without a light** (the user, 2026-11-14: "at night or at dusk the NPCs' field of sight
+  shrinks, it's harder for them to make me out; much more so if I carry no light"). It shrank to 40 % for everyone.
+  In Chapter VII a hero with no light in his hand is now seen at 18 % of the daylight range in the dead of night
+  (`Stealth.UnlitNightShare`), easing in through dusk and out through dawn: a hunter with 20 m of sight by day sees
+  him at 3.6 m, so a torch-bearer sees him only inside his own torch's 7 m circle. With a light in his hand he is
+  seen from 22 m, as before; a full moon lifts it, as before. The sight cones on the ground shrink with it. Rule
+  tested; not played.
+- **The eel-catcher's house can be entered** (the user, 2026-11-14: "let me go into the house of the one with the
+  quest: a save zone; with 0 stars I get in, otherwise a message that it's locked, probably because of the stars;
+  some food there and water to fill up from, she has a butt"; then "the hut must be bigger, two people and the
+  furniture won't fit" (10 x 8 m inside, his choice) and "no other NPC may enter that house"). New models, approved:
+  `FK_EelHouse`, `FK_HutDoor`, `FK_WaterButt` (forest_kit.py, group "eel"). `EelDoor` opens at a click with no star
+  up and shuts behind him; with any star it stays barred and says so; from inside it always opens; it won't open
+  while one of the hunt stands within 12 m, and no round passes within 18 m. The doorway is too narrow for the
+  NavMesh, so a NavMeshLink ("Way In") carries him over the threshold, and exists only while the door is open: shut,
+  there is no way in for anyone. Inside: nobody sees, hears or scents him (`EelDoor.HeroInside`), the game saves as
+  he comes in at 0 stars (save spot 39), Ysbet stands by her hearth, the water butt fills his skin (a Fountain
+  service point), the larder gives 2 salted fish, 2 bread, 2 apples once (`hut_eel`), the spare bed is slept in.
+  Roof and walls ghost while he is inside, the furniture stays solid (`OcclusionGroup.Only`); no grass grows through
+  the floor (`WildGrowth.BareHouse`). Played: in at 0 stars, saved, door shut, no path in while shut, out at 2 stars,
+  refused from outside at 2 stars. Not played by hand: the larder, the butt's window, sleeping in the bed.
+- **A click on the house walks him in** (the user, 2026-11-14, right after: "when I click on the house I should go
+  in; now I get a message that I can't get there, at 0 stars": the click fell on the floor inside, which had no way
+  to it until the door itself was clicked). The way over the threshold is now simply there whenever the door would
+  open to him (0 stars from outside, always from inside, nobody of the hunt within 12 m; `EelDoor` looks four times
+  a second), so a click on the house, the floor or the door walks him in and a click outside walks him out; the leaf
+  swings open as he comes within 2.6 m and shuts behind him. While it is barred to him the whole house answers a
+  click with the reason ("House Click" under the door). Played: in by a click on the floor at 0 stars, saved, out at
+  2 stars, then barred with the house answering the click.
+- **The house by night, and from outside** (the user, 2026-11-14, three notes). (1) "At dusk or by night some light
+  must burn inside": `HearthFire` on her hearth, lit 18:00 to 07:00 (flames, a glow that fills the room, the crackle).
+  (2) "A lamp or a torch by the entrance door, lit only by night": a new model, approved, `FK_DoorLantern` (an iron
+  bracket and a horn lantern), with `DoorLantern` (a small flame and a pool of light on the doorstep, the hearth's
+  hours). (3) "I mustn't be able to click the bed through the wall to sleep" and "the inside of the hut is seen only
+  once I am in": while he is outside, the whole house is one thing to click (a click on it is a click on the door:
+  it walks him in or says why it is barred), the house stays solid whatever it hides (`OcclusionGroup.Solid`, new,
+  shared) and Ysbet's name plate is hidden. Played at 22:00: lantern lit, no name over the roof, a click toward the
+  bed from outside lands on the house, inside the hearth burns and the bed can be clicked.

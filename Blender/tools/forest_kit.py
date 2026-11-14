@@ -1165,6 +1165,125 @@ def FK_MarkStone_Eye(): return _mark_stone("eye", 4, 741)
 
 # ================================================================ build, render, export
 
+# ================================================================ the eel-catcher's house (2026-11-14): the user can go
+# in at no stars; a door that keeps him out otherwise, and the rain-water butt by her hearth
+
+EEL_W, EEL_D = 10.0, 8.0   # her house inside (the huts are 5 x 4: "two people with furniture won't fit": the user, 2026-11-14)
+
+@piece("eel", (14, 240, 0))
+def FK_EelHouse():
+    """the eel-catcher's house: a log house, inside 10 x 8 m, walls 2.4 m, the door gap (1.1 m) in the -Y wall, a
+    thatched roof and a stone chimney at the back; a rack of eels drying under the eaves and two eel pots by the door"""
+    p = P("FK_EelHouse"); W, D, H = EEL_W, EEL_D, 2.4
+    box(p, (0, 0, 0.05), (W, D, 0.1), "plank")
+    def logs(c, along_x, length):
+        for i in range(8):
+            z = 0.15 + i * 0.3
+            if along_x: cyl(p, (c[0] - length / 2, c[1], z), (c[0] + length / 2, c[1], z), 0.15, "log" if i % 2 else "log_dark", 6)
+            else: cyl(p, (c[0], c[1] - length / 2, z), (c[0], c[1] + length / 2, z), 0.15, "log" if i % 2 else "log_dark", 6)
+    logs((0, D / 2), True, W + 0.5)
+    logs((-W / 2, 0), False, D + 0.5); logs((W / 2, 0), False, D + 0.5)
+    gap = 1.1; side = (W + 0.5 - gap) / 2
+    logs((-(gap / 2 + side / 2), -D / 2), True, side); logs(((gap / 2 + side / 2), -D / 2), True, side)
+    box(p, (0, -D / 2, 2.15), (gap + 0.3, 0.3, 0.3), "beam")               # the lintel
+    for s_ in (-1, 1): box(p, (s_ * (gap / 2 + 0.08), -D / 2, 1.05), (0.14, 0.34, 2.0), "beam")   # the door posts
+    rise = 2.8; half = W / 2 + 0.2; ang = math.atan2(rise, half)
+    for y in (-D / 2, D / 2):
+        v = [p.bm.verts.new(Vector((-half, y, H + 0.05))), p.bm.verts.new(Vector((half, y, H + 0.05))), p.bm.verts.new(Vector((0, y, H + rise)))]
+        p.bm.faces.new(v); _tag(p, v, "plank_old")
+    for s_ in (-1, 1):
+        box(p, (s_ * (half / 2 + 0.12), 0, H + rise / 2 + 0.02), (math.hypot(half, rise) + 0.6, D + 1.0, 0.2), "thatch", (0, s_ * ang, 0))
+    box(p, (0, 0, H + rise + 0.08), (0.36, D + 1.0, 0.22), "thatch")
+    cyl(p, (-W / 2 + 1.3, D / 2 - 0.9, H), (-W / 2 + 1.3, D / 2 - 0.9, H + rise + 0.9), 0.32, "stone_dark", 6)   # the chimney, over her hearth
+    # under the eaves by the door: a pole of eels drying, and two eel pots
+    cyl(p, (1.0, -D / 2 - 0.35, 1.95), (3.2, -D / 2 - 0.35, 1.95), 0.03, "beam", 5)
+    for x in (1.0, 3.2): cyl(p, (x, -D / 2 - 0.35, 1.95), (x, -D / 2 - 0.12, 2.2), 0.025, "beam", 5)
+    rnd = random.Random(911)
+    for i in range(7):
+        x = 1.2 + i * 0.3; L = 0.55 + rnd.uniform(0, 0.3)
+        cyl(p, (x, -D / 2 - 0.35, 1.93), (x + rnd.uniform(-0.04, 0.04), -D / 2 - 0.35, 1.93 - L), 0.028, "log_dark" if i % 2 else "log_grey", 5, 0.01)
+    for k, x in enumerate((-1.5, -2.2)):
+        cyl(p, (x, -D / 2 - 0.55, 0.0), (x, -D / 2 - 0.55, 0.62 - k * 0.1), 0.2, "straw", 8, 0.11)
+        _ring(p, (x, -D / 2 - 0.55, 0.2), 0.19, 0.014, "rope", 8, 'Z'); _ring(p, (x, -D / 2 - 0.55, 0.42 - k * 0.06), 0.15, 0.014, "rope", 8, 'Z')
+    return finish(p)
+
+@piece("eel", (8, 240, 0))
+def FK_DoorLantern():
+    """the lantern by her door (the user, 2026-11-14: "a lamp or a torch by the entrance door, lit only by night"): an
+    iron bracket spiked into the wall logs (origin at the wall, the arm out along -Y), and a horn lantern hanging from
+    its hook: an iron cap and base, four corner bars, four amber horn panes, a tallow stub inside"""
+    p = P("FK_DoorLantern")
+    box(p, (0, -0.012, 0.0), (0.07, 0.024, 0.22), "iron")                                   # the wall plate
+    cyl(p, (0, 0, 0.07), (0, -0.4, 0.07), 0.014, "iron", 6)                                  # the arm
+    cyl(p, (0, -0.02, -0.09), (0, -0.27, 0.06), 0.011, "iron", 6)                            # its brace
+    cyl(p, (0, -0.4, 0.07), (0, -0.43, 0.1), 0.012, "iron", 6)                               # the curled end
+    cx, cy, top = 0.0, -0.36, -0.03                                                          # the lantern hangs here
+    cyl(p, (cx, cy, 0.07), (cx, cy, top - 0.01), 0.008, "iron", 5)                           # the link it hangs by
+    cyl(p, (cx, cy, top - 0.06), (cx, cy, top), 0.105, "iron", 4, 0.03)                      # the cap (a four-sided hood)
+    box(p, (cx, cy, top - 0.068), (0.19, 0.19, 0.016), "iron")
+    h = 0.24; w = 0.075
+    for sx in (-1, 1):
+        for sy in (-1, 1): box(p, (cx + sx * w, cy + sy * w, top - 0.075 - h / 2), (0.014, 0.014, h), "iron")
+    for (dx, dy, sz) in ((0, w, (2 * w, 0.006, h)), (0, -w, (2 * w, 0.006, h)), (w, 0, (0.006, 2 * w, h)), (-w, 0, (0.006, 2 * w, h))):
+        box(p, (cx + dx, cy + dy, top - 0.075 - h / 2), sz, "honey")                         # the horn panes
+    box(p, (cx, cy, top - 0.075 - h - 0.01), (0.19, 0.19, 0.02), "iron")                     # the base
+    cyl(p, (cx, cy, top - 0.075 - h), (cx, cy, top - 0.075 - h + 0.07), 0.022, "paper", 6)   # the tallow stub
+    return finish(p)
+
+@piece("eel", (0, 240, 0))
+def FK_HutDoor():
+    """her door: five upright boards on two ledges and a brace, strap hinges on its left edge (the origin: it swings
+    there), an iron ring to pull it by. 1.06 m wide, 1.95 m high, its face to -Y (outside)"""
+    p = P("FK_HutDoor"); W, H = 1.06, 1.95; bw = (W - 0.04) / 5
+    for i in range(5):
+        x = 0.03 + (i + 0.5) * bw
+        box(p, (x, 0, H / 2 + 0.02 - (0.012 if i % 2 else 0.0)), (bw - 0.012, 0.045, H - (0.03 if i % 2 else 0.0)), "plank" if i % 2 else "plank_old")
+    for z in (0.35, 1.6): box(p, (W / 2 + 0.01, -0.04, z), (W - 0.1, 0.035, 0.13), "beam")                 # the ledges
+    run, rise = W - 0.22, 1.25 - 0.14
+    box(p, (W / 2 + 0.01, -0.04, 0.975), (math.hypot(run, rise), 0.03, 0.11), "beam", (0, -math.atan2(rise, run), 0))   # the brace
+    for z in (0.35, 1.6):                                                                                  # strap hinges
+        box(p, (0.24, -0.066, z), (0.5, 0.012, 0.05), "iron"); cyl(p, (0.0, -0.05, z - 0.08), (0.0, -0.05, z + 0.08), 0.03, "iron", 6)
+        for x in (0.1, 0.28, 0.44): cyl(p, (x, -0.066, z), (x, -0.082, z), 0.014, "iron", 5)               # nail heads
+    _ring(p, (W - 0.14, -0.08, 1.0), 0.06, 0.012, "iron", 10, 'Y')                                         # the pull ring
+    box(p, (W - 0.14, -0.064, 1.075), (0.05, 0.022, 0.05), "iron")
+    box(p, (W - 0.16, 0.04, 1.18), (0.34, 0.035, 0.075), "beam")                                           # the bar inside
+    box(p, (W - 0.3, 0.04, 1.18), (0.05, 0.05, 0.14), "iron")
+    return finish(p)
+
+@piece("eel", (3, 240, 0))
+def FK_WaterButt():
+    """her rain-water butt: a tall stave barrel on two bearers, three iron hoops, its lid pushed half off, dark water to
+    the brim, a dipper hooked over the rim, a wooden tap low on its front (-Y), and a pail beside it"""
+    p = P("FK_WaterButt"); R, H, n, z0 = 0.42, 1.15, 12, 0.12
+    for y in (-0.2, 0.2): box(p, (0, y, 0.06), (0.95, 0.12, 0.12), "beam")
+    for i in range(n):
+        a = 2 * math.pi * i / n; key = "plank" if i % 2 else "plank_old"
+        for (za, zb, ra, rb) in ((z0, z0 + H / 2, R * 0.9, R), (z0 + H / 2, z0 + H, R, R * 0.9)):
+            rm = (ra + rb) / 2
+            box(p, (math.cos(a) * rm, math.sin(a) * rm, (za + zb) / 2), (0.045, 2 * rm * math.tan(math.pi / n) + 0.014, (zb - za) + 0.012), key,
+                (0, math.atan2(rb - ra, zb - za), a))
+    cyl(p, (0, 0, z0 + 0.02), (0, 0, z0 + H - 0.08), R * 0.84, "char", n)                                   # the dark inside
+    disc(p, (0, 0, z0 + H - 0.075), R * 0.82, R * 0.82, "water", 901, n, 0.0, 0.01)
+    for z, r in ((z0 + 0.13, R * 0.93), (z0 + H / 2, R + 0.012), (z0 + H - 0.13, R * 0.93)):
+        _ring(p, (0, 0, z), r + 0.028, 0.017, "iron", n, 'Z')
+    # the lid, pushed half off and leaning on the rim
+    for k, x in enumerate((-0.27, -0.09, 0.09, 0.27)):
+        box(p, (0.3 + x * 0.92, 0.14, z0 + H + 0.05 + (x + 0.27) * 0.16), (0.17, 0.74 - abs(x) * 0.7, 0.035), "plank_old" if k % 2 else "plank", (0, -0.17, 0.25))
+    box(p, (0.3, 0.14, z0 + H + 0.115), (0.62, 0.09, 0.04), "beam", (0, -0.17, 0.25))
+    # the dipper, hooked over the rim
+    cyl(p, (-0.3, -0.27, z0 + H + 0.06), (-0.42, -0.36, z0 + H - 0.36), 0.016, "beam", 5)
+    cyl(p, (-0.42, -0.36, z0 + H - 0.48), (-0.42, -0.36, z0 + H - 0.36), 0.075, "plank", 8, 0.085)
+    cyl(p, (-0.27, -0.25, z0 + H + 0.06), (-0.33, -0.3, z0 + H + 0.075), 0.02, "beam", 5)
+    # the tap
+    cyl(p, (0, -R * 0.9, z0 + 0.2), (0, -R - 0.15, z0 + 0.2), 0.032, "beam", 6)
+    box(p, (0, -R - 0.09, z0 + 0.275), (0.035, 0.035, 0.12), "beam"); box(p, (0, -R - 0.09, z0 + 0.33), (0.14, 0.035, 0.03), "beam")
+    # the pail
+    cyl(p, (0.68, -0.22, 0.0), (0.68, -0.22, 0.3), 0.15, "plank_old", 9, 0.19)
+    cyl(p, (0.68, -0.22, 0.02), (0.68, -0.22, 0.28), 0.13, "char", 9, 0.165)
+    _ring(p, (0.68, -0.22, 0.09), 0.17, 0.012, "iron", 9, 'Z'); _ring(p, (0.68, -0.22, 0.24), 0.19, 0.012, "iron", 9, 'Z')
+    _rope(p, (0.5, -0.22, 0.3), (0.86, -0.22, 0.3), 0.012, "rope", -0.18, 4)
+    return finish(p)
+
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 
@@ -1277,7 +1396,7 @@ def render_scenes():
 
 def render_all(only=None):
     setup_render()
-    groups = ("trees", "under", "rocks", "hiding", "road", "marsh", "camp", "hut", "door", "tasks")
+    groups = ("trees", "under", "rocks", "hiding", "road", "marsh", "camp", "hut", "door", "tasks", "eel")
     for g in (only or groups): render_cards(g)
     if only: return
     render_scenes()

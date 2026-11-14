@@ -16,6 +16,10 @@ namespace Ashvale.Wildwood
     public class WaterEdge : MonoBehaviour, IInteractable
     {
         public const float ShowWithin = 5.5f;
+        /// <summary>The mark stands at the nearest drinkable water from this far (m): a whole region.</summary>
+        public const float SeenFrom = 1200f;
+        /// <summary>The drop's picture (the springs' standing marks use it too: <see cref="WaterMark"/>).</summary>
+        public static Texture2D DropTexture => Drop();
         static WaterEdge instance;
         static Texture2D dropTex;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -40,6 +44,7 @@ namespace Ashvale.Wildwood
         /// <summary>Makes the forest's one water mark (the manager calls it when a region begins).</summary>
         public static void Ensure(Transform parent)
         {
+            WaterMark.AttachAll();   // (the springs' own standing marks, seen from anywhere)
             if (instance != null) return;
             var go = new GameObject("Water's Edge") { layer = LayerMask.NameToLayer("Interactable") };
             go.transform.SetParent(parent, false);
@@ -79,7 +84,9 @@ namespace Ashvale.Wildwood
                 water = null;
                 if (hero != null && hero.IsAlive && !Cinematics.Cutscene.Active && RoadCart.Riding == null && mr.sharedMaterial != null)
                 {
-                    float best = ShowWithin;
+                    // the nearest water he can drink, however far (the user, 2026-11-14: "the water marks must always be
+                    // visible": the mark showed only within a few steps of the water)
+                    float best = SeenFrom;
                     Vector3 at = Vector3.zero;
                     foreach (var w in WildwoodWater.Everything)
                     {
@@ -97,7 +104,12 @@ namespace Ashvale.Wildwood
             if (!mr.enabled) return;
             var cam = Camera.main;
             if (cam != null) badge.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);
-            badge.localScale = Vector3.one * (0.85f + Mathf.Sin(Time.time * 2.2f) * 0.05f);
+            // the same size on the screen from anywhere, like the hiding places' marks
+            float far = cam != null ? Vector3.Distance(cam.transform.position, badge.position) : 15f;
+            float size = Mathf.Clamp(far / 15f, 1f, 70f);
+            badge.localScale = Vector3.one * size * (0.85f + Mathf.Sin(Time.time * 2.2f) * 0.05f);
+            badge.localPosition = Vector3.up * (1.5f + (size - 1f) * 0.5f);
+            col.radius = 1.1f * Mathf.Min(size, 4f); col.center = badge.localPosition - Vector3.up * 0.9f;
         }
 
         public void Interact(Hero hero)

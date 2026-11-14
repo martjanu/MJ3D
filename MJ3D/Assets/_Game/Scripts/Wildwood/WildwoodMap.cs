@@ -391,7 +391,7 @@ namespace Ashvale.Wildwood
             s.Path(1.6f, SafePath);
             s.Path(2f, V(60f, 174f), V(70f, 250f), V(60f, 338f));
             s.passes.Add(new Vector3(60f, Half, 7f)); s.passes.Add(new Vector3(0f, -Half, 7f));
-            s.Pad(s.start.x, s.start.y, 9f); s.Pad(EelHut.x, EelHut.y, 10f);
+            s.Pad(s.start.x, s.start.y, 9f); s.Pad(EelHut.x, EelHut.y, 13f);   // (her house is 10 x 8 m inside since 2026-11-14)
             s.ponds.Add(new Pond { at = SnakeIsland, radius = MereRadius, island = IslandRadius, water = FenWater, depth = 0.7f });
             foreach (var at in FenSprings) Spring(s, at);   // (before the pools: they keep clear of them)
             // the fen's pools: scattered, wadeable (they break a trail); none on a path, in the fire's band or at the hut

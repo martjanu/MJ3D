@@ -5987,3 +5987,36 @@ map as a second ring; `StarTiers.ZoneRadius`, `HunterPatrol.draw`).
 A play-through of the day's work found that no crown ever faded between the camera and the hero (the wind shader can't
 blend): `ForestStand`'s see-through copies now use the plain lit shader. Play tests are run with the editor muted
 (`EditorUtility.audioMasterMute`), by the user's rule of 2026-11-14.
+The walking lag with 150 people a region was measured with the profiler and mended (`HunterSenses.Bodies`, `Animal`,
+`ThinkEvery`; `ForageMark`; `WildAnimal`); Chapter VII's tasks are followed by the arrow from the start.
+
+## 2026-11-14 (afternoon): water and hiding marks always seen, night sight without a light, the eel-catcher's house
+
+- Water marks (springs and the nearest drinkable water) and hiding marks are shown from any distance in the region
+  (`WaterMark`, `WaterEdge.SeenFrom`, `HidingMark.ShowWithin`).
+- By night a hero with no light is seen at 18 % of the daylight range in Chapter VII (`Stealth.UnlitNightShare`).
+- **The eel-catcher's house (the fen) can be entered**: 10 x 8 m inside, new models `FK_EelHouse`, `FK_HutDoor`,
+  `FK_WaterButt` (approved). `EelDoor`: opens only with 0 stars (else "Locked: barred from inside..."), never while a
+  hunter is within 12 m, shuts behind him; a NavMeshLink over the threshold exists only while it is open, so no NPC
+  can get in. Inside he is safe and the game saves (spot 39); water butt (Fountain service), larder once (`hut_eel`),
+  a spare bed. `OcclusionGroup.Only(renderers)` is new and shared: a group may name the renderers that fade (the
+  house's shell), so furniture under the same parent stays solid. `WildGrowth` grows nothing within 7.5 m of the house.
+- Play-tested (door, save, way in and out, refusal with stars); the larder, the butt and the bed were not tried by hand.
+- Review sheets still to rebuild at the chapter's end with the three new models.
+- **A click on the house walks him in** (the user, 2026-11-14, right after: "when I click on the house I should go
+  in; now I get a message that I can't get there, at 0 stars": the click fell on the floor inside, which had no way
+  to it until the door itself was clicked). The way over the threshold is now simply there whenever the door would
+  open to him (0 stars from outside, always from inside, nobody of the hunt within 12 m; `EelDoor` looks four times
+  a second), so a click on the house, the floor or the door walks him in and a click outside walks him out; the leaf
+  swings open as he comes within 2.6 m and shuts behind him. While it is barred to him the whole house answers a
+  click with the reason ("House Click" under the door). Played: in by a click on the floor at 0 stars, saved, out at
+  2 stars, then barred with the house answering the click.
+- **The house by night, and from outside** (the user, 2026-11-14, three notes). (1) "At dusk or by night some light
+  must burn inside": `HearthFire` on her hearth, lit 18:00 to 07:00 (flames, a glow that fills the room, the crackle).
+  (2) "A lamp or a torch by the entrance door, lit only by night": a new model, approved, `FK_DoorLantern` (an iron
+  bracket and a horn lantern), with `DoorLantern` (a small flame and a pool of light on the doorstep, the hearth's
+  hours). (3) "I mustn't be able to click the bed through the wall to sleep" and "the inside of the hut is seen only
+  once I am in": while he is outside, the whole house is one thing to click (a click on it is a click on the door:
+  it walks him in or says why it is barred), the house stays solid whatever it hides (`OcclusionGroup.Solid`, new,
+  shared) and Ysbet's name plate is hidden. Played at 22:00: lantern lit, no name over the roof, a click toward the
+  bed from outside lands on the house, inside the hearth burns and the bed can be clicked.

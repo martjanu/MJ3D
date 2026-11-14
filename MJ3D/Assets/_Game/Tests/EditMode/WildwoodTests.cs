@@ -95,6 +95,21 @@ namespace Ashvale.Tests
             Assert.AreEqual(1f, StarTiers.ZoneShare(5), 0.001f, "at five everyone comes");
             Assert.IsTrue(HunterPatrol.Called(0.1f, 1)); Assert.IsFalse(HunterPatrol.Called(0.2f, 1));
             Assert.IsTrue(HunterPatrol.Called(0.2f, 2)); Assert.IsFalse(HunterPatrol.Called(-1f, 5), "a posted guard stays at his post");
+            // far-off hunters look about less often (a hundred and eighty of them all looking seven times a second lagged)
+            Assert.Less(HunterSenses.ThinkEvery(10f), HunterSenses.ThinkEvery(80f));
+            Assert.Less(HunterSenses.ThinkEvery(80f), HunterSenses.ThinkEvery(200f));
+            Assert.LessOrEqual(HunterSenses.ThinkEvery(200f), 1.5f);
+            // the eel-catcher's door: open to him with no star up, barred with any; from inside it always opens
+            Assert.IsTrue(EelDoor.Opens(false, 0)); Assert.IsFalse(EelDoor.Opens(false, 1)); Assert.IsFalse(EelDoor.Opens(false, 5));
+            Assert.IsTrue(EelDoor.Opens(true, 3));
+            // her hearth: lit from dusk through the night, cold by day
+            Assert.IsTrue(HearthFire.Lit(18.5f)); Assert.IsTrue(HearthFire.Lit(0f)); Assert.IsTrue(HearthFire.Lit(6.5f));
+            Assert.IsFalse(HearthFire.Lit(7.5f)); Assert.IsFalse(HearthFire.Lit(12f)); Assert.IsFalse(HearthFire.Lit(17.5f));
+            // the water's marks: seen from a whole region off; the springs carry their own, the fen's pools none
+            Assert.GreaterOrEqual(WaterEdge.SeenFrom, 1000f);
+            Assert.IsTrue(WaterMark.IsSpring("the spring", false));
+            Assert.IsFalse(WaterMark.IsSpring("the pool", true));
+            Assert.IsFalse(WaterMark.IsSpring("the river", false));
             // a chase: he sprints, stands winded, jogs, and round again; never faster than his own speed
             Assert.AreEqual(HunterSenses.SprintShare, HunterSenses.BreathShare(3f), 0.001f);
             Assert.AreEqual(0f, HunterSenses.BreathShare(12f), 0.001f, "winded: he stands");
@@ -217,6 +232,12 @@ namespace Ashvale.Tests
             Assert.Less(Stealth.SightRange(18f, 12f, 1f, false, false, false), day);
             Assert.Less(Stealth.SightRange(18f, 12f, 0f, true, false, false), day);
             Assert.Greater(Stealth.Daylight(6f), Stealth.Daylight(4f));
+            // with no light in his hand he is far harder to see by night, and harder already at dusk
+            Assert.AreEqual(18f * Stealth.UnlitNightShare, Stealth.SightRange(18f, 1f, 0f, false, false, false), 1e-3f);
+            Assert.AreEqual(Stealth.TorchSight, Stealth.SightRange(18f, 1f, 0f, false, false, true), 1e-3f, "a torch-bearer sees him only in his own torch's circle");
+            float dusk = Stealth.SightRange(18f, 19f, 0f, false, false, false);
+            Assert.Less(dusk, day); Assert.Greater(dusk, night);
+            Assert.Greater(Stealth.SightRange(18f, 1f, 0f, false, true, false), Stealth.SightRange(18f, 1f, 0f, false, false, true) * 3f, "a light in his hand gives him away three times as far");
             Assert.Less(Stealth.Daylight(19f), Stealth.Daylight(17f));
         }
 

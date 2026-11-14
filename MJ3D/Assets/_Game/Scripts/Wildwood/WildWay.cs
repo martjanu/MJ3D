@@ -17,6 +17,8 @@ namespace Ashvale.Wildwood
     {
         /// <summary>The eel-catcher has told him what she wants and where it grows.</summary>
         public const string HerbAsked = "ch7_herb_asked";
+        /// <summary>A task has been set following once (flag per quest).</summary>
+        public const string ToldPrefix = "ch7_way_told_";
         /// <summary>How far off the pointer is from a thing he has to look for (m).</summary>
         public const float Rough = 14f;
 
@@ -95,7 +97,17 @@ namespace Ashvale.Wildwood
                 float heroZ = WildwoodGround.Local(wm.ActiveRegion, hero.transform.position).y;
                 foreach (string q in Order)
                 {
-                    if (s.Quests.StateOf(q) != Quests.QuestState.Active || !City.QuestWaypoint.IsTracked(q)) continue;
+                    if (s.Quests.StateOf(q) != Quests.QuestState.Active) continue;
+                    // a task is followed from the moment he has it (the user, 2026-11-14, lost at the bog's far western
+                    // end with the eel-catcher's task untracked: "I don't understand how to cross that bog: is there
+                    // someone by it?"). Once only: if he stops following it in the log, it stays stopped
+                    if (!s.Flags.Has(ToldPrefix + q))
+                    {
+                        s.Flags.Set(ToldPrefix + q, true);
+                        City.QuestWaypoint.SetTracked(q, true);
+                        Core.UIMessageEvent.Show("The gold arrow at the screen's edge points the way for this task. (J: click a task to stop or start following it.)", new Color(1f, 0.85f, 0.45f));
+                    }
+                    if (!City.QuestWaypoint.IsTracked(q)) continue;
                     if (!Where(q, WildTasks.Has, id => WildTasks.Count(hero, id) > 0, heroZ, out int region, out Vector2 at, out string title, out bool rough)) continue;
                     if (region < wm.Region) continue;
                     if (region > wm.Region)

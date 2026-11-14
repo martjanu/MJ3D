@@ -24,7 +24,7 @@ namespace Ashvale.Wildwood
         void Update()
         {
             if (ai == null || ai.IsDead || Time.time < next) return;
-            next = Time.time + 0.5f;
+            next = Time.time + 0.5f + Random.value * 0.12f;   // (not all of them in the same frame)
             // the fen fire: every animal runs from it and attacks nothing
             var fire = FenFire.Current;
             if (fire != null && FenFire.Burning && fire.Threatens(transform.position, HunterSenses.FleeFireWithin, out Vector3 flame))
@@ -47,16 +47,18 @@ namespace Ashvale.Wildwood
             float best = range * range;
             Combat.Damageable pick = null;
             bool heroNearest = false;
-            if (hero != null && hero.IsAlive && HidingPlace.Inside == null)   // (lying in a hiding place he's nobody's prey)
+            if (hero != null && hero.IsAlive && HidingPlace.Inside == null && !EelDoor.HeroInside)   // (lying in a hiding place he's nobody's prey)
             {
                 float d = (hero.transform.position - transform.position).sqrMagnitude;
                 if (d < best) { best = d; heroNearest = true; }
             }
             foreach (var h in HunterSenses.All)
             {
-                if (h == null || h.IsBody || h.Ai == null || h.Ai.IsDead || h.GetComponent<WildAnimal>() != null) continue;
+                // (the distance first: with 180 people about, asking each what he is cost more than everything else it does)
+                if (h == null) continue;
                 float d = (h.transform.position - transform.position).sqrMagnitude;
-                if (d < best) { best = d; pick = h.Ai.Damageable; heroNearest = false; }
+                if (d >= best || h.Animal || h.IsBody || h.Ai == null || h.Ai.IsDead) continue;
+                best = d; pick = h.Ai.Damageable; heroNearest = false;
             }
             if (heroNearest) { if (ai.AltTarget != null) ai.AltTarget = null; return; }   // the AI's own sight takes the hero
             if (pick == null) return;
