@@ -18,6 +18,7 @@ MonoBehaviour:
     years ago, and never went back for it. Bring it to her.
   main: 0
   giver: npc_c8_wren
+  giverName: Wren Morne
   turnInHint: 
   objectives:
   - kind: 5

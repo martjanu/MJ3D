@@ -18,6 +18,7 @@ MonoBehaviour:
     the staff''s kitchen, and out by the staff''s own door. Leave the guards to her.'
   main: 1
   giver: npc_nyx
+  giverName: Nyx
   turnInHint: 
   objectives:
   - kind: 5

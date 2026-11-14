@@ -18,6 +18,7 @@ MonoBehaviour:
     in the Guild's hall.
   main: 0
   giver: npc_c5_guild_clerk
+  giverName: Odile Sparrow
   turnInHint: Done.
   objectives:
   - kind: 3

@@ -19,6 +19,7 @@ MonoBehaviour:
     the city''s only rank S.'
   main: 1
   giver: npc_c5_guild_clerk
+  giverName: Odile Sparrow
   turnInHint: 
   objectives:
   - kind: 5

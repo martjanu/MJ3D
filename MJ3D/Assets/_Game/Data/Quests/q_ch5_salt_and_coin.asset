@@ -18,6 +18,7 @@ MonoBehaviour:
     harbour wants its fee \u2014 and the city wants its tax on top."
   main: 1
   giver: npc_c5_harbourmaster
+  giverName: Harbourmaster Quint
   turnInHint: Done.
   objectives:
   - kind: 5

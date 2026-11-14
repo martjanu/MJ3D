@@ -19,6 +19,7 @@ MonoBehaviour:
     say.
   main: 1
   giver: npc_maren
+  giverName: Maren Grau
   turnInHint: 
   objectives:
   - kind: 5

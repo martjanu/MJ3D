@@ -19,6 +19,7 @@ MonoBehaviour:
     pay 110 g, less the guild''s cut.)'
   main: 0
   giver: npc_c5_guild_clerk
+  giverName: Odile Sparrow
   turnInHint: Odile Sparrow pays you at her desk in the Guild's hall.
   objectives:
   - kind: 5

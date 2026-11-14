@@ -20,6 +20,7 @@ MonoBehaviour:
     take the right-hand way. Her map shows it as a little house.'
   main: 1
   giver: npc_ch7_eelcatcher
+  giverName: Ysbet
   turnInHint: 
   objectives:
   - kind: 5

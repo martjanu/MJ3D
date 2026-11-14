@@ -19,6 +19,7 @@ MonoBehaviour:
     people. Take a pickaxe and a light, and go down.
   main: 0
   giver: npc_c8_odran
+  giverName: Odran Kell
   turnInHint: 
   objectives:
   - kind: 5

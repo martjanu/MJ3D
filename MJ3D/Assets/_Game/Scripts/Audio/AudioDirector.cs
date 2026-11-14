@@ -365,8 +365,16 @@ namespace Ashvale.Audio
         public static void Play(SfxKind kind, float volume = 1f, float pitch = 1f, Vector3? position = null)
         {
             if (Current == null) return;
+#if UNITY_EDITOR
+            if (Trace != null) Trace(kind, volume);
+#endif
             Current.PlayInternal(kind, volume, pitch, position);
         }
+
+#if UNITY_EDITOR
+        /// <summary>Editor only: told of every effect as it is asked for (to find out what a sound the user describes is).</summary>
+        public static System.Action<SfxKind, float> Trace;
+#endif
 
         /// <summary>One babble syllable for a letter, in a chapter's accent.</summary>
         public static void PlayVoice(int accent, char letter, float volume = 0.45f, float pitch = 1f)

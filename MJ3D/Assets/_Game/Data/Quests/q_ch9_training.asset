@@ -18,6 +18,7 @@ MonoBehaviour:
     the fold, a duel, and holding your focus while the air fights you.'
   main: 0
   giver: npc_c9_vaelor
+  giverName: Vaelor
   turnInHint: 
   objectives:
   - kind: 5

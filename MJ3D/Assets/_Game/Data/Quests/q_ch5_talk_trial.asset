@@ -18,6 +18,7 @@ MonoBehaviour:
     the nerve, Odile Sparrow in the Guild's hall will sign you up.
   main: 0
   giver: npc_c5_guild_clerk
+  giverName: Odile Sparrow
   turnInHint: Done.
   objectives:
   - kind: 3

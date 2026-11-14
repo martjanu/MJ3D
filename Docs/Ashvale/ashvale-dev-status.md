@@ -6020,3 +6020,25 @@ The walking lag with 150 people a region was measured with the profiler and mend
   it walks him in or says why it is barred), the house stays solid whatever it hides (`OcclusionGroup.Solid`, new,
   shared) and Ysbet's name plate is hidden. Played at 22:00: lantern lit, no name over the roof, a click toward the
   bed from outside lands on the house, inside the hearth burns and the bed can be clicked.
+- **The quest log: a name, not an id; and the task's line moves on** (the user, 2026-11-14, with a screenshot: "the
+  text runs out" (the row read "main quest · npc_ch7_eelcatcher") and "the quest didn't change" after Ysbet had asked
+  for the herb). (1) Whole game: `QuestDefinition.giverName` (new, optional) and `GiverShown`; the log never prints a
+  raw `npc_` id. `Ashvale > Quests > Fill Giver Names` (Editor/QuestGiverNames.cs) filled 26 quests of Chapters V to IX
+  from their NPC assets; run it again after adding a quest whose giver is an id. The `giver` ids themselves are
+  untouched (the waypoints use them). (2) Chapter VII: `WildWay.Step` gives a task's line as its step changes
+  (eel-catcher: speak to her, find fenwort on the mere's island, bring it to her; the bridge and the barricade
+  likewise), shown in the log and said once as a message when it changes. The quests' objectives are as they were
+  (saves untouched). Seen with a copy of his save: "Ysbet", the fenwort step, the message.
+- **The fenwort can be told from the growth round it** (the user, 2026-11-14: "the flower is only a model, I can't
+  take it"). The pickup itself worked (taken in play through the game's own click path); the plant is small and pale
+  among the island's grass, the arrow is 14 m off on purpose, and its click sphere was 0.9 m. Every `QuestPickup`
+  (fenwort, rope, planks) now has slow gold sparks rising off it until taken, and a 1.3 m click sphere (set at run
+  time: no scene rebuild).
+- **The searchers' whistle is a real one** (the user, 2026-11-14: "something beeps as if I were being hurt, but
+  nothing happens; is that the sound of the stars going up?"; it sounds "when they see me"). The one sound of the
+  hunt that was still synthesised: a 2.5 kHz trill when a torch-bearer catches him in his light by night. Now two
+  recordings in `Resources/Audio/Sfx/Whistle` (public domain, *Human whistling* by TwoWings, Wikimedia Commons; the
+  user's leave to download; credited in Art/CREDITS.md): the whole call, and its long note alone. Not heard by Claude
+  (the spectrum shows clean notes sweeping 1.2 to 2.4 kHz); the user is to judge it. Stars going up have no sound of
+  their own below two stars; from two up a horn sounds (at most every 30 s). `AudioDirector.Trace` (editor only) tells
+  of every effect asked for: how the sound was looked for.

@@ -51,6 +51,8 @@ namespace Ashvale.Quests
         public bool main;
         [Tooltip("NPC id who gives and takes the quest (for the log).")]
         public string giver;
+        [Tooltip("The giver's name as the log shows it, when 'giver' is an NPC id (filled by Ashvale > Quests > Fill Giver Names).")]
+        public string giverName;
         [Tooltip("Shown in the log when all objectives are done.")]
         public string turnInHint = "Return to the quest giver.";
         public QuestObjective[] objectives;
@@ -61,5 +63,18 @@ namespace Ashvale.Quests
         public string requiresFlag;
         [Tooltip("Turning this quest in ends the chapter (ending screen, south gate opens).")]
         public bool endsChapter;
+
+        /// <summary>Who the log names as the giver: never a raw NPC id (the user, 2026-11-14, with "npc_ch7_eelcatcher"
+        /// running out of the quest's row). The name set for it; else whoever of that id is about; else nothing.</summary>
+        public string GiverShown
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(giverName)) return giverName;
+                if (string.IsNullOrEmpty(giver) || !giver.StartsWith("npc_")) return giver ?? "";
+                foreach (var n in Npc.NpcBrain.All) if (n != null && n.Definition != null && n.Definition.id == giver) return n.DisplayName;
+                return "";
+            }
+        }
     }
 }

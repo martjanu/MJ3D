@@ -18,6 +18,7 @@ MonoBehaviour:
     to rank C. The examiner is Mira Vesk, rank B \u2014 she enjoys this part."
   main: 1
   giver: npc_c5_guild_clerk
+  giverName: Odile Sparrow
   turnInHint: Back to the guild clerk.
   objectives:
   - kind: 5

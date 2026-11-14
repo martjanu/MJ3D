@@ -130,12 +130,16 @@ namespace Ashvale.UI
                 bool tracked = City.QuestWaypoint.IsTracked(q.Def.id);
                 sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.Gold)).Append("><b>").Append(q.Def.title).Append("</b></color>");
                 sb.Append(tracked ? "  <color=#FFD040><b>◉ tracking</b></color>" : "  <color=#" + UIFactory.Hex(MenuStyle.TextMuted) + ">○ click to track</color>");
-                sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>").Append(q.Def.main ? "main quest" : "side quest").Append(" · ").Append(q.Def.giver).Append("</i></color>\n");
+                sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>").Append(q.Def.main ? "main quest" : "side quest");
+                string giverShown = q.Def.GiverShown;
+                if (!string.IsNullOrEmpty(giverShown)) sb.Append(" · ").Append(giverShown);
+                sb.Append("</i></color>\n");
                 for (int i = 0; i < q.Counts.Length; i++)
                 {
                     var o = q.Def.objectives[i];
                     bool ok = l.ObjectiveDone(q, i);
-                    sb.Append(ok ? "   <color=#8FD08F>✓</color>  " : "   ◆  ").Append(o.text);
+                    // (Chapter VII's tasks say what the next step is, as it changes)
+                    sb.Append(ok ? "   <color=#8FD08F>✓</color>  " : "   ◆  ").Append(ok ? o.text : Wildwood.WildWay.StepNow(q.Def.id, o.text));
                     int req = QuestLog.Required(o);
                     if (req > 1 || o.kind == ObjectiveKind.Collect) sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append('>').Append(l.Progress(q, i)).Append(" / ").Append(req).Append("</color>");
                     sb.Append('\n');

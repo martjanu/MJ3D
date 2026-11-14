@@ -20,6 +20,7 @@ MonoBehaviour:
     make it all \u2014 bring them what it's made of."
   main: 0
   giver: npc_c8_bram
+  giverName: Bram Coldwater
   turnInHint: 
   objectives:
   - kind: 5

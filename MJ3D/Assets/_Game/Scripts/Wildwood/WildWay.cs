@@ -70,6 +70,43 @@ namespace Ashvale.Wildwood
             return false;
         }
 
+        /// <summary>What a task's line in the log says now (plain rule, for the tests): the step he is on, as it changes
+        /// (the user, 2026-11-14, after Ysbet had asked for the herb: "the quest didn't change"). The quest's own line
+        /// where it has no steps.</summary>
+        public static string Step(string quest, string line, System.Func<string, bool> flag, System.Func<string, bool> carries)
+        {
+            switch (quest)
+            {
+                case WildTasks.QEel:
+                    if (flag(WildTasks.HerbGiven)) return line;
+                    if (carries(WildTasks.Fenwort)) return "Bring the fenwort to Ysbet the eel-catcher";
+                    if (flag(HerbAsked)) return "Find fenwort for Ysbet: it grows on the island in the mere, west of her house (mind the adders)";
+                    return "Speak to the eel-catcher in her house: she knows the way across the bog";
+                case WildTasks.QBridge:
+                    if (flag(WildTasks.BridgeMended)) return line;
+                    if (carries(WildTasks.Planks) && carries(WildTasks.Rope)) return "Mend Splitrock's bridge with the planks and the rope";
+                    if (carries(WildTasks.Planks)) return "Planks found. Now find rope for Splitrock's bridge";
+                    if (carries(WildTasks.Rope)) return "Rope found. Now find planks for Splitrock's bridge";
+                    return line;
+                case WildTasks.QBarricade:
+                    if (flag(WildTasks.BarricadePassed)) return line;
+                    if (carries(WildTasks.Honeycomb)) return "Lay the honeycomb near the big camp, then slip past the barricade";
+                    return line;
+            }
+            return line;
+        }
+
+        /// <summary>The same, for the hero as he is now.</summary>
+        public static string StepNow(string quest, string line)
+        {
+            var hero = Hero.Current;
+            if (hero == null || GameSession.Current == null) return line;
+            return Step(quest, line, WildTasks.Has, id => WildTasks.Count(hero, id) > 0);
+        }
+
+        /// <summary>The step each task was last seen on (so a new one is said once, as it comes).</summary>
+        static readonly System.Collections.Generic.Dictionary<string, string> stepSaid = new System.Collections.Generic.Dictionary<string, string>();
+
         /// <summary>A rough spot's offset: the same for a task every time (it doesn't jump about), never the spot itself.</summary>
         public static Vector2 Off(string quest)
         {
@@ -82,7 +119,7 @@ namespace Ashvale.Wildwood
         static bool leading;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { next = 0f; leading = false; }
+        static void ResetStatics() { next = 0f; leading = false; stepSaid.Clear(); }
 
         /// <summary>The manager's tick: which arrow, if any.</summary>
         public static void Tick(WildwoodManager wm)
@@ -98,6 +135,15 @@ namespace Ashvale.Wildwood
                 foreach (string q in Order)
                 {
                     if (s.Quests.StateOf(q) != Quests.QuestState.Active) continue;
+                    // the task's next step, said as it changes (not the one it stands on when the game is loaded)
+                    string step = Step(q, "", WildTasks.Has, id => WildTasks.Count(hero, id) > 0);
+                    if (!stepSaid.TryGetValue(q, out string said)) stepSaid[q] = step;
+                    else if (said != step)
+                    {
+                        stepSaid[q] = step;
+                        var def = s.Quests.Get(q);
+                        if (step.Length > 0) Core.UIMessageEvent.Show((def != null ? def.Def.title + ": " : "") + step + ".", new Color(1f, 0.85f, 0.45f));
+                    }
                     // a task is followed from the moment he has it (the user, 2026-11-14, lost at the bog's far western
                     // end with the eel-catcher's task untracked: "I don't understand how to cross that bog: is there
                     // someone by it?"). Once only: if he stops following it in the log, it stays stopped

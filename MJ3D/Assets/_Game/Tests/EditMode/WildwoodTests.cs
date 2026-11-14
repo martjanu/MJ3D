@@ -82,6 +82,12 @@ namespace Ashvale.Tests
             Assert.AreEqual(WildwoodMap.EelHut, wat, "back to her with it"); Assert.IsFalse(wrough);
             Assert.IsFalse(WildWay.Where(WildTasks.QEel, f => f == WildTasks.HerbGiven, none, -300f, out wr, out wat, out wt, out wrough));
             Assert.IsFalse(WildWay.Where(WildTasks.QBog, none, none, 20f, out wr, out wat, out wt, out wrough), "no arrow across the bog: the rags are the way");
+            // the task's line in the log moves on with it: speak to her, find the herb, bring it; done, the quest's own line
+            StringAssert.Contains("Speak to the eel-catcher", WildWay.Step(WildTasks.QEel, "line", none, none));
+            StringAssert.Contains("Find fenwort", WildWay.Step(WildTasks.QEel, "line", f => f == WildWay.HerbAsked, none));
+            StringAssert.Contains("Bring the fenwort", WildWay.Step(WildTasks.QEel, "line", f => f == WildWay.HerbAsked, i => i == WildTasks.Fenwort));
+            Assert.AreEqual("line", WildWay.Step(WildTasks.QEel, "line", f => f == WildTasks.HerbGiven, none));
+            Assert.AreEqual("line", WildWay.Step(WildTasks.QRiver, "line", none, none));
             Assert.AreEqual(WildWay.Rough, WildWay.Off(WildTasks.QEel).magnitude, 0.01f);
             Assert.AreEqual(WildWay.Off(WildTasks.QEel), WildWay.Off(WildTasks.QEel));
             // the search zone: none at no stars; with every star a smaller circle, more of the region called, sooner
