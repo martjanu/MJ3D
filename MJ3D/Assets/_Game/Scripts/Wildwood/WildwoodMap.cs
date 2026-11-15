@@ -442,7 +442,14 @@ namespace Ashvale.Wildwood
         /// one or two, a brook maybe, where I could fill up"): two springs in the pines, one on each side of Splitrock,
         /// and two in the old wood. Region 1 has the stream and the Alder; the fen its pools (foul unless boiled).
         /// Nyx's map shows them.</summary>
-        public static readonly Vector2[] PineSprings = { V(-52f, -196f), V(62f, 96f) }, OldSprings = { V(60f, -170f), V(-60f, 150f) };
+        /// <summary>The spring in the dell's mouth (the user, 2026-11-15: in the dell, his refuge, "there must be a water
+        /// source too, and food: mushrooms, apples"), and where its food grows and Nyx's people's cache lies.</summary>
+        public static readonly Vector2 DellSpring = V(-36f, 238f), DellCache = V(-22f, 232f);
+        /// <summary>The hedge that screens the dell's mouth: its line (local z), how far it runs each way from the path
+        /// (to the ridges), and half the gap the path goes through (m).</summary>
+        public const float DellScreenZ = 219f, DellScreenHalf = 96f, DellScreenGap = 3.2f;
+        public static readonly Vector2[] DellMushrooms = { V(30f, 236f), V(40f, 242f), V(-48f, 232f) }, DellBerries = { V(22f, 231f), V(46f, 236f) };
+        public static readonly Vector2[] PineSprings = { V(-52f, -196f), V(62f, 96f) }, OldSprings = { V(60f, -170f), V(-60f, 150f), DellSpring };
 
         /// <summary>A spring's pool, set into the ground as it lies there.</summary>
         static void Spring(Shape s, Vector2 at)

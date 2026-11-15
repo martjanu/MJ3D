@@ -28,6 +28,48 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: back
+    entry: 1
+    entryConditions:
+    - kind: 0
+      key: ch7_herb_asked
+      value: 0
+    - kind: 1
+      key: ch7_herb_given
+      value: 0
+    line: Back, are you. Well? Did the island give it up, or did the adders see you
+      off?
+    choices:
+    - text: Here. Fenwort, root and all.
+      next: give
+      conditions:
+      - kind: 4
+        key: item_fenwort
+        value: 0
+      effects:
+      - kind: 5
+        key: item_fenwort
+        value: 0
+    - text: Not yet. Where does it grow, again?
+      next: where
+      conditions: []
+      effects: []
+    - text: I'm still looking.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: where
+    entry: 0
+    entryConditions: []
+    line: 'The island in the mere, west of here, and nowhere else. Grey-green leaves,
+      a bitter smell. Mind where you put your feet: the adders like it too.'
+    choices:
+    - text: I'll find it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
   - id: first
     entry: 1
     entryConditions:

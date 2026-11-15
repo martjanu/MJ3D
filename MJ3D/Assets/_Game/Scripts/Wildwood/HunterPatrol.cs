@@ -34,6 +34,26 @@ namespace Ashvale.Wildwood
         public float draw = -1f;
         bool inZone; int zoneStamp = -1; float zoneFar;
 
+        /// <summary>How long one of the region's own people goes on searching a spot with no news of him before he
+        /// gives it up and goes back to his round (seconds). It never ended: a party that had once been alerted combed
+        /// the same thirty metres for good (the user, 2026-11-15: "three of them mill about by my hiding place").</summary>
+        public const float SearchGivesUp = 45f;
+        /// <summary>Is the search given up (plain rule, for the tests)? Not by the stars' own searchers, nor while his
+        /// party is called to the circle.</summary>
+        public static bool GivesUp(float sinceNews, bool starsSearcher, bool called) => !starsSearcher && !called && sinceNews > SearchGivesUp;
+        Mode homeMode = Mode.Route;
+        /// <summary>No longer wanted (the stars fell): he is walking off, and news of the hero alone turns him back.</summary>
+        public bool Leaving { get; private set; }
+
+        /// <summary>The search is called off for him: he walks away to <paramref name="p"/>.</summary>
+        public void LeaveFor(Vector3 p)
+        {
+            Leaving = true; center = p; radius = 4f; searchSince = Time.time; pauseUntil = 0f;
+            mode = Mode.Search;
+            Go(p);
+        }
+        float noTrailSince;
+
         const float WalkShare = 0.42f, Think = 0.5f;
 
         EnemyAI ai;
@@ -58,12 +78,13 @@ namespace Ashvale.Wildwood
         {
             route = points != null && points.Length > 0 ? points : new[] { transform.position };
             mode = post ? Mode.Post : Mode.Route;
+            homeMode = mode;
             leg = 0;
         }
 
         public void SearchAround(Vector3 c, float startRadius = 8f)
         {
-            center = c; radius = startRadius; searchSince = Time.time;
+            center = c; radius = startRadius; searchSince = Time.time; Leaving = false;
             if (mode != Mode.Trail && mode != Mode.Flee) mode = Mode.Search;
             pauseUntil = 0f;
         }
@@ -119,7 +140,9 @@ namespace Ashvale.Wildwood
                     }
                     break;
                 case Mode.Search:
-                    if (wm != null && wm.LastKnownTime > searchSince) { center = wm.LastKnown; radius = 8f; searchSince = wm.LastKnownTime; }
+                    if (wm != null && wm.LastKnownTime > searchSince) { center = wm.LastKnown; radius = 8f; searchSince = wm.LastKnownTime; Leaving = false; }
+                    if (Leaving) { if (arrived) Go(Around(center, 4f)); break; }   // (he waits out of the way to be called home)
+                    if (route != null && GivesUp(Time.time - searchSince, searcher, inZone)) { GoHome(); break; }
                     if (arrived)
                     {
                         if (pauseUntil <= 0f) { pauseUntil = Time.time + Random.Range(1.5f, 4f); break; }
@@ -131,8 +154,15 @@ namespace Ashvale.Wildwood
                     break;
                 case Mode.Trail:
                     int next = wm != null ? wm.Trail.NextFor(transform.position, 16f) : -1;
-                    if (next >= 0) { Go(wm.Trail[next]); radius = 6f; center = wm.Trail[next]; }
-                    else if (arrived) Go(Around(center, Mathf.Min(18f, radius += 2f)));
+                    if (Leaving && next < 0) { if (arrived) Go(Around(center, 4f)); break; }
+                    if (next >= 0) { Go(wm.Trail[next]); radius = 6f; center = wm.Trail[next]; noTrailSince = 0f; Leaving = false; }
+                    else
+                    {
+                        // the scent has ended: it casts about for a while, then goes back to where its people walk
+                        if (noTrailSince <= 0f) noTrailSince = Time.time;
+                        if (route != null && (center - route[0]).sqrMagnitude > 25f * 25f && GivesUp(Time.time - noTrailSince, searcher, inZone)) { GoHome(); break; }
+                        if (arrived) Go(Around(center, Mathf.Min(18f, radius += 2f)));
+                    }
                     break;
                 case Mode.Flee:
                     if (Time.time >= fleeUntil) { mode = afterFlee; if (mode == Mode.Route || mode == Mode.Post) leg = 0; Go(route != null ? route[0] : center); break; }
@@ -143,11 +173,27 @@ namespace Ashvale.Wildwood
             }
         }
 
+        /// <summary>Nothing found: back to his round or his post; a dog back to its people's ground, nose down again.</summary>
+        void GoHome()
+        {
+            pauseUntil = 0f; noTrailSince = 0f;
+            if (senses != null && senses.nose) { center = route[0]; radius = 6f; mode = Mode.Trail; Go(route[0]); return; }
+            mode = homeMode == Mode.Post ? Mode.Post : Mode.Route;
+            Go(route[mode == Mode.Post ? 0 : leg % route.Length]);
+        }
+
         /// <summary>On the way to the circle he steps out (a brisk walk, not a run): he has somewhere to be.</summary>
         public const float ZoneWalkShare = 0.7f;
 
         /// <summary>Is a party with this lot called at these stars (plain rule, for the tests)?</summary>
         public static bool Called(float draw, int stars) => draw >= 0f && draw < StarTiers.ZoneShare(stars);
+
+        /// <summary>How far out from the circle's middle a called party makes for (plain rule, for the tests): in a wide
+        /// circle anywhere inside it (0: no ring); in a small one, a ring of its own by its lot, from
+        /// <see cref="RingNear"/> to <see cref="RingFar"/> metres, so the many who are called stand round the place and
+        /// not all on it.</summary>
+        public static float RingFor(float draw, float zoneRadius) => zoneRadius >= SmallZone ? 0f : Mathf.Lerp(RingNear, RingFar, Mathf.Clamp01(draw));
+        public const float SmallZone = 45f, RingNear = 9f, RingFar = 55f;
 
         /// <summary>The stars call his party in, or let it go back to its round.</summary>
         void CalledToTheZone(WildwoodManager wm)
@@ -160,8 +206,19 @@ namespace Ashvale.Wildwood
                 zoneFar = to.magnitude > wm.ZoneRadius + 15f ? 1f : 0f;
                 if (inZone && zoneStamp == wm.ZoneStamp) return;
                 inZone = true; zoneStamp = wm.ZoneStamp;
-                // somewhere in the circle, each party its own spot; from there they comb outward like searchers
-                SearchAround(Around(wm.ZoneCentre, wm.ZoneRadius * 0.6f), Mathf.Min(14f, wm.ZoneRadius));
+                // somewhere in the circle, each party its own spot; from there they comb outward like searchers. A small
+                // circle would put a hundred of them on one spot (the user, 2026-11-15, a dozen shoulder to shoulder by
+                // his hiding place: "the others crowd terribly"): each party keeps its own distance out, by its lot
+                Vector3 spot = Around(wm.ZoneCentre, wm.ZoneRadius * 0.6f);
+                float ring = RingFor(draw, wm.ZoneRadius);
+                if (ring > 0f)
+                {
+                    Vector3 out2 = transform.position - wm.ZoneCentre; out2.y = 0f;
+                    if (out2.sqrMagnitude < 1f) { var r3 = Random.insideUnitCircle.normalized; out2 = new Vector3(r3.x, 0f, r3.y); }
+                    // on the side he came from, a little to one side or the other
+                    spot = wm.ZoneCentre + Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f) * out2.normalized * ring;
+                }
+                SearchAround(spot, Mathf.Min(14f, Mathf.Max(wm.ZoneRadius, 8f)));
                 if (senses != null && senses.nose) FollowTrail();
                 Go(center);
             }

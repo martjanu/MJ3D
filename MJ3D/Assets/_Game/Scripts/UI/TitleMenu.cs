@@ -455,7 +455,12 @@ namespace Ashvale.UI
             starting = true;
             fadeTarget = 1f;
             fade.raycastTarget = true;
-            while (fadeAlpha < 0.999f) yield return null;
+            // the loading card first, and only then the heavy work (the rig, the save, the world): a bare black screen
+            // that hitched read as the game hanging (the user, 2026-11-15)
+            LoadingScreen.Cover();
+            float waited = 0f;
+            while (!LoadingScreen.Covered && waited < 1.5f) { waited += Time.unscaledDeltaTime; yield return null; }
+            yield return null;   // one frame with the card fully drawn
 
             // Hand over to the game rig: it brings its own camera, listener and event system.
             var es = FindFirstObjectByType<EventSystem>();

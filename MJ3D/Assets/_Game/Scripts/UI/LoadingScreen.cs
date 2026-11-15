@@ -50,8 +50,27 @@ namespace Ashvale.UI
             go.AddComponent<LoadingScreen>().bootMode = true;
         }
 
+        /// <summary>The card put up from the title the moment Load or New Game is chosen (the user, 2026-11-15: "I
+        /// press Load, it fades a little and looks as if it has frozen: the loading screen should come sooner if it is
+        /// loading the world"). The game rig, the save and the scene are all brought up behind it; it goes once the
+        /// scene has settled. While it is up the rig's own card stays down.</summary>
+        static LoadingScreen cover;
+        bool coverMode;
+        float coverSince;
+        /// <summary>The title's card is up and opaque: the heavy work may start.</summary>
+        public static bool Covered => cover != null && cover.group != null && cover.group.alpha >= 0.99f;
+
+        public static void Cover()
+        {
+            if (cover != null) return;
+            var go = new GameObject("Title Loading");
+            DontDestroyOnLoad(go);
+            cover = go.AddComponent<LoadingScreen>();
+            cover.coverMode = true;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { booted = false; IsShowing = false; }
+        static void ResetStatics() { booted = false; IsShowing = false; cover = null; }
 
         void Start()
         {
@@ -78,7 +97,18 @@ namespace Ashvale.UI
             MenuStyle.At(dots, 348f, 251f, 200f, 22f);
             bg.gameObject.SetActive(false);
             if (bootMode) StartCoroutine(BootRoutine());
+            if (coverMode)
+            {
+                place.text = MenuStyle.Spaced("ASHVALE");
+                tip.text = Tips[Random.Range(0, Tips.Length)];
+                group.alpha = 0f;
+                group.gameObject.SetActive(true);
+                showing = true; entered = false; IsShowing = true;
+                coverSince = Time.unscaledTime;
+            }
         }
+
+        void OnDestroy() { if (cover == this) cover = null; }
 
         System.Collections.IEnumerator BootRoutine()
         {
@@ -118,6 +148,8 @@ namespace Ashvale.UI
         {
             var s = GameSession.Current;
             if (bootMode || group == null || s == null || e.targetScene == GameSession.TitleScene) return;
+            if (coverMode) { place.text = MenuStyle.Spaced(PlaceName(e.targetScene)); return; }   // already up: it only learns where he is going
+            if (cover != null) return;   // the title's card covers this one
             string a = s.ArrivalId;
             if (a != GameSession.ArriveNewGame && a != GameSession.ArriveLoad && a != GameSession.ArriveChapter2) return;
             place.text = MenuStyle.Spaced(PlaceName(e.targetScene));
@@ -140,6 +172,10 @@ namespace Ashvale.UI
             if (scene == GameSession.DesertScene) return "THE SUNSCAR";
             if (scene == GameSession.CoastScene) return "SALTREACH";
             if (scene == GameSession.DungeonScene) return "MOSSFANG HOLLOW";
+            if (scene == GameSession.VellmarkScene) return "VELLMARK";
+            if (scene == GameSession.PitScene) return "THE PIT";
+            if (scene == GameSession.WildwoodScene) return "THE WILDWOOD";
+            if (scene == GameSession.GreyspineScene) return "THE GREYSPINE";
             return "ASHVALE";
         }
 
@@ -148,14 +184,16 @@ namespace Ashvale.UI
             if (!showing || group == null) return;
             spinner.localRotation = Quaternion.Euler(0f, 0f, 45f + Time.unscaledTime * 120f);
             dots.text = MenuStyle.Spaced("LOADING" + new string('.', 1 + (int)(Time.unscaledTime * 2.5f) % 3));
-            if (!entered) { group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime / 0.25f); return; }
+            // (the title's card never stays for good: if no scene reports in, it lets go after a minute)
+            if (coverMode && !entered && Time.unscaledTime - coverSince > 60f) { entered = true; enteredAt = Time.unscaledTime; }
+            if (!entered) { group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime / (coverMode ? 0.15f : 0.25f)); return; }
             // hold while the new scene settles, then fade away
             if (Time.unscaledTime - enteredAt < SettleSeconds) { group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime / 0.25f); return; }
             group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime / FadeSeconds);
             if (group.alpha <= 0f)
             {
                 showing = false; IsShowing = false; group.gameObject.SetActive(false);
-                if (bootMode) Destroy(gameObject);
+                if (bootMode || coverMode) Destroy(gameObject);
             }
         }
     }

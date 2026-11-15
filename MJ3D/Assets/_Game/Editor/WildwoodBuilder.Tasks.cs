@@ -375,6 +375,14 @@ namespace Ashvale.EditorTools
             return Graph("dlg_ch7_eelcatcher",
                 N("after", "Rag to rag, and never between. Where there's no rag there's no ground. Go on with you, before the fog lifts and somebody sees you standing at my door.", true, new[] { C(F, WildTasks.HerbGiven) },
                   Ch("Thank you, Ysbet.", null)),
+                // he comes back (the user, 2026-11-15, the herb in his bag: "why is there no talk to hand the item in": it
+                // was three choices deep in the first talk again): she asks for it at once
+                N("back", "Back, are you. Well? Did the island give it up, or did the adders see you off?", true, new[] { C(F, WildWay.HerbAsked), C(NF, WildTasks.HerbGiven) },
+                  Ch("Here. Fenwort, root and all.", "give", new[] { C(Has, WildTasks.Fenwort) }, E(Ashvale.Dialogue.EffectKind.TakeItem, WildTasks.Fenwort)),
+                  Ch("Not yet. Where does it grow, again?", "where"),
+                  Ch("I'm still looking.", null)),
+                N("where", "The island in the mere, west of here, and nowhere else. Grey-green leaves, a bitter smell. Mind where you put your feet: the adders like it too.", false, null,
+                  Ch("I'll find it.", null)),
                 N("first", "Don't stand in the reeds like a heron. I heard you a furlong off. ...Nobody comes here unless they're lost, or sent. Which?", true, new[] { C(NF, WildTasks.HerbGiven) },
                   Ch("Sent. Nyx told me you know the way over the bog.", "nyx"), Ch("Lost. I'll go.", null)),
                 N("nyx", "Nyx. Hah. That one pulled my boy out of the Watch's cells and never asked a penny. So I owe her, and she knows it. ...I know the way. I set the stakes forty years ago. But look at these.", false, null,

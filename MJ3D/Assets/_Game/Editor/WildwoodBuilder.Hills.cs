@@ -238,7 +238,10 @@ namespace Ashvale.EditorTools
 
         static int StandKind(List<ForestStand.Kind> kinds, string name, float trunk = 0f, Vector3 solid = default, float cover = 0f, bool thick = false, bool shadows = true)
         {
-            for (int i = 0; i < kinds.Count; i++) if (kinds[i].name == name) return i;
+            // the same piece may stand as two kinds: a thick bush he can hide in, and the same bush as mere hedge along the
+            // square's edge. They were told apart by name alone, so the hedge's hundreds of bushes were all hiding places
+            // (the user, 2026-11-15, forty marks in one spot: "I don't understand how you came to put 40 in one place")
+            for (int i = 0; i < kinds.Count; i++) if (kinds[i].name == name && Mathf.Approximately(kinds[i].cover, cover) && kinds[i].thick == thick) return i;
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(ForestKitSetup.Dir + "/" + name + ".fbx");
             var mf = src != null ? src.GetComponentInChildren<MeshFilter>() : null;
             var mr = src != null ? src.GetComponentInChildren<MeshRenderer>() : null;
@@ -321,6 +324,21 @@ namespace Ashvale.EditorTools
                         Vector2 o = e + e.normalized * row * 1.9f + new Vector2(Rnd(-0.6f, 0.6f), Rnd(-0.6f, 0.6f));
                         if (s.InChannel(o.x, o.y, -1f)) continue;
                         Add(StandKind(kinds, "FK_BushThick", 0f, default, 0f, false, true), o.x, o.y, Rnd(1.5f, 2.1f));
+                    }
+                }
+            // a screen of thick bushes across the dell's mouth in the old wood (the user, 2026-11-15, of the dell, his
+            // refuge: "set bushes or something round it, ones you can't crawl into, that shut off the horizon, so that it
+            // makes sense they don't see I have gone in"): three rows from ridge to ridge, a gap where the path goes
+            // through. Mere hedge: no cover, no hiding place
+            if (index == WildwoodStory.OldForest)
+                for (float a = -(WildwoodMap.DellScreenHalf); a <= WildwoodMap.DellScreenHalf; a += 2.2f)
+                {
+                    if (Mathf.Abs(a) < WildwoodMap.DellScreenGap) continue;
+                    for (int row = 0; row < 3; row++)
+                    {
+                        Vector2 o = new Vector2(a + Rnd(-0.6f, 0.6f), WildwoodMap.DellScreenZ + row * 1.9f + Rnd(-0.6f, 0.6f));
+                        if (s.Steepness(o.x, o.y) > 30f || s.InChannel(o.x, o.y, -1f)) continue;
+                        Add(StandKind(kinds, "FK_BushThick", 0f, default, 0f, false, true), o.x, o.y, Rnd(1.6f, 2.2f));
                     }
                 }
             // fallen logs, stumps, rocks (the big ones stand in the way), ferns, flowers, mushrooms

@@ -20,6 +20,7 @@ MonoBehaviour:
     and get there."
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

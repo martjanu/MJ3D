@@ -82,6 +82,20 @@ namespace Ashvale.Tests
             Assert.AreEqual(WildwoodMap.EelHut, wat, "back to her with it"); Assert.IsFalse(wrough);
             Assert.IsFalse(WildWay.Where(WildTasks.QEel, f => f == WildTasks.HerbGiven, none, -300f, out wr, out wat, out wt, out wrough));
             Assert.IsFalse(WildWay.Where(WildTasks.QBog, none, none, 20f, out wr, out wat, out wt, out wrough), "no arrow across the bog: the rags are the way");
+            // Nyx's marks: the arrow to the nearest one not found, then the next; none once he has all four
+            Assert.IsTrue(WildWay.Where(WildTasks.QMarks, none, none, -100f, out wr, out wat, out wt, out wrough, -250f));
+            Assert.AreEqual(WildwoodStory.OldForest, wr); Assert.AreEqual(WildwoodMap.Marks[0], wat); StringAssert.Contains("wolf", wt);
+            Assert.IsTrue(WildWay.Where(WildTasks.QMarks, f => f == WildTasks.MarkPrefix + 0, none, -100f, out wr, out wat, out wt, out wrough, -250f));
+            Assert.AreNotEqual(WildwoodMap.Marks[0], wat);
+            Assert.IsFalse(WildWay.Where(WildTasks.QMarks, f => f == WildTasks.MarksFound, none, 0f, out wr, out wat, out wt, out wrough, 0f));
+            Assert.AreEqual(-1, WildWay.NearestMark(f => f.StartsWith(WildTasks.MarkPrefix), 0f, 0f));
+            // with her path known the arrow goes from rag to rag: a step further along the safe path, on it, never past its end
+            Assert.IsTrue(WildWay.Where(WildTasks.QBog, f => f == WildTasks.PathKnown, none, 6f, out wr, out wat, out wt, out wrough, -60f));
+            Assert.AreEqual("The next rag", wt);
+            Assert.Less(WildwoodMap.SafePathDistance(wat.x, wat.y), 0.1f);
+            Assert.AreEqual(WildWay.RagStep, (wat - WildwoodMap.SafePath[1]).magnitude, 0.2f, "from the path's second corner, a step along its third leg");
+            var pathEnd = WildwoodMap.SafePath[WildwoodMap.SafePath.Length - 1];
+            Assert.Less((WildWay.NextRag(pathEnd) - pathEnd).magnitude, 0.01f);
             // the task's line in the log moves on with it: speak to her, find the herb, bring it; done, the quest's own line
             StringAssert.Contains("Speak to the eel-catcher", WildWay.Step(WildTasks.QEel, "line", none, none));
             StringAssert.Contains("Find fenwort", WildWay.Step(WildTasks.QEel, "line", f => f == WildWay.HerbAsked, none));
@@ -108,6 +122,20 @@ namespace Ashvale.Tests
             // the eel-catcher's door: open to him with no star up, barred with any; from inside it always opens
             Assert.IsTrue(EelDoor.Opens(false, 0)); Assert.IsFalse(EelDoor.Opens(false, 1)); Assert.IsFalse(EelDoor.Opens(false, 5));
             Assert.IsTrue(EelDoor.Opens(true, 3));
+            // a thicket has one mark; and in a small circle the called parties stand round it, each at its own distance
+            Assert.IsFalse(HidingPlace.MayGoIn(1f)); Assert.IsTrue(HidingPlace.MayGoIn(HidingPlace.OutFor + 0.1f));
+            Assert.IsTrue(WildwoodManager.PastTheEdge(new Vector2(52.9f, 353f))); Assert.IsFalse(WildwoodManager.PastTheEdge(new Vector2(60f, 338f)));
+            // the dell at the old wood's end: a refuge with no star up, not with one, not in Varek's fight, not elsewhere
+            Assert.IsTrue(DellRefuge.InDell(WildwoodStory.OldForest, WildwoodMap.DellSouth.y + 30f)); Assert.IsFalse(DellRefuge.InDell(WildwoodStory.OldForest, 0f));
+            Assert.IsFalse(DellRefuge.InDell(WildwoodStory.Marsh, 300f));
+            Assert.IsTrue(DellRefuge.Safe(true, 0, false)); Assert.IsFalse(DellRefuge.Safe(true, 1, false)); Assert.IsFalse(DellRefuge.Safe(true, 0, true)); Assert.IsFalse(DellRefuge.Safe(false, 0, false));
+            Assert.IsTrue(HidingMark.GivesWay(5f)); Assert.IsFalse(HidingMark.GivesWay(HidingMark.OneMarkWithin + 1f));
+            Assert.AreEqual(0f, HunterPatrol.RingFor(0.5f, 100f));
+            Assert.AreEqual(HunterPatrol.RingNear, HunterPatrol.RingFor(0f, 10f), 0.01f); Assert.AreEqual(HunterPatrol.RingFar, HunterPatrol.RingFor(1f, 10f), 0.01f);
+            // a search with no news ends: the region's own go back to their rounds; the stars' searchers and a party
+            // called to the circle keep at it
+            Assert.IsFalse(HunterPatrol.GivesUp(20f, false, false)); Assert.IsTrue(HunterPatrol.GivesUp(HunterPatrol.SearchGivesUp + 1f, false, false));
+            Assert.IsFalse(HunterPatrol.GivesUp(300f, true, false)); Assert.IsFalse(HunterPatrol.GivesUp(300f, false, true));
             // her hearth: lit from dusk through the night, cold by day
             Assert.IsTrue(HearthFire.Lit(18.5f)); Assert.IsTrue(HearthFire.Lit(0f)); Assert.IsTrue(HearthFire.Lit(6.5f));
             Assert.IsFalse(HearthFire.Lit(7.5f)); Assert.IsFalse(HearthFire.Lit(12f)); Assert.IsFalse(HearthFire.Lit(17.5f));

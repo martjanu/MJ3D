@@ -19,6 +19,7 @@ MonoBehaviour:
     it.
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

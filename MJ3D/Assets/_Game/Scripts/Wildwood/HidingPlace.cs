@@ -19,7 +19,7 @@ namespace Ashvale.Wildwood
     /// </summary>
     public class HidingPlace : MonoBehaviour, IInteractable
     {
-        public enum Kind { HollowTree, UnderRock, OverturnedCart }
+        public enum Kind { HollowTree, UnderRock, OverturnedCart, ThickBush }
 
         /// <summary>Unique within the chapter (saved).</summary>
         public string id;
@@ -36,7 +36,7 @@ namespace Ashvale.Wildwood
         /// <summary>The hiding place the hero lies in right now (null: he's out in the open).</summary>
         public static HidingPlace Inside { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Inside = null;
+        static void ResetStatics() { Inside = null; leftAt = -99f; }
 
         Renderer[] heroRenderers;
         float healthIn, enteredAt;
@@ -44,16 +44,28 @@ namespace Ashvale.Wildwood
         /// <summary>Its mark floats over it, seen from far off and through the trees (the user, 2026-11-10).</summary>
         void Start() => HidingMark.Attach(this);
 
-        public string Label => kind == Kind.HollowTree ? "Hollow Tree" : kind == Kind.UnderRock ? "Hollow Under the Rock" : "Overturned Cart";
+        public string Label => kind == Kind.HollowTree ? "Hollow Tree" : kind == Kind.UnderRock ? "Hollow Under the Rock" : kind == Kind.ThickBush ? "Thick Bush" : "Overturned Cart";
 
         public void Interact(Hero hero)
         {
             if (hero == null || !hero.IsAlive) return;
             if (Inside == this) { OpenSleep(); return; }
             if (Inside != null) return;
+            // just out of a bush, the next clicks are for walking away: the right-click that brought him out fell on the
+            // bush again (he is standing in it) and put him straight back in (the user, 2026-11-15: "and I can't get
+            // out of them at all"). A click on a bush then is a click on the ground under it
+            if (kind == Kind.ThickBush && !MayGoIn(Time.time - leftAt))
+            {
+                var cam = Camera.main;
+                if (cam != null && PlayerMovement.PickGround(GameInput.MouseRay(cam), 300f, out var ground, hero.transform.position.y)) hero.Movement.MoveTo(ground.point);
+                return;
+            }
             known = SeenGoingIn(hero.transform.position);
             Enter(hero);
             if (known) UIMessageEvent.Warn("They saw you crawl in. They're coming for this very spot.");
+            // once in, the choice is his: lie hidden, or sleep (the user, 2026-11-15: "having gone in I can choose to
+            // hide or to sleep")
+            else if (StarTiers.On) OpenSleep();
         }
 
         /// <summary>How near a pursuer must be, with him in sight, to see where he went to ground (m).</summary>
@@ -86,6 +98,7 @@ namespace Ashvale.Wildwood
             Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.6f, 0.8f, transform.position);
             UIMessageEvent.Show((kind == Kind.HollowTree ? "You squeeze into the hollow trunk and pull the dead leaves in after you."
                                : kind == Kind.UnderRock ? "You wriggle into the hollow under the rock, face in the cold earth."
+                               : kind == Kind.ThickBush ? "You push into the thick of the bush and lie flat under the leaves."
                                : "You crawl under the cart's broken bed and lie still in the dark.")
                                + " Right-click to come out. Click the hiding place to sleep here.", new Color(0.8f, 0.85f, 0.95f));
         }
@@ -131,18 +144,28 @@ namespace Ashvale.Wildwood
                 && hit.collider.GetComponentInParent<HidingPlace>() == this) OpenSleep();
         }
 
+        /// <summary>How long after coming out of a hiding place a bush won't take him in again (seconds).</summary>
+        public const float OutFor = 4f;
+        /// <summary>May a bush take him in (plain rule, for the tests)? Not for a few seconds after he came out of one.</summary>
+        public static bool MayGoIn(float sinceOut) => sinceOut >= OutFor;
+        static float leftAt = -99f;
+
         void Leave(Hero hero, string line)
         {
-            Inside = null;
+            Inside = null; leftAt = Time.time;
             if (heroRenderers != null) foreach (var r in heroRenderers) if (r != null) r.enabled = true;
             heroRenderers = null;
             if (hero == null) return;
-            Vector3 off = transform.position + transform.forward * 1.6f;
+            // (out of a bush: clear of its leaves, so the next click is not on the bush he stands in)
+            var bushCover = GetComponent<WildwoodCover>();
+            Vector3 off = transform.position + transform.forward * (bushCover != null ? bushCover.radius + 1.2f : 1.6f);
             if (UnityEngine.AI.NavMesh.SamplePosition(off, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) off = hit.position;
             hero.transform.position = off;
             if (hero.Movement.Agent != null) { hero.Movement.Agent.enabled = true; hero.Movement.Warp(off); }
             hero.Movement.AcceptInput = true;
             if (!string.IsNullOrEmpty(line)) UIMessageEvent.Show(line, new Color(0.8f, 0.9f, 1f));
+            // (never set down on a scrap of ground with no way off it)
+            if (WildwoodManager.Current != null) WildwoodManager.Current.Unstrand(hero);
         }
 
         void OnDisable() { if (Inside == this) Leave(Hero.Current, null); }

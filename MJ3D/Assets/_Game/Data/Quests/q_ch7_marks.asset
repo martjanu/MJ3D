@@ -19,6 +19,7 @@ MonoBehaviour:
     one shows its place in the row. Find all four.'
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

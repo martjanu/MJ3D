@@ -28,6 +28,10 @@ namespace Ashvale.UI
         static readonly float[] NapHours = { 2f, 4f, 6f, 8f };
         float sleepUntil;
         bool sleepAllowed, sleepShown;
+        /// <summary>Only the first nap (two hours) is offered: out in the wild he never sleeps longer at a stretch.</summary>
+        bool sleepFixed;
+        Text sleepHint;
+        const string FullNightHint = "A full night (8 h) gives everything back; a shorter sleep gives back its share.";
         System.Func<float, bool, bool> sleepRun;
         Text[] labels;
         readonly List<Action> actions = new List<Action>(MaxActions);
@@ -66,7 +70,7 @@ namespace Ashvale.UI
                 sleepLabels[i] = sleepChips[i].GetComponentInChildren<Text>();
                 cx += cw + 6f;
             }
-            var hint = UIFactory.Text("Hint", sleepRow, "A full night (8 h) gives everything back; a shorter sleep gives back its share.", 13, new Color(0.75f, 0.72f, 0.65f), TextAnchor.UpperLeft);
+            var hint = sleepHint = UIFactory.Text("Hint", sleepRow, "A full night (8 h) gives everything back; a shorter sleep gives back its share.", 13, new Color(0.75f, 0.72f, 0.65f), TextAnchor.UpperLeft);
             hint.horizontalOverflow = HorizontalWrapMode.Wrap;
             UIFactory.TopLeft(hint.rectTransform, 2f, 46f, w - 4f, 20f);
             sleepRow.gameObject.SetActive(false);
@@ -119,7 +123,7 @@ namespace Ashvale.UI
             if (hero == null || !hero.TryGetComponent(out HeroRest rest) || !hero.TryGetComponent(out HeroSurvival sv)) return;
             var cfg = sv.Config;
             actions.Clear();
-            sleepShown = false;
+            sleepShown = false; sleepFixed = false;
             switch (service)
             {
                 case ServicePoint.Inn:
@@ -215,6 +219,16 @@ namespace Ashvale.UI
                     ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, camp && saves,
                         camp ? "You bank a tiny fire behind the stones and lie down beside it..." : "You curl up out of sight and close your eyes...",
                         camp ? "You wake by the embers. Nobody came." : "You wake stiff and cold, still hidden."));
+                    // out in the wild (a bush, a hollow, a cart: not a bed, not a camp) he sleeps two hours and no more (the
+                    // user, 2026-11-15: "in the wild you can sleep only 2 h; there should be no other options")
+                    // (and by a hidden camp's fire too: the user, the same day, "by the fire only 2 h as well")
+                    if (Wildwood.StarTiers.On && (camp || !(label != null && label.EndsWith("Bed"))))
+                    {
+                        sleepFixed = true;
+                        if (camp) description.text += " Out in the wild you sleep two hours at a time and no more.";
+                        else description.text = "Out of sight, if you keep still. You can lie hidden here for as long as you like, or sleep: out in the wild, two hours at a time and no more.";
+                        if (Wildwood.HidingPlace.Inside != null) actions.Add(new Action { label = "Stay hidden, awake (right-click to come out)", enabled = true, run = () => Close() });
+                    }
                     if (camp) actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     // the fen's water is foul: over a fire it can be boiled, drunk and carried
                     if (camp && wm != null && wm.ActiveRegion != null && wm.ActiveRegion.fog)
@@ -529,12 +543,15 @@ namespace Ashvale.UI
                     break;
             }
             sleepRow.gameObject.SetActive(sleepShown);
+            if (sleepHint != null) sleepHint.text = sleepFixed ? "Two hours give back a quarter of a night's rest." : FullNightHint;
             if (sleepShown)
                 for (int i = 0; i < sleepChips.Length; i++)
                 {
                     bool last = i == NapHours.Length;
                     // a nap must end before the light changes (that's what the last chip is for)
-                    sleepChips[i].interactable = sleepAllowed && (last || NapHours[i] < sleepUntil - 0.25f);
+                    sleepChips[i].interactable = sleepAllowed && (sleepFixed ? i == 0 : last || NapHours[i] < sleepUntil - 0.25f);
+                    bool chipShown = !sleepFixed || i == 0;
+                    if (sleepChips[i].gameObject.activeSelf != chipShown) sleepChips[i].gameObject.SetActive(chipShown);
                 }
             // the window grows to fit: the text never runs under the buttons, and a long label shrinks to fit its button
             float descH = Mathf.Max(40f, Mathf.Ceil(description.preferredHeight) + 4f);
@@ -572,7 +589,8 @@ namespace Ashvale.UI
             if (!sleepShown || !sleepAllowed || sleepRun == null) return;
             bool last = i >= NapHours.Length;
             float h = last ? sleepUntil : NapHours[i];
-            if (!last && h >= sleepUntil - 0.25f) return;
+            if (sleepFixed && i != 0) return;
+            if (!last && !sleepFixed && h >= sleepUntil - 0.25f) return;
             if (sleepRun(h, !last)) { Audio.AudioDirector.Play(Audio.SfxKind.Sleep, 0.8f); Close(); }
         }
 

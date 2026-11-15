@@ -18,6 +18,7 @@ MonoBehaviour:
     the bog, rag to rag. Where there's no rag there's no ground.
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

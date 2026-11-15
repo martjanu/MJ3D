@@ -18,6 +18,7 @@ MonoBehaviour:
     know where to cross; and an old ferry landing is marked upstream. Get across.
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

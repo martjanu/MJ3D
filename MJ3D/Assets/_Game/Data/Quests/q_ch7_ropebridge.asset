@@ -18,6 +18,7 @@ MonoBehaviour:
     wants new planks, and rope to lash them down. Woodcutters would have both.
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

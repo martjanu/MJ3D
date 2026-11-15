@@ -198,7 +198,7 @@ namespace Ashvale.Wildwood
                 Awareness = 1f;
                 Breath(dt, hp);
                 // (lying in a hiding place he is found only by those who saw him go in: HidingPlace)
-                bool knows = HidingPlace.Inside == null && !EelDoor.HeroInside && (SeesHero || dist < Stealth.CoverFoundAt);
+                bool knows = HidingPlace.Inside == null && !EelDoor.HeroInside && !DellRefuge.HeroIn && (SeesHero || dist < Stealth.CoverFoundAt);
                 if (Kind == HunterKind.Hound && StarTiers.On) Bay(hero, hp, dist, knows);   // Chapter VII's hound holds him at bay and gives tongue
                 else
                 {
@@ -321,7 +321,7 @@ namespace Ashvale.Wildwood
         void Look(Hero hero)
         {
             canSeeNow = false;
-            if (!hero.IsAlive || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside) return;   // under a cart's canvas, lying in a hiding place, or behind the eel-catcher's barred door: nothing to see or hear
+            if (!hero.IsAlive || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside || (DellRefuge.HeroIn && !Animal)) return;   // under a cart's canvas, lying in a hiding place, or behind the eel-catcher's barred door: nothing to see or hear
             var light = hero.GetComponent<HeroLight>();
             bool lit = light != null && light.LitRange > 0.1f;
             // in the fen fire's thick smoke he can hardly be made out, unless he's right there

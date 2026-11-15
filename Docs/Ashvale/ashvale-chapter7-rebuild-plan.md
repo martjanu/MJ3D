@@ -601,3 +601,92 @@ All on the user's word of that morning (his answers to the questions in brackets
   (the spectrum shows clean notes sweeping 1.2 to 2.4 kHz); the user is to judge it. Stars going up have no sound of
   their own below two stars; from two up a horn sounds (at most every 30 s). `AudioDirector.Trace` (editor only) tells
   of every effect asked for: how the sound was looked for.
+- **Thick bushes are hiding places; in the wild he sleeps two hours** (the user, 2026-11-15: "the places I can sleep
+  in need an icon over them; having gone in I can choose to hide or to sleep"; his answers: "sleeping places count as
+  hiding places too, only no icon over a bed", the icon "always, from afar", and "in the wild you can sleep only 2 h,
+  there should be no other options"). A thick bush (`WildwoodCover.thick`, not a bed) gets a `HidingPlace` when it
+  wakes (`Kind.ThickBush`, added at run time, nothing saved in the scene): the hiding places' closed-eye mark over it,
+  seen across the region; a click and he crawls in and is hidden like in a hollow tree; it shows on Nyx's map with the
+  others. Going into any hiding place now opens the choice at once (not when they saw him go in): "Stay hidden,
+  awake" or sleep. In the wild (bush, hollow, cart: `ServiceWindow`, `sleepFixed`) the only sleep offered is 2 h; beds
+  (the huts', Ysbet's spare one) and the hidden camps keep all their hours. Chapter VII only (`StarTiers.On`).
+  Played: the mark over a bush, crawled in, the window with "2 h" alone, a 6 h try refused, two hours slept, still
+  inside afterwards.
+- **A mark only over a bush he can hide in** (the user, 2026-11-15, the same evening: "there is a mark but I can't
+  hide"). The forest's covers are pooled (`ForestStand`): the object that had been a thick bush became a tuft he
+  cannot click, and kept the hiding place and its mark. `WildwoodCover.SyncHiding` now puts the hiding place and the
+  mark on and off with what the cover is each time it is reused, and Nyx's map leaves the switched-off ones out.
+  Seen with a copy of his save: 18 thick bushes, 18 marks, none on anything else, the tuft by his feet bare, a reused
+  cover switched off, and a thick bush taking him in.
+- **Nobody stands about on his hiding place; the camp fire is two hours too** (the user, 2026-11-15: "by the fire
+  only 2 h as well" and "in a hiding place some of them, when near, look stuck, and now some three mill about by my
+  hiding place"). Three causes, seen with a copy of his save (hidden at 3 stars, a hound standing 0.1 m from him):
+  (1) the manager laid one scent mark a frame on the hiding place itself, so a hound walked up and stood on him: no
+  scent is laid while he is hidden, in the eel-catcher's house or under a cart's canvas. (2) One of the region's own
+  who had once been alerted searched the same ground for good: after 45 s with no news he goes back to his round or
+  post, a dog to its people's ground (`HunterPatrol.SearchGivesUp`, `GivesUp`, tested). (3) The stars' own searchers
+  were called home only from 45 m off and out of view, and never got that far from his last known place: the ones no
+  longer wanted now walk 85 m off (`SearchDirector.WalksOffTo`, `HunterPatrol.LeaveFor`) and are gone from there;
+  news of him turns them back. After: at 163 s nobody within 10 m, only a party passing on its round within 25 m.
+  The hidden camps' fires offer 2 h only (`ServiceWindow.sleepFixed`); the camp fire's window was not opened in play.
+- **Ysbet asks for the herb when he comes back** (the user, 2026-11-15, the fenwort in his bag: "why is there no talk
+  to hand the item in"). It was there, three choices deep in the first talk over again ("Sent..." > "Your hands." >
+  "Here. Fenwort"). A new opening node `back` in `dlg_ch7_eelcatcher` (once she has asked, until she has it): "Back,
+  are you. Well?..." with "Here. Fenwort, root and all." (only with the herb), "Not yet. Where does it grow, again?"
+  and "I'm still looking." (lines Claude's, the user's to correct). The dialogue asset was made again from
+  `WildwoodBuilder.EelCatcher()` alone; no scene rebuild. With a copy of his save: the choice is the first one, the
+  herb is taken, `ch7_herb_given` set, The Eel-Catcher turned in, the bog quest active.
+- **The arrow goes from rag to rag over the bog** (the user, 2026-11-15: "how do I cross the bog, where is the
+  first rag? The arrow led me to a spot and I don't understand what I am to do"). Seen with a copy of his save: night,
+  rain, one small rag in his torch's light, the next 14 m off in the dark, and the arrow gone (it stopped at the
+  first rag on purpose). With her path known the arrow now reads "The next rag" and points 9 m further along the
+  safe path from wherever he stands (`WildWay.NextRag`, `RagStep`, tested), then "Firm ground" past the last one;
+  what the rags are is said once at the bog's edge. Without her path it is as it was: to the first rag and no
+  further. Walked in play after the arrow alone, the whole 520 m: never more than 2.4 m off the line (it bears him
+  to 3.2 m), no health lost in the bog, The Bog finished on the far side.
+- **One mark to a thicket, a way out of a bush, the called parties spread out** (the user, 2026-11-15, with a
+  screenshot of some twenty marks over one thicket and a dozen searchers shoulder to shoulder: "there must be one
+  icon; the others crowd terribly", then "and I can't get out of them at all"). (1) A thick bush's mark gives way to
+  one already standing within 22 m (`HidingMark.OneMarkWithin`, `GivesWay`): with a copy of his save, 39 bushes awake,
+  7 marks, no two nearer than 23 m; every bush of the thicket still hides him. (2) The right-click that brought him
+  out of a bush fell on the bush he stood in and put him straight back: for 4 s after coming out a bush won't take
+  him in (`HidingPlace.OutFor`, `MayGoIn`; a click on a bush then walks him to the ground under the cursor), and he is
+  put down clear of its leaves. (3) In a small circle (4 and 5 stars, 30 and 10 m) every called party made for the
+  same few metres: each now keeps a ring of its own by its lot, 9 to 55 m out, on the side it came from
+  (`HunterPatrol.RingFor`). Seen hidden at 5 stars falling to 1: nobody within 12 m, six within 25 m, none standing
+  packed; the ring itself at a standing 5 stars was not watched (the stars fell too fast while he hid).
+- **The hedge at the square's edge is hedge again; nobody is left behind it** (the user, 2026-11-15: "make one big
+  bush, not many small ones: I don't understand how you came to put 40 in one place; I can't get out at all", "I
+  could walk about inside the bush but couldn't get out"). Not a thicket he was meant to hide in: the three rows of
+  `FK_BushThick` the builder plants every 2.2 m along the square's edge. `StandKind` told kinds apart by name alone,
+  so the hedge got the thick bush's kind (cover, sleepable, and since this week a hiding place with a mark): now by
+  name, cover and thick, and the scene is rebuilt. In the fen about him: 15 thick bushes awake, none at the edge,
+  nothing clickable within 12 m of where the 39 stood. His save had him behind the hedge (local 52.9, 353), on a
+  strip of NavMesh with no way back in (a hedge bush's "come out" had set him there):
+  `WildwoodManager.Unstrand` (when a region wakes, and when he comes out of a hiding place) sets a hero who is past
+  the edge with no way in down on the ground just inside it (`PastTheEdge`, tested). With a copy of his save: set
+  down at (52.9, 344), the way to the region's exit whole, the ground about him walkable.
+- **The ways on are on Nyx's map** (the user, 2026-11-15: "mark on the map where the crossings to the next region
+  are"; he had asked where to go to leave the fen). A red arrow pointing north at each region's exit
+  (`WildwoodMap.Shape.exit`), drawn into the sheet (`NyxMap.WayOn`), with her note "the way on, north" ("to my
+  people" in the old wood). Seen on the map in play: four arrows.
+- **The dell at the old wood's end is his refuge** (the user, 2026-11-15: "make the place where the end is, where the
+  arrow points when I follow the quest in the fourth part, like one big hiding place: if I get there with 0 stars I
+  can work the puzzle in peace and nobody sees what I do; there are so many of them, and the moment I come out they
+  hunt me again"; then "there must be a water source too, and food: mushrooms, apples", "set bushes round it that
+  you can't crawl into but that shut off the horizon, so it makes sense they don't see me", "I must be able to walk
+  straight through them"). `DellRefuge` (static; `InDell`, `Safe`, tested): from 10 m south of the dell's mouth to the
+  door, with no star up and outside Varek's fight, nobody of the hunt sees, hears or scents him, no word goes round,
+  the hunt's circle stays put; a star (a bell rung) ends it. Said once as he comes in. In the mouth: a spring
+  (`WildwoodMap.DellSpring`, the third of the old wood's), three mushroom spots and two berry bushes
+  (`r4_dell_m0..2`, `r4_dell_b0..1`), and Nyx's people's cache (`sup_r4_dell`: 5 apples, 2 bread, a waterskin
+  refill). A hedge of thick bushes across the mouth from ridge to ridge, three rows, a gap at the path: scenery only,
+  walked straight through anywhere (path whole, 27 m for 27 m). Scene rebuilt. Played in a fresh game set in the old
+  wood: a searcher held 6 m in front of him for 7.5 s in the dell at 0 stars never saw him (awareness 0, stars 0).
+  Not played: the bells, Varek and the plates from inside the refuge.
+- **The arrow leads to each of Nyx's marks** (the user, 2026-11-15: "make the arrow lead to every mark"; he had asked
+  what to do next in the dell, and the four marks, without which the plates won't turn, stand in the old wood's four
+  corners with only her note to find them by). `q_ch7_marks` now begins the moment he is in the old wood (it began
+  only when he touched a plate or a mark), stands before the bells in `WildWay`'s order, and its arrow reads "Nyx's
+  mark: the wolf / moon / raven / eye" for the nearest one not found (`WildWay.NearestMark`, tested); with all four
+  it goes back to "The dell". With a copy of his save: raven (217 m off), then eye, and after the fourth the dell.

@@ -93,7 +93,7 @@ namespace Ashvale.Wildwood
             int active = 0;
             foreach (var h in searchers) if (!h.KnockedOut) active++;
             if (active < want) SendParty(wm, hero, want - active);
-            else if (active > want) CallOff(hero);
+            else if (active > want) CallOff(hero, active - want);
             WatchTheExit(wm, hero);
         }
 
@@ -155,7 +155,7 @@ namespace Ashvale.Wildwood
         }
 
         /// <summary>The stars fell: searchers far off and out of view go home (they just leave).</summary>
-        void CallOff(Hero hero)
+        void CallOff(Hero hero, int surplus)
         {
             var cam = Camera.main;
             for (int i = searchers.Count - 1; i >= 0; i--)
@@ -168,7 +168,26 @@ namespace Ashvale.Wildwood
                 Destroy(h.gameObject);
                 return;   // one at a time
             }
+            // none of them is far off: the ones no longer wanted turn and walk away (they used to comb the ground round
+            // his last known place for good, never far enough off to be called back: the user, 2026-11-15, "three of
+            // them mill about by my hiding place"); once out of sight and far off they are gone, as above
+            Vector3 hp = hero.transform.position;
+            for (int i = searchers.Count - 1; i >= 0 && surplus > 0; i--)
+            {
+                var h = searchers[i];
+                if (h == null || h.Ai.IsAggro || h.KnockedOut) continue;
+                surplus--;
+                var patrol = h.GetComponent<HunterPatrol>();
+                if (patrol == null || patrol.Leaving) continue;
+                Vector3 away = h.transform.position - hp; away.y = 0f;
+                if (away.sqrMagnitude < 1f) { var r2 = Random.insideUnitCircle.normalized; away = new Vector3(r2.x, 0f, r2.y); }
+                Vector3 to = WildwoodGround.Snap(hp + away.normalized * WalksOffTo);
+                if (NavMesh.SamplePosition(to, out var hit, 12f, NavMesh.AllAreas)) patrol.LeaveFor(hit.position);
+            }
         }
+
+        /// <summary>How far from him a searcher who is no longer wanted walks before he is gone (m).</summary>
+        public const float WalksOffTo = 85f;
 
         /// <summary>A place to bring someone in unseen: on the NavMesh, 35–60 m from the hero, off camera, no sight line.</summary>
         bool HiddenSpot(Hero hero, out Vector3 at)

@@ -20,7 +20,32 @@ namespace Ashvale.Wildwood
         static Material material;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { freshTex = spentTex = null; quad = null; material = null; }
+        static void ResetStatics() { freshTex = spentTex = null; quad = null; material = null; Bushes.Clear(); }
+
+        /// <summary>Thick bushes grow in thickets: one mark stands for all the bushes within this of it (m) (the user,
+        /// 2026-11-15, with some twenty marks over one thicket: "there must be one icon").</summary>
+        public const float OneMarkWithin = 22f;
+        static readonly System.Collections.Generic.List<HidingMark> Bushes = new System.Collections.Generic.List<HidingMark>();
+        /// <summary>Does this bush's mark give way to another's (plain rule, for the tests)? To a mark already standing
+        /// within <see cref="OneMarkWithin"/>.</summary>
+        public static bool GivesWay(float toStandingMark) => toStandingMark < OneMarkWithin;
+        bool bush, standing = true;
+        float nextThicket;
+
+        void OnEnable() { if (bush && !Bushes.Contains(this)) Bushes.Add(this); standing = false; nextThicket = 0f; }
+        void OnDisable() { Bushes.Remove(this); standing = false; }
+
+        /// <summary>Is this the thicket's one mark? The first of its bushes to ask stands; the others give way to it.</summary>
+        bool Stands()
+        {
+            if (!bush) return true;
+            if (Time.time < nextThicket) return standing;
+            nextThicket = Time.time + 0.5f + (GetInstanceID() & 7) * 0.05f;
+            foreach (var o in Bushes)
+                if (o != this && o != null && o.standing && GivesWay(Vector3.Distance(o.transform.position, transform.position))) { standing = false; return false; }
+            standing = true;
+            return true;
+        }
 
         HidingPlace place;
         MeshRenderer mr;
@@ -34,6 +59,8 @@ namespace Ashvale.Wildwood
             go.transform.localPosition = Vector3.up * Height;
             var m = go.AddComponent<HidingMark>();
             m.place = place;
+            m.bush = place.kind == HidingPlace.Kind.ThickBush;
+            if (m.bush) { Bushes.Add(m); m.standing = false; }
             go.AddComponent<MeshFilter>().sharedMesh = Quad();
             m.mr = go.AddComponent<MeshRenderer>();
             m.mr.sharedMaterial = Mat();
@@ -58,7 +85,7 @@ namespace Ashvale.Wildwood
             if (cam == null || place == null) return;
             if (place.Used != spent) Show(place.Used);
             float d = Vector3.Distance(cam.transform.position, transform.position);
-            bool show = d < ShowWithin && !Cinematics.Cutscene.Active;
+            bool show = d < ShowWithin && !Cinematics.Cutscene.Active && Stands();
             if (mr.enabled != show) mr.enabled = show;
             if (!show) return;
             transform.rotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up);

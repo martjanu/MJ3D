@@ -194,6 +194,7 @@ namespace Ashvale.Wildwood
             }
             Trail.Break();
             LastKnownTime = 0f;
+            strandedCheckAt = Time.time + 1.5f;   // (once he has been put where the save or the way in has him)
             if (Director != null) Director.RegionBegan(ActiveRegion);
             Combat.Projectile.HugGround = ActiveRegion != null && ActiveRegion.terrain != null;   // on the hills arrows and spells follow the ground
             Tiring(region);
@@ -249,7 +250,10 @@ namespace Ashvale.Wildwood
             SeenNow = seenFlag;
             if (hero != null && hero.IsAlive && !changing && !BossFight)
             {
-                if (WildwoodWater.HeroIn) Trail.Break(); else Trail.Walk(hero.transform.position, Time.time);
+                // no scent is laid where he lies hidden (it was: one mark, every frame, on the hiding place itself, and a
+                // hound walked up to it and stood on him: the user, 2026-11-15, "some of them look stuck by my hiding place")
+                if (WildwoodWater.HeroIn || HidingPlace.Inside != null || RoadCart.Riding != null || EelDoor.HeroInside || DellRefuge.HeroIn) Trail.Break();
+                else Trail.Walk(hero.transform.position, Time.time);
                 if (Time.frameCount % 60 == 0) Trail.Fade(Time.time);
                 if (seenFlag) { Search.Seen(FenFire.Burning ? dt * 0.5f : dt, firstSightFlag);   // (the fen fire: everyone has worse to think about)
                     LastKnown = hero.transform.position; LastKnownTime = Time.time; }
@@ -272,7 +276,9 @@ namespace Ashvale.Wildwood
             // hunted, he doesn't mend (the user, 2026-11-10: "with stars on me, my health doesn't come back"): Chapter VII only
             if (hero != null) hero.NoHealthRegen = HealthHeldBack(Search.Stars, StarTiers.On);
             WordGetsRound(hero);
+            DellRefuge.Tick(this, hero);
             Zone(hero);
+            if (strandedCheckAt > 0f && Time.time >= strandedCheckAt) { strandedCheckAt = 0f; Unstrand(hero); }
             if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
             if (Time.frameCount % 15 == 0) Persist();
         }
@@ -366,11 +372,51 @@ namespace Ashvale.Wildwood
         public int ZoneStamp { get; private set; }
         int zoneStars; float nextZone;
 
+        float strandedCheckAt;
+
+        /// <summary>Is he out past the edge of the part of the wood he may walk (plain rule, for the tests)? The square
+        /// ends at <see cref="WildwoodMap.Half"/>; the hedge and the rim stand beyond it.</summary>
+        public static bool PastTheEdge(Vector2 local) => Mathf.Abs(local.x) > WildwoodMap.Half || Mathf.Abs(local.y) > WildwoodMap.Half;
+
+        static bool Joined(Vector3 from, Vector3 to)
+        {
+            if (!UnityEngine.AI.NavMesh.SamplePosition(from, out var a, 2f, UnityEngine.AI.NavMesh.AllAreas)) return false;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(to, out var b, 2f, UnityEngine.AI.NavMesh.AllAreas)) return false;
+            var path = new UnityEngine.AI.NavMeshPath();
+            return UnityEngine.AI.NavMesh.CalculatePath(a.position, b.position, UnityEngine.AI.NavMesh.AllAreas, path) && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+        }
+
+        /// <summary>He stands behind the hedge at the square's edge, on a strip of walkable ground with no way back in
+        /// (the user, 2026-11-15: "I could walk about inside the bush but couldn't get out": coming out of a hedge
+        /// bush had set him down behind the hedge, and his save kept him there). Checked when a region wakes and when
+        /// he comes out of a hiding place: past the edge with no way to the ground just inside it, he is set down on
+        /// that ground.</summary>
+        public void Unstrand(Hero hero)
+        {
+            if (hero == null || !hero.IsAlive || ActiveRegion == null || hero.Movement == null || hero.Movement.Agent == null || !hero.Movement.Agent.enabled) return;
+            if (HidingPlace.Inside != null || RoadCart.Riding != null || EelDoor.HeroInside || Cinematics.Cutscene.Active) return;
+            Vector2 local = WildwoodGround.Local(ActiveRegion, hero.transform.position);
+            if (!PastTheEdge(local)) return;
+            // the ground inside the square, nearest him: a few steps in, then further if that is cut off too
+            for (float inBy = 6f; inBy <= 60f; inBy += 4f)
+            {
+                float lim = WildwoodMap.Half - inBy;
+                Vector3 p = WildwoodGround.At(ActiveRegion, Mathf.Clamp(local.x, -lim, lim), Mathf.Clamp(local.y, -lim, lim));
+                if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                if (inBy <= 6f && Joined(hero.transform.position, hit.position)) return;   // he can walk in by himself
+                Vector3 further = WildwoodGround.At(ActiveRegion, Mathf.Clamp(local.x, -lim + 12f, lim - 12f), Mathf.Clamp(local.y, -lim + 12f, lim - 12f));
+                if (!Joined(hit.position, further)) continue;   // (not onto another scrap)
+                hero.Movement.Warp(hit.position);
+                UIMessageEvent.Show("You push back through the hedge onto open ground.", new Color(0.8f, 0.9f, 1f));
+                return;
+            }
+        }
+
         void Zone(Hero hero)
         {
             int stars = StarTiers.On && Search != null && hero != null && hero.IsAlive && !BossFight && !changing ? Search.Stars : 0;
             if (stars <= 0) { if (ZoneOn) { ZoneOn = false; ZoneStamp++; } zoneStars = 0; return; }
-            bool hidden = HidingPlace.Inside != null || RoadCart.Riding != null || EelDoor.HeroInside;
+            bool hidden = HidingPlace.Inside != null || RoadCart.Riding != null || EelDoor.HeroInside || DellRefuge.HeroIn;
             if (ZoneOn && stars == zoneStars && (hidden || Time.time < nextZone)) return;
             float r = StarTiers.ZoneRadius(stars);
             if (!ZoneOn || !hidden)
@@ -384,7 +430,7 @@ namespace Ashvale.Wildwood
 
         void WordGetsRound(Hero hero)
         {
-            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside) return;
+            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside || DellRefuge.HeroIn) return;
             float every = StarTiers.WordEvery(Search.Stars);
             if (every <= 0f) { nextWord = Time.time + 6f; return; }
             if (Time.time < nextWord) return;

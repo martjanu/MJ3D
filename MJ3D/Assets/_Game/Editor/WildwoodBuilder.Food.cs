@@ -140,6 +140,27 @@ namespace Ashvale.EditorTools
               : index == WildwoodStory.Marsh ? new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 12, 2, 3), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 14, 2, 3), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 7, 2, 4) }
               : new[] { ("FK_BerryBush", ForageSpot.BerriesId, "handfuls of berries", 18, 2, 4), ("FK_Mushrooms", ForageSpot.MushroomsId, "mushrooms", 20, 2, 4), ("FK_Mushrooms", ForageSpot.PaleCapsId, "pale caps", 4, 2, 3) };
             int n = 0;
+            // the dell at the old wood's end is his refuge (DellRefuge): food grows in its mouth, by the spring
+            if (index == WildwoodStory.OldForest)
+            {
+                var good = AssetDatabase.LoadAssetAtPath<ItemDefinition>(ForageItemDir + "/" + ForageSpot.MushroomsId + ".asset");
+                var berry = AssetDatabase.LoadAssetAtPath<ItemDefinition>("Assets/_Game/Data/Items/" + ForageSpot.BerriesId + ".asset");
+                void Grow(Vector2 at, string model, ItemDefinition item, string what, string id)
+                {
+                    if (item == null) { Debug.LogWarning("[Wildwood] forage item missing in the dell"); return; }
+                    var g = Kit(model, root, G(s, at.x, at.y), (float)rng.NextDouble() * 360f, model == "FK_Mushrooms" ? 1.5f : 1.15f, false);
+                    if (g == null) return;
+                    g.name = "Forage " + what;
+                    var spot = new GameObject("Forage Spot " + id).AddComponent<ForageSpot>();
+                    spot.transform.SetParent(root, false); spot.transform.localPosition = G(s, at.x, at.y);
+                    spot.gameObject.layer = interactLayer;
+                    spot.gameObject.AddComponent<SphereCollider>().radius = 0.9f;
+                    spot.id = id; spot.item = item; spot.what = what; spot.min = 2; spot.max = 4; spot.visual = g.transform;
+                    clear.Add(new Vector4(at.x, at.y, 2f, 0f));
+                }
+                for (int i = 0; i < WildwoodMap.DellMushrooms.Length; i++) Grow(WildwoodMap.DellMushrooms[i], "FK_Mushrooms", good, "mushrooms", "r4_dell_m" + i);
+                for (int i = 0; i < WildwoodMap.DellBerries.Length; i++) Grow(WildwoodMap.DellBerries[i], "FK_BerryBush", berry, "handfuls of berries", "r4_dell_b" + i);
+            }
             foreach (var k in kinds)
             {
                 string dir = k.item == ForageSpot.BerriesId ? "Assets/_Game/Data/Items/" : ForageItemDir + "/";
@@ -197,6 +218,8 @@ namespace Ashvale.EditorTools
                     break;
                 case WildwoodStory.OldForest:
                     SupplyChest(t, G(s, 62f, 57f), 20f, "sup_r4_cache", new[] { "item_cooked_meat", "item_red_apple", "item_waterskin", "item_minor_health_potion" }, new[] { 2, 3, 1, 1 }, 12);
+                    // Nyx's people's cache in the dell's mouth, by the spring: apples and bread for whoever she sends
+                    SupplyChest(t, G(s, WildwoodMap.DellCache.x, WildwoodMap.DellCache.y), 200f, "sup_r4_dell", new[] { "item_red_apple", "item_bread", "item_refill_waterskin" }, new[] { 5, 2, 1 }, 0);
                     break;
             }
         }

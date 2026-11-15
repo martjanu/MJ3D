@@ -118,6 +118,13 @@ namespace Ashvale.UI
             foreach (var sp in WildwoodMap.FenSprings) Note("a spring: the only water\nin the fen fit to drink", At(3, sp.x, sp.y - 30f));
             foreach (var sp in WildwoodMap.OldSprings) Note("a spring", At(4, sp.x, sp.y - 26f));
             Note("my people", new Vector2(0.5f, 0.985f));
+            // the way on out of each part of the wood (the user, 2026-11-15: "mark on the map where the crossings to
+            // the next region are"): a red arrow where he leaves it, and her word for it
+            for (int r = WildwoodStory.Road; r <= WildwoodStory.OldForest; r++)
+            {
+                var shape = WildwoodMap.Of(r);
+                if (shape != null) Note(r == WildwoodStory.OldForest ? "the way on, to my people" : "the way on, north", At(r, shape.exit.x + 62f, shape.exit.y - 8f));
+            }
 
             // where the hunt believes he is (WildwoodManager.ZoneCentre): a dark ring, wide at one star, closing with every star
             zoneMark = UIFactory.Rect("Hunt's Guess", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 40f);
@@ -148,6 +155,8 @@ namespace Ashvale.UI
             hideMarks.Clear();
             foreach (var hp in FindObjectsByType<HidingPlace>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                // (a pooled cover that is no thick bush just now carries a hiding place switched off: not on the map)
+                if (hp.kind == HidingPlace.Kind.ThickBush && (!hp.enabled || !hp.gameObject.activeInHierarchy)) continue;
                 var region = hp.GetComponentInParent<WildwoodRegion>(true);
                 if (region == null || region.index >= WildwoodStory.Village) continue;
                 Vector3 local = region.transform.InverseTransformPoint(hp.transform.position);
@@ -301,6 +310,14 @@ namespace Ashvale.UI
                 var c0 = OnSheet(WildwoodStory.Pines, new Vector3(camp.x, 0f, camp.y));
                 Tent(px, c0.x * TexW, c0.y * TexH, 17f, ink);   // twice a pine's mark: it must not be taken for one
             }
+            // the way on out of each region: a red arrow pointing north, where he walks out of it
+            for (int r = WildwoodStory.Road; r <= WildwoodStory.OldForest; r++)
+            {
+                var shape = WildwoodMap.Of(r);
+                if (shape == null) continue;
+                var e0 = OnSheet(r, new Vector3(shape.exit.x, 0f, shape.exit.y));
+                WayOn(px, e0.x * TexW, e0.y * TexH, 20f, new Color(0.55f, 0.08f, 0.06f));
+            }
             // trees: round crowns by the road, pines above, sparse marsh trees with water dashes, big old trees at the top
             for (int band = 1; band <= 4; band++)
                 for (int i = 0; i < (band == 3 ? 18 : 34); i++)
@@ -352,6 +369,17 @@ namespace Ashvale.UI
 
         /// <summary>A tent: two heavy sloping sides crossing at the peak (the poles stick out), the ground under it, its
         /// door a dark wedge.</summary>
+        /// <summary>The way on: an arrow pointing up the sheet (north), its foot at the spot.</summary>
+        static void WayOn(Color32[] px, float cx, float cy, float s, Color ink)
+        {
+            for (float k = 0f; k <= 1f; k += 0.02f)
+            {
+                Dot(px, cx, cy - s * 0.6f + s * 1.4f * k, 2.6f, ink);                       // the shaft
+                Dot(px, cx - s * 0.55f * k, cy + s * 0.8f - s * 0.6f * k, 2.6f, ink);      // the head, left
+                Dot(px, cx + s * 0.55f * k, cy + s * 0.8f - s * 0.6f * k, 2.6f, ink);      // and right
+            }
+        }
+
         static void Tent(Color32[] px, float cx, float cy, float s, Color ink)
         {
             float ground = cy - s * 0.6f;

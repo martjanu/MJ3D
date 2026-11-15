@@ -21,6 +21,7 @@ MonoBehaviour:
     with nothing to hide.'
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5
