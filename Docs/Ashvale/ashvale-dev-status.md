@@ -6598,3 +6598,51 @@ All the user's, from his play of the chapter.
   the torch goes to the pack, the Off-hand slot is gone from the character window; equipping the torch puts the axe
   away.
 - A test run after this failed once (353/354): drying by a fire took its strength from a shared static the play test had left low. Replaced by a parameter (`MountainWeather.WetStep(..., fireHeat, ...)`, never under a quarter of full drying). EditMode **354/354** after. The Title scene is open, the editor unmuted.
+
+## 2026-11-17 (late): Chapter VIII: sleeping by a village brazier
+- **The user:** "when I throw firewood on the fire I must be able to sleep too." A burning brazier in Emberfall now
+  opens a window (`VillageBrazier.Service` = `c8_brazier`, a case in `ServiceWindow`): **"Sleep by the fire (2 h)"**
+  (as by his own fire: it saves), and, while it burns on wood he put on it at night, "Put a stick on it" (+90 s) and
+  "Put a piece of firewood on it" (+300 s). An unlit one is fed with the first click (a stick first, as before) and
+  then opens the same window. By day the village's own fire can be slept by too.
+- Asked and answered: the guest house is never locked and has no keeper to ask: he walks in at any hour, and the
+  bed's 25 g is paid at the bed.
+- Seen in play (slot 4, deleted; saves byte-identical): at 23:00 a brazier is out; walked to and used, it takes a
+  piece of firewood (3 → 2), burns, and its window shows the three choices; the sleep took 23.3 → 1.4 and tiredness
+  0.60 → 0.35. The EditMode suite was not rerun for this (354/354 before it; it compiles).
+
+## 2026-11-17 (night): Chapter VIII: the guest house's hearth, homes at night, death, the hearth scroll, Emberfall in winter clothes
+All from the user's play. Seen in play on slot 4 (deleted each time; his saves byte-identical after each run).
+- **The guest house's hearth is his to feed** (`Mountain/GuestHearth`, on the hall's "Hearth"; service `c8_guest_hearth`):
+  nobody keeps it. A stick is 2 points, a piece of firewood 3; it burns as long as a campfire of the same wood. While it
+  burns the hall is warm and he can cook; warming there is free. **The bed (25 g) is refused unless the hearth is laid for
+  the night: 6 points = three sticks, two pieces of firewood, or one and two.** The sleep burns it down.
+  Played: cold hall at 21:00, one stick → "too small a fire", every sleep button off; two firewood more → slept to 06:12,
+  160 → 135 g, hearth out.
+- **Under a roof it is always warmer than outside, but not warm** (`MountainClimate.ColdRoof`, `RoofCelsius` = +10 °C;
+  `ShelterZone.hearth`): no snow, no wind, and the cold still builds in the milder air until the hearth burns (-14.7 → -4.7).
+- **Iron ore at the trader only now and then**: 1–3 lumps, a 20 % chance at each restock (three days). The mine is the way.
+- **Homes** (`Mountain/HomeLife`, one at each of the nine home doors): a window light from 16:30 to midnight and 06:00–08:00;
+  **from 00:00 to 06:00 every house is dark and silent**; otherwise, while one of the village's people is indoors there, a
+  voice comes through the wall now and then (a word, a laugh, a cough), heard within 13 m. Played: 9 lit at 22:48, 0 at 01:42.
+- **Death** (the user: "he always comes to in the village; all progress is gone, as in Chapters I and II"; asked: before
+  Emberfall → the chapter's start; a fire of his own is no checkpoint): `GameSession.greyspineHome` (saved as
+  `greyspineHomeJson`, carried in checkpoint saves too) is taken as he steps out of Emberfall's palisade, dropped while he
+  is inside (`GreyspineManager.HomeCheckpoint`). Dying in the Greyspine, the mine or the caves restores flags, quests, the
+  hero, the mine and its chart to that moment and wakes him on the square (`ArriveGreyspineFell`); before he has reached
+  Emberfall it is the moment the climb began, at the foot of the mountains. Inside the village: the last save, as before.
+  Played both: 60 g → +500 → died on the Foothills → 60 g at the start; 100 g leaving the village → +900 g and 5 ore →
+  died → on the square with 100 g and no ore.
+- **Scroll of the Hearth** (`item_c8_scroll_emberfall`, 150 g; Gerd stocks 1–2; 12 % of the mine's chests, seeded): read
+  by any burning fire in the mountains, or by a safe corner's fire in the mine, it sets him on Emberfall's square
+  (`ArriveGreyspineScroll`; any teleport scroll read in the mine now does, where it used to set him at the mine's mouth).
+  Not before he has been to Emberfall, not in the caves. The user wrote "to the Chapter VII village": taken as this
+  chapter's (each chapter's scroll goes to its own town). Played from the Foothills by a lit campfire.
+- **Emberfall's people dressed for the cold** (`Blender/tools/ch8_people.py`, sheet `Blender/previews/ch8_people.png`;
+  "not every one needs every warm thing": each a few pieces of their own): Bram (fur hat, capelet, coat, mittens, boots,
+  rope), Hilde (red hood trimmed in white fur, white capelet), Odran (fur cap and collar, apron and hammer kept), Sefa
+  (knitted cap, scarf, mittens), Ilvane (his mage's hat and staff kept; fur collar, blue cloak, mittens), Gerd (grey fur
+  hat and coat, ochre scarf), Tomas (cap, red scarf, mittens, leg wraps), Agna (grey hood, shawl), Wren (fur collar,
+  mittens, boots added). New visuals `V5_c8_*` (menu "Ashvale/Chapter 8/Build Chapter VIII people"); Bram's Chapter X
+  look is untouched. Not shown to the user before export (Chapter VIII: no approval stops).
+- EditMode 356/356 (rerun after everything above).

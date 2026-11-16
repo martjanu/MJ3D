@@ -80,10 +80,20 @@ MonoBehaviour:
     max: 12
     chance: 1
     always: 1
+  - item: {fileID: 11400000, guid: 9ae948309b052dc4594f1410fcaa5f46, type: 2}
+    min: 1
+    max: 2
+    chance: 1
+    always: 1
   - item: {fileID: 11400000, guid: bff17d45c4c29984088b462369316d55, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+  - item: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
+    min: 1
+    max: 3
+    chance: 0.2
+    always: 0
   refreshDays: 3
   repairs: 1

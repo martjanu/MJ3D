@@ -92,7 +92,7 @@ namespace Ashvale.Survival
             var climate = DesertClimate.Current;
             var mountain = Mountain.MountainClimate.Current;
             float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : mountain != null ? mountain.Ambient : 0f);
-            bool village = (climate != null && climate.InVillage || mountain != null && Mountain.MountainClimate.Sheltered) && !OverrideAmbient.HasValue;
+            bool village = (climate != null && climate.InVillage || mountain != null && Mountain.MountainClimate.Sheltered && !Mountain.MountainClimate.ColdRoof) && !OverrideAmbient.HasValue;   // (a roof with a dead hearth is still cold)
             float wet = mountain != null && TryGetComponent(out HeroWetness wetness) ? wetness.Value : 0f;
             float dt = Time.deltaTime * Core.GameSpeed.Factor;   // as fast as the clock runs (2026-11-07)
             var survival = GetComponent<HeroSurvival>();

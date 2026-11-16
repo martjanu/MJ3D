@@ -108,6 +108,7 @@ namespace Ashvale.Dungeon
                 if (vault) loot.AddRoll(NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/vault:" + c.id).Raw);
                 // the old mine (Chapter VIII): a chest may hold one of the mine's skill books (10 %, more with Luck)
                 if (!trap && IsMine) Mountain.MineBooks.MaybeAdd(loot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/book:" + c.id).Raw);
+                if (!trap && IsMine) Mountain.MineBooks.MaybeAddScroll(loot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/scroll:" + c.id).Raw);
                 if (!trap) plainChests.Add(loot);
                 if (trap)
                 {

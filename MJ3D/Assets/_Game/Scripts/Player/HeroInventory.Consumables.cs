@@ -59,6 +59,18 @@ namespace Ashvale.Player
             // Chapter VIII, the caves under the mine: the crystal's discharge still hums in the rock, and breaks the spell
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == Mountain.MineIncident.CavesScene)
             { UIMessageEvent.Show("The scroll's light gutters and twists. Something hums in the rock all round — the spell won't take hold down here.", new Color(0.75f, 0.6f, 0.95f)); return false; }
+            // Chapter VIII, out in the mountains: by any burning fire, back to Emberfall's square (once he has been there)
+            if (session != null && Mountain.GreyspineManager.Current != null && Dungeon.DungeonManager.Current == null)
+            {
+                if (!session.Flags.Has(Mountain.GreyspineStory.ReachedEmberfall)) { UIMessageEvent.Show("The scroll's light flickers and dies down: it knows no hearth up here to take you to. Not yet."); return false; }
+                if (Mountain.GreyspineManager.InsideEmberfall) { UIMessageEvent.Show("You're in Emberfall already."); return false; }
+                var climate = Mountain.MountainClimate.Current;
+                if (climate == null || !climate.ByFire) { UIMessageEvent.Warn("Read it by a burning fire: the spell wants a flame to start from."); return false; }
+                if (!Bag.RemoveAt(index, 1)) return false;
+                UIMessageEvent.Show("The scroll crumbles to light, and the fire leans toward another fire, far off...", new Color(0.75f, 0.85f, 1f));
+                session.Travel(World.GameSession.GreyspineScene, World.GameSession.ArriveGreyspineScroll);
+                return true;
+            }
             if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
             bool safe = false;
             foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
@@ -68,7 +80,7 @@ namespace Ashvale.Player
             UIMessageEvent.Show("The scroll crumbles to light...", new Color(0.75f, 0.85f, 1f));
             // the scroll takes you to the nearest town of your own chapter: Ashvale from the Hollow, Sunwell from the temple and canyon
             if (Dungeon.DungeonManager.Current.IsHold) session.Travel(World.GameSession.GhostShipScene, World.GameSession.ArriveScrollDeck);   // up to the tent on the galleon's deck
-            else if (Dungeon.DungeonManager.Current.dungeonId == "mine") session.Travel(World.GameSession.GreyspineScene, Mountain.MineEntrance.ExitArrival);   // out to the mine's mouth, by Emberfall
+            else if (Dungeon.DungeonManager.Current.dungeonId == "mine") session.Travel(World.GameSession.GreyspineScene, World.GameSession.ArriveGreyspineScroll);   // to Emberfall's square (it used to set him at the mine's mouth)
             // Vellmark's catacombs: up to the graveyard, in the city (it used to fall through to the Sunscar's Sunwell, the user 2026-11-01)
             else if (Dungeon.DungeonManager.Current.exitScene == World.GameSession.VellmarkScene) session.Travel(World.GameSession.VellmarkScene, Dungeon.DungeonManager.Current.exitArrival);
             else if (!Dungeon.DungeonManager.Current.IsHollow) session.Travel(World.GameSession.DesertScene, World.GameSession.ArriveScrollSunwell);

@@ -70,6 +70,29 @@ namespace Ashvale.World
             if (Assault.WardensFight.HandleDeath()) yield break;        // Chapter XI: the wardens' fight again
             if (Throne.ShadowHost.HandleDeath()) yield break;          // Chapter XII: that phase of Morwen's fight again
 
+            // Chapter VIII: died in the mountains, the mine or the caves under it: back to the moment he walked out of
+            // Emberfall, waking in the village (before he reached it: the moment the climb began, at the mountains' foot)
+            string died = SceneManager.GetActiveScene().name;
+            if (greyspineHome != null && (died == GreyspineScene || died == Mountain.MineEntrance.Scene || died == Mountain.MineIncident.CavesScene))
+            {
+                var snap = greyspineHome;
+                Flags.Restore(snap.flags);
+                RestoreQuests(snap);
+                ApplyHeroState(snap);
+                MineChart = GameStateMapper.RestoreDungeon(snap.mineChart);
+                Expeditions.Clear();   // the mine as it was when he left the village
+                if (snap.expeditionIds != null && snap.expeditions != null)
+                    for (int i = 0; i < snap.expeditionIds.Count && i < snap.expeditions.Count; i++)
+                    {
+                        var ex = GameStateMapper.RestoreDungeon(snap.expeditions[i]);
+                        if (ex != null && !string.IsNullOrEmpty(snap.expeditionIds[i])) Expeditions[snap.expeditionIds[i]] = ex;
+                    }
+                RewindReason = Flags.Has(Mountain.GreyspineStory.ReachedEmberfall)
+                    ? "They carried you in out of the snow. You wake in Emberfall with nothing of what you found out there: as you were when you walked out of the gate."
+                    : "The cold takes you... and you wake at the foot of the mountains, as you were when the climb began.";
+                Travel(GreyspineScene, ArriveGreyspineFell);
+                yield break;
+            }
             // Chapter IV: died in the hold — back to the moment you went down the black stairs, waking at the top of them
             if (SceneManager.GetActiveScene().name == HoldScene && dungeonEntry != null)
             {

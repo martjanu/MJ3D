@@ -75,7 +75,20 @@ namespace Ashvale.EditorTools
                 if (go == null) continue;
                 Solid(go, new Vector3(0f, b.solid.y / 2f, 0f), b.solid);
                 // a home's door: in front of its porch, toward the square (where its people go in at night)
-                if (b.kit == "GK_Longhouse" || b.kit == "GK_Hall") homeDoors.Add(Polar(b.r - b.solid.z * 0.5f - 2.6f, b.deg));
+                if (b.kit == "GK_Longhouse" || b.kit == "GK_Hall")
+                {
+                    Vector3 door = Polar(b.r - b.solid.z * 0.5f - 2.6f, b.deg);
+                    homeDoors.Add(door);
+                    // its window light (out from midnight to six) and the voices of whoever is indoors: HomeLife, at the door
+                    var life = new GameObject("Home Life").AddComponent<HomeLife>();
+                    life.transform.SetParent(root, false);
+                    life.transform.localPosition = new Vector3(door.x, sh.HeightAt(c.x + door.x, c.z + door.z) - c.y, door.z);
+                    var glow = new GameObject("Window Light").AddComponent<Light>();
+                    glow.transform.SetParent(life.transform, false);
+                    glow.transform.localPosition = (at - door).normalized * 1.7f + Vector3.up * 1.9f;
+                    glow.type = LightType.Point; glow.range = 6.5f; glow.intensity = 1.5f; glow.color = new Color(1f, 0.72f, 0.4f); glow.shadows = LightShadows.None;
+                    life.lamp = glow;
+                }
             }
             // the guest house: a walk-in northern hall on the west side (a bed for 25 g a night; the root keeps its old name)
             GuestHouse(root, sh, c, Polar(24f, 186f));
@@ -207,9 +220,12 @@ namespace Ashvale.EditorTools
             foreach (float px in new[] { -W / 2f + 2f, W / 2f - 2f }) foreach (float pz in new[] { -D / 2f + 1.5f, D / 2f - 1.5f }) Solid(house, new Vector3(px, 1.4f, pz), new Vector3(0.4f, 2.8f, 0.4f));
             // the long hearth: warmth, light, cooking
             var hearth = new GameObject("Hearth"); hearth.transform.SetParent(t, false); hearth.transform.localPosition = new Vector3(0f, 0.1f, 0f);
-            Service(hearth.transform, ServicePoint.Hearth, 2.6f);
+            // (nobody keeps it: it burns on the wood he lays on it, and only then is the hall warm: GuestHearth)
+            hearth.layer = interactLayer;
+            var hearthClick = hearth.AddComponent<BoxCollider>(); hearthClick.center = new Vector3(0f, 0.3f, 0f); hearthClick.size = new Vector3(3.3f, 0.8f, 1.3f);
             Lamp(hearth.transform, new Vector3(0f, 0.7f, 0f), 9f, 2.2f, true);
             var warm = new GameObject("Warmth"); warm.transform.SetParent(hearth.transform, false); warm.AddComponent<WarmthSource>().radius = 4.5f;
+            var guestHearth = hearth.AddComponent<GuestHearth>();
             // box beds, their heads to the back wall: the left one is the traveller's (paid for by the night)
             var bed = Kit("GK_Guest_Bed", t, new Vector3(-3.7f, 0.06f, -1.85f), 180f, 1f, false);
             if (bed != null) { Service(bed.transform, GreyspineStory.HouseBedService, 2.2f); Solid(bed, new Vector3(0f, 0.4f, 0f), new Vector3(1.2f, 0.8f, 2.1f)); }
@@ -225,7 +241,7 @@ namespace Ashvale.EditorTools
             // under its roof: no cold, he dries; and the roof and near walls lift away while he's inside
             var under = new GameObject("Under the Roof"); under.transform.SetParent(t, false); under.transform.localPosition = new Vector3(0f, 1.5f, 0f);
             under.AddComponent<BoxCollider>().size = new Vector3(W - 0.2f, 3f, D - 0.2f);
-            under.AddComponent<ShelterZone>();
+            under.AddComponent<ShelterZone>().hearth = guestHearth;
             under.layer = LayerMask.NameToLayer("Trigger");
             var bi = house.AddComponent<BuildingInterior>();
             bi.interiorSize = new Vector3(W, H, D);

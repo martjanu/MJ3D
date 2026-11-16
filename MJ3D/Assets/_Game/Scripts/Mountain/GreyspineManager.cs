@@ -10,7 +10,8 @@ namespace Ashvale.Mountain
     /// Chapter VIII's scene (Scenes/Chapter8 Greyspine/Greyspine.unity): the four mountain regions as
     /// <see cref="GreyspineRegion"/> roots, only the hero's one active. Region changes go both ways (a story save at each
     /// arrival). Nobody hunts him here: food, water and the cold are what matter (the cold through the region's
-    /// <see cref="MountainClimate"/>). Death loads the last save (a region's arrival, the village, his campfire).
+    /// <see cref="MountainClimate"/>). Death out of the village goes back to the moment he left
+    /// Emberfall and wakes him there (<see cref="HomeCheckpoint"/>; before Emberfall: the start of the climb).
     /// </summary>
     public class GreyspineManager : MonoBehaviour
     {
@@ -84,13 +85,21 @@ namespace Ashvale.Mountain
             bool fromMine = s != null && s.ArrivalId == MineEntrance.ExitArrival;
             bool fromLake = s != null && s.ArrivalId == WaterfallExit.Arrival;
             bool chapterStart = s != null && s.ArrivalId == GameSession.ArriveChapter8;
+            // after a death out there: in Emberfall, as he left it; or, never having reached it, where the climb began
+            bool fell = s != null && s.ArrivalId == GameSession.ArriveGreyspineFell;
+            bool scrolled = s != null && s.ArrivalId == GameSession.ArriveGreyspineScroll;   // read a scroll: Emberfall's square
+            bool fellHome = (fell || scrolled) && GreyspineStory.Has(GreyspineStory.ReachedEmberfall);
+            if (fellHome) { s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Plateau); Activate(GreyspineStory.Plateau); }
+            else if (fell) { s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Foothills); Activate(GreyspineStory.Foothills); }
             if (fromMine || fromLake)
             {
                 // back up out of the mine (entry 2, at the mouth) or out of the lake below the waterfall (entry 3)
                 s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Plateau);
                 Activate(GreyspineStory.Plateau);
             }
+            var town = fellHome && ActiveRegion != null ? ActiveRegion.GetComponentInChildren<EmberfallPeople>() : null;
             if (loading) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
+            else if (town != null) GameSession.PlaceHero(town.transform.position + WakeInVillage, 135f);   // on the square, by the well
             else PlaceAt(fromMine ? 2 : fromLake ? 3 : 0);
             if (s == null) yield break;
             if (s.Quests.StateOf(GreyspineStory.QuestCrossing) == Quests.QuestState.Unavailable) s.StartQuest(GreyspineStory.QuestCrossing);
@@ -102,12 +111,32 @@ namespace Ashvale.Mountain
                 UIMessageEvent.Show("The current spits you out into a mountain lake. Emberfall's lights are close. You're soaked — get to a fire.", new Color(0.75f, 0.85f, 1f));
                 if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroWetness w)) w.Soak(1f);
             }
-            if (!loading && !fromMine) { yield return null; s.SaveCheckpoint(); }   // the chapter's first story save (and each arrival)
+            if (fell && !string.IsNullOrEmpty(s.RewindReason)) { UIMessageEvent.Warn(s.RewindReason); s.RewindReason = null; }
+            if (!loading && !fromMine) { yield return null; HomeCheckpoint(); s.SaveCheckpoint(); }
+            ready = true;   // the chapter's first story save (and each arrival)
             if (chapterStart && !GreyspineStory.Has(GreyspineStory.SawEntry) && !Cinematics.CutsceneGallery.Testing)
             {
                 GreyspineStory.Mark(GreyspineStory.SawEntry);
                 Cinematics.EnterMountainsScene.Play();
             }
+        }
+
+        /// <summary>Where he wakes in Emberfall after a death (from the village's centre).</summary>
+        static readonly Vector3 WakeInVillage = new Vector3(4.5f, 0f, -4.5f);
+        bool ready;
+
+        /// <summary>
+        /// The moment a death goes back to (<see cref="GameSession.MarkGreyspineHome"/>): taken as he steps out of
+        /// Emberfall (and, before he has reached it, as the climb begins), dropped while he is inside. So whatever he
+        /// does out there is lost if he dies out there, and nothing is while he is in the village.
+        /// </summary>
+        void HomeCheckpoint()
+        {
+            var s = GameSession.Current; var hero = Hero.Current;
+            if (s == null || hero == null || !hero.IsAlive || changing || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing) return;
+            bool inside = GreyspineStory.Has(GreyspineStory.ReachedEmberfall) && InsideEmberfall;
+            if (inside) { if (s.HasGreyspineHome) s.ClearGreyspineHome(); }
+            else if (!s.HasGreyspineHome) s.MarkGreyspineHome();
         }
 
         float nextCheck, nextPack;
@@ -218,7 +247,7 @@ namespace Ashvale.Mountain
 
         void Update()
         {
-            if (Time.time >= nextPack) { nextPack = Time.time + 0.5f; TickPackArrow(); }
+            if (Time.time >= nextPack) { nextPack = Time.time + 0.5f; TickPackArrow(); if (ready) HomeCheckpoint(); }
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 2f;
             // Bram's list: each thing is ticked off when it's carried or worn (the quest's to-do lines), then the whole

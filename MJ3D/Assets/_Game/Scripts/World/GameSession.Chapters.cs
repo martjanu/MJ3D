@@ -32,7 +32,7 @@ namespace Ashvale.World
             WorldStash.Clear();
             Expeditions.Clear();
             PitState = null;
-            villageExit = null; villageExitAtCamp = false; Camp = null;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null; Camp = null;
             Flags.Set(TempleBossV2, true);   // a new game only ever knows the new temple
             Cinematics.Romance.Choose(Flags, WorldSeed != 0 ? WorldSeed : System.Environment.TickCount);
             // the world prologue first (PrologueStage opens Chapter 0 when it ends or is skipped)
@@ -116,7 +116,7 @@ namespace Ashvale.World
             Quests.RemoveWhere(id => !id.StartsWith("q_ch3"));
             if (HasCamp) Desert.CampTent.PackUp();   // the kit back in the bag: in Saltreach it goes up in the town hall
             if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroDesertNeeds dn)) dn.Restore(0f, Mathf.Max(dn.Water, 0.6f));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             Travel(CoastScene, ArriveChapter3);
         }
 
@@ -129,7 +129,7 @@ namespace Ashvale.World
             // the night goes by in the fog: wake at eight the next morning
             double day0 = System.Math.Floor(Clock.TotalMinutes / Survival.GameClock.MinutesPerDay);
             Clock.SetTotalMinutes((day0 + 1) * Survival.GameClock.MinutesPerDay + 8.0 * 60.0);
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             Travel(GhostShipScene, ArriveChapter4);
         }
 
@@ -139,7 +139,7 @@ namespace Ashvale.World
         {
             Flags.Set("chapter5_started", true); Statistics.StartChapter(5, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch5"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             Travel(VellmarkScene, ArriveChapter5);
         }
 
@@ -149,7 +149,7 @@ namespace Ashvale.World
         {
             Flags.Set(Pit.PitStory.Started, true); Statistics.StartChapter(6, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch6"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Travel(PitScene, ArriveChapter6);
         }
@@ -161,7 +161,7 @@ namespace Ashvale.World
         {
             Flags.Set(Wildwood.WildwoodStory.Started, true); Statistics.StartChapter(7, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch7"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Flags.SetNumber(Wildwood.WildwoodStory.RegionKey, Wildwood.WildwoodStory.Road);
             Flags.SetNumber(Wildwood.WildwoodStory.StarsKey, 0);
@@ -175,7 +175,7 @@ namespace Ashvale.World
         {
             Flags.Set(Mountain.GreyspineStory.Started, true); Statistics.StartChapter(8, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch8"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Flags.SetNumber(Mountain.GreyspineStory.RegionKey, Mountain.GreyspineStory.Foothills);
             Travel(GreyspineScene, ArriveChapter8);
@@ -187,7 +187,7 @@ namespace Ashvale.World
         {
             Flags.Set(Homecoming.HomecomingStory.Started, true); Statistics.StartChapter(9, Clock.Day);   // (each chapter's own time and numbers)
             Quests.RemoveWhere(id => !id.StartsWith("q_ch9"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Flags.SetNumber(Homecoming.HomecomingStory.RegionKey, Homecoming.HomecomingStory.Meadows);
             Flags.SetNumber(Homecoming.HomecomingStory.StarsKey, 0);
@@ -203,7 +203,7 @@ namespace Ashvale.World
             // the user: the arrival is at dusk, the lanterns coming on
             if (Clock != null) Clock.AdvanceHours((18.5f - Clock.Hour + 24f) % 24f);
             Quests.RemoveWhere(id => !id.StartsWith("q_ch10"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Travel(CanopyScene, Canopy.CanopyStory.ArriveCamp);
         }
@@ -217,7 +217,7 @@ namespace Ashvale.World
             // the river carried them out at night: they come ashore a little before midnight
             if (Clock != null) Clock.AdvanceHours((23.5f - Clock.Hour + 24f) % 24f);
             Quests.RemoveWhere(id => !id.StartsWith("q_ch11"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Travel(JungleScene, Assault.AssaultStory.ArriveRiver);
         }
@@ -231,7 +231,7 @@ namespace Ashvale.World
             // the night and the rain end at dawn (the user): through the Golden Gate as it breaks
             if (Clock != null) Clock.AdvanceHours((6.2f - Clock.Hour + 24f) % 24f);
             Quests.RemoveWhere(id => !id.StartsWith("q_ch12"));
-            villageExit = null; villageExitAtCamp = false;
+            villageExit = null; villageExitAtCamp = false; greyspineHome = null;
             PitState = null;
             Survival.SurvivalNeeds.Paused = false;
             Flags.SetNumber(Throne.ThroneStory.LevelKey, Throne.ThroneStory.Gardens);

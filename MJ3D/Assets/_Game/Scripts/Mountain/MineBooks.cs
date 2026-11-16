@@ -49,6 +49,16 @@ namespace Ashvale.Mountain
             if (book != null) chest.AddItem(new Items.ItemInstance(book, 1));
         }
 
+        /// <summary>A mine chest being filled: now and then a scroll back to Emberfall lies in it (from the chest's own
+        /// seed, like the books).</summary>
+        public static void MaybeAddScroll(Corpse chest, System.Random rng)
+        {
+            if (chest == null || rng == null || !Services.TryGet(out Items.GameDatabase db)) return;
+            if (rng.NextDouble() >= EmberfallCrafts.ScrollChestChance) return;
+            var scroll = db.FindItem(EmberfallCrafts.HearthScroll);
+            if (scroll != null) chest.AddItem(new Items.ItemInstance(scroll, 1));
+        }
+
         /// <summary>The golem's book: one of the six, straight into the pack (the cave-in must not cost him it).</summary>
         public static void GiveGolemBook()
         {

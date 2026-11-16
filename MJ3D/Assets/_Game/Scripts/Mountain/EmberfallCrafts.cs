@@ -112,6 +112,12 @@ namespace Ashvale.Mountain
         /// a shard of the golem's heart-crystal (it gives two, with the medallion), and Vaelor's old climbing irons (Wren
         /// gives two, with his map). So the ice walls open only after the mine and the secret room.</summary>
         public const string HeartShard = "item_c8_heart_shard", MorneIrons = "item_c8_morne_irons";
+        /// <summary>The chapter's scroll of teleportation (the user, 2026-11-17: "add a teleportation scroll in this chapter;
+        /// it can be bought, or got from a chest in the mine; it takes you back to the village"): read by a fire in the
+        /// mountains or by a safe corner's fire in the mine, it sets him down on Emberfall's square.</summary>
+        public const string HearthScroll = "item_c8_scroll_emberfall";
+        /// <summary>The chance a mine chest holds one.</summary>
+        public const float ScrollChestChance = 0.12f;
         /// <summary>Pieces of firewood the crossing's list asks for.</summary>
         public const int ManifestFirewood = 12;
         /// <summary>The flag that ticks a thing off the crossing's list (a to-do line of the quest).</summary>

@@ -27,6 +27,11 @@ namespace Ashvale.Mountain
 
         /// <summary>The hero is under a roof (a house sets it while he's inside): no cold, no snow, he dries.</summary>
         public static bool Sheltered { get; set; }
+        /// <summary>Under a roof whose hearth is out (the guest house, the user, 2026-11-17: "in the house it is always
+        /// warmer than outside"): <see cref="Sheltered"/> still (no snow, no wind), but the air is only
+        /// <see cref="RoofCelsius"/> degrees warmer than the open, and the cold still builds in it.</summary>
+        public static bool ColdRoof { get; set; }
+        public const float RoofCelsius = 10f;
         /// <summary>Cutscenes and tests: force the snow. Null = the weather decides.</summary>
         public static Snowfall? Forced { get; set; }
 
@@ -46,13 +51,13 @@ namespace Ashvale.Mountain
         ParticleSystem flakes;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Sheltered = false; Forced = null; }
+        static void ResetStatics() { Sheltered = false; ColdRoof = false; Forced = null; }
 
         void Awake() => Current = this;
         void OnDestroy()
         {
             if (Current != this) return;
-            Current = null; Sheltered = false;
+            Current = null; Sheltered = false; ColdRoof = false;
             DayNightLighting.StormFog = 0f;
         }
 
@@ -80,10 +85,10 @@ namespace Ashvale.Mountain
             RollSnow(s, day, hour, y);
             float target = Snow == Snowfall.Blizzard ? 1f : Snow == Snowfall.Light ? 0.4f : 0f;
             SnowStrength = Mathf.MoveTowards(SnowStrength, Sheltered ? 0f : target, Time.deltaTime * 0.08f);
-            Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow);
+            Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow) + (ColdRoof ? RoofCelsius : 0f);
             FireHeat = hero == null ? 0f : WarmthAura.Active ? 1f : WarmthSource.Heat(hero.transform.position);
             ByFire = FireHeat > 0f;
-            Ambient = Sheltered || ByFire ? 0f : MountainWeather.Ambient(Celsius);
+            Ambient = Sheltered && !ColdRoof || ByFire ? 0f : MountainWeather.Ambient(Celsius);
             Look();
         }
 

@@ -82,5 +82,21 @@ namespace Ashvale.World
         /// <summary>Where the hero wakes after a camp respawn.</summary>
         public Vector3 RespawnPosition { get; private set; }
         public bool HasVillageExitSnapshot => villageExit != null;
+
+        /// <summary>
+        /// Chapter VIII (the user, 2026-11-17: "if the player dies he always comes to in the village; all progress is
+        /// gone, as in Chapters I and II"): the hero exactly as he walked out of Emberfall's gate. Dying anywhere outside
+        /// it (the Snowfields, the passes, the mine, the caves under it) puts everything back to this moment and wakes
+        /// him in the village; a fire of his own out there is no checkpoint. Before he has reached Emberfall it is the
+        /// moment the climb began, and he wakes at the foot of the mountains. Null while he is inside the village.
+        /// </summary>
+        SaveData greyspineHome;
+        public bool HasGreyspineHome => greyspineHome != null;
+        public void MarkGreyspineHome() { if (Hero.Current != null && Hero.Current.IsAlive && !handlingDeath && !IsTraveling) greyspineHome = CaptureState(); }
+        public void ClearGreyspineHome() => greyspineHome = null;
+        /// <summary>Arriving in the Greyspine after a death there.</summary>
+        public const string ArriveGreyspineFell = "greyspine_fell";
+        /// <summary>Arriving on Emberfall's square by the chapter's scroll.</summary>
+        public const string ArriveGreyspineScroll = "greyspine_scroll";
     }
 }

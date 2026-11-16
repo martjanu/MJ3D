@@ -30,7 +30,10 @@ namespace Ashvale.EditorTools
             "varek", "maren", "rogue_runner", "rogue_archer", "rogue_thief", "council", "messenger",
             "ww_runner", "ww_eelcatcher" };   // the rebuild (2026-11-10): the bounty runner, Ysbet the eel-catcher
         /// <summary>Chapter VIII's people (Blender/tools/ch8_people.py, 2026-10-29): Wren Morne, Vaelor's sister.</summary>
-        public static readonly string[] Chapter8 = { "wren" };
+        public static readonly string[] Chapter8 = { "wren",
+            // Emberfall dressed for the cold (2026-11-17, the user: "the NPC models must look warmly dressed"): each of the
+            // village's people in a few winter things of their own
+            "c8_bram", "c8_hilde", "c8_odran", "c8_sefa", "c8_ilvane", "c8_gerd", "c8_tomas", "c8_agna" };
         /// <summary>Chapter IX's people (Blender/tools/ch9_people.py, 2026-10-30): the government's army in white and gold
         /// (soldier, archer, battle mage, commander) and the two girls as the government's battle mage.</summary>
         public static readonly string[] Chapter9 = { "c9_soldier", "c9_army_archer", "c9_battle_mage", "c9_commander", "c9_elin_mage", "c9_lira_mage" };
@@ -67,7 +70,7 @@ namespace Ashvale.EditorTools
             BuildSome(Chapter7);
         }
 
-        [MenuItem("Ashvale/Chapter 8/Build Chapter VIII people (Wren)")]
+        [MenuItem("Ashvale/Chapter 8/Build Chapter VIII people (Wren, Emberfall in winter)")]
         public static void BuildChapter8()
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }

@@ -418,6 +418,7 @@ namespace Ashvale.World
             var data = CaptureState();
             if (DungeonManager.Current != null && dungeonEntry != null) data.dungeonEntryJson = SaveSystem.ToJson(dungeonEntry);
             if (villageExit != null) { data.villageExitJson = SaveSystem.ToJson(villageExit); data.villageExitAtCamp = villageExitAtCamp; }
+            if (greyspineHome != null) data.greyspineHomeJson = SaveSystem.ToJson(greyspineHome);
             return SaveSystem.Write(data);
         }
 
@@ -435,7 +436,9 @@ namespace Ashvale.World
         {
             if (Hero.Current == null || !Hero.Current.IsAlive || Cinematics.CutsceneGallery.Testing || StartedInScene) return false;
             if (Pit.PitManager.Current != null && Pit.PitManager.Current.Aboard) return false;
-            return SaveSystem.Write(CaptureState());
+            var data = CaptureState();
+            if (greyspineHome != null) data.greyspineHomeJson = SaveSystem.ToJson(greyspineHome);   // (a death after loading this still goes back to Emberfall)
+            return SaveSystem.Write(data);
         }
 
         /// <summary>Replace the current game with the save file. False if there is no readable save.</summary>
@@ -478,6 +481,7 @@ namespace Ashvale.World
             dungeonEntry = string.IsNullOrEmpty(data.dungeonEntryJson) ? null : SaveSystem.FromJson(data.dungeonEntryJson);
             villageExit = string.IsNullOrEmpty(data.villageExitJson) ? null : SaveSystem.FromJson(data.villageExitJson);
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
+            greyspineHome = string.IsNullOrEmpty(data.greyspineHomeJson) ? null : SaveSystem.FromJson(data.greyspineHomeJson);
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             PitState = data.pit != null && data.pit.started ? data.pit : null;
             Wildwood.SearchDirector.PendingHunt = data.wildHunt != null && data.wildHunt.region > 0 ? data.wildHunt : null;

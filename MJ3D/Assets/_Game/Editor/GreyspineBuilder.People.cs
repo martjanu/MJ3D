@@ -167,6 +167,7 @@ namespace Ashvale.EditorTools
         }
 
         public const string TraderShop = "shop_c8_trader";
+        const float OreStockChance = 0.2f;
 
         /// <summary>Emberfall's trader: the stone pickaxe, the miner's hat, lantern oil, flint, bread, a little wool (dear),
         /// and wood: dry sticks and split firewood (2026-11-16). He buys anything, wood too.</summary>
@@ -183,11 +184,16 @@ namespace Ashvale.EditorTools
             foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 3, 6), (FlintItem, 1, 2),
                                                  ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), (EmberfallCrafts.WoolCap, 1, 1), (EmberfallCrafts.WoolCloak, 1, 1), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
                                                  (StickPile.SticksItem, 6, 12), (EmberfallCrafts.Firewood, 6, 12),
+                                                 (EmberfallCrafts.HearthScroll, 1, 2),   // the way back to the square (also in the mine's chests)
                                                  (EmberfallCrafts.BookOf(MineBooks.HealSkill), 1, 1) })   // the one healing book, never found in the mine: very dear   // wood is traded: he sells it (firewood dear) and buys it
             {
                 var it = db.FindItem(id);
                 if (it != null) stock.Add(new Economy.StockEntry { item = it, min = mn, max = mx, chance = 1f, always = true });
             }
+            // iron ore: now and then a few lumps come up with a pack train, not to be counted on (the user, 2026-11-17:
+            // "what you need to smelt iron can be bought only rarely; most times you must go into the mine")
+            var ore = db.FindItem(EmberfallCrafts.IronOre);
+            if (ore != null) stock.Add(new Economy.StockEntry { item = ore, min = 1, max = 3, chance = OreStockChance, always = false });
             sh.stock = stock.ToArray();
             EditorUtility.SetDirty(sh);
             var so = new SerializedObject(db);
@@ -235,19 +241,19 @@ namespace Ashvale.EditorTools
             var defs = new[]
             {
                 NpcDef(GreyspineStory.WrenNpc, "Wren Morne", "Vaelor's younger sister", "V5_wren", Wren()),
-                NpcDef(GreyspineStory.BramNpc, "Bram Coldwater", "Headman of Emberfall, mountain guide", "V5_ww_traveller", Bram()),
-                NpcDef(GreyspineStory.HildeNpc, "Hilde Varn", "Furrier", "V5_commoner_f", Crafter("dlg_c8_hilde", EmberfallCrafts.Furrier,
+                NpcDef(GreyspineStory.BramNpc, "Bram Coldwater", "Headman of Emberfall, mountain guide", "V5_c8_bram", Bram()),
+                NpcDef(GreyspineStory.HildeNpc, "Hilde Varn", "Furrier", "V5_c8_hilde", Crafter("dlg_c8_hilde", EmberfallCrafts.Furrier,
                     "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram, bear — and if you're mad enough, yeti.")),
-                NpcDef(GreyspineStory.OdranNpc, "Odran Kell", "Smith", "V5_smith", Crafter("dlg_c8_odran", EmberfallCrafts.Smith,
+                NpcDef(GreyspineStory.OdranNpc, "Odran Kell", "Smith", "V5_c8_odran", Crafter("dlg_c8_odran", EmberfallCrafts.Smith,
                     "Iron. That's what I need, and that's what you'll need. There's plenty in the old mine, and nobody brave enough to dig it.")),
-                NpcDef(GreyspineStory.SefaNpc, "Sefa Lind", "Gear-maker", "V5_rogue_f", Crafter("dlg_c8_sefa", EmberfallCrafts.Gearmaker,
+                NpcDef(GreyspineStory.SefaNpc, "Sefa Lind", "Gear-maker", "V5_c8_sefa", Crafter("dlg_c8_sefa", EmberfallCrafts.Gearmaker,
                     "Rope, goggles, masks — the things that keep you alive when your clothes can't. Bring me the makings.")),
-                NpcDef(GreyspineStory.IlvaneNpc, "Master Ilvane", "Mage of the tower", "V5_mage_m", Ilvane()),
-                NpcDef(GreyspineStory.GerdNpc, "Gerd Ashby", "Trader", "V5_merchant", Gerd()),
-                NpcDef(GreyspineStory.RefugeeANpc, "Tomas", "Refugee from the lowlands", "V5_commoner_m", Refugee("dlg_c8_refugee_a",
+                NpcDef(GreyspineStory.IlvaneNpc, "Master Ilvane", "Mage of the tower", "V5_c8_ilvane", Ilvane()),
+                NpcDef(GreyspineStory.GerdNpc, "Gerd Ashby", "Trader", "V5_c8_gerd", Gerd()),
+                NpcDef(GreyspineStory.RefugeeANpc, "Tomas", "Refugee from the lowlands", "V5_c8_tomas", Refugee("dlg_c8_refugee_a",
                     "They burned Harrowfield in the spring. Said we'd been hiding a rebel. We hadn't.",
                     "Soldiers in grey, before dawn. Whoever ran, ran here. Emberfall takes people in and doesn't ask questions. The government never comes up this high — it's too cold for them.")),
-                NpcDef(GreyspineStory.RefugeeBNpc, "Agna", "Once a prisoner in the mine", "V5_pr_worn_2", Refugee("dlg_c8_refugee_b",
+                NpcDef(GreyspineStory.RefugeeBNpc, "Agna", "Once a prisoner in the mine", "V5_c8_agna", Refugee("dlg_c8_refugee_b",
                     "Two years I dug in that mine. Chains on my ankles, crystal dust in my lungs.",
                     "When the vein ran dry they blew the deep shafts and walked away. Some of us were still down there. I want to know what happened to them. If you go down... look for them.")),
             };

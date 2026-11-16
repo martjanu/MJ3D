@@ -180,7 +180,7 @@ namespace Ashvale.Player
         static readonly HashSet<string> Low = new HashSet<string>
         {
             "Corpse", "CanopyPickup", "KeyPickup", "GlassPickup", "FoundItem", "PitFloorItem", "StickPile", "JungleFind", "PitBody",
-            "HollowTrace", "TrackTrail", "PitFish", "GroundLantern", "PlacedLight", "MadeCampfire", "WildwoodCampfire", "LogPickup",
+            "HollowTrace", "TrackTrail", "PitFish", "GroundLantern", "PlacedLight", "MadeCampfire", "WildwoodCampfire", "LogPickup", "VillageBrazier",
         };
 
         void OnDamaged(DamageResult r, DamageInfo info)

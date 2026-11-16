@@ -69,6 +69,9 @@ namespace Ashvale.Save
         public string dungeonEntryJson;
         /// <summary>Chapter II: the hero as they walked out of Sunwell (death outside the village returns here).</summary>
         public string villageExitJson;
+        /// <summary>Chapter VIII: the hero as he walked out of Emberfall (or, before he reached it, as he began the climb):
+        /// a death in the mountains, the mine or the caves returns to this. Empty inside the village.</summary>
+        public string greyspineHomeJson;
         /// <summary>The death snapshot above was taken in the camp tent (wake there, not in Sunwell).</summary>
         public bool villageExitAtCamp;
         /// <summary>Rank points earned with no guild to verify them (Chapter II).</summary>

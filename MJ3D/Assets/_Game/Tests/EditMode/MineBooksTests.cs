@@ -27,5 +27,31 @@ namespace Ashvale.Tests
             Assert.AreEqual(6, seen.Count);
             Assert.IsFalse(seen.Contains(EmberfallCrafts.BookOf(MineBooks.HealSkill)), "the healing book is only sold");
         }
+
+        [Test]
+        public void GuestHearth_ThreeSticksOrTwoFirewood_LastASleep()
+        {
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(3, 0)));
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 2)));
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(2, 1)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(2, 0)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 1)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(1, 1)));
+            StringAssert.Contains("1 more stick or 1 more piece", Ashvale.Mountain.GuestHearth.Wants(4));
+            Assert.AreEqual("", Ashvale.Mountain.GuestHearth.Wants(6));
+        }
+
+        [Test]
+        public void Homes_AreDarkAndSilent_FromMidnightToSix()
+        {
+            foreach (float h in new[] { 0f, 2.5f, 5.9f })
+            {
+                Assert.IsFalse(Ashvale.Mountain.HomeLife.LampLit(h)); Assert.IsFalse(Ashvale.Mountain.HomeLife.Heard(h, true));
+            }
+            Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(21f)); Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(23.9f)); Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(6.5f));
+            Assert.IsFalse(Ashvale.Mountain.HomeLife.LampLit(12f));
+            Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(22f, true)); Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(13f, true));
+            Assert.IsFalse(Ashvale.Mountain.HomeLife.Heard(22f, false));
+        }
     }
 }
