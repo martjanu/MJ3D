@@ -65,8 +65,9 @@ namespace Ashvale.Survival
             return Mathf.Clamp(t, -1f, 0f);
         }
 
-        /// <summary>How much faster the cold works while wet (1 dry .. 3 soaked).</summary>
-        public static float ColdRate(float wetness) => 1f + Mathf.Clamp01(wetness) * 2f;
+        /// <summary>How much faster the cold works while wet: 1 dry .. 4 soaked, rising evenly with the wetness (×4 the
+        /// user's number, 2026-11-17; it was ×3).</summary>
+        public static float ColdRate(float wetness) => 1f + Mathf.Clamp01(wetness) * 3f;
 
         // ---- how the body's cold builds (the user, 2026-11-17: "the cold must have no cap. The colder it is, the
         // faster the cold rises. Warm clothes only slow its rising"). Before, the body headed for a limit set by the air

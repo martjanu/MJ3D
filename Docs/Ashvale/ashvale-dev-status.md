@@ -6449,3 +6449,6 @@ All from the user's own play of the chapter the same day.
   crossing's stick piles (12), carried sticks or firewood matter now. **Not played.**
 - Test: `MountainWeatherTests.TheCold_HasNoCeiling_ColderIsFaster_AndClothesOnlySlowIt`.
 - EditMode **353/353**. The Title scene is open, the editor unmuted.
+- **Wet (the user, 2026-11-17: "soaked: ×4"):** `MountainWeather.ColdRate` is 1 dry .. **4** soaked (was 3), rising evenly
+  with the wetness. At Emberfall's height by day with no warm clothes: dry 310 s, half wet 105 s, soaked 57 s.
+  `MountainWeatherTests` 8/8 (the full suite not rerun for this one number).

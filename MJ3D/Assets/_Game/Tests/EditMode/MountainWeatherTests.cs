@@ -79,7 +79,7 @@ namespace Ashvale.Tests
             for (int i = 0; i < 20000 && cold < 1f; i++) cold = MountainWeather.ColdStep(cold, 1f, -5f, 0.64f, 0f, false);
             Assert.AreEqual(1f, cold, 0.0001f);
             // wet is faster, and chills even in mild air
-            Assert.Greater(MountainWeather.ColdPerSecond(-5f, 0f, 1f), MountainWeather.ColdPerSecond(-5f, 0f, 0f) * 3f - 0.00001f);
+            Assert.Greater(MountainWeather.ColdPerSecond(-5f, 0f, 1f), MountainWeather.ColdPerSecond(-5f, 0f, 0f) * 4f - 0.00001f);
             Assert.Greater(MountainWeather.ColdPerSecond(15f, 0f, 1f), 0f);
             // a fire warms him however cold it is; mild dry air does too, slowly
             Assert.Less(MountainWeather.ColdStep(0.8f, 10f, -30f, 0f, 0f, true), 0.8f);
