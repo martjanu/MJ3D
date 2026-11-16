@@ -65,7 +65,30 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void Water_Soaks_AFireDries_SnowWetsSlowly()
+        public void TheCold_HasNoCeiling_ColderIsFaster_AndClothesOnlySlowIt()
+        {
+            // colder air chills faster, and goes on getting faster below "freezing"
+            float mild = MountainWeather.ColdPerSecond(0f, 0f, 0f), hard = MountainWeather.ColdPerSecond(MountainWeather.Freezing, 0f, 0f), worse = MountainWeather.ColdPerSecond(-30f, 0f, 0f);
+            Assert.Greater(hard, mild); Assert.Greater(worse, hard);
+            Assert.AreEqual(1f / MountainWeather.SecondsToFreeze, hard, 0.00001f);
+            // warm clothes slow it, the best of them never stop it
+            float furs = MountainWeather.ColdPerSecond(-30f, 0.64f, 0f), everything = MountainWeather.ColdPerSecond(-30f, 5f, 0f);
+            Assert.Less(furs, worse); Assert.Greater(everything, 0f);
+            // so in chilling air he always freezes in the end, whatever he wears
+            float cold = 0f;
+            for (int i = 0; i < 20000 && cold < 1f; i++) cold = MountainWeather.ColdStep(cold, 1f, -5f, 0.64f, 0f, false);
+            Assert.AreEqual(1f, cold, 0.0001f);
+            // wet is faster, and chills even in mild air
+            Assert.Greater(MountainWeather.ColdPerSecond(-5f, 0f, 1f), MountainWeather.ColdPerSecond(-5f, 0f, 0f) * 3f - 0.00001f);
+            Assert.Greater(MountainWeather.ColdPerSecond(15f, 0f, 1f), 0f);
+            // a fire warms him however cold it is; mild dry air does too, slowly
+            Assert.Less(MountainWeather.ColdStep(0.8f, 10f, -30f, 0f, 0f, true), 0.8f);
+            float inMild = MountainWeather.ColdStep(0.8f, 10f, 12f, 0f, 0f, false);
+            Assert.Less(inMild, 0.8f); Assert.Greater(inMild, MountainWeather.ColdStep(0.8f, 10f, 12f, 0f, 0f, true));
+        }
+
+        [Test]
+        public void Water_Soaks_AFireDries_SnowDoesNotWet()
         {
             float w = MountainWeather.WetStep(0f, 2f, true, Snowfall.Clear, false, false);
             Assert.AreEqual(1f, w, 0.0001f, "two seconds in the water soak him through");
@@ -73,7 +96,8 @@ namespace Ashvale.Tests
             float indoors = MountainWeather.WetStep(1f, 10f, false, Snowfall.Blizzard, false, true);
             float outdoors = MountainWeather.WetStep(1f, 10f, false, Snowfall.Clear, false, false);
             Assert.Less(byFire, indoors); Assert.Less(indoors, outdoors); Assert.Less(outdoors, 1f);
-            Assert.Greater(MountainWeather.WetStep(0f, 60f, false, Snowfall.Light, false, false), 0f, "falling snow wets him");
+            Assert.AreEqual(0f, MountainWeather.WetStep(0f, 600f, false, Snowfall.Light, false, false), "falling snow doesn't wet him");
+            Assert.AreEqual(0f, MountainWeather.WetStep(0f, 600f, false, Snowfall.Blizzard, false, false), "nor a blizzard");
             Assert.AreEqual(0f, MountainWeather.WetStep(0.01f, 60f, false, Snowfall.Clear, true, false));
         }
     }

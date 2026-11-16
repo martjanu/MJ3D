@@ -79,6 +79,8 @@ namespace Ashvale.Cinematics
         public static void Play() => Launch<EmberfallArrivalScene>("Emberfall");
 
         GameObject hidden;
+        Vector3 wrenEnd, heroAt;
+        bool met;
 
         protected override IEnumerator Run()
         {
@@ -95,6 +97,7 @@ namespace Ashvale.Cinematics
             Vector3 p = hero.position, toTown = Flat(c - p), side = Vector3.Cross(Vector3.up, toTown);
             var real = Person(GreyspineStory.WrenNpc);
             if (real != null) { real.gameObject.SetActive(false); hidden = real.gameObject; }
+            wrenEnd = p + toTown * 1.8f + side * 0.3f; heroAt = p; met = true;
             var wren = Actor("V5_wren", "Wren Morne", p + toTown * 6f + side * 1.5f, Color.white);
             Face(hero, wren.position);
             StartCoroutine(Walk(wren, wren.position, p + toTown * 1.8f + side * 0.3f, 2.6f));
@@ -110,7 +113,13 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 1f, 1f);
         }
 
-        protected override void Finish() { if (hidden != null) hidden.SetActive(true); }
+        protected override void Finish()
+        {
+            if (hidden != null) hidden.SetActive(true);
+            // she's still standing where she stopped in front of him, and walks back to her place from there
+            var town = Object.FindFirstObjectByType<EmberfallPeople>();
+            if (met && town != null && !CutsceneGallery.Active) town.WalkBackFrom(GreyspineStory.WrenNpc, wrenEnd, heroAt);
+        }
     }
 
     /// <summary>8.4 The crystal golem wakes (the mine's bottom level, the first time he comes near it): the violet in the

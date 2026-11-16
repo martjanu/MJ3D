@@ -201,14 +201,17 @@ namespace Ashvale.Items
             { "item_dungeon_key", 1 }, { "item_blue_flame_rune", 1 }, { "item_flour_sack", 1 }, { "item_garrick_token", 1 },
             { "item_letter_reference", 1 }, { "item_star_chart", 2 }, { "item_sunpriest_rope", 2 },
             { "item_saltreach_sketch", 3 }, { "item_lamp_prism", 3 }, { "item_lamp_burner", 3 }, { "item_lamp_chimney", 3 }, { "item_lamp_reflector", 3 }, { "item_lamp_clockwork", 3 },
+            { "item_flint", 8 },
         };
 
-        /// <summary>A quest item still needed: can't be dropped, stored, sold or lost.</summary>
+        /// <summary>A quest item still needed: can't be dropped, stored, sold or lost. The flint and steel is kept like
+        /// one through Chapter VIII (the user, 2026-11-16: "the flint, like a quest item, can't be dropped"): without it
+        /// he can't light a fire, and the cold kills him. It stays a consumable, so it's still used from the bag.</summary>
         public bool IsBoundQuestItem
         {
             get
             {
-                if (category != ItemCategory.Quest) return false;
+                if (category != ItemCategory.Quest && !firestarter) return false;
                 if (!questChapters.TryGetValue(id ?? "", out int ch)) return true;
                 var s = World.GameSession.Current;
                 return s == null || s.Chapter <= ch;

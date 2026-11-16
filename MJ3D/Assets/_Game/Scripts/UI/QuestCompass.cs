@@ -19,7 +19,7 @@ namespace Ashvale.UI
         const float Edge = 70f, Arrive = 4f, WalkArrive = 2.4f;
         static readonly Color Gold = new Color(1f, 0.8f, 0.25f);
 
-        class Pointer { public RectTransform root, arrow; public Text label; public string quest, shown; public int shownKey = -1; }
+        class Pointer { public RectTransform root, arrow; public Text label; public Image img; public string quest, shown; public int shownKey = -1; }
         struct Way { public string quest, title; public Vector3 show, target; public bool entrance; }
 
         RectTransform canvasRect;
@@ -78,7 +78,7 @@ namespace Ashvale.UI
             p.root = UIFactory.Rect("Pointer", canvasRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f));
             p.arrow = UIFactory.Rect("Arrow", p.root, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(54f, 54f));
             var img = p.arrow.gameObject.AddComponent<Image>();
-            img.sprite = ArrowSprite(); img.color = Gold;
+            img.sprite = ArrowSprite(); img.color = Gold; p.img = img;
             p.arrow.gameObject.AddComponent<Outline>().effectColor = new Color(0.12f, 0.07f, 0.02f, 0.9f);
             p.label = MenuStyle.Label("Name", p.root, "", MenuStyle.Display, 22, Gold, TextAnchor.MiddleCenter);
             p.label.supportRichText = true;
@@ -176,6 +176,10 @@ namespace Ashvale.UI
                     var p = used < pointers.Count ? pointers[used] : Make();
                     used++;
                     p.quest = way.quest;
+                    // a lead's arrow isn't a button, and it mustn't take the click meant for the thing under it (the
+                    // user, 2026-11-16: the traveller's pack couldn't be taken with its arrow standing over it)
+                    bool clickable = !string.IsNullOrEmpty(way.quest);
+                    if (p.img.raycastTarget != clickable) { p.img.raycastTarget = clickable; p.label.raycastTarget = clickable; }
                     p.root.gameObject.SetActive(true);
                     // the name and distance: rebuilt only when they change (a new string and a text rebuild every frame made garbage)
                     int metres = Mathf.RoundToInt(dist);

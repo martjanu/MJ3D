@@ -85,7 +85,7 @@ namespace Ashvale.EditorTools
                 go.transform.localPosition = new Vector3(x, sh.HeightAt(x, f.z), f.z);
                 Kit(f.kit, go.transform, Vector3.zero, 0f, 1f, false);
                 go.layer = interactLayer;
-                var c = go.AddComponent<SphereCollider>(); c.radius = 1.1f; c.center = Vector3.up * 0.4f; c.isTrigger = true;
+                var c = go.AddComponent<SphereCollider>(); c.radius = 1.1f; c.center = Vector3.up * 0.4f; c.isTrigger = false;
                 var fd = go.AddComponent<FoundItem>(); fd.id = "caves_" + fi; fd.items = f.items; fd.counts = f.counts; fd.message = f.msg;
             }
             // the landing (under the hole) and the waterfall out
@@ -102,7 +102,7 @@ namespace Ashvale.EditorTools
             var fall = new GameObject("The Waterfall"); fall.transform.SetParent(root.transform, false);
             fall.transform.localPosition = new Vector3(wx, sh.HeightAt(wx, wz), wz);
             fall.layer = interactLayer;
-            var fc = fall.AddComponent<SphereCollider>(); fc.radius = 2.5f; fc.center = Vector3.up; fc.isTrigger = true;
+            var fc = fall.AddComponent<SphereCollider>(); fc.radius = 2.5f; fc.center = Vector3.up; fc.isTrigger = false;
             fall.AddComponent<WaterfallExit>();
             var lake = Kit("FK_MarshPool", fall.transform, new Vector3(0f, 0.05f, 2f), 0f, 1f, false); if (lake != null) lake.transform.localScale = new Vector3(2f, 1f, 1.2f);
             Kit("GK_IceRock", fall.transform, new Vector3(-4f, 0f, 3f), 0f, 1.5f, false); Kit("GK_IceRock", fall.transform, new Vector3(4f, 0f, 3f), 90f, 1.5f, false);

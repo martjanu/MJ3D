@@ -150,6 +150,13 @@ namespace Ashvale.Player
 
         void OnSwung() { if (animator != null) animator.SetTrigger(AttackId); }
         public void Interact() => Fire(InteractId);
+        /// <summary>One stroke of a tool, outside a fight (an axe into a tree or a log, a pick into a vein): the rig's own
+        /// "Chop" move (KayKit's overhead chop, about a second, the blow landing near <see cref="ChopLands"/>), or an
+        /// attack swing on a body without it.</summary>
+        public void Swing() { if (animator == null) return; if (Has(ChopId)) animator.SetTrigger(ChopId); else if (Has(AttackId)) animator.SetTrigger(AttackId); }
+        static readonly int ChopId = Animator.StringToHash("Chop");
+        /// <summary>Seconds from <see cref="Swing"/> to the blow, and the whole stroke.</summary>
+        public const float ChopLands = 0.45f, ChopSeconds = 1.0f;
         /// <summary>Knocked out (Chapter VII): down as if dead, still alive; <see cref="GetUp"/> brings him back up.</summary>
         public void KnockDown() { if (animator != null) { animator.ResetTrigger(ReviveId); animator.SetTrigger(DieId); } }
         public void GetUp() { if (animator != null) { animator.ResetTrigger(DieId); animator.SetTrigger(ReviveId); } }
@@ -168,12 +175,12 @@ namespace Ashvale.Player
         {
             "NpcBrain", "SmallTalk", "Doorway", "Stairs", "StairWay", "FogStairs", "ClimbPoint", "SealedEntrance", "MineEntrance",
             "WaterfallExit", "FinalDescent", "ServicePoint", "HidingPlace", "PlankCrossing", "SquareGate", "KeepPoint", "FoldPoint",
-            "JungleCamp", "WildwoodCover", "RoadCart", "FishingSpot",
+            "JungleCamp", "WildwoodCover", "RoadCart", "FishingSpot", "FellableTree", "ChoppingBlock", "OreVein", "MountainSpring",
         };
         static readonly HashSet<string> Low = new HashSet<string>
         {
             "Corpse", "CanopyPickup", "KeyPickup", "GlassPickup", "FoundItem", "PitFloorItem", "StickPile", "JungleFind", "PitBody",
-            "HollowTrace", "TrackTrail", "PitFish", "GroundLantern", "PlacedLight", "MadeCampfire", "WildwoodCampfire",
+            "HollowTrace", "TrackTrail", "PitFish", "GroundLantern", "PlacedLight", "MadeCampfire", "WildwoodCampfire", "LogPickup",
         };
 
         void OnDamaged(DamageResult r, DamageInfo info)

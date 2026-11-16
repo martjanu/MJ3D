@@ -102,12 +102,17 @@ namespace Ashvale.Survival
             // body temperature
             float target = ambient * (1f - Protection(ambient > 0f));   // the village shades you by day, but its nights are cold too
             float rate = village ? 1f / 15f : 1f / Mathf.Max(10f, secondsToLimit);
-            if (mountain != null && !village)
+            // the mountains, out of doors: the cold has no limit to stop at. It builds as fast as the air is cold, slower in
+            // warm clothes, faster wet, all the way to freezing; only a fire, a roof or mild air takes it off (2026-11-17)
+            bool mountainCold = mountain != null && !village && !OverrideAmbient.HasValue;
+            if (mountainCold)
             {
-                target = Survival.MountainWeather.ColdTarget(ambient, Protection(false), wet);   // wet, he gets colder
-                if (mountain.ByFire) target = Mathf.Max(target, 0f);
-                rate *= Survival.MountainWeather.ColdRate(wet);                                  // ...and faster
+                Overheating = 0f;
+                BodyTemp = BodyTemp > 0f ? Mathf.MoveTowards(BodyTemp, 0f, rate * dt * 1.5f)
+                                         : -Survival.MountainWeather.ColdStep(-BodyTemp, dt, mountain.Celsius, Protection(false), wet, mountain.ByFire);
             }
+            else
+            {
             // warm night gear (the wool wrap...) worn in the heat of the day: you cook inside it
             Overheating = ambient > 0.15f && !village ? WornWarmth() : 0f;
             if (Overheating > 0f)
@@ -122,6 +127,7 @@ namespace Ashvale.Survival
                 BodyTemp = Mathf.MoveTowards(BodyTemp, 0f, rate * dt * 1.5f);   // a frozen body warms (or a cooked one cools) slowly, even in a hot temple
             else if (Mathf.Abs(target) > Mathf.Abs(BodyTemp)) BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * Mathf.Max(0.25f, Mathf.Abs(target - BodyTemp)) * 2f);
             else BodyTemp = Mathf.MoveTowards(BodyTemp, target, rate * dt * (village ? 3f : 1.5f));   // recovering takes a while outside the village
+            }
 
             // water: drains outside the village, faster in the heat
             if (!village) Water = Mathf.Max(0f, Water - dt / Mathf.Max(30f, secondsFullToDry) * (1f + Mathf.Max(0f, BodyTemp) * 1.5f));

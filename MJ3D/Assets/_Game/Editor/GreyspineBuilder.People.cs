@@ -140,7 +140,8 @@ namespace Ashvale.EditorTools
 
         public const string TraderShop = "shop_c8_trader";
 
-        /// <summary>Emberfall's trader: the stone pickaxe, the miner's hat, lantern oil, flint, bread, and a little wool (dear).</summary>
+        /// <summary>Emberfall's trader: the stone pickaxe, the miner's hat, lantern oil, flint, bread, a little wool (dear),
+        /// and wood: dry sticks and split firewood (2026-11-16). He buys anything, wood too.</summary>
         static void MakeTraderShop()
         {
             string path = "Assets/_Game/Data/Shops/" + TraderShop + ".asset";
@@ -152,7 +153,9 @@ namespace Ashvale.EditorTools
             sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = false;
             var stock = new System.Collections.Generic.List<Economy.StockEntry>();
             foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 3, 6), (FlintItem, 1, 2),
-                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), (EmberfallCrafts.WoolCap, 1, 1), (EmberfallCrafts.WoolCloak, 1, 1), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1) })
+                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), (EmberfallCrafts.WoolCap, 1, 1), (EmberfallCrafts.WoolCloak, 1, 1), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
+                                                 (StickPile.SticksItem, 6, 12), (EmberfallCrafts.Firewood, 6, 12),
+                                                 (EmberfallCrafts.BookOf(MineBooks.HealSkill), 1, 1) })   // the one healing book, never found in the mine: very dear   // wood is traded: he sells it (firewood dear) and buys it
             {
                 var it = db.FindItem(id);
                 if (it != null) stock.Add(new Economy.StockEntry { item = it, min = mn, max = mx, chance = 1f, always = true });

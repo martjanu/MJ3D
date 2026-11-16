@@ -121,6 +121,8 @@ namespace Ashvale.UI
                 else if (Wildwood.WildwoodManager.Current != null) NyxMap.Toggle();
                 else if (Voyage.VoyageManager.Current != null) WorldMap.Toggle();
                 else if (City.VellmarkManager.Current != null) VellmarkMapWindow.Toggle();   // the Map of Vellmark (2026-10-31)
+                else if (Mountain.GreyspineManager.Current != null) GreyspineMap.Toggle();   // Maren's map of the Greyspine (2026-11-16)
+                else if (Mountain.CavesManager.Current != null) UIMessageEvent.Show("Nobody has ever been down here to draw a map. Follow the water.");
                 else UIMessageEvent.Show("The map only makes sense underground.");
             }
             else if (IsOpen) GameWindow.HandleEsc();

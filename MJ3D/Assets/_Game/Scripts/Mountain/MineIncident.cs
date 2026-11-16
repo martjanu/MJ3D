@@ -42,6 +42,7 @@ namespace Ashvale.Mountain
             GreyspineStory.Mark(GreyspineStory.MineCleared);
             yield return new WaitForSeconds(1.5f);
             GiveMedallion();   // straight into the pack: the cave-in must never cost him it
+            MineBooks.GiveGolemBook();   // and one of the mine's skill books, always
             yield return new WaitForSeconds(9f);   // the golem's light dies; time to pick up what else it dropped
             while (Cinematics.Cutscene.Active) yield return null;
             Cinematics.CaveInScene.Play(() =>

@@ -40,7 +40,7 @@ namespace Ashvale.EditorTools
             Solid(go, new Vector3(0f, 3f, 2.6f), new Vector3(12f, 6f, 4.5f));
             var door = new GameObject("Mine Door"); door.transform.SetParent(go.transform, false); door.transform.localPosition = new Vector3(0f, 1f, 1.2f);
             door.layer = interactLayer;
-            var c = door.AddComponent<BoxCollider>(); c.size = new Vector3(3f, 2.4f, 1f); c.isTrigger = true;
+            var c = door.AddComponent<BoxCollider>(); c.size = new Vector3(3f, 2.4f, 1f); c.isTrigger = false;
             door.AddComponent<MineEntrance>();
             // the way out of the mine lands here
             var exit = new GameObject("Entry From The Mine").transform; exit.SetParent(region, false);
@@ -98,7 +98,7 @@ namespace Ashvale.EditorTools
                 var src = AssetDatabase.LoadAssetAtPath<GameObject>(GreyspineKitSetup.Dir + "/" + v.model + ".fbx");
                 if (src != null) { var m = (GameObject)PrefabUtility.InstantiatePrefab(src, root.transform); PrefabUtility.UnpackPrefabInstance(m, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); }
                 root.layer = LayerMask.NameToLayer("Interactable");
-                var col = root.AddComponent<SphereCollider>(); col.radius = 0.9f; col.center = Vector3.up * 0.6f; col.isTrigger = true;
+                var col = root.AddComponent<SphereCollider>(); col.radius = 0.9f; col.center = Vector3.up * 0.6f; col.isTrigger = false;
                 var vein = root.AddComponent<OreVein>(); vein.ore = v.ore; vein.tier = v.tier; vein.amount = v.amount;
                 if (v.kind == "Glowstone" || v.kind == "Crystal")
                 {
@@ -188,7 +188,7 @@ namespace Ashvale.EditorTools
             var cat = Animal("c8_mountain_cat", "Jackal", "Mountain Cat", 85f, 15f, 30, Color.white, 1.1f,
                 Loot("Loot_c8_cat", 0, (EmberfallCrafts.CatPelt, 0.85f, 1, 1)));
             var bear = Animal("c8_grey_bear", "Wildwood/ww_bear", "Grey Bear", 420f, 28f, 95, new Color(0.55f, 0.52f, 0.5f), 1.1f,
-                Loot("Loot_c8_bear", 0, (EmberfallCrafts.BearPelt, 1f, 1, 1)));
+                Loot("Loot_c8_bear", 0, (EmberfallCrafts.BearPelt, 1f, 1, 1), ("item_raw_meat", 1f, 2, 4)));   // a bear is a lot of meat
             var mouse = Animal("c8_poisoned_mouse", "GiantRat", "Poisoned Mountain Mouse", 30f, 7f, 8, new Color(0.5f, 0.42f, 0.55f), 0.7f,
                 Loot("Loot_c8_mouse", 0), 1f);
             var yeti = Animal("c8_yeti", "Wildwood/ww_bear", "The Yeti", 1300f, 36f, 600, Color.white, 1.35f,
@@ -200,10 +200,10 @@ namespace Ashvale.EditorTools
             MountainSpawner.Pack P(EnemyDefinition e, int mn, int mx, float w, bool night = false) => new MountainSpawner.Pack { enemy = e, min = mn, max = mx, weight = w, nightOnly = night };
             switch (region)
             {
-                case GreyspineStory.Foothills: return new[] { P(wolf, 2, 3, 1.2f), P(ram, 1, 2, 1.4f), P(mouse, 3, 5, 1f), P(cat, 1, 1, 0.5f, true) };
-                case GreyspineStory.HighPass: return new[] { P(wolf, 2, 4, 1.4f), P(ram, 1, 2, 1f), P(cat, 1, 2, 0.8f), P(bear, 1, 1, 0.4f), P(mouse, 3, 4, 0.5f) };
-                case GreyspineStory.Plateau: return new[] { P(wolf, 3, 4, 1.4f), P(cat, 1, 2, 1f), P(bear, 1, 1, 0.6f), P(ram, 2, 3, 0.8f) };
-                default: return new[] { P(wolf, 3, 5, 1.2f), P(cat, 1, 2, 0.8f), P(yeti, 1, 1, 0.35f) };
+                case GreyspineStory.Foothills: return new[] { P(wolf, 2, 3, 0.9f), P(ram, 1, 2, 1.4f), P(mouse, 3, 5, 1f), P(cat, 1, 1, 0.5f, true) };
+                case GreyspineStory.HighPass: return new[] { P(wolf, 2, 3, 1.1f), P(ram, 1, 2, 1f), P(cat, 1, 2, 0.8f), P(bear, 1, 1, 0.4f), P(mouse, 3, 4, 0.5f) };
+                case GreyspineStory.Plateau: return new[] { P(wolf, 2, 3, 1.1f), P(cat, 1, 2, 1f), P(bear, 1, 1, 0.6f), P(ram, 2, 3, 0.8f) };
+                default: return new[] { P(wolf, 2, 4, 1f), P(cat, 1, 2, 0.8f), P(yeti, 1, 1, 0.35f) };
             }
         }
 

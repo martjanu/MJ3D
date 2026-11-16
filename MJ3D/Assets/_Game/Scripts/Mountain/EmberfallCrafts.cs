@@ -39,6 +39,9 @@ namespace Ashvale.Mountain
         public const string WarmthAuraSkill = "skill_c8_warmth_aura", IceSpikeSkill = "skill_c8_ice_spike", FrozenGroundSkill = "skill_c8_frozen_ground";
         public static string BookOf(string skillId) => "item_book_" + skillId;
         public const string StonePickaxe = "item_pickaxe_stone", MinerHat = "item_miner_hat", WoolCap = "item_wool_cap", WoolCloak = "item_wool_cloak";
+        /// <summary>Woodcutting (2026-11-16): Odran's felling axe (in the hands: trees come down), a felled tree's log (30 kg), and
+        /// the firewood a log is split into on the village's chopping block (two pieces make a campfire).</summary>
+        public const string FellingAxe = "item_c8_felling_axe", Log = "item_c8_log", Firewood = "item_c8_firewood";
 
         public static string Name(string who)
         {
@@ -71,6 +74,7 @@ namespace Ashvale.Mountain
                     list.Add(new Recipe { key = "broadsword", title = "Greyspine Broadsword", result = Broadsword, fee = 80, line = "\"Mountain iron, silver in the edge so it holds. Better than anything you'll find lying about in this country.\"" }.Needs(IronOre, 4).Needs(SilverOre, 2));
                     list.Add(new Recipe { key = "silver_sabre", title = "Silver Sabre", result = SilverSabre, fee = 80, line = "\"Light and quick. Silver bends where iron snaps. For a hand that's faster than it is strong.\"" }.Needs(SilverOre, 3).Needs(IronOre, 1));
                     list.Add(new Recipe { key = "war_axe", title = "Mountain War Axe", result = WarAxe, fee = 90, line = "\"Two hands, a long haft, a head that'll split a bear's skull. Don't say I didn't warn you about the weight.\"" }.Needs(IronOre, 6).Needs(SilverOre, 1));
+                    list.Add(new Recipe { key = "felling_axe", title = "Felling Axe", result = FellingAxe, fee = 25, line = "\"A woodcutter's axe: ash haft, one good bit. Any sound tree on this mountain will come down to it. Split the logs on the block by my forge.\"" }.Needs(IronOre, 2));
                     list.Add(new Recipe { key = "pitons", title = "Pitons", result = Pitons, fee = 30, line = "\"Iron pegs to drive into the rock. You hang your life on these, so I make them well.\"" }.Needs(IronOre, 2).Needs(SilverOre, 1));
                     break;
                 case Mage:

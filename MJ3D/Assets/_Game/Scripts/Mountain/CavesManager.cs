@@ -31,6 +31,7 @@ namespace Ashvale.Mountain
         {
             if (Current != this) return;
             Current = null; MountainClimate.Forced = null; World.DayNightLighting.Underground = 0f;
+            Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f;
             if (darkCam != null) { darkCam.clearFlags = darkCamFlags; darkCam.backgroundColor = darkCamColor; }
         }
 
@@ -38,6 +39,7 @@ namespace Ashvale.Mountain
         {
             yield return null;
             MountainClimate.Forced = Survival.Snowfall.Clear;   // no sky down here
+            GreyspineManager.Tiring();                           // he tires down here too: only sleep by a fire takes it off
             World.DayNightLighting.Underground = 0.6f;   // the crystal's light, not black
             var cam = Camera.main;
             if (cam != null)

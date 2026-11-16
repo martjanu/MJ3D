@@ -10,13 +10,23 @@ namespace Ashvale.Mountain
 {
     /// <summary>
     /// A campfire the hero lit himself (sticks and flint, Chapter VIII): it warms and dries whoever stands by it
-    /// (<see cref="WarmthSource"/>), crackles, and burns down after <see cref="BurnSeconds"/>. Sitting at it saves the
-    /// game while it burns. Spawned from Resources/Mountain/MadeCampfire (the forest kit's ring of stones).
+    /// (<see cref="WarmthSource"/>), crackles, and burns down after <see cref="BurnSeconds"/>. Right-clicking it opens its
+    /// window (<see cref="Service"/>) while it burns: sit and save, or cook what's raw. Spawned from Resources/Mountain/MadeCampfire (the forest kit's ring of stones).
     /// </summary>
     public class MadeCampfire : MonoBehaviour, IInteractable
     {
         public const float BurnSeconds = 240f, DieSeconds = 12f;
+        /// <summary>A sleep by it: two hours at a time (tiredness only comes off with sleep in the mountains).</summary>
+        public const float SleepHours = 2f;
         const string PrefabPath = "Mountain/MadeCampfire";
+        /// <summary>The service window's id for his own fire (sit and save, cook).</summary>
+        public const string Service = "c8_made_fire";
+        /// <summary>The fire whose window is open (the last one he sat down at).</summary>
+        public static MadeCampfire Using { get; private set; }
+        public bool Burning => !dying;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Using = null;
 
         float lit;
         bool dying;
@@ -97,6 +107,14 @@ namespace Ashvale.Mountain
         }
 
         public void Interact(Hero hero)
+        {
+            if (dying) return;
+            Using = this;
+            EventBus.Publish(new ServiceRequestedEvent { serviceId = Service, at = transform.position });
+        }
+
+        /// <summary>Sit by it: a save, while it burns.</summary>
+        public void Sit()
         {
             if (dying) return;
             var s = GameSession.Current;

@@ -88,7 +88,7 @@ namespace Ashvale.EditorTools
                     var spot = new GameObject("Fishing Through The Ice"); spot.transform.SetParent(hole.transform, false);
                     spot.transform.localPosition = new Vector3(-1.6f, 0f, 0f); spot.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
                     spot.layer = interactLayer;
-                    var sc = spot.AddComponent<SphereCollider>(); sc.radius = 1.2f; sc.center = Vector3.up * 0.5f; sc.isTrigger = true;
+                    var sc = spot.AddComponent<SphereCollider>(); sc.radius = 1.2f; sc.center = Vector3.up * 0.5f; sc.isTrigger = false;
                     var fs = spot.AddComponent<Coast.FishingSpot>();
                     fs.label = "the ice hole"; fs.water = Coast.FishingSpot.Water.Pond; fs.castDistance = 1.6f; fs.range = 2.6f;
                     fs.waterLevel = region.position.y + y + 0.14f;
@@ -124,7 +124,7 @@ namespace Ashvale.EditorTools
                 var go = new GameObject(tracks[i].animal + " Tracks"); go.transform.SetParent(region, false);
                 go.transform.localPosition = new Vector3(x, sh.HeightAt(x, z), z);
                 go.layer = interactLayer;
-                var c = go.AddComponent<SphereCollider>(); c.radius = 1.4f; c.center = Vector3.up * 0.4f; c.isTrigger = true;
+                var c = go.AddComponent<SphereCollider>(); c.radius = 1.4f; c.center = Vector3.up * 0.4f; c.isTrigger = false;
                 var tt = go.AddComponent<TrackTrail>();
                 tt.animal = tracks[i].animal; tt.count = tracks[i].count;
                 tt.enemy = AssetDatabase.LoadAssetAtPath<EnemyDefinition>(EnemyDir + "/" + tracks[i].id + ".asset");

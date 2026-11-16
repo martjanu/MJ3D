@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Ashvale.Survival
 {
     /// <summary>
-    /// Chapter VIII: how wet the hero is, 0 dry .. 1 soaked (<see cref="MountainWeather.WetStep"/>). Wading soaks him,
-    /// falling snow wets him slowly, a fire dries him fast and a roof slowly. While wet the cold works harder
+    /// Chapter VIII: how wet the hero is, 0 dry .. 1 soaked (<see cref="MountainWeather.WetStep"/>). Wading soaks him
+    /// (falling snow doesn't wet him), a fire dries him fast and a roof slowly. While wet the cold works harder
     /// (<see cref="HeroDesertNeeds"/> reads <see cref="Value"/>). Only in the mountains.
     /// </summary>
     [RequireComponent(typeof(Hero))]

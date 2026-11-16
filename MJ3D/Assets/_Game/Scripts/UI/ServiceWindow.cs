@@ -96,7 +96,8 @@ namespace Ashvale.UI
         {
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService && e.serviceId != Ghost.EzraLife.FeedService
-                && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService) return;
+                && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService
+                && e.serviceId != Mountain.MadeCampfire.Service && e.serviceId != Mountain.MountainSpring.Service) return;
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -148,7 +149,9 @@ namespace Ashvale.UI
                     break;
                 case ServicePoint.Hearth:
                     Title.text = "Hearth";
-                    description.text = "The inn's big fireplace. Tobin lets guests cook here.";
+                    description.text = Mountain.GreyspineManager.Current != null
+                        ? "The hearth of the house Emberfall gave you. Its fire keeps the cold out of the room, and you can cook over it."
+                        : "The inn's big fireplace. Tobin lets guests cook here.";
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
                 case ServicePoint.SquareFire:
@@ -185,6 +188,45 @@ namespace Ashvale.UI
                                        (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
                     actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => { if (Desert.WaterSource.DrinkHere(hero, where)) { } } });
                     actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, where) });
+                    break;
+                }
+                case Mountain.MadeCampfire.Service:
+                {
+                    // Chapter VIII: the fire he lit himself (sticks and flint). It burns down: the window goes with it
+                    var made = Mountain.MadeCampfire.Using;
+                    if (made == null || !made.Burning) { Close(); return; }
+                    Title.text = "Your Campfire";
+                    description.text = "Three sticks and a spark, and it's the warmest place on the mountain. It warms you and dries you while it burns.\nSitting by it saves the game, and you can sleep by it. Raw meat and fish cook over it.";
+                    actions.Add(new Action { label = "Sit by the fire (save)", enabled = true, run = () => made.Sit() });
+                    // out on the mountain he sleeps two hours at a time and no more (as in the wild of Chapter VII)
+                    Vector3 fireAt = made.transform.position;
+                    actions.Add(new Action { label = "Sleep by the fire (" + Mountain.MadeCampfire.SleepHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepHidden(fireAt, Mountain.MadeCampfire.SleepHours, true,
+                        "You feed the fire, pull your cloak round you and lie down with your back to it...", "You wake stiff, the fire low. The mountain hasn't moved.")) Close(); } });
+                    actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
+                    break;
+                }
+                case Mountain.MountainSpring.Service:
+                {
+                    // Chapter VIII: a spring in the rock. Some run clean; some carry the crystal's runoff (look before you drink)
+                    var spring = Mountain.MountainSpring.Using;
+                    if (spring == null) { Close(); return; }
+                    Title.text = "Mountain Spring";
+                    var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
+                    var bag = hero.GetComponent<HeroInventory>();
+                    int skins = 0, empty = 0;
+                    if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
+                    string fill = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : "");
+                    if (spring.poisoned)
+                    {
+                        description.text = "Water runs out from under the rock, too quick to freeze. It has a violet sheen. Pale dust lies on the wet stones, and whatever grew by it is dead.";
+                        actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => spring.DrinkPoisoned(hero) });
+                        actions.Add(new Action { label = fill, enabled = skins > 0, run = () => spring.FillPoisoned(hero) });
+                        break;
+                    }
+                    description.text = "Water runs out from under the rock, too quick to freeze. Moss grows where it falls. Cold enough to hurt your teeth, and clean.\n" +
+                                       (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
+                    actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => Desert.WaterSource.DrinkHere(hero, "the spring") });
+                    actions.Add(new Action { label = fill, enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, "the spring") });
                     break;
                 }
                 case ServicePoint.Campfire:

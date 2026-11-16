@@ -43,7 +43,9 @@ namespace Ashvale.Audio
         // 2026-11-13 (append only), Chapter VII: a hunter's pea whistle (he has the hero in his torch's light)
         Whistle,
         // 2026-11-16 (append only), Chapter VII: a star more on him (two low drum strokes, the second harder)
-        StarUp
+        StarUp,
+        // 2026-11-16 (append only), Chapter VIII: an axe biting into wood (felling a tree, splitting a log)
+        WoodChop
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -320,6 +322,11 @@ namespace Ashvale.Audio
                 case SfxKind.TreeCreak: return Sfx(SfxKind.Creak);
                 case SfxKind.TreeFall: return Make("sfx_tree_fall", 1.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.6f, 0.4f, 0.05f, 0.4f, 0.3f); NoiseBurst(d, r, rng, 0.7f, 0.8f, 1f, 0.004f, 0.5f, 0.15f); Tone(d, r, 0.7f, 0.6f, 70f, 0.7f, 0.004f, 0.4f, 0, -0.6f); return d; });
                 case SfxKind.WoodSnap: return Sfx(SfxKind.TwigSnap);
+                // an axe into wood: the hard knock of the bit, the trunk's hollow answer under it, a spit of chips
+                case SfxKind.WoodChop: return Make("sfx_wood_chop", 0.34f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.03f, 0.9f, 0.0004f, 0.007f, 0.7f);
+                    Tone(d, r, 0f, 0.2f, 210f, 0.55f, 0.001f, 0.05f, 0, -1.2f); Tone(d, r, 0.004f, 0.26f, 96f, 0.6f, 0.002f, 0.09f, 0, -0.5f);
+                    NoiseBurst(d, r, rng, 0.01f, 0.12f, 0.3f, 0.002f, 0.04f, 0.18f);
+                    for (int k = 0; k < 4; k++) NoiseBurst(d, r, rng, 0.03f + k * 0.03f + (float)rng.NextDouble() * 0.02f, 0.02f, 0.14f, 0.0005f, 0.006f, 0.8f); return d; });
                 // Chapter XI's jungle
                 case SfxKind.Growl: return Make("sfx_growl", 1.4f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.05f; float env = Mathf.Clamp01(t * 3f) * Mathf.Clamp01((1.4f - t) * 2f); d[i] += y * 0.9f * env * (0.6f + 0.4f * Mathf.Sin(t * 6.2831853f * 22f)); } Tone(d, r, 0f, 1.3f, 62f, 0.45f, 0.2f, 0.5f, 2, -0.2f); return d; });
                 case SfxKind.Buzz: return Make("sfx_buzz", 1.2f, (d, r, rng) => { Tone(d, r, 0f, 1.2f, 620f, 0.16f, 0.15f, 0.3f, 2, 0.06f); Tone(d, r, 0f, 1.2f, 1240f, 0.05f, 0.15f, 0.3f, 2, 0.06f); return d; });

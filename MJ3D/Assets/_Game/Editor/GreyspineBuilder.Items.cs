@@ -118,6 +118,11 @@ namespace Ashvale.EditorTools
             Weapon(EmberfallCrafts.CrystalStaff, "Blue Crystal Staff", "Blackwood and iron claws holding a shard of clean blue crystal. Every spell cast through it comes out stronger.",
                    "item_ember_staff", new Color(0.55f, 0.75f, 1f), 500, 2.4f, GearRole.Mage, true, 9f, 1.0f, 1.9f, new StatRequirement(Stat.Intelligence, 20),
                    new StatBonus(Stat.SpellPower, 0f, 0.35f), new StatBonus(Stat.MaxMana, 40f));
+            // woodcutting (2026-11-16): the felling axe (in the hands, two-handed like the picks), logs and firewood
+            var axe = Pick(EmberfallCrafts.FellingAxe, "Felling Axe", "A woodcutter's axe: an ash haft and one good bit. With it in your hands a sound tree comes down, and leaves logs. Two hands.", new Color(0.6f, 0.52f, 0.4f), 70, 10f);
+            axe.weight = 2.5f; EditorUtility.SetDirty(axe);
+            Item(EmberfallCrafts.Log, "Log", "A felled tree's trunk, limbed and cut through. Very heavy. Split it on Emberfall's chopping block for firewood.", M, "item_junk_driftwood", new Color(0.42f, 0.3f, 0.2f), 20, 30f, 4);   // (30 kg: the user, 2026-11-16; first 15)
+            Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_junk_driftwood", new Color(0.85f, 0.7f, 0.45f), 9, 0.9f, 30);
             Pick(EmberfallCrafts.StonePickaxe, "Stone Pickaxe", "A stone head lashed to a haft. Cuts iron ore and glowstone; breaks on anything harder. Two hands.", new Color(0.5f, 0.48f, 0.45f), 30, 7f);
             Pick(EmberfallCrafts.IronPickaxe, "Iron Pickaxe", "A proper iron head. Cuts silver and the crystal's last shards. Two hands, and it hits like a hammer.", new Color(0.62f, 0.64f, 0.68f), 120, 13f);
         }
@@ -132,7 +137,7 @@ namespace Ashvale.EditorTools
             var ring = AssetDatabase.LoadAssetAtPath<GameObject>(ForestKitSetup.Dir + "/FK_CampRing.fbx");
             if (ring != null) { var r = (GameObject)PrefabUtility.InstantiatePrefab(ring, root.transform); r.transform.localScale = Vector3.one * 0.8f; PrefabUtility.UnpackPrefabInstance(r, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); }
             root.layer = LayerMask.NameToLayer("Interactable");
-            var col = root.AddComponent<SphereCollider>(); col.radius = 0.8f; col.center = Vector3.up * 0.3f; col.isTrigger = true;
+            var col = root.AddComponent<SphereCollider>(); col.radius = 0.8f; col.center = Vector3.up * 0.3f; col.isTrigger = false;
             root.AddComponent<WarmthSource>().radius = 3.5f;
             root.AddComponent<MadeCampfire>();
             PrefabUtility.SaveAsPrefabAsset(root, dir + "/MadeCampfire.prefab");
@@ -161,7 +166,7 @@ namespace Ashvale.EditorTools
                 go.transform.localRotation = Quaternion.Euler(0f, (float)rng.NextDouble() * 360f, 0f);
                 if (src != null) { var m = (GameObject)PrefabUtility.InstantiatePrefab(src, go.transform); m.transform.localScale = Vector3.one; }
                 go.layer = LayerMask.NameToLayer("Interactable");
-                var c = go.AddComponent<SphereCollider>(); c.radius = 0.7f; c.center = Vector3.up * 0.25f; c.isTrigger = true;
+                var c = go.AddComponent<SphereCollider>(); c.radius = 0.7f; c.center = Vector3.up * 0.25f; c.isTrigger = false;
                 go.AddComponent<StickPile>();
                 n++;
             }
@@ -177,7 +182,7 @@ namespace Ashvale.EditorTools
             var bag = AssetDatabase.LoadAssetAtPath<GameObject>(GreyspineKitSetup.Dir + "/GK_Pack.fbx");
             if (bag != null) PrefabUtility.InstantiatePrefab(bag, go.transform);
             go.layer = LayerMask.NameToLayer("Interactable");
-            var c = go.AddComponent<SphereCollider>(); c.radius = 0.9f; c.center = Vector3.up * 0.3f; c.isTrigger = true;
+            var c = go.AddComponent<SphereCollider>(); c.radius = 0.9f; c.center = Vector3.up * 0.3f; c.isTrigger = false;
             var fi = go.AddComponent<FoundItem>();
             fi.id = "start_pack"; fi.items = new[] { FlintItem, StickPile.SticksItem }; fi.counts = new[] { 1, 3 };
             fi.message = "A pack by the trail, half under the frost. Whoever carried it never got further. Inside: flint and steel, and a few dry sticks.";

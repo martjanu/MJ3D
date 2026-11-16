@@ -51,14 +51,17 @@ namespace Ashvale.Mountain
             hero.Movement.AcceptInput = false;
             var face = transform.position - hero.transform.position; face.y = 0f;
             if (face.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(face);
+            var anim = hero.GetComponent<CharacterAnimator>();
             for (int i = 0; i < strikes; i++)
             {
-                yield return new WaitForSeconds(0.55f);
+                if (anim != null) anim.Swing();   // the pick comes over (he stood still and the ore rang: 2026-11-16)
+                yield return new WaitForSeconds(CharacterAnimator.ChopLands);
                 if (hero == null || !hero.IsAlive) { digging = false; yield break; }
                 Audio.AudioDirector.Play(Audio.SfxKind.HitPhysical, 0.7f, Random.Range(1.5f, 1.8f), transform.position);   // iron on stone
                 VFX.SpellVfx.Burst(transform.position + Vector3.up * 0.6f, 0.5f, new Color(0.6f, 0.58f, 0.55f));
                 // the ringing carries down the tunnels: whatever's near comes to look
                 foreach (var e in AI.EnemyAI.All) if (e != null && !e.IsDead && (e.transform.position - transform.position).sqrMagnitude < 14f * 14f) e.Notice(false);
+                yield return new WaitForSeconds(CharacterAnimator.ChopSeconds - CharacterAnimator.ChopLands);   // the stroke ends before the next
             }
             hero.Movement.AcceptInput = hero.IsAlive;
             digging = false;

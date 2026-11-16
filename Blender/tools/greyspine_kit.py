@@ -26,6 +26,8 @@ GK_SPEC = {
     "timber_dark": ((0.27, 0.2, 0.15), 0.85), "cloth_red": ((0.52, 0.14, 0.12), 0.95), "cloth_violet": ((0.34, 0.2, 0.5), 0.95),
     "leather": ((0.36, 0.24, 0.15), 0.8), "lamp_glass": ((1.0, 0.8, 0.45), 0.2), "rust": ((0.4, 0.24, 0.16), 0.8),
     "silver_ore": ((0.72, 0.74, 0.78), 0.3, 0.7), "iron_ore": ((0.45, 0.3, 0.24), 0.8),
+    # the springs (gk_spring.py, 2026-11-16): clean water, and the crystal's runoff
+    "spring_water": ((0.3, 0.58, 0.74), 0.08), "spring_water_bad": ((0.46, 0.28, 0.66), 0.08),
 }
 SPEC.update(GK_SPEC)
 

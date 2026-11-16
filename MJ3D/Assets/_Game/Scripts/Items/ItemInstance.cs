@@ -42,6 +42,9 @@ namespace Ashvale.Items
         public int Upgrade { get; private set; }
         /// <summary>Instance tag (dungeon keys: which door this opens). Saved.</summary>
         public string Tag { get; set; }
+        /// <summary>A waterskin filled at a poisoned spring (Chapter VIII): its <see cref="Tag"/>, saved with it.</summary>
+        public const string PoisonedTag = "poisoned";
+        public bool PoisonedWater => Definition.refillable && Tag == PoisonedTag;
 
         /// <summary>Damage/armor gained per upgrade level (10%).</summary>
         public const float UpgradeStep = 0.1f;
@@ -61,7 +64,7 @@ namespace Ashvale.Items
             Upgrade = Mathf.Max(0, upgrade);
         }
 
-        public string Name => !string.IsNullOrEmpty(Tag) && Definition.category == ItemCategory.Quest ? Definition.displayName + " (" + KeyLabel(Tag) + ")" : (!Definition.canRollRarity ? Definition.displayName : ItemNames.For(Definition, Rarity, affixes)) + (Upgrade > 0 ? " +" + Upgrade : "");
+        public string Name => PoisonedWater ? Definition.displayName + " (violet water)" : !string.IsNullOrEmpty(Tag) && Definition.category == ItemCategory.Quest ? Definition.displayName + " (" + KeyLabel(Tag) + ")" : (!Definition.canRollRarity ? Definition.displayName : ItemNames.For(Definition, Rarity, affixes)) + (Upgrade > 0 ? " +" + Upgrade : "");
         public Color NameColor => RarityInfo.Color(Rarity);
 
         static string KeyLabel(string tag)

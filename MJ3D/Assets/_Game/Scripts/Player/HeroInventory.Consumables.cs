@@ -135,6 +135,14 @@ namespace Ashvale.Player
                 it.Wear(1f);
                 dn.Drink(d.restoreWater);
                 Audio.AudioDirector.Play(Audio.SfxKind.Eat, 0.6f, 1.3f);
+                if (it.PoisonedWater)
+                {
+                    // the violet water he carried off: it poisons as it did at the spring
+                    Mountain.MountainSpring.Poison(hero, gameObject);
+                    UIMessageEvent.Warn("Metal on your tongue. The water in the skin is the violet spring's: it's poisoned. Rinse the skin out at clean water.");
+                    OnContentsChanged();
+                    return true;
+                }
                 UIMessageEvent.Show("You drink from the " + d.displayName + " (" + Mathf.RoundToInt(it.Durability) + " left).", new Color(0.6f, 0.85f, 1f));
                 OnContentsChanged();
                 return true;
@@ -183,8 +191,8 @@ namespace Ashvale.Player
             return true;
         }
 
-        /// <summary>Sticks needed for a campfire (Chapter VIII).</summary>
-        public const int CampfireSticks = 3;
+        /// <summary>Sticks needed for a campfire (Chapter VIII), or pieces of split firewood instead.</summary>
+        public const int CampfireSticks = 3, CampfireFirewood = 2;
 
         /// <summary>Flint (left-click): a campfire where he stands, from three sticks in the bag. Outdoors in the mountains,
         /// not in water, not right beside another fire. The flint is kept.</summary>
@@ -195,9 +203,12 @@ namespace Ashvale.Player
             if (Wildwood.WildwoodWater.HeroIn) { UIMessageEvent.Show("Not standing in the water."); return false; }
             if (Mountain.WarmthSource.Near(transform.position)) { UIMessageEvent.Show("There's a fire right here already."); return false; }
             if (!Services.TryGet(out GameDatabase db)) return false;
+            // sticks first (they're free under the trees), split firewood when there aren't enough
             var sticks = db.FindItem(Mountain.StickPile.SticksItem);
-            if (sticks == null || CountOf(sticks) < CampfireSticks) { UIMessageEvent.Show("You need " + CampfireSticks + " sticks for a fire. Gather some under the trees."); return false; }
-            if (!RemoveItems(sticks, CampfireSticks)) return false;
+            var firewood = db.FindItem(Mountain.EmberfallCrafts.Firewood);
+            if (sticks != null && CountOf(sticks) >= CampfireSticks) { if (!RemoveItems(sticks, CampfireSticks)) return false; }
+            else if (firewood != null && CountOf(firewood) >= CampfireFirewood) { if (!RemoveItems(firewood, CampfireFirewood)) return false; }
+            else { UIMessageEvent.Show("You need " + CampfireSticks + " sticks or " + CampfireFirewood + " pieces of firewood for a fire. Gather sticks under the trees."); return false; }
             var at = transform.position + transform.forward * 1.4f;
             if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
             Mountain.MadeCampfire.Light(at);
@@ -263,7 +274,18 @@ namespace Ashvale.Player
         {
             int n = 0;
             foreach (var it in AllItems())
-                if (it.Definition.refillable && it.Durability01 < 0.999f) { it.Repair(); n++; }
+                if (it.Definition.refillable && (it.Durability01 < 0.999f || it.PoisonedWater)) { it.Repair(); it.Tag = null; n++; }   // (clean water rinses a poisoned skin)
+            if (n > 0) OnContentsChanged();
+            return n;
+        }
+
+        /// <summary>Fill every waterskin with poisoned water (Chapter VIII's violet springs): the whole skin is spoiled,
+        /// whatever was in it. Returns how many.</summary>
+        public int PoisonDrinks()
+        {
+            int n = 0;
+            foreach (var it in AllItems())
+                if (it.Definition.refillable && (it.Durability01 < 0.999f || !it.PoisonedWater)) { it.Repair(); it.Tag = ItemInstance.PoisonedTag; n++; }
             if (n > 0) OnContentsChanged();
             return n;
         }

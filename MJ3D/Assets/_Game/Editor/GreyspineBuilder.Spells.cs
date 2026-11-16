@@ -33,6 +33,53 @@ namespace Ashvale.EditorTools
                 d.shortLabel = "SB"; d.teachesSkill = sk;
                 EditorUtility.SetDirty(d);
             }
+            MakeMineSkills();
+        }
+
+        /// <summary>
+        /// The old mine's own skills (the user, 2026-11-16; <see cref="MineBooks"/>): two for a fighter, two for a mage,
+        /// two for a rogue, their books found in the mine's chests and on the golem (220 g each: a spare sells), and the
+        /// healing Hearthglow that only Gerd sells, dear. Each is one of the game's skill kinds with its own numbers,
+        /// for a hero of about level 90. Icons: copies of older skills' (stand-ins).
+        /// </summary>
+        static void MakeMineSkills()
+        {
+            var phys = DamageType.Physical;
+            var made = new (SkillDefinition sk, string icon, int price)[]
+            {
+                (Spell(MineBooks.Rockbreaker, "Rockbreaker", "You drive your weapon into the ground as the miners drove their bars: the rock jumps, and everything close is thrown down and stunned.",
+                    "RB", new Color(0.62f, 0.6f, 0.58f), SkillKind.Nova, sk => { sk.element = phys; sk.manaCost = 35f; sk.cooldown = 10f; sk.castTime = 0.45f; sk.baseDamage = 300f; sk.radius = 4.2f; sk.stunSeconds = 1.2f; sk.knockback = 3f; }),
+                 "skill_c11_ground_slam", 220),
+                (Spell(MineBooks.TunnelRush, "Tunnel Rush", "Head down and through, the way a man runs a low drift with the roof coming in: you are across the gap before anything can turn.",
+                    "TR", new Color(0.75f, 0.6f, 0.4f), SkillKind.Blink, sk => { sk.element = phys; sk.manaCost = 22f; sk.cooldown = 7f; sk.castTime = 0.1f; sk.baseDamage = 0f; sk.range = 10f; }),
+                 "skill_c11_charge", 220),
+                (Spell(MineBooks.CrystalLance, "Crystal Lance", "A splinter of violet crystal, long as a pick handle, thrown straight: it goes through everything in its line and leaves them slow and numb.",
+                    "CL", new Color(0.66f, 0.36f, 0.9f), SkillKind.Lance, sk => { sk.element = DamageType.Spirit; sk.manaCost = 30f; sk.cooldown = 6f; sk.castTime = 0.3f; sk.baseDamage = 260f; sk.range = 14f; sk.projectileRadius = 0.5f; sk.slowFactor = 0.5f; sk.slowSeconds = 3f; }),
+                 "skill_frost_lance", 220),
+                (Spell(MineBooks.CaveIn, "Cave-in", "You call down what the mine has been holding up: a moment's grit and creaking over the spot, then the roof, on everything under it.",
+                    "CI", new Color(0.5f, 0.47f, 0.44f), SkillKind.Meteor, sk => { sk.element = phys; sk.manaCost = 48f; sk.cooldown = 16f; sk.castTime = 0.45f; sk.baseDamage = 420f; sk.range = 13f; sk.radius = 4.5f; sk.stunSeconds = 1.5f; sk.delay = 1.2f; }),
+                 "skill_meteor", 220),
+                (Spell(MineBooks.Chokedust, "Chokedust", "A fistful of the mine's violet dust thrown into the air round you: everyone in it chokes, blind and stumbling, and you are not where they last saw you.",
+                    "CD", new Color(0.55f, 0.42f, 0.62f), SkillKind.Nova, sk => { sk.element = phys; sk.manaCost = 28f; sk.cooldown = 14f; sk.castTime = 0.2f; sk.baseDamage = 0f; sk.radius = 5f; sk.stunSeconds = 2.6f; }),
+                 "skill_c11_smoke", 220),
+                (Spell(MineBooks.Bloodletter, "Bloodletter", "A short, mean cut the chained men kept for the overseers: it opens deep, and what it takes from them it gives to you.",
+                    "BL", new Color(0.7f, 0.16f, 0.14f), SkillKind.Drain, sk => { sk.element = phys; sk.manaCost = 20f; sk.cooldown = 5f; sk.castTime = 0.1f; sk.baseDamage = 320f; sk.range = 3f; sk.drainShare = 0.35f; sk.style = SpellStyle.Shadow; }),
+                 "skill_c11_poison_cut", 220),
+                (Spell(MineBooks.HealSkill, "Hearthglow", "The warmth of a fire you are not sitting by: it closes wounds and takes the ache out, and the dead things of the mine cannot stand its light.",
+                    "HG", new Color(1f, 0.78f, 0.42f), SkillKind.HolyLight, sk => { sk.element = DamageType.Holy; sk.manaCost = 55f; sk.cooldown = 18f; sk.castTime = 0.6f; sk.baseDamage = 140f; sk.radius = 5f; sk.healAmount = 520f; sk.damagesTags = CreatureTag.Undead | CreatureTag.Ghost; }),
+                 "skill_holylight_1", 1800),
+            };
+            const string icons = "Assets/_Game/Art/Resources/SkillIcons/";
+            foreach (var (sk, icon, price) in made)
+            {
+                if (AssetDatabase.LoadAssetAtPath<Texture2D>(icons + sk.id + ".png") == null) AssetDatabase.CopyAsset(icons + icon + ".png", icons + sk.id + ".png");
+                bool heal = sk.id == MineBooks.HealSkill;
+                var d = Item(EmberfallCrafts.BookOf(sk.id), (heal ? "Spellbook: " : "Miner's Book: ") + sk.displayName,
+                             sk.description + (heal ? " Gerd has had it under his counter for years, and prices it like it." : " Found in the old mine.") + " Read it, then open the spellbook (K) to put it on a key.",
+                             ItemCategory.SkillBook, "item_book_frostnova_1", sk.color, price, 0.8f, 3);
+                d.shortLabel = "SB"; d.teachesSkill = sk;
+                EditorUtility.SetDirty(d);
+            }
         }
 
         static SkillDefinition Spell(string id, string name, string desc, string label, Color color, SkillKind kind, System.Action<SkillDefinition> set)

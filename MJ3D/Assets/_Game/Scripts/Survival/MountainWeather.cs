@@ -10,19 +10,27 @@ namespace Ashvale.Survival
     /// the outside temperature in °C from the altitude, the hour and the day; how that feels to the body (the desert's
     /// -1..1 scale, see <see cref="HeroDesertNeeds"/>); and wetness, which makes the cold bite harder.
     /// <list type="bullet">
-    /// <item>Higher is colder (0.65 °C per 100 m). <b>The nights are very cold</b>; the days vary from day to day.</item>
+    /// <item>Higher is colder (1.4 °C per 100 m). <b>The nights are very cold</b>; the days vary from day to day.</item>
     /// <item><b>It's warmer in a blizzard</b> (the user's rule), but you see less and walk slower (MountainClimate).</item>
-    /// <item>While wet he always gets colder, and the wetter, the faster. A fire dries him fast.</item>
+    /// <item>While wet he always gets colder, and the wetter, the faster. A fire dries him fast. Only water wets him
+    /// (wading, thin ice breaking): falling snow doesn't (the user, 2026-11-16).</item>
     /// </list>
     /// </summary>
     public static class MountainWeather
     {
-        public const float SeaLevelCelsius = 12f, LapsePer100m = 0.65f;
+        // (colder since 2026-11-16, the user: "I walked to the town without lighting a fire once": the lapse was 0.65 and
+        // Freezing -22, so nothing below the high crossing's nights could harm him. Now the Snowfields by day are bitter
+        // without warm clothes, and the high crossing kills without the furs)
+        // (colder again the same night, the user: "yes, colder": at 1 °C per 100 m an average midday still let him reach
+        // Emberfall with no fire. 1.4 °C per 100 m, pivoted on the foothills (which stay as they were): the high pass's top
+        // is bitter by day, the Snowfields at Emberfall's height stand on the danger line at midday without warm clothes
+        // and kill morning, evening and night; Gerd's wool keeps him under it by day, the furs everywhere)
+        public const float SeaLevelCelsius = 15.5f, LapsePer100m = 1.4f;
         /// <summary>The day's swing: this much warmer at 2 pm, <see cref="NightDrop"/> colder at 3 am.</summary>
         public const float DayRise = 4f, NightDrop = 9f;
         public const float LightSnowWarmth = 1f, BlizzardWarmth = 3f;
         /// <summary>At or above this the body is fine; at <see cref="Freezing"/> it's the desert's -1 (the worst).</summary>
-        public const float Comfortable = 8f, Freezing = -22f;
+        public const float Comfortable = 8f, Freezing = -10f;
 
         /// <summary>The outside temperature (°C) at an altitude (m), an hour of the day (0..24) and a day (from 1).</summary>
         public static float Celsius(float altitude, float hour, int day, Snowfall snow)
@@ -60,18 +68,50 @@ namespace Ashvale.Survival
         /// <summary>How much faster the cold works while wet (1 dry .. 3 soaked).</summary>
         public static float ColdRate(float wetness) => 1f + Mathf.Clamp01(wetness) * 2f;
 
-        public const float SoakPerSecond = 0.5f, SnowWetPerSecond = 0.0025f, BlizzardWetPerSecond = 0.004f;
+        // ---- how the body's cold builds (the user, 2026-11-17: "the cold must have no cap. The colder it is, the
+        // faster the cold rises. Warm clothes only slow its rising"). Before, the body headed for a limit set by the air
+        // and his clothes and stopped there: in the furs it never passed 36 %, however cold it was.
+
+        /// <summary>Seconds from warm to frozen for a dry man with no warm clothes in air at <see cref="Freezing"/>.</summary>
+        public const float SecondsToFreeze = 300f;
+        /// <summary>How fast he warms again by a fire, and in air mild enough not to chill him.</summary>
+        public const float WarmByFirePerSecond = 1f / 40f, WarmInMildAirPerSecond = 1f / 200f;
+        /// <summary>The most warm clothes can take off the cold's speed (they slow it; they never stop it).</summary>
+        public const float MaxProtection = 0.9f;
+
+        /// <summary>How hard the air chills: 0 at <see cref="Comfortable"/> or warmer, 1 at <see cref="Freezing"/>, and on
+        /// up without a ceiling as it gets colder still.</summary>
+        public static float Severity(float celsius) => Mathf.Max(0f, (Comfortable - celsius) / (Comfortable - Freezing));
+
+        /// <summary>The body's cold gained each second (of 0..1): colder air is faster, warm clothes slower, wet faster
+        /// (and wet chills him a little even in mild air).</summary>
+        public static float ColdPerSecond(float celsius, float protection, float wetness)
+        {
+            float wet = Mathf.Clamp01(wetness);
+            return (Severity(celsius) + wet * 0.35f) * (1f - Mathf.Clamp(protection, 0f, MaxProtection)) * ColdRate(wet) / SecondsToFreeze;
+        }
+
+        /// <summary>The body's cold (0 warm .. 1 frozen) after dt seconds out of doors: it only ever rises in chilling
+        /// air, all the way to 1; a fire brings it down, and so (slowly) does air too mild to chill a dry man.</summary>
+        public static float ColdStep(float cold, float dt, float celsius, float protection, float wetness, bool byFire)
+        {
+            if (byFire) return Mathf.Max(0f, cold - WarmByFirePerSecond * dt);
+            float up = ColdPerSecond(celsius, protection, wetness);
+            if (up <= 0f) return Mathf.Max(0f, cold - WarmInMildAirPerSecond * dt);
+            return Mathf.Clamp01(cold + up * dt);
+        }
+
+        public const float SoakPerSecond = 0.5f;
         public const float DryByFirePerSecond = 1f / 25f, DryIndoorsPerSecond = 1f / 120f, DryOutdoorsPerSecond = 1f / 400f;
 
-        /// <summary>Wetness after dt seconds: water soaks him fast, falling snow slowly; a fire dries him quickly,
-        /// shelter slowly, the open air very slowly (and not at all while snow falls on him).</summary>
+        /// <summary>Wetness after dt seconds: water soaks him fast; a fire dries him quickly, shelter slowly, the open air
+        /// very slowly. Falling snow neither wets nor dries him (<paramref name="snow"/> is kept for the callers).</summary>
         public static float WetStep(float wet, float dt, bool inWater, Snowfall snow, bool byFire, bool sheltered)
         {
             if (inWater) return Mathf.Clamp01(wet + SoakPerSecond * dt);
             if (byFire) return Mathf.Max(0f, wet - DryByFirePerSecond * dt);
             if (sheltered) return Mathf.Max(0f, wet - DryIndoorsPerSecond * dt);
-            if (snow == Snowfall.Light) return Mathf.Clamp01(wet + SnowWetPerSecond * dt);
-            if (snow == Snowfall.Blizzard) return Mathf.Clamp01(wet + BlizzardWetPerSecond * dt);
+            if (snow != Snowfall.Clear) return wet;
             return Mathf.Max(0f, wet - DryOutdoorsPerSecond * dt);
         }
     }

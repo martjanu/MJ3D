@@ -354,6 +354,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0f741b1db5e23684489967fbb035b7c1, type: 2}
   - {fileID: 11400000, guid: 5c8b6cd216c25a34ba9243fb337af85e, type: 2}
   - {fileID: 11400000, guid: ff9fc8b43d9361e499a5278662202b51, type: 2}
+  - {fileID: 11400000, guid: 92b35867fbfab64478b792862ec80e82, type: 2}
+  - {fileID: 11400000, guid: d23f563cee81b894da670c2b64b258b7, type: 2}
+  - {fileID: 11400000, guid: 34098dad816d6da43bc72d42d37e7be2, type: 2}
+  - {fileID: 11400000, guid: e191ed6ab93531742b1b09c0f44b7cc6, type: 2}
+  - {fileID: 11400000, guid: d421c37337e62d347b91fe8a0a191f58, type: 2}
+  - {fileID: 11400000, guid: 68175ef8ef08919498e6c18f03490fba, type: 2}
+  - {fileID: 11400000, guid: 8cded3dc0aec3a54da8f0a74513159a7, type: 2}
+  - {fileID: 11400000, guid: 483ceb3142f1d43488c38a1c292a16de, type: 2}
+  - {fileID: 11400000, guid: e5de8f50d5f204e47bd488d123249d62, type: 2}
+  - {fileID: 11400000, guid: bff17d45c4c29984088b462369316d55, type: 2}
   skills:
   - {fileID: 11400000, guid: 942afba4f31b42a4da5c25911dee012d, type: 2}
   - {fileID: 11400000, guid: fc1c0a3038ef05943b2978e1128963f9, type: 2}
@@ -398,6 +408,13 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b5b4aa14d98b371408c0bc45bd9c6ac5, type: 2}
   - {fileID: 11400000, guid: 62c68b87d6e67c944808ebd41d860059, type: 2}
   - {fileID: 11400000, guid: bd81e02349007e94f83f82e51e3b4f46, type: 2}
+  - {fileID: 11400000, guid: f2f682ce7fc06d6438713a807f51e4e1, type: 2}
+  - {fileID: 11400000, guid: b331c610b3816634dafd5b96c994c5c5, type: 2}
+  - {fileID: 11400000, guid: 96a01ef4763645e4dbd62e2fe18640f7, type: 2}
+  - {fileID: 11400000, guid: 8a7e24e35903e8947ba931076413c9b3, type: 2}
+  - {fileID: 11400000, guid: 108e7e276b24fdd4585cb5d40ea523c5, type: 2}
+  - {fileID: 11400000, guid: 5ab6a4c06960cb74fbfcda6a9ab1b797, type: 2}
+  - {fileID: 11400000, guid: 791d8761f97252c46996e08bd3bcbfa5, type: 2}
   shops:
   - {fileID: 11400000, guid: 8604de5559497c948bca16855dee65c8, type: 2}
   - {fileID: 11400000, guid: bf7da659416a52d44ab7cc9e29699539, type: 2}

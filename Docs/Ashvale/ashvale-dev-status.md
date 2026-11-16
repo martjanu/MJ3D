@@ -6205,3 +6205,247 @@ The walking lag with 150 people a region was measured with the profiler and mend
   (`SkillTooltip.Describe`: mana, damage or healing, range, cooldown, cast time, for the hero as he stands), a weapon
   its item card, a kit its four pieces with armour, bonuses and what they ask, and the kit's armour in all. With a
   copy of his save (he stands in the hamlet, the chests not yet opened): eleven tips, their texts read back, one seen.
+
+## 2026-11-16: Chapter VIII: cooking at his own fire, mountain springs, an arrow to the traveller's pack (the user)
+- **His own campfire cooks** (the user: "at a campfire you lit yourself you must be able to cook"). Right-clicking a
+  `MadeCampfire` now opens a window (`MadeCampfire.Service` = `c8_made_fire`, a case in `UI/ServiceWindow`): "Sit by the
+  fire (save)" (what the click used to do) and "Cook raw food (n)" (`HeroRest.CookAll`, as at the hearth). The window
+  closes when the fire burns down.
+- **Springs** (the user: "the mountains must have springs to fill up with water"; clean and poisoned ones, "you look
+  which one you drink from"). Until now the only water in the chapter was Emberfall's well.
+  - Models: `Blender/tools/gk_spring.py` (loads greyspine_kit.py; headless `-- build render export`; preview
+    `Blender/previews/gk_spring.png`) → `Art/GreyspineKit/GK_Spring`, `GK_SpringPoisoned`. Clean: blue water, moss,
+    icicles, green at the edge. Poisoned: violet water, crystal dust, glowing shards, dead grass. Two new colours in
+    `GK_SPEC` (`spring_water`, `spring_water_bad`); "Set Up Greyspine Kit Materials" was run again (87 materials).
+    No approval stop (Chapter VIII's standing rule); the user sees the preview after.
+  - `Mountain/MountainSpring` (service `c8_spring`, window "Mountain Spring"): clean → drink, fill the waterskins.
+    Poisoned → drinking gives 15 % water and poison 10/s for 8 s (`ch8_drank_bad_spring` on the first time); he
+    refuses to fill a skin there. Nothing says which is which but the look and the window's description.
+  - `Editor/GreyspineBuilder.Springs.cs`: three per region at the way's edge (further off the slopes are too steep),
+    the basin toward the way, a solid outcrop (carving obstacle), a quiet `WaterSound`. Foothills 1 clean + 2
+    poisoned, High Pass 2 + 1, Snowfields 2 + 1 (below and above Emberfall's shelf), High Crossing 3 clean (above the
+    mine). Part of the scene build, and menu "Ashvale/Chapter 8/Add the springs (scene)" adds them to the scene as it
+    stands (run; Greyspine.unity saved; safe to run again).
+- **An arrow to the frozen traveller's pack** (the user: "add an arrow to the pack too"): `GreyspineManager` adds a
+  `QuestCompass` and leads it ("A traveller's pack") in the foothills until the pack is taken, while he carries no flint.
+- **Sticks:** the user asked for stick piles in the High Crossing; it already has 12 (regions 26 / 20 / 12 / 12; my
+  question to the user wrongly said none). Nothing changed.
+- **Checked in play** (slot 4, deleted after; saves read-only during the test and byte-identical; slot 1 remembered):
+  the arrow is up at the chapter's start and gone once the pack is taken; the fire's window opens, 3 raw meat cooked,
+  sitting saves; the poisoned spring's window opens and drinking gives the warning. Not checked by hand: a clean
+  spring's Drink/Fill buttons (they call the fountain's own `DrinkHere`/`FillHere`), the trickle's sound by ear.
+- EditMode **348/348**. The Title scene is open, the editor unmuted.
+
+## 2026-11-16 (later): Chapter VIII: nothing could be clicked; the flint is kept (the user)
+- **Bug: the traveller's pack couldn't be taken** (the user), and with it **every click target in Chapter VIII**. The
+  builders gave them trigger colliders, and `Player.CursorPick` ignores triggers: the pack, the stick piles, the
+  springs, the mine's door, the ore veins, the climbs, the far edge, the tracks, the ice hole, the caves' finds and
+  waterfall, the hero's own campfire, and Emberfall's services (hearth, bed, chest, well) never answered a click.
+  Earlier checks called `Interact` from code, so it was never seen.
+  - The builders now make them solid (13 colliders in `GreyspineBuilder.*`; the hero is a NavMesh agent with no
+    rigidbody, so a solid collider on the Interactable layer doesn't stop him; Chapter VII's hidden camps do the same).
+    Walk-in triggers (`RegionPass`, `ShelterZone`) stay triggers.
+  - `Editor/GreyspineBuilder.Clicks.cs`, menu "Ashvale/Chapter 8/Make click targets solid (scenes, prefabs)" (run; safe
+    to run again): Greyspine.unity 106, GreyspineCaves.unity 17, the prefabs MadeCampfire and Vein_Iron/Silver/
+    Crystal/Glowstone 1 each. GreyspineMine.unity had none (only the mountain's own types are touched there: the scene
+    began as a copy of Chapter I's dungeon).
+  - **Gotcha for new content:** a click target needs a non-trigger collider on the Interactable layer.
+- **A lead's arrow no longer takes clicks** (`UI/QuestCompass`): a leading arrow (the pack's, Chapter VII's tasks, the
+  city chase) isn't a button, so its image and label no longer block a click on what stands under them. Tracked
+  quests' arrows stay clickable.
+- **The flint and steel can't be dropped** (the user: "the flint, like a quest item, can't be dropped"):
+  `ItemDefinition.IsBoundQuestItem` is true for a `firestarter` through Chapter VIII (`item_flint` → 8 in the chapter
+  table), so it can't be dropped, stored or sold (`ShopDefinition.Buys`). It stays a consumable: used from the bag as before.
+- **Checked in play** (slot 4, deleted; saves read-only during the test, byte-identical after; slot 1 remembered): the
+  cursor's ray finds the pack, a stick pile, a spring and his own fire; nothing of the UI lies over the pack with its
+  arrow up; `PlayerInteraction` walked him to the pack and took it, the arrow went; dropping the flint is refused;
+  using it still lights a fire. Not clicked one by one: the mine's door, the veins, the climbs, Emberfall's services
+  (same fix, counted by the menu's log).
+- EditMode **348/348**. The Title scene is open, the editor unmuted.
+
+## 2026-11-16 (evening): Chapter VIII: the arrow leads on, a map of the Greyspine on Tab, Nyx's map left behind (the user)
+- **The arrow leads on after the pack** (the user: "after the pack the arrow didn't come back"). `GreyspineManager`
+  (`NextStep`, twice a second) leads `QuestCompass` for the crossing quest: foothills and high pass → "The way up" (the
+  pass north); the Snowfields → "Emberfall" (Wren, before the village is reached) → "Wren Morne" → "The old mine" →
+  "Wren Morne" (mine cleared or the medallion carried) → "The high crossing" (Vaelor's map given); the high crossing →
+  "The far edge". The quest is followed from the first moment (flag `ch8_way_told`, said once); clicking it in the
+  log (J) stops and starts the arrow (`QuestWaypoint.IsTracked`). The pack's arrow still comes first.
+- **Tab opens a map of the Greyspine** (the user: "I got the map but Tab doesn't work": Maren's `item_greyspine_map`
+  had no window; Tab said "The map only makes sense underground"). New `UI/GreyspineMap` (Tab, or left-click the
+  item): a tall inked sheet like Nyx's, the four regions as four bands, the way dashed through them, peaks, a red
+  arrow where each region is left; marked from the scene each time it opens: Emberfall, the old mine, the springs,
+  the frozen ponds, the rope climbs and ice walls, the far edge. A red ring shows where he is (exactly); it turns
+  with the camera, and a right-click walks him there (`MapWalk`). Without the map: "You have no map of the Greyspine."
+  In the caves under the mine Tab now says nobody ever mapped them.
+  - `Mountain/GreyspineWay`: the way's line per region, one table for the map and the builder (`Shapes()` reads it; the
+    numbers are the ones it had).
+- **Nyx's map is left behind** (the user: "Nyx's map, if no longer used, must go from the inventory"): removed from
+  the pack on every arrival in the Greyspine (`GreyspineManager.LeaveNyxMapBehind`), so older Chapter VIII saves lose it
+  too. The item id stays. Not changed: the Westlands roads of Chapter IX run on the Wildwood's manager, where Tab still
+  asks for Nyx's map and now says he has none.
+- **Checked in play** (slot 4, deleted; saves read-only during the test, byte-identical after; slot 1 remembered): a
+  hero given both maps arrives without Nyx's; after the pack the arrow reads "The way up" at the north pass; on the
+  Snowfields "Emberfall", then with the flags set "The old mine", "Wren Morne", "The high crossing"; the map opens with
+  its marks and the ring (seen). Not checked: the map on the regions above the foothills, a right-click walk on it.
+- EditMode **348/348**. The Title scene is open, the editor unmuted.
+
+## 2026-11-16 (night): Chapter VIII: the user's play notes (cold, fatigue, poison, wolves, Wren, tales) and woodcutting
+All from the user's own play of the chapter the same day.
+- **Snow doesn't wet him** (the user: only water does: thin ice, wading). `MountainWeather.WetStep`: falling snow neither
+  wets nor dries; the snow-wetting constants are gone (test renamed `Water_Soaks_AFireDries_SnowDoesNotWet`).
+- **Colder** (the user: "I walked to the town without lighting a fire once"; chose "one fire before the town"; "the
+  third region without warm clothes is very cold"). `MountainWeather`: lapse 0.65 → **1 °C per 100 m**, `Freezing` -22 →
+  **-10 °C**. Before, nothing below the high crossing's nights could harm him (the body heads for an equilibrium, and it
+  never reached the danger line). Now by the numbers: foothills fine by day, bitter at night; the high pass 0.25–0.55
+  at midday, 0.5–0.75 morning and evening; the Snowfields 0.55–0.7 at midday and into the danger line (0.9) morning
+  and evening without warm clothes (seen in play: -5.1 °C, ambient -0.73 at about 09:30); the high crossing 0.9–1.0 by
+  day without the furs (lethal), about 0.35 in the full fur kit. **Not played end to end at level 90**: the user's run
+  will say whether it's "one fire".
+- **He tires all through the chapter** (the user: "fatigue doesn't fall; it must, the whole chapter"): the mountains
+  counted as a town (tiredness only mended). `GreyspineManager.Tiring()` (and the caves): `NoRestHere`, the Wildwood's
+  `TiringScale` (rested to collapsing in about a game day); only sleep takes it off: his bed in Emberfall, and
+  **"Sleep by the fire (2 h)"** in his own campfire's window (the user's choice; `MadeCampfire.SleepHours`).
+- **The violet springs** (the user: "I filled up with poisoned water, which shouldn't have been possible; make it so
+  that filling poisons my whole waterskin; poison 80 a second for 5 s, 400 in all"): `MountainSpring.PoisonPerSecond`
+  80 × 5 s. Filling there is allowed now and spoils every waterskin (`HeroInventory.PoisonDrinks`,
+  `ItemInstance.PoisonedTag` in the item's saved `Tag`; shown as "… (violet water)"); drinking from such a skin
+  poisons the same; filling at clean water rinses it. (How he filled one before was not found: the window refused it.)
+- **Fewer wolves at night**: `MountainSpawner.nightBudget` 10 → 7, wolf packs 2–3 (the crossing 2–4), wolves a little
+  rarer in every region. **The grey bear drops raw meat** (2–4) with its pelt.
+- **Wren stays after the arrival scene** (the user: "a person came up in the cutscene; after it they vanish"): the
+  scene's Wren was a double. Now the real Wren stands where the scene left her and walks back to her place
+  (`EmberfallPeople.WalkBackFrom`, called from `EmberfallArrivalScene.Finish`, on a skip too).
+- **Emberfall's people have twenty tales each** (the user: "an NPC must have a big base of things to tell, and seldom
+  repeat"): `Mountain/EmberfallTales` (9 people × 20, Claude's lines, to be read by the user), told through "Heard any
+  news?" (`FolkTalk.News`); one not yet told each time, kept in the save (`ch8_tales_<npc id>`, a bit per tale), a new
+  round only when all are told and never with the one just heard. `EmberfallTalesTests` (2).
+- **Woodcutting** (the user: an axe someone makes; fell trees for logs; carry them to the village and split them there;
+  a log weighs 15 kg and gives 6 pieces; 2 pieces light a fire; the village has one block; the tree falls, he swings,
+  with sounds; wood is traded, firewood dear):
+  - Items (ids permanent): `item_c8_felling_axe` (Odran: 2 iron ore + 25 g; two-handed, in the hands like the picks;
+    held model), `item_c8_log` (15 kg, stacks to 4), `item_c8_firewood` (0.9 kg, value 9). Gerd sells sticks and
+    firewood (6–12 of each) and buys both. A campfire takes 3 sticks, or 2 firewood when there aren't 3 sticks.
+  - `Mountain/FellableTree` on every grown tree (GK_SnowPine, GK_SnowDeadTree, GK_WitheredTree, FK_Pine: **991** in the
+    scene; a solid trunk to click): 5 strokes (the attack swing, `SfxKind.WoodChop`, chips), the trunk creaks, a copy
+    of the tree's model falls away from him (the scene's tree is static), the crash, then a stump and 1–2 logs
+    (`LogPickup`; Resources/Mountain/TreeStump, LogPickup). Felled trees stand again when the region is loaded anew
+    (not saved).
+  - `Mountain/ChoppingBlock` in Emberfall (east of the square): a log in the pack → 3 strokes → 6 firewood.
+  - Models: `Blender/tools/gk_wood.py` → GK_Stump, GK_Log, GK_ChopBlock, and the held `item_c8_felling_axe`
+    (previews `gk_wood.png`, `gk_felling_axe.png`; no approval stop, Chapter VIII's rule).
+  - `CharacterAnimator.Swing()` (new, public): one attack swing outside a fight; the ore veins use it too (he stood
+    still while the pick rang). **There is no chopping clip of its own**: it is the two-handed attack swing.
+  - Menu "Ashvale/Chapter 8/Add woodcutting (items, prefabs, scene)" (run): items, the trader's stock, the prefabs,
+    the trees, the block, and the spawners' packs and the bear's loot brought up to date.
+- **Snow underfoot** (the user: "a more realistic sound of walking through snow"): `StepSnow` now plays recordings: the
+  five Kenney snow footsteps already in the project (filed under StepSand) copied to `Resources/Audio/Sfx/StepSnow`.
+- **Checked in play** (slot 4, deleted; saves read-only during the test, byte-identical after; slot 1 remembered):
+  tiring is on (scale 0.47) and energy falls; with the axe a pine comes down and leaves a stump and two logs (seen);
+  both logs taken; a skin filled at a violet spring reads "(violet water)", clean water rinses it, drinking from it
+  works; the arrival scene skipped, Wren stands 5 m from him and walks home; the block is found by the cursor and
+  gives 6 firewood for a log; with no sticks the flint lights a fire for 2 firewood; twenty tales from Bram with no
+  repeat. **Not checked:** sleeping by the fire, the swing's look and all sounds by ear, the bear's loot, buying wood
+  from Gerd, the cold over a whole climb.
+- EditMode **350/350**. The Title scene is open, the editor unmuted.
+
+## 2026-11-16 (late night): Chapter VIII: the chop move, heavier logs, stamina for the axe, a full click check
+- **A chopping move** (the user said yes to a Mixamo clip): not done with Mixamo. The earlier Mixamo source files are no
+  longer in the user's Downloads (the retarget script rebuilds `V_kaykit_extra.fbx` from all of them, so one new clip
+  can't be added without them), and Mixamo needs the user's Adobe sign-in. The rig already has a tool move: the
+  controller's **`Chop`** state (KayKit's overhead chop, 1.04 s, "a tool at work: a pickaxe, an axe, a hammer").
+  `CharacterAnimator.Swing()` now fires `Chop` (an attack swing only on a body without it); a stroke is
+  `ChopSeconds` 1.0 s with the blow at `ChopLands` 0.45 s (felling, splitting, digging ore). Seen in play: the hero's
+  animator is in `Chop` during the strokes.
+- **Logs** (the user): a felled tree gives **2–3** (grown pines 3, dead and withered trees 2), and a log weighs **30 kg**
+  (first 15). The felling axe is two-handed (it was: `twoHanded`, checked).
+- **Every stroke of the axe costs stamina** (the user): `FellableTree.StrokeStamina` 10 a stroke (a tree 50, a log 30);
+  out of breath he leans on the axe until it comes back, and can't start winded.
+- The hearth in his house said "The inn's big fireplace. Tobin lets guests cook here." (Chapter I's text): it has its
+  own line in the Greyspine now.
+- **Checked in play by the real route** (the cursor's pick → `PlayerInteraction` walks him there → the thing is used;
+  slot 4, deleted; saves read-only, byte-identical after): a stick pile gives 3 sticks; a clean spring's window opens
+  and its Drink and Fill buttons fill him and the skin; a pine 26 m off is walked to and felled (`Chop` playing);
+  the fire's window: "Sleep by the fire (2 h)" took fatigue 0.60 → 0.36 and the clock 9.8 → 12.1; a spot of the map
+  maps back to the same ground and `MapWalk` walks there; **on the Snowfields the cursor finds all 23 things to click**
+  (bed, hearth, chest, well, chopping block, the 9 people, the mine's door, 2 climbs, the ice hole, 2 tracks, 3
+  springs); the block gives 6 firewood for a log. Assets read back: the bear's loot (pelt + 2–4 raw meat), Gerd's
+  stock (sticks 1 g, firewood 9 g) and that he buys sticks, the smith's felling-axe recipe, 5 snow-step recordings.
+- **Not checked:** the stamina cost in play (added after the run), the mine and the caves in play, all sounds by ear.
+- **Asked by the user, not started:** skill books of several kinds to be found in the dungeon, new ones, never the
+  same twice (two questions were put; the answer came as a message this session had not read yet).
+
+## 2026-11-16 (after midnight): Chapter VIII: the mine's skill books, and where skills may be changed
+- **Six new skills found only in the old mine** (the user: "in the dungeon you should sometimes get skill books of
+  several kinds, new ones"; six, two per class; from chests and the golem; "10 % in a chest, more with Luck: 10 Luck
+  +2 %; they may repeat, a spare can be sold in the town"). `Mountain/MineBooks` (ids permanent, `skill_c8m_*`):
+  | Skill | For | Kind | Numbers |
+  |---|---|---|---|
+  | Rockbreaker | fighter | Nova, physical | 300, r 4.2, stun 1.2 s, knockback; 35 mana, 10 s |
+  | Tunnel Rush | fighter | Blink | 10 m; 22 mana, 7 s |
+  | Crystal Lance | mage | Lance, spirit | 260 through a line, slow ×0.5 for 3 s; 30 mana, 6 s |
+  | Cave-in | mage | Meteor, physical | 420, r 4.5, stun 1.5 s after 1.2 s; 48 mana, 16 s |
+  | Chokedust | rogue | Nova, no damage | r 5, stun 2.6 s; 28 mana, 14 s |
+  | Bloodletter | rogue | Drain, physical | 320 at 3 m, heals 35 % of it; 20 mana, 5 s |
+  Each is one of the game's existing skill kinds with its own numbers (no new runtime skill code), set for a hero of
+  about level 90 by the Chapter XI class skills' scale; **not measured in a fight**. Books "Miner's Book: …", 220 g,
+  stack 3. Icons are copies of older skills' (stand-ins).
+  - **Chests:** `DungeonManager.Props` asks `MineBooks.MaybeAdd` for every mine chest that isn't a trap: `Chance(luck)`
+    = 10 % + 2 % for every full ten points of Luck (the hero's Luck when the level is built; the roll is the chest's
+    own seed, so a chest holds the same thing until looted). Any of the six, repeats allowed.
+  - **The golem** always gives one, straight into the pack with the medallion (`MineIncident` → `GiveGolemBook`).
+- **A healing book sold in the village** (the user: "one skill book that isn't in the dungeon is sold in the village,
+  only very dear; a healing one"): **Hearthglow** (`skill_c8m_hearthglow`, HolyLight kind: heals 520, harms undead and
+  ghosts round him for 140; 55 mana, 18 s), in Gerd's stock at **1,800 g**.
+- **Where skills may be changed** (the user): anywhere in the foothills, the high pass and the high crossing; on the
+  Snowfields only inside Emberfall (`GreyspineManager.SkillsChangeHere`, `SkillAssignPanel.InTown`). Until now they
+  couldn't be changed anywhere in the Greyspine. Not in the mine or the caves (dungeons, as before).
+- Tests: `MineBooksTests` (2). Assets read back: the seven books, their prices, kinds and icons, Gerd's stock.
+  **Not checked in play:** a chest holding a book, the golem's book, the skills cast, the skill-change rule.
+- EditMode **352/352** (with the stamina change and the books). The Title scene is open, the editor unmuted.
+
+## 2026-11-17: Chapter VIII: colder again (the user: "yes, colder")
+- At 1 °C per 100 m an average midday still let him reach Emberfall with no fire (the body's cold stops at a limit set
+  by the air and his clothes, and by day that limit stayed under the danger line below the high crossing).
+- `MountainWeather`: **1.4 °C per 100 m**, `SeaLevelCelsius` 15.5 (so the foothills stay as they were); `Freezing` stays
+  -10 °C. The limit the cold climbs to, on an average day (day offset -1), dry, read back from the code:
+  | Place | 14:00 | 08:00 / 20:00 | 02:00 |
+  |---|---|---|---|
+  | Foothills, middle | +6 °C · 10 % | +2 °C · 32 % | -7 °C · 82 % |
+  | High Pass, middle | -3 °C · 60 % | -7 °C · 82 % | -16 °C · 100 % |
+  | High Pass, top | -6 °C · 77 % | -10 °C · 100 % | 100 % |
+  | Snowfields, low | -8 °C · 88 % | 100 % | 100 % |
+  | Emberfall's height | -9 °C · 97 % | 100 % | 100 % |
+  | High Crossing | -20 °C · 100 % | 100 % | 100 % |
+  Danger (slow, HP lost) from 90 %, death at 100 %. In Gerd's wool (cap + cloak) the limit is ×0.83 (never over 83 %);
+  in the four furs ×0.36 (never over 36 %). From nothing to 90 % takes about 3 min 20 s where the limit is 100 %, to
+  death about 4 min; soaked, up to three times faster.
+- `MountainWeatherTests` pass (7). Not played: the climb itself.
+
+## 2026-11-17: Chapter VIII: the cold has no cap (the user)
+- **The user's rule:** "the cold must have no cap. The colder it is, the faster the cold rises. Warm clothes only slow
+  its rising." Until now the body headed for a limit set by the air and his clothes and stopped there (the desert's
+  model): in the furs it never passed 36 %, however cold it was, so with the furs the cold was simply switched off.
+- **Now, out of doors in the mountains** (`MountainWeather.ColdStep`, used by `HeroDesertNeeds` when a
+  `MountainClimate` is there, he isn't sheltered and no place overrides the air): the cold only rises, at
+  `Severity(°C)` × (1 − protection) × wet rate ÷ `SecondsToFreeze` (300 s): severity is 0 at +8 °C, 1 at −10 °C and
+  goes on up with no ceiling; protection is capped at 0.9 (clothes slow, never stop); wet is up to ×3 and adds 0.35 of
+  severity even in mild air. It comes down only by a fire (40 s from frozen to warm), under a roof (as before), or
+  slowly in air of +8 °C or more. Danger (slow, HP lost) still from 90 %, death at 100 %. The desert, the mine (its own
+  fixed air) and every other place are unchanged.
+- **Minutes from warm to frozen**, dry, an average day (read back from the code):
+  | Place | Hour, air | No warm clothes | Wool (cap + cloak) | The four furs | Furs with the yeti cloak |
+  |---|---|---|---|---|---|
+  | Foothills | 14:00, +6 °C | 50 | 60 | 137 | 275 |
+  | Foothills | 08:00, +2 °C | 15.5 | 18.6 | 43 | 86 |
+  | Foothills | 02:00, −7 °C | 6.1 | 7.3 | 17 | 34 |
+  | High Pass | 14:00, −3 °C | 8.3 | 10 | 23 | 46 |
+  | High Pass | 02:00, −16 °C | 3.8 | 4.6 | 10.5 | 21 |
+  | Emberfall's height | 14:00, −9 °C | 5.2 | 6.2 | 14 | 29 |
+  | Emberfall's height | 02:00, −22 °C | 3.0 | 3.6 | 8.2 | 16.5 |
+  | High Crossing | 14:00, −20 °C | 3.3 | 3.9 | 9.1 | 18 |
+  | High Crossing | 02:00, −33 °C | 2.2 | 2.7 | 6.2 | 12 |
+  Soaked, with no warm clothes, at Emberfall's height by day: 76 s.
+- So even in the full furs the high crossing needs a fire about every 9 minutes by day (18 in the yeti cloak): the
+  crossing's stick piles (12), carried sticks or firewood matter now. **Not played.**
+- Test: `MountainWeatherTests.TheCold_HasNoCeiling_ColderIsFaster_AndClothesOnlySlowIt`.
+- EditMode **353/353**. The Title scene is open, the editor unmuted.

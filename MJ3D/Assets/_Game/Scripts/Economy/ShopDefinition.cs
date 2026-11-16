@@ -39,7 +39,7 @@ namespace Ashvale.Economy
 
         public bool Buys(ItemDefinition def)
         {
-            if (def == null || def.category == ItemCategory.Quest) return false;
+            if (def == null || def.category == ItemCategory.Quest || def.IsBoundQuestItem) return false;
             if (buys == null || buys.Length == 0) return true;
             if (buysMageGear && def.role == GearRole.Mage && (def.category == ItemCategory.Weapon || def.category == ItemCategory.Armor)) return true;
             foreach (var c in buys) if (c == def.category) return true;

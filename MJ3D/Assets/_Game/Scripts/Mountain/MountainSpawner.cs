@@ -26,7 +26,7 @@ namespace Ashvale.Mountain
 
         public EnemyAI enemyPrefab;
         public Pack[] packs;
-        public int dayBudget = 6, nightBudget = 10;
+        public int dayBudget = 6, nightBudget = 7;   // (the night was 10: "very many wolves at night", the user, 2026-11-16)
         public float spawnMin = 34f, spawnMax = 60f, despawn = 95f;
         /// <summary>No animals within this of <see cref="safeCenter"/> (Emberfall; 0 = none).</summary>
         public float safeRadius;

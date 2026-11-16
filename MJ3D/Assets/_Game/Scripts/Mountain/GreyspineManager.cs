@@ -17,6 +17,27 @@ namespace Ashvale.Mountain
         public static GreyspineManager Current { get; private set; }
 
         public int Region => GreyspineStory.Region;
+
+        /// <summary>
+        /// Where he may change the skills on his keys in the mountains (the user, 2026-11-16): anywhere in the foothills,
+        /// on the high pass and on the high crossing (there's no town to go back to), but on the Snowfields only inside
+        /// Emberfall (<see cref="InsideEmberfall"/>). The mine and the caves are dungeons: not there.
+        /// </summary>
+        public static bool SkillsChangeHere => Current != null && (Current.Region != GreyspineStory.Plateau || InsideEmberfall);
+
+        /// <summary>The hero stands inside Emberfall's palisade.</summary>
+        public static bool InsideEmberfall
+        {
+            get
+            {
+                var hero = Hero.Current;
+                if (Current == null || hero == null || Current.ActiveRegion == null) return false;
+                var town = Current.ActiveRegion.GetComponentInChildren<EmberfallPeople>();
+                if (town == null) return false;
+                Vector3 d = hero.transform.position - town.transform.position; d.y = 0f;
+                return d.magnitude <= town.radius;
+            }
+        }
         public GreyspineRegion ActiveRegion { get; private set; }
 
         GreyspineRegion[] regions;
@@ -28,7 +49,27 @@ namespace Ashvale.Mountain
             regions = GetComponentsInChildren<GreyspineRegion>(true);
         }
 
-        void OnDestroy() { if (Current == this) Current = null; }
+        void OnDestroy()
+        {
+            if (Current == this) Current = null;
+            LeadToPack(false);
+            Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f;
+        }
+
+        /// <summary>
+        /// He tires all through the chapter (the user, 2026-11-16: "fatigue doesn't fall; it must fall the whole
+        /// chapter"): the mountains counted as a town, where tiredness only mends. As in the Pit and the Wildwood: from
+        /// rested to collapsing in about one of the game's days, and only sleep takes it off (his bed in Emberfall, two
+        /// hours at a time by a fire he lit). The caves under the mine do the same (<see cref="CavesManager"/>); the mine
+        /// is a dungeon and tires him already.
+        /// </summary>
+        public static void Tiring()
+        {
+            Survival.HeroSurvival.NoRestHere = true;
+            var s = GameSession.Current;
+            var surv = Hero.Current != null ? Hero.Current.GetComponent<Survival.HeroSurvival>() : null;
+            Survival.HeroSurvival.FatigueRateScale = surv != null && s != null && s.Clock != null ? Wildwood.WildwoodManager.TiringScale(surv.SecondsToCollapse, s.Clock.DayLengthSeconds) : 1f;
+        }
 
         IEnumerator Start()
         {
@@ -37,6 +78,7 @@ namespace Ashvale.Mountain
             Survival.HeroDesertNeeds.ThirstOnly = false;
             var host = FindFirstObjectByType<UI.ShopWindow>(FindObjectsInactive.Include);
             UI.EmberfallCraftWindow.Ensure(host != null ? host.gameObject : gameObject);
+            if (GetComponent<UI.QuestCompass>() == null) gameObject.AddComponent<UI.QuestCompass>();   // the arrow to the traveller's pack
             Activate(Region);
             bool loading = s != null && s.ArrivalId == GameSession.ArriveLoad;
             bool fromMine = s != null && s.ArrivalId == MineEntrance.ExitArrival;
@@ -52,6 +94,8 @@ namespace Ashvale.Mountain
             else PlaceAt(fromMine ? 2 : fromLake ? 3 : 0);
             if (s == null) yield break;
             if (s.Quests.StateOf(GreyspineStory.QuestCrossing) == Quests.QuestState.Unavailable) s.StartQuest(GreyspineStory.QuestCrossing);
+            LeaveNyxMapBehind();
+            Tiring();
             s.Arrived("The Greyspine", GreyspineStory.RegionName(Region));
             if (fromLake)
             {
@@ -66,10 +110,115 @@ namespace Ashvale.Mountain
             }
         }
 
-        float nextCheck;
+        float nextCheck, nextPack;
+        bool leading;
+        FoundItem startPack;
+
+        /// <summary>The frozen traveller's pack by the foothills' start (flint and sticks: his first fire).</summary>
+        public const string StartPackId = "start_pack", FlintItem = "item_flint";
+        static readonly string[] Flint = { FlintItem };
+
+        /// <summary>Said once, and the crossing followed from then on (he can stop following it in the log, J).</summary>
+        public const string ArrowTold = "ch8_way_told";
+
+        void LeadToPack(bool on) { if (!on) Lead(false, Vector3.zero, null); }
+
+        void Lead(bool on, Vector3 at, string title)
+        {
+            if (on) { UI.QuestCompass.LeadAt = at; UI.QuestCompass.LeadTitle = title; UI.QuestCompass.Leading = true; leading = true; }
+            else if (leading) { UI.QuestCompass.Leading = false; leading = false; }
+        }
+
+        /// <summary>
+        /// Nyx's map of the Wildwood has nothing more to show once he's in the mountains (the user, 2026-11-16: "Nyx's
+        /// map, if it's no longer used, must go from the inventory"): it's left behind, on every arrival (so a save made
+        /// before this still loses it). The item's id stays.
+        /// </summary>
+        static void LeaveNyxMapBehind()
+        {
+            var hero = Hero.Current;
+            if (hero == null || !hero.TryGetComponent(out HeroInventory inv) || !Services.TryGet(out Items.GameDatabase db)) return;
+            var map = db.FindItem(Wildwood.WildwoodStory.MapItem);
+            if (map == null) return;
+            int n = inv.CountOf(map);
+            if (n > 0) inv.RemoveItems(map, n);
+        }
+
+        /// <summary>
+        /// Where the crossing wants him next (the user, 2026-11-16: "after the pack the arrow didn't come back"): up the
+        /// way to the next region; on the Snowfields to Emberfall, to Wren, to the old mine, back to Wren with the
+        /// medallion, and with Vaelor's map on up; on the high crossing to the far edge.
+        /// </summary>
+        bool NextStep(out Vector3 at, out string title)
+        {
+            at = Vector3.zero; title = null;
+            var region = ActiveRegion;
+            if (region == null) return false;
+            bool Pass(string name, out Vector3 where)
+            {
+                where = Vector3.zero;
+                foreach (var p in region.GetComponentsInChildren<RegionPass>(true)) if (p.toRegion > region.index) { where = p.transform.position; return true; }
+                return false;
+            }
+            bool Person(string id, out Vector3 where)
+            {
+                where = Vector3.zero;
+                foreach (var n in Npc.NpcBrain.All) if (n != null && n.isActiveAndEnabled && n.Definition != null && n.Definition.id == id) { where = n.transform.position; return true; }
+                return false;
+            }
+            switch (region.index)
+            {
+                case GreyspineStory.Foothills:
+                case GreyspineStory.HighPass:
+                    title = "The way up"; return Pass(title, out at);
+                case GreyspineStory.Plateau:
+                    if (!GreyspineStory.Has(GreyspineStory.ReachedEmberfall) || !GreyspineStory.Has(GreyspineStory.MetWren))
+                    {
+                        if (Person(GreyspineStory.WrenNpc, out at)) { title = GreyspineStory.Has(GreyspineStory.ReachedEmberfall) ? "Wren Morne" : "Emberfall"; return true; }
+                        foreach (var w in region.GetComponentsInChildren<ServicePoint>(true)) if (w.serviceId == ServicePoint.Fountain) { at = w.transform.position; title = "Emberfall"; return true; }
+                        return false;
+                    }
+                    if (GreyspineStory.Has(GreyspineStory.MapGiven)) { title = "The high crossing"; return Pass(title, out at); }
+                    if (GreyspineStory.Has(GreyspineStory.MineCleared) || HasAll(Medallion)) { title = "Wren Morne"; return Person(GreyspineStory.WrenNpc, out at); }
+                    foreach (var m in region.GetComponentsInChildren<MineEntrance>(true)) { at = m.transform.position; title = "The old mine"; return true; }
+                    return false;
+                default:
+                    foreach (var f in region.GetComponentsInChildren<FinalDescent>(true)) { at = f.transform.position; title = "The far edge"; return true; }
+                    return false;
+            }
+        }
+        static readonly string[] Medallion = { GreyspineStory.MedallionItem };
+
+        /// <summary>
+        /// A gold arrow to the pack (the user, 2026-11-16: "add an arrow to the pack too"): in the foothills, until it's
+        /// taken, while he carries no flint (without one he can't light a fire, and the cold higher up kills him).
+        /// </summary>
+        void TickPackArrow()
+        {
+            bool want = false;
+            if (Region == GreyspineStory.Foothills && ActiveRegion != null && !changing && !GreyspineStory.Has("ch8_found_" + StartPackId))
+            {
+                if (startPack == null)
+                    foreach (var f in ActiveRegion.GetComponentsInChildren<FoundItem>(true)) if (f.id == StartPackId) { startPack = f; break; }
+                want = startPack != null && startPack.gameObject.activeInHierarchy && !HasAll(Flint);
+            }
+            if (want) { Lead(true, startPack.transform.position, "A traveller's pack"); return; }
+            // then the crossing itself, while he follows it (from the first moment, once; J stops and starts it)
+            var s = GameSession.Current;
+            if (s == null || changing || Cinematics.Cutscene.Active || s.Quests.StateOf(GreyspineStory.QuestCrossing) != Quests.QuestState.Active) { Lead(false, Vector3.zero, null); return; }
+            if (!s.Flags.Has(ArrowTold))
+            {
+                s.Flags.Set(ArrowTold, true);
+                City.QuestWaypoint.SetTracked(GreyspineStory.QuestCrossing, true);
+                UIMessageEvent.Show("The gold arrow at the screen's edge points the way over the mountains. (J: click the quest to stop or start following it.)", new Color(1f, 0.85f, 0.45f));
+            }
+            if (City.QuestWaypoint.IsTracked(GreyspineStory.QuestCrossing) && NextStep(out var at, out var title)) Lead(true, at, title);
+            else Lead(false, Vector3.zero, null);
+        }
 
         void Update()
         {
+            if (Time.time >= nextPack) { nextPack = Time.time + 0.5f; TickPackArrow(); }
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 2f;
             // Bram's manifest: everything on it carried or worn

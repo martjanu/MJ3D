@@ -157,6 +157,8 @@ namespace Ashvale.World
         static string News(string npcId)
         {
             string town = TownName(SceneManager.GetActiveScene().name);
+            // Emberfall's people each have their own twenty tales, and tell one not told yet (2026-11-16)
+            if (town == "Emberfall") { string tale = Mountain.EmberfallTales.Next(npcId); if (tale != null) return tale; }
             var pool = town == "Ashvale" ? Ashvale : town == "Sunwell" ? Sunwell : town == "Saltreach" ? Saltreach : town == "Emberfall" ? Emberfall : town == "the camp" ? Camp : Vellmark;
             int day = GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.Day : 0;
             return pool[City.TownTalk.Hash(npcId + "/" + day) % pool.Length];

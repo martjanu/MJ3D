@@ -78,17 +78,19 @@ namespace Ashvale.EditorTools
         {
             var shapes = new[]
             {
-                new Shape { index = GreyspineStory.Foothills, y0 = 4f, y1 = 42f, ridge = 26f, wayAmp = 38f, wayFreq = 0.016f, wayPhase = 0.3f, wayX = -10f,
+                new Shape { index = GreyspineStory.Foothills, y0 = 4f, y1 = 42f, ridge = 26f,
                             snowLine = 75f, baseAltitude = 700f, southOpen = false, northOpen = true },
-                new Shape { index = GreyspineStory.HighPass, y0 = 6f, y1 = 62f, ridge = 36f, wayAmp = 46f, wayFreq = 0.02f, wayPhase = 1.9f, wayX = 5f,
+                new Shape { index = GreyspineStory.HighPass, y0 = 6f, y1 = 62f, ridge = 36f,
                             snowLine = 30f, baseAltitude = 1250f, southOpen = true, northOpen = true },
-                new Shape { index = GreyspineStory.Plateau, y0 = 10f, y1 = 34f, ridge = 30f, wayAmp = 20f, wayFreq = 0.018f, wayPhase = 0.9f, wayX = -15f,
+                new Shape { index = GreyspineStory.Plateau, y0 = 10f, y1 = 34f, ridge = 30f,
                             snowLine = -50f, baseAltitude = 1800f, southOpen = true, northOpen = true,
                             shelf = new Vector2(-15f, 15f), shelfR = 48f, shelfY = 24f },
-                new Shape { index = GreyspineStory.Crossing, y0 = 10f, y1 = 70f, ridge = 44f, wayAmp = 30f, wayFreq = 0.022f, wayPhase = 2.6f, wayX = 0f,
+                new Shape { index = GreyspineStory.Crossing, y0 = 10f, y1 = 70f, ridge = 44f,
                             snowLine = -50f, baseAltitude = 2400f, southOpen = true, northOpen = true,
                             walls = new[] { -30f, 60f }, wallH = 11f, dropNorth = true },
             };
+            // the way's line is the runtime table's (the map of the Greyspine draws the same one)
+            foreach (var sh in shapes) { var l = GreyspineWay.Of(sh.index); sh.wayX = l.x; sh.wayAmp = l.amp; sh.wayFreq = l.freq; sh.wayPhase = l.phase; }
             AddPonds(shapes);
             return shapes;
         }
@@ -192,6 +194,7 @@ namespace Ashvale.EditorTools
             if (sh.index == GreyspineStory.Plateau) { MineMouth(root.transform, sh, region); Lake(root.transform, sh, region); }
             Climbs(root.transform, sh);
             Winter(root.transform, sh);
+            Springs(root.transform, sh);
             var spawner = root.AddComponent<MountainSpawner>();
             spawner.enemyPrefab = AssetDatabase.LoadAssetAtPath<AI.EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
             spawner.packs = AnimalsFor(sh.index);
@@ -234,7 +237,7 @@ namespace Ashvale.EditorTools
                 var go = new GameObject(name); go.transform.SetParent(parent, false);
                 go.transform.localPosition = new Vector3(x, sh.HeightAt(x, z), z);
                 go.layer = interactLayer;
-                var c = go.AddComponent<SphereCollider>(); c.radius = 1.2f; c.center = Vector3.up * 0.8f; c.isTrigger = true;
+                var c = go.AddComponent<SphereCollider>(); c.radius = 1.2f; c.center = Vector3.up * 0.8f; c.isTrigger = false;
                 var cp = go.AddComponent<ClimbPoint>(); cp.needs = needs; cp.look = look; cp.doing = doing;
                 var marker = Kit("GK_SnowRock", go.transform, Vector3.zero, 0f, 0.6f, false);
                 return cp;
@@ -265,7 +268,7 @@ namespace Ashvale.EditorTools
                 var edge = new GameObject("The Far Edge"); edge.transform.SetParent(parent, false);
                 edge.transform.localPosition = new Vector3(ex, sh.HeightAt(ex, ez), ez);
                 edge.layer = interactLayer;
-                var ec = edge.AddComponent<SphereCollider>(); ec.radius = 2f; ec.center = Vector3.up; ec.isTrigger = true;
+                var ec = edge.AddComponent<SphereCollider>(); ec.radius = 2f; ec.center = Vector3.up; ec.isTrigger = false;
                 edge.AddComponent<FinalDescent>();
                 Kit("GK_IceRock", edge.transform, new Vector3(2.5f, 0f, 1f), 30f, 1f, false);
                 Kit("GK_SnowDrift", edge.transform, new Vector3(-2.5f, 0f, 1.5f), 0f, 1f, false);
@@ -361,7 +364,8 @@ namespace Ashvale.EditorTools
                 string kind = snowy ? (r < 0.45 ? "GK_SnowPine" : r < 0.65 ? "GK_SnowPineYoung" : r < 0.75 ? "GK_SnowDeadTree" : r < 0.83 ? "GK_SnowRock" : r < 0.9 ? "GK_SnowBoulder" : r < 0.95 ? "GK_IceRock" : "GK_SnowDrift")
                             : blighted ? (r < 0.45 ? "GK_WitheredTree" : r < 0.75 ? "GK_WitheredShrub" : r < 0.92 ? "GK_DeadGrass" : "FK_Rock")
                             : (r < 0.36 ? "FK_Pine" : r < 0.5 ? "FK_PineYoung" : r < 0.6 ? "GK_WitheredTree" : r < 0.75 ? "GK_DeadGrass" : r < 0.85 ? "GK_WitheredShrub" : r < 0.94 ? "FK_Rock" : "FK_Boulder");
-                if (Kit(kind, f, new Vector3(x, y - 0.1f, z), (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.45f) != null) n++;
+                var piece = Kit(kind, f, new Vector3(x, y - 0.1f, z), (float)rng.NextDouble() * 360f, 0.8f + (float)rng.NextDouble() * 0.45f);
+                if (piece != null) { n++; Fellable(piece); }
             }
         }
 

@@ -19,6 +19,10 @@ MonoBehaviour:
     chance: 1
     min: 1
     max: 1
+  - item: {fileID: 11400000, guid: 1ab6f350596027c4cbdb6ec8de7b0d9e, type: 2}
+    chance: 1
+    min: 2
+    max: 4
   gearChance: 0
   gearPool: []
   luck: 0

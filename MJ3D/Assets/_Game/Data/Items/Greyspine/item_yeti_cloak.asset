@@ -27,6 +27,7 @@ MonoBehaviour:
   canRollRarity: 0
   maxRarity: 2
   role: 0
+  bestAttribute: 0
   requirements: []
   bonuses: []
   damage: 0
@@ -34,11 +35,16 @@ MonoBehaviour:
   attackInterval: 1
   range: 1.4
   twoHanded: 0
+  bleedChance: 0
+  bleedPerSecond: 0
+  bleedSeconds: 0
   armor: 6
   maxDurability: 0
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
+  restoreHealthShare: 0
+  restoreManaShare: 0
   restoreHunger: 0
   overSeconds: 0
   teachesSkill: {fileID: 0}
@@ -67,3 +73,4 @@ MonoBehaviour:
   fishingRod: 0
   firestarter: 0
   cannotRemove: 0
+  curesFever: 0

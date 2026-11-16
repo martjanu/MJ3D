@@ -97,6 +97,7 @@ namespace Ashvale.EditorTools
                 var w = new GameObject("Warmth"); w.transform.SetParent(br.transform, false); w.AddComponent<WarmthSource>().radius = 3.2f;
             }
             for (int i = 0; i < 4; i++) { var at = Polar(36f, 140f + i * 40f); if (!NearWay(sh, c + at, 6f)) Piece("GK_Woodpile", root, at, Face(at, Vector3.zero), sh, c); }
+            ChopBlock(root, sh, c);
             EmberfallFolk(root, sh, c);
         }
 
@@ -133,7 +134,7 @@ namespace Ashvale.EditorTools
         {
             var go = new GameObject("Service " + id); go.transform.SetParent(parent, false);
             go.layer = interactLayer;
-            var col = go.AddComponent<SphereCollider>(); col.radius = 0.8f; col.center = Vector3.up * 0.6f; col.isTrigger = true;
+            var col = go.AddComponent<SphereCollider>(); col.radius = 0.8f; col.center = Vector3.up * 0.6f; col.isTrigger = false;
             var sp = go.AddComponent<ServicePoint>(); sp.serviceId = id; sp.range = range;
             return sp;
         }

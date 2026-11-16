@@ -70,5 +70,20 @@ MonoBehaviour:
     max: 1
     chance: 1
     always: 1
+  - item: {fileID: 11400000, guid: be98eb896b9c6fc48b1200b3aa95dc01, type: 2}
+    min: 6
+    max: 12
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: 34098dad816d6da43bc72d42d37e7be2, type: 2}
+    min: 6
+    max: 12
+    chance: 1
+    always: 1
+  - item: {fileID: 11400000, guid: bff17d45c4c29984088b462369316d55, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 1
   refreshDays: 3
   repairs: 0
