@@ -170,6 +170,32 @@ namespace Ashvale.UI
             }
         }
 
+        readonly List<RectTransform> pathDots = new List<RectTransform>();
+
+        /// <summary>The safe way over the bog, dotted in on the sheet once Ysbet has told him (the user, 2026-11-16: "the
+        /// eel-catcher draws the way on the map after the quest"): laid out again each time the map is opened.</summary>
+        void MarkBogPath()
+        {
+            foreach (var d in pathDots) if (d != null) Destroy(d.gameObject);
+            pathDots.Clear();
+            if (!WildTasks.Has(WildTasks.PathKnown)) return;
+            var path = WildwoodMap.SafePath;
+            for (int i = 0; i + 1 < path.Length; i++)
+            {
+                float len = (path[i + 1] - path[i]).magnitude; int n = Mathf.Max(1, Mathf.RoundToInt(len / 9f));
+                for (int k = 0; k <= n; k++)
+                {
+                    if (k == n && i + 2 < path.Length) continue;   // (the next leg begins with this corner)
+                    Vector2 q = Vector2.Lerp(path[i], path[i + 1], k / (float)n);
+                    var r = UIFactory.Rect("Bog Path", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ToMap(OnSheet(WildwoodStory.Marsh, new Vector3(q.x, 0f, q.y))), Vector2.one * 5f);
+                    var img = r.gameObject.AddComponent<RawImage>();
+                    img.texture = Texture2D.whiteTexture; img.color = new Color(0.62f, 0.1f, 0.07f, 0.95f); img.raycastTarget = false;
+                    r.SetSiblingIndex(guessMark.GetSiblingIndex());
+                    pathDots.Add(r);
+                }
+            }
+        }
+
         void Note(string text, Vector2 sheet)
         {
             var r = UIFactory.Rect("Note", mapRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), ToMap(sheet), new Vector2(360f, 44f));
@@ -184,6 +210,7 @@ namespace Ashvale.UI
             if (!HeroHasMap()) { Core.UIMessageEvent.Show("You have no map of the Wildwood."); return; }
             panel.gameObject.SetActive(true);
             MarkHidingPlaces();
+            MarkBogPath();
             nextDrift = 0f;
         }
 

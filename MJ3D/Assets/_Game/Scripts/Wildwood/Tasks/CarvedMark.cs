@@ -41,6 +41,7 @@ namespace Ashvale.Wildwood
             if (Found) { UIMessageEvent.Show(line, new Color(0.85f, 0.85f, 0.8f)); return; }
             WildTasks.Reach(WildTasks.QMarks, null);
             WildwoodStory.Mark(WildTasks.MarkPrefix + (int)sign);
+            WildWay.Now();   // the arrow moves on to the next mark at once
             Audio.AudioDirector.Play(Audio.SfxKind.Scratch, 0.7f, 0.8f, transform.position);   // his fingers over the cut stone
             int n = FoundCount;
             if (n >= Total) WildTasks.Finish(WildTasks.QMarks, WildTasks.MarksFound, line + " That's all four: wolf, moon, raven, eye. Now the plates at the hill will make sense.");

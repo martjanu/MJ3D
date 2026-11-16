@@ -36,7 +36,10 @@ namespace Ashvale.AI
         float slither;
         Quaternion tailBase = Quaternion.identity;
         Transform tail;
-        float phase, lunge;
+        float phase, lunge, bark;
+        /// <summary>A bark: the head and chest jerk up and forward, twice (a hound baying at him did it stock-still: the
+        /// user, 2026-11-16, "the dogs do no barking animation when they bark").</summary>
+        public void Bark() { bark = 1f; }
         bool dead;
         Vector3 bodyBase;
         Vector3 prev;
@@ -645,10 +648,13 @@ namespace Ashvale.AI
 
             if (tail != null && kind == CreatureKind.Scorpion) tail.localRotation = Quaternion.Euler(Mathf.Sin(phase * 0.5f) * 8f + rearE * 25f - lungeE * 50f, 0f, 0f);
             float bob = kind == CreatureKind.Ghost || kind == CreatureKind.Vulture || kind == CreatureKind.Bat ? Mathf.Sin(phase * 0.6f) * 0.15f : Mathf.Abs(Mathf.Sin(phase)) * 0.06f * stride + Mathf.Sin(phase * 0.5f) * 0.02f;
-            body.localPosition = bodyBase + Vector3.up * (bob + rearE * 0.08f) + Vector3.forward * (lungeE * 0.32f - rearE * 0.18f - fl * 0.12f);
+            // a bark: two quick jerks of the whole front, nose up
+            bark = Mathf.MoveTowards(bark, 0f, Time.deltaTime * 2.6f);
+            float barkE = bark > 0f ? Mathf.Abs(Mathf.Sin(bark * Mathf.PI * 2f)) * Mathf.Clamp01(bark * 2f) : 0f;
+            body.localPosition = bodyBase + Vector3.up * (bob + rearE * 0.08f + barkE * 0.07f) + Vector3.forward * (lungeE * 0.32f - rearE * 0.18f - fl * 0.12f + barkE * 0.14f);
 
             // the whole visual: nose up while rearing, nose down in the lunge, knocked back by a hit
-            float pitch = -rearE * 12f + lungeE * 10f - fl * 9f;
+            float pitch = -rearE * 12f + lungeE * 10f - fl * 9f - barkE * 16f;
             var sway = Quaternion.identity;
             if (kind == CreatureKind.Ghost) sway = Quaternion.Euler(0f, Mathf.Sin(phase * 0.4f) * 8f, Mathf.Sin(phase * 0.7f) * 5f);
             // snakes (and the crocodile, built as one) wind from side to side as they go, the body swinging off the line

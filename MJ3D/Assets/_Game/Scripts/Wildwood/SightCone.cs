@@ -43,7 +43,8 @@ namespace Ashvale.Wildwood
         {
             if (senses == null) { Destroy(gameObject); return; }
             var hero = Hero.Current;
-            bool show = hero != null && !senses.IsBody && senses.CurrentSight > 0.5f &&
+            // (a hound has no cone: it finds him by nose and ear, not by eye. The user, 2026-11-16)
+            bool show = hero != null && !senses.IsBody && senses.Kind != HunterKind.Hound && senses.CurrentSight > 0.5f &&
                         (hero.transform.position - senses.transform.position).sqrMagnitude <= ShowWithin * ShowWithin;
             if (mr.enabled != show) mr.enabled = show;
             if (!show) return;

@@ -23,7 +23,7 @@ namespace Ashvale.Wildwood
         public const float Rough = 14f;
 
         /// <summary>The tasks, in the order the wood sets them.</summary>
-        static readonly string[] Order = { WildTasks.QRiver, WildTasks.QPost, WildTasks.QBridge, WildTasks.QBarricade, WildTasks.QEel, WildTasks.QBog, WildTasks.QMarks, WildTasks.QBells };
+        static readonly string[] Order = { WildTasks.QRiver, WildTasks.QPost, WildTasks.QBridge, WildTasks.QBarricade, WildTasks.QEel, WildTasks.QBog, WildTasks.QMarks, WildTasks.QBells, WildwoodStory.QuestVillage };
 
         /// <summary>Where a task wants him (plain rule, for the tests): the region, the spot (its local x, z), what the
         /// arrow says, and whether it is only roughly there. False: nothing to point at (done, or a riddle he has to
@@ -61,21 +61,11 @@ namespace Ashvale.Wildwood
                     return true;
                 case WildTasks.QBog:
                     if (flag(WildTasks.BogCrossed)) return false;
-                    // to the first rag; in the bog itself the rags are the way (an arrow to the far side would walk him into it),
-                    // and once she has shown him the path the arrow goes from rag to rag along it (the user, 2026-11-15, at
-                    // the first rag by night in the rain, the next one fourteen metres off in the dark: "the arrow led me to
-                    // a spot and I don't understand what I am to do")
-                    region = WildwoodStory.Marsh;
-                    if (heroZ > WildwoodMap.BogSouth - RagStep * 0.5f && !float.IsNaN(heroX) && flag(WildTasks.PathKnown))
-                    {
-                        at = NextRag(new Vector2(heroX, heroZ)); title = "The next rag";
-                        // the last rag: on to firm ground beyond it (the task ends a few steps past the bog's edge)
-                        Vector2 end = WildwoodMap.SafePath[WildwoodMap.SafePath.Length - 1];
-                        if ((at - end).sqrMagnitude < 0.25f && (new Vector2(heroX, heroZ) - end).magnitude < RagStep) { at = end + new Vector2(0f, 14f); title = "Firm ground"; }
-                        return true;
-                    }
+                    // to the first rag; in the bog itself the dotted line on the ground is the way (BogTrail). For a day
+                    // the arrow went from rag to rag ahead of him: it never stood still, and flickered in his eyes (the
+                    // user, 2026-11-16). No arrow across: one to the far side would walk him into the bog
                     if (heroZ > WildwoodMap.BogSouth + 4f) return false;
-                    at = WildwoodMap.SafePath[0]; title = "The first rag"; return true;
+                    region = WildwoodStory.Marsh; at = WildwoodMap.SafePath[0]; title = flag(WildTasks.PathKnown) ? "The dotted trail" : "The first rag"; return true;
                 case WildTasks.QMarks:
                 {
                     // to each of Nyx's four marks in turn, the nearest one he has not found first (the user, 2026-11-15:
@@ -89,7 +79,29 @@ namespace Ashvale.Wildwood
                     return true;
                 }
                 case WildTasks.QBells:
-                    region = WildwoodStory.OldForest; at = WildwoodMap.DellSouth; title = "The dell"; return true;
+                {
+                    // to the nearest of Varek's cords not yet cut (the user, 2026-11-16: "the arrows show where the cords
+                    // are, and the stones to be turned, and the plates as well")
+                    if (flag(WildTasks.BellsDown)) return false;
+                    region = WildwoodStory.OldForest;
+                    int cord = -1, cut = 0; float bd = float.MaxValue;
+                    for (int i = 0; i < WildwoodMap.BellLines.Length; i++)
+                    {
+                        if (flag(WildTasks.BellPrefix + i)) { cut++; continue; }
+                        float d = Mathf.Abs(WildwoodMap.BellLines[i] - heroZ);
+                        if (d < bd) { bd = d; cord = i; }
+                    }
+                    if (cord < 0) return false;
+                    at = new Vector2(0f, WildwoodMap.BellLines[cord]); title = "Varek's bell cord (" + cut + " of " + WildwoodMap.BellLines.Length + " cut)";
+                    return true;
+                }
+                case WildwoodStory.QuestVillage:
+                    // the last arrow, and only when the old wood's tasks are done (the user, 2026-11-16: "the final arrow
+                    // will show only when the tasks are carried out"): the four plates, then the way in
+                    if (!flag(WildTasks.BellsDown) || !(flag(WildTasks.MarksFound) || flag(HiddenDoor.OpenFlag))) return false;
+                    region = WildwoodStory.OldForest; at = WildwoodMap.DoorHill;
+                    title = flag(HiddenDoor.OpenFlag) ? "The way in, to Nyx's people" : "The four plates at the hill";
+                    return true;
             }
             return false;
         }
@@ -145,33 +157,29 @@ namespace Ashvale.Wildwood
             return best;
         }
 
-        /// <summary>How far along the safe path the arrow points ahead of him (m).</summary>
-        public const float RagStep = 9f;
-
-        /// <summary>The next spot on the bog's safe path for a man standing at <paramref name="hero"/> (plain rule, for
-        /// the tests): the path's point nearest him, and <see cref="RagStep"/> metres further along it toward the far
-        /// side (never past its end).</summary>
-        public static Vector2 NextRag(Vector2 hero)
+        /// <summary>The old wood's main task as a list of things to do (plain rule, for the tests; the user, 2026-11-16:
+        /// "in the fourth region break the main quest down into a to-do list"): each with whether it is done. Null for
+        /// any other quest, and before he is in the old wood.</summary>
+        public static (bool done, string text)[] ToDo(string quest, int region, System.Func<string, bool> flag)
         {
-            var path = WildwoodMap.SafePath;
-            float best = float.MaxValue, bestAlong = 0f, along = 0f;
-            for (int i = 0; i + 1 < path.Length; i++)
+            if (quest != WildwoodStory.QuestVillage || region != WildwoodStory.OldForest) return null;
+            int marks = 0, cords = 0;
+            for (int i = 0; i < WildwoodMap.Marks.Length; i++) if (flag(WildTasks.MarkPrefix + i)) marks++;
+            for (int i = 0; i < WildwoodMap.BellLines.Length; i++) if (flag(WildTasks.BellPrefix + i)) cords++;
+            bool open = flag(HiddenDoor.OpenFlag);
+            bool allMarks = open || flag(WildTasks.MarksFound), allCords = flag(WildTasks.BellsDown);
+            return new[]
             {
-                Vector2 a = path[i], ab = path[i + 1] - a; float len = ab.magnitude;
-                float t = len < 0.001f ? 0f : Mathf.Clamp01(Vector2.Dot(hero - a, ab) / (len * len));
-                float d = (hero - (a + ab * t)).sqrMagnitude;
-                if (d < best) { best = d; bestAlong = along + t * len; }
-                along += len;
-            }
-            float want = Mathf.Min(along, bestAlong + RagStep), walked = 0f;
-            for (int i = 0; i + 1 < path.Length; i++)
-            {
-                float len = (path[i + 1] - path[i]).magnitude;
-                if (want <= walked + len || i + 2 == path.Length) return Vector2.Lerp(path[i], path[i + 1], len < 0.001f ? 1f : Mathf.Clamp01((want - walked) / len));
-                walked += len;
-            }
-            return path[path.Length - 1];
+                (allMarks, "Find Nyx's four marks in the wood (" + (allMarks ? WildwoodMap.Marks.Length : marks) + " of " + WildwoodMap.Marks.Length + ")"),
+                (allCords, "Cut Varek's bell cords across the dell (" + (allCords ? WildwoodMap.BellLines.Length : cords) + " of " + WildwoodMap.BellLines.Length + ")"),
+                (flag(WildwoodStory.VarekFled), "Get past Varek Thorne in the clearing"),
+                (open, "Turn the four plates at the hill: wolf, moon, raven, eye"),
+                (false, "Go in through the door in the hill"),
+            };
         }
+
+        /// <summary>The same, for the game as it stands.</summary>
+        public static (bool done, string text)[] ToDoNow(string quest) => GameSession.Current == null ? null : ToDo(quest, WildwoodStory.Region, WildTasks.Has);
 
         /// <summary>A rough spot's offset: the same for a task every time (it doesn't jump about), never the spot itself.</summary>
         public static Vector2 Off(string quest)
@@ -186,6 +194,11 @@ namespace Ashvale.Wildwood
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { next = 0f; leading = false; stepSaid.Clear(); }
+
+        /// <summary>Something the arrow depends on has just changed (a cord cut, a mark found, a thing picked up): it looks
+        /// again at once, not at its next third of a second (the user, 2026-11-16: "once I have taken one, it shows the
+        /// next place straight away").</summary>
+        public static void Now() { next = 0f; }
 
         /// <summary>The manager's tick: which arrow, if any.</summary>
         public static void Tick(WildwoodManager wm)
@@ -226,10 +239,10 @@ namespace Ashvale.Wildwood
                     if (!City.QuestWaypoint.IsTracked(q)) continue;
                     if (!Where(q, WildTasks.Has, id => WildTasks.Count(hero, id) > 0, heroZ, out int region, out Vector2 at, out string title, out bool rough, heroAt.x)) continue;
                     // at the bog's edge with her path known: said once, what the rags are for
-                    if (q == WildTasks.QBog && title == "The next rag" && !s.Flags.Has(ToldPrefix + "rags"))
+                    if (q == WildTasks.QBog && title == "The dotted trail" && heroZ > WildwoodMap.BogSouth - 20f && !s.Flags.Has(ToldPrefix + "trail"))
                     {
-                        s.Flags.Set(ToldPrefix + "rags", true);
-                        Core.UIMessageEvent.Show("Ysbet's red rags mark the one safe way over the bog. Walk from rag to rag: the gold arrow points to the next one. Step off the line and the bog takes you.", new Color(1f, 0.85f, 0.45f));
+                        s.Flags.Set(ToldPrefix + "trail", true);
+                        Core.UIMessageEvent.Show("Ysbet's red rags mark the one safe way over the bog, and a dotted line on the ground runs from rag to rag. Keep to the line: step off it and the bog takes you.", new Color(1f, 0.85f, 0.45f));
                     }
                     if (region < wm.Region) continue;
                     if (region > wm.Region)
@@ -240,7 +253,22 @@ namespace Ashvale.Wildwood
                         at = shape.exit; title = "The way north"; rough = false;
                     }
                     if (rough) at += Off(q);
-                    UI.QuestCompass.LeadAt = WildwoodGround.At(wm.ActiveRegion, at.x, at.y);
+                    Vector3 leadAt = WildwoodGround.At(wm.ActiveRegion, at.x, at.y);
+                    // a bell cord is cut at one of its posts: the arrow stands on the post nearest him of the nearest cord
+                    // not cut, to the step (the user, 2026-11-16: "the arrows must show the exact spot where the bells are
+                    // taken"); it stood on the middle of the cord, where a click does nothing and a step rings it
+                    if (q == WildTasks.QBells && region == wm.Region)
+                    {
+                        BellLine cord = null; float bd = float.MaxValue;
+                        foreach (var line in BellLine.All)
+                        {
+                            if (line == null || line.Cut) continue;
+                            float d = (line.PostNear(hero.transform.position) - hero.transform.position).sqrMagnitude;
+                            if (d < bd) { bd = d; cord = line; }
+                        }
+                        if (cord != null) leadAt = cord.PostNear(hero.transform.position);
+                    }
+                    UI.QuestCompass.LeadAt = leadAt;
                     UI.QuestCompass.LeadTitle = title;
                     found = true;
                     break;

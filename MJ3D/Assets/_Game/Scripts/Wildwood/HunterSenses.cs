@@ -448,6 +448,7 @@ namespace Ashvale.Wildwood
             if (Time.time < nextBark) return;
             nextBark = Time.time + Random.Range(1.1f, 1.9f);
             Audio.AudioDirector.Play(Audio.SfxKind.Bark, 1f, Random.Range(0.85f, 1.0f), transform.position);
+            BarkLook();
             AlertAround(transform.position, BayHeard, transform.position, this);
             if (!bayTold)
             {
@@ -522,11 +523,20 @@ namespace Ashvale.Wildwood
             Ai.Damageable.Kill();
         }
 
+        AI.CreatureVisual creature;
+        /// <summary>The hound is seen to bark as it is heard to.</summary>
+        void BarkLook()
+        {
+            if (creature == null) creature = GetComponentInChildren<AI.CreatureVisual>();
+            if (creature != null) creature.Bark();
+        }
+
         float nextBark;
         void Bark(float volume)
         {
             nextBark = Time.time + Random.Range(2.5f, 5f);
             Audio.AudioDirector.Play(Audio.SfxKind.Bark, volume, Random.Range(0.85f, 1.0f), transform.position);
+            BarkLook();
         }
 
         /// <summary>Someone is on the hero's heels (a hunter, not an animal, in a chase within <paramref name="within"/> m):

@@ -277,6 +277,12 @@ namespace Ashvale.Wildwood
             if (hero != null) hero.NoHealthRegen = HealthHeldBack(Search.Stars, StarTiers.On);
             WordGetsRound(hero);
             DellRefuge.Tick(this, hero);
+            // a star more: its own sound (two drum strokes; the user, 2026-11-16: "when the stars grow there seems to be
+            // a little tin-tin-tin sound; if that is for the stars, give them a sound of their own": that was Varek's
+            // bells, the stars had none below two)
+            int starsNow = StarTiers.On && Search != null ? Search.Stars : 0;
+            if (starsHeard >= 0 && starsNow > starsHeard && !changing && !Cinematics.Cutscene.Active) Audio.AudioDirector.Play(Audio.SfxKind.StarUp, 0.8f, 1f);
+            starsHeard = starsNow;
             Zone(hero);
             if (strandedCheckAt > 0f && Time.time >= strandedCheckAt) { strandedCheckAt = 0f; Unstrand(hero); }
             if (Ninth && Time.frameCount % 20 == 0) RiverByNight(s);
@@ -372,6 +378,7 @@ namespace Ashvale.Wildwood
         public int ZoneStamp { get; private set; }
         int zoneStars; float nextZone;
 
+        int starsHeard = -1;
         float strandedCheckAt;
 
         /// <summary>Is he out past the edge of the part of the wood he may walk (plain rule, for the tests)? The square

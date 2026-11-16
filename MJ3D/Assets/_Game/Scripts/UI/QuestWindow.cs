@@ -143,6 +143,11 @@ namespace Ashvale.UI
                     int req = QuestLog.Required(o);
                     if (req > 1 || o.kind == ObjectiveKind.Collect) sb.Append("  <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append('>').Append(l.Progress(q, i)).Append(" / ").Append(req).Append("</color>");
                     sb.Append('\n');
+                    // the old wood's main task, as the things still to be done there
+                    var todo = ok ? null : Wildwood.WildWay.ToDoNow(q.Def.id);
+                    if (todo != null)
+                        foreach (var step in todo)
+                            sb.Append(step.done ? "         <color=#8FD08F>✓  " : "         <color=#" + UIFactory.Hex(MenuStyle.TextSoft) + ">○  ").Append(step.text).Append("</color>\n");
                     // a "gather everything" objective spelled out as a to-do list
                     if (!ok && o.kind == ObjectiveKind.Flag && (o.key == Desert.TravelKitGate.OutfitFlag || o.key == Desert.Chapter2Story.ReadyFlag) && Player.Hero.Current != null)
                         foreach (var need in Desert.TravelKitGate.Checklist(Player.Hero.Current))

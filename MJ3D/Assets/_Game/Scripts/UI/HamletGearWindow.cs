@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Ashvale.Core;
 using Ashvale.Items;
 using Ashvale.Player;
+using Ashvale.Stats;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -68,18 +69,73 @@ namespace Ashvale.UI
             UIFactory.TopLeft(hint.rectTransform, 4f, 0f, 720f, 24f);
             float y = 34f;
             Heading(content, "Spellbooks (choose two)", y); y += 28f;
-            for (int i = 0; i < Books.Length; i++) { int k = i; bookButtons.Add(Pick(content, Name(Books[i]), 4f + (i % 2) * 362f, y + (i / 2) * 40f, 354f, () => ToggleBook(k))); }
+            for (int i = 0; i < Books.Length; i++)
+            {
+                int k = i;
+                var b = Pick(content, Name(Books[i]), 4f + (i % 2) * 362f, y + (i / 2) * 40f, 354f, () => ToggleBook(k));
+                b.gameObject.AddComponent<HoverTip>().text = () => BookTip(Books[k]);
+                bookButtons.Add(b);
+            }
             y += 92f;
             Heading(content, "A weapon (choose one)", y); y += 28f;
-            for (int i = 0; i < Weapons.Length; i++) { int k = i; weaponButtons.Add(Pick(content, Name(Weapons[i]), 4f + (i % 2) * 362f, y + (i / 2) * 40f, 354f, () => { weapon = k; Refresh(); })); }
+            for (int i = 0; i < Weapons.Length; i++)
+            {
+                int k = i;
+                var b = Pick(content, Name(Weapons[i]), 4f + (i % 2) * 362f, y + (i / 2) * 40f, 354f, () => { weapon = k; Refresh(); });
+                var wd = Def(Weapons[i]);
+                if (wd != null) b.gameObject.AddComponent<HoverTip>().item = new ItemInstance(wd, 1);
+                weaponButtons.Add(b);
+            }
             y += 92f;
             Heading(content, "Clothes (choose one kit)", y); y += 28f;
-            for (int i = 0; i < Outfits.Length; i++) { int k = i; outfitButtons.Add(Pick(content, OutfitNames[i], 4f, y + i * 40f, 720f, () => { outfit = k; Refresh(); })); }
+            for (int i = 0; i < Outfits.Length; i++)
+            {
+                int k = i;
+                var b = Pick(content, OutfitNames[i], 4f, y + i * 40f, 720f, () => { outfit = k; Refresh(); });
+                b.gameObject.AddComponent<HoverTip>().text = () => KitTip(k);
+                outfitButtons.Add(b);
+            }
             y += 128f;
             note = UIFactory.Text("Note", content, "", 15, new Color(1f, 0.85f, 0.6f), TextAnchor.MiddleLeft);
             UIFactory.TopLeft(note.rectTransform, 4f, y, 520f, 36f);
             confirm = UIFactory.Button("Confirm", content, "Take these", 18, Confirm);
             UIFactory.TopLeft((RectTransform)confirm.transform, 540f, y, 184f, 38f);
+        }
+
+        /// <summary>What a spellbook is (the user, 2026-11-16: "when I talk to the leader and it shows what I can take,
+        /// there must be a hover window that explains what the skills are, their stats and the rest"): the spell's own
+        /// card, as on the skill bar, for the hero as he stands.</summary>
+        static string BookTip(string id)
+        {
+            var d = Def(id);
+            if (d == null) return "";
+            if (d.teachesSkill == null) return "<b>" + d.displayName + "</b>" + (string.IsNullOrEmpty(d.description) ? "" : "\n<color=#C9BFA8>" + d.description + "</color>");
+            return SkillTooltip.Describe(d.teachesSkill, Hero.Current) + "\n<color=#A8A29A>A spellbook: read it from your bag to learn the spell for good.</color>";
+        }
+
+        /// <summary>What a kit is: each of its four pieces with its armour, what it adds, who it suits and what it asks.</summary>
+        static string KitTip(int k)
+        {
+            var sb = new System.Text.StringBuilder(512);
+            var hero = Hero.Current;
+            float armour = 0f;
+            foreach (var id in Outfits[k])
+            {
+                var d = Def(id);
+                if (d == null) continue;
+                var it = new ItemInstance(d, 1);
+                armour += it.Armor;
+                sb.Append("<b>").Append(d.displayName).Append("</b>");
+                if (it.Armor > 0f) sb.Append("  <color=#A8A29A>Armor ").Append(it.Armor.ToString("0.#")).Append("</color>");
+                sb.Append('\n');
+                if (d.bonuses != null) foreach (var b in d.bonuses) sb.Append("   ").Append(b).Append('\n');
+                if (d.requirements != null)
+                    foreach (var r in d.requirements)
+                        if (hero == null || !hero.Stats.Meets(r))
+                            sb.Append("   <color=#E07060>Requires ").Append(r.minimum).Append(' ').Append(StatInfo.Label(r.stat)).Append(hero != null ? "  (you have " + Mathf.FloorToInt(hero.Stats.Get(r.stat)) + ")" : "").Append("</color>\n");
+            }
+            sb.Append("\n<color=#C9BFA8>The whole kit: armor ").Append(armour.ToString("0.#")).Append("</color>");
+            return sb.ToString();
         }
 
         void Heading(RectTransform content, string text, float y)

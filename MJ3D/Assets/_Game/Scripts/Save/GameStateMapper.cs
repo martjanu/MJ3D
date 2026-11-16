@@ -41,6 +41,7 @@ namespace Ashvale.Save
             }
             d.dungeon = CaptureDungeon(dungeon);
             if (stats != null) d.statistics = stats.ToData();
+            d.wildHunt = Wildwood.SearchDirector.CaptureHunt() ?? new WildHuntData();
             return d;
         }
 

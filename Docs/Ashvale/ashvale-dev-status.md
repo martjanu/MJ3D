@@ -6142,3 +6142,66 @@ The walking lag with 150 people a region was measured with the profiler and mend
   only when he touched a plate or a mark), stands before the bells in `WildWay`'s order, and its arrow reads "Nyx's
   mark: the wolf / moon / raven / eye" for the nearest one not found (`WildWay.NearestMark`, tested); with all four
   it goes back to "The dell". With a copy of his save: raven (217 m off), then eye, and after the fourth the dell.
+
+## 2026-11-16: hounds, the bog's dotted trail, people per region, the old wood's arrows and list, Varek without a fight
+
+  - Hounds: no sight cone on the ground (`SightCone`: they find him by nose and ear); a bark is seen as well as heard
+    (`CreatureVisual.Bark`, two jerks of the head and chest, called where the bay and the bark sound).
+  - The bog: the arrow no longer goes from rag to rag ("it flickers in my eyes when it keeps changing place"). The
+    safe way is a dotted line on the ground from rag to rag (`BogTrail`, 261 pale dashes, unlit, laid on the ground;
+    made at run time once Ysbet has told him), and it is dotted in red on Nyx's map from then on (`NyxMap.MarkBogPath`).
+    The arrow leads to the bog's edge ("The dotted trail") and no further.
+  - People by day, per region: 60, 80, 150, 100; by night 32, 43, 80, 53 (`WildwoodBuilder.PeopleByDay/Night`, now per
+    region). The build's log: 60/32, 80/43, 150/79, 100/52.
+  - The old wood has eight springs (`WildwoodMap.OldSprings`).
+  - The old wood's arrows: Nyx's marks one by one, then Varek's cords one by one ("Varek's bell cord (n of 3 cut)"),
+    and only with both done the last one: "The four plates at the hill", then "The way in, to Nyx's people"
+    (`q_ch7_village` is now in `WildWay`'s order, last).
+  - Varek: his scene as before, then no fight in Chapter VII: he and his dog stand, he says he will not have it here,
+    the smoke, gone; the flag, the XP and the closing line as after the fight (`VarekFight.Withdraw`). Chapter IX's
+    roads keep the fight. The line is Claude's, for the user to correct.
+  - The old wood's main task in the log is a to-do list: marks (n of 4), cords (n of 3), Varek, the plates, the door
+    (`WildWay.ToDo`, drawn by `QuestWindow` under the objective).
+  - A star more on him has a sound of its own: two low drum strokes (`SfxKind.StarUp`, synthesised). The "tin tin tin"
+    he heard as the stars rose was Varek's bells; the stars had no sound below two, and a horn from two up.
+  - Played with a copy of his save: the list, 8 spring marks, 52 people by night, no cone on six hounds; the arrow
+    raven > ... > cord 0 > cord 1 > the plates; Varek's scene, no fight, fled, the refuge still on, no star; the
+    dotted trail seen on the ground by day in the rain. Not played: the bark seen, the star's sound heard, the path
+    on the map looked at, the plates turned.
+- **The hunt is saved with the game; the arrow stands on the very post** (the user, 2026-11-16: "if I save and come
+  back into the game the NPCs' places must be saved, not made anew: with a great many of them round me I can save and
+  load and that is that"; "the arrows must show the exact spot where the bells are taken, and once taken show the
+  next place at once"). (1) `SaveData.wildHunt` (new, optional: `WildHuntData`, `WildHunterData`): the region, its
+  marker count, each of the region's own (his marker and number, place, facing, leg of his round, health, down or
+  not) and the stars' searchers (kind, place, health). `SearchDirector.CaptureHunt` fills it on every save;
+  `GameSession.LoadGame` hands it over (`PendingHunt`) and `RegionBegan` uses it once: each man stands where he stood
+  and goes on with his leg, the downed stay away, the searchers are out again. Another region, an older save (region
+  0) or a scene rebuilt with other markers: the hunt begins as it always did. Wild animals, the guards at the exit and
+  who was chasing whom are not saved. With a copy of his save, at 4 stars: 64 places saved (59 of the region's own, 5
+  searchers); the first frame after the load 64 people out, every one on his saved place (worst 0.00 m). (2) The
+  bells' arrow stands on the post nearest him of the nearest cord not cut (`BellLine.PostNear`, `BellLine.All`): 0.00 m
+  from it; and `WildWay.Now()` (called when a cord is cut, a mark found, a thing picked up) has it look again at once:
+  two frames after a cut it stood on the next cord's post. (3) Asked to check: the old wood's eight springs all carry
+  their water mark (eight marks counted in play the same morning).
+- **A plate that stands right says so; the torches nearest him burn** (the user, 2026-11-16: "when I turn a plate,
+  give a message when each one is right"; "the NPCs use light sources when it is pitch black"). (1) `HiddenDoor.Turn`:
+  when a plate comes to its own sign, "The raven stands at the top of the third post, and something inside the post
+  clicks home. That one is right. (1 of 4)" and a soft click (`RightCount`, tested). With a copy of his save: one
+  turn of each plate gave the raven's line alone, as it should. (2) Every searcher has carried a torch all along, but
+  only six were real lights and they were the first six that asked, near or far, so men stood beside him in the dark
+  unlit. `HunterTorch`: the 16 nearest within 70 m, chosen four times a second (`Lit`, tested). At 01:00 with 18
+  torch-bearers set round him: 16 lit, all six within 30 m among them, the two unlit the farthest (61 m and more).
+  Noticed, not changed: the day's people do not go home when night falls while he is in the region (99 people out
+  at 01:00 in a game loaded by day; the night's number holds only when the region begins at night).
+- **Dusk and dawn change the watch; Maren's chests explain themselves** (the user, 2026-11-16: yes to "the day's
+  people go home at dusk while he is in the region"; and "when I talk to the leader and it shows what I can take,
+  there must be a hover window that explains what the skills are, their stats and the rest"). (1) `SearchDirector`:
+  the region's markers are kept, each party comes out through `SpawnParty`, and `Shifts` (once a second, Chapter VII)
+  sends a party home when its hour is over (they walk off and are gone once 45 m away and out of his sight) and
+  brings out the ones whose hour has come, four parties a second, where he cannot see them arrive (`OutNow`,
+  tested). In a fresh game on the road: 61 people at 08:00; at 22:00, 85 s on, 43 (36 of the region's own and 7 the
+  stars had sent: he stood at five stars); at 09:00, 50 s on, 76 (64 and 12). (2) `HoverTip` (new, UI: a tooltip for
+  anything that is not an item slot) on every choice in `HamletGearWindow`: a spellbook shows its spell's own card
+  (`SkillTooltip.Describe`: mana, damage or healing, range, cooldown, cast time, for the hero as he stands), a weapon
+  its item card, a kit its four pieces with armour, bonuses and what they ask, and the kit's armour in all. With a
+  copy of his save (he stands in the hamlet, the chests not yet opened): eleven tips, their texts read back, one seen.

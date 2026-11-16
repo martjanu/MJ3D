@@ -18,7 +18,9 @@ namespace Ashvale.EditorTools
     public static partial class WildwoodBuilder
     {
         /// <summary>How many people (hounds and beasts not counted) each of the four regions has by day, and by night.</summary>
-        public const int PeopleByDay = 150, PeopleByNight = 80;
+        /// (The user, 2026-11-16: "at most 60, 80, 150, 100 through the regions": the road, the pines, the fen, the old
+        /// wood; by night about half, as the fen's 150 went to 80.)
+        public static readonly int[] PeopleByDay = { 60, 80, 150, 100 }, PeopleByNight = { 32, 43, 80, 53 };
 
         /// <summary>Who searches by night too, and who only by day, region by region.</summary>
         static readonly HunterKind[][] NightKinds =
@@ -61,6 +63,7 @@ namespace Ashvale.EditorTools
         {
             if (index < WildwoodStory.Road || index > WildwoodStory.OldForest) return;
             int night = 0, dayOnly = 0;
+            int byDay = PeopleByDay[index - 1], byNight = PeopleByNight[index - 1];
             var taken = new List<Vector2>();
             foreach (var m in t.GetComponentsInChildren<PatrolMarker>(true))
             {
@@ -71,7 +74,7 @@ namespace Ashvale.EditorTools
             var rng = new System.Random(9100 + index * 77);
             float half = WildwoodMap.Half - 30f;
             int added = 0, alone = 0;
-            for (int tries = 0; tries < 30000 && night + dayOnly < PeopleByDay; tries++)
+            for (int tries = 0; tries < 30000 && night + dayOnly < byDay; tries++)
             {
                 var c = new Vector2((float)(rng.NextDouble() * 2 - 1) * half, (float)(rng.NextDouble() * 2 - 1) * half);
                 if ((c - s.start).magnitude < 70f) continue;   // nobody stands over him where he comes in
@@ -96,9 +99,9 @@ namespace Ashvale.EditorTools
                 foreach (var bad in CrowdNoGo) foreach (var q in pts) if ((int)bad.x == index && (q - new Vector2(bad.y, bad.z)).sqrMagnitude < 100f) noGo = true;
                 if (noGo) continue;
                 // whichever of the two (the night's searchers, the day's only) is behind its share gets this party
-                bool goesHome = night * (PeopleByDay - PeopleByNight) > dayOnly * PeopleByNight || night >= PeopleByNight;
+                bool goesHome = night * (byDay - byNight) > dayOnly * byNight || night >= byNight;
                 var pool = goesHome ? DayKinds[index - 1] : NightKinds[index - 1];
-                int size = Mathf.Min(PartySize(rng), PeopleByDay - night - dayOnly);
+                int size = Mathf.Min(PartySize(rng), byDay - night - dayOnly);
                 var group = new List<HunterKind>();
                 for (int i = 0; i < size; i++) group.Add(pool[rng.Next(pool.Length)]);
                 if (group.Contains(HunterKind.Tracker) && rng.NextDouble() < 0.35) group.Add(HunterKind.Hound);

@@ -38,12 +38,27 @@ namespace Ashvale.Wildwood
             }
         }
 
+        /// <summary>The lines of the part of the wood that is awake (for the arrow: <see cref="WildWay"/>).</summary>
+        public static readonly System.Collections.Generic.List<BellLine> All = new System.Collections.Generic.List<BellLine>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetAll() => All.Clear();
+        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
+        void OnDisable() => All.Remove(this);
+
+        /// <summary>The post of this line nearest to <paramref name="from"/>: where the cord is cut.</summary>
+        public Vector3 PostNear(Vector3 from)
+        {
+            if (a == null || b == null) return transform.position;
+            return (from - a.position).sqrMagnitude < (from - b.position).sqrMagnitude ? a.position : b.position;
+        }
+
         void Start() { if (cord != null) cord.SetActive(!Cut); }
 
         public void Interact(Hero hero)
         {
             if (Cut || hero == null || !hero.IsAlive) return;
             WildwoodStory.Mark(WildTasks.BellPrefix + id);
+            WildWay.Now();   // the arrow moves on to the next cord at once
             if (cord != null) cord.SetActive(false);
             Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.5f, 1.4f, InteractPoint);
             int down = 0;

@@ -89,13 +89,10 @@ namespace Ashvale.Tests
             Assert.AreNotEqual(WildwoodMap.Marks[0], wat);
             Assert.IsFalse(WildWay.Where(WildTasks.QMarks, f => f == WildTasks.MarksFound, none, 0f, out wr, out wat, out wt, out wrough, 0f));
             Assert.AreEqual(-1, WildWay.NearestMark(f => f.StartsWith(WildTasks.MarkPrefix), 0f, 0f));
-            // with her path known the arrow goes from rag to rag: a step further along the safe path, on it, never past its end
-            Assert.IsTrue(WildWay.Where(WildTasks.QBog, f => f == WildTasks.PathKnown, none, 6f, out wr, out wat, out wt, out wrough, -60f));
-            Assert.AreEqual("The next rag", wt);
-            Assert.Less(WildwoodMap.SafePathDistance(wat.x, wat.y), 0.1f);
-            Assert.AreEqual(WildWay.RagStep, (wat - WildwoodMap.SafePath[1]).magnitude, 0.2f, "from the path's second corner, a step along its third leg");
-            var pathEnd = WildwoodMap.SafePath[WildwoodMap.SafePath.Length - 1];
-            Assert.Less((WildWay.NextRag(pathEnd) - pathEnd).magnitude, 0.01f);
+            // with her path known the way over the bog is a dotted line on the ground: no arrow across, as before
+            Assert.IsFalse(WildWay.Where(WildTasks.QBog, f => f == WildTasks.PathKnown, none, 6f, out wr, out wat, out wt, out wrough, -60f));
+            Assert.IsTrue(WildWay.Where(WildTasks.QBog, f => f == WildTasks.PathKnown, none, -80f, out wr, out wat, out wt, out wrough, 0f)); Assert.AreEqual("The dotted trail", wt);
+            Assert.AreEqual(0, BogTrail.Dashes(0.2f)); Assert.AreEqual(1, BogTrail.Dashes(BogTrail.Dash)); Assert.AreEqual(42, BogTrail.Dashes(84f));
             // the task's line in the log moves on with it: speak to her, find the herb, bring it; done, the quest's own line
             StringAssert.Contains("Speak to the eel-catcher", WildWay.Step(WildTasks.QEel, "line", none, none));
             StringAssert.Contains("Find fenwort", WildWay.Step(WildTasks.QEel, "line", f => f == WildWay.HerbAsked, none));
@@ -129,6 +126,27 @@ namespace Ashvale.Tests
             Assert.IsTrue(DellRefuge.InDell(WildwoodStory.OldForest, WildwoodMap.DellSouth.y + 30f)); Assert.IsFalse(DellRefuge.InDell(WildwoodStory.OldForest, 0f));
             Assert.IsFalse(DellRefuge.InDell(WildwoodStory.Marsh, 300f));
             Assert.IsTrue(DellRefuge.Safe(true, 0, false)); Assert.IsFalse(DellRefuge.Safe(true, 1, false)); Assert.IsFalse(DellRefuge.Safe(true, 0, true)); Assert.IsFalse(DellRefuge.Safe(false, 0, false));
+            // the old wood's arrows: the nearest cord not cut, then nothing; the plates only with the marks and the bells done
+            Assert.IsTrue(WildWay.Where(WildTasks.QBells, none, none, 240f, out wr, out wat, out wt, out wrough, 0f));
+            Assert.AreEqual(WildwoodMap.BellLines[0], wat.y, 0.01f); StringAssert.Contains("0 of 3", wt);
+            Assert.IsTrue(WildWay.Where(WildTasks.QBells, f => f == WildTasks.BellPrefix + 0, none, 240f, out wr, out wat, out wt, out wrough, 0f));
+            Assert.AreEqual(WildwoodMap.BellLines[1], wat.y, 0.01f); StringAssert.Contains("1 of 3", wt);
+            Assert.IsFalse(WildWay.Where(WildTasks.QBells, f => f == WildTasks.BellsDown, none, 240f, out wr, out wat, out wt, out wrough, 0f));
+            Assert.IsFalse(WildWay.Where(WildwoodStory.QuestVillage, f => f == WildTasks.BellsDown, none, 240f, out wr, out wat, out wt, out wrough, 0f), "not before the marks");
+            Assert.IsTrue(WildWay.Where(WildwoodStory.QuestVillage, f => f == WildTasks.BellsDown || f == WildTasks.MarksFound, none, 240f, out wr, out wat, out wt, out wrough, 0f));
+            Assert.AreEqual(WildwoodMap.DoorHill, wat); StringAssert.Contains("plates", wt);
+            // its to-do list: five things, counted, only in the old wood
+            Assert.IsNull(WildWay.ToDo(WildwoodStory.QuestVillage, WildwoodStory.Marsh, none)); Assert.IsNull(WildWay.ToDo(WildTasks.QBells, WildwoodStory.OldForest, none));
+            var todo = WildWay.ToDo(WildwoodStory.QuestVillage, WildwoodStory.OldForest, f => f == WildTasks.MarkPrefix + 2 || f == WildTasks.BellsDown);
+            Assert.AreEqual(5, todo.Length); Assert.IsFalse(todo[0].done); StringAssert.Contains("1 of 4", todo[0].text); Assert.IsTrue(todo[1].done); StringAssert.Contains("3 of 3", todo[1].text);
+            // the saved hunt: a man's key tells his marker and his number apart, and an older save has none
+            Assert.AreNotEqual(SearchDirector.Key(3, 1), SearchDirector.Key(1, 3)); Assert.AreEqual(2, SearchDirector.Key(5, 2) % 64); Assert.AreEqual(5, SearchDirector.Key(5, 2) / 64);
+            Assert.AreEqual(0, new Ashvale.Save.SaveData().wildHunt.region);
+            Assert.AreEqual(4, HiddenDoor.RightCount(new[] { 0, 3, 2, 1 })); Assert.AreEqual(1, HiddenDoor.RightCount(new[] { 0, 0, 0, 0 })); Assert.AreEqual(0, HiddenDoor.RightCount(null));
+            Assert.AreEqual(5, HunterTorch.Lit(5)); Assert.AreEqual(HunterTorch.MaxLit, HunterTorch.Lit(60)); Assert.AreEqual(0, HunterTorch.Lit(0));
+            // dusk and dawn: a day party is out by day only, a night party by night only, the rest always
+            Assert.IsTrue(SearchDirector.OutNow(true, false, true)); Assert.IsFalse(SearchDirector.OutNow(true, false, false));
+            Assert.IsFalse(SearchDirector.OutNow(false, true, true)); Assert.IsTrue(SearchDirector.OutNow(false, true, false)); Assert.IsTrue(SearchDirector.OutNow(false, false, false));
             Assert.IsTrue(HidingMark.GivesWay(5f)); Assert.IsFalse(HidingMark.GivesWay(HidingMark.OneMarkWithin + 1f));
             Assert.AreEqual(0f, HunterPatrol.RingFor(0.5f, 100f));
             Assert.AreEqual(HunterPatrol.RingNear, HunterPatrol.RingFor(0f, 10f), 0.01f); Assert.AreEqual(HunterPatrol.RingFar, HunterPatrol.RingFor(1f, 10f), 0.01f);

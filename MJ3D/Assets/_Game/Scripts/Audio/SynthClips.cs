@@ -41,7 +41,9 @@ namespace Ashvale.Audio
         // people (2026-11-01, append only): the "hm?" of someone you click, a laugh nearby
         Greet, Laugh,
         // 2026-11-13 (append only), Chapter VII: a hunter's pea whistle (he has the hero in his torch's light)
-        Whistle
+        Whistle,
+        // 2026-11-16 (append only), Chapter VII: a star more on him (two low drum strokes, the second harder)
+        StarUp
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -298,6 +300,7 @@ namespace Ashvale.Audio
                 // a centipede: a dry rapid ticking
                 case SfxKind.Chitter: return Make("sfx_chitter", 0.4f, (d, r, rng) => { for (int k = 0; k < 14; k++) { float t = k * 0.026f + (float)rng.NextDouble() * 0.008f; NoiseBurst(d, r, rng, t, 0.012f, 0.5f, 0.0004f, 0.004f, 0.9f); Tone(d, r, t, 0.01f, 4200f, 0.12f, 0.0005f, 0.004f); } return d; });
                 // a dry cough: two hoarse bursts
+                case SfxKind.StarUp: return Make("sfx_star_up", 0.7f, (d, r, rng) => { Tone(d, r, 0f, 0.24f, 104f, 0.75f, 0.004f, 0.2f, 0, -1.5f); NoiseBurst(d, r, rng, 0f, 0.05f, 0.35f, 0.002f, 0.04f, 0.2f); Tone(d, r, 0.2f, 0.46f, 138f, 0.95f, 0.004f, 0.36f, 0, -1.2f); Tone(d, r, 0.2f, 0.3f, 207f, 0.3f, 0.004f, 0.24f, 0, -0.8f); NoiseBurst(d, r, rng, 0.2f, 0.06f, 0.45f, 0.002f, 0.05f, 0.2f); return d; });
                 case SfxKind.Whistle: return Make("sfx_whistle", 0.75f, (d, r, rng) => { double ph = 0.0; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float f = 2550f + 220f * Mathf.Sin(t * 2f * Mathf.PI * 30f) + 150f * Mathf.Clamp01(t / 0.08f); ph += 2.0 * System.Math.PI * f / r; float env = Mathf.Clamp01(t / 0.02f) * Mathf.Clamp01((0.75f - t) / 0.06f); d[i] += (float)System.Math.Sin(ph) * 0.42f * env + Noise(rng) * 0.03f * env; } return d; });
                 case SfxKind.Cough: return Make("sfx_cough", 0.6f, (d, r, rng) => { NoiseBurst(d, r, rng, 0f, 0.18f, 0.7f, 0.004f, 0.05f, 0.18f); Tone(d, r, 0f, 0.14f, 150f, 0.25f, 0.004f, 0.05f, 2, -1f); NoiseBurst(d, r, rng, 0.24f, 0.16f, 0.5f, 0.004f, 0.045f, 0.2f); Tone(d, r, 0.24f, 0.12f, 140f, 0.18f, 0.004f, 0.045f, 2, -1f); return d; });
                 // something hard dragged over stone: a gritty stroke

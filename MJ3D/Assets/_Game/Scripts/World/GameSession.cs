@@ -480,6 +480,7 @@ namespace Ashvale.World
             villageExitAtCamp = villageExit != null && data.villageExitAtCamp;
             Camp = data.hasCamp ? new Vector3(data.campX, data.campY, data.campZ) : (Vector3?)null;
             PitState = data.pit != null && data.pit.started ? data.pit : null;
+            Wildwood.SearchDirector.PendingHunt = data.wildHunt != null && data.wildHunt.region > 0 ? data.wildHunt : null;
             ApplyHeroState(data);
             ApplyChapterRules();
             Statistics.StartChapter(CurrentChapter(), Clock.Day, true);   // a save from before chapters were recorded: its chapter counts from here

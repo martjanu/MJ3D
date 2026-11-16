@@ -449,7 +449,9 @@ namespace Ashvale.Wildwood
         /// (to the ridges), and half the gap the path goes through (m).</summary>
         public const float DellScreenZ = 219f, DellScreenHalf = 96f, DellScreenGap = 3.2f;
         public static readonly Vector2[] DellMushrooms = { V(30f, 236f), V(40f, 242f), V(-48f, 232f) }, DellBerries = { V(22f, 231f), V(46f, 236f) };
-        public static readonly Vector2[] PineSprings = { V(-52f, -196f), V(62f, 96f) }, OldSprings = { V(60f, -170f), V(-60f, 150f), DellSpring };
+        public static readonly Vector2[] PineSprings = { V(-52f, -196f), V(62f, 96f) }, OldSprings = { V(60f, -170f), V(-60f, 150f), DellSpring,
+                                                                                                            // (eight in the old wood: the user, 2026-11-16, "many little springs in the fourth region")
+                                                                                                            V(-170f, -240f), V(200f, -70f), V(-190f, 20f), V(170f, 170f), V(46f, 30f) };
 
         /// <summary>A spring's pool, set into the ground as it lies there.</summary>
         static void Spring(Shape s, Vector2 at)

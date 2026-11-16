@@ -36,6 +36,7 @@ namespace Ashvale.Wildwood
         void OnEnable()
         {
             if (stakes != null) stakes.SetActive(WildTasks.Has(WildTasks.PathKnown));
+            ShowTrail();
             wake = Time.time + 2f;   // (the hero is put at the start a frame or two after the region wakes)
             if (spawned || eelCatcher == null || eelSpot == null) return;
             spawned = true;
@@ -52,6 +53,16 @@ namespace Ashvale.Wildwood
             if (s != null && s.Quests.StateOf(WildTasks.QBog) == Quests.QuestState.Unavailable) s.StartQuest(WildTasks.QBog);
             var me = FindFirstObjectByType<FenTasks>();
             if (me != null && me.stakes != null) me.stakes.SetActive(true);
+            if (me != null) me.ShowTrail();
+        }
+
+        BogTrail trail;
+        /// <summary>The dotted line along the safe path, once she has told him the way (Chapter VII).</summary>
+        void ShowTrail()
+        {
+            bool want = StarTiers.On && WildTasks.Has(WildTasks.PathKnown);
+            if (want && trail == null) trail = BogTrail.Make(region != null ? region : GetComponent<WildwoodRegion>());
+            if (trail != null && trail.gameObject.activeSelf != want) trail.gameObject.SetActive(want);
         }
 
         /// <summary>The bog takes him here (plain rule, for the tests): in the belt, and either off the path or not knowing it.</summary>

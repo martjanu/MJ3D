@@ -82,6 +82,16 @@ namespace Ashvale.Wildwood
             leg = 0;
         }
 
+        /// <summary>The leg of his round he is on (saved with the game).</summary>
+        public int Leg => leg;
+        /// <summary>A loaded game: he was making for this leg's end, and goes on to it (the round's next step takes him
+        /// there, as after any pause).</summary>
+        public void ResumeLeg(int saved)
+        {
+            if (route == null || route.Length == 0) return;
+            leg = (((saved - 1) % route.Length) + route.Length) % route.Length;
+        }
+
         public void SearchAround(Vector3 c, float startRadius = 8f)
         {
             center = c; radius = startRadius; searchSince = Time.time; Leaving = false;

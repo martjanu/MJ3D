@@ -80,7 +80,24 @@ namespace Ashvale.Wildwood
             turns[i] = (turns[i] + 1) % 4;
             plates[i].Show(turns[i], false);
             Audio.AudioDirector.Play(Audio.SfxKind.Lever, 0.6f, 1.1f, plates[i].transform.position);
-            if (Solved(turns)) StartCoroutine(Open());
+            if (Solved(turns)) { StartCoroutine(Open()); return; }
+            // a plate that stands right says so (the user, 2026-11-16: "when I turn a plate, give a message when each
+            // one is right"): its sign, its post, and how many of the four stand right now
+            if (TopSign(turns[i]) == Answer[i])
+            {
+                int right = RightCount(turns);
+                Core.UIMessageEvent.Show("The " + Answer[i].ToString().ToLowerInvariant() + " stands at the top of the " + Post[i] + " post, and something inside the post clicks home. That one is right. (" + right + " of " + Answer.Length + ")", new Color(0.75f, 0.92f, 0.75f));
+                Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.6f, 0.8f, plates[i].transform.position);
+            }
+        }
+
+        static readonly string[] Post = { "first", "second", "third", "fourth" };
+        /// <summary>How many of the plates stand right (plain rule, for the tests).</summary>
+        public static int RightCount(int[] turns)
+        {
+            int n = 0;
+            if (turns != null) for (int i = 0; i < turns.Length && i < Answer.Length; i++) if (TopSign(turns[i]) == Answer[i]) n++;
+            return n;
         }
 
         /// <summary>The gallery: the boulder back in the mouth, then it rolls again (its scene with it).</summary>

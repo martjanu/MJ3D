@@ -73,6 +73,10 @@ namespace Ashvale.Save
         public bool villageExitAtCamp;
         /// <summary>Rank points earned with no guild to verify them (Chapter II).</summary>
         public int pendingRankPoints;
+        /// <summary>Chapter VII: where the hunt stood when the game was saved (the user, 2026-11-16: "if I save and come
+        /// back into the game, the NPCs' places must be kept, not made anew": with a crowd round him a save and a load
+        /// sent them all home). Region 0 (an older save, or not in the Wildwood): the hunt begins as it always did.</summary>
+        public WildHuntData wildHunt = new WildHuntData();
         /// <summary>Chapter II: the pitched camp tent (one at a time).</summary>
         public bool hasCamp;
         public float campX, campY, campZ;
@@ -205,6 +209,27 @@ namespace Ashvale.Save
         public float ch2Seconds;
         /// <summary>Each chapter's own numbers, 0 (the Quiet Life) to XII (2026-10-31; empty in older saves).</summary>
         public ChapterStatsData[] chapters;
+    }
+
+    /// <summary>The Wildwood's hunt as it stood: the region's own people and the searchers the stars had sent.</summary>
+    [System.Serializable]
+    public class WildHuntData
+    {
+        /// <summary>The region it was saved in (0: nothing saved), and how many patrol markers that region had (a
+        /// rebuilt scene with other markers makes the list worthless: then the hunt begins afresh).</summary>
+        public int region, markers;
+        public List<WildHunterData> placed = new List<WildHunterData>();
+        public List<WildHunterData> searchers = new List<WildHunterData>();
+    }
+
+    /// <summary>One of the hunt: whose he is (his marker and his number in its party; for a searcher his kind), where he
+    /// stood and faced, which leg of his round he was on, how much of his health he had, and whether he was down.</summary>
+    [System.Serializable]
+    public class WildHunterData
+    {
+        public int marker, member, kind, leg;
+        public float x, y, z, yaw, health = 1f;
+        public bool down;
     }
 
     /// <summary>One chapter's record: the totals when it began, and what it came to when its card showed.</summary>

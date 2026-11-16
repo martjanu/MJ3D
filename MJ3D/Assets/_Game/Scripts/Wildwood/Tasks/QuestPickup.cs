@@ -62,6 +62,7 @@ namespace Ashvale.Wildwood
             if (Taken || hero == null || !hero.IsAlive) return;
             if (!WildTasks.Give(hero, itemId)) { UIMessageEvent.Warn("No room in your bag."); return; }
             WildwoodStory.Mark(KeyPrefix + id);
+            WildWay.Now();
             if (visual != null) visual.SetActive(false);
             if (glint != null) Destroy(glint.gameObject);
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.7f, 1f, transform.position);
