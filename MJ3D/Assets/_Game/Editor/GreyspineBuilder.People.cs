@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Dialogue;
 using Ashvale.Items;
 using Ashvale.Mountain;
@@ -71,15 +72,41 @@ namespace Ashvale.EditorTools
             var vmap = Item(GreyspineStory.VaelorMapItem, "Vaelor's Map", "His own drafts of the way over the high crossing: every wall, every safe drop marked in his small hand, and a line running on, down, west — to Ashvale.",
                             ItemCategory.Quest, "item_captain_compass", gold, 0, 0.1f, 1);
             vmap.shortLabel = "Q"; EditorUtility.SetDirty(vmap);
+            // what the ice axe and the crampons are made with (2026-11-17): from the golem, and from Wren
+            var shard = Item(EmberfallCrafts.HeartShard, "Heart-Crystal Shard", "A splinter of the crystal golem's heart, still faintly warm, harder than any steel. Odran can set it as the point of an ice axe or the teeth of crampons.",
+                             ItemCategory.Quest, "item_glow_crystal", new Color(0.7f, 0.4f, 0.95f), 0, 0.3f, 2);
+            shard.shortLabel = "Q"; EditorUtility.SetDirty(shard);
+            var irons = Item(EmberfallCrafts.MorneIrons, "Vaelor's Climbing Irons", "Two worn iron spikes on leather thongs: what Vaelor Morne climbed with as a boy. Old iron, well made; Odran can forge it into new gear.",
+                             ItemCategory.Quest, "item_iron_ore", new Color(0.55f, 0.5f, 0.45f), 0, 0.6f, 2);
+            irons.shortLabel = "Q"; EditorUtility.SetDirty(irons);
             Item(GreyspineStory.MountainMapItem, "Map of the Greyspine", "Bram Coldwater's map: the foothills, the pass, the Snowfields, the old mine and its levels, and the high crossing, shaded dark — \"where nobody goes in winter\".",
                  ItemCategory.Misc, "item_captain_compass", new Color(0.7f, 0.65f, 0.55f), 40, 0.1f, 1);
         }
 
         static void MakePeopleQuests()
         {
-            SideQuest(GreyspineStory.QuestManifest, "Bram's Manifest", "Bram Coldwater wrote you a list: everything a body needs to cross the high pass in winter and get down the far side alive. " +
-                      "Very warm clothes, an ice axe and crampons, rope and pitons, snow goggles. Emberfall's craftspeople make it all — bring them what it's made of.",
-                      GreyspineStory.BramNpc, GreyspineStory.ManifestDone, "Gather everything on the manifest", 400);
+            // the crossing's list: a main quest with a line to tick for each thing (the user, 2026-11-17: "a main quest like
+            // Chapter II's, a to-do list of what to gather"). Each line is a flag GreyspineManager sets when he carries or
+            // wears the thing; nothing is taken from him when it's done.
+            SideQuest(GreyspineStory.QuestManifest, "What the Crossing Takes", "Bram Coldwater, Emberfall's headman, says it plainly: without the gear you won't get over the high crossing, and you won't get down the far side. " +
+                      "Warm clothes from head to foot, the climbing gear, and firewood enough to keep a fire going up there. Hilde, Odran and Sefa make it — bring them what it's made of. " +
+                      "The ice axe and the crampons need more than iron: something as hard as the mine's golem, and old climbing iron.",
+                      GreyspineStory.BramNpc, GreyspineStory.ManifestDone, "Gather everything on the list", 400);
+            {
+                var q = AssetDatabase.LoadAssetAtPath<QuestDefinition>("Assets/_Game/Data/Quests/" + GreyspineStory.QuestManifest + ".asset");
+                QuestObjective Line(string item, string text) => new QuestObjective { kind = ObjectiveKind.Flag, key = EmberfallCrafts.GotFlag(item), count = 1, text = text };
+                q.main = true;
+                q.objectives = new[]
+                {
+                    Line(EmberfallCrafts.FurHat, "A fur hat (Hilde)"), Line(EmberfallCrafts.FurMittens, "Fur mittens (Hilde)"), Line(EmberfallCrafts.FurBoots, "Fur boots (Hilde)"),
+                    Line(EmberfallCrafts.FurCloak, "A fur cloak, or the yeti's (Hilde)"),
+                    Line(EmberfallCrafts.Rope, "A climbing rope (Sefa)"), Line(EmberfallCrafts.Goggles, "Snow goggles (Sefa)"), Line(EmberfallCrafts.Pitons, "Pitons (Odran)"),
+                    Line(EmberfallCrafts.IceAxe, "An ice axe (Odran: iron, a heart-crystal shard, old climbing irons)"),
+                    Line(EmberfallCrafts.Crampons, "Crampons (Odran: iron, a heart-crystal shard, old climbing irons)"),
+                    Line(EmberfallCrafts.Firewood, EmberfallCrafts.ManifestFirewood + " pieces of firewood (fell a tree, split the logs on the block)"),
+                };
+                EditorUtility.SetDirty(q);
+            }
             SideQuest(GreyspineStory.QuestMine, "The Silent Mine", "The old government mine above Emberfall is abandoned, but the metal for your gear is down there, and the refugees want to know what became of their people. " +
                       "Take a pickaxe and a light, and go down.", GreyspineStory.OdranNpc, GreyspineStory.MineCleared, "Reach the bottom of the old mine", 600);
             SideQuest(GreyspineStory.QuestMedallion, "Our Mother's Medallion", "Wren Morne's brother lost their mother's medallion deep in the mine, years ago, and never went back for it. Bring it to her.",
@@ -93,7 +120,7 @@ namespace Ashvale.EditorTools
                 N("first", "You're not from the mountains. Nobody from the mountains walks that tired. ...Where are you going?", true, new[] { C(NF, GreyspineStory.MetWren) },
                     Ch("Home. West, over the Greyspine.", "home")),
                 N("home", "Over the Greyspine? Not now you're not. The snow's come — the high crossing will kill you without the right gear. " +
-                    "There's an empty house by the west wall. It was my brother's. It's yours while you're here. The bed's dry, the hearth draws.", false, null,
+                    "The guest house is by the west wall: twenty-five a night, the village's rule, not mine. The bed's dry and the long hearth draws. It was my family's house, before my brother left.", false, null,
                     Ch("Thank you. Who's your brother?", "brother1", null, E(EffectKind.SetFlag, GreyspineStory.MetWren)),
                     Ch("Thank you.", null, null, E(EffectKind.SetFlag, GreyspineStory.MetWren))),
                 N("brother1", "Vaelor. Vaelor Morne. ...You've heard the name. Everyone has. Don't believe all of it. Go and get warm.", false, null,
@@ -109,7 +136,7 @@ namespace Ashvale.EditorTools
                 N("way", "Bram Coldwater's crossed it more than anyone alive — ask him what it takes. But the safe way down the far side... nobody knows that one. Nobody but my brother.", false, null,
                     Ch("Goodbye.", null)),
                 N("medallion", "...That's it. The flame and the runes. He wore it every day of his life until the mine took it. " +
-                    "Come with me. There's a room in his house you haven't seen.", false, null,
+                    "Come with me. There's a room under the guest house you haven't seen.", false, null,
                     Ch("Show me.", null, null, E(EffectKind.StartQuest, GreyspineStory.QuestMedallion), E(EffectKind.SetFlag, GreyspineStory.MedallionBrought), E(EffectKind.PlayCutscene, "c8_secret_room"))),
                 N("after", "Keep the medallion safe. When you find him, give it to him — he'll know it came from me.", true, new[] { C(F, GreyspineStory.MedallionBrought) },
                     Ch("I will.", null)));
@@ -119,12 +146,13 @@ namespace Ashvale.EditorTools
         {
             var NF = ConditionKind.FlagNotSet;
             return Graph("dlg_c8_bram",
-                N("hello", "Bram Coldwater. Forty winters on these mountains and most of my toes still on. You're the one going over? In winter? Ha.", true, null,
-                    Ch("What does it take to cross?", "manifest", new[] { C(NF, GreyspineStory.ManifestGiven) }),
+                N("hello", "Bram Coldwater. Forty winters on these mountains, most of my toes still on, and headman of Emberfall because nobody else would have it. What do you want of us?", true, null,
+                    Ch("I'm trying to get home. Over the mountains.", "manifest", new[] { C(NF, GreyspineStory.ManifestGiven) }),
                     Ch("Tell me about the mine.", "mine"),
                     Ch("Goodbye.", null)),
-                N("manifest", "Here — I'll write it down for you. Fur from head to foot, a cloak worth the name. An ice axe and crampons for the walls. " +
-                    "Rope and pitons for the drops. Goggles for when the wind turns white. Hilde, Odran and Sefa make it all — bring them the makings and a few coins.", false, null,
+                N("manifest", "Then hear it from the man who answers for this village: without the gear you will not get over the high crossing, and you will not get down the far side. " +
+                    "Fur from head to foot. An ice axe and crampons for the walls, rope and pitons for the drops, goggles for when the wind turns white. And firewood on your back, a dozen pieces: nothing burns up there but what you carry. " +
+                    "I'll write it down. Hilde, Odran and Sefa make it all — bring them the makings and a few coins.", false, null,
                     Ch("Thank you.", null, null, E(EffectKind.SetFlag, GreyspineStory.ManifestGiven), E(EffectKind.StartQuest, GreyspineStory.QuestManifest))),
                 N("mine", "The government dug violet crystal out of that hill for twenty years. Sent people down to do it — ours, and prisoners in chains. " +
                     "The stuff poisoned the streams, killed the trees. Then it ran out, and they left. The metal's still down there, if you've the nerve. And have Sefa make you a miner's chart first — those tunnels go on for miles, and they all look the same.", false, null,
@@ -150,7 +178,7 @@ namespace Ashvale.EditorTools
             var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
             sh.id = TraderShop; sh.shopName = "Gerd's Goods"; sh.keeper = "Gerd Ashby";
             sh.greeting = "Everything comes up the mountain on someone's back, so nothing's cheap. Pickaxes, lamps, oil, bread.";
-            sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = false;
+            sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = true;   // (clothes and tools wear now: he mends them, 2026-11-17)
             var stock = new System.Collections.Generic.List<Economy.StockEntry>();
             foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 3, 6), (FlintItem, 1, 2),
                                                  ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), (EmberfallCrafts.WoolCap, 1, 1), (EmberfallCrafts.WoolCloak, 1, 1), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
@@ -207,7 +235,7 @@ namespace Ashvale.EditorTools
             var defs = new[]
             {
                 NpcDef(GreyspineStory.WrenNpc, "Wren Morne", "Vaelor's younger sister", "V5_wren", Wren()),
-                NpcDef(GreyspineStory.BramNpc, "Bram Coldwater", "Mountain guide", "V5_ww_traveller", Bram()),
+                NpcDef(GreyspineStory.BramNpc, "Bram Coldwater", "Headman of Emberfall, mountain guide", "V5_ww_traveller", Bram()),
                 NpcDef(GreyspineStory.HildeNpc, "Hilde Varn", "Furrier", "V5_commoner_f", Crafter("dlg_c8_hilde", EmberfallCrafts.Furrier,
                     "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram, bear — and if you're mad enough, yeti.")),
                 NpcDef(GreyspineStory.OdranNpc, "Odran Kell", "Smith", "V5_smith", Crafter("dlg_c8_odran", EmberfallCrafts.Smith,
@@ -223,21 +251,61 @@ namespace Ashvale.EditorTools
                     "Two years I dug in that mine. Chains on my ankles, crystal dust in my lungs.",
                     "When the vein ran dry they blew the deep shafts and walked away. Some of us were still down there. I want to know what happened to them. If you go down... look for them.")),
             };
+            // where each works by day (the traders inside their tents, behind the counter)
+            Vector3 Tent(int i) => Polar(TentRadius + 0.35f, TentDegrees[i]);
             Vector3[] at =
             {
-                Polar(18f, 186f) + new Vector3(2.5f, 0f, 0f),   // Wren, by his house
-                Polar(6f, 60f), Polar(13f, 205f), Polar(16f, 112f), Polar(13f, 275f), Polar(26f, 100f), Polar(13f, 240f),
-                Polar(11f, 0f), Polar(11f, 175f),
+                Polar(18f, 186f) + new Vector3(2.5f, 0f, 0f),   // Wren, in front of the guest house
+                Polar(6f, 60f),                                  // Bram, on the square
+                Tent(0),                                         // Hilde, the furrier's tent
+                Polar(16f, 112f),                                // Odran, at the smithy
+                Tent(2),                                         // Sefa, the gear-maker's tent
+                Polar(26f, 100f),                                // Ilvane, at the tower's foot
+                Tent(1),                                         // Gerd, the trader's tent
+                Polar(11f, 0f), Polar(11f, 175f),                // Tomas and Agna, by the braziers
+            };
+            Npc.NpcSpot Place(string id, Vector3 p, float yaw, string name)
+            {
+                var sp = new GameObject(name).AddComponent<Npc.NpcSpot>(); sp.transform.SetParent(root, false);
+                sp.transform.localPosition = new Vector3(p.x, sh.HeightAt(c.x + p.x, c.z + p.z) - c.y, p.z);
+                sp.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                sp.id = id;
+                return sp;
+            }
+            // the two braziers on the square: where people warm up in the evening, and on a bitter morning
+            foreach (var (id, deg) in new[] { (EmberfallPeople.FireA, 0f), (EmberfallPeople.FireB, 180f) })
+            {
+                var p = Polar(12.5f, deg); if (NearWay(sh, c + p, 3f)) p = Polar(7f, deg + 40f);
+                var fire = Place(id, p + (Vector3.zero - p).normalized * 1.6f, Face(Vector3.zero, p), "By the Brazier " + id);
+                fire.spread = 1.8f;
+            }
+            // whose home is which house (an index into the homes built, in the plan's order); Ilvane's is the tower
+            int[] homeOf = { 0, 2, 1, 6, 5, -1, 3, 4, 4 };
+            string[] houseNames = { "Wren's house", "Bram's house", "Hilde's house", "Odran's house", "Sefa's house", "the tower", "Gerd's house", "the refugees' hall", "the refugees' hall" };
+            // each one's day: work, the brazier at dusk, home for the night (hours: work, fire, home)
+            (float work, float fire, float home, string fireId, string doing)[] days =
+            {
+                (7f, 19f, 22f, EmberfallPeople.FireA, "waiting by the guest house"), (7f, 17f, 20f, EmberfallPeople.FireB, "watching the pass from the square"),
+                (8f, 18f, 21f, EmberfallPeople.FireA, "sewing in her tent"), (6f, 19f, 21f, EmberfallPeople.FireB, "at the forge"),
+                (8f, 18f, 21f, EmberfallPeople.FireB, "splicing rope in her tent"), (9f, 17f, 17f, EmberfallPeople.FireA, "at the tower's door"),
+                (8f, 19f, 22f, EmberfallPeople.FireA, "minding his tent"), (7f, 16f, 20f, EmberfallPeople.FireA, "carrying wood"), (8f, 16f, 20f, EmberfallPeople.FireB, "mending by the fire"),
             };
             var spots = new Transform[defs.Length];
             for (int i = 0; i < defs.Length; i++)
             {
                 var p = at[i];
                 if (NearWay(sh, c + p, 3f)) p = Polar(8f, 30f + i * 40f);
-                var sp = new GameObject("Spot " + defs[i].displayName).transform; sp.SetParent(root, false);
-                sp.localPosition = new Vector3(p.x, sh.HeightAt(c.x + p.x, c.z + p.z) - c.y, p.z);
-                sp.localRotation = Quaternion.Euler(0f, Face(p, Vector3.zero), 0f);
-                spots[i] = sp;
+                var work = Place(EmberfallPeople.WorkSpot(i), p, Face(p, Vector3.zero), "Spot " + defs[i].displayName);
+                spots[i] = work.transform;
+                Vector3 door = homeOf[i] < 0 || homeDoors.Count == 0 ? towerDoor : homeDoors[homeOf[i] % homeDoors.Count];
+                var home = Place(EmberfallPeople.HomeSpot(i), door, Face(door, Vector3.zero), "Home " + defs[i].displayName);
+                home.home = true; home.houseName = houseNames[i];
+                var d = days[i];
+                var day = new List<ScheduleEntry> { new ScheduleEntry { startHour = d.work, spot = EmberfallPeople.WorkSpot(i), activity = d.doing } };
+                if (d.fire < d.home) day.Add(new ScheduleEntry { startHour = d.fire, spot = d.fireId, activity = "warming up at the brazier" });
+                day.Add(new ScheduleEntry { startHour = d.home, spot = EmberfallPeople.HomeSpot(i), activity = "at home, in " + houseNames[i] });
+                defs[i].schedule = day.ToArray();
+                EditorUtility.SetDirty(defs[i]);
             }
             var people = root.gameObject.AddComponent<EmberfallPeople>();
             var so = new SerializedObject(people);

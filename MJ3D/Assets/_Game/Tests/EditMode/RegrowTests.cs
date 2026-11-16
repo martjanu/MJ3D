@@ -57,5 +57,29 @@ namespace Ashvale.Tests
             s.Regrow(2, 20, true);
             Assert.AreEqual(3, s.Floor(2).killed.Count);
         }
+            [Test]
+        public void TheMinesDead_ComeBackOverThreeDays_NotOnComingDownAgain()
+        {
+            var s = new DungeonState(42, 4);
+            s.OnEnter(1, 30);
+            for (int id = 0; id < 30; id++) s.MarkKilled(1, id, 5);
+            s.RegrowOver(1, 5, 3);
+            Assert.AreEqual(30, s.Floor(1).killed.Count, "down again the same day: nothing is back");
+            s.RegrowOver(1, 6, 3);
+            Assert.AreEqual(20, s.Floor(1).killed.Count, "a day on: a third are back");
+            s.RegrowOver(1, 6, 3);
+            Assert.AreEqual(20, s.Floor(1).killed.Count, "a second trip that day brings no more");
+            s.RegrowOver(1, 7, 3);
+            Assert.AreEqual(10, s.Floor(1).killed.Count, "two days: two thirds");
+            s.RegrowOver(1, 8, 3);
+            Assert.AreEqual(0, s.Floor(1).killed.Count, "three days: all of them");
+            // away for the three days: all back at once; and a fresh kill starts its own three days
+            for (int id = 0; id < 30; id++) s.MarkKilled(1, id, 10);
+            s.RegrowOver(1, 14, 3);
+            Assert.AreEqual(0, s.Floor(1).killed.Count);
+            s.MarkKilled(1, 4, 14);
+            s.RegrowOver(1, 15, 3);
+            Assert.AreEqual(0, s.Floor(1).killed.Count, "one dead, a day on: it is back (a third, rounded up)");
+        }
     }
 }

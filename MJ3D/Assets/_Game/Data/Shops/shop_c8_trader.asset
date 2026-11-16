@@ -86,4 +86,4 @@ MonoBehaviour:
     chance: 1
     always: 1
   refreshDays: 3
-  repairs: 0
+  repairs: 1

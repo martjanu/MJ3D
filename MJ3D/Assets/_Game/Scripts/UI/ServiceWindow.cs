@@ -97,7 +97,8 @@ namespace Ashvale.UI
             if (e.serviceId != ServicePoint.Inn && e.serviceId != City.VellmarkStory.InnService && e.serviceId != ServicePoint.Hearth && e.serviceId != ServicePoint.Campfire && e.serviceId != ServicePoint.SquareFire && e.serviceId != ServicePoint.Fountain && e.serviceId != ServicePoint.LighthouseCot && e.serviceId != Desert.CampTent.ServiceId && e.serviceId != Voyage.VoyageManager.BunkService
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService && e.serviceId != Ghost.EzraLife.FeedService
                 && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService
-                && e.serviceId != Mountain.MadeCampfire.Service && e.serviceId != Mountain.MountainSpring.Service) return;
+                && e.serviceId != Mountain.MadeCampfire.Service && e.serviceId != Mountain.MountainSpring.Service
+                && e.serviceId != Mountain.GreyspineStory.HouseBedService && e.serviceId != Mountain.MadeCampfire.LightService) return;   // (the bed's window had a case below but was never let in here: it never opened, 2026-11-17)
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -150,7 +151,7 @@ namespace Ashvale.UI
                 case ServicePoint.Hearth:
                     Title.text = "Hearth";
                     description.text = Mountain.GreyspineManager.Current != null
-                        ? "The hearth of the house Emberfall gave you. Its fire keeps the cold out of the room, and you can cook over it."
+                        ? "The guest house's long hearth, a fire pit down the middle of the hall. It keeps the cold out, and anyone may cook over it."
                         : "The inn's big fireplace. Tobin lets guests cook here.";
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
@@ -188,6 +189,21 @@ namespace Ashvale.UI
                                        (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
                     actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => { if (Desert.WaterSource.DrinkHere(hero, where)) { } } });
                     actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, where) });
+                    break;
+                }
+                case Mountain.MadeCampfire.LightService:
+                {
+                    // Chapter VIII: the flint struck: what is the fire built of?
+                    var pack = hero.GetComponent<HeroInventory>();
+                    Title.text = "Build a Fire";
+                    description.text = "Flint and steel in your hand. What do you build the fire of? Split firewood burns long; sticks are soon gone.";
+                    foreach (var (firewood, sticks) in Mountain.MadeCampfire.Recipes)
+                    {
+                        int fw = firewood, st = sticks;
+                        string wood = (fw > 0 ? fw + (fw == 1 ? " piece of firewood" : " pieces of firewood") : "") + (fw > 0 && st > 0 ? " and " : "") + (st > 0 ? st + " sticks" : "");
+                        int minutes = Mathf.RoundToInt(Mountain.MadeCampfire.BurnFor(fw, st) / 60f * 2f);
+                        actions.Add(new Action { label = wood + " (burns " + (minutes / 2f).ToString("0.#") + " min)", enabled = pack != null && pack.CanBuild(fw, st), run = () => { if (pack.LightCampfireWith(fw, st)) Close(); } });
+                    }
                     break;
                 }
                 case Mountain.MadeCampfire.Service:
@@ -339,14 +355,21 @@ namespace Ashvale.UI
                 }
                 case Mountain.GreyspineStory.HouseBedService:
                 {
-                    // Chapter VIII: his own bed in the house Emberfall gave him (warm, safe; it saves)
-                    Title.text = "Your Bed";
-                    description.text = "A straw mattress under two thick blankets, the hearth ticking as it cools. Up here, a roof and a fire are everything.\nSleeping here is safe and saves.";
+                    // Chapter VIII: a bed in Emberfall's guest house, paid for by the night (warm, safe; it saves)
+                    int fee = Mountain.GreyspineStory.GuestHouseFee;
+                    Title.text = "A Bed for the Night";
+                    description.text = "A box bed against the logs: straw, two blankets and a white fur, the long hearth ticking in the middle of the hall.\n" +
+                                       "A night costs " + fee + " g, left in the bowl by the door. Sleeping here is safe and saves." + (rest.Gold < fee ? "\n<color=#FF9A80>You haven't the gold. A fire of your own outside the wall costs nothing.</color>" : "");
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     bool night = HeroRest.IsNightHour(now);
                     Vector3 at = openedAt;
-                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), true, (h, nap) => rest.SleepHidden(at, h, true,
-                        "You pull the blankets up to your chin and listen to the wind...", "You wake warm. Outside, the mountains are white."));
+                    ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), rest.Gold >= fee, (h, nap) =>
+                    {
+                        if (rest.Gold < fee) { Core.UIMessageEvent.Warn("A night here costs " + fee + " g."); return false; }
+                        bool slept = rest.SleepHidden(at, h, true, "You leave " + fee + " g in the bowl, pull the blankets up to your chin and listen to the wind...", "You wake warm. Outside, the mountains are white.");
+                        if (slept) hero.GetComponent<HeroInventory>().Bag.SpendGold(fee);
+                        return slept;
+                    });
                     break;
                 }
                 case Voyage.VoyageManager.BunkService:

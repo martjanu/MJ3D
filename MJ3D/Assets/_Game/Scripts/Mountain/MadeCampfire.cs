@@ -15,7 +15,16 @@ namespace Ashvale.Mountain
     /// </summary>
     public class MadeCampfire : MonoBehaviour, IInteractable
     {
-        public const float BurnSeconds = 240f, DieSeconds = 12f;
+        /// <summary>How long it burns: three sticks are soon gone, split firewood lasts (the user, 2026-11-17).</summary>
+        public const float StickBurnSeconds = 150f, FirewoodBurnSeconds = 480f, DieSeconds = 12f;
+        /// <summary>The window he chooses his fire in when he strikes the flint.</summary>
+        public const string LightService = "c8_light_fire";
+        /// <summary>What a fire can be built of: (pieces of firewood, sticks), the longest-burning first.</summary>
+        public static readonly (int firewood, int sticks)[] Recipes = { (2, 0), (1, 2), (0, 3) };
+        /// <summary>How long a fire of this wood burns: a stick 50 s, a piece of firewood 240 s.</summary>
+        public static float BurnFor(int firewood, int sticks) => firewood * (FirewoodBurnSeconds / 2f) + sticks * (StickBurnSeconds / 3f);
+        /// <summary>This fire's own burning time, set when it's lit.</summary>
+        public float BurnSeconds = StickBurnSeconds;
         /// <summary>A sleep by it: two hours at a time (tiredness only comes off with sleep in the mountains).</summary>
         public const float SleepHours = 2f;
         const string PrefabPath = "Mountain/MadeCampfire";
@@ -40,13 +49,14 @@ namespace Ashvale.Mountain
         public bool CanInteract => !dying;
 
         /// <summary>A new fire on the ground at <paramref name="at"/>.</summary>
-        public static MadeCampfire Light(Vector3 at)
+        public static MadeCampfire Light(Vector3 at, float burnSeconds = StickBurnSeconds)
         {
             var prefab = Resources.Load<GameObject>(PrefabPath);
             var go = prefab != null ? Instantiate(prefab) : new GameObject("Campfire");
             go.transform.SetPositionAndRotation(at, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
             var fire = go.GetComponent<MadeCampfire>();
             if (fire == null) fire = go.AddComponent<MadeCampfire>();
+            fire.BurnSeconds = burnSeconds;
             return fire;
         }
 

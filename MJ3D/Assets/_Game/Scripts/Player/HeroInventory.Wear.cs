@@ -81,6 +81,18 @@ namespace Ashvale.Player
         {
             var s = World.GameSession.Current;
             if (s == null || s.Clock == null || World.TitleScene.Active || Gear == null) return;
+            // a save from when a light could be held beside a two-handed weapon: the light goes back into the pack
+            if (Gear.TwoHandsFull && Gear[WornSlot.OffHand] != null && UI.HandsOverride.Current == null)
+            {
+                var off = Gear.Unequip(WornSlot.OffHand);
+                if (off != null)
+                {
+                    hero.Stats.RemoveModifiersFrom(off);
+                    if (Add(off) <= 0) Interaction.DroppedPile.Drop(transform.position, transform.forward, off);
+                    Core.UIMessageEvent.Show("Both hands are on your weapon: you put away " + off.Name + ".", new Color(0.85f, 0.8f, 0.7f));
+                    OnContentsChanged();
+                }
+            }
             double now = s.Clock.TotalMinutes;
             if (lastWearMinutes < 0 || now < lastWearMinutes) { lastWearMinutes = now; return; }
             double dm = now - lastWearMinutes;

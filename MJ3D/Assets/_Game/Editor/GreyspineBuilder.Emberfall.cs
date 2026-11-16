@@ -16,6 +16,13 @@ namespace Ashvale.EditorTools
     {
         public const float VillageRadius = 44f;
         static int wallLayer, interactLayer;
+        static readonly Vector3 LonghouseSolid = new Vector3(11.4f, 7f, 6.9f), HallSolid = new Vector3(8.9f, 6.4f, 6.4f);
+        /// <summary>Set while the village is built: the doors of its homes and of the tower (local to the square), for the people's nights.</summary>
+        static readonly List<Vector3> homeDoors = new List<Vector3>();
+        static Vector3 towerDoor;
+        /// <summary>The traders' tents (degrees round the square) and how far out they stand.</summary>
+        static readonly float[] TentDegrees = { 205f, 240f, 275f };
+        const float TentRadius = 15.5f;
 
         /// <summary>Where Emberfall's square is in the Snowfields (local).</summary>
         public static Vector3 VillageCenter(Shape sh) => new Vector3(sh.shelf.x, sh.shelfY, sh.shelf.y);
@@ -49,36 +56,51 @@ namespace Ashvale.EditorTools
                 if (w != null) Solid(w, new Vector3(0f, 1.4f, 0f), new Vector3(4.1f, 2.8f, 0.5f));
             }
             // the buildings round the square (front towards the well), kept off the way through
+            // (bigger houses since 2026-11-17, the user: the kit's northern longhouse and hall, in two rings, fewer of them)
             (string kit, float r, float deg, Vector3 solid)[] plan =
             {
-                ("GK_MageTower", 31f, 100f, new Vector3(4.2f, 11f, 4.2f)),
-                ("GK_House", 28f, 140f, new Vector3(7f, 6f, 5f)), ("GK_HouseSmall", 27f, 165f, new Vector3(5f, 5f, 4f)),
-                ("GK_House", 29f, 205f, new Vector3(7f, 6f, 5f)), ("GK_HouseSmall", 27f, 232f, new Vector3(5f, 5f, 4f)),
-                ("GK_House", 29f, 258f, new Vector3(7f, 6f, 5f)), ("GK_Smithy", 20f, 112f, new Vector3(6f, 3.2f, 4f)),
-                ("GK_HouseSmall", 33f, 120f, new Vector3(5f, 5f, 4f)), ("GK_House", 34f, 220f, new Vector3(7f, 6f, 5f)),
-                ("GK_House", 34f, 8f, new Vector3(7f, 6f, 5f)), ("GK_HouseSmall", 34f, 338f, new Vector3(5f, 5f, 4f)),
-                ("GK_House", 34f, 35f, new Vector3(7f, 6f, 5f)), ("GK_HouseSmall", 33f, 62f, new Vector3(5f, 5f, 4f)),
-                ("GK_HouseSmall", 33f, 312f, new Vector3(5f, 5f, 4f)),
+                ("GK_MageTower", 31f, 100f, new Vector3(4.2f, 11f, 4.2f)), ("GK_Smithy", 20f, 112f, new Vector3(6f, 3.2f, 4f)),
+                ("GK_Longhouse", 30f, 150f, LonghouseSolid), ("GK_Longhouse", 30f, 218f, LonghouseSolid), ("GK_Hall", 30f, 243f, HallSolid),
+                ("GK_Longhouse", 30f, 20f, LonghouseSolid), ("GK_Hall", 30f, 48f, HallSolid), ("GK_Hall", 30f, 340f, HallSolid),
+                ("GK_Hall", 38f, 128f, HallSolid), ("GK_Longhouse", 38f, 184f, LonghouseSolid), ("GK_Hall", 38f, 2f, HallSolid), ("GK_Longhouse", 38f, 300f, LonghouseSolid),
+                // the east side, beyond the way through (the inner ring there stands on the way and is skipped)
+                ("GK_Longhouse", 38f, 338f, LonghouseSolid), ("GK_Hall", 38f, 24f, HallSolid), ("GK_Hall", 38f, 316f, HallSolid), ("GK_Longhouse", 37f, 268f, LonghouseSolid),
             };
+            homeDoors.Clear(); towerDoor = Polar(31f - 3.4f, 100f);
             foreach (var b in plan)
             {
                 var at = Polar(b.r, b.deg);
                 if (NearWay(sh, c + at, 9f + Mathf.Max(b.solid.x, b.solid.z) * 0.5f)) { Debug.Log("[Emberfall] " + b.kit + " at " + b.deg + "° is on the way: skipped"); continue; }
                 var go = Piece(b.kit, root, at, Face(at, Vector3.zero), sh, c);
-                if (go != null) Solid(go, new Vector3(0f, b.solid.y / 2f, 0f), b.solid);
+                if (go == null) continue;
+                Solid(go, new Vector3(0f, b.solid.y / 2f, 0f), b.solid);
+                // a home's door: in front of its porch, toward the square (where its people go in at night)
+                if (b.kit == "GK_Longhouse" || b.kit == "GK_Hall") homeDoors.Add(Polar(b.r - b.solid.z * 0.5f - 2.6f, b.deg));
             }
-            // his house: a walk-in cabin on the west side
-            HeroHouse(root, sh, c, Polar(24f, 186f));
+            // the guest house: a walk-in northern hall on the west side (a bed for 25 g a night; the root keeps its old name)
+            GuestHouse(root, sh, c, Polar(24f, 186f));
             // the square: the well, benches, stalls, lamps and braziers
             var well = Piece("GK_Well", root, Vector3.zero, 0f, sh, c);
             if (well != null) { Solid(well, new Vector3(0f, 0.5f, 0f), new Vector3(2f, 1f, 2f)); Service(well.transform, ServicePoint.Fountain, 2.6f); }
             foreach (float deg in new[] { 30f, 150f }) Piece("GK_Bench", root, Polar(4.5f, deg), Face(Polar(4.5f, deg), Vector3.zero), sh, c);
-            foreach (float deg in new[] { 205f, 240f, 275f })
+            // the traders' tents (hide on an A-frame, a counter across the mouth, a brazier inside): it's too cold to stand at
+            // an open stall all day (the user, 2026-11-17)
+            foreach (float deg in TentDegrees)
             {
-                var at = Polar(15f, deg);
+                var at = Polar(TentRadius, deg);
                 if (NearWay(sh, c + at, 6f)) continue;
-                var st = Piece("GK_Stall", root, at, Face(at, Vector3.zero), sh, c);
-                if (st != null) Solid(st, new Vector3(0f, 0.5f, -0.5f), new Vector3(2.6f, 1f, 0.8f));
+                var tent = Piece("GK_TraderTent", root, at, Face(at, Vector3.zero), sh, c);
+                if (tent == null) continue;
+                Solid(tent, new Vector3(0f, 0.5f, 1.35f), new Vector3(2.7f, 1f, 0.6f));     // the counter
+                Solid(tent, new Vector3(0f, 1.2f, -1.6f), new Vector3(3.6f, 2.4f, 0.2f));    // the back hide
+                // (the sloping sides are left open to the walking mesh: the trader gets in and out round the hide's foot)
+                var br = Kit("GK_Brazier", tent.transform, new Vector3(1.05f, 0f, -0.7f), 0f, 0.6f, false);
+                if (br != null)
+                {
+                    Lamp(br.transform, new Vector3(0f, 1.4f, 0f), 6f, 1.6f, true);
+                    var w = new GameObject("Warmth"); w.transform.SetParent(br.transform, false); w.AddComponent<WarmthSource>().radius = 3.5f;
+                    Fed(br, 0.4f);
+                }
             }
             foreach (float deg in new[] { 45f, 135f, 225f, 315f })
             {
@@ -95,10 +117,20 @@ namespace Ashvale.EditorTools
                 if (br == null) continue;
                 Lamp(br.transform, new Vector3(0f, 1.4f, 0f), 9f, 2.2f, true);
                 var w = new GameObject("Warmth"); w.transform.SetParent(br.transform, false); w.AddComponent<WarmthSource>().radius = 3.2f;
+                Fed(br, 0.55f);
             }
             for (int i = 0; i < 4; i++) { var at = Polar(36f, 140f + i * 40f); if (!NearWay(sh, c + at, 6f)) Piece("GK_Woodpile", root, at, Face(at, Vector3.zero), sh, c); }
             ChopBlock(root, sh, c);
             EmberfallFolk(root, sh, c);
+        }
+
+        /// <summary>A brazier the village lets go out at night, that a stick or a piece of firewood brings back
+        /// (<see cref="VillageBrazier"/>): something to click, and the rule.</summary>
+        static void Fed(GameObject brazier, float radius)
+        {
+            brazier.isStatic = false; brazier.layer = interactLayer;
+            var col = brazier.AddComponent<CapsuleCollider>(); col.direction = 1; col.radius = radius; col.height = 1.3f; col.center = new Vector3(0f, 0.65f, 0f);
+            brazier.AddComponent<VillageBrazier>();
         }
 
         static Vector3 Polar(float r, float deg) { float a = deg * Mathf.Deg2Rad; return new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); }
@@ -139,34 +171,108 @@ namespace Ashvale.EditorTools
             return sp;
         }
 
-        /// <summary>His house: Emberfall's own walk-in cabin (GK_Cabin; until 2026-11-09 the forest kit's hut), its door to the square; a bed (sleep, save), a hearth that
-        /// warms and cooks, a chest (the storage), and a roof that keeps the weather out.</summary>
-        static void HeroHouse(Transform root, Shape sh, Vector3 c, Vector3 at)
+        /// <summary>
+        /// The guest house (the user, 2026-11-17: "a house where I could sleep for a price, like a guest house, with a hearth";
+        /// "then that house is the paid one, and I must be able to walk into it"; "inside, its own design, a northern one"):
+        /// a log hall, 9 x 6 m inside, in parts (GK_Guest_*) so its roof and the walls toward the camera lift away while
+        /// he's in it (<see cref="BuildingInterior"/>). A long hearth down the middle (warms, cooks), box beds along the
+        /// walls (his costs <see cref="GreyspineStory.GuestHouseFee"/> a night; sleeps, saves), a long table, a chest
+        /// (the storage). No cold inside. The root is still named "His House": the secret-room scene finds it by that
+        /// name (it was the Mornes' house, and the room under its boards is still there).
+        /// </summary>
+        static void GuestHouse(Transform root, Shape sh, Vector3 c, Vector3 at)
         {
-            var hut = Piece("GK_Cabin", root, at, Face(at, Vector3.zero), sh, c);
-            if (hut == null) return;
-            hut.name = "His House";
-            var t = hut.transform;
-            // the cabin's walls (5 x 4 m inside, the door gap at +Z)
-            foreach (var (pos, size) in new[] { (new Vector3(0f, 1.3f, -2.1f), new Vector3(5.6f, 2.6f, 0.4f)), (new Vector3(-2.6f, 1.3f, 0f), new Vector3(0.4f, 2.6f, 4.6f)),
-                                                (new Vector3(2.6f, 1.3f, 0f), new Vector3(0.4f, 2.6f, 4.6f)), (new Vector3(-1.75f, 1.3f, 2.1f), new Vector3(2.1f, 2.6f, 0.4f)),
-                                                (new Vector3(1.75f, 1.3f, 2.1f), new Vector3(2.1f, 2.6f, 0.4f)) })
-                Solid(hut, pos, size);
-            var bed = Kit("GK_CabinBed", t, new Vector3(-1.55f, 0.1f, -0.9f), 0f, 1f, false);
-            if (bed != null) Service(bed.transform, GreyspineStory.HouseBedService, 2.2f);
-            var hearth = Kit("GK_CabinHearth", t, new Vector3(1.6f, 0.1f, -1.4f), 0f, 1f, false);
-            if (hearth != null)
+            var house = new GameObject("His House");
+            house.transform.SetParent(root, false);
+            house.transform.localPosition = new Vector3(at.x, sh.HeightAt(c.x + at.x, c.z + at.z) - c.y + 0.25f, at.z);
+            house.transform.localRotation = Quaternion.Euler(0f, Face(at, Vector3.zero), 0f);
+            var t = house.transform;
+            const float W = 9f, D = 6f, H = 2.7f, T = 0.34f, Door = 1.3f;
+            Kit("GK_Guest_Base", t, Vector3.zero, 0f, 1f, false);
+            var roof = Kit("GK_Guest_Roof", t, Vector3.zero, 0f, 1f, false);
+            // the four walls (Blender's -Y, the door's side, is Unity's +Z) and which way each faces out
+            (string kit, Vector3 normal)[] wallKits = { ("GK_Guest_WallBack", Vector3.back), ("GK_Guest_WallFront", Vector3.forward), ("GK_Guest_WallLeft", Vector3.left), ("GK_Guest_WallRight", Vector3.right) };
+            var wallRenderers = new List<Renderer>(); var normals = new List<Vector3>();
+            foreach (var (kit, normal) in wallKits)
             {
-                Service(hearth.transform, ServicePoint.Hearth, 2.2f);
-                Lamp(hearth.transform, new Vector3(0f, 0.8f, 0.3f), 6f, 1.8f, true);
-                var w = new GameObject("Warmth"); w.transform.SetParent(hearth.transform, false); w.AddComponent<WarmthSource>().radius = 3f;
+                var w = Kit(kit, t, Vector3.zero, 0f, 1f, false);
+                if (w == null) continue;
+                foreach (var r in w.GetComponentsInChildren<Renderer>()) { wallRenderers.Add(r); normals.Add(normal); }
             }
-            var chest = Kit("GK_CabinChest", t, new Vector3(1.8f, 0.1f, 0.9f), -90f, 1f, false);
-            if (chest != null) Service(chest.transform, UI.StorageWindow.ServiceId, 2.2f);
-            var roof = new GameObject("Under the Roof"); roof.transform.SetParent(t, false); roof.transform.localPosition = new Vector3(0f, 1.5f, 0f);
-            roof.AddComponent<BoxCollider>().size = new Vector3(4.8f, 3f, 3.8f);
-            roof.AddComponent<ShelterZone>();
-            roof.layer = LayerMask.NameToLayer("Trigger");
+            float hz = D / 2f + T / 2f, hx = W / 2f + T / 2f, seg = (W + T * 2f - Door) / 2f;
+            foreach (var (pos, size) in new[] { (new Vector3(0f, H / 2f, -hz), new Vector3(W + T * 2f, H, T)), (new Vector3(-hx, H / 2f, 0f), new Vector3(T, H, D)), (new Vector3(hx, H / 2f, 0f), new Vector3(T, H, D)),
+                                                (new Vector3(-(Door / 2f + seg / 2f), H / 2f, hz), new Vector3(seg, H, T)), (new Vector3(Door / 2f + seg / 2f, H / 2f, hz), new Vector3(seg, H, T)),
+                                                (new Vector3(0f, 0.3f, 0f), new Vector3(3.3f, 0.6f, 1.3f)) })   // ...and the hearth's stones
+                Solid(house, pos, size);
+            foreach (float px in new[] { -W / 2f + 2f, W / 2f - 2f }) foreach (float pz in new[] { -D / 2f + 1.5f, D / 2f - 1.5f }) Solid(house, new Vector3(px, 1.4f, pz), new Vector3(0.4f, 2.8f, 0.4f));
+            // the long hearth: warmth, light, cooking
+            var hearth = new GameObject("Hearth"); hearth.transform.SetParent(t, false); hearth.transform.localPosition = new Vector3(0f, 0.1f, 0f);
+            Service(hearth.transform, ServicePoint.Hearth, 2.6f);
+            Lamp(hearth.transform, new Vector3(0f, 0.7f, 0f), 9f, 2.2f, true);
+            var warm = new GameObject("Warmth"); warm.transform.SetParent(hearth.transform, false); warm.AddComponent<WarmthSource>().radius = 4.5f;
+            // box beds, their heads to the back wall: the left one is the traveller's (paid for by the night)
+            var bed = Kit("GK_Guest_Bed", t, new Vector3(-3.7f, 0.06f, -1.85f), 180f, 1f, false);
+            if (bed != null) { Service(bed.transform, GreyspineStory.HouseBedService, 2.2f); Solid(bed, new Vector3(0f, 0.4f, 0f), new Vector3(1.2f, 0.8f, 2.1f)); }
+            foreach (float bx in new[] { -2.3f, 3.7f })
+            {
+                var other = Kit("GK_Guest_Bed", t, new Vector3(bx, 0.06f, -1.85f), 180f, 1f, false);
+                if (other != null) Solid(other, new Vector3(0f, 0.4f, 0f), new Vector3(1.2f, 0.8f, 2.1f));
+            }
+            var table = Kit("GK_Guest_Table", t, new Vector3(2.5f, 0.06f, 1.75f), 0f, 1f, false);
+            if (table != null) Solid(table, new Vector3(0f, 0.45f, 0f), new Vector3(2.6f, 0.9f, 1.9f));
+            var chest = Kit("GK_Guest_Chest", t, new Vector3(-4.05f, 0.06f, 1.2f), 90f, 1f, false);
+            if (chest != null) { Service(chest.transform, UI.StorageWindow.ServiceId, 2.2f); Solid(chest, new Vector3(0f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.65f)); }
+            // under its roof: no cold, he dries; and the roof and near walls lift away while he's inside
+            var under = new GameObject("Under the Roof"); under.transform.SetParent(t, false); under.transform.localPosition = new Vector3(0f, 1.5f, 0f);
+            under.AddComponent<BoxCollider>().size = new Vector3(W - 0.2f, 3f, D - 0.2f);
+            under.AddComponent<ShelterZone>();
+            under.layer = LayerMask.NameToLayer("Trigger");
+            var bi = house.AddComponent<BuildingInterior>();
+            bi.interiorSize = new Vector3(W, H, D);
+            bi.roof = roof != null ? roof.GetComponentsInChildren<Renderer>() : new Renderer[0];
+            bi.walls = wallRenderers.ToArray(); bi.wallNormals = normals.ToArray();
+            bi.hideWhenInside = new GameObject[0];
+        }
+
+        const string EmberfallName = "Emberfall";
+
+        /// <summary>
+        /// Emberfall rebuilt in the scene as it stands ("Ashvale/Chapter 8/Rebuild Emberfall (scene)"; safe to run again):
+        /// the village's root is made anew by <see cref="Emberfall"/> (houses, tents, the guest house, the people and
+        /// their days, the chopping block), and the Snowfields' walking mesh is baked again round the new walls.
+        /// </summary>
+        [MenuItem("Ashvale/Chapter 8/Rebuild Emberfall (scene)")]
+        public static void RebuildEmberfall()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[Greyspine] stop play mode first"); return; }
+            GreyspineKitSetup.Run();
+            MakeItems();
+            AssetDatabase.SaveAssets();
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            Shape sh = null; foreach (var s in Shapes()) if (s.index == GreyspineStory.Plateau) sh = s;
+            GreyspineRegion region = null;
+            foreach (var r in scene.GetRootGameObjects()) foreach (var g in r.GetComponentsInChildren<GreyspineRegion>(true)) if (g.index == GreyspineStory.Plateau) region = g;
+            if (region == null || sh == null) { Debug.LogWarning("[Greyspine] the Snowfields aren't in the scene"); return; }
+            bool was = region.gameObject.activeSelf;
+            region.gameObject.SetActive(true);
+            var old = region.transform.Find(EmberfallName);
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            Emberfall(region.transform, sh);
+            Physics.SyncTransforms();
+            var surf = region.GetComponent<Unity.AI.Navigation.NavMeshSurface>();
+            if (surf != null)
+            {
+                surf.BuildNavMesh();
+                string nav = SceneDir + "/NavMesh-Greyspine-" + sh.index + ".asset";
+                AssetDatabase.DeleteAsset(nav);
+                AssetDatabase.CreateAsset(surf.navMeshData, nav);
+            }
+            region.gameObject.SetActive(was);
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            int people = region.GetComponentInChildren<EmberfallPeople>(true) != null ? region.GetComponentsInChildren<Npc.NpcSpot>(true).Length : 0;
+            Debug.Log("[Greyspine] Emberfall rebuilt: " + homeDoors.Count + " homes, " + people + " places for its people, walking mesh " + (surf != null ? "baked" : "MISSING"));
         }
     }
 }

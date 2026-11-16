@@ -37,6 +37,7 @@ namespace Ashvale.UI
         HeroInventory inv;
         PlayerCombat combat;
         ItemSlotView[] gear;
+        GameObject[] gearCaptions;
         Text levelText, pointsText, combatText, derivedText;
         Text[] attrValues;
         Button[] plusButtons;
@@ -112,6 +113,7 @@ namespace Ashvale.UI
             // Equipment grid
             const float s = 58f, cellW = 74f, cellH = 76f, top = 44f;
             gear = new ItemSlotView[grid.Length];
+            gearCaptions = new GameObject[grid.Length];
             for (int i = 0; i < grid.Length; i++)
             {
                 if (grid[i] == Blank) continue;
@@ -125,6 +127,7 @@ namespace Ashvale.UI
                 gear[i] = v;
                 var cap = UIFactory.Text("Caption", c, Equipment.Label(slot), 12, new Color(1f, 1f, 1f, 0.55f));
                 UIFactory.TopLeft(cap.rectTransform, x - 6f, y + s + 1f, s + 12f, 15f);
+                gearCaptions[i] = cap.gameObject;
             }
 
             combatText = UIFactory.Text("Combat", c, "", 16, Color.white, TextAnchor.UpperLeft);
@@ -177,6 +180,14 @@ namespace Ashvale.UI
             xpBar.Set(st.Xp, st.XpToNext);
             shownHands = HandsOverride.Version;
             for (int i = 0; i < gear.Length; i++) if (gear[i] != null && !HandsOverride.Show(gear[i])) gear[i].Set(inv.Gear[grid[i]]);
+            // both hands on a two-handed weapon: the off-hand slot isn't there (not in the Pit, where the two slots are his hands)
+            bool noOffHand = inv.Gear.TwoHandsFull && HandsOverride.Current == null;
+            for (int i = 0; i < gear.Length; i++)
+                if (gear[i] != null && grid[i] == WornSlot.OffHand)
+                {
+                    if (gear[i].gameObject.activeSelf == noOffHand) gear[i].gameObject.SetActive(!noOffHand);
+                    if (gearCaptions[i] != null && gearCaptions[i].activeSelf == noOffHand) gearCaptions[i].SetActive(!noOffHand);
+                }
 
             int pts = st.UnspentPoints;
             pointsText.text = pts > 0 ? pts + (pts == 1 ? " point to spend" : " points to spend") + (st.AttributeCap > 0 ? "  (up to " + st.AttributeCap + " each)" : "") : "";

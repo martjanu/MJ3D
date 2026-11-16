@@ -105,11 +105,18 @@ namespace Ashvale.Survival
             // the mountains, out of doors: the cold has no limit to stop at. It builds as fast as the air is cold, slower in
             // warm clothes, faster wet, all the way to freezing; only a fire, a roof or mild air takes it off (2026-11-17)
             bool mountainCold = mountain != null && !village && !OverrideAmbient.HasValue;
-            if (mountainCold)
+            // the old mine keeps the same rule in its own, milder air (out of the wind: a hat and mittens are enough), and
+            // its safe corners and fires warm him
+            var dungeon = Dungeon.DungeonManager.Current;
+            bool mineCold = !mountainCold && dungeon != null && dungeon.IsMine;
+            if (mountainCold || mineCold)
             {
                 Overheating = 0f;
+                float air = mineCold ? Survival.MountainWeather.MineCelsius : mountain.Celsius;
+                // (a fire's heat falls off with the distance from it; a safe corner's own fire is all round him)
+                float fire = mineCold ? (hero.InSafeZone ? 1f : Mountain.WarmthSource.Heat(transform.position)) : mountain.FireHeat;
                 BodyTemp = BodyTemp > 0f ? Mathf.MoveTowards(BodyTemp, 0f, rate * dt * 1.5f)
-                                         : -Survival.MountainWeather.ColdStep(-BodyTemp, dt, mountain.Celsius, Protection(false), wet, mountain.ByFire);
+                                         : -Survival.MountainWeather.ColdStep(-BodyTemp, dt, air, Protection(false), wet, fire);
             }
             else
             {

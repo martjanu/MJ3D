@@ -119,7 +119,7 @@ namespace Ashvale.Save
                 fd.gatheredNodes.AddRange(f.gatheredNodes); fd.gatheredNodes.Sort();
                 foreach (var g in fd.gatheredNodes) fd.gatheredDays.Add(f.gatheredDay.TryGetValue(g, out int gd) ? gd : -1);
                 fd.clearedDay = f.clearedDay;
-                fd.refillDay = f.refillDay;
+                fd.refillDay = f.refillDay; fd.lastKillDay = f.lastKillDay;
                 fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
                 foreach (var l in f.lanterns) { fd.lanternItems.Add(l.Key); fd.lanternPos.Add(l.Value.x); fd.lanternPos.Add(l.Value.y); fd.lanternPos.Add(l.Value.z); }
                 fd.explored.AddRange(f.explored); fd.explored.Sort();
@@ -151,7 +151,7 @@ namespace Ashvale.Save
                         if (fd.gatheredDays != null && gi < fd.gatheredDays.Count) f.gatheredDay[fd.gatheredNodes[gi]] = fd.gatheredDays[gi];
                     }
                 f.clearedDay = fd.cleared ? fd.clearedDay : -1;
-                f.refillDay = fd.refillDay;
+                f.refillDay = fd.refillDay; f.lastKillDay = fd.lastKillDay;
                 if (fd.revealedSecrets != null) foreach (var c in fd.revealedSecrets) f.revealedSecrets.Add(c);
                 if (fd.lanternItems != null && fd.lanternPos != null)
                     for (int i = 0; i < fd.lanternItems.Count && i * 3 + 2 < fd.lanternPos.Count; i++)

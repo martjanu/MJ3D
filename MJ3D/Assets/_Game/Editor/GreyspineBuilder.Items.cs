@@ -68,7 +68,9 @@ namespace Ashvale.EditorTools
             ItemDefinition Wear(string id, string name, string desc, EquipSlot slot, string icon, Color c, int value, float cold, float armor, bool storm = false)
             {
                 var d = Item(id, name, desc, ItemCategory.Armor, icon, c, value, 1f, 1);
-                d.slot = slot; d.coldProtection = cold; d.armor = armor; d.stormProtection = storm; d.maxDurability = 0f;
+                // (they wear out: over the days, and torn by blows, as cloth does everywhere in the game: HeroInventory.Wear.
+                // The user, 2026-11-17: "clothes must wear with time, and more when something does physical damage")
+                d.slot = slot; d.coldProtection = cold; d.armor = armor; d.stormProtection = storm; d.maxDurability = 100f;
                 EditorUtility.SetDirty(d); return d;
             }
             Wear(EmberfallCrafts.FurHat, "Fur Hat", "Snow-wolf fur with ear flaps. Keeps the cold off your head.", EquipSlot.Helmet, "item_leather_cap", new Color(0.86f, 0.86f, 0.88f), 60, 0.12f, 2f);
@@ -97,7 +99,8 @@ namespace Ashvale.EditorTools
             ItemDefinition Pick(string id, string name, string desc, Color c, int value, float damage)
             {
                 var d = Item(id, name, desc, ItemCategory.Weapon, "item_boarding_axe", c, value, 3f, 1);
-                d.slot = EquipSlot.Weapon; d.twoHanded = true; d.damage = damage; d.attackInterval = 1.25f; d.range = 1.6f; d.maxDurability = 0f;
+                // (the picks and the felling axe wear: at every blow in a fight, and at every stroke of work: the user, 2026-11-17)
+                d.slot = EquipSlot.Weapon; d.twoHanded = true; d.damage = damage; d.attackInterval = 1.25f; d.range = 1.6f; d.maxDurability = 100f;
                 EditorUtility.SetDirty(d); return d;
             }
             ItemDefinition Weapon(string id, string name, string desc, string icon, Color c, int value, float weight, GearRole role, bool twoHanded,
@@ -122,7 +125,7 @@ namespace Ashvale.EditorTools
             var axe = Pick(EmberfallCrafts.FellingAxe, "Felling Axe", "A woodcutter's axe: an ash haft and one good bit. With it in your hands a sound tree comes down, and leaves logs. Two hands.", new Color(0.6f, 0.52f, 0.4f), 70, 10f);
             axe.weight = 2.5f; EditorUtility.SetDirty(axe);
             Item(EmberfallCrafts.Log, "Log", "A felled tree's trunk, limbed and cut through. Very heavy. Split it on Emberfall's chopping block for firewood.", M, "item_junk_driftwood", new Color(0.42f, 0.3f, 0.2f), 20, 30f, 4);   // (30 kg: the user, 2026-11-16; first 15)
-            Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_junk_driftwood", new Color(0.85f, 0.7f, 0.45f), 9, 0.9f, 30);
+            Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_junk_driftwood", new Color(0.85f, 0.7f, 0.45f), 9, 2.5f, 30);   // (2.5 kg: the six from a log weigh 15 kg, the user, 2026-11-17)
             Pick(EmberfallCrafts.StonePickaxe, "Stone Pickaxe", "A stone head lashed to a haft. Cuts iron ore and glowstone; breaks on anything harder. Two hands.", new Color(0.5f, 0.48f, 0.45f), 30, 7f);
             Pick(EmberfallCrafts.IronPickaxe, "Iron Pickaxe", "A proper iron head. Cuts silver and the crystal's last shards. Two hands, and it hits like a hammer.", new Color(0.62f, 0.64f, 0.68f), 120, 13f);
         }

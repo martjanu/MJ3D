@@ -32,9 +32,9 @@ MonoBehaviour:
     entry: 0
     entryConditions: []
     line: "Over the Greyspine? Not now you're not. The snow's come \u2014 the high
-      crossing will kill you without the right gear. There's an empty house by the
-      west wall. It was my brother's. It's yours while you're here. The bed's dry,
-      the hearth draws."
+      crossing will kill you without the right gear. The guest house is by the west
+      wall: twenty-five a night, the village's rule, not mine. The bed's dry and
+      the long hearth draws. It was my family's house, before my brother left."
     choices:
     - text: Thank you. Who's your brother?
       next: brother1
@@ -138,8 +138,8 @@ MonoBehaviour:
     entry: 0
     entryConditions: []
     line: ...That's it. The flame and the runes. He wore it every day of his life
-      until the mine took it. Come with me. There's a room in his house you haven't
-      seen.
+      until the mine took it. Come with me. There's a room under the guest house
+      you haven't seen.
     choices:
     - text: Show me.
       next: 

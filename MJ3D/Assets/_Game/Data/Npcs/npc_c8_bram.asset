@@ -14,13 +14,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Npc.NpcDefinition
   id: npc_c8_bram
   displayName: Bram Coldwater
-  title: Mountain guide
+  title: Headman of Emberfall, mountain guide
   personality: 
   bodyColor: {r: 0.7, g: 0.6, b: 0.5, a: 1}
   height: 1
   visualPrefab: {fileID: 8703214593511967132, guid: 9289de73ee9eaf447bcbe78337a5b1d0, type: 3}
   dialogue: {fileID: 11400000, guid: 289047e726ba3e048879b4cddd1d24d7, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 7
+    spot: c8_work_1
+    activity: watching the pass from the square
+  - startHour: 17
+    spot: c8_fire_b
+    activity: warming up at the brazier
+  - startHour: 20
+    spot: c8_home_1
+    activity: at home, in Bram's house
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

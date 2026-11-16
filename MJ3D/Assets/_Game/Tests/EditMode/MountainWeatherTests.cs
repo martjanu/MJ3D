@@ -71,16 +71,27 @@ namespace Ashvale.Tests
             float mild = MountainWeather.ColdPerSecond(0f, 0f, 0f), hard = MountainWeather.ColdPerSecond(MountainWeather.Freezing, 0f, 0f), worse = MountainWeather.ColdPerSecond(-30f, 0f, 0f);
             Assert.Greater(hard, mild); Assert.Greater(worse, hard);
             Assert.AreEqual(1f / MountainWeather.SecondsToFreeze, hard, 0.00001f);
-            // warm clothes slow it, the best of them never stop it
+            // warm clothes come off the air's bite: in hard cold they slow it and the best of them never stop it
             float furs = MountainWeather.ColdPerSecond(-30f, 0.64f, 0f), everything = MountainWeather.ColdPerSecond(-30f, 5f, 0f);
             Assert.Less(furs, worse); Assert.Greater(everything, 0f);
             // so in chilling air he always freezes in the end, whatever he wears
             float cold = 0f;
             for (int i = 0; i < 20000 && cold < 1f; i++) cold = MountainWeather.ColdStep(cold, 1f, -5f, 0.64f, 0f, false);
             Assert.AreEqual(1f, cold, 0.0001f);
+            // in mild cold enough of them stop it altogether: the mine asks a hat and mittens' worth, and no more
+            float mine = MountainWeather.WarmthNeeded(MountainWeather.MineCelsius);
+            Assert.That(mine, Is.InRange(0.15f, 0.2201f), "a fur hat (0.12) and mittens (0.10) must be enough in the mine");
+            Assert.AreEqual(0f, MountainWeather.ColdPerSecond(MountainWeather.MineCelsius, 0.22f, 0f), 0.000001f);
+            Assert.Greater(MountainWeather.ColdPerSecond(MountainWeather.MineCelsius, 0.12f, 0f), 0f, "the hat alone isn't");
             // wet is faster, and chills even in mild air
             Assert.Greater(MountainWeather.ColdPerSecond(-5f, 0f, 1f), MountainWeather.ColdPerSecond(-5f, 0f, 0f) * 4f - 0.00001f);
             Assert.Greater(MountainWeather.ColdPerSecond(15f, 0f, 1f), 0f);
+            // the nearer the fire the warmer: all its heat close by, less further off, none at its edge
+            Assert.AreEqual(1f, Ashvale.Mountain.WarmthSource.HeatAt(0.5f, 3.5f)); Assert.AreEqual(0f, Ashvale.Mountain.WarmthSource.HeatAt(3.5f, 3.5f));
+            Assert.Greater(Ashvale.Mountain.WarmthSource.HeatAt(1.5f, 3.5f), Ashvale.Mountain.WarmthSource.HeatAt(3f, 3.5f));
+            float close = MountainWeather.ColdStep(0.5f, 10f, -30f, 0f, 0f, 1f), far = MountainWeather.ColdStep(0.5f, 10f, -30f, 0f, 0f, 0.1f), none = MountainWeather.ColdStep(0.5f, 10f, -30f, 0f, 0f, 0f);
+            Assert.Less(close, far); Assert.Less(far, none);
+            Assert.Greater(far, 0.5f, "at the edge of its light, in hard frost, the cold still wins");
             // a fire warms him however cold it is; mild dry air does too, slowly
             Assert.Less(MountainWeather.ColdStep(0.8f, 10f, -30f, 0f, 0f, true), 0.8f);
             float inMild = MountainWeather.ColdStep(0.8f, 10f, 12f, 0f, 0f, false);

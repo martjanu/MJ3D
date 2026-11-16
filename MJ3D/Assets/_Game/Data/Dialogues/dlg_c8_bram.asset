@@ -17,10 +17,11 @@ MonoBehaviour:
   - id: hello
     entry: 1
     entryConditions: []
-    line: Bram Coldwater. Forty winters on these mountains and most of my toes still
-      on. You're the one going over? In winter? Ha.
+    line: Bram Coldwater. Forty winters on these mountains, most of my toes still
+      on, and headman of Emberfall because nobody else would have it. What do you
+      want of us?
     choices:
-    - text: What does it take to cross?
+    - text: I'm trying to get home. Over the mountains.
       next: manifest
       conditions:
       - kind: 1
@@ -39,10 +40,13 @@ MonoBehaviour:
   - id: manifest
     entry: 0
     entryConditions: []
-    line: "Here \u2014 I'll write it down for you. Fur from head to foot, a cloak
-      worth the name. An ice axe and crampons for the walls. Rope and pitons for
-      the drops. Goggles for when the wind turns white. Hilde, Odran and Sefa make
-      it all \u2014 bring them the makings and a few coins."
+    line: "Then hear it from the man who answers for this village: without the gear
+      you will not get over the high crossing, and you will not get down the far
+      side. Fur from head to foot. An ice axe and crampons for the walls, rope and
+      pitons for the drops, goggles for when the wind turns white. And firewood on
+      your back, a dozen pieces: nothing burns up there but what you carry. I'll
+      write it down. Hilde, Odran and Sefa make it all \u2014 bring them the makings
+      and a few coins."
     choices:
     - text: Thank you.
       next: 

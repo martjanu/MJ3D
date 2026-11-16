@@ -6452,3 +6452,149 @@ All from the user's own play of the chapter the same day.
 - **Wet (the user, 2026-11-17: "soaked: ×4"):** `MountainWeather.ColdRate` is 1 dry .. **4** soaked (was 3), rising evenly
   with the wetness. At Emberfall's height by day with no warm clothes: dry 310 s, half wet 105 s, soaked 57 s.
   `MountainWeatherTests` 8/8 (the full suite not rerun for this one number).
+
+## 2026-11-17: Chapter VIII: Emberfall rebuilt (bigger northern houses, a guest house, tents, people's days), the crossing's list
+All the user's, from his play of the chapter.
+- **Bigger houses** (the user: "the village's houses should be bigger"; new models): `Blender/tools/gk_emberfall2.py` →
+  `GK_Longhouse` (11 × 6.5 m) and `GK_Hall` (8.5 × 6 m): fieldstone footing, log walls, a very steep roof under snow,
+  crossed gable beams with carved heads, a porch. Nine stand now in two rings (inner r 30, outer r 38; a house whose
+  place is on the way through is skipped, as before), with the tower and the smithy. Previews
+  `gk_emberfall_houses.png`, `gk_guesthouse_parts.png` (no approval stop: Chapter VIII's rule).
+- **The guest house** (the user: "a house where I could sleep for a price, like a guest house, with a hearth"; "then
+  that house is the paid one, and I must be able to walk into it"; "inside, its own design, a northern one"): the hero's
+  free cabin is gone. In its place (the root still named "His House": the secret-room scene finds it; Wren's lines say
+  it was her family's house) a log hall, 9 × 6 m inside, in parts (`GK_Guest_Base`, four walls, roof, bed, table,
+  chest) under a `BuildingInterior`, so the roof and the walls toward the camera lift away inside. A long central
+  hearth (warms, cooks), three box beds, a long table, shields and antlers, a chest (the storage). **A night costs
+  25 g** (`GreyspineStory.GuestHouseFee`; no gold: the window says so and the sleep buttons are off).
+  - **Bug found:** the bed's window (`c8_house_bed`) had its case in `ServiceWindow` but was never let through the
+    window's filter, so the old cabin's bed never opened either. Fixed.
+- **Tents for stalls** (the user: "not stalls but tents or awnings they stand in, because it's cold"): `GK_TraderTent`
+  (hide on an A-frame, a counter across the mouth) at the three stalls' places, each with a small brazier inside
+  (light, warmth). Hilde, Gerd and Sefa stand behind their counters.
+- **The people's days** (the user: "NPCs have their own ways, who does what at which hour; they go into their houses
+  and often sleep there at night, so they aren't about"): the nine now have `NpcDefinition.schedule`s on `NpcSpot`s
+  (`EmberfallPeople.WorkSpot/FireA/FireB/HomeSpot`): work from 6–9 in the morning, the square's braziers from 16–19,
+  home at 20–22 (indoors: gone from the street, as in the other towns; Ilvane keeps to his tower from 17). They are
+  spawned through their schedules (they were stand-ins that never walked).
+  - **They feel the cold** (the user: "the NPCs must have the same logic, that they're cold and want to warm up, but I
+    needn't see it"): `EmberfallPeople.Cold` (an `NpcBrain.AdjustSchedule` hook; rule `ColdPlace`): those who work in
+    the open (Bram, Tomas, Agna) go indoors in a blizzard and stand at a brazier first on a morning under −12 °C. The
+    tents, smithy and tower have fires; the two mages carry their own warmth.
+- "Ashvale/Chapter 8/Rebuild Emberfall (scene)" (`GreyspineBuilder.RebuildEmberfall`, run): the village's root is made
+  anew and the Snowfields' walking mesh baked again (`NavMesh-Greyspine-3.asset`).
+- **Falling asleep in the open kills** (the user): a collapse from tiredness out of doors in the mountains, away from
+  a burning fire, is death by cold. **By a fire** he sleeps two hours and wakes (the user, the same day).
+- **Warm clothes cost twice the pelts**: hat 2 wolf, mittens 2 cat, boots 4 fleece, cloak 2 bear + 4 wolf, yeti cloak
+  4 yeti + 2 bear. **Checked:** Gerd sells nothing the craftspeople make; the flint can't be sold (his `Buys` refuses
+  it); his stock is renewed every 3 days as before (`refreshDays`).
+- **Wood:** a felled tree also gives **10 sticks** (into the pack); **firewood weighs 2.5 kg** (six from a log: 15 kg).
+- **The climbing gear's makings** (the user: the gear the chapter needs can be made, "but only from what the golem boss
+  drops, and an item for doing the last main quest"; chosen: the ice axe and the crampons; a new item from Wren):
+  `item_c8_heart_shard` (two, with the medallion when the golem dies) and `item_c8_morne_irons` (Vaelor's old
+  climbing irons: two, with his map in the secret room). The ice axe and the crampons each need 3 iron, one shard, one
+  irons. Both are quest items until Chapter VIII ends. A save made after the golem or the map still gets them
+  (`GreyspineManager.CatchUpMakings`, flags `ch8_heart_shards_given`, `ch8_morne_irons_given`).
+- **Bram is Emberfall's headman**, and the list is a main quest with lines to tick (the user: "the village's headman
+  says, when you ask him about the way home, that the gear is a must; then a main quest appears, to gather the gear,
+  warm clothes and so many pieces of firewood"; "a main quest like Chapter II's, a to-do list"): asking Bram "I'm
+  trying to get home" gives his warning and **"What the Crossing Takes"** (`q_ch8_manifest`, the same id, now main):
+  ten lines (fur hat, mittens, boots, cloak or the yeti's, rope, goggles, pitons, ice axe, crampons, 12 firewood),
+  each a flag (`ch8_got_<item id>`) `GreyspineManager` sets when he carries or wears the thing. Nothing is taken when
+  it's done.
+- **Checked in play** (slot 4, deleted; saves read-only during the test, byte-identical after; slot 1 remembered): by
+  day in a blizzard the traders stand in their tents, the smith at his forge, Wren by the guest house, and Bram and
+  the two refugees are indoors; inside the guest house the roof and near walls are off and no cold; the bed's window
+  opens, 2 h cost 25 g (60 → 35); with a fur hat and 12 firewood two of the quest's ten lines are ticked; a hero
+  with the mine already cleared gets the two shards; at 23:20 everyone has left for home and goes in at their doors.
+  **Not checked:** the secret-room scene in the new hall, Bram's new lines in a talk, a morning's walk out again,
+  crafting the ice axe, the collapse rules, the tree's sticks, a whole evening at the braziers.
+- EditMode **353/353**. The Title scene is open, the editor unmuted.
+
+## 2026-11-17 (later): Chapter VIII: the unchecked things played, and the user's next notes
+- **Played what was left unchecked** (the user: "go and check"; slot 4, deleted; saves read-only, byte-identical):
+  - **The secret room in the new hall: wrong.** The game's `BuildingInterior` lifted the roof and the walls toward the
+    scene's camera, so the shot looked out at the snow, and a post stood in front of the hero. **Fixed:**
+    `BuildingInterior.keepWhole` (set by `SecretRoomScene`, cleared at its end) keeps the hall whole for the shot, and
+    the two stand between the long hearth and the door, the camera over the table. Seen again: right.
+  - Its end gives the map and the two climbing irons; with the mine cleared the two shards are in the pack; the
+    smith's window makes the **ice axe and the crampons** (3 iron + a shard + irons each; all used up).
+  - **Bram** opens with the headman's line; "I'm trying to get home. Over the mountains." gives his warning; "Thank
+    you" starts **"What the Crossing Takes"** (main, active).
+  - A snow pine felled: **3 logs, 10 sticks**, stamina spent on the strokes (100 → 67).
+  - **By a fire, tired out: he sleeps 2 h and wakes** (22.6 → 0.7, energy half). **In the open: he dies.** Found: "by a
+    fire" was read twice in the collapse (a fire going out between gave six hours' sleep in the snow): read once now.
+  - **Night and morning:** at 22:30 everyone walks home (1.4 m/s, a path found for each); by 10:00 all are out again;
+    at −15 °C Bram and the two refugees stand at the braziers first, the others are at work.
+- **Clothes wear** (the user, changing his mind: "clothes must wear with time, and more when something does physical
+  damage"): Chapter VIII's clothes had no durability at all. The fur and wool clothes and the goggles now have 100, and
+  the game's own cloth rule does the rest (`HeroInventory.Wear`: `clothLifeHours` 240 game hours worn, and every
+  physical blow tears each piece). Saved pieces load whole (the save held −1 for them).
+- **Clothes come straight off the cold; the mine is milder** (the user: "in the mines it's warmer, so mittens and a hat
+  are enough not to get cold; so you can choose which clothes, to make up about the warmth a place asks; every piece
+  gives its own share"): `MountainWeather.ColdPerSecond` is now `max(0, severity + wet − protection)` (it was
+  severity × (1 − protection)): in mild cold enough clothes stop it altogether, in hard cold they only slow it.
+  The old mine has the same rule in its own air, `MineCelsius` 4.1 °C on every level (severity 0.22: a fur hat 0.12 and
+  mittens 0.10 cover it exactly; its safe corners and fires warm him); it had a fixed capped −0.3. Minutes from warm
+  to frozen, dry, an average day (no warm clothes / wool 0.17 / hat + mittens 0.22 / the four furs 0.64 / furs with
+  the yeti cloak 0.82; "never" = warm enough):
+  | Place | Air | none | wool | hat + mittens | furs | yeti |
+  |---|---|---|---|---|---|---|
+  | The mine | +4 °C | 23 | 96 | never | never | never |
+  | Foothills, 14:00 | +6 °C | 50 | never | never | never | never |
+  | Foothills, 02:00 | −7 °C | 6.1 | 7.7 | 8.3 | 27 | never (1500) |
+  | High Pass, 14:00 | −3 °C | 8.3 | 11.7 | 13.2 | never | never |
+  | High Pass, 02:00 | −16 °C | 3.8 | 4.3 | 4.5 | 7.3 | 10 |
+  | Emberfall's height, 14:00 | −9 °C | 5.2 | 6.3 | 6.7 | 15.3 | 34 |
+  | Emberfall's height, 02:00 | −22 °C | 3.0 | 3.3 | 3.4 | 4.8 | 5.8 |
+  | High Crossing, 14:00 | −20 °C | 3.3 | 3.7 | 3.8 | 5.6 | 7.0 |
+  | High Crossing, 02:00 | −33 °C | 2.2 | 2.4 | 2.5 | 3.1 | 3.5 |
+  **The mine's cold was not played.** The crossing in the furs is harder than under the old rule (5.6 min, was 9).
+- **The village's braziers go out at night** (the user: "at night the fires in the village are out, but you can throw a
+  stick or a piece of firewood on and it catches"): `Mountain/VillageBrazier` on the square's two and the three in the
+  tents: out from 22:00 to 06:00 (no light, warmth or crackle); a right-click feeds one from the pack: a stick burns
+  90 s, a piece of firewood 300 s. Seen: 5 of 5 out at 23:00, a stick relights one.
+- **A fire burns as long as its wood** (the user: "sticks burn shorter in a fire, a fire of split wood burns longer"),
+  and **the flint asks what to build it of** (the user: 2 pieces of firewood / a piece and 2 sticks / 3 sticks):
+  striking the flint opens "Build a Fire" (`MadeCampfire.LightService`, `Recipes`, `BurnFor`: a stick 50 s, a piece
+  of firewood 240 s): 8 min, 5.5 min, 2.5 min. Seen: the window, the mixed fire lit (340 s), the wood taken.
+- **The mine's monsters don't all come back on going down again** (the user: "they come back with time; over 3 days
+  all of them"): the mine no longer wakes its dead on every trip. `DungeonState.RegrowOver` (3 game days,
+  `DungeonManager.MineRegrowDays`): a floor's dead return evenly over the three days after the latest kill there
+  (`FloorDiff.lastKillDay`, saved; older saves count as killed yesterday), what's owed at each visit. The other
+  expeditions and the Hollow are unchanged. Test `RegrowTests.TheMinesDead_ComeBackOverThreeDays_NotOnComingDownAgain`.
+  **Not played** (the mine wasn't entered in this session).
+- EditMode **354/354**. The Title scene is open, the editor unmuted.
+
+## 2026-11-17 (evening): Chapter VIII: a fire warms by distance; the picks and the axe wear
+- **A fire warms more the nearer he stands** (the user: "the closer you are to the fire the warmer; walking away, it
+  warms less and less"): `WarmthSource.Heat` / `HeatAt`: all of a fire's heat within 30 % of its radius, falling
+  evenly to none at the radius (a campfire of 3.5 m: 100 % to 1 m, 82 % at 1.5 m, 61 % at 2 m, 41 % at 2.5 m, 20 % at
+  3 m). `MountainClimate.FireHeat` carries it; `MountainWeather.ColdStep` takes it as a share: that share of the fire
+  warms him and the rest of the cold still gets at him, so at the edge of its light in hard frost the cold still wins,
+  slowly. He dries faster the nearer too. The warmth aura and a dungeon's safe corner count as full heat. "By a fire"
+  for sleeping and for the collapse is still any heat at all.
+- **The picks and the felling axe wear** (the user: "the pickaxe and the axe must have durability too"): 100
+  durability (they had none); every blow in a fight and now every stroke of work takes `weaponWearPerHit` (0.5: about
+  200 strokes, forty trees). A tool that breaks mid-work stops the work (the tree stands, the vein keeps its ore).
+  **Gerd mends** now (`shop_c8_trader.repairs`): nobody in Emberfall repaired anything, and clothes and tools wear.
+- Tests: the weather test covers the heat's fall-off. **Not played.**
+- EditMode: the full run had 353/354 (one new assertion of mine in the weather test had the wrong numbers: at 20 % of a fire's heat in −20 °C the fire still wins; corrected to 10 % at −30 °C); the weather tests then 8/8. The Title scene is open.
+
+## 2026-11-17 (night): two-handed weapons take both hands, in every chapter (the user, from the Chapter VIII session)
+- **The user:** "when you hold a two-hand weapon, the off-hand slot must go"; asked whether for the tools only or for
+  every two-handed weapon, he chose **every two-handed weapon in the game**.
+- `Items/Equipment.KeepsLight` is now always false: nothing is held beside a two-handed weapon. Until now a torch or a
+  lantern could be held beside a staff or a great weapon (not beside a pickaxe). Equipping a two-hander puts whatever
+  the other hand held back in the pack; equipping an off-hand item puts the two-hander away. `Equipment.TwoHandsFull`.
+- `UI/CharacterWindow`: with a two-hander held the Off-hand slot and its caption aren't shown (not in the Pit, where
+  the two slots are his hands).
+- A save with a light held beside a two-hander: the light goes back into the pack on the first frame
+  (`HeroInventory.Wear` LateUpdate), with a line saying so.
+- **For the other chapters' sessions:** a mage with a staff can no longer carry a lantern in the dark (the Hollow, the
+  hold, the catacombs). Light with both hands full: the miner's hat (Chapter VIII), a light set down, a light spell.
+  Not checked: how that plays in those chapters.
+- Seen in play (slot 4, deleted; saves byte-identical): a hero with a shortsword and a torch takes the felling axe:
+  the torch goes to the pack, the Off-hand slot is gone from the character window; equipping the torch puts the axe
+  away.
+- A test run after this failed once (353/354): drying by a fire took its strength from a shared static the play test had left low. Replaced by a parameter (`MountainWeather.WetStep(..., fireHeat, ...)`, never under a quarter of full drying). EditMode **354/354** after. The Title scene is open, the editor unmuted.

@@ -24,6 +24,9 @@ namespace Ashvale.Dungeon
         public int clearedDay = -1;
         /// <summary>Last game day the dead were topped up (-1 = never / old save).</summary>
         public int refillDay = -1;
+        /// <summary>Game day of the latest kill on this floor (-1 = none / old save): the old mine's dead come back over the
+        /// days after it (<see cref="DungeonState.RegrowOver"/>).</summary>
+        public int lastKillDay = -1;
         /// <summary>Game day each node was gathered (missing = unknown / old save → regrows on the next visit).</summary>
         public readonly Dictionary<int, int> gatheredDay = new Dictionary<int, int>();
         /// <summary>What's left in chests you've opened but not emptied (chest id → its items as JSON), so a chest
@@ -90,6 +93,7 @@ namespace Ashvale.Dungeon
         {
             var d = Floor(floor);
             d.killed.Add(spawnId);
+            if (today >= 0) d.lastKillDay = today;
             if (d.totalEnemies > 0 && d.killed.Count >= d.totalEnemies && !d.cleared) { d.cleared = true; d.clearedDay = today; }
         }
 
@@ -98,6 +102,31 @@ namespace Ashvale.Dungeon
             var d = Floor(floor);
             d.gatheredNodes.Add(nodeId);
             d.gatheredDay[nodeId] = today;
+        }
+
+        /// <summary>
+        /// The old mine's way (Chapter VIII; the user, 2026-11-17: "going into the mine again the monsters aren't all
+        /// back; they come back with time, all of them over 3 days"): nothing returns just because he came down again.
+        /// The floor's dead come back evenly over <paramref name="fullDays"/> game days after the latest kill there, and
+        /// each visit brings back what the days since the last count are owed (all of them once the days are up).
+        /// Resources grow back as in <see cref="Regrow"/>.
+        /// </summary>
+        public void RegrowOver(int floor, int today, int fullDays)
+        {
+            Regrow(floor, today, false);   // (the nodes only)
+            var d = Floor(floor);
+            if (d.killed.Count == 0) { d.refillDay = today; return; }
+            int start = d.lastKillDay >= 0 ? d.lastKillDay : d.refillDay >= 0 ? d.refillDay : today - 1;   // old saves: as if killed yesterday
+            int from = Mathf.Max(start, d.refillDay);
+            if (today <= from) return;
+            int fullAt = start + Mathf.Max(1, fullDays), remaining = fullAt - from;
+            var dead = new List<int>(d.killed);
+            dead.Sort();
+            new SeededRandom(MasterSeed, "floor:" + floor + "/refill:" + today).Shuffle(dead);
+            int revive = today >= fullAt || remaining <= 0 ? dead.Count : Mathf.Min(dead.Count, Mathf.CeilToInt(dead.Count * (today - from) / (float)remaining));
+            for (int k = 0; k < revive; k++) d.killed.Remove(dead[k]);
+            d.refillDay = today;
+            if (revive > 0) { d.cleared = false; d.clearedDay = -1; }
         }
 
         /// <summary>Herb patches, ore veins and crystals grow back after this many game days.</summary>

@@ -221,12 +221,75 @@ namespace Ashvale.Mountain
             if (Time.time >= nextPack) { nextPack = Time.time + 0.5f; TickPackArrow(); }
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 2f;
-            // Bram's manifest: everything on it carried or worn
-            if (GreyspineStory.Has(GreyspineStory.ManifestGiven) && !GreyspineStory.Has(GreyspineStory.ManifestDone) && HasAll(EmberfallCrafts.Manifest))
+            // Bram's list: each thing is ticked off when it's carried or worn (the quest's to-do lines), then the whole
+            if (GreyspineStory.Has(GreyspineStory.ManifestGiven) && !GreyspineStory.Has(GreyspineStory.ManifestDone))
             {
-                GreyspineStory.Mark(GreyspineStory.ManifestDone);
-                UIMessageEvent.Show("Everything on Bram's list, in your pack or on your back. The high crossing is waiting.", new Color(0.85f, 0.9f, 1f));
+                bool all = true;
+                foreach (var item in EmberfallCrafts.Manifest)
+                {
+                    string flag = EmberfallCrafts.GotFlag(item);
+                    if (GreyspineStory.Has(flag)) continue;
+                    // (the yeti's cloak is a fur cloak and more)
+                    bool have = Count(item) > 0 || (item == EmberfallCrafts.FurCloak && Count(EmberfallCrafts.YetiCloak) > 0);
+                    if (have) GreyspineStory.Mark(flag); else all = false;
+                }
+                string wood = EmberfallCrafts.GotFlag(EmberfallCrafts.Firewood);
+                if (!GreyspineStory.Has(wood)) { if (Count(EmberfallCrafts.Firewood) >= EmberfallCrafts.ManifestFirewood) GreyspineStory.Mark(wood); else all = false; }
+                if (all)
+                {
+                    GreyspineStory.Mark(GreyspineStory.ManifestDone);
+                    UIMessageEvent.Show("Everything on Bram's list, in your pack or on your back. The high crossing is waiting.", new Color(0.85f, 0.9f, 1f));
+                }
             }
+            CatchUpMakings();
+        }
+
+        /// <summary>How many of an item the hero carries or wears.</summary>
+        public static int Count(string id)
+        {
+            var hero = Hero.Current;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv == null) return 0;
+            int n = 0;
+            foreach (var it in inv.AllItems()) if (it.Definition.id == id) n += it.Count;
+            return n;
+        }
+
+        public const string ShardsGiven = "ch8_heart_shards_given", IronsGiven = "ch8_morne_irons_given";
+
+        /// <summary>The golem's heart-crystal: two shards, with the medallion (once).</summary>
+        public static void GiveHeartShards()
+        {
+            if (GreyspineStory.Has(ShardsGiven)) return;
+            if (Give(EmberfallCrafts.HeartShard, 2, "Two shards of the golem's heart are still warm in the rubble, hard as nothing you've held. Odran could put an edge on these."))
+                GreyspineStory.Mark(ShardsGiven);
+        }
+
+        /// <summary>Vaelor's old climbing irons: two, with his map (once).</summary>
+        public static void GiveMorneIrons()
+        {
+            if (GreyspineStory.Has(IronsGiven)) return;
+            if (Give(EmberfallCrafts.MorneIrons, 2, "Wren puts two worn iron spikes on top of the map: her brother's old climbing irons. \"He'd want them on the mountain, not in a box.\""))
+                GreyspineStory.Mark(IronsGiven);
+        }
+
+        static bool Give(string id, int count, string message)
+        {
+            var hero = Hero.Current;
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            if (inv == null || !Services.TryGet(out Items.GameDatabase db)) return false;
+            var def = db.FindItem(id);
+            if (def == null || inv.Add(new Items.ItemInstance(def, count)) <= 0) return false;
+            UIMessageEvent.Show(message, new Color(0.95f, 0.85f, 0.6f));
+            return true;
+        }
+
+        /// <summary>A save made before the makings existed (the golem already dead, the map already given) still gets them.</summary>
+        void CatchUpMakings()
+        {
+            if (Cinematics.Cutscene.Active) return;
+            if (GreyspineStory.Has(GreyspineStory.MineCleared)) GiveHeartShards();
+            if (GreyspineStory.Has(GreyspineStory.MapGiven)) GiveMorneIrons();
         }
 
         /// <summary>Does the hero carry or wear one of each of these?</summary>

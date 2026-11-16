@@ -20,7 +20,16 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 4414375390793910759, guid: 1b34ee97d15052d42ae8c5ed7c6e4d13, type: 3}
   dialogue: {fileID: 11400000, guid: fc1c8f3f106d4ca43a95b91649bd114e, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 7
+    spot: c8_work_7
+    activity: carrying wood
+  - startHour: 16
+    spot: c8_fire_a
+    activity: warming up at the brazier
+  - startHour: 20
+    spot: c8_home_7
+    activity: at home, in the refugees' hall
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

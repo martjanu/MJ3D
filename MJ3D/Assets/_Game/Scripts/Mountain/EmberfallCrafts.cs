@@ -60,17 +60,17 @@ namespace Ashvale.Mountain
             var list = new List<Recipe>();
             switch (who)
             {
-                case Furrier:
-                    list.Add(new Recipe { key = "fur_hat", title = "Fur Hat", result = FurHat, fee = 20, line = "\"Wolf's warmer than it looks. Ears and all, if you like.\"" }.Needs(WolfPelt, 1));
-                    list.Add(new Recipe { key = "fur_mittens", title = "Fur Mittens", result = FurMittens, fee = 15, line = "\"Cat fur inside, so your fingers still work.\"" }.Needs(CatPelt, 1));
-                    list.Add(new Recipe { key = "fur_boots", title = "Fur Boots", result = FurBoots, fee = 25, line = "\"Fleece in the boots, two layers. Wet feet up there are dead feet.\"" }.Needs(RamFleece, 2));
-                    list.Add(new Recipe { key = "fur_cloak", title = "Fur Cloak", result = FurCloak, fee = 60, line = "\"A bear's pelt and two wolves' for the hood. That'll see you through most nights.\"" }.Needs(BearPelt, 1).Needs(WolfPelt, 2));
-                    list.Add(new Recipe { key = "yeti_cloak", title = "Yeti-Fur Cloak", result = YetiCloak, fee = 120, line = "\"You brought me THAT? Then you'll have the warmest cloak in the Greyspine. Nothing gets through it.\"" }.Needs(YetiFur, 2).Needs(BearPelt, 1));
+                case Furrier:   // (twice the pelts since 2026-11-17, the user: warm clothes must cost real hunting)
+                    list.Add(new Recipe { key = "fur_hat", title = "Fur Hat", result = FurHat, fee = 20, line = "\"Wolf's warmer than it looks. Ears and all, if you like.\"" }.Needs(WolfPelt, 2));
+                    list.Add(new Recipe { key = "fur_mittens", title = "Fur Mittens", result = FurMittens, fee = 15, line = "\"Cat fur inside, so your fingers still work.\"" }.Needs(CatPelt, 2));
+                    list.Add(new Recipe { key = "fur_boots", title = "Fur Boots", result = FurBoots, fee = 25, line = "\"Fleece in the boots, two layers. Wet feet up there are dead feet.\"" }.Needs(RamFleece, 4));
+                    list.Add(new Recipe { key = "fur_cloak", title = "Fur Cloak", result = FurCloak, fee = 60, line = "\"A bear's pelt and two wolves' for the hood. That'll see you through most nights.\"" }.Needs(BearPelt, 2).Needs(WolfPelt, 4));
+                    list.Add(new Recipe { key = "yeti_cloak", title = "Yeti-Fur Cloak", result = YetiCloak, fee = 120, line = "\"You brought me THAT? Then you'll have the warmest cloak in the Greyspine. Nothing gets through it.\"" }.Needs(YetiFur, 4).Needs(BearPelt, 2));
                     break;
                 case Smith:
                     list.Add(new Recipe { key = "pick_iron", title = "Iron Pickaxe", result = IronPickaxe, fee = 40, line = "\"Stone breaks on silver. Iron doesn't. Bring me the ore and I'll beat you a proper head.\"" }.Needs(IronOre, 4));
-                    list.Add(new Recipe { key = "ice_axe", title = "Ice Axe", result = IceAxe, fee = 45, line = "\"Short haft, a pick and an adze. You'll climb ice walls with it — or you'll fall off them.\"" }.Needs(IronOre, 3));
-                    list.Add(new Recipe { key = "crampons", title = "Crampons", result = Crampons, fee = 45, line = "\"Spikes for your boots. Ice won't throw you on your back any more.\"" }.Needs(IronOre, 3));
+                    list.Add(new Recipe { key = "ice_axe", title = "Ice Axe", result = IceAxe, fee = 45, line = "\"Short haft, a pick and an adze. You'll climb ice walls with it — or you'll fall off them.\"" }.Needs(IronOre, 3).Needs(HeartShard, 1).Needs(MorneIrons, 1));
+                    list.Add(new Recipe { key = "crampons", title = "Crampons", result = Crampons, fee = 45, line = "\"Spikes for your boots. Ice won't throw you on your back any more.\"" }.Needs(IronOre, 3).Needs(HeartShard, 1).Needs(MorneIrons, 1));
                     list.Add(new Recipe { key = "broadsword", title = "Greyspine Broadsword", result = Broadsword, fee = 80, line = "\"Mountain iron, silver in the edge so it holds. Better than anything you'll find lying about in this country.\"" }.Needs(IronOre, 4).Needs(SilverOre, 2));
                     list.Add(new Recipe { key = "silver_sabre", title = "Silver Sabre", result = SilverSabre, fee = 80, line = "\"Light and quick. Silver bends where iron snaps. For a hand that's faster than it is strong.\"" }.Needs(SilverOre, 3).Needs(IronOre, 1));
                     list.Add(new Recipe { key = "war_axe", title = "Mountain War Axe", result = WarAxe, fee = 90, line = "\"Two hands, a long haft, a head that'll split a bear's skull. Don't say I didn't warn you about the weight.\"" }.Needs(IronOre, 6).Needs(SilverOre, 1));
@@ -106,6 +106,16 @@ namespace Ashvale.Mountain
             }
             return list;
         }
+
+        /// <summary>What the ice axe and the crampons are made of besides iron (the user, 2026-11-17: "the climbing gear
+        /// that the chapter needs can be made, but only from what the golem drops and an item for the last main quest"):
+        /// a shard of the golem's heart-crystal (it gives two, with the medallion), and Vaelor's old climbing irons (Wren
+        /// gives two, with his map). So the ice walls open only after the mine and the secret room.</summary>
+        public const string HeartShard = "item_c8_heart_shard", MorneIrons = "item_c8_morne_irons";
+        /// <summary>Pieces of firewood the crossing's list asks for.</summary>
+        public const int ManifestFirewood = 12;
+        /// <summary>The flag that ticks a thing off the crossing's list (a to-do line of the quest).</summary>
+        public static string GotFlag(string item) => "ch8_got_" + item;
 
         /// <summary>Everything the manifest asks for (Bram Coldwater's list): the full kit for the high crossing.</summary>
         public static readonly string[] Manifest = { FurHat, FurMittens, FurBoots, FurCloak, IceAxe, Crampons, Rope, Pitons, Goggles };

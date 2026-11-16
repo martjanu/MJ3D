@@ -77,14 +77,18 @@ namespace Ashvale.Cinematics
         public static void Play() => Launch<SecretRoomScene>("The Secret Room");
 
         GameObject hidden;
+        BuildingInterior wholeHouse;
 
         protected override IEnumerator Run()
         {
             cs.Letterbox(true);
             yield return cs.Fade(Color.black, 1f, 0.8f);
-            // inside his house, by the hearth: the boards up, candlelight from below
+            // inside the guest house (the Mornes' old house), between the long hearth and the door: the boards up, candlelight
+            // from below. The hall stays whole for the shot (its roof and near walls lift away for the game's camera)
             var house = GameObject.Find("His House");
-            Vector3 at = house != null ? house.transform.TransformPoint(new Vector3(0.6f, 0.1f, -0.4f)) : (Hero.Current != null ? Hero.Current.transform.position : Vector3.zero);
+            wholeHouse = house != null ? house.GetComponent<BuildingInterior>() : null;
+            if (wholeHouse != null) wholeHouse.keepWhole = true;
+            Vector3 at = house != null ? house.transform.TransformPoint(new Vector3(-0.6f, 0.1f, 1.9f)) : (Hero.Current != null ? Hero.Current.transform.position : Vector3.zero);
             Vector3 fwd = house != null ? house.transform.forward : Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             var hero = HeroActor(at + fwd * 0.5f - right * 1.0f);                                        // nearer the door, to the side
@@ -97,7 +101,7 @@ namespace Ashvale.Cinematics
             candle.type = LightType.Point; candle.range = 6f; candle.intensity = 2.2f; candle.color = new Color(1f, 0.7f, 0.4f);
             Vector3 mid = (hero.position + wren.position) * 0.5f;
             // from inside the door (the cabin is small: 5 x 4 m), high, looking down at the two of them by the hearth
-            Vector3 door = house != null ? house.transform.TransformPoint(new Vector3(1.2f, 0f, 1.5f)) : mid + fwd * 1.8f;
+            Vector3 door = house != null ? house.transform.TransformPoint(new Vector3(2.0f, 0f, 2.6f)) : mid + fwd * 1.8f;
             StartCoroutine(cs.Shot(() => door + Up(2.1f), () => door + Up(1.9f) - fwd * 0.3f,
                                    () => mid + Up(1.0f), () => wren.position + Up(1.3f), 56f, 48f, 14f, 0.002f));
             yield return cs.Fade(Color.black, 0f, 1f);
@@ -117,6 +121,7 @@ namespace Ashvale.Cinematics
         protected override void Finish()
         {
             if (hidden != null) hidden.SetActive(true);
+            if (wholeHouse != null) wholeHouse.keepWhole = false;
             if (CutsceneGallery.Active) return;
             var s = GameSession.Current;
             if (s == null) return;
@@ -127,6 +132,7 @@ namespace Ashvale.Cinematics
                 var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
                 var map = db.FindItem(GreyspineStory.VaelorMapItem);
                 if (inv != null && map != null) inv.Add(new Items.ItemInstance(map, 1));
+                GreyspineManager.GiveMorneIrons();   // and her brother's old climbing irons, for the ice axe and the crampons
                 GreyspineStory.Mark(GreyspineStory.MapGiven);
             }
             UIMessageEvent.Show("Vaelor's map: the safe way down the far side of the high crossing — and on to Ashvale.", new Color(0.95f, 0.85f, 0.6f));

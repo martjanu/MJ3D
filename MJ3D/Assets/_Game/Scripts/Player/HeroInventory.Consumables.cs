@@ -194,26 +194,51 @@ namespace Ashvale.Player
         /// <summary>Sticks needed for a campfire (Chapter VIII), or pieces of split firewood instead.</summary>
         public const int CampfireSticks = 3, CampfireFirewood = 2;
 
-        /// <summary>Flint (left-click): a campfire where he stands, from three sticks in the bag. Outdoors in the mountains,
-        /// not in water, not right beside another fire. The flint is kept.</summary>
+        /// <summary>Flint (left-click): he chooses what to build the fire of (the user, 2026-11-17: "when you click the flint
+        /// you choose whether to make the fire of 2 pieces of firewood, a piece and 2 sticks, or 3 sticks"), in a small
+        /// window (<see cref="Mountain.MadeCampfire.LightService"/>). Outdoors in the mountains, not in water, not right
+        /// beside another fire. The flint is kept.</summary>
         bool LightCampfire()
         {
-            if (Mountain.MountainClimate.Current == null) { UIMessageEvent.Show("There's no need for a fire here."); return false; }
-            if (Mountain.MountainClimate.Sheltered) { UIMessageEvent.Show("Not indoors — use the hearth."); return false; }
-            if (Wildwood.WildwoodWater.HeroIn) { UIMessageEvent.Show("Not standing in the water."); return false; }
-            if (Mountain.WarmthSource.Near(transform.position)) { UIMessageEvent.Show("There's a fire right here already."); return false; }
+            if (!CanLightHere(out string why)) { UIMessageEvent.Show(why); return false; }
+            bool any = false;
+            foreach (var r in Mountain.MadeCampfire.Recipes) if (CanBuild(r.firewood, r.sticks)) any = true;
+            if (!any) { UIMessageEvent.Show("You need wood for a fire: 3 sticks, or 2 pieces of firewood, or a piece and 2 sticks. Gather sticks under the trees."); return false; }
+            EventBus.Publish(new World.ServiceRequestedEvent { serviceId = Mountain.MadeCampfire.LightService, at = transform.position });
+            return true;
+        }
+
+        bool CanLightHere(out string why)
+        {
+            why = null;
+            if (Mountain.MountainClimate.Current == null) why = "There's no need for a fire here.";
+            else if (Mountain.MountainClimate.Sheltered) why = "Not indoors — use the hearth.";
+            else if (Wildwood.WildwoodWater.HeroIn) why = "Not standing in the water.";
+            else if (Mountain.WarmthSource.Near(transform.position)) why = "There's a fire right here already.";
+            return why == null;
+        }
+
+        /// <summary>Has he the wood for a fire of this many pieces of firewood and sticks?</summary>
+        public bool CanBuild(int firewood, int sticks)
+        {
             if (!Services.TryGet(out GameDatabase db)) return false;
-            // sticks first (they're free under the trees), split firewood when there aren't enough
-            var sticks = db.FindItem(Mountain.StickPile.SticksItem);
-            var firewood = db.FindItem(Mountain.EmberfallCrafts.Firewood);
-            if (sticks != null && CountOf(sticks) >= CampfireSticks) { if (!RemoveItems(sticks, CampfireSticks)) return false; }
-            else if (firewood != null && CountOf(firewood) >= CampfireFirewood) { if (!RemoveItems(firewood, CampfireFirewood)) return false; }
-            else { UIMessageEvent.Show("You need " + CampfireSticks + " sticks or " + CampfireFirewood + " pieces of firewood for a fire. Gather sticks under the trees."); return false; }
+            var s = db.FindItem(Mountain.StickPile.SticksItem); var f = db.FindItem(Mountain.EmberfallCrafts.Firewood);
+            return (sticks == 0 || (s != null && CountOf(s) >= sticks)) && (firewood == 0 || (f != null && CountOf(f) >= firewood));
+        }
+
+        /// <summary>Build and light the fire he chose, in front of him. It burns as long as its wood lasts
+        /// (<see cref="Mountain.MadeCampfire.BurnFor"/>).</summary>
+        public bool LightCampfireWith(int firewood, int sticks)
+        {
+            if (!CanLightHere(out string why)) { UIMessageEvent.Show(why); return false; }
+            if (!CanBuild(firewood, sticks) || !Services.TryGet(out GameDatabase db)) { UIMessageEvent.Show("You haven't the wood for that fire."); return false; }
+            if (sticks > 0 && !RemoveItems(db.FindItem(Mountain.StickPile.SticksItem), sticks)) return false;
+            if (firewood > 0 && !RemoveItems(db.FindItem(Mountain.EmberfallCrafts.Firewood), firewood)) return false;
             var at = transform.position + transform.forward * 1.4f;
             if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
-            Mountain.MadeCampfire.Light(at);
+            Mountain.MadeCampfire.Light(at, Mountain.MadeCampfire.BurnFor(firewood, sticks));
             Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 0.9f);
-            UIMessageEvent.Show("You strike the flint over the sticks. A flame catches.", new Color(1f, 0.8f, 0.5f));
+            UIMessageEvent.Show(firewood > 0 ? "You strike the flint over the split wood. It catches, and burns steady." : "You strike the flint over the sticks. A flame catches.", new Color(1f, 0.8f, 0.5f));
             OnContentsChanged();
             return true;
         }

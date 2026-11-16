@@ -20,7 +20,16 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 3364226040870582359, guid: a1dc9519d841734489856592f05248e4, type: 3}
   dialogue: {fileID: 11400000, guid: af34ea1a65bbb9f4896edd9e552b1d45, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 8
+    spot: c8_work_4
+    activity: splicing rope in her tent
+  - startHour: 18
+    spot: c8_fire_b
+    activity: warming up at the brazier
+  - startHour: 21
+    spot: c8_home_4
+    activity: at home, in Sefa's house
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

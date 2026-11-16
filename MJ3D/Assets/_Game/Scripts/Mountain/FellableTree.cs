@@ -27,6 +27,8 @@ namespace Ashvale.Mountain
         const float FallSeconds = 1.9f;
         /// <summary>Stamina a stroke of the axe costs (felling, and splitting on the block): five strokes fell a tree.</summary>
         public const float StrokeStamina = 10f;
+        /// <summary>Sticks off its limbs, into the pack as he limbs it (the user, 2026-11-17).</summary>
+        public const int Sticks = 10;
 
         bool felled, busy;
 
@@ -75,6 +77,8 @@ namespace Ashvale.Mountain
                 yield return new WaitForSeconds(CharacterAnimator.ChopLands);   // the axe lands
                 if (hero == null || !hero.IsAlive) { busy = false; yield break; }
                 Audio.AudioDirector.Play(Audio.SfxKind.WoodChop, 0.85f, Random.Range(0.9f, 1.08f), transform.position);
+                // the axe wears at every stroke; if it breaks, the tree stays up
+                if (hero.TryGetComponent(out HeroInventory worn)) { worn.OnWeaponHit(); if (!HoldsAxe(hero)) { UIMessageEvent.Warn("The axe's haft splits in your hands. The tree still stands."); hero.Movement.AcceptInput = hero.IsAlive; busy = false; yield break; } }
                 VFX.SpellVfx.Burst(cut, 0.35f, new Color(0.85f, 0.7f, 0.45f));   // chips
                 // the strokes carry: whatever's near comes to look
                 foreach (var e in AI.EnemyAI.All) if (e != null && !e.IsDead && (e.transform.position - transform.position).sqrMagnitude < 16f * 16f) e.Notice(false);
@@ -118,7 +122,14 @@ namespace Ashvale.Mountain
                 if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
                 Place(LogPath, at, Quaternion.LookRotation(axis) * Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f));
             }
-            UIMessageEvent.Show(logs == 1 ? "The tree comes down. You limb it: one good log." : "The tree comes down. You limb it and cut it through: " + logs + " logs.", new Color(0.85f, 0.75f, 0.55f));
+            // its limbs: dry sticks, straight into the pack
+            int sticks = 0;
+            if (hero != null && Services.TryGet(out Items.GameDatabase db) && hero.TryGetComponent(out HeroInventory inv))
+            {
+                var def = db.FindItem(StickPile.SticksItem);
+                if (def != null) sticks = inv.Add(new Items.ItemInstance(def, Sticks));
+            }
+            UIMessageEvent.Show("The tree comes down. You limb it and cut it through: " + logs + (logs == 1 ? " log" : " logs") + (sticks > 0 ? ", and " + sticks + " sticks off its branches." : "."), new Color(0.85f, 0.75f, 0.55f));
             busy = false;
         }
 

@@ -78,7 +78,7 @@ namespace Ashvale.Items
             if (target == null) return false;
             int t = (int)target.Value;
             removedA = worn[t];
-            // a torch or lantern is held in the other hand even with a staff or a great weapon; a shield is not
+            // a two-handed weapon empties the other hand, whatever it held (a shield, a torch)
             var off = worn[(int)WornSlot.OffHand];
             if (item.Definition.twoHanded && off != null && !KeepsLight(item.Definition, off.Definition)) { removedB = off; worn[(int)WornSlot.OffHand] = null; }
             else if (item.Definition.slot == EquipSlot.OffHand && Weapon != null && Weapon.Definition.twoHanded && !KeepsLight(Weapon.Definition, item.Definition))
@@ -88,10 +88,14 @@ namespace Ashvale.Items
             return true;
         }
 
-        /// <summary>A light can be held beside a two-handed weapon (a staff, a great sword) — but not beside a pickaxe,
-        /// which takes both hands to swing (Chapter VIII: wear the miner's hat instead).</summary>
-        public static bool KeepsLight(ItemDefinition twoHander, ItemDefinition off) =>
-            off.IsLight && !(twoHander.id ?? "").StartsWith("item_pickaxe");
+        /// <summary>Nothing is held beside a two-handed weapon: it takes both hands, and the other hand's slot is gone
+        /// while it's held (the user, 2026-11-17, for every two-handed weapon in the game). Until then a torch or a lantern
+        /// could be held beside a staff or a great sword, though not beside a pickaxe. Light with both hands full: the
+        /// miner's hat, or a light set down.</summary>
+        public static bool KeepsLight(ItemDefinition twoHander, ItemDefinition off) => false;
+
+        /// <summary>Both hands are on the weapon: the off-hand slot holds nothing and isn't shown.</summary>
+        public bool TwoHandsFull => Weapon != null && Weapon.Definition.twoHanded;
 
         public ItemInstance Unequip(WornSlot s)
         {

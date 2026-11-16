@@ -20,7 +20,11 @@ namespace Ashvale.World
         [Tooltip("How far below the floor still counts as inside (a cellar).")]
         public float below = 1f;
 
-        bool inside;
+        /// <summary>Set by a cutscene filmed from inside the room (Chapter VIII's secret room): the roof and every wall
+        /// stay up, whoever stands in it.</summary>
+        [System.NonSerialized] public bool keepWhole;
+
+        bool inside, whole;
         Transform cam;
 
         public static readonly System.Collections.Generic.List<BuildingInterior> All = new System.Collections.Generic.List<BuildingInterior>();
@@ -35,6 +39,13 @@ namespace Ashvale.World
         void Update()
         {
             var hero = Hero.Current;
+            if (keepWhole != whole)
+            {
+                whole = keepWhole;
+                if (whole) { foreach (var r in roof) if (r != null) r.enabled = true; foreach (var w in walls) if (w != null) w.enabled = true; }
+                inside = false;   // (when it's let go, the next frame sorts the roof and walls out again)
+            }
+            if (whole) return;
             bool now = hero != null && Contains(hero.transform.position);
             if (now != inside)
             {

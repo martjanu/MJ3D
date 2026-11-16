@@ -77,6 +77,8 @@ namespace Ashvale.Dungeon
         public bool IsHollow => dungeonId == "hollow";
         /// <summary>Chapter VIII's old mine (five levels of its own; the miner's chart draws itself as you walk).</summary>
         public bool IsMine => dungeonId == "mine";
+        /// <summary>Game days for the old mine's dead to be all back.</summary>
+        public const int MineRegrowDays = 3;
         static int Today => GameSession.Current != null ? GameSession.Current.Clock.Day : 0;
         public int LastFloor => IsHollow ? BossFloorNumber : floorCount;
         public string BossClearedFlag => dungeonId + "_cleared";
@@ -162,7 +164,8 @@ namespace Ashvale.Dungeon
                     // 2026-11-01); a new trip down: the dead walk again, doors, keys and chests stay as you left them
                     if (!session.Expeditions.TryGetValue(dungeonId, out var ex) || ex.MasterSeed != es) { session.Expeditions[dungeonId] = ex = new DungeonState(es, config.safeZoneCount); lostState = loading; }
                     State = ex;
-                    if (!loading) foreach (var kv in State.Floors) { kv.Value.killed.Clear(); kv.Value.cleared = false; kv.Value.clearedDay = -1; }
+                    // (not the old mine: its dead stay dead, and come back over three days: DungeonState.RegrowOver)
+                    if (!loading && !IsMine) foreach (var kv in State.Floors) { kv.Value.killed.Clear(); kv.Value.cleared = false; kv.Value.clearedDay = -1; }
                 }
                 else State = new DungeonState(es, config.safeZoneCount);
                 fromTown = !loading;
@@ -304,8 +307,9 @@ namespace Ashvale.Dungeon
                 SpawnProps();
                 var diff = State.Floor(floor);
                 first = diff.visits == 0;
-                if (countVisit) State.Regrow(floor, Today, !(IsHollow && floor == BossFloorNumber));
-                if (countVisit) State.OnEnter(floor, Layout.enemies.Count, config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
+                if (countVisit && IsMine) State.RegrowOver(floor, Today, MineRegrowDays);
+                else if (countVisit) State.Regrow(floor, Today, !(IsHollow && floor == BossFloorNumber));
+                if (countVisit) State.OnEnter(floor, Layout.enemies.Count, IsMine ? 0f : config.regrowth * (IsNight ? config.nightRegrowthMultiplier : 1f));
                 else diff.totalEnemies = Layout.enemies.Count;
                 if (!IsBossFloor) EnsureQuestEnemies(diff);
                 if (IsBossFloor) { if (Ninth) SpawnTraveller(); else SpawnBoss(diff); } else if (!Handmade(floor)) SpawnEnemies(diff);

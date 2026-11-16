@@ -20,7 +20,16 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 490474761685308488, guid: 0941d82a54ac98044be4daff73870f3c, type: 3}
   dialogue: {fileID: 11400000, guid: 75a580a1733b12d48be6448538dd47b4, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 6
+    spot: c8_work_3
+    activity: at the forge
+  - startHour: 19
+    spot: c8_fire_b
+    activity: warming up at the brazier
+  - startHour: 21
+    spot: c8_home_3
+    activity: at home, in Odran's house
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

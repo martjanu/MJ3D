@@ -20,7 +20,16 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 4530796171131388126, guid: d642c696fdf6e7e43980ca40f7a8913d, type: 3}
   dialogue: {fileID: 11400000, guid: 97d344acdcab69f4d8e9db72b2235e68, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 7
+    spot: c8_work_0
+    activity: waiting by the guest house
+  - startHour: 19
+    spot: c8_fire_a
+    activity: warming up at the brazier
+  - startHour: 22
+    spot: c8_home_0
+    activity: at home, in Wren's house
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

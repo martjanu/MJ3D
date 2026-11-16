@@ -13,20 +13,58 @@ MonoBehaviour:
   m_Name: q_ch8_manifest
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
   id: q_ch8_manifest
-  title: Bram's Manifest
-  description: "Bram Coldwater wrote you a list: everything a body needs to cross
-    the high pass in winter and get down the far side alive. Very warm clothes, an
-    ice axe and crampons, rope and pitons, snow goggles. Emberfall's craftspeople
-    make it all \u2014 bring them what it's made of."
-  main: 0
+  title: What the Crossing Takes
+  description: "Bram Coldwater, Emberfall's headman, says it plainly: without the
+    gear you won't get over the high crossing, and you won't get down the far side.
+    Warm clothes from head to foot, the climbing gear, and firewood enough to keep
+    a fire going up there. Hilde, Odran and Sefa make it \u2014 bring them what it's
+    made of. The ice axe and the crampons need more than iron: something as hard
+    as the mine's golem, and old climbing iron."
+  main: 1
   giver: npc_c8_bram
   giverName: Bram Coldwater
   turnInHint: 
   objectives:
   - kind: 5
-    key: ch8_manifest_done
+    key: ch8_got_item_fur_hat
     count: 1
-    text: Gather everything on the manifest
+    text: A fur hat (Hilde)
+  - kind: 5
+    key: ch8_got_item_fur_mittens
+    count: 1
+    text: Fur mittens (Hilde)
+  - kind: 5
+    key: ch8_got_item_fur_boots
+    count: 1
+    text: Fur boots (Hilde)
+  - kind: 5
+    key: ch8_got_item_fur_cloak
+    count: 1
+    text: A fur cloak, or the yeti's (Hilde)
+  - kind: 5
+    key: ch8_got_item_climbing_rope
+    count: 1
+    text: A climbing rope (Sefa)
+  - kind: 5
+    key: ch8_got_item_snow_goggles
+    count: 1
+    text: Snow goggles (Sefa)
+  - kind: 5
+    key: ch8_got_item_pitons
+    count: 1
+    text: Pitons (Odran)
+  - kind: 5
+    key: ch8_got_item_ice_axe
+    count: 1
+    text: 'An ice axe (Odran: iron, a heart-crystal shard, old climbing irons)'
+  - kind: 5
+    key: ch8_got_item_crampons
+    count: 1
+    text: 'Crampons (Odran: iron, a heart-crystal shard, old climbing irons)'
+  - kind: 5
+    key: ch8_got_item_c8_firewood
+    count: 1
+    text: 12 pieces of firewood (fell a tree, split the logs on the block)
   reward:
     gold: 0
     xp: 400

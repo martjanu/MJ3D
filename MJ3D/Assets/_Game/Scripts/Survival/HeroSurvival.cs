@@ -197,6 +197,20 @@ namespace Ashvale.Survival
                 yield break;
             }
 
+            // passed out in the open in the mountains: the cold has him before he wakes (the user, 2026-11-17). Under a
+            // roof or by a burning fire he sleeps it off like anywhere else
+            var cold = Mountain.MountainClimate.Current;
+            bool openAir = cold != null && !Mountain.MountainClimate.Sheltered, byFire = openAir && cold.ByFire;   // (decided as he falls)
+            if (openAir && !byFire)
+            {
+                yield return new WaitForSeconds(1f);
+                Needs.SetFatigue(config.fatigueAfterCollapse);
+                IsUnconscious = false;
+                UIMessageEvent.Warn("You fell asleep in the snow, and the cold took you before morning.");
+                hero.Damageable.Kill();
+                yield break;
+            }
+
             if (DungeonManager.Current != null && EnemyNear())
             {
                 yield return new WaitForSeconds(1f);
@@ -212,12 +226,14 @@ namespace Ashvale.Survival
 
             // Hours pass. Hunger keeps dropping, HP does not heal.
             var session = GameSession.Current;
-            float realSeconds = session != null ? session.Clock.RealSecondsFor(config.collapseHours) : config.collapseHours * 37.5f;
-            if (session != null) session.SkipHours(config.collapseHours);
+            // by a fire he lit in the mountains he sleeps two hours, as he would have chosen to (the user, 2026-11-17)
+            float hours = byFire ? Mountain.MadeCampfire.SleepHours : config.collapseHours;
+            float realSeconds = session != null ? session.Clock.RealSecondsFor(hours) : hours * 37.5f;
+            if (session != null) session.SkipHours(hours);
             Needs.Tick(realSeconds, HungerRate, 0f);
             Needs.SetFatigue(CollapseWakeFatigue);   // fed enough: you wake where you fell, with half your energy
 
-            string msg = "You wake up hours later where you fell, still half spent.";
+            string msg = hours < config.collapseHours ? "You wake by the embers two hours later, still half spent." : "You wake up hours later where you fell, still half spent.";
             if (TownManager.Current != null && inventory != null && Random.value < config.townRobberyChance) msg = Robbed();
 
             yield return new WaitForSeconds(0.8f);

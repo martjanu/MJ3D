@@ -20,7 +20,16 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 901404369665098868, guid: 6147eb8311c4a624a9681dad5b9453ea, type: 3}
   dialogue: {fileID: 11400000, guid: d13c3f47e8fbf6b40bfc6051cefcc563, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 8
+    spot: c8_work_6
+    activity: minding his tent
+  - startHour: 19
+    spot: c8_fire_a
+    activity: warming up at the brazier
+  - startHour: 22
+    spot: c8_home_6
+    activity: at home, in Gerd's house
   runsService: shop_folk_gerd
   appearsWithFlag: 
   goneWithFlag: 

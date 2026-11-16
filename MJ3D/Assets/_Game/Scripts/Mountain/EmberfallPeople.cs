@@ -4,12 +4,23 @@ using UnityEngine;
 namespace Ashvale.Mountain
 {
     /// <summary>
-    /// Emberfall's people (Chapter VIII): Wren Morne, Bram Coldwater, the craftspeople at their stalls and the smithy, the
-    /// mage at the tower's door, the refugees by the braziers. They come out at their spots when the Snowfields become
-    /// the hero's region. Walking into the village the first time marks it reached.
+    /// Emberfall's people (Chapter VIII): Wren Morne, Bram Coldwater, the craftspeople in their tents and at the smithy,
+    /// the mage at the tower's door, the refugees. They come out when the Snowfields become the hero's region, and each
+    /// lives a day of their own (the user, 2026-11-17: "NPCs have their own ways: who does what at which hour; they go
+    /// into their houses, and often sleep there at night"): work from morning, the square's braziers at dusk, home for
+    /// the night (their <see cref="NpcDefinition.schedule"/>, the spots <see cref="WorkSpot"/>, <see cref="FireA"/>,
+    /// <see cref="HomeSpot"/>). They feel the cold as he does, though he's never shown it (<see cref="Cold"/>): on a
+    /// bitter morning they stand at a brazier before they start, and in a blizzard those who work in the open go home.
+    /// Walking into the village the first time marks it reached.
     /// </summary>
     public class EmberfallPeople : MonoBehaviour
     {
+        public const string FireA = "c8_fire_a", FireB = "c8_fire_b";
+        public static string WorkSpot(int i) => "c8_work_" + i;
+        public static string HomeSpot(int i) => "c8_home_" + i;
+        /// <summary>Colder than this and nobody starts work before warming up at a brazier.</summary>
+        public const float BitterCelsius = -12f;
+
         [SerializeField] NpcDefinition[] people;
         [SerializeField] Transform[] spots;
         public float radius = 44f;
@@ -18,14 +29,62 @@ namespace Ashvale.Mountain
 
         void OnEnable()
         {
-            if (spawned) return;
+            NpcBrain.AdjustSchedule = Cold;
+            if (!spawned) StartCoroutine(Spawn());
+        }
+
+        void OnDisable() { if (NpcBrain.AdjustSchedule == Cold) NpcBrain.AdjustSchedule = null; }
+
+        System.Collections.IEnumerator Spawn()
+        {
             spawned = true;
+            yield return null;   // the region's walking mesh is in place a frame after the region wakes
             for (int i = 0; people != null && i < people.Length && spots != null && i < spots.Length; i++)
             {
                 if (people[i] == null || spots[i] == null) continue;
-                var npc = NpcSpawner.Spawn(people[i], transform, spots[i].position, false);
-                npc.transform.rotation = spots[i].rotation;
+                // at the place their day puts them right now (a home's door at night: they're indoors at once)
+                bool planned = people[i].schedule != null && people[i].schedule.Length > 0;
+                var npc = planned ? NpcSpawner.Spawn(people[i], transform) : NpcSpawner.Spawn(people[i], transform, spots[i].position, false);
+                if (!planned) npc.transform.rotation = spots[i].rotation;
             }
+        }
+
+        /// <summary>Which of the village's people this is (-1: not one of them).</summary>
+        int IndexOf(NpcDefinition def)
+        {
+            for (int i = 0; people != null && i < people.Length; i++) if (people[i] == def) return i;
+            return -1;
+        }
+
+        /// <summary>
+        /// The cold on a person's day (plain rule in <see cref="ColdPlace"/>): where their hour says "work", a blizzard
+        /// sends those who work in the open home, and a bitter morning sends everyone to a brazier first. The tents, the
+        /// smithy and the tower have fires of their own; Wren and the mage carry their warmth with them.
+        /// </summary>
+        ScheduleEntry Cold(NpcDefinition def, float hour, ScheduleEntry entry)
+        {
+            int i = IndexOf(def);
+            var climate = MountainClimate.Current;
+            if (i < 0 || climate == null || entry.spot != WorkSpot(i)) return entry;
+            switch (ColdPlace(i, climate.Snow == Survival.Snowfall.Blizzard, climate.Celsius))
+            {
+                case 1: return new ScheduleEntry { startHour = entry.startHour, spot = i % 2 == 0 ? FireA : FireB, activity = "warming up at the brazier before the day's work" };
+                case 2: return new ScheduleEntry { startHour = entry.startHour, spot = HomeSpot(i), activity = "indoors, out of the blizzard" };
+                default: return entry;
+            }
+        }
+
+        /// <summary>Who works under a hide or a roof with a fire (the three tents, the smithy, the tower): 2 Hilde, 3 Odran,
+        /// 4 Sefa, 5 Ilvane, 6 Gerd. And who carries their own warmth: 0 Wren, 5 Ilvane (mages).</summary>
+        static bool HasAFire(int i) => i >= 2 && i <= 6;
+        static bool Mage(int i) => i == 0 || i == 5;
+
+        /// <summary>Where the cold puts person <paramref name="i"/> in their working hours: 0 at work, 1 at a brazier, 2 at home.</summary>
+        public static int ColdPlace(int i, bool blizzard, float celsius)
+        {
+            if (Mage(i) || HasAFire(i)) return 0;
+            if (blizzard) return 2;
+            return celsius < BitterCelsius ? 1 : 0;
         }
 
         /// <summary>

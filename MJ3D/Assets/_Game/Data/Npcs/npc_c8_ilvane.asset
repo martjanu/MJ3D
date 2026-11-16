@@ -20,7 +20,13 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 6857602657729765850, guid: 86c8fc851c00dc14bb57ce6d5d1f3b33, type: 3}
   dialogue: {fileID: 11400000, guid: 602c53682896a614b8e6af8cf56ea1fa, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 9
+    spot: c8_work_5
+    activity: at the tower's door
+  - startHour: 17
+    spot: c8_home_5
+    activity: at home, in the tower
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

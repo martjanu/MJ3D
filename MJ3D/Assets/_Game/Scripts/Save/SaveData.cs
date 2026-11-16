@@ -174,6 +174,7 @@ namespace Ashvale.Save
         public int clearedDay = -1;
         /// <summary>Last daily creature top-up (-1 in old saves).</summary>
         public int refillDay = -1;
+        public int lastKillDay = -1;
         public List<int> revealedSecrets = new List<int>();
         public List<string> lanternItems = new List<string>();
         public List<float> lanternPos = new List<float>();   // x,y,z triples

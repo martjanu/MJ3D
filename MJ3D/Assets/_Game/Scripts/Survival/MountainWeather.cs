@@ -77,29 +77,48 @@ namespace Ashvale.Survival
         public const float SecondsToFreeze = 300f;
         /// <summary>How fast he warms again by a fire, and in air mild enough not to chill him.</summary>
         public const float WarmByFirePerSecond = 1f / 40f, WarmInMildAirPerSecond = 1f / 200f;
-        /// <summary>The most warm clothes can take off the cold's speed (they slow it; they never stop it).</summary>
+        /// <summary>The most warm clothes can be worth.</summary>
         public const float MaxProtection = 0.9f;
+        /// <summary>The air down the old mine, on every level: out of the wind, a little above freezing. A fur hat and
+        /// mittens are enough there (the user, 2026-11-17).</summary>
+        public const float MineCelsius = 4.1f;   // (a shade over 4: a hat and mittens, 0.22, cover it exactly)
 
         /// <summary>How hard the air chills: 0 at <see cref="Comfortable"/> or warmer, 1 at <see cref="Freezing"/>, and on
         /// up without a ceiling as it gets colder still.</summary>
         public static float Severity(float celsius) => Mathf.Max(0f, (Comfortable - celsius) / (Comfortable - Freezing));
 
-        /// <summary>The body's cold gained each second (of 0..1): colder air is faster, warm clothes slower, wet faster
-        /// (and wet chills him a little even in mild air).</summary>
+        /// <summary>
+        /// The body's cold gained each second (of 0..1): colder air is faster, wet faster (and wet chills him a little even
+        /// in mild air), and what he wears comes straight off the air's bite: every piece is worth its own share
+        /// (<c>coldProtection</c>), and their sum is set against the <see cref="Severity"/>. So in mild cold enough clothes
+        /// stop it altogether (the mine: a hat and mittens), and in hard cold they only slow it (the user, 2026-11-17:
+        /// "you can choose which clothes, to make up about the warmth a place asks"; before, they scaled the speed and
+        /// never brought it to nothing).
+        /// </summary>
         public static float ColdPerSecond(float celsius, float protection, float wetness)
         {
             float wet = Mathf.Clamp01(wetness);
-            return (Severity(celsius) + wet * 0.35f) * (1f - Mathf.Clamp(protection, 0f, MaxProtection)) * ColdRate(wet) / SecondsToFreeze;
+            return Mathf.Max(0f, Severity(celsius) + wet * 0.35f - Mathf.Clamp(protection, 0f, MaxProtection)) * ColdRate(wet) / SecondsToFreeze;
         }
+
+        /// <summary>The warmth a place asks of his clothes to keep the cold off altogether while dry (their summed
+        /// protection): 0 when it's mild, more than clothes can give when it's bitter.</summary>
+        public static float WarmthNeeded(float celsius) => Severity(celsius);
 
         /// <summary>The body's cold (0 warm .. 1 frozen) after dt seconds out of doors: it only ever rises in chilling
         /// air, all the way to 1; a fire brings it down, and so (slowly) does air too mild to chill a dry man.</summary>
         public static float ColdStep(float cold, float dt, float celsius, float protection, float wetness, bool byFire)
+            => ColdStep(cold, dt, celsius, protection, wetness, byFire ? 1f : 0f);
+
+        /// <summary>The same, with a fire's heat felt only in part (<paramref name="fireHeat"/> 0..1, less the further he
+        /// stands from it): that share of the fire warms him, and the rest of the cold still gets at him. At the edge of
+        /// its light the two can balance, or the cold still win, slowly.</summary>
+        public static float ColdStep(float cold, float dt, float celsius, float protection, float wetness, float fireHeat)
         {
-            if (byFire) return Mathf.Max(0f, cold - WarmByFirePerSecond * dt);
-            float up = ColdPerSecond(celsius, protection, wetness);
-            if (up <= 0f) return Mathf.Max(0f, cold - WarmInMildAirPerSecond * dt);
-            return Mathf.Clamp01(cold + up * dt);
+            float heat = Mathf.Clamp01(fireHeat);
+            float up = ColdPerSecond(celsius, protection, wetness) * (1f - heat);
+            if (heat <= 0f && up <= 0f) return Mathf.Max(0f, cold - WarmInMildAirPerSecond * dt);
+            return Mathf.Clamp01(cold + (up - WarmByFirePerSecond * heat) * dt);
         }
 
         public const float SoakPerSecond = 0.5f;
@@ -108,9 +127,14 @@ namespace Ashvale.Survival
         /// <summary>Wetness after dt seconds: water soaks him fast; a fire dries him quickly, shelter slowly, the open air
         /// very slowly. Falling snow neither wets nor dries him (<paramref name="snow"/> is kept for the callers).</summary>
         public static float WetStep(float wet, float dt, bool inWater, Snowfall snow, bool byFire, bool sheltered)
+            => WetStep(wet, dt, inWater, snow, byFire ? 1f : 0f, sheltered);
+
+        /// <summary>The same, drying by a fire as fast as its heat reaches him (<paramref name="fireHeat"/> 0..1: the nearer the
+        /// faster, never slower than a quarter of its full drying).</summary>
+        public static float WetStep(float wet, float dt, bool inWater, Snowfall snow, float fireHeat, bool sheltered)
         {
             if (inWater) return Mathf.Clamp01(wet + SoakPerSecond * dt);
-            if (byFire) return Mathf.Max(0f, wet - DryByFirePerSecond * dt);
+            if (fireHeat > 0f) return Mathf.Max(0f, wet - DryByFirePerSecond * Mathf.Max(0.25f, Mathf.Clamp01(fireHeat)) * dt);
             if (sheltered) return Mathf.Max(0f, wet - DryIndoorsPerSecond * dt);
             if (snow != Snowfall.Clear) return wet;
             return Mathf.Max(0f, wet - DryOutdoorsPerSecond * dt);

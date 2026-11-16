@@ -39,6 +39,8 @@ namespace Ashvale.Mountain
         public float Ambient { get; private set; }
         /// <summary>A fire within reach (warms and dries).</summary>
         public bool ByFire { get; private set; }
+        /// <summary>How much of a fire's heat reaches him, 0 (none) .. 1 (right by it): it falls with the distance.</summary>
+        public float FireHeat { get; private set; }
 
         int rolledBlock = -1;
         ParticleSystem flakes;
@@ -79,7 +81,8 @@ namespace Ashvale.Mountain
             float target = Snow == Snowfall.Blizzard ? 1f : Snow == Snowfall.Light ? 0.4f : 0f;
             SnowStrength = Mathf.MoveTowards(SnowStrength, Sheltered ? 0f : target, Time.deltaTime * 0.08f);
             Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow);
-            ByFire = hero != null && (WarmthSource.Near(hero.transform.position) || WarmthAura.Active);
+            FireHeat = hero == null ? 0f : WarmthAura.Active ? 1f : WarmthSource.Heat(hero.transform.position);
+            ByFire = FireHeat > 0f;
             Ambient = Sheltered || ByFire ? 0f : MountainWeather.Ambient(Celsius);
             Look();
         }

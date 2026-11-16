@@ -39,7 +39,7 @@ MonoBehaviour:
   bleedPerSecond: 0
   bleedSeconds: 0
   armor: 0
-  maxDurability: 0
+  maxDurability: 100
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
