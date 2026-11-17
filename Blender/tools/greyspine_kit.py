@@ -328,18 +328,36 @@ def GK_Woodpile():
 
 @piece("mine", (0, 60, 0))
 def GK_MineMouth():
-    """the mine's entrance: a heavy timber portal set into a rock face, a sign board, rails running in (opening 3 x 3.2 m)"""
-    p = P("GK_MineMouth")
-    lump(p, (0, 1.6, 2.6), (6.5, 2.4, 3.8), "stone_grey", 1201, 0.18)
-    lump(p, (-4.5, 0.8, 1.0), (2.2, 2.0, 1.8), "stone_dark", 1202, 0.2)
-    lump(p, (4.6, 0.9, 1.2), (2.3, 2.0, 2.0), "stone_dark", 1203, 0.2)
-    box(p, (0, -0.95, 1.65), (3.0, 1.0, 3.3), "ink")                         # the dark way in
+    """the mine's entrance (rebuilt 2026-11-17, the user: "the opening must show: now it's just a rock with no way in,
+    the rails run into a wall"): a heavy timber portal in a rock face, and behind it a tunnel you can see into: its
+    walls, floor and roof, two more timber frames going back into the dark, the rails running in between them, and
+    the black of the deep at the far end. Opening 3 x 3.2 m; the front (-Y) faces the village."""
+    p = P("GK_MineMouth"); W, H, D = 3.0, 3.2, 5.0
+    # the rock round it, in three masses, so the opening is a real hole
+    lump(p, (-4.3, 2.0, 2.2), (2.8, 3.0, 2.6), "stone_grey", 1201, 0.18)
+    lump(p, (4.3, 2.0, 2.3), (2.8, 3.0, 2.7), "stone_grey", 1205, 0.18)
+    lump(p, (0, 2.4, 4.6), (3.6, 3.0, 1.6), "stone_grey", 1206, 0.18)
+    lump(p, (-4.8, 0.2, 0.9), (1.8, 1.4, 1.6), "stone_dark", 1202, 0.2)
+    lump(p, (4.9, 0.3, 1.0), (1.9, 1.5, 1.8), "stone_dark", 1203, 0.2)
+    # the tunnel: its walls, roof and floor going back into the hill, darker the deeper
+    for x in (-W / 2 - 0.15, W / 2 + 0.15):
+        box(p, (x, D / 2 - 0.9, H / 2), (0.3, D, H), "stone_dark")
+    box(p, (0, D / 2 - 0.9, H + 0.15), (W + 0.6, D, 0.3), "stone_dark")
+    box(p, (0, D / 2 - 0.9, 0.02), (W, D, 0.04), "stone_dark")
+    box(p, (0, D - 0.9 + 0.05, H / 2), (W, 0.1, H), "ink")                        # the dark at the far end
+    box(p, (0, D - 1.9, H / 2), (W - 0.02, 0.05, H), "ink")                       # (and a veil of it before, so the deep reads black)
+    # the portal at the mouth, and two frames inside
     for x in (-1.75, 1.75): box(p, (x, -0.9, 1.75), (0.45, 0.45, 3.5), "timber_dark")
     box(p, (0, -0.9, 3.65), (4.4, 0.55, 0.5), "timber_dark")
-    box(p, (0, -1.2, 4.2), (2.2, 0.1, 0.6), "plank_old")
-    for x in (-0.45, 0.45): box(p, (x, -2.5, 0.05), (0.08, 4.0, 0.08), "iron")
-    for i in range(6): box(p, (0, -4.2 + i * 0.7, 0.03), (1.2, 0.18, 0.06), "timber_dark")
-    lump(p, (0, -0.4, 5.4), (5.5, 2.2, 0.6), "snow", 1204, 0.15)
+    box(p, (0, -1.2, 4.2), (2.2, 0.1, 0.6), "plank_old")                        # the sign board
+    for y in (0.6, 2.0):
+        for x in (-1.32, 1.32): box(p, (x, y, H / 2 - 0.05), (0.28, 0.28, H - 0.1), "timber_dark")
+        box(p, (0, y, H - 0.14), (W - 0.1, 0.3, 0.28), "timber_dark")
+    # the rails, from the snow outside into the dark
+    for x in (-0.45, 0.45): box(p, (x, -1.2, 0.06), (0.08, 6.6, 0.08), "iron")
+    for i in range(10): box(p, (0, -4.2 + i * 0.7, 0.03), (1.2, 0.18, 0.06), "timber_dark")
+    lump(p, (0, 3.3, 0.25), (0.7, 0.5, 0.25), "stone_dark", 1207, 0.3, 1)          # a heap of spoil just inside
+    lump(p, (0, -0.4, 5.6), (5.5, 2.2, 0.6), "snow", 1204, 0.15)
     return finish(p)
 
 @piece("mine", (14, 60, 0))

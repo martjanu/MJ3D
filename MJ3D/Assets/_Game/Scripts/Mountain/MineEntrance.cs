@@ -15,7 +15,9 @@ namespace Ashvale.Mountain
     {
         public const string Scene = "GreyspineMine", Arrival = "expedition", ExitArrival = "mine_exit";
 
-        public float InteractRange => 3.2f;
+        /// <summary>From the door's middle, which stands inside the mouth's timbers: the nearest a man can stand is on the
+        /// rails' end, about 4.4 m off (the user, 2026-11-17: "I can't get into the mine": it was 3.2 m, out of his reach).</summary>
+        public float InteractRange => 5.5f;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => true;
 

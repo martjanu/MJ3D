@@ -14,7 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
   goldMax: 0
-  entries: []
+  entries:
+  - item: {fileID: 11400000, guid: 99a154bb6d6d7a949adc1639b77f2ff6, type: 2}
+    chance: 0.7
+    min: 1
+    max: 2
   gearChance: 0
   gearPool: []
   luck: 0

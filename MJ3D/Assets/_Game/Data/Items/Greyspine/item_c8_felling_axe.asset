@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'A woodcutter''s axe: an ash haft and one good bit. With it in your
     hands a sound tree comes down, and leaves logs. Two hands.'
   shortLabel: IT
-  icon: {fileID: 21300000, guid: c3d0dbeea9434030b8953bb3f3edce10, type: 3}
+  icon: {fileID: 21300000, guid: 63047ddbf7d6b754caf88e76aa9bce96, type: 3}
   iconColor: {r: 0.6, g: 0.52, b: 0.4, a: 1}
   category: 0
   slot: 1

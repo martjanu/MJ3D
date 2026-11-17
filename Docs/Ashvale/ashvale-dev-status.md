@@ -6787,3 +6787,49 @@ inside the village loses nothing.
 - Played (slot 4, deleted; saves byte-identical): died inside the village at 23:00 day 2 with 460 g → day 3 08:12 on the
   square, 460 g kept; from outside the gate → day 2 08:12, rewound (60 g), all five braziers lit.
 - EditMode 364/364 (with the braziers' keepers, the loans and the late word).
+
+## 2026-11-17 (night): Chapter VIII: the mine's mouth opened
+The user: "I can't get into the mine"; "the opening must show: now it's just a rock with no way in, the rails run into
+a wall" (his screenshot).
+- **Why he couldn't get in**: the mouth's solid block stood in front of the portal, over the rails (the kit's front is
+  Blender's -Y = Unity's +Z, and the block was put on the wrong side), so the nearest he could stand was ~4.4 m from a
+  door that answered within 3.2 m.
+- **GK_MineMouth rebuilt** (`greyspine_kit.py`): the rock in three masses round a real opening, and a tunnel you can see
+  into: walls, roof and floor going back 5 m, two timber frames inside, the rails running in, a heap of spoil, the black
+  of the deep at the end. (The whole kit was re-exported: the other pieces are unchanged.)
+- `GreyspineBuilder.MouthBlocks`: solid rock either side and over the opening, the tunnel's far end solid, the opening
+  open; the click target fills the opening. `MineEntrance.InteractRange` 5.5 m. Menu "Ashvale/Chapter 8/Open the mine's
+  mouth (scene)" redoes it in the scene and bakes the Snowfields' walking mesh again (run).
+- Played on a copy of his save (slot 4, deleted; his files byte-identical): the path from 9 m out to the portal is
+  complete; the click took him into the mine; the portal, its dark and the rails going in show by day.
+- EditMode 364/364.
+
+## 2026-11-17 (night): Chapter VIII: the picks' own icons; no un-diggable glowstones in the mine
+The user: "why is the pickaxe icon like an axe?"; "how do I mine the glowing stones? my save stands by one".
+- **Icons** (`Blender/tools/ch8_icons.py`, sheet `previews/ch8_icons.png`): the Stone Pickaxe (a stone head lashed on),
+  the Iron Pickaxe (a long curved head) and the Felling Axe (one broad bit) each have their own; all three used to share
+  Chapter IV's boarding-axe icon (`GreyspineBuilder.Items` Pick() now uses the item's own id).
+- **The glowstone in his save was a decoration**: the mine's decorations included `GK_OreIron` and `GK_Glowstone`, the
+  same models as the veins, but nothing to dig. Dropped from the decorations (builder, and `styleDecor` in
+  `GreyspineMine.unity` itself); only veins look like ore now. A vein is dug with a pickaxe in the hands (iron ore and
+  glowstone: stone or iron; silver and crystal: iron).
+- Checked on a copy of his save (slot 4, deleted; his files byte-identical): level 1, 0 decorative ore/glowstone left, 17
+  veins; with a stone pickaxe in hand the nearest glowstone vein gave one glowstone (1 → 2). His hero held a shortsword.
+- EditMode 364/364.
+
+## 2026-11-17 (night): Chapter VIII: a lantern at Gerd's, loot from every monster, glinting veins
+The user: "the village must sell a lantern: there's oil but no lanterns"; "the monsters must drop some loot, they give
+nothing"; "ores must plainly show they can be mined". Asked: the plain Lantern; glints and a hover label.
+- **Gerd** stocks one `item_lantern` at every restock (`shop_c8_trader` stock version 3: saved shelves roll again).
+- **Loot** (`GreyspineBuilder.Mine`/`.Caves`, the loot assets updated in place): the mine's beetle (crystal shard 40 %,
+  chitin), spider (silk, chitin), rat (bones, sometimes a lump of iron ore), the prisoner's shade (ectoplasm, spirit
+  dust, lantern oil, a few coins up to 12 g), the mouse (bones); under the mine the blind fish (raw meat, bones), the
+  rock crawler (chitin, sometimes a crystal shard), the bat (bat wings). The open-air animals already left pelts, meat
+  and fur. All of it sells.
+- **Veins** (`OreVein`): glints of the ore's colour wink over every vein until it's dug (iron copper-orange, silver
+  white, crystal violet, glowstone blue); `Mountain/VeinHover` shows "<ore> vein — Dig it with a (iron) pickaxe in your
+  hands." under the mouse.
+- Played on a copy of his save (slot 4, deleted; his files byte-identical): outdoors 6 wolves → a pelt each; in the mine
+  12 kills → 11 with loot (bones, silk, chitin, iron ore); 17 veins, all glinting; the label reads "Iron Ore vein / Dig it
+  with a pickaxe in your hands." The glints were then made bigger and brighter (they were faint in the mine's dark).
+- EditMode 364/364.

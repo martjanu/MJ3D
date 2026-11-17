@@ -261,12 +261,15 @@ MonoBehaviour:
   - {fileID: 919132149155446097, guid: b908aa40081ecd54992efac512938d5b, type: 3}
   - {fileID: 919132149155446097, guid: 690df5b95f243be47ac148489622ebda, type: 3}
   - {fileID: 919132149155446097, guid: 6faf1c3379aaa70478a664ae6649c75d, type: 3}
-  - {fileID: 919132149155446097, guid: f33bf150d72a32c41a287fbe0c395b9b, type: 3}
-  - {fileID: 919132149155446097, guid: 9e0518c0c51aa834cbda6a4df3cd60ec, type: 3}
   styleDecorScale: 1
   puddleMaterial: {fileID: 0}
   styleLight: {r: 1, g: 0.72, b: 0.42, a: 1}
   holdLook: {fileID: 0}
+  ninthEnemies: []
+  ninthChestLoot: {fileID: 0}
+  ninthRichLoot: {fileID: 0}
+  travellerBoss: {fileID: 0}
+  vaelorNpc: {fileID: 0}
 --- !u!4 &816800572
 Transform:
   m_ObjectHideFlags: 0

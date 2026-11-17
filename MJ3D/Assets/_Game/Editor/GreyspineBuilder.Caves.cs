@@ -23,9 +23,9 @@ namespace Ashvale.EditorTools
         {
             if (EditorApplication.isPlaying) { Debug.LogWarning("[Greyspine] stop play mode first"); return; }
             groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
-            var fish = Enemy("c8_blind_fish", "GiantRat", "Blind Cave Fish", 55f, 12f, 20, CreatureKind.BlindFish, new Color(0.85f, 0.85f, 0.9f), 1.1f, Loot("Loot_c8_fish", 0));
-            var crawler = Enemy("c8_rock_crawler", "CaveSpider", "Rock Crawler", 95f, 15f, 34, CreatureKind.Centipede, new Color(0.45f, 0.42f, 0.4f), 1.2f, Loot("Loot_c8_crawler", 0));
-            var bat = Enemy("c8_cave_bat", "GiantRat", "Cave Bat", 35f, 8f, 12, CreatureKind.Bat, new Color(0.3f, 0.28f, 0.32f), 0.9f, Loot("Loot_c8_bat", 0));
+            var fish = Enemy("c8_blind_fish", "GiantRat", "Blind Cave Fish", 55f, 12f, 20, CreatureKind.BlindFish, new Color(0.85f, 0.85f, 0.9f), 1.1f, Loot("Loot_c8_fish", 0, ("item_raw_meat", 0.8f, 1, 1), ("item_bones", 0.3f, 1, 1)));   // (every monster leaves something, 2026-11-17)
+            var crawler = Enemy("c8_rock_crawler", "CaveSpider", "Rock Crawler", 95f, 15f, 34, CreatureKind.Centipede, new Color(0.45f, 0.42f, 0.4f), 1.2f, Loot("Loot_c8_crawler", 0, ("item_crawler_chitin", 0.85f, 1, 2), (EmberfallCrafts.CrystalShard, 0.15f, 1, 1)));
+            var bat = Enemy("c8_cave_bat", "GiantRat", "Cave Bat", 35f, 8f, 12, CreatureKind.Bat, new Color(0.3f, 0.28f, 0.32f), 0.9f, Loot("Loot_c8_bat", 0, ("item_c10_bat_wing", 0.7f, 1, 2)));
             AssetDatabase.SaveAssets();
 
             var scene = BuilderUtil.NewEmptyScene();

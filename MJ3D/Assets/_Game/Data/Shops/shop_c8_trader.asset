@@ -32,15 +32,15 @@ MonoBehaviour:
     chance: 1
     always: 1
     oneOf: 
-  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
-    min: 3
-    max: 6
+  - item: {fileID: 11400000, guid: 5ebb892f010df7740a90d9ff053129f7, type: 2}
+    min: 1
+    max: 1
     chance: 1
     always: 1
     oneOf: 
-  - item: {fileID: 11400000, guid: 771ef45a296742e468d453a03dea5956, type: 2}
-    min: 1
-    max: 2
+  - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
+    min: 3
+    max: 6
     chance: 1
     always: 1
     oneOf: 
@@ -111,5 +111,5 @@ MonoBehaviour:
     always: 0
     oneOf: 
   refreshDays: 3
-  stockVersion: 2
+  stockVersion: 3
   repairs: 1

@@ -182,7 +182,7 @@ namespace Ashvale.EditorTools
             sh.greeting = "Everything comes up the mountain on someone's back, so nothing's cheap. Pickaxes, lamps, oil, bread.";
             sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = true;   // (clothes and tools wear now: he mends them, 2026-11-17)
             var stock = new System.Collections.Generic.List<Economy.StockEntry>();
-            foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 3, 6), (FlintItem, 1, 2),
+            foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern", 1, 1), ("item_lantern_oil", 3, 6),   // (oil and nothing to burn it in: a lantern too, 2026-11-17) (FlintItem, 1, 2),
                                                  ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
                                                  (StickPile.SticksItem, 6, 12), (EmberfallCrafts.Firewood, 6, 12),
                                                  (EmberfallCrafts.HearthScroll, 1, 2),   // the way back to the square (also in the mine's chests)
@@ -203,7 +203,7 @@ namespace Ashvale.EditorTools
             var ore = db.FindItem(EmberfallCrafts.IronOre);
             if (ore != null) stock.Add(new Economy.StockEntry { item = ore, min = 1, max = 3, chance = OreStockChance, always = false });
             sh.stock = stock.ToArray();
-            sh.stockVersion = 2;   // (2026-11-17: one piece of wool; a shelf saved before is rolled again on load)
+            sh.stockVersion = 3;   // (2026-11-17: one piece of wool; a shelf saved before is rolled again on load)
             EditorUtility.SetDirty(sh);
             var so = new SerializedObject(db);
             var list = so.FindProperty("shops");

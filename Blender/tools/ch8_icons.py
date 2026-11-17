@@ -31,7 +31,29 @@ def g_log():   # a felled trunk on the slant, its sawn end facing out with year 
     bark = U(capsule(0.18, 0.56, 0.5, 0.38, 0.008), capsule(0.24, 0.7, 0.56, 0.52, 0.008))
     return U(cut(trunk, U(bark, end)), cut(end, rings))
 
-CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log}
+def _haft(): return capsule(0.22, 0.86, 0.64, 0.3, 0.04)
+
+def g_pick_stone():   # a stone head lashed across the haft: a rough wedge each way, a binding of cord
+    head = U(poly([(0.42, 0.2), (0.62, 0.3), (0.86, 0.5), (0.8, 0.54), (0.58, 0.42), (0.5, 0.36)]),
+             poly([(0.62, 0.3), (0.56, 0.12), (0.36, 0.0 + 0.04), (0.34, 0.1), (0.5, 0.2)]))
+    cord = U(capsule(0.5, 0.26, 0.64, 0.4, 0.035), capsule(0.54, 0.22, 0.66, 0.34, 0.03))
+    return U(cut(_haft(), head), head, cut(cord, capsule(0.52, 0.28, 0.6, 0.36, 0.006)))
+
+def g_pick_iron():   # the miner's pick: a long curved iron head, two points, a socket round the haft
+    pts = [(0.3, 0.06), (0.42, 0.14), (0.54, 0.24), (0.64, 0.36), (0.74, 0.5), (0.86, 0.68)]
+    head = U(*[capsule(a[0], a[1], b[0], b[1], 0.05 - 0.01 * abs(k - 2)) for k, (a, b) in enumerate(zip(pts, pts[1:]))])
+    socket = ellipse(0.6, 0.32, 0.08, 0.08)
+    return U(cut(_haft(), socket), head, socket)
+
+def g_felling_axe():   # a woodcutter's axe: a long haft, one broad bit on the far end, a poll behind
+    haft = capsule(0.2, 0.88, 0.66, 0.24, 0.035)
+    bit = poly([(0.6, 0.2), (0.86, 0.14), (0.9, 0.42), (0.68, 0.38)])
+    bit = smooth_u(bit, ellipse(0.88, 0.28, 0.05, 0.16), 0.03)
+    poll = box(0.5, 0.16, 0.62, 0.32, 0.02)
+    return U(cut(haft, bit), bit, poll)
+
+CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

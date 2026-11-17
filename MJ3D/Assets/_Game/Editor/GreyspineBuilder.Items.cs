@@ -98,7 +98,7 @@ namespace Ashvale.EditorTools
 
             ItemDefinition Pick(string id, string name, string desc, Color c, int value, float damage)
             {
-                var d = Item(id, name, desc, ItemCategory.Weapon, "item_boarding_axe", c, value, 3f, 1);
+                var d = Item(id, name, desc, ItemCategory.Weapon, id, c, value, 3f, 1);   // (their own icons since 2026-11-17: a pick looked like an axe)
                 // (the picks and the felling axe wear: at every blow in a fight, and at every stroke of work: the user, 2026-11-17)
                 d.slot = EquipSlot.Weapon; d.twoHanded = true; d.damage = damage; d.attackInterval = 1.25f; d.range = 1.6f; d.maxDurability = 100f;
                 EditorUtility.SetDirty(d); return d;

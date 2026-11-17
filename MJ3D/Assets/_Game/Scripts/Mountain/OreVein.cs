@@ -20,6 +20,45 @@ namespace Ashvale.Mountain
         public int strikes = 3;
 
         bool dug, digging;
+        ParticleSystem glints;
+
+        /// <summary>The colour its glints catch the light in, by its ore.</summary>
+        public static Color GlintColor(string ore) =>
+            ore == EmberfallCrafts.SilverOre ? new Color(0.9f, 0.95f, 1f) : ore == EmberfallCrafts.CrystalShard ? new Color(0.8f, 0.5f, 1f)
+            : ore == EmberfallCrafts.Glowstone ? new Color(0.6f, 0.9f, 1f) : new Color(1f, 0.62f, 0.35f);
+
+        /// <summary>What the hover label says (its name, and what digs it).</summary>
+        public string Label()
+        {
+            string name = "Ore";
+            if (Core.Services.TryGet(out Items.GameDatabase db)) { var d = db.FindItem(ore); if (d != null) name = d.displayName; }
+            return "<b>" + name + " vein</b>\n" + (tier >= 2 ? "Dig it with an iron pickaxe in your hands." : "Dig it with a pickaxe in your hands.");
+        }
+
+        /// <summary>
+        /// Glints on the rock (the user, 2026-11-17: "the ores must plainly show they can be mined"): small sparks of the
+        /// ore's colour wink on and off over it till it's dug; and the label under the mouse (<see cref="VeinHover"/>).
+        /// </summary>
+        void Start()
+        {
+            VeinHover.Ensure();
+            var go = new GameObject("Glints"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, 0.6f, 0f);
+            glints = go.AddComponent<ParticleSystem>();
+            glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = glints.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f); m.startSpeed = 0f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.14f, 0.26f); m.maxParticles = 40; m.simulationSpace = ParticleSystemSimulationSpace.Local;
+            m.startColor = GlintColor(ore);
+            var em = glints.emission; em.rateOverTime = 10f;
+            var sh = glints.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = 0.55f; sh.radiusThickness = 0.15f;
+            var col = glints.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.3f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Spark, VFX.VfxBlend.Additive, 3.5f);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (!dug) glints.Play();
+        }
 
         public float InteractRange => 2.4f;
         public Vector3 InteractPoint => transform.position;
@@ -76,6 +115,7 @@ namespace Ashvale.Mountain
             UIMessageEvent.Show("You break out " + amount + "× " + def.displayName + ".", new Color(0.85f, 0.85f, 0.75f));
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
             foreach (var l in GetComponentsInChildren<Light>()) l.enabled = false;
+            if (glints != null) glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 }

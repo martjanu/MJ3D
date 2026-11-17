@@ -37,11 +37,7 @@ namespace Ashvale.EditorTools
             if (go == null) return;
             go.name = "The Old Mine";
             wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
-            Solid(go, new Vector3(0f, 3f, 2.6f), new Vector3(12f, 6f, 4.5f));
-            var door = new GameObject("Mine Door"); door.transform.SetParent(go.transform, false); door.transform.localPosition = new Vector3(0f, 1f, 1.2f);
-            door.layer = interactLayer;
-            var c = door.AddComponent<BoxCollider>(); c.size = new Vector3(3f, 2.4f, 1f); c.isTrigger = false;
-            door.AddComponent<MineEntrance>();
+            MouthBlocks(go);
             // the way out of the mine lands here
             var exit = new GameObject("Entry From The Mine").transform; exit.SetParent(region, false);
             exit.position = go.transform.TransformPoint(new Vector3(0f, 0.3f, 5.5f));
@@ -49,6 +45,57 @@ namespace Ashvale.EditorTools
             list[2] = exit; reg.entries = list.ToArray();
             var yaws = new List<float>(reg.entryYaws); while (yaws.Count < 4) yaws.Add(0f);
             yaws[2] = yaw; reg.entryYaws = yaws.ToArray();
+        }
+
+        /// <summary>
+        /// The mouth's rock and its way in (2026-11-17, the user: "I can't get into the mine"; "the opening must show"):
+        /// the rock masses either side and the tunnel's far end are solid, and the opening is open: he walks in under
+        /// the portal and a click on the dark of it takes him down. (The block used to stand in front of the portal,
+        /// over the rails, where the kit's front is: Blender's -Y is Unity's +Z, and the door was out of his reach.)
+        /// Local to the mouth (scale 1.3): the portal at z 0.9, the tunnel back to z -4.1.
+        /// </summary>
+        static void MouthBlocks(GameObject go)
+        {
+            wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
+            foreach (float sx in new[] { -1f, 1f }) Solid(go, new Vector3(sx * 4.4f, 3f, -2f), new Vector3(5.6f, 6f, 6f));   // the rock either side
+            Solid(go, new Vector3(0f, 4.6f, -2f), new Vector3(3.4f, 2.8f, 6f));                                            // over the opening
+            Solid(go, new Vector3(0f, 3f, -3.1f), new Vector3(3.4f, 6f, 2.2f));                                            // the tunnel's far end
+            var door = new GameObject("Mine Door"); door.transform.SetParent(go.transform, false); door.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+            door.layer = interactLayer;
+            var c = door.AddComponent<BoxCollider>(); c.size = new Vector3(2.9f, 3.1f, 1.6f); c.isTrigger = false;
+            door.AddComponent<MineEntrance>();
+        }
+
+        /// <summary>The mouth's blocks and door made again in the scene as it stands, and the Snowfields' walking mesh
+        /// baked again ("Ashvale/Chapter 8/Open the mine's mouth (scene)").</summary>
+        [MenuItem("Ashvale/Chapter 8/Open the mine's mouth (scene)")]
+        public static void OpenMineMouth()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("[Greyspine] stop play mode first"); return; }
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+            GreyspineRegion region = null;
+            foreach (var r in scene.GetRootGameObjects()) foreach (var g in r.GetComponentsInChildren<GreyspineRegion>(true)) if (g.index == GreyspineStory.Plateau) region = g;
+            if (region == null) { Debug.LogWarning("[Greyspine] the Snowfields aren't in the scene"); return; }
+            Transform mouth = null;
+            foreach (var t in region.GetComponentsInChildren<Transform>(true)) if (t.name == "The Old Mine") mouth = t;
+            if (mouth == null) { Debug.LogWarning("[Greyspine] no mine mouth"); return; }
+            bool was = region.gameObject.activeSelf; region.gameObject.SetActive(true);
+            for (int i = mouth.childCount - 1; i >= 0; i--) { var ch = mouth.GetChild(i); if (ch.name == "Block" || ch.name == "Mine Door") Object.DestroyImmediate(ch.gameObject); }
+            MouthBlocks(mouth.gameObject);
+            Physics.SyncTransforms();
+            var surf = region.GetComponent<Unity.AI.Navigation.NavMeshSurface>();
+            if (surf != null)
+            {
+                surf.BuildNavMesh();
+                string nav = SceneDir + "/NavMesh-Greyspine-" + GreyspineStory.Plateau + ".asset";
+                AssetDatabase.DeleteAsset(nav);
+                AssetDatabase.CreateAsset(surf.navMeshData, nav);
+            }
+            region.gameObject.SetActive(was);
+            AssetDatabase.SaveAssets();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+            Debug.Log("[Greyspine] the mine's mouth opened, walking mesh " + (surf != null ? "baked" : "MISSING"));
         }
 
         /// <summary>The numbers below were tuned in fights with a level-45 hero; the hero reaches Chapter VIII at about
@@ -190,7 +237,7 @@ namespace Ashvale.EditorTools
             var bear = Animal("c8_grey_bear", "Wildwood/ww_bear", "Grey Bear", 420f, 28f, 95, new Color(0.55f, 0.52f, 0.5f), 1.1f,
                 Loot("Loot_c8_bear", 0, (EmberfallCrafts.BearPelt, 1f, 1, 1), ("item_raw_meat", 1f, 2, 4)));   // a bear is a lot of meat
             var mouse = Animal("c8_poisoned_mouse", "GiantRat", "Poisoned Mountain Mouse", 30f, 7f, 8, new Color(0.5f, 0.42f, 0.55f), 0.7f,
-                Loot("Loot_c8_mouse", 0), 1f);
+                Loot("Loot_c8_mouse", 0, ("item_bones", 0.5f, 1, 1)), 1f);
             var yeti = Animal("c8_yeti", "Wildwood/ww_bear", "The Yeti", 1300f, 36f, 600, Color.white, 1.35f,
                 Loot("Loot_c8_yeti", 0, (EmberfallCrafts.YetiFur, 1f, 2, 3)));
             yeti.relentless = true;
@@ -213,13 +260,13 @@ namespace Ashvale.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogWarning("[Greyspine] stop play mode first"); return; }
             var violet = new Color(0.55f, 0.25f, 0.8f);
             var beetle = Enemy("c8_crystal_beetle", "Scarab", "Crystal Beetle", 90f, 12f, 30, CreatureKind.Scarab, violet, 1.2f,
-                Loot("Loot_c8_beetle", 0, (EmberfallCrafts.CrystalShard, 0.25f, 1, 1)));
+                Loot("Loot_c8_beetle", 0, (EmberfallCrafts.CrystalShard, 0.4f, 1, 1), ("item_crawler_chitin", 0.6f, 1, 2)));   // (every monster leaves something, the user 2026-11-17)
             var spider = Enemy("c8_cave_spider", "CaveSpider", "Mine Spider", 70f, 12f, 24, CreatureKind.Spider, new Color(0.3f, 0.28f, 0.3f), 1.1f,
-                Loot("Loot_c8_spider", 0), 1.5f);
+                Loot("Loot_c8_spider", 0, ("item_spider_silk", 0.8f, 1, 2), ("item_crawler_chitin", 0.3f, 1, 1)), 1.5f);
             var rat = Enemy("c8_poisoned_rat", "GiantRat", "Poisoned Rat", 40f, 9f, 12, CreatureKind.Rat, new Color(0.45f, 0.35f, 0.5f), 1f,
-                Loot("Loot_c8_rat", 0), 1.2f);
+                Loot("Loot_c8_rat", 0, ("item_bones", 0.7f, 1, 1), (EmberfallCrafts.IronOre, 0.15f, 1, 1)), 1.2f);   // (rats nest in the spoil)
             var shade = Enemy("c8_prisoner_shade", "WailingShade", "Shade of a Prisoner", 110f, 16f, 40, CreatureKind.Ghost, new Color(0.6f, 0.55f, 0.75f), 1f,
-                Loot("Loot_c8_shade", 0));
+                Loot("Loot_c8_shade", 12, ("item_ectoplasm", 0.7f, 1, 1), ("item_spirit_dust", 0.5f, 1, 2), ("item_lantern_oil", 0.25f, 1, 1)));   // (a prisoner's few coins)
             var golem = Enemy("c8_crystal_golem", "BoneGolem", "The Crystal Golem", 2000f, 38f, 1200, CreatureKind.Golem, violet, 2.4f,
                 Loot("Loot_c8_golem", 0, (EmberfallCrafts.CrystalShard, 1f, 3, 5), (EmberfallCrafts.SilverOre, 1f, 2, 4)));
             golem.relentless = true; EditorUtility.SetDirty(golem);
@@ -249,7 +296,8 @@ namespace Ashvale.EditorTools
             cfg.floors = fl.ToArray();
             EditorUtility.SetDirty(cfg);
             var decor = new List<GameObject>();
-            foreach (var n in new[] { "GK_MineSupport", "GK_MineCart", "GK_Crates", "GK_Bunk", "GK_Chains", "GK_Rail", "GK_OreIron", "GK_Glowstone" })
+            // (no ore or glowstone among the decorations: they looked just like the veins and couldn't be dug, the user 2026-11-17)
+            foreach (var n in new[] { "GK_MineSupport", "GK_MineCart", "GK_Crates", "GK_Bunk", "GK_Chains", "GK_Rail" })
             { var g = AssetDatabase.LoadAssetAtPath<GameObject>(GreyspineKitSetup.Dir + "/" + n + ".fbx"); if (g != null) decor.Add(g); }
             MakeVeinPrefabs();
             AssetDatabase.SaveAssets();
