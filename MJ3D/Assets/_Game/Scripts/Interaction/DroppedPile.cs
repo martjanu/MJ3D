@@ -157,7 +157,7 @@ namespace Ashvale.Interaction
             nextExpiryCheck = Time.time + 3f;
             // left in town or the desert for a day: someone walks off with it while you aren't looking
             string scene = gameObject.scene.name;
-            if (!World.WorldStash.KeepsPiles(scene) || World.WorldStash.Now - DroppedAt < World.WorldStash.PileLifetimeMinutes) return;
+            if (!World.WorldStash.KeepsPiles(scene) || World.WorldStash.KeepsPilesForGood(scene) || World.WorldStash.Now - DroppedAt < World.WorldStash.PileLifetimeMinutes) return;
             var hero = Player.Hero.Current;
             if (hero != null && (hero.transform.position - transform.position).sqrMagnitude < 22f * 22f) return;
             Destroy(gameObject);

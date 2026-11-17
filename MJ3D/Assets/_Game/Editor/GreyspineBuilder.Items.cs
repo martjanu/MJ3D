@@ -54,15 +54,16 @@ namespace Ashvale.EditorTools
         static void MakeCraftItems()
         {
             var M = ItemCategory.Material;
-            Item(EmberfallCrafts.WolfPelt, "Snow Wolf Pelt", "Thick white fur off a snow wolf. The furrier makes hats and cloaks of it; the gear-maker braids rope.", M, "item_jackal_pelt", new Color(0.86f, 0.86f, 0.88f), 14, 1f, 10);
-            Item(EmberfallCrafts.RamFleece, "Ram Fleece", "Coarse, oily mountain wool. Warm even when wet.", M, "item_wool_wrap", new Color(0.82f, 0.78f, 0.66f), 10, 0.8f, 10);
-            Item(EmberfallCrafts.BearPelt, "Bear Pelt", "A great heavy hide. Enough for a cloak.", M, "item_jackal_pelt", new Color(0.36f, 0.26f, 0.18f), 40, 3f, 5);
-            Item(EmberfallCrafts.CatPelt, "Mountain Cat Pelt", "Soft, spotted, very warm. Good for mittens and goggle straps.", M, "item_jackal_pelt", new Color(0.7f, 0.66f, 0.56f), 16, 0.7f, 10);
-            Item(EmberfallCrafts.YetiFur, "Yeti Fur", "Long, coarse, grey-white hair off the thing that walks the high crossing. Nothing in the Greyspine is warmer.", M, "item_jackal_pelt", new Color(0.88f, 0.9f, 0.94f), 90, 2f, 5);
+            Item(EmberfallCrafts.WolfPelt, "Snow Wolf Pelt", "Thick white fur off a snow wolf. The furrier makes hats and cloaks of it; the gear-maker braids rope.", M, "item_jackal_pelt", new Color(0.86f, 0.86f, 0.88f), 22, 1f, 10);
+            Item(EmberfallCrafts.RamFleece, "Ram Fleece", "Coarse, oily mountain wool. Warm even when wet.", M, "item_wool_wrap", new Color(0.82f, 0.78f, 0.66f), 16, 0.8f, 10);
+            Item(EmberfallCrafts.BearPelt, "Bear Pelt", "A great heavy hide. Enough for a cloak.", M, "item_jackal_pelt", new Color(0.36f, 0.26f, 0.18f), 60, 3f, 5);
+            Item(EmberfallCrafts.CatPelt, "Mountain Cat Pelt", "Soft, spotted, very warm. Good for mittens and goggle straps.", M, "item_jackal_pelt", new Color(0.7f, 0.66f, 0.56f), 25, 0.7f, 10);
+            Item(EmberfallCrafts.YetiFur, "Yeti Fur", "Long, coarse, grey-white hair off the thing that walks the high crossing. Nothing in the Greyspine is warmer.", M, "item_jackal_pelt", new Color(0.88f, 0.9f, 0.94f), 140, 2f, 5);
             // (iron ore is Chapter I's item_iron_ore, reused)
             Item(EmberfallCrafts.SilverOre, "Silver Ore", "Grey rock veined with bright metal. Only an iron pick cuts it.", M, "item_iron_ore", new Color(0.78f, 0.8f, 0.84f), 22, 1.5f, 20);
             Item(EmberfallCrafts.CrystalShard, "Violet Crystal Shard", "A sliver of the bad crystal the government mined out. It hums faintly and stings the skin. The mages pay for it.", M, "item_glow_crystal", new Color(0.62f, 0.3f, 0.85f), 25, 0.3f, 10);
             Item(EmberfallCrafts.BlueCrystal, "Blue Cave Crystal", "A clean blue crystal from caves the mine never reached. The mages prize it.", M, "item_glow_crystal", new Color(0.4f, 0.65f, 1f), 35, 0.3f, 10);
+            Item(GlowcapPatch.Item, "Glowcap", "A cap of the pale fungus that grows in the mine's grottos. It glows a soft blue-green, even picked. The tower pays for them.", M, GlowcapPatch.Item, new Color(0.55f, 0.95f, 0.9f), 18, 0.1f, 30);   // (18 g since 2026-11-17: "too cheap" next to pelts and wood)   // (picked by hand, 2026-11-17)
             Item(EmberfallCrafts.Glowstone, "Glowstone", "A lump of rock that glows a soft blue-white on its own.", M, "item_glow_crystal", new Color(0.6f, 0.9f, 1f), 18, 0.8f, 10);
 
             ItemDefinition Wear(string id, string name, string desc, EquipSlot slot, string icon, Color c, int value, float cold, float armor, bool storm = false)
@@ -79,10 +80,11 @@ namespace Ashvale.EditorTools
             Wear(EmberfallCrafts.FurCloak, "Fur Cloak", "Bear hide with a wolf-fur hood. Sees you through most mountain nights.", EquipSlot.Chest, "item_wool_wrap", new Color(0.45f, 0.34f, 0.24f), 160, 0.3f, 4f);
             Wear(EmberfallCrafts.YetiCloak, "Yeti-Fur Cloak", "Long grey-white hair over a bear's hide. The warmest thing in the Greyspine.", EquipSlot.Chest, "item_wool_wrap", new Color(0.86f, 0.88f, 0.92f), 400, 0.48f, 6f);
             Wear(EmberfallCrafts.WoolCap, "Wool Cap", "Knitted, a little thin. Better than nothing.", EquipSlot.Helmet, "item_leather_cap", new Color(0.55f, 0.24f, 0.2f), 40, 0.05f, 0.5f);
-            Wear(EmberfallCrafts.WoolCloak, "Wool Cloak", "A plain wool cloak. It keeps a little warmth in, until the wind finds it.", EquipSlot.Chest, "item_wool_wrap", new Color(0.4f, 0.38f, 0.42f), 90, 0.12f, 1f);
+            Wear(EmberfallCrafts.WoolCloak, "Wool Cloak", "A plain wool cloak. It keeps a little warmth in, until the wind finds it.", EquipSlot.Chest, "item_wool_wrap", new Color(0.4f, 0.38f, 0.42f), 120, 0.12f, 1f);   // (120: bought, 300 g, dearer than the pelts and fee of a fur cloak; 2026-11-18)
             Wear(EmberfallCrafts.Goggles, "Snow Goggles", "Silver rims, smoked glass. You see further in a blizzard and the snow can't blind you.", EquipSlot.Face, "item_sand_goggles", new Color(0.75f, 0.78f, 0.82f), 70, 0.02f, 0f, true);
             var hat = Wear(EmberfallCrafts.MinerHat, "Miner's Hat", "A leather cap with an oil lamp on the front. Lights the way while both hands are busy. Refill it with lantern oil.", EquipSlot.Helmet, "item_harbourmaster_cap", new Color(0.5f, 0.38f, 0.22f), 80, 0.04f, 2f);
-            hat.lightRange = 9f; hat.burnSeconds = 900f; hat.maxDurability = 100f; EditorUtility.SetDirty(hat);
+            // a cone of light ahead (HeroLight's head lamp), burning as long as a lantern on a fill of oil (2026-11-17)
+            hat.lightRange = 11f; hat.lightIntensity = 1.6f; hat.burnSeconds = 1800f; hat.maxDurability = 100f; EditorUtility.SetDirty(hat);
 
             ItemDefinition Gear(string id, string name, string desc, string icon, Color c, int value, float weight)
             {
@@ -122,12 +124,17 @@ namespace Ashvale.EditorTools
                    "item_ember_staff", new Color(0.55f, 0.75f, 1f), 500, 2.4f, GearRole.Mage, true, 9f, 1.0f, 1.9f, new StatRequirement(Stat.Intelligence, 20),
                    new StatBonus(Stat.SpellPower, 0f, 0.35f), new StatBonus(Stat.MaxMana, 40f));
             // woodcutting (2026-11-16): the felling axe (in the hands, two-handed like the picks), logs and firewood
+            // a worn old axe in the guest house's chest (the user, 2026-11-18: "a chest has an axe, but one that's enough to
+            // fell a couple of trees and then breaks"): a tree takes 5 strokes at 0.5 wear each, so 6 lasts two trees and
+            // gives out early in the third
+            var oldAxe = Pick(EmberfallCrafts.OldAxe, "Old Felling Axe", "Someone's worn-out woodcutter's axe, the haft cracked and bound with wire. A couple of trees left in it, no more. Two hands.", new Color(0.5f, 0.45f, 0.38f), 12, 9f);
+            oldAxe.maxDurability = 6f; EditorUtility.SetDirty(oldAxe);
             var axe = Pick(EmberfallCrafts.FellingAxe, "Felling Axe", "A woodcutter's axe: an ash haft and one good bit. With it in your hands a sound tree comes down, and leaves logs. Two hands.", new Color(0.6f, 0.52f, 0.4f), 70, 10f);
             axe.weight = 2.5f; EditorUtility.SetDirty(axe);
             Item(EmberfallCrafts.Log, "Log", "A felled tree's trunk, limbed and cut through. Very heavy. Split it on Emberfall's chopping block for firewood.", M, "item_c8_log", new Color(0.42f, 0.3f, 0.2f), 20, 30f, 4);   // (30 kg: the user, 2026-11-16; first 15)
-            var hearthScroll = Item(EmberfallCrafts.HearthScroll, "Scroll of the Hearth", "A strip of birch bark written in soot and sealed with pine pitch, the Emberfall way. Read it by a burning fire in the mountains, or by a calm fire in the old mine, and it carries you back to Emberfall's square.",
-                                    ItemCategory.Misc, "item_scroll_teleport", new Color(0.6f, 0.8f, 1f), 150, 0.15f, 5);
-            hearthScroll.teleportsToTown = true; hearthScroll.shortLabel = "EMB"; EditorUtility.SetDirty(hearthScroll);
+            var hearthScroll = Item(EmberfallCrafts.HearthScroll, "Scroll of the Hearth", "A strip of birch bark written in soot and sealed with pine pitch, the Emberfall way. Read it anywhere in the old mine and it carries you back to Emberfall's square. Under the open sky it won't take hold.",
+                                    ItemCategory.Misc, "item_scroll_teleport", new Color(0.6f, 0.8f, 1f), 10, 0.15f, 5);
+            hearthScroll.teleportsToTown = true;   // (worth 10: 25 g at Gerd's, 2026-11-18) hearthScroll.shortLabel = "EMB"; EditorUtility.SetDirty(hearthScroll);
             Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_c8_firewood", new Color(0.85f, 0.7f, 0.45f), 9, 2.5f, 30);   // (2.5 kg: the six from a log weigh 15 kg, the user, 2026-11-17)
             Pick(EmberfallCrafts.StonePickaxe, "Stone Pickaxe", "A stone head lashed to a haft. Cuts iron ore and glowstone; breaks on anything harder. Two hands.", new Color(0.5f, 0.48f, 0.45f), 30, 7f);
             Pick(EmberfallCrafts.IronPickaxe, "Iron Pickaxe", "A proper iron head. Cuts silver and the crystal's last shards. Two hands, and it hits like a hammer.", new Color(0.62f, 0.64f, 0.68f), 120, 13f);

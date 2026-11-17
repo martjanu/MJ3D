@@ -206,9 +206,27 @@ namespace Ashvale.Dungeon
                     break;
             }
             var hero = Hero.Current;
-            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, at) <= r) Fire(hero.Damageable, at);
+            if (hero != null && hero.IsAlive && PlayerInteraction.Distance(hero.transform.position, at) <= r) { Fire(hero.Damageable, at); Douse(hero); }
             foreach (var e in EnemyAI.All)
                 if (e != null && !e.IsDead && PlayerInteraction.Distance(e.transform.position, at) <= r) Fire(e.Damageable, at);
+        }
+
+        /// <summary>
+        /// The old mine's traps let the water out of the rock as well (the user, 2026-11-17: "the traps douse you with
+        /// water and soak you"; asked: every trap in the mine): ice-cold water pours down over him and wets him by
+        /// 20 to 70 %, on top of what he was; the wetter, the harder the cold bites until he dries by a fire.
+        /// </summary>
+        public const float SoakMin = 0.2f, SoakMax = 0.7f;
+
+        static void Douse(Hero hero)
+        {
+            var dm = DungeonManager.Current;
+            if (dm == null || !dm.IsMine || hero == null || !hero.IsAlive) return;
+            // (each trap wets him by a share of its own, 20 to 70 %: the user, 2026-11-17)
+            if (hero.TryGetComponent(out Survival.HeroWetness wet)) wet.Soak(Random.Range(SoakMin, SoakMax));
+            Audio.WaterPour.At(hero.transform.position);   // the splash, then the water running off him (2026-11-17)
+            CombatFx.SphereBurst(hero.transform.position + Vector3.up * 1.8f, 1.2f, new Color(0.5f, 0.75f, 1f, 0.75f), 0.6f);
+            Core.UIMessageEvent.Warn("Ice-cold water bursts out of the rock over you!");
         }
 
         static void Debris(Vector3 at, Color color, int n)

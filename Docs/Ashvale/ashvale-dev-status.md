@@ -6833,3 +6833,147 @@ nothing"; "ores must plainly show they can be mined". Asked: the plain Lantern; 
   12 kills → 11 with loot (bones, silk, chitin, iron ore); 17 veins, all glinting; the label reads "Iron Ore vein / Dig it
   with a pickaxe in your hands." The glints were then made bigger and brighter (they were faint in the mine's dark).
 - EditMode 364/364.
+
+## 2026-11-17 (night): dungeon decorations are solid (all dungeons)
+The user: "I can walk straight through the dungeon's decorations". Shared code (`DungeonManager.Props.SpawnDecorations`,
+every generated dungeon: the Hollow, the Sunscar's, the catacombs, the old mine...): each decoration now carves its
+place out of the walking mesh (`Solidify`: a carving NavMeshObstacle the size of what it shows, ×0.8; banners on the
+wall and pebble-small things excepted), and a decoration is only placed where at least 7 of the 8 cells round it are open
+floor, so none stands in a corridor's mouth and no way is ever shut (the random draws are kept, so the floors are laid
+out as before, less the narrow spots). Checked in the mine on a copy of his save (slot 4, deleted; saves
+byte-identical): floor 1's 3 decorations all solid, no walking mesh under them, stairs to stairs still a complete path.
+- EditMode 364/364.
+
+## 2026-11-17 (night): Chapter VIII: glowcaps, a colder deep, wet traps, ore that falls, the mine's thermometer
+From the user's play in the mine (asked as noted).
+- **Glowcaps** ("can I dig these with the iron pickaxe?" — the glowing fungus of the "Glowstone Grotto"/"Fungus Hollow"
+  rooms; asked: picked by hand): `Mountain/GlowcapPatch` is put on every `*GlowFungus` of a mine place by
+  `MineFeatures`: a click, he kneels, and gets 2 (3 from the big clump) `item_c8_glowcap` ("Glowcap", 8 g, own icon in
+  `ch8_icons.py`); Ilvane buys them at 9 g; the clump goes dark for the visit. Played: 3 picked (his own bag was full:
+  "No room in your bags").
+- **Colder the deeper** (asked: −2 °C a level): `MountainWeather.MineCelsiusAt(level)` = 4.1 °C − 2 per level below the
+  first (level 5: −3.9 °C); the body's cold in the mine uses it.
+- **The thermometer stays in the mine** ("the temperature icon must stay in the dungeon"): the HUD's °C gauge shows the
+  mine's air by level, and the wetness gauge shows there too.
+- **Every trap in the mine douses him** (asked: all the mine's traps; then "a random +20–70 %"): `Trap.Douse` — ice-cold
+  water out of the rock, wetness +20…70 % on top of what he had, a splash; the wet makes the cold bite harder
+  (`HeroDesertNeeds` now counts wetness in the mine, `HeroWetness` runs there and dries by a fire or a safe corner).
+- **Dug ore falls at his feet** ("the items must drop on the ground and be taken from a window like the loot window"):
+  `OreVein` drops its ore as a `DroppedPile` (the loot window) instead of into the bag.
+- Played on a copy of his save (slot 4, deleted; saves byte-identical): HUD "4°C" on level 1; a douse took him 0 → 100 %
+  (before the 20–70 % change) and his body cold went −0.66 → −0.72 in a few seconds; a glowstone vein left a pile of 1
+  glowstone 1.3 m away, the bag unchanged.
+- EditMode 364/364.
+- The user then asked for 4, 0, -4, -8, -12 °C by level: `MineColderPerLevel` 4 (checked: L1 4, L2 0, L3 -4, L4 -8, L5 -12 °C).
+
+## 2026-11-17 (night): Chapter VIII: a fire in the mine; the sound of a trap's water
+The user: "let me light a fire in the dungeon"; "after a trap there must be the sound of water pouring over you".
+- `HeroInventory.CanLightHere`: the flint now works in the old mine too (it's cold there, colder the deeper); the fire's
+  warmth (`WarmthSource`) and its drying count there as in the open.
+- `Audio/WaterPour` (new): a splash and then ~2.4 s of running water (the recorded water-flow), fading; `Trap.Douse` plays
+  it over him.
+- Played on a copy of his save (slot 4, deleted; saves byte-identical): in the mine 3 sticks and the flint made a fire
+  (heat 0.86 beside it); a trap's douse played the pour (and wet him 36 %, inside the 20–70 %).
+- EditMode 364/364.
+
+## 2026-11-17 (night): Chapter VIII: the scroll only underground; slower drying; a wetness icon of its own
+- **Scroll of the Hearth** (the user: "in the dungeon the scroll can be used anywhere, but not outside"; asked: the mine
+  only, other chapters' dungeons keep the safe-corner rule): read anywhere in the old mine it takes him to Emberfall's
+  square; out in the mountains it no longer works at all ("…it won't take hold: it's for the deep places"). Its
+  description says so. Played on a copy of his save: mine level 2, not in a safe corner → read, on the square.
+- **Wetness dries slowly** ("wetness must not dry quickly"): soaked to dry ≈ 2 min right by a fire (was 25 s), 8 min under
+  a roof (was 2), 30 min in the cold open air or the mine (was under 7) (`MountainWeather.Dry*PerSecond`).
+- **Its own icon** ("other than the thirst's water drop"): `hud_wet` is now a dripping shirt (three drops from the hem),
+  drawn by `GreyspineBuilder.MakeHudIcons` (menu "Ashvale/Chapter 8/Redraw the wetness icon").
+
+## 2026-11-17 (late night): Chapter VIII: fires burn while he sleeps; the cold of a faint; woken by the village; wet means no warming
+From the user, one after another while playing.
+- **A sleep burns the fire down** ("the fire's life must get shorter if I slept by it"): `Mountain/FireClock` (the game's
+  clock told in real seconds at the normal pace) now times his campfires, the braziers fed with his wood and the guest
+  hall's hearth, so the hours of a sleep or a faint burn them. (2 game hours = 75 real seconds: a day is 15 minutes.)
+- **The cold of a faint** ("while you're passed out the cold rises as much as it would have in that time and takes your
+  health; if you live you wake and can save yourself, otherwise you die"): `HeroDesertNeeds.SleepInCold` runs the faint's
+  hours second by second (6 h in the open, 2 by a fire; mountains, the mine, a cold hall): the cold builds as it would,
+  the fire beside him counts only while it still burns (`FireLeftAt`), at the danger line it takes health; if it kills
+  him that's a death, else he wakes (warned if he's at the danger line). The faint in the open no longer kills outright.
+- **The village wakes him** ("if you fall asleep just before the fire is put out, they wake you before the NPC goes to
+  bed and puts it out"): asleep by a brazier (its window's sleep, or a faint) that goes out sooner than the sleep ends,
+  the sleep ends then, and its keeper shakes him awake ("Up you get. The fire's going out for the night…").
+  `VillageBrazier.HoursLeft`, `KeeperName`, `WakeLine`.
+- **Wet, he doesn't warm** ("the cold doesn't start to come down until the wetness is fully 0; but the cold can still
+  rise"): `MountainWeather.ColdStep` never lowers the cold while wetness > 0. Test `WetThrough_HeWarmsNot_ButStillGetsColder`.
+- Played (slot 4, deleted; saves byte-identical): asleep by Sefa's brazier at 21:42 (0.49 h left) → woken at 22:19; a
+  faint by a fresh stick fire at 22:31 → woke 04:39 alive (cold −0.37), the fire burned out meanwhile. (That faint ran
+  6 h, not 2: the fire had been lit the same moment and wasn't yet counted; a fire lit as he falls counts now.)
+- EditMode 365/365.
+
+## 2026-11-17 (late night): Chapter VIII: glowcaps worth picking
+The user: "I must be able to sell the glow mushrooms"; "pelts sell for a good price, wood pays well too"; asked: the
+glowcap was too cheap. Checked on a copy of his save (7 glowcaps): Gerd already bought them (they were in his sell list)
+and Ilvane too. The glowcap is now worth 18 g (was 8), Ilvane pays 15 g (was 9), beside a wolf pelt at 14 g and
+firewood at 9 g.
+
+## 2026-11-17 (late night): Chapter VIII: the miner's hat's cone of light; more veins deeper, and dug ones stay dug
+- **Miner's Hat** (the user: "a hat that gives light in the shape of a cone, refilled with oil, lasting as long as a
+  lantern"; it was already sold by Gerd and burned oil): `HeroLight` now throws a spot cone (62°, tipped down 28°, 1.8×
+  the reach) ahead from his brow while the light he carries is the head lamp, with only a little spill round him; the
+  hat burns 1800 s on a fill (the storm lantern's), range 11, and takes lantern oil as before. Seen in the mine: spot on,
+  reach 19.8 m, spill 5 m.
+- **More veins the deeper** ("going deeper there are more and more veins"): 17, 24, 32, 38, 44 on the five levels
+  (`MineFeatures.VeinsFor`), the deep ones mostly silver and crystal. The user then: "quite a lot on levels 4–5".
+- **Dug veins don't come back** ("the veins don't regrow"): `FloorDiff.dugVeins` (saved as `dugVeins` in each floor's data;
+  none in older saves) records each dug vein by its place in the floor's list; they aren't placed again. Played (slot 4,
+  deleted; saves byte-identical): dug vein #2 on level 1 → out of the mine and back in → 16 veins, #2 gone.
+- EditMode 365/365.
+
+## 2026-11-17 (late night): Chapter VIII: nights that fall and lift by degrees
+The user: "the night is brighter than the dawn; it looks as if someone just switched the light off; make the night as
+dark as dawn, darkening and lightening by degrees; no full moon". The cause: at night the light jumped to a moon high
+overhead (45°) lighting the snow full on, and at sunrise back to a sun on the horizon.
+- `DayNightLighting.gradualNights` (new option, on for the Greyspine scene; other scenes unchanged): the night light
+  stays low (8°) where the sun set, or where it will rise, so there's no jump; it is brightest at dusk and at first light
+  and sinks over `nightFallHours` (2.5 h) to `deepNight` (70 %) in the dead of the night, then climbs again before dawn
+  (`NightGlow`); no full moon over the mountains (a cutscene's forced hour keeps its own). Builder sets it too.
+- Checked: sun/ambient by hour 20:00 0.58/0.049 → 22:00 0.13/0.044 → 01:00 0.13/0.042 → 06:00 0.18/0.060 → 06:30
+  0.51/0.212; screen brightness at 23:00 and 04:00 0.083, at 06:15 0.126 (slot 4, deleted; saves byte-identical).
+- EditMode 365/365.
+
+## 2026-11-18: Chapter VIII: prices, the borrow hint, an old axe, the night's wolves, felled trees into a pile
+From the user's play, one after another (asked as noted).
+- **Prices**: a night at the guest house 5 g (was 25); the Scroll of the Hearth 25 g at Gerd's (value 10, was 150);
+  pelts dearer at Hilde's (wolf 22, cat 25, ram fleece 16, bear 60, yeti 140; their values the same); what the monsters
+  leave sells for 10–20 g in Emberfall (asked: "pelts dearer still, monster loot 10–20"): Hilde bat wings 12, bones 10;
+  Sefa spider silk 16, chitin 14; Ilvane ectoplasm 20, spirit dust 18 (the shared items' own values untouched).
+- **Bought warm clothes cost more than making them** ("buying mustn't be cheaper than selling the pelts it takes"): the
+  wool cloak is worth 120 (300 g at Gerd's) against the fur cloak's 268 g of pelts and fee; the wool cap's 100 g already
+  beat the fur hat's 64. Test `BuyingWarmClothes_CostsMore_ThanTheirPeltsSoldAndTheFee`.
+- **"You can borrow"** ("if you can't afford something, a message always says you can borrow"): `EmberfallLoans.Hint` is
+  added in the Greyspine and the mine to every not-enough-gold message (shop, repairs, the crafters' fees, the bed, the
+  chest) while Bram would still lend.
+- **An old axe in the guest house's chest** (asked: that chest): `item_c8_old_axe` "Old Felling Axe", durability 6 (a
+  tree is 5 strokes at 0.5): two trees and it breaks in the third. Put into the chest (the game's storage) once, the first
+  time the Greyspine loads (`ch8_old_axe_stored`); the felling axe's own model. Played on a copy of his save: in the
+  chest; tree 1 6→3.5, tree 2 →1.0, broke in tree 3.
+- **Wolves by night** (asked: "the fire makes no difference; they don't come into the village, but camping outside it,
+  the further out the more often they attack in the night"): `MountainSpawner` by night allows 1 pack near the palisade
+  rising to all 7 at 260 m out (`NightFar`), and waits 40 s between packs near the village down to 1.5 s far out; regions
+  with no village count as far. Test `NightAttacks_GrowWithTheDistanceFromTheVillage`.
+- **A felled tree leaves a pile** ("a felled tree must have a loot window too, and you gather the logs"): its logs and
+  its 10 sticks go into a `DroppedPile` by the trunk (the loot window); the logs lying along the fall are only to look at
+  now. Played: a pile of 3 logs and 10 sticks, nothing in the bag till taken.
+
+## 2026-11-18 (later): Chapter VIII: piles stay, shop prices in the tooltip, stick piles, smashing the mine's woodwork
+- **Piles in the Greyspine stay for good** ("logs left lying never vanish"): `WorldStash.KeepsPiles` now covers the
+  Greyspine and `KeepsPilesForGood` (Greyspine, ghost ship) skips the 24 h expiry, both on restore and in `DroppedPile.Update`.
+- **Shop tooltip shows the real price** ("wood's buy and sell prices are the same": the tooltip showed the bare value on the
+  shelf and in the bag alike): with a shop open, `ShopWindow.Current.PriceLine` puts "Buy for N g" on the shelf, "Sells for
+  N g (each)" or "<keeper> doesn't buy it" in the bag. The prices themselves were already apart (firewood 22/3, log 50/6, sticks 2/0).
+- **Stick piles plain to see** (`StickPile`): the bundle 1.6x bigger and lifted, a 1 m click sphere, warm glints while
+  there's wood, and a hover label "Dry sticks" (`VeinHover` now labels stick piles and woodwork too).
+- **Smash the mine's woodwork bare-handed** (new `Mountain/SmashableWood.cs`; user's answers: a few blows with stamina, by
+  size into a pile, stays broken): 3 blows at 10 stamina each (`CharacterAnimator.Strike`), the noise draws enemies within
+  16 m, then it's gone and its firewood lies in a loot pile. Firewood: lift cage 3; tables, bunks, carts, scaffolds, mine
+  supports 2; crates, boxes, benches, troughs 1 (the supports and lift cage on the user's picture). Wired in
+  `MineFeatures` (story places, numbered in order) and the mine's random decor (`DungeonManager.SpawnDecorations`, keys from
+  100000); kept per floor in `FloorDiff.smashedWood` / `FloorSaveData.smashedWood` (new list, old saves load empty).
+  Played: a guard table → 2 firewood pile, stays smashed after floor 2 and back. Test `MineWoodwork_GivesFirewoodBySize_AndNothingElseBreaks`.

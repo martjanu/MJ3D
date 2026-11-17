@@ -45,8 +45,8 @@ namespace Ashvale.Mountain
 
         public bool Lit => lit;
         /// <summary>Burning on wood he fed it (at night), not on the village's keeping: it will go out when that's gone.</summary>
-        public bool OnHisWood => lit && Time.time < fedUntil;
-        public float SecondsLeft => Mathf.Max(0f, fedUntil - Time.time);
+        public bool OnHisWood => lit && FireClock.Now < fedUntil;
+        public float SecondsLeft => Mathf.Max(0f, fedUntil - FireClock.Now);
 
         public float InteractRange => 2.4f;
         public Vector3 InteractPoint => transform.position;
@@ -62,6 +62,37 @@ namespace Ashvale.Mountain
         public static bool KeptHour(float hour, float outHour) => hour >= LitFrom && hour < outHour;
 
         void Start() { outHour = OutFrom + Stagger(transform.position); }
+
+        /// <summary>Game hours till it goes out: the village's keeping till its own hour, or the wood he put on it,
+        /// whichever lasts longer. 0 when it's out.</summary>
+        public float HoursLeft
+        {
+            get
+            {
+                if (!lit) return 0f;
+                var s = GameSession.Current;
+                float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
+                float h = kept && KeptHour(hour, outHour) ? outHour - hour : 0f;
+                if (OnHisWood && s != null && s.Clock != null) h = Mathf.Max(h, SecondsLeft * s.Clock.MinutesPerSecond / 60f);
+                return h;
+            }
+        }
+
+        /// <summary>Who sees to it (for the one who wakes him when it goes out).</summary>
+        public string KeeperName
+        {
+            get
+            {
+                foreach (var n in Npc.NpcBrain.All) if (n != null && n.Definition != null && n.Definition.id == keeper) return n.DisplayName;
+                return "Someone";
+            }
+        }
+
+        /// <summary>
+        /// Asleep by it as it's let go out for the night (the user, 2026-11-17: "if you fall asleep just before the fire's
+        /// put out, they wake you before the NPC goes to bed and puts it out"): its keeper shakes him awake.
+        /// </summary>
+        public string WakeLine => KeeperName + " shakes you by the shoulder. \"Up you get. The fire's going out for the night, and you'll freeze out here. Find a roof.\"";
 
         /// <summary>When a brazier is surely lit if the hero only arrives now: the square's, once Tomas's round is over
         /// (07:00, he's gone to his work by then: a death that wakes the hero at 08:00 must not find them dead all day);
@@ -83,7 +114,7 @@ namespace Ashvale.Mountain
                 else if (KeeperNear()) Kindle();
             }
             looked = true;
-            bool want = kept || Time.time < fedUntil;
+            bool want = kept || FireClock.Now < fedUntil;
             if (want != lit) Set(want);
         }
 
@@ -148,7 +179,7 @@ namespace Ashvale.Mountain
             if (hasStick && (preferStick || !hasWood) && inv.RemoveItems(stick, 1)) seconds = StickSeconds;
             else if (hasWood && inv.RemoveItems(wood, 1)) seconds = FirewoodSeconds;
             else { UIMessageEvent.Show(lit ? "You've no wood to put on it." : "The brazier is out for the night, a bed of grey ash. A stick or a piece of firewood would bring it back."); return false; }
-            fedUntil = Mathf.Max(fedUntil, Time.time) + seconds;
+            fedUntil = Mathf.Max(fedUntil, FireClock.Now) + seconds;   // (the game's clock: a sleep burns it down)
             if (!lit) Set(true);
             Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 0.9f, transform.position);
             UIMessageEvent.Show(seconds > StickSeconds ? "You lay a piece of firewood on it and blow. It burns well."

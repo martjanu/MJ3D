@@ -197,19 +197,14 @@ namespace Ashvale.Survival
                 yield break;
             }
 
-            // passed out in the open in the mountains: the cold has him before he wakes (the user, 2026-11-17). Under a
-            // roof or by a burning fire he sleeps it off like anywhere else
+            // passed out in the mountains or the old mine: the cold goes on building while he lies there, as it would have
+            // in those hours, and takes his health; he wakes if he lives through it (the user, 2026-11-17; until then the
+            // open air simply killed him). By a burning fire he sleeps two hours, warm as long as the fire lasts
             var cold = Mountain.MountainClimate.Current;
-            bool openAir = cold != null && !Mountain.MountainClimate.Sheltered, byFire = openAir && cold.ByFire;   // (decided as he falls)
-            if (openAir && !byFire)
-            {
-                yield return new WaitForSeconds(1f);
-                Needs.SetFatigue(config.fatigueAfterCollapse);
-                IsUnconscious = false;
-                UIMessageEvent.Warn("You fell asleep in the snow, and the cold took you before morning.");
-                hero.Damageable.Kill();
-                yield break;
-            }
+            bool openAir = cold != null && !Mountain.MountainClimate.Sheltered, byFire = openAir && (cold.ByFire || Mountain.WarmthSource.Heat(transform.position) > 0f);   // (decided as he falls; a fire lit this very moment counts)
+            bool inMine = cold == null && DungeonManager.Current != null && DungeonManager.Current.IsMine;
+            if (inMine && TryGetComponent(out Survival.HeroDesertNeeds mineNeeds)) byFire = hero.InSafeZone || Mountain.WarmthSource.Heat(transform.position) > 0f;
+            bool coldSleep = openAir || inMine || (cold != null && Mountain.MountainClimate.ColdRoof);
 
             if (DungeonManager.Current != null && EnemyNear())
             {
@@ -228,12 +223,30 @@ namespace Ashvale.Survival
             var session = GameSession.Current;
             // by a fire he lit in the mountains he sleeps two hours, as he would have chosen to (the user, 2026-11-17)
             float hours = byFire ? Mountain.MadeCampfire.SleepHours : config.collapseHours;
+            // asleep by one of Emberfall's braziers as it's let go out: its keeper wakes him then (2026-11-17)
+            Mountain.VillageBrazier woken = null;
+            if (byFire)
+                foreach (var b in Object.FindObjectsByType<Mountain.VillageBrazier>(FindObjectsSortMode.None))
+                    if (b != null && b.Lit && (b.transform.position - transform.position).sqrMagnitude < 36f && b.HoursLeft < hours) { hours = Mathf.Max(0.1f, b.HoursLeft); woken = b; }
             float realSeconds = session != null ? session.Clock.RealSecondsFor(hours) : hours * 37.5f;
+            if (coldSleep && TryGetComponent(out Survival.HeroDesertNeeds needs) && !needs.SleepInCold(realSeconds))
+            {
+                // the cold had him before he woke (the death itself goes the usual way)
+                if (session != null) session.SkipHours(hours * 0.5f);
+                Needs.SetFatigue(config.fatigueAfterCollapse);
+                IsUnconscious = false;
+                EventBus.Publish(new FadeRequestEvent { dark = false });
+                UIMessageEvent.Warn(byFire ? "The fire burned down while you slept, and the cold took you before you woke." : "You never woke: the cold took you where you lay.");
+                yield break;
+            }
             if (session != null) session.SkipHours(hours);
             Needs.Tick(realSeconds, HungerRate, 0f);
             Needs.SetFatigue(CollapseWakeFatigue);   // fed enough: you wake where you fell, with half your energy
 
             string msg = hours < config.collapseHours ? "You wake by the embers two hours later, still half spent." : "You wake up hours later where you fell, still half spent.";
+            if (woken != null) msg = woken.WakeLine;
+            if (coldSleep && TryGetComponent(out Survival.HeroDesertNeeds woke) && woke.BodyTemp <= -Survival.HeroDesertNeeds.Danger)
+                msg = "You wake shaking, numb to the bone, the cold deep in you. Get to a fire, now.";
             if (TownManager.Current != null && inventory != null && Random.value < config.townRobberyChance) msg = Robbed();
 
             yield return new WaitForSeconds(0.8f);

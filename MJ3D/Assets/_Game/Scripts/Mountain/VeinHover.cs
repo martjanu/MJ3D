@@ -14,7 +14,7 @@ namespace Ashvale.Mountain
     {
         static VeinHover instance;
         bool showing;
-        OreVein last;
+        Component last;
 
         public static void Ensure()
         {
@@ -27,18 +27,24 @@ namespace Ashvale.Mountain
         void Update()
         {
             var cam = Camera.main; var mouse = Mouse.current;
-            OreVein vein = null;
+            Component vein = null; string label = null;
             bool overUI = UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject();
             if (cam != null && mouse != null && Hero.Current != null && !overUI)
             {
                 var ray = cam.ScreenPointToRay(mouse.position.ReadValue());
                 if (Physics.Raycast(ray, out var hit, 200f, LayerMask.GetMask("Interactable"), QueryTriggerInteraction.Ignore))
-                    vein = hit.collider.GetComponentInParent<OreVein>();
+                {
+                    var ore = hit.collider.GetComponentInParent<OreVein>();
+                    var sticks = hit.collider.GetComponentInParent<StickPile>();
+                    var wood = hit.collider.GetComponentInParent<SmashableWood>();
+                    if (ore != null && ore.CanInteract) { vein = ore; label = ore.Label(); }
+                    else if (sticks != null && sticks.CanInteract) { vein = sticks; label = sticks.Label(); }   // (the stick piles too, 2026-11-18)
+                    else if (wood != null && wood.CanInteract) { vein = wood; label = wood.Label(); }   // (and the mine's woodwork)
+                }
             }
-            if (vein != null && !vein.CanInteract) vein = null;
             if (vein == last) return;
             last = vein;
-            if (vein != null) { UI.ItemTooltip.ShowText(vein.Label()); showing = true; }
+            if (vein != null) { UI.ItemTooltip.ShowText(label); showing = true; }
             else if (showing) { UI.ItemTooltip.Hide(); showing = false; }
         }
     }

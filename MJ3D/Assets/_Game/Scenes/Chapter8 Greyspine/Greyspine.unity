@@ -15,7 +15,7 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.72, g: 0.77, b: 0.84, a: 1}
+  m_FogColor: {r: 0.7, g: 0.77, b: 0.86, a: 1}
   m_FogMode: 1
   m_FogDensity: 0.01
   m_LinearFogStart: 60
@@ -119224,6 +119224,9 @@ MonoBehaviour:
   fogStart: 60
   fogEnd: 220
   pitchBlackNights: 0
+  gradualNights: 1
+  deepNight: 0.7
+  nightFallHours: 2.5
   duskAmbient: {r: 0.15, g: 0.17, b: 0.24, a: 1}
   duskMoon: 0.3
   blackFrom: -1
@@ -119239,7 +119242,7 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
-  m_Color: {r: 1, g: 0.96, b: 0.9, a: 1}
+  m_Color: {r: 1, g: 0.96, b: 0.88, a: 1}
   m_Intensity: 1.15
   m_Range: 10
   m_SpotAngle: 30
@@ -119302,7 +119305,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1053595138}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.099045776, y: 0.8923991, z: -0.36964384, w: 0.23911764}
+  m_LocalRotation: {x: 0.17281765, y: 0.8161115, z: -0.45700392, w: 0.30861545}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

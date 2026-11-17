@@ -15,15 +15,15 @@ MonoBehaviour:
   id: item_c8_scroll_emberfall
   displayName: Scroll of the Hearth
   description: A strip of birch bark written in soot and sealed with pine pitch,
-    the Emberfall way. Read it by a burning fire in the mountains, or by a calm fire
-    in the old mine, and it carries you back to Emberfall's square.
+    the Emberfall way. Read it anywhere in the old mine and it carries you back to
+    Emberfall's square. Under the open sky it won't take hold.
   shortLabel: EMB
   icon: {fileID: 21300000, guid: 6ce8d07756962f646847ac9406cf1959, type: 3}
   iconColor: {r: 0.6, g: 0.8, b: 1, a: 1}
   category: 7
   slot: 0
   weight: 0.15
-  value: 150
+  value: 10
   maxStack: 5
   canRollRarity: 0
   maxRarity: 2

@@ -25,6 +25,8 @@ namespace Ashvale.Mountain
         public static float BurnFor(int firewood, int sticks) => firewood * (FirewoodBurnSeconds / 2f) + sticks * (StickBurnSeconds / 3f);
         /// <summary>This fire's own burning time, set when it's lit.</summary>
         public float BurnSeconds = StickBurnSeconds;
+        /// <summary>How long it has left to burn (real seconds at the normal pace).</summary>
+        public float SecondsLeft => dying ? 0f : Mathf.Max(0f, BurnSeconds - (FireClock.Now - lit));
         /// <summary>A sleep by it: two hours at a time (tiredness only comes off with sleep in the mountains).</summary>
         public const float SleepHours = 2f;
         const string PrefabPath = "Mountain/MadeCampfire";
@@ -62,7 +64,7 @@ namespace Ashvale.Mountain
 
         void Awake()
         {
-            lit = Time.time;
+            lit = FireClock.Now;   // (by the game's clock: a sleep by it burns it down, 2026-11-17)
             warmth = GetComponent<WarmthSource>();
             if (warmth == null) warmth = gameObject.AddComponent<WarmthSource>();
             flames = Particles("Flames", VfxAssets.Flame, VfxBlend.Additive, 1.6f, new Vector2(0.55f, 0.9f), 26f, 0.9f);
@@ -95,7 +97,7 @@ namespace Ashvale.Mountain
 
         void Update()
         {
-            float age = Time.time - lit;
+            float age = FireClock.Now - lit;
             float left = Mathf.Clamp01(1f - age / BurnSeconds);
             if (glow != null) glow.intensity = (dying ? 0f : 1.4f + left * 1.6f) * (0.8f + 0.2f * Mathf.PerlinNoise(Time.time * 6f, 0.3f));
             if (!dying && age >= BurnSeconds) Die();

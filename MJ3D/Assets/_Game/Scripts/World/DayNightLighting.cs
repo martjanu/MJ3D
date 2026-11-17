@@ -32,6 +32,23 @@ namespace Ashvale.World
 
         [Tooltip("Nights with no moon, no sky glow, no ambient light: only carried lights and lamps show anything (Saltreach).")]
         public bool pitchBlackNights;
+        [Tooltip("Nights that fall and lift by degrees: the light at dusk and at first light is the night's brightest, it sinks to " +
+                 "the deep of the night and rises again toward dawn, and the night light comes low from where the sun set or will rise, " +
+                 "never a full moon (the Greyspine, 2026-11-17).")]
+        public bool gradualNights;
+        [Tooltip("With gradual nights: the deep of the night's light as a share of the dusk's, and the hours it takes to fall to it after sunset (and to rise from it before sunrise).")]
+        [SerializeField, Range(0f, 1f)] float deepNight = 0.3f;
+        [SerializeField] float nightFallHours = 2.5f;
+
+        /// <summary>Gradual nights: 1 at sunset and at sunrise, 0 in the deep of the night, easing between.</summary>
+        public static float NightGlow(float hour, float sunrise, float sunset, float fallHours)
+        {
+            float after = Mathf.Repeat(hour - sunset, 24f), before = Mathf.Repeat(sunrise - hour, 24f);
+            float night = Mathf.Repeat(sunrise - sunset, 24f);
+            if (after > night) return 1f;   // (daytime)
+            float k = Mathf.Min(after, before) / Mathf.Max(0.1f, fallHours);
+            return 1f - Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k));
+        }
         [Tooltip("With pitch-black nights: the dusk gloom before the black (dark, but shapes still show).")]
         [SerializeField] Color duskAmbient = new Color(0.15f, 0.17f, 0.24f);
         [SerializeField, Range(0f, 1f)] float duskMoon = 0.3f;
@@ -147,24 +164,32 @@ namespace Ashvale.World
                 float elevation = Mathf.Max(8f, height * maxElevation);
                 sun.transform.rotation = Quaternion.Euler(elevation, sunYaw + (t - 0.5f) * 160f, 0f);
             }
+            else if (gradualNights)
+            {
+                // the night light stays low where the sun went down, or where it will come up (no jump at sunrise)
+                bool evening = Mathf.Repeat(hour - sunset, 24f) < Mathf.Repeat(sunrise - hour, 24f);
+                sun.transform.rotation = Quaternion.Euler(8f, sunYaw + (evening ? 80f : -80f), 0f);
+            }
             else sun.transform.rotation = Quaternion.Euler(45f, sunYaw + 150f, 0f);   // moon
 
             var sunColor = Color.Lerp(lowSunColor, noonColor, Mathf.Clamp01(height * 1.6f));
             sun.color = Color.Lerp(moonColor, sunColor, day);
             float cloud = Mathf.Clamp01(Overcast);
             float black = !pitchBlackNights ? 0f : blackFrom >= 0f ? OwnBlackness(hour, blackFrom, blackUntil) : Coast.CoastTime.Blackness(hour);   // 0 in the dusk gloom, 1 in the dead of night
-            float fm = Mathf.Clamp01(FullMoon) * (1f - day);
+            float fm = gradualNights && OverrideHour < 0f ? 0f : Mathf.Clamp01(FullMoon) * (1f - day);   // (no full moon over the mountains)
+            // gradual nights: the night's light sinks after dusk and climbs again before dawn
+            float glowN = gradualNights ? Mathf.Lerp(deepNight, 1f, NightGlow(hour, sunrise, sunset, nightFallHours)) : 1f;
             black *= 1f - fm;   // a full moon: no black hours
-            float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f * MoonBright, fm);
+            float moon = Mathf.Lerp(pitchBlackNights ? duskMoon : moonIntensity, 0.75f * MoonBright, fm) * glowN;
             sun.intensity = Mathf.Lerp(Mathf.Max(0.001f, moon * (1f - black)), dayIntensity, day) * Mathf.Lerp(1f, 0.35f, cloud);
             if (cloud > 0f) sun.color = Color.Lerp(sun.color, new Color(0.75f, 0.8f, 0.85f) * sun.color.maxColorComponent, cloud * 0.7f);
             if (fm > 0f) sun.color = Color.Lerp(sun.color, MoonBlue, fm);
             float lit = day;
-            var amb = Color.Lerp(Color.Lerp(Color.Lerp(pitchBlackNights ? duskAmbient : ambientNight, MoonAmbient * MoonBright, fm), Black, black), ambientDay, lit);
+            var amb = Color.Lerp(Color.Lerp(Color.Lerp((pitchBlackNights ? duskAmbient : ambientNight) * glowN, MoonAmbient * MoonBright, fm), Black, black), ambientDay, lit);
             if (pitchBlackNights) RenderSettings.reflectionIntensity = Mathf.Lerp(Mathf.Max(0.01f, 0.35f * (1f - black)), 1f, lit);   // no sky sheen in the black hours
             RenderSettings.ambientLight = cloud > 0f ? Color.Lerp(amb, new Color(0.5f, 0.54f, 0.6f) * Mathf.Lerp(0.15f * (1f - black), 0.85f, lit), cloud * 0.6f) : amb;
 
-            var sky = Color.Lerp(Color.Lerp(Color.Lerp(skyNight, MoonSky, fm), Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
+            var sky = Color.Lerp(Color.Lerp(Color.Lerp(skyNight * glowN, MoonSky, fm), Black, black), Color.Lerp(skyDusk, skyDay, Mathf.Clamp01(height * 2f)), lit);
             if (cloud > 0f) sky = Color.Lerp(sky, new Color(0.52f, 0.56f, 0.6f) * Mathf.Lerp(0.12f * (1f - black), 1f, lit), cloud * 0.75f);
             // sunset: the last fifth of the day goes gold, then orange, then red (a clear sky only)
             float glow = Sunset(hour, sunrise, sunset, out var glowSun, out var glowSky) * (1f - cloud) * (1f - Mathf.Clamp01(RainBlind)) * (1f - fm);

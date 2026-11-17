@@ -191,7 +191,7 @@ namespace Ashvale.UI
             var r = recipes[Mathf.Clamp(selected, 0, recipes.Count - 1)];
             // nobody in Emberfall makes him anything while he owes the village (the user, 2026-11-17)
             if (Mountain.EmberfallLoans.InDebt) { Say(string.Format(Mountain.EmberfallLoans.Refusal, Mountain.EmberfallLoans.Owed), true); return; }
-            if (!CanMake(r)) { Say("You haven't brought what it takes — or the fee.", true); return; }
+            if (!CanMake(r)) { Say(inv.Bag.Gold < r.fee ? Mountain.EmberfallLoans.WithHint("You haven't the fee: " + r.fee + " g.") : "You haven't brought what it takes.", true); return; }
             var res = Def(r.result);
             if (res == null) return;
             if (inv.Bag.SpaceFor(new ItemInstance(res, r.count)) < r.count) { Say("No room in your bags.", true); return; }

@@ -42,6 +42,8 @@ namespace Ashvale.Mountain
         /// <summary>Woodcutting (2026-11-16): Odran's felling axe (in the hands: trees come down), a felled tree's log (30 kg), and
         /// the firewood a log is split into on the village's chopping block (two pieces make a campfire).</summary>
         public const string FellingAxe = "item_c8_felling_axe", Log = "item_c8_log", Firewood = "item_c8_firewood";
+        /// <summary>A worn-out felling axe left in the guest house's chest (2026-11-18): enough left in it for two trees or so.</summary>
+        public const string OldAxe = "item_c8_old_axe", OldAxeStored = "ch8_old_axe_stored";
 
         public static string Name(string who)
         {
@@ -99,9 +101,13 @@ namespace Ashvale.Mountain
             var list = new List<Buy>();
             switch (who)
             {
-                case Furrier: list.Add(new Buy(WolfPelt, 14)); list.Add(new Buy(CatPelt, 16)); list.Add(new Buy(RamFleece, 10)); list.Add(new Buy(BearPelt, 40)); list.Add(new Buy(YetiFur, 90)); break;
+                // (2026-11-18, the user: pelts dearer still, and what the monsters leave worth 10 to 20 g here)
+                case Furrier: list.Add(new Buy(WolfPelt, 22)); list.Add(new Buy(CatPelt, 25)); list.Add(new Buy(RamFleece, 16)); list.Add(new Buy(BearPelt, 60)); list.Add(new Buy(YetiFur, 140));
+                              list.Add(new Buy("item_c10_bat_wing", 12)); list.Add(new Buy("item_bones", 10)); break;
                 case Smith: list.Add(new Buy(IronOre, 9)); list.Add(new Buy(SilverOre, 22)); break;
-                case Mage: list.Add(new Buy(BlueCrystal, 35)); list.Add(new Buy(CrystalShard, 25)); break;
+                case Mage: list.Add(new Buy(BlueCrystal, 35)); list.Add(new Buy(CrystalShard, 25)); list.Add(new Buy(GlowcapPatch.Item, 15));
+                           list.Add(new Buy("item_ectoplasm", 20)); list.Add(new Buy("item_spirit_dust", 18)); break;
+                case Gearmaker: list.Add(new Buy(Glowstone, 18)); list.Add(new Buy("item_spider_silk", 16)); list.Add(new Buy("item_crawler_chitin", 14)); break;
                 default: list.Add(new Buy(Glowstone, 18)); break;
             }
             return list;

@@ -91,5 +91,41 @@ namespace Ashvale.Tests
             Assert.AreEqual(1440.0 + 480.0, Ashvale.World.GameSession.NextMorning(23.9 * 60.0));
             Assert.AreEqual(2 * 1440.0 + 480.0, Ashvale.World.GameSession.NextMorning(1440.0 + 7 * 60.0), "even at seven in the morning: the next day");
         }
+
+        [Test]
+        public void BuyingWarmClothes_CostsMore_ThanTheirPeltsSoldAndTheFee()
+        {
+            // (the user, 2026-11-18: buying must not be cheaper than selling the pelts it would take and paying the furrier)
+            int Sale(string id) { foreach (var b in EmberfallCrafts.Buys(EmberfallCrafts.Furrier)) if (b.item == id) return b.price; return 0; }
+            int Craft(string result)
+            {
+                foreach (var r in EmberfallCrafts.For(EmberfallCrafts.Furrier))
+                    if (r.result == result) { int c = r.fee; foreach (var n in r.needs) c += n.count * Sale(n.item); return c; }
+                return 0;
+            }
+            const float Markup = 2.5f;   // (EconomyConfig.buyMarkup)
+            Assert.Greater(40 * Markup, Craft(EmberfallCrafts.FurHat) * 1.1f, "the wool cap against the fur hat");
+            Assert.Greater(120 * Markup, Craft(EmberfallCrafts.FurCloak) * 1.1f, "the wool cloak against the fur cloak");
+        }
+
+        [Test]
+        public void NightAttacks_GrowWithTheDistanceFromTheVillage()
+        {
+            Assert.AreEqual(0f, MountainSpawner.NightFar(0f));
+            Assert.AreEqual(0.5f, MountainSpawner.NightFar(MountainSpawner.FarOut / 2f), 1e-4f);
+            Assert.AreEqual(1f, MountainSpawner.NightFar(float.MaxValue), "no village: the wild mountain");
+        }
+
+        [Test]
+        public void MineWoodwork_GivesFirewoodBySize_AndNothingElseBreaks()
+        {
+            Assert.AreEqual(2, SmashableWood.YieldOf("PK_GuardTable"));
+            Assert.AreEqual(2, SmashableWood.YieldOf("GK_MineSupport (1)"));
+            Assert.AreEqual(3, SmashableWood.YieldOf("MK_LiftCage"));
+            Assert.AreEqual(1, SmashableWood.YieldOf("GK_Crates(Clone)"));
+            Assert.AreEqual(0, SmashableWood.YieldOf("GK_Chains"), "iron");
+            Assert.AreEqual(0, SmashableWood.YieldOf("MK_CrystalCluster"));
+            Assert.IsTrue(World.WorldStash.KeepsPilesForGood(World.GameSession.GreyspineScene), "logs left lying in the Greyspine stay for good");
+        }
     }
 }

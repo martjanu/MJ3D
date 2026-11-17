@@ -333,7 +333,33 @@ namespace Ashvale.Dungeon
             }
         }
 
-        /// <summary>Purely visual clutter in chambers: barrels, pots, columns, banners, bones (seeded, no colliders).</summary>
+        /// <summary>How many of the eight cells round <paramref name="c"/> are open floor.</summary>
+        int OpenAround(Vector2Int c)
+        {
+            int n = 0;
+            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if ((dx != 0 || dy != 0) && Layout.IsOpen(c.x + dx, c.y + dy)) n++;
+            return n;
+        }
+
+        /// <summary>A decoration nobody walks through: a carving obstacle the size of what it shows (a little smaller, so
+        /// it doesn't catch a shoulder in passing).</summary>
+        static void Solidify(GameObject d)
+        {
+            var rs = d.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return;
+            var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+            if (b.size.x < 0.25f && b.size.z < 0.25f) return;   // (a scatter of pebbles)
+            var ob = d.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            var inv = d.transform.lossyScale;
+            ob.center = d.transform.InverseTransformPoint(b.center);
+            ob.size = new Vector3(b.size.x / Mathf.Max(0.01f, inv.x), b.size.y / Mathf.Max(0.01f, inv.y), b.size.z / Mathf.Max(0.01f, inv.z)) * 0.8f;
+            ob.carving = true; ob.carveOnlyStationary = true;
+        }
+
+        /// <summary>Clutter in chambers: barrels, pots, columns, banners, bones (seeded). Solid since 2026-11-17 (the user:
+        /// "I can walk straight through the dungeon's decorations"): each carves its place out of the walking mesh
+        /// (<see cref="Solidify"/>), and none stands where the floor is narrow, so no way is ever shut.</summary>
         void SpawnDecorations()
         {
             if (!KitProps.Has("Barrel")) return;
@@ -348,6 +374,7 @@ namespace Ashvale.Dungeon
             used.Add(Layout.stairsUp); used.Add(Layout.stairsDown); used.Add(Layout.UpStand); used.Add(Layout.DownStand);
             var root = new GameObject("Decor").transform;
             root.SetParent(propsRoot, false);
+            int woodNo = Mountain.SmashableWood.DecorKeys;   // (the old mine's woodwork is smashed for firewood, and stays so: 2026-11-18)
             for (int ci = 0; ci < Layout.chambers.Count; ci++)
             {
                 var ch = Layout.chambers[ci];
@@ -369,18 +396,27 @@ namespace Ashvale.Dungeon
                     string kind = kinds[rng.Range(0, kinds.Length)];
                     if (ci == Layout.arrivalChamber && (kind == "Column" || kind == "Banner")) kind = "Barrel";
                     var pos = Layout.CellToWorld(last) + new Vector3(rng.Range(-0.4f, 0.4f), 0f, rng.Range(-0.4f, 0.4f));
+                    bool roomy = OpenAround(last) >= 7;   // (in a corridor's mouth it would shut the way: then nothing stands there)
                     if (styleDecor != null && styleDecor.Length > 0)
                     {
                         var pf = styleDecor[rng.Range(0, styleDecor.Length)];
-                        if (pf != null)
+                        float yaw = rng.Range(0f, 360f), sc = styleDecorScale * rng.Range(0.85f, 1.15f);
+                        int no = woodNo++;
+                        bool smashable = dungeonId == "mine" && pf != null && Mountain.SmashableWood.YieldOf(pf.name) > 0;
+                        if (pf != null && roomy && !(smashable && Mountain.SmashableWood.WasSmashed(CurrentFloor, no)))
                         {
-                            var d = Instantiate(pf, pos, Quaternion.Euler(0f, rng.Range(0f, 360f), 0f), root);
-                            d.transform.localScale *= styleDecorScale * rng.Range(0.85f, 1.15f);
+                            var d = Instantiate(pf, pos, Quaternion.Euler(0f, yaw, 0f), root);
+                            d.transform.localScale *= sc;
                             foreach (var col in d.GetComponentsInChildren<Collider>()) Destroy(col);
+                            Solidify(d);
+                            if (smashable) Mountain.SmashableWood.Make(d, CurrentFloor, no);
                         }
                         continue;
                     }
-                    KitProps.Spawn(kind, root, pos, rng.Range(0f, 360f), kind == "Column" ? 1.2f : 1f);
+                    float kyaw = rng.Range(0f, 360f);
+                    if (!roomy) continue;
+                    var kd = KitProps.Spawn(kind, root, pos, kyaw, kind == "Column" ? 1.2f : 1f);
+                    if (kd != null && kind != "Banner") Solidify(kd);
                 }
                 if (styleDecor != null && styleDecor.Length > 0 && rng.Range(0, 2) == 0)
                     AddLight(root, styleLight, 1.3f, 9f, Layout.CellToWorld(ch.center) + Vector3.up * 1.2f);

@@ -33,7 +33,7 @@ namespace Ashvale.Mountain
         ParticleSystem flames, embers;
 
         public bool Lit => lit;
-        public float SecondsLeft => lit ? Mathf.Max(0f, burnUntil - Time.time) : 0f;
+        public float SecondsLeft => lit ? Mathf.Max(0f, burnUntil - FireClock.Now) : 0f;
         /// <summary>Enough wood on it, and burning, to last a sleep.</summary>
         public bool LaidForTheNight => lit && Enough(points);
 
@@ -88,7 +88,7 @@ namespace Ashvale.Mountain
 
         void Update()
         {
-            if (lit && Time.time >= burnUntil)
+            if (lit && FireClock.Now >= burnUntil)
             {
                 Set(false);
                 var hero = Hero.Current;
@@ -127,7 +127,7 @@ namespace Ashvale.Mountain
             if (inv == null || def == null || inv.CountOf(def) <= 0 || !inv.RemoveItems(def, 1)) { UIMessageEvent.Warn(stick ? "You've no sticks." : "You've no firewood."); return false; }
             bool was = lit;
             points = (lit ? points : 0) + (stick ? StickPoints : FirewoodPoints);
-            burnUntil = Mathf.Max(lit ? burnUntil : 0f, Time.time) + (stick ? MadeCampfire.BurnFor(0, 1) : MadeCampfire.BurnFor(1, 0));
+            burnUntil = Mathf.Max(lit ? burnUntil : 0f, FireClock.Now) + (stick ? MadeCampfire.BurnFor(0, 1) : MadeCampfire.BurnFor(1, 0));
             if (!lit) Set2(true);
             Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 0.9f, transform.position);
             UIMessageEvent.Show(!was ? "You lay it on the cold stones and blow on the old coals. It catches, and the hall begins to warm."

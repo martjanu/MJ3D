@@ -79,12 +79,27 @@ namespace Ashvale.EditorTools
             });
             Icon("hud_wet", (px, py) =>
             {
-                // a drop: a circle below, a point above
-                float circle = (0.52f - new Vector2(px, py + 0.25f).magnitude) * 30f;
-                float cone = py > -0.25f && py < 0.9f ? (Mathf.Lerp(0.5f, 0f, (py + 0.25f) / 1.15f) - Mathf.Abs(px)) * 30f : -1f;
-                return Mathf.Clamp01(Mathf.Max(circle, cone));
+                // a wet shirt dripping (2026-11-17, the user: "its icon must be other than the thirst's water drop"): the
+                // tunic with its sleeves, the neck cut out, and three drops falling from its hem
+                float body = Mathf.Min(Mathf.Min(0.4f - Mathf.Abs(px), py + 0.2f), 0.62f - py) * 30f;
+                float sleeve = Mathf.Min(Mathf.Min(0.86f - Mathf.Abs(px), Mathf.Abs(px) - 0.2f), Mathf.Min(0.66f - py, py - (0.6f - (Mathf.Abs(px) - 0.2f) * 0.75f))) * 30f;
+                float neck = (new Vector2(px, py - 0.66f).magnitude - 0.17f) * 30f;
+                float shirt = Mathf.Min(Mathf.Max(body, sleeve), neck);
+                float drops = -1f;
+                foreach (float dx in new[] { -0.26f, 0f, 0.26f })
+                {
+                    float dy = dx == 0f ? -0.62f : -0.48f;
+                    float c = (0.1f - new Vector2(px - dx, py - dy).magnitude) * 30f;
+                    float tip = py > dy && py < dy + 0.2f ? (Mathf.Lerp(0.1f, 0f, (py - dy) / 0.2f) - Mathf.Abs(px - dx)) * 30f : -1f;
+                    drops = Mathf.Max(drops, Mathf.Max(c, tip));
+                }
+                return Mathf.Clamp01(Mathf.Max(shirt, drops));
             });
         }
+
+        /// <summary>Draw the wetness gauge's icon again ("Ashvale/Chapter 8/Redraw the wetness icon").</summary>
+        [MenuItem("Ashvale/Chapter 8/Redraw the wetness icon")]
+        public static void RedrawWetIcon() => MakeHudIcons();
 
         static void Icon(string name, System.Func<float, float, float> alpha)
         {

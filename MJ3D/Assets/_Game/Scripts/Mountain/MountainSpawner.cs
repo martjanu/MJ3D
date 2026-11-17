@@ -68,9 +68,20 @@ namespace Ashvale.Mountain
             Vector3 safe = transform.TransformPoint(safeCenter);
             if (safeRadius > 0f && Flat(hp - safe) < safeRadius) return;
             bool night = World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight;
-            if (live.Count >= (night ? nightBudget : dayBudget) || Cinematics.Cutscene.Active) return;
+            // by night the wild comes in the more, the further he is from Emberfall (the user, 2026-11-18: "a fire makes no
+            // difference; they don't go into the village, but camping outside it, the further you go the more often they
+            // attack in the night"): near the palisade one pack now and then, far out on the mountain all of them
+            float far = NightFar(safeRadius > 0f ? Flat(hp - safe) - safeRadius : float.MaxValue);
+            int budget = night ? Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(1f, nightBudget, far))) : dayBudget;
+            if (live.Count >= budget || Cinematics.Cutscene.Active) return;
+            if (night) nextSpawn = Time.time + Mathf.Lerp(NearSpawnSeconds, 1.5f, far);
             SpawnPack(hp, night, safe);
         }
+
+        /// <summary>How far out he is by night, 0 (at the palisade) .. 1 (<see cref="FarOut"/> m beyond it, or anywhere with
+        /// no village).</summary>
+        public static float NightFar(float metresBeyond) => Mathf.Clamp01(metresBeyond / FarOut);
+        public const float FarOut = 260f, NearSpawnSeconds = 40f;
 
         /// <summary>A pack of <paramref name="def"/> at a spot (the end of a <see cref="TrackTrail"/>); they go like the rest.</summary>
         public void SpawnAt(EnemyDefinition def, int count, Vector3 at)

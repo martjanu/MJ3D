@@ -19,7 +19,7 @@ namespace Ashvale.Mountain
         /// <summary>The bed in his house in Emberfall (sleep, saves).</summary>
         public const string HouseBedService = "c8_house_bed";
         /// <summary>A night in Emberfall's guest house (the user, 2026-11-17).</summary>
-        public const int GuestHouseFee = 25;
+        public const int GuestHouseFee = 5;   // (5 g a night since 2026-11-18; was 25)
         /// <summary>Emberfall's people (ids permanent).</summary>
         public const string WrenNpc = "npc_c8_wren", BramNpc = "npc_c8_bram", HildeNpc = "npc_c8_hilde", OdranNpc = "npc_c8_odran",
                             SefaNpc = "npc_c8_sefa", IlvaneNpc = "npc_c8_ilvane", GerdNpc = "npc_c8_gerd", RefugeeANpc = "npc_c8_refugee_a", RefugeeBNpc = "npc_c8_refugee_b";

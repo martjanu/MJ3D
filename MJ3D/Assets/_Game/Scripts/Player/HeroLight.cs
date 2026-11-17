@@ -50,7 +50,20 @@ namespace Ashvale.Player
             point.range = glowRange;
             point.intensity = glowIntensity;
             point.color = glowColor;
+            // the miner's hat: a cone of light thrown ahead from his brow (the user, 2026-11-17)
+            var spotGo = new GameObject("Head Lamp");
+            spotGo.transform.SetParent(transform, false);
+            spotGo.transform.localPosition = new Vector3(0f, 1.9f, 0.25f);
+            spotGo.transform.localRotation = Quaternion.Euler(HeadLampTilt, 0f, 0f);
+            spot = spotGo.AddComponent<Light>();
+            spot.type = LightType.Spot; spot.shadows = LightShadows.None; spot.spotAngle = HeadLampAngle; spot.innerSpotAngle = HeadLampAngle * 0.55f;
+            spot.enabled = false;
         }
+
+        Light spot;
+        /// <summary>The head lamp's cone: how wide, how far down it's tipped, how much further it reaches than a lantern's
+        /// glow round him, and the faint spill it leaves at his feet.</summary>
+        public const float HeadLampAngle = 62f, HeadLampTilt = 28f, HeadLampReach = 1.8f, HeadLampSpill = 0.3f;
 
         void Update()
         {
@@ -77,7 +90,15 @@ namespace Ashvale.Player
                 point.range = d.lightRange * strength;
                 point.intensity = d.lightIntensity * f * Mathf.Lerp(0.6f, 1f, strength);
                 point.color = d.lightColor;
-                if (inDungeon && DungeonManager.Current != null && DungeonManager.Current.IsHold) { point.range *= HoldRange; point.intensity *= HoldIntensity; }   // below decks the lamp is all you have: it carries further than in the fog up top
+                if (inDungeon && DungeonManager.Current != null && DungeonManager.Current.IsHold) { point.range *= HoldRange; point.intensity *= HoldIntensity; }
+                // worn on the head, the light goes where he looks: a long cone ahead, and only a little spill round him
+                bool head = it == inv.HeadLamp;
+                spot.enabled = head && point.enabled;
+                if (head)
+                {
+                    spot.range = point.range * HeadLampReach; spot.intensity = point.intensity * 2.2f; spot.color = point.color;
+                    point.range *= 0.45f; point.intensity *= HeadLampSpill;
+                }   // below decks the lamp is all you have: it carries further than in the fog up top
                 bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil
                 if ((lamp || inDungeon || coastNight) && d.burnSeconds > 0f && d.maxDurability > 0f && it.Durability > 0f)
                     inv.BurnLight(Time.deltaTime * d.maxDurability / d.burnSeconds);
@@ -86,7 +107,7 @@ namespace Ashvale.Player
             else
             {
                 // no light, no sight: the Hollow is pitch black without a torch or lantern
-                point.enabled = false;
+                point.enabled = false; spot.enabled = false;
                 if (inDungeon && !warnedDark && Pit.PitManager.Current == null)   // (the Pit has no off-hand to equip)
                 {
                     warnedDark = true;

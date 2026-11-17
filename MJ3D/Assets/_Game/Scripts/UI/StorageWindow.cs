@@ -147,7 +147,7 @@ namespace Ashvale.UI
             int bi = carriedIndex[shown];
             var it = inv.Bag[bi];
             if (it == null) return;
-            if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold.", true); return; }
+            if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say(Mountain.EmberfallLoans.WithHint("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold."), true); return; }
             if (WorldStash.Storage.Count >= Capacity && !CanMerge(it)) { Say("The chest is full.", true); return; }
             var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack, for one fee)
             if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }

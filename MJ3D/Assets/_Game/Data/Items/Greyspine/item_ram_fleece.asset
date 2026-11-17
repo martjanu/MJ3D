@@ -21,7 +21,7 @@ MonoBehaviour:
   category: 4
   slot: 0
   weight: 0.8
-  value: 10
+  value: 16
   maxStack: 10
   canRollRarity: 0
   maxRarity: 2

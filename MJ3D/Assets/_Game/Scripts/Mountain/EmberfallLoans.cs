@@ -58,6 +58,18 @@ namespace Ashvale.Mountain
             return true;
         }
 
+        /// <summary>
+        /// Short of gold in the Greyspine (the user, 2026-11-18: "if you can't afford something, a message always says you
+        /// can borrow"): the line added to every "not enough gold", while Bram would still lend. Empty elsewhere.
+        /// </summary>
+        public static string Hint()
+        {
+            bool here = GreyspineManager.Current != null || (Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsMine);
+            if (!here || CanBorrow(Loans) <= 0) return "";
+            return " Bram Coldwater lends from the village's chest, " + Loan + " g at a time: ask him.";
+        }
+        public static string WithHint(string message) => message + Hint();
+
         /// <summary>What a crafter says while he owes the village.</summary>
         public const string Refusal = "\"You owe Bram " + "{0}" + " g. Nobody here makes you anything till that's paid.\"";
     }

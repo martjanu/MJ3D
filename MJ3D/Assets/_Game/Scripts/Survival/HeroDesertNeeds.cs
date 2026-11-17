@@ -62,6 +62,55 @@ namespace Ashvale.Survival
             return w;
         }
 
+        /// <summary>
+        /// He lies out cold for <paramref name="realSeconds"/> (the game time of a faint, told in real seconds) in the
+        /// mountains or the mine (the user, 2026-11-17: "while you're passed out the cold rises as much as it would have
+        /// in that time and takes your health; if you live you wake and can still save yourself, otherwise you die"):
+        /// the cold builds on him second by second as it would have, held back only as long as the fire beside him still
+        /// burns; at the danger line it takes his health. False if it killed him. Under a warm roof it does nothing.
+        /// </summary>
+        public bool SleepInCold(float realSeconds)
+        {
+            var mountain = Mountain.MountainClimate.Current;
+            var dm = Dungeon.DungeonManager.Current;
+            bool mine = mountain == null && dm != null && dm.IsMine;
+            if ((mountain == null && !mine) || OverrideAmbient.HasValue && !mine) return true;
+            if (mountain != null && Mountain.MountainClimate.Sheltered && !Mountain.MountainClimate.ColdRoof) return true;
+            float air = mine ? Survival.MountainWeather.MineCelsiusAt(dm.CurrentFloor) : mountain.Celsius;
+            float heat0 = mine ? (hero.InSafeZone ? 1f : Mountain.WarmthSource.Heat(transform.position)) : mountain.FireHeat;
+            float fireLeft = heat0 > 0f ? (hero.InSafeZone ? float.MaxValue : FireLeftAt(transform.position)) : 0f;
+            TryGetComponent(out HeroWetness wetness);
+            float cold = Mathf.Max(0f, -BodyTemp);
+            for (float t = 0f; t < realSeconds; t += 1f)
+            {
+                float heat = t < fireLeft ? heat0 : 0f;
+                float wet = 0f;
+                if (wetness != null) { wetness.Restore(Survival.MountainWeather.WetStep(wetness.Value, 1f, false, Snowfall.Clear, heat, false)); wet = wetness.Value; }
+                cold = Survival.MountainWeather.ColdStep(cold, 1f, air, Protection(false), wet, heat);
+                BodyTemp = -cold;
+                float hurt = (cold >= Danger ? 0.03f : 0f) + (Water <= 0f ? 0.02f : 0f);
+                if (hurt > 0f) hero.Damageable.Suffer(hero.Damageable.Health.Max * hurt, false);
+                if (cold >= 0.999f && hero.IsAlive) { BodyTemp = 0f; hero.Damageable.Kill(); }
+                if (!hero.IsAlive) return false;
+            }
+            return true;
+        }
+
+        /// <summary>How much longer (real seconds) the fire warming this spot will burn: his own fire as long as its wood
+        /// lasts, a brazier on his wood as long as that, a kept brazier the rest of the night, the guest hall's hearth as
+        /// long as its wood.</summary>
+        static float FireLeftAt(Vector3 p)
+        {
+            float best = 0f;
+            foreach (var f in Object.FindObjectsByType<Mountain.MadeCampfire>(FindObjectsSortMode.None))
+                if (f != null && (f.transform.position - p).sqrMagnitude < 36f) best = Mathf.Max(best, f.SecondsLeft);
+            foreach (var b in Object.FindObjectsByType<Mountain.VillageBrazier>(FindObjectsSortMode.None))
+                if (b != null && b.Lit && (b.transform.position - p).sqrMagnitude < 36f) best = Mathf.Max(best, b.HoursLeft * 60f / Mathf.Max(0.01f, World.GameSession.Current != null ? World.GameSession.Current.Clock.MinutesPerSecond : 1.6f));
+            var gh = Mountain.GuestHearth.Current;
+            if (gh != null && gh.Lit && (gh.transform.position - p).sqrMagnitude < 64f) best = Mathf.Max(best, gh.SecondsLeft);
+            return best;
+        }
+
         public void Restore(float bodyTemp, float water) { BodyTemp = Mathf.Clamp(bodyTemp, -1f, 1f); Water = Mathf.Clamp01(water); warnHeat = warnCold = warnWater = 0; }
 
         /// <summary>Protection from heat (positive ambient) or cold (negative), 0..0.9.</summary>
@@ -93,7 +142,7 @@ namespace Ashvale.Survival
             var mountain = Mountain.MountainClimate.Current;
             float ambient = OverrideAmbient ?? (climate != null ? climate.Ambient : mountain != null ? mountain.Ambient : 0f);
             bool village = (climate != null && climate.InVillage || mountain != null && Mountain.MountainClimate.Sheltered && !Mountain.MountainClimate.ColdRoof) && !OverrideAmbient.HasValue;   // (a roof with a dead hearth is still cold)
-            float wet = mountain != null && TryGetComponent(out HeroWetness wetness) ? wetness.Value : 0f;
+            float wet = (mountain != null || Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsMine) && TryGetComponent(out HeroWetness wetness) ? wetness.Value : 0f;   // (the mine's traps soak him too)
             float dt = Time.deltaTime * Core.GameSpeed.Factor;   // as fast as the clock runs (2026-11-07)
             var survival = GetComponent<HeroSurvival>();
             if (survival != null && (survival.Paused || survival.IsUnconscious)) return;
@@ -112,7 +161,7 @@ namespace Ashvale.Survival
             if (mountainCold || mineCold)
             {
                 Overheating = 0f;
-                float air = mineCold ? Survival.MountainWeather.MineCelsius : mountain.Celsius;
+                float air = mineCold ? Survival.MountainWeather.MineCelsiusAt(dungeon.CurrentFloor) : mountain.Celsius;   // (colder the deeper)
                 // (a fire's heat falls off with the distance from it; a safe corner's own fire is all round him)
                 float fire = mineCold ? (hero.InSafeZone ? 1f : Mountain.WarmthSource.Heat(transform.position)) : mountain.FireHeat;
                 BodyTemp = BodyTemp > 0f ? Mathf.MoveTowards(BodyTemp, 0f, rate * dt * 1.5f)

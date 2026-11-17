@@ -176,8 +176,11 @@ namespace Ashvale.UI
             if (!string.IsNullOrEmpty(d.description)) sb.Append("<i><color=").Append(Gray).Append('>').Append(d.description).Append("</color></i>\n");
 
             if (d.plainTooltip) return sb.ToString().TrimEnd('\n');   // the Pit's things: no weight, price or bag clicks there
-            sb.Append("<color=").Append(Gray).Append(">Weight ").Append(it.TotalWeight.ToString("0.##")).Append(" kg  ·  </color><color=").Append(Gold).Append('>')
-              .Append(it.UnitValue * it.Count).Append(" gold</color>");
+            sb.Append("<color=").Append(Gray).Append(">Weight ").Append(it.TotalWeight.ToString("0.##")).Append(" kg  ·  </color><color=").Append(Gold).Append('>');
+            // at a shop: what it costs there, buying or selling (2026-11-18), not its bare value
+            string price = ShopWindow.Current != null ? ShopWindow.Current.PriceLine(it) : null;
+            if (price != null) sb.Append(price).Append("</color>");
+            else sb.Append(it.UnitValue * it.Count).Append(" gold</color>");
             if (d.IsBag) sb.Append("\n<color=").Append(Gray).Append(">Left click: wear in a bag slot</color>");
             else if (d.IsEquippable) sb.Append("\n<color=").Append(Gray).Append(">Left click: equip</color>");
             else if (d.IsConsumable) sb.Append("\n<color=").Append(Gray).Append(">Left click: use</color>");

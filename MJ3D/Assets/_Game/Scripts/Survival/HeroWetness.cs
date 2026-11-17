@@ -27,12 +27,14 @@ namespace Ashvale.Survival
         void Update()
         {
             var c = MountainClimate.Current;
-            if (c == null || !hero.IsAlive) { Value = 0f; warned = 0; return; }
+            var mine = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsMine ? Dungeon.DungeonManager.Current : null;
+            if ((c == null && mine == null) || !hero.IsAlive) { Value = 0f; warned = 0; return; }
             bool water = Wildwood.WildwoodWater.HeroIn;
-            Value = MountainWeather.WetStep(Value, Time.deltaTime, water, MountainClimate.Sheltered ? Snowfall.Clear : c.Snow, c.FireHeat, MountainClimate.Sheltered);   // (he dries faster the nearer the fire)
+            if (c != null) Value = MountainWeather.WetStep(Value, Time.deltaTime, water, MountainClimate.Sheltered ? Snowfall.Clear : c.Snow, c.FireHeat, MountainClimate.Sheltered);   // (he dries faster the nearer the fire)
+            else Value = MountainWeather.WetStep(Value, Time.deltaTime, false, Snowfall.Clear, hero.InSafeZone ? 1f : WarmthSource.Heat(transform.position), false);   // the mine: a trap's water dries by a fire
             int w = Value >= 0.7f ? 2 : Value >= 0.3f ? 1 : 0;
             if (w > warned) Core.UIMessageEvent.Warn(w == 2 ? "You're soaked to the skin. Get to a fire, fast!" : "You're wet. The cold will bite harder until you dry off.");
-            if (w < warned && w == 0 && c.ByFire) Core.UIMessageEvent.Warn("You're dry again.");
+            if (w < warned && w == 0 && (c != null ? c.ByFire : hero.InSafeZone)) Core.UIMessageEvent.Warn("You're dry again.");
             warned = w;
         }
     }

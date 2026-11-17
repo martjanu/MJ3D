@@ -109,15 +109,19 @@ namespace Ashvale.UI
             }
 
             var mc = Mountain.MountainClimate.Current;
-            thermo.SetVisible(mc != null);
-            if (mc != null)
+            // the old mine shows its own air too, colder level by level (the user, 2026-11-17: "the temperature icon must stay in the dungeon")
+            var mineDm = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsMine ? Dungeon.DungeonManager.Current : null;
+            bool air = mc != null || mineDm != null;
+            thermo.SetVisible(air);
+            if (air)
             {
-                int c = Mathf.RoundToInt(mc.Celsius);
-                if (c != shownCelsius) { shownCelsius = c; thermo.Set(Mathf.InverseLerp(12f, -28f, mc.Celsius), c + "°C"); }
-                thermo.FillImage.color = Color.Lerp(ThermoColor, ThermoColdColor, Mathf.InverseLerp(0f, -20f, mc.Celsius));
+                float celsius = mc != null ? mc.Celsius : MountainWeather.MineCelsiusAt(mineDm.CurrentFloor);
+                int c = Mathf.RoundToInt(celsius);
+                if (c != shownCelsius) { shownCelsius = c; thermo.Set(Mathf.InverseLerp(12f, -28f, celsius), c + "°C"); }
+                thermo.FillImage.color = Color.Lerp(ThermoColor, ThermoColdColor, Mathf.InverseLerp(0f, -20f, celsius));
             }
             HeroWetness wetness = null;
-            if (mc != null && Hero.Current != null) Hero.Current.TryGetComponent(out wetness);
+            if (air && Hero.Current != null) Hero.Current.TryGetComponent(out wetness);
             bool showWet = wetness != null && wetness.Value > 0.02f;
             wet.SetVisible(showWet);
             if (showWet)

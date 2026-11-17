@@ -70,7 +70,7 @@ namespace Ashvale.Economy
             var s = shop.Items[index];
             int price = BuyPrice(s);
             var unit = s.Count > 1 ? new ItemInstance(s.Definition, 1, s.Rarity, null, s.Durability, s.Upgrade) : s;
-            if (inventory.Bag.Gold < price) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            if (inventory.Bag.Gold < price) { UIMessageEvent.Warn(Mountain.EmberfallLoans.WithHint("Not enough gold.")); return false; }
             if (!inventory.Bag.CanAddAll(unit)) { UIMessageEvent.Warn("Inventory full"); return false; }
             inventory.Bag.SpendGold(price);
             Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.9f);
@@ -106,7 +106,7 @@ namespace Ashvale.Economy
         {
             int cost = RepairCost(it);
             if (cost <= 0) return false;
-            if (!inventory.Bag.SpendGold(cost)) { UIMessageEvent.Warn("Not enough gold."); return false; }
+            if (!inventory.Bag.SpendGold(cost)) { UIMessageEvent.Warn(Mountain.EmberfallLoans.WithHint("Not enough gold.")); return false; }
             it.Repair();
             inventory.NotifyChanged();
             return true;
@@ -124,7 +124,7 @@ namespace Ashvale.Economy
         {
             int total = RepairAllCost();
             if (total <= 0) { UIMessageEvent.Show("Nothing needs repairing."); return false; }
-            if (inventory.Bag.Gold < total) { UIMessageEvent.Warn("Not enough gold to repair everything."); return false; }
+            if (inventory.Bag.Gold < total) { UIMessageEvent.Warn(Mountain.EmberfallLoans.WithHint("Not enough gold to repair everything.")); return false; }
             inventory.Bag.SpendGold(total);
             foreach (var it in inventory.AllItems()) if (RepairCost(it) > 0) it.Repair();
             inventory.NotifyChanged();
@@ -137,7 +137,7 @@ namespace Ashvale.Economy
             if (!Pricing.NextUpgrade(config, it, out tier, out gold, PriceFactor))
                 return Pricing.CanUpgrade(it) ? "Already at the highest upgrade." : "This can't be upgraded.";
             gold += CityTax.Amount(gold, CityTax.WorksTax);   // the city's cut of the smith's work
-            if (inventory.Bag.Gold < gold) return "Not enough gold.";
+            if (inventory.Bag.Gold < gold) return Mountain.EmberfallLoans.WithHint("Not enough gold.");
             if (tier.materials != null)
                 foreach (var m in tier.materials)
                     if (m.item != null && inventory.CountOf(m.item) < m.count) return "Needs " + m.count + " " + m.item.displayName + ".";

@@ -52,8 +52,16 @@ def g_felling_axe():   # a woodcutter's axe: a long haft, one broad bit on the f
     poll = box(0.5, 0.16, 0.62, 0.32, 0.02)
     return U(cut(haft, bit), bit, poll)
 
+def g_glowcap():   # three glowing caps on thin stems, the big one in front, a glow round its rim
+    def cap(cx, cy, w):
+        c = cut(ellipse(cx, cy, w, w * 0.62), box(0, cy + w * 0.12, 1, 1))
+        return U(c, capsule(cx, cy + w * 0.1, cx + w * 0.08, cy + w * 1.25, w * 0.13))
+    caps = U(cap(0.42, 0.42, 0.26), cap(0.72, 0.56, 0.16), cap(0.24, 0.66, 0.12))
+    gills = U(capsule(0.2, 0.5, 0.64, 0.5, 0.008), capsule(0.6, 0.6, 0.84, 0.6, 0.007))
+    return cut(caps, gills)
+
 CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
-       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe}
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_glowcap": g_glowcap}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

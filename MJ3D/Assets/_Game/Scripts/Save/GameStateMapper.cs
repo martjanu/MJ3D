@@ -121,6 +121,8 @@ namespace Ashvale.Save
                 fd.clearedDay = f.clearedDay;
                 fd.refillDay = f.refillDay; fd.lastKillDay = f.lastKillDay;
                 fd.revealedSecrets.AddRange(f.revealedSecrets); fd.revealedSecrets.Sort();
+                fd.dugVeins.AddRange(f.dugVeins); fd.dugVeins.Sort();
+                fd.smashedWood.AddRange(f.smashedWood); fd.smashedWood.Sort();
                 foreach (var l in f.lanterns) { fd.lanternItems.Add(l.Key); fd.lanternPos.Add(l.Value.x); fd.lanternPos.Add(l.Value.y); fd.lanternPos.Add(l.Value.z); }
                 fd.explored.AddRange(f.explored); fd.explored.Sort();
                 foreach (var cl in f.chestLeft) { fd.chestLeftIds.Add(cl.Key); fd.chestLeftItems.Add(cl.Value); }
@@ -153,6 +155,8 @@ namespace Ashvale.Save
                 f.clearedDay = fd.cleared ? fd.clearedDay : -1;
                 f.refillDay = fd.refillDay; f.lastKillDay = fd.lastKillDay;
                 if (fd.revealedSecrets != null) foreach (var c in fd.revealedSecrets) f.revealedSecrets.Add(c);
+                if (fd.dugVeins != null) foreach (var v in fd.dugVeins) f.dugVeins.Add(v);
+                if (fd.smashedWood != null) foreach (var v in fd.smashedWood) f.smashedWood.Add(v);
                 if (fd.lanternItems != null && fd.lanternPos != null)
                     for (int i = 0; i < fd.lanternItems.Count && i * 3 + 2 < fd.lanternPos.Count; i++)
                         f.lanterns.Add(new KeyValuePair<string, Vector3>(fd.lanternItems[i], new Vector3(fd.lanternPos[i * 3], fd.lanternPos[i * 3 + 1], fd.lanternPos[i * 3 + 2])));

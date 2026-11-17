@@ -41,7 +41,7 @@ namespace Ashvale.Mountain
         {
             var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
             var w = inv != null && inv.Gear != null ? inv.Gear.Weapon : null;
-            return w != null && w.Definition.id == EmberfallCrafts.FellingAxe;
+            return w != null && (w.Definition.id == EmberfallCrafts.FellingAxe || w.Definition.id == EmberfallCrafts.OldAxe);
         }
 
         public void Interact(Hero hero)
@@ -120,25 +120,31 @@ namespace Ashvale.Mountain
             {
                 Vector3 at = transform.position + away * (1.6f + i * 2.4f) + axis * Random.Range(-0.2f, 0.2f);   // end to end along the fall
                 if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
-                Place(LogPath, at, Quaternion.LookRotation(axis) * Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f));
+                var lying = Place(LogPath, at, Quaternion.LookRotation(axis) * Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f));
+                // (only to look at now: the logs themselves are in the pile, 2026-11-18)
+                if (lying != null) { foreach (var lp in lying.GetComponentsInChildren<LogPickup>()) Destroy(lp); foreach (var c in lying.GetComponentsInChildren<Collider>()) Destroy(c); }
             }
-            // its limbs: dry sticks, straight into the pack
-            int sticks = 0;
-            if (hero != null && Services.TryGet(out Items.GameDatabase db) && hero.TryGetComponent(out HeroInventory inv))
+            // the logs and its limbs' sticks are gathered up from a pile by the trunk, in the loot window (the user, 2026-11-18:
+            // "a felled tree must have a loot window too, and you gather the logs"); they used to be picked up one log at a
+            // time, and the sticks went straight into the pack
+            if (Services.TryGet(out Items.GameDatabase db))
             {
-                var def = db.FindItem(StickPile.SticksItem);
-                if (def != null) sticks = inv.Add(new Items.ItemInstance(def, Sticks));
+                Vector3 pileAt = transform.position + away * 1.2f;
+                var logDef = db.FindItem(EmberfallCrafts.Log); var stickDef = db.FindItem(StickPile.SticksItem);
+                if (logDef != null) Interaction.DroppedPile.Drop(pileAt, away, new Items.ItemInstance(logDef, logs));
+                if (stickDef != null) Interaction.DroppedPile.Drop(pileAt, away, new Items.ItemInstance(stickDef, Sticks));
             }
-            UIMessageEvent.Show("The tree comes down. You limb it and cut it through: " + logs + (logs == 1 ? " log" : " logs") + (sticks > 0 ? ", and " + sticks + " sticks off its branches." : "."), new Color(0.85f, 0.75f, 0.55f));
+            UIMessageEvent.Show("The tree comes down. You limb it and cut it through: " + logs + (logs == 1 ? " log" : " logs") + " and " + Sticks + " sticks off its branches, by the trunk.", new Color(0.85f, 0.75f, 0.55f));
             busy = false;
         }
 
-        void Place(string path, Vector3 at, Quaternion rot)
+        GameObject Place(string path, Vector3 at, Quaternion rot)
         {
             var prefab = Resources.Load<GameObject>(path);
-            if (prefab == null) return;
+            if (prefab == null) return null;
             var go = Instantiate(prefab, at, rot, transform.parent);
             go.name = prefab.name;
+            return go;
         }
     }
 }

@@ -217,8 +217,12 @@ namespace Ashvale.UI
                                        (his ? "\nIt burns on the wood you put on it: about " + Mathf.CeilToInt(brazier.SecondsLeft / 60f) + " min more." : "\nThe village keeps it burning till the night.") +
                                        "\nYou can sleep by it, two hours at a time.";
                     Vector3 by = brazier.transform.position;
-                    actions.Add(new Action { label = "Sleep by the fire (" + Mountain.MadeCampfire.SleepHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepHidden(by, Mountain.MadeCampfire.SleepHours, true,
-                        "You sit down with your back to the brazier's legs, pull your cloak round you and let your head drop...", "You wake stiff, your face warm and your back cold.")) Close(); } });
+                    // (if it goes out sooner, its keeper wakes him as it does: 2026-11-17)
+                    float left = brazier.HoursLeft;
+                    bool cut = left < Mountain.MadeCampfire.SleepHours;
+                    float sleepH = cut ? Mathf.Max(0.1f, left) : Mountain.MadeCampfire.SleepHours;
+                    actions.Add(new Action { label = "Sleep by the fire (" + Mountain.MadeCampfire.SleepHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepHidden(by, sleepH, true,
+                        "You sit down with your back to the brazier's legs, pull your cloak round you and let your head drop...", cut ? brazier.WakeLine : "You wake stiff, your face warm and your back cold.")) Close(); } });
                     if (his)
                     {
                         actions.Add(new Action { label = "Put a stick on it", enabled = true, run = () => brazier.Feed(hero, true) });
@@ -424,14 +428,14 @@ namespace Ashvale.UI
                     Title.text = "A Bed for the Night";
                     description.text = "A box bed against the logs: straw, two blankets and a white fur. A night costs " + fee + " g, left in the bowl by the door. Sleeping here is safe and saves." +
                                        (!warm ? "\n<color=#FF9A80>" + (gh.Lit ? "The fire is too small to last: lay " + gh.StillWants + " on the hearth first." : "The hall is cold. Lay three sticks or two pieces of firewood on the hearth first: nobody sleeps in this cold.") + "</color>"
-                                        : rest.Gold < fee ? "\n<color=#FF9A80>You haven't the gold. Warming by the hearth costs nothing.</color>" : "");
+                                        : rest.Gold < fee ? "\n<color=#FF9A80>" + Mountain.EmberfallLoans.WithHint("You haven't the gold. Warming by the hearth costs nothing.") + "</color>" : "");
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     bool night = HeroRest.IsNightHour(now);
                     Vector3 at = openedAt;
                     ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), warm && rest.Gold >= fee, (h, nap) =>
                     {
                         if (gh != null && !gh.LaidForTheNight) { Core.UIMessageEvent.Warn("The hall is too cold to sleep in. Build up the hearth first."); return false; }
-                        if (rest.Gold < fee) { Core.UIMessageEvent.Warn("A night here costs " + fee + " g."); return false; }
+                        if (rest.Gold < fee) { Core.UIMessageEvent.Warn(Mountain.EmberfallLoans.WithHint("A night here costs " + fee + " g.")); return false; }
                         bool slept = rest.SleepHidden(at, h, true, "You leave " + fee + " g in the bowl, pull the blankets up to your chin and watch the hearth burn low...", "You wake under the furs. The hearth is grey ash, and outside the mountains are white.");
                         if (slept) { hero.GetComponent<HeroInventory>().Bag.SpendGold(fee); if (gh != null) gh.BurnDown(); }
                         return slept;

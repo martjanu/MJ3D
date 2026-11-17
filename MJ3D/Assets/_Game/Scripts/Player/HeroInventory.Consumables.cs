@@ -59,21 +59,18 @@ namespace Ashvale.Player
             // Chapter VIII, the caves under the mine: the crystal's discharge still hums in the rock, and breaks the spell
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == Mountain.MineIncident.CavesScene)
             { UIMessageEvent.Show("The scroll's light gutters and twists. Something hums in the rock all round — the spell won't take hold down here.", new Color(0.75f, 0.6f, 0.95f)); return false; }
-            // Chapter VIII, out in the mountains: by any burning fire, back to Emberfall's square (once he has been there)
+            // Chapter VIII, out in the mountains: not at all (the user, 2026-11-17: "in the dungeon the scroll can be used
+            // anywhere, but not outside"); it only works in the old mine
             if (session != null && Mountain.GreyspineManager.Current != null && Dungeon.DungeonManager.Current == null)
             {
-                if (!session.Flags.Has(Mountain.GreyspineStory.ReachedEmberfall)) { UIMessageEvent.Show("The scroll's light flickers and dies down: it knows no hearth up here to take you to. Not yet."); return false; }
-                if (Mountain.GreyspineManager.InsideEmberfall) { UIMessageEvent.Show("You're in Emberfall already."); return false; }
-                var climate = Mountain.MountainClimate.Current;
-                if (climate == null || !climate.ByFire) { UIMessageEvent.Warn("Read it by a burning fire: the spell wants a flame to start from."); return false; }
-                if (!Bag.RemoveAt(index, 1)) return false;
-                UIMessageEvent.Show("The scroll crumbles to light, and the fire leans toward another fire, far off...", new Color(0.75f, 0.85f, 1f));
-                session.Travel(World.GameSession.GreyspineScene, World.GameSession.ArriveGreyspineScroll);
-                return true;
+                UIMessageEvent.Show("The scroll's light flickers and dies in the wind. Out here under the open sky it won't take hold: it's for the deep places.");
+                return false;
             }
             if (Dungeon.DungeonManager.Current == null || session == null) { UIMessageEvent.Show("The scroll only works in the dungeon."); return false; }
             bool safe = false;
             foreach (var z in FindObjectsByType<Dungeon.SafeZone>(FindObjectsSortMode.None)) if (z.HeroResting) safe = true;
+            // the old mine (Chapter VIII): anywhere in it, not only by a safe corner's fire (asked, 2026-11-17: the mine only)
+            if (Dungeon.DungeonManager.Current.IsMine) safe = true;
             if (!safe) { UIMessageEvent.Warn("Read it by a safe-zone campfire, with no enemies near."); return false; }
             if (!Ghost.EzraEscort.Near(transform.position)) { UIMessageEvent.Warn("Ezra is too far away — the scroll would leave him behind. Bring him close first."); return false; }
             if (!Bag.RemoveAt(index, 1)) return false;
@@ -223,8 +220,10 @@ namespace Ashvale.Player
         bool CanLightHere(out string why)
         {
             why = null;
-            if (Mountain.MountainClimate.Current == null) why = "There's no need for a fire here.";
-            else if (Mountain.MountainClimate.Sheltered) why = "Not indoors — use the hearth.";
+            // the old mine too: it's cold down there, and colder the deeper (the user, 2026-11-17: "let me light a fire in the dungeon")
+            bool mine = Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsMine;
+            if (Mountain.MountainClimate.Current == null && !mine) why = "There's no need for a fire here.";
+            else if (!mine && Mountain.MountainClimate.Sheltered) why = "Not indoors — use the hearth.";
             else if (Wildwood.WildwoodWater.HeroIn) why = "Not standing in the water.";
             else if (Mountain.WarmthSource.Near(transform.position)) why = "There's a fire right here already.";
             return why == null;

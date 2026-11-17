@@ -18,6 +18,8 @@ namespace Ashvale.Mountain
         public int tier = 1;
         public int amount = 2;
         public int strikes = 3;
+        /// <summary>Which floor's vein this is, and its place in that floor's list (set as it's placed; -1: not tracked).</summary>
+        [System.NonSerialized] public int floor = -1, index = -1;
 
         bool dug, digging;
         ParticleSystem glints;
@@ -110,9 +112,12 @@ namespace Ashvale.Mountain
             var def = db.FindItem(ore);
             var inv = hero.GetComponent<HeroInventory>();
             if (def == null || inv == null) yield break;
-            if (inv.Add(new Items.ItemInstance(def, amount)) <= 0) { UIMessageEvent.Show("No room in your bags."); yield break; }
+            // the ore falls at his feet, to be gathered up like any loot (the user, 2026-11-17)
+            Interaction.DroppedPile.Drop(hero.transform.position, hero.transform.forward, new Items.ItemInstance(def, amount));
             dug = true;
-            UIMessageEvent.Show("You break out " + amount + "× " + def.displayName + ".", new Color(0.85f, 0.85f, 0.75f));
+            var dmState = Dungeon.DungeonManager.Current != null ? Dungeon.DungeonManager.Current.State : null;
+            if (dmState != null && floor > 0 && index >= 0) dmState.Floor(floor).dugVeins.Add(index);   // (for good)
+            UIMessageEvent.Show(amount + "× " + def.displayName + " breaks out of the rock and falls at your feet.", new Color(0.85f, 0.85f, 0.75f));
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
             foreach (var l in GetComponentsInChildren<Light>()) l.enabled = false;
             if (glints != null) glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

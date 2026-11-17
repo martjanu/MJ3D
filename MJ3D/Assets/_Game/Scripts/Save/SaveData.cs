@@ -179,6 +179,10 @@ namespace Ashvale.Save
         public int refillDay = -1;
         public int lastKillDay = -1;
         public List<int> revealedSecrets = new List<int>();
+        /// <summary>The old mine's veins dug out on this floor (none in older saves).</summary>
+        public List<int> dugVeins = new List<int>();
+        /// <summary>The old mine's woodwork smashed on this floor (none in older saves).</summary>
+        public List<int> smashedWood = new List<int>();
         public List<string> lanternItems = new List<string>();
         public List<float> lanternPos = new List<float>();   // x,y,z triples
         public List<int> explored = new List<int>();

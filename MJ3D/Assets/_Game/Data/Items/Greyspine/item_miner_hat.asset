@@ -49,10 +49,10 @@ MonoBehaviour:
   overSeconds: 0
   teachesSkill: {fileID: 0}
   teleportsToTown: 0
-  lightRange: 9
-  lightIntensity: 1.2
+  lightRange: 11
+  lightIntensity: 1.6
   lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
-  burnSeconds: 900
+  burnSeconds: 1800
   placeable: 0
   revealsMap: 0
   bagSlots: 0

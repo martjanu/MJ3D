@@ -24,7 +24,15 @@ namespace Ashvale.Tests
         }
 
         [Test]
-        public void PlainSnowNeverSlows_ABlizzardDoes_AndComesLikeASandstorm()
+        public void WetThrough_HeWarmsNot_ButStillGetsColder()
+        {
+            Assert.AreEqual(0.6f, MountainWeather.ColdStep(0.6f, 30f, -10f, 0f, 0.5f, 1f), 1e-5f, "by a fire, still wet: no warmer");
+            Assert.Greater(MountainWeather.ColdStep(0.6f, 30f, -10f, 0f, 0.5f, 0f), 0.6f, "away from it: colder");
+            Assert.Less(MountainWeather.ColdStep(0.6f, 30f, -10f, 0f, 0f, 1f), 0.6f, "dry: the fire warms him");
+        }
+
+        [Test]
+                public void PlainSnowNeverSlows_ABlizzardDoes_AndComesLikeASandstorm()
         {
             Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Light, 1f, false));
             Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Clear, 0.9f, false), "the last of a blizzard's snow, the sky already clearing");

@@ -81,7 +81,10 @@ namespace Ashvale.World
         public static double Now => GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.TotalMinutes : 0d;
 
         /// <summary>Scenes whose ground keeps dropped sacks between visits.</summary>
-        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene || scene == GameSession.GhostShipScene;
+        public static bool KeepsPiles(string scene) => scene == GameSession.TownScene || scene == GameSession.DesertScene || scene == GameSession.CoastScene || scene == GameSession.GhostShipScene
+                                                        || scene == GameSession.GreyspineScene;   // (the Greyspine: a felled tree's logs left lying stay for good, 2026-11-18)
+        /// <summary>Scenes where what's left lying never goes missing (no thieves out there).</summary>
+        public static bool KeepsPilesForGood(string scene) => scene == GameSession.GhostShipScene || scene == GameSession.GreyspineScene;
 
         public static void Clear() { Storage.Clear(); Buddy.Clear(); Ezra.Clear(); foreach (var c in DeckChests) c.Clear(); piles.Clear(); }
 
@@ -139,7 +142,7 @@ namespace Ashvale.World
                 bool lantern = p.title == GroundLantern.PileTitle;
                 // someone took it while you were away (not on the galleon: there's nobody aboard to take it — the planks you
                 // stacked on her deck stay put, the user 2026-11-01)
-                if (!lantern && p.scene != GameSession.GhostShipScene && now - p.droppedAt >= PileLifetimeMinutes) continue;
+                if (!lantern && !KeepsPilesForGood(p.scene) && now - p.droppedAt >= PileLifetimeMinutes) continue;
                 var items = new List<ItemInstance>();
                 foreach (var d in p.items) { var it = GameStateMapper.FromData(d, db); if (it != null) items.Add(it); }
                 if (items.Count == 0) continue;

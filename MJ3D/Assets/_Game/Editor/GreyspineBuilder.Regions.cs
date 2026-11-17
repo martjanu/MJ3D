@@ -157,6 +157,7 @@ namespace Ashvale.EditorTools
             dso.FindProperty("dayIntensity").floatValue = 1.15f;
             dso.FindProperty("ambientDay").colorValue = new Color(0.46f, 0.5f, 0.58f);
             dso.FindProperty("ambientNight").colorValue = new Color(0.04f, 0.05f, 0.09f);
+            dso.FindProperty("gradualNights").boolValue = true;   // (night as dark as dawn and darker, by degrees, no full moon: 2026-11-17)
             dso.FindProperty("skyDay").colorValue = new Color(0.7f, 0.77f, 0.86f);
             dso.FindProperty("skyDusk").colorValue = new Color(0.78f, 0.6f, 0.55f);
             dso.FindProperty("skyNight").colorValue = new Color(0.02f, 0.03f, 0.06f);

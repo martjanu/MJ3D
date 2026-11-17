@@ -107,6 +107,12 @@ namespace Ashvale.Mountain
             if (s.Quests.StateOf(GreyspineStory.QuestCrossing) == Quests.QuestState.Unavailable) s.StartQuest(GreyspineStory.QuestCrossing);
             LeaveNyxMapBehind();
             Tiring();
+            // once: an old axe left in the guest house's chest (the chest is the game's storage)
+            if (!s.Flags.Has(EmberfallCrafts.OldAxeStored) && Core.Services.TryGet(out Items.GameDatabase oadb))
+            {
+                var od = oadb.FindItem(EmberfallCrafts.OldAxe);
+                if (od != null && WorldStash.Deposit(new Items.ItemInstance(od, 1))) s.Flags.Set(EmberfallCrafts.OldAxeStored, true);
+            }
             // the traders' own ways in under their counters aren't his
             if (Hero.Current != null && Hero.Current.Movement.Agent != null) Hero.Current.Movement.Agent.areaMask = UnityEngine.AI.NavMesh.AllAreas & ~(1 << EmberfallPeople.StaffArea);
             s.Arrived("The Greyspine", GreyspineStory.RegionName(Region));

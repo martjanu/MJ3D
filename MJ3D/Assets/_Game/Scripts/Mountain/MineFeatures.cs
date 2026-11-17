@@ -25,13 +25,15 @@ namespace Ashvale.Mountain
         /// <summary>What each level's veins are: (kind, how many).</summary>
         public static (string kind, int count)[] VeinsFor(int floor)
         {
+            // more the deeper he goes (the user, 2026-11-17: "going deeper into the dungeon there are more and more veins"):
+            // 17, 24, 32, 38, 44 on the five levels
             switch (floor)
             {
                 case 1: return new[] { ("Iron", 11), ("Glowstone", 6) };   // (the levels are big: 2026-10-29)
-                case 2: return new[] { ("Iron", 9), ("Silver", 4), ("Glowstone", 6) };
-                case 3: return new[] { ("Iron", 7), ("Silver", 6), ("Crystal", 4), ("Glowstone", 7) };
-                case 4: return new[] { ("Silver", 8), ("Crystal", 6), ("Glowstone", 7) };
-                default: return new[] { ("Silver", 6), ("Crystal", 7), ("Glowstone", 6) };
+                case 2: return new[] { ("Iron", 11), ("Silver", 6), ("Glowstone", 7) };
+                case 3: return new[] { ("Iron", 10), ("Silver", 8), ("Crystal", 6), ("Glowstone", 8) };
+                case 4: return new[] { ("Iron", 6), ("Silver", 13), ("Crystal", 10), ("Glowstone", 9) };
+                default: return new[] { ("Iron", 4), ("Silver", 14), ("Crystal", 16), ("Glowstone", 10) };
             }
         }
 
@@ -112,6 +114,10 @@ namespace Ashvale.Mountain
                     if (!L.IsOpen(c) || (c - L.stairsUp).sqrMagnitude < 16 || (c - L.stairsDown).sqrMagnitude < 16) continue;
                     foreach (var d in dirs) if (!L.IsOpen(c + d)) { spots.Add((c, d)); break; }
                 }
+            // the veins dug out on this floor stay dug for good (the user, 2026-11-17: "the veins don't come back"): each is
+            // known by its place in the floor's list (the list is laid out the same way every visit)
+            var diff = dm.State != null ? dm.State.Floor(e.floor) : null;
+            int veinNo = 0, woodNo = 0;
             foreach (var (kind, count) in VeinsFor(e.floor))
             {
                 var prefab = Resources.Load<GameObject>(Prefix + kind);
@@ -124,8 +130,11 @@ namespace Ashvale.Mountain
                     // no two veins side by side
                     spots.RemoveAll(s => (s.cell - cell).sqrMagnitude < 9);
                     Vector3 p = L.CellToWorld(cell) + new Vector3(wall.x, 0f, wall.y) * (L.cellSize * 0.35f);
+                    int no = veinNo++;
+                    if (diff != null && diff.dugVeins.Contains(no)) continue;
                     var go = Instantiate(prefab, p, Quaternion.LookRotation(new Vector3(-wall.x, 0f, -wall.y)), transform);
                     placed.Add(go);
+                    if (go.TryGetComponent(out OreVein ov)) { ov.floor = e.floor; ov.index = no; }
                 }
             }
             // each level's story places (MineFloors draws the rooms; MineStoryPlaces builds what stands in them)
@@ -139,7 +148,22 @@ namespace Ashvale.Mountain
                 if (prefab == null) continue;
                 // square-cut rooms lie along their long side; caverns are turned by their name, so a level looks the same every time
                 float yaw = room.cut ? (room.w >= room.h ? 0f : 90f) : (StableHash.Fnv1a(room.name) & 3) * 90f;
-                placed.Add(Instantiate(prefab, at, Quaternion.Euler(0f, yaw, 0f), transform));
+                var placedGo = Instantiate(prefab, at, Quaternion.Euler(0f, yaw, 0f), transform);
+                placed.Add(placedGo);
+                // the grottos' glowing fungus is picked by hand (2026-11-17)
+                var wood = new List<GameObject>();
+                foreach (Transform part in placedGo.transform)
+                {
+                    if (part.name.Contains("GlowFungus")) GlowcapPatch.Make(part.gameObject, part.localScale.x > 1.3f ? 3 : 2);
+                    else if (SmashableWood.YieldOf(part.name) > 0) wood.Add(part.gameObject);
+                }
+                // its woodwork smashed for firewood (2026-11-18): numbered in the order the places are laid out, the same every visit
+                foreach (var w in wood)
+                {
+                    int no = woodNo++;
+                    if (SmashableWood.WasSmashed(e.floor, no)) w.SetActive(false);
+                    else SmashableWood.Make(w, e.floor, no);
+                }
             }
             // bad air on the deeper levels: 2, 4, 6, 8 pockets (the gas mask keeps it out)
             for (int i = 0; i < GasPocketsFor(e.floor) && spots.Count > 0; i++)

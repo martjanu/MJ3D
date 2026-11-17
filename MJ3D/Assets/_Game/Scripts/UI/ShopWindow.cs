@@ -61,6 +61,7 @@ namespace Ashvale.UI
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            if (Current == this) Current = null;
             if (inv != null) inv.Changed -= MarkDirty;
         }
 
@@ -138,9 +139,29 @@ namespace Ashvale.UI
             Open();
         }
 
+        /// <summary>The shop open now, if any: the item tooltip asks it for the real price (<see cref="PriceLine"/>).</summary>
+        public static ShopWindow Current { get; private set; }
+
+        /// <summary>
+        /// What the tooltip says the thing costs here, in place of its bare value (the user, 2026-11-18: "wood's buy and
+        /// sell prices are the same"; the tooltip showed the one value on the shelf and in the bag alike): on the shelf
+        /// the price to buy it, in the bag what the keeper gives for it, or that he doesn't buy it. Null: not his business.
+        /// </summary>
+        public string PriceLine(ItemInstance it)
+        {
+            if (!IsOpen || it == null || def == null || trading == null) return null;
+            if (state != null && state.Items.Contains(it)) return "Buy for " + trading.BuyLabel(it);
+            if (inv == null || inv.Bag.IndexOf(it) < 0) return null;
+            if (!def.Buys(it.Definition)) return def.keeper + " doesn't buy it";
+            return "Sells for " + trading.SellLabel(it) + (it.Count > 1 ? " each" : "");
+        }
+
+        public override void Close() { base.Close(); if (Current == this) Current = null; }
+
         public override void Open()
         {
             base.Open();
+            Current = this;
             var bagWindow = FindFirstObjectByType<InventoryWindow>();
             if (bagWindow != null) bagWindow.Close();   // the shop shows the bag itself
         }
@@ -294,7 +315,7 @@ namespace Ashvale.UI
             var it = state.Items[i];
             int price = trading.BuyPrice(it);
             bool afford = inv.Bag.Gold >= price;
-            info.text = it.Name + ": buy for " + trading.BuyLabel(it) + (afford ? "" : "  (not enough gold)");
+            info.text = it.Name + ": buy for " + trading.BuyLabel(it) + (afford ? "" : "  (not enough gold)" + Mountain.EmberfallLoans.Hint());
             info.color = afford ? new Color(1f, 0.92f, 0.75f) : new Color(1f, 0.5f, 0.45f);
         }
 

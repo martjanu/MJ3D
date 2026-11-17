@@ -149,6 +149,8 @@ namespace Ashvale.Player
         }
 
         void OnSwung() { if (animator != null) animator.SetTrigger(AttackId); }
+        /// <summary>A blow outside a fight with what's in his hands, bare fists too (smashing the mine's woodwork, 2026-11-18).</summary>
+        public void Strike() => OnSwung();
         public void Interact() => Fire(InteractId);
         /// <summary>One stroke of a tool, outside a fight (an axe into a tree or a log, a pick into a vein): the rig's own
         /// "Chop" move (KayKit's overhead chop, about a second, the blow landing near <see cref="ChopLands"/>), or an

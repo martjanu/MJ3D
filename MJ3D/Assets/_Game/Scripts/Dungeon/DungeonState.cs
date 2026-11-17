@@ -13,6 +13,10 @@ namespace Ashvale.Dungeon
         public readonly HashSet<int> takenKeys = new HashSet<int>();
         public readonly HashSet<int> gatheredNodes = new HashSet<int>();
         public readonly HashSet<int> revealedSecrets = new HashSet<int>();
+        /// <summary>The old mine's veins dug out on this floor (by their place in the floor's list): they don't grow back (2026-11-17).</summary>
+        public readonly HashSet<int> dugVeins = new HashSet<int>();
+        /// <summary>The old mine's woodwork smashed for firewood on this floor (by its number there): it stays smashed (2026-11-18).</summary>
+        public readonly HashSet<int> smashedWood = new HashSet<int>();
         /// <summary>Lights the hero set down on this floor (item id + world position).</summary>
         public readonly List<KeyValuePair<string, Vector3>> lanterns = new List<KeyValuePair<string, Vector3>>();
         /// <summary>Cell indices (y * width + x) seen while carrying the map.</summary>
