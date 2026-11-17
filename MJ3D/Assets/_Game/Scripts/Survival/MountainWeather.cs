@@ -28,7 +28,9 @@ namespace Ashvale.Survival
         public const float SeaLevelCelsius = 15.5f, LapsePer100m = 1.4f;
         /// <summary>The day's swing: this much warmer at 2 pm, <see cref="NightDrop"/> colder at 3 am.</summary>
         public const float DayRise = 4f, NightDrop = 9f;
-        public const float LightSnowWarmth = 1f, BlizzardWarmth = 3f;
+        // (the user, 2026-11-17: "when it snows it is warmer, and in a blizzard warmer still, as in the real world": it
+        // was +1 and +3, too little to feel)
+        public const float LightSnowWarmth = 3f, BlizzardWarmth = 6f;
         /// <summary>At or above this the body is fine; at <see cref="Freezing"/> it's the desert's -1 (the worst).</summary>
         public const float Comfortable = 8f, Freezing = -10f;
 

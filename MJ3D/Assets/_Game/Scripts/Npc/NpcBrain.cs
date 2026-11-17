@@ -133,7 +133,28 @@ namespace Ashvale.Npc
                 UIMessageEvent.Show(spot != null && !string.IsNullOrEmpty(spot.sleepMessage) ? spot.sleepMessage : DisplayName + " is fast asleep.", new Color(0.8f, 0.85f, 0.95f));
                 return;
             }
+            // a place where people on their way home stop for a word but won't talk now (Chapter VIII's Emberfall)
+            string word = NotNow != null ? NotNow(this) : null;
+            if (!string.IsNullOrEmpty(word))
+            {
+                StartCoroutine(StopForAWord(hero));
+                Audio.AudioDirector.Play(Audio.SfxKind.Greet, 0.5f, Random.Range(0.9f, 1.1f), transform.position);
+                UIMessageEvent.Show(DisplayName + ": \"" + word + "\"", new Color(0.85f, 0.85f, 0.75f));
+                return;
+            }
             EventBus.Publish(new TalkRequestedEvent { npc = this });
+        }
+
+        /// <summary>Set by a place whose people, on their way home late, stop when spoken to but put the talk off till
+        /// tomorrow: the word they say, or null to talk as usual (Chapter VIII, <c>EmberfallPeople</c>).</summary>
+        public static System.Func<NpcBrain, string> NotNow;
+
+        /// <summary>He stops, turns to the hero for a moment, and goes on his way.</summary>
+        System.Collections.IEnumerator StopForAWord(Hero hero)
+        {
+            SetTalking(true);
+            yield return new WaitForSeconds(2.5f);
+            SetTalking(false);
         }
 
         /// <summary>The dialogue window sets this while the talk lasts; the NPC stops and faces the hero.</summary>
@@ -407,6 +428,6 @@ namespace Ashvale.Npc
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { All.Clear(); FallbackTalk = null; AdjustSchedule = null; EntersBuilding = null; }
+        static void ResetStatics() { All.Clear(); FallbackTalk = null; AdjustSchedule = null; EntersBuilding = null; NotNow = null; }
     }
 }

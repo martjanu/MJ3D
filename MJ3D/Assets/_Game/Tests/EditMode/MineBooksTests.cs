@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ashvale.Mountain;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Ashvale.Tests
 {
@@ -52,6 +53,43 @@ namespace Ashvale.Tests
             Assert.IsFalse(Ashvale.Mountain.HomeLife.LampLit(12f));
             Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(22f, true)); Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(13f, true));
             Assert.IsFalse(Ashvale.Mountain.HomeLife.Heard(22f, false));
+        }
+
+        [Test]
+        public void Braziers_BurnOutOneByOne_AndAreKeptFromFirstLight()
+        {
+            float lo = 99f, hi = -1f;
+            for (int k = 0; k < 40; k++)
+            {
+                float st = Ashvale.Mountain.VillageBrazier.Stagger(new Vector3(k * 3.7f - 60f, 0f, k * 5.1f - 40f));
+                Assert.GreaterOrEqual(st, 0f); Assert.Less(st, Ashvale.Mountain.VillageBrazier.StaggerHours);
+                lo = Mathf.Min(lo, st); hi = Mathf.Max(hi, st);
+            }
+            Assert.Greater(hi - lo, 0.5f, "not all at the same time");
+            Assert.AreEqual(Ashvale.Mountain.VillageBrazier.Stagger(new Vector3(3f, 0f, 4f)), Ashvale.Mountain.VillageBrazier.Stagger(new Vector3(3f, 0f, 4f)));
+            Assert.IsFalse(Ashvale.Mountain.VillageBrazier.KeptHour(5.9f, 22.7f));
+            Assert.IsTrue(Ashvale.Mountain.VillageBrazier.KeptHour(6f, 22.7f));
+            Assert.IsTrue(Ashvale.Mountain.VillageBrazier.KeptHour(22.5f, 22.7f));
+            Assert.IsFalse(Ashvale.Mountain.VillageBrazier.KeptHour(22.8f, 22.7f));
+        }
+
+        [Test]
+        public void Loans_FiftyAtATime_SixtyBack_AtMostFive()
+        {
+            Assert.AreEqual(60, EmberfallLoans.Owes(1));
+            Assert.AreEqual(300, EmberfallLoans.Owes(EmberfallLoans.MaxLoans));
+            Assert.AreEqual(250, EmberfallLoans.Loan * EmberfallLoans.MaxLoans);
+            Assert.AreEqual(5, EmberfallLoans.CanBorrow(0));
+            Assert.AreEqual(2, EmberfallLoans.CanBorrow(3));
+            Assert.AreEqual(0, EmberfallLoans.CanBorrow(5));
+        }
+
+        [Test]
+        public void ADeath_WakesHimTheNextMorningAtEight()
+        {
+            Assert.AreEqual(1440.0 + 480.0, Ashvale.World.GameSession.NextMorning(0.0));
+            Assert.AreEqual(1440.0 + 480.0, Ashvale.World.GameSession.NextMorning(23.9 * 60.0));
+            Assert.AreEqual(2 * 1440.0 + 480.0, Ashvale.World.GameSession.NextMorning(1440.0 + 7 * 60.0), "even at seven in the morning: the next day");
         }
     }
 }

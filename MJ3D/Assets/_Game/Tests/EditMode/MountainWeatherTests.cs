@@ -24,6 +24,28 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void PlainSnowNeverSlows_ABlizzardDoes_AndComesLikeASandstorm()
+        {
+            Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Light, 1f, false));
+            Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Clear, 0.9f, false), "the last of a blizzard's snow, the sky already clearing");
+            Assert.AreEqual(0.5f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Blizzard, 1f, false), 0.001f);
+            Assert.AreEqual(0.85f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Blizzard, 1f, true), 0.001f);
+            Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.SnowSlow(Snowfall.Blizzard, 0.3f, false), "it hasn't closed in yet");
+            int storms = 0;
+            for (int day = 2; day < 402; day++)
+            {
+                float a, b;
+                if (!Ashvale.Mountain.MountainClimate.RollStorm(1234, day, Ashvale.Mountain.MountainClimate.StormChancePerDay, out a, out b)) continue;
+                storms++;
+                Assert.GreaterOrEqual(a, (day - 1) * 24f + 6f); Assert.LessOrEqual(a, (day - 1) * 24f + 20f);
+                Assert.GreaterOrEqual(b - a, 6f); Assert.LessOrEqual(b - a, 48f);
+            }
+            Assert.Greater(storms, 80); Assert.Less(storms, 160);   // three days in ten
+            float x, y2;
+            Assert.IsFalse(Ashvale.Mountain.MountainClimate.RollStorm(1234, 1, 1f, out x, out y2), "never on the first day");
+        }
+
+        [Test]
         public void ABlizzard_IsWarmerThanAClearSky()
         {
             float clear = MountainWeather.Celsius(1500f, 3f, 4, Snowfall.Clear);

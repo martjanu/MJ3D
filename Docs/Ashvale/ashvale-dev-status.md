@@ -6646,3 +6646,144 @@ All from the user's play. Seen in play on slot 4 (deleted each time; his saves b
   mittens, boots added). New visuals `V5_c8_*` (menu "Ashvale/Chapter 8/Build Chapter VIII people"); Bram's Chapter X
   look is untouched. Not shown to the user before export (Chapter VIII: no approval stops).
 - EditMode 356/356 (rerun after everything above).
+
+## 2026-11-17 (evening): Chapter VIII: the blizzard as a storm, the guest house's door, the tents closed
+Three of these came through the Chapter VII session (the user chose to pass them on), two straight from him.
+- **Plain snow never slows him** (`MountainClimate.SnowSlow`): only a blizzard does, 0.5 without goggles (was 0.6), 0.85
+  with them. Plain snow leaves him his sight too.
+- **The blizzard is a storm of its own, by the sandstorm's rule** (asked by the Chapter VII session: "like the
+  sandstorm"): `MountainClimate.RollStorm` from the world seed, 30 % a day, starting 06:00–20:00, six hours to two days
+  long, said as it comes ("A blizzard rolls down off the peaks!") and goes; it closes in at the sandstorm's speed, full
+  storm fog (goggles 0.3), far thicker flakes. Between blizzards each three-hour stretch is clear or plain snow. No
+  blizzards where the region had none (the foothills, the caves). Emberfall's open-air workers go home for it, as before.
+- **Snow is warmer air** (the user: "when it snows it is warmer, in a blizzard warmer still, as in the real world"): it
+  already was (+1 / +3 °C); now +3 / +6 so it can be felt.
+- **The guest house can be walked into, and has a door**: the doorway was a 1.3 m gap the walking mesh couldn't pass
+  (agent radius 0.5; found by the Chapter VII session). A `NavMeshLink` "Way In" over the threshold, and a plank door
+  (`GK_Guest_Door`, own model, hinged at its edge; `Mountain/GuestDoor`) that swings in when he or one of the village's
+  people is within 2.3 m and falls shut after. It lifts away with the front wall while he is inside.
+- **Nobody walks through the traders' tents**: thin blocks at the feet of both hides; the tent is closed to the walking
+  mesh all round, and its trader goes in by a link of area `EmberfallPeople.StaffArea` (5) that the hero's agent leaves
+  out while he is in the Greyspine (`GreyspineManager`).
+- Seen in play (slot 4, deleted; saves byte-identical): path from 9 m outside to 1.5 m inside the hall complete, walked,
+  door open at -100°; plain snow: slow 1, fog 0; blizzard: slow 0.5, fog 1; the three tents: hero's path in partial,
+  round them 10.3 m for 8 m straight, the traders' complete and all three standing behind their counters at 08:30.
+- The door's preview is in `Blender/previews/gk_guesthouse_parts.png` (not shown before export: Chapter VIII, no stops).
+- EditMode 357/357.
+
+## 2026-11-17 (late evening): Chapter VIII: the guest house set right
+The user, from his own screenshot: "there's no room at all to walk"; "the hearth by a wall, so it shows: now it looks as
+if I'd lit a campfire in the middle of the room"; "the chest must have 16 slots" ("it was very big"); "make the
+fireplace show, not only the flame".
+- **The floor is free**: the long fire pit and the four carved posts are gone from `GK_Guest_Base` (a rag rug in the
+  middle instead); two beds, not three. Walkable now from the door across the hall and between the furniture.
+- **A stone fireplace on the wall** (`GK_Guest_Fireplace`, own model: hearthstone, rough stone jambs, lintel, a timber
+  mantel with pots, logs on fire-dogs in ash, a kettle on a crane, split wood stacked by it; its chimney is in
+  `GK_Guest_Roof` and lifts away with the roof). `GuestHearth` now shows the fire itself: flames and sparks on the logs
+  while it burns, nothing while it's out, besides the glow. The traveller's bed is by the fire.
+- Note for the kit: in Unity the guest-house pieces have Blender's X flipped (`GK_Guest_WallLeft` stands at +X). The
+  first build put the fire logic on the other wall from the model (the user's last screenshot: a flame by the bed);
+  the builder now places the hearth, its block, the bed, table and chest to match the model.
+- **The chest holds 16** in the Greyspine (`StorageWindow.GuestChestSlots`; the guild's 36 elsewhere). It is still the
+  game's one storage chest: anything already stored past 16 still shows and can be taken out, nothing is hidden.
+- Seen in play (slot 4, deleted; saves byte-identical): walked in from 8 m outside to the hall's middle; hearth fed with
+  two firewood, fire burning inside the fireplace (close render); chest window "Stored (0 / 16)", 16 slots.
+- EditMode 357/357.
+
+## 2026-11-17 (night): Chapter VIII: Gerd's shelf: one piece of wool, refreshed in old saves
+The user: "fix the save: the man still sells the axe, and of warm clothes he must have only one of some, not furs".
+Asked: the "axe" was the stone pickaxe (the only one for sale; his save holds no axe of any kind) and it stays at
+Gerd's; warm clothes: one piece of wool per restock; and his save's shelf to change at once.
+- `StockEntry.oneOf` (shared Economy code, new optional field): entries with the same name are one choice, exactly one
+  of them on the shelf after each restock, drawn from a draw of its own (no other entry's roll changes). Gerd: the wool
+  cap or the wool cloak, one. Furs never (Hilde makes them).
+- `ShopDefinition.stockVersion` / `ShopState.StockVersion` / `ShopData.stockVersion` (saved; 0 in older saves and every
+  other shop): a shelf rolled under an older list is rolled again on the next visit. Gerd's list is version 2.
+- Checked on a copy of his save (slot 4, deleted; his files byte-identical): saved shelf day 104 v0 with the cap and the
+  cloak → on opening, day 105 v2: one wool cap, plus the wood, the scroll and the healing book that list had gained.
+- EditMode 358/358.
+
+## 2026-11-17 (night): 0 HP is always a death (all chapters), hurt sounds from thirst and cold
+The user, dying of thirst in Emberfall: his HP stood at 0 / 1106, he didn't die, and the well's window wouldn't open
+("couldn't fill water at the well"; it opens fine alive); "hunger/thirst at 0 must make sounds that I'm taking damage";
+"check this doesn't happen in every chapter"; "make sure future chapters can't have this 0 HP problem".
+- **The cause** (shared code, every chapter with thirst or cold: II, III, VIII, and wherever `OverrideAmbient` is used):
+  `HeroDesertNeeds` drained the health straight and then called `Damageable.Kill()`, which returned at once because he
+  was no longer "alive" — so no death was ever told. The same pattern in Chapter IV's Great Ghost light and the Pit's
+  prisoner torment (VI).
+- **`Damageable.Suffer(amount, show)`**: harm with no blow (past armour, keeps `HealthFloor`/`Invulnerable`); shows the red
+  number and the hurt cry, and dies when it empties him. Thirst and freezing/heat now hurt through it (a cry each
+  second); the Great Ghost and the prisoners too (quietly).
+- **The safety net for every chapter, the future ones included**: deaths are told once through `SignalDeath`; `Kill()`
+  also kills someone already drained to 0; and `Damageable.Update` tells the death the next frame for anything that
+  reaches 0 HP any other way. Coming back above 0 (revive, load) re-arms it. Tests: `DeathAtZeroTests` (3).
+- Hunger has no damage stage: at 0 % satiety he starves to death at once (as before), with the death sound.
+- Seen in play on a copy of his save (slot 4, deleted; his files byte-identical): HP 55, water 0 → he died (deaths
+  50 → 51) and came to at the last save with 830 HP; water 0 again: 4 hurt cries in 4 s, HP 761 → 682.
+- Cold (and heat) at the danger line hurt through the same path, with the same cry each second (the user asked for it too). EditMode 361/361.
+
+## 2026-11-17 (night): Chapter VIII: own icons for the sticks, the firewood and the log
+The user: "the sticks and the firewood must have different pictures" (all three used Chapter I's driftwood icon).
+`Blender/tools/ch8_icons.py` (the Pit icons' style, sheet `Blender/previews/ch8_icons.png`): Dry Sticks a tied bundle of
+twigs, Firewood three quartered billets with their year rings, Log a trunk with its sawn end. Installed to
+`Art/Resources/Icons/item_sticks.png`, `item_c8_firewood.png`, `item_c8_log.png` (imported as the other icons); the
+builder points the three items at them (only their icon lines changed). Not shown before install (Chapter VIII: no stops).
+
+## 2026-11-17 (night): Chapter VIII: Emberfall's fires are lit by its people
+The user: "the village's fires don't light themselves: some NPCs must light them all". Asked: each trader lights his
+own tent's brazier, the square's by someone; at night they burn out by themselves, "but not at the same time".
+- `VillageBrazier.keeper` (an NPC id): out from its own burning-out hour (22:00 + a share of 1.5 h from where it stands,
+  `Stagger`) till its keeper comes within 3.5 m after 06:00 and lights it (a crackle and a flare if the hero is near).
+  Arriving after 08:30 to a brazier never seen this morning counts it lit long since. No keeper: lights itself (old way).
+  Fed with his own wood at night, as before.
+- Keepers (builder): Hilde, Gerd, Sefa their own tents' (lit as each comes to work at 08:00); the square's two by Tomas,
+  whose day now starts with a round: 06:00 the first brazier, 06:24 the second, then his work at 07:00.
+- Seen in play (slot 4, deleted; saves byte-identical): at 05:56 all five out; Tomas lit the first at ~06:14, the second
+  at ~06:50; Hilde at 08:10, Sefa at 08:40, Gerd at ~08:48; that night 22:26 and 22:19 out first, all out by 23:24.
+- EditMode 362/362.
+
+## 2026-11-17 (night): Chapter VIII: Emberfall's fires are lit by its people
+The user: "the village's fires don't light themselves; some NPCs must light them all". Asked: each trader lights his own
+tent's brazier, the square's two are Tomas's; at night "they burn out by themselves, but not all at the same time".
+- `VillageBrazier.keeper` (an NpcDefinition id, set by the builder: Hilde, Gerd, Sefa for the three tents; Tomas for the
+  square's two): from 06:00 an out brazier waits for its keeper; when he stands within 3.5 m (out of doors) it catches,
+  with a snap and a flare if the hero is near. It burns till its own hour: 22:00 plus up to 1.5 h, set by where it
+  stands (`Stagger`), so they go out one by one. A brazier with no keeper lights itself at dawn as before. Arriving
+  after 08:30 the hero finds them already lit; before that, they wait for their keepers. His own stick or firewood
+  still lights one at any hour.
+- Tomas's day starts with a round: 06:00 the first square brazier, 06:24 the second, then his wood-carrying at 07:00.
+- Seen in play (slot 4; his saves byte-identical): at 05:56 all five out; Tomas lit the first at 06:14 and the second
+  at 06:52; Hilde, Sefa and Gerd lit theirs as each reached the tent (08:10–08:46). Out-hours of the five: 22:11–23:16;
+  at 22:26 two were out, three still burning. (The editor's play stopped by itself before the last look at 23:20.)
+
+## 2026-11-17 (night): Chapter VIII: Bram lends money; Emberfall's people put talk off when they're going home
+**Loans** (the user: "an NPC who lends money, up to 250, 50 at a time; borrow 50, give back 60, at most 300; nobody
+crafts while you don't pay your debts"; asked: Bram; paid back 60 at a time; all Emberfall crafters refuse):
+- `Mountain/EmberfallLoans`: the debt is a number flag `ch8_debt_loans` (loans of 50 g, each owed as 60 g, at most 5),
+  so it saves and a death that turns the chapter back turns it back too. Bram's talk has "I need money. Will the village
+  lend?" → window "The Village's Chest" (service `c8_lender`): Borrow 50…250 g (as far as the slate allows), Pay back
+  60 g, Pay back all of it. While anything is owed, `EmberfallCraftWindow.Make` refuses ("You owe Bram … g. Nobody here
+  makes you anything till that's paid."); selling to the crafters and Gerd's shop still work.
+- Played: 60 g → borrow 150 (owe 180) → a further 150 refused (over 250) → borrow 100 (owe 300, 310 g) → pay back 60
+  (owe 240); Odran refused to make anything.
+**Late** (the user: "NPCs going home because it's late: you can talk to them and stop them, but they say it's late, talk
+tomorrow"; asked: Emberfall only; a quest matters more): `NpcBrain.NotNow` (new hook, null everywhere else) set by
+`EmberfallPeople.Late`: a villager whose hour is "home" stops, turns to the hero for 2.5 s, says a line ("It's late, and
+I'm frozen to the bone. Talk to me tomorrow." …; in a blizzard "In this? I'm getting indoors…") and walks on. He talks as
+usual if he has business: Wren always; Bram before the crossing's list or while the hero owes the village; anyone with a
+quest of his Available or ready to hand in. Played at 20:24: Tomas and Agna said it, Bram (owed) talked; Tomas stopped
+and went home after.
+
+## 2026-11-17 (night): Chapter VIII: a death always wakes him in Emberfall, by day
+The user: "if the player dies he always appears in the village, by day". Asked: the next morning at 08:00 always; dying
+inside the village loses nothing.
+- `GameSession.NextMorning` / `WakeHour` (08:00 of the next day, even if he died at seven in the morning). A death out
+  of the village rewinds to the moment he left Emberfall (as before) and wakes him on the square at 08:00 the next day;
+  before Emberfall, at the mountains' foot at 08:00.
+- A death **inside** Emberfall (thirst, a cold hall) no longer loads the last save: he keeps everything, is carried in
+  ("They found you and carried you in…") and wakes on the square at 08:00 the next day.
+- `VillageBrazier.LitByHour`: the square's braziers count as lit for a hero who arrives after 07:00 (Tomas's round is
+  over by then; a wake at 08:00 found them out all day), a tent's after 08:30.
+- Played (slot 4, deleted; saves byte-identical): died inside the village at 23:00 day 2 with 460 g → day 3 08:12 on the
+  square, 460 g kept; from outside the gate → day 2 08:12, rewound (60 g), all five braziers lit.
+- EditMode 364/364 (with the braziers' keepers, the loans and the late word).

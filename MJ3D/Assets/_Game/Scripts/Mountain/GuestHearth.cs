@@ -30,6 +30,7 @@ namespace Ashvale.Mountain
         float burnUntil;
         int points;
         Light[] lights; LampFlicker[] flickers; WarmthSource[] warmth;
+        ParticleSystem flames, embers;
 
         public bool Lit => lit;
         public float SecondsLeft => lit ? Mathf.Max(0f, burnUntil - Time.time) : 0f;
@@ -56,7 +57,34 @@ namespace Ashvale.Mountain
 
         void OnEnable() { Current = this; }
         void OnDisable() { if (Current == this) Current = null; }
-        void Start() { Set(false); }
+        void Start()
+        {
+            // the fire itself, on the logs in the fireplace (the user, 2026-11-17: "so it shows"): flames and sparks while
+            // it burns, nothing while it's out
+            flames = Particles("Flames", VFX.VfxAssets.Flame, 1.7f, new Vector2(0.45f, 0.8f), 26f, 0.85f);
+            var sheet = flames.textureSheetAnimation; sheet.enabled = true; sheet.numTilesX = 4; sheet.numTilesY = 4;
+            embers = Particles("Embers", VFX.VfxAssets.Spark, 2.5f, new Vector2(0.03f, 0.07f), 6f, 1.8f);
+            Set(false);
+        }
+
+        ParticleSystem Particles(string name, string tex, float intensity, Vector2 size, float rate, float speed)
+        {
+            var go = new GameObject(name); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var m = ps.main; m.loop = true; m.playOnAwake = false; m.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.85f); m.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.6f, speed);
+            m.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y); m.maxParticles = 140; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = rate;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(0.35f, 0.7f, 0.05f); sh.rotation = new Vector3(-90f, 0f, 0f);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(new Color(1f, 0.9f, 0.6f), 0f), new GradientColorKey(new Color(1f, 0.5f, 0.15f), 0.5f), new GradientColorKey(new Color(0.7f, 0.15f, 0.05f), 1f) },
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.15f), new GradientAlphaKey(0f, 1f) });
+            col.color = g;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = VFX.VfxAssets.Mat(tex, VFX.VfxBlend.Additive, intensity);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return ps;
+        }
 
         void Update()
         {
@@ -81,6 +109,11 @@ namespace Ashvale.Mountain
             foreach (var f in flickers) if (f != null) f.enabled = on;
             foreach (var w in warmth) if (w != null) w.enabled = on;
             foreach (var a in GetComponentsInChildren<Audio.FireSound>(true)) if (a != null) a.enabled = on;   // (the crackle is added when the flicker first starts)
+            foreach (var ps in new[] { flames, embers })
+            {
+                if (ps == null) continue;
+                if (on && !ps.isPlaying) ps.Play(); else if (!on) ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            }
         }
 
         public void Interact(Hero hero) => EventBus.Publish(new ServiceRequestedEvent { serviceId = Service, at = transform.position });

@@ -55,6 +55,8 @@ namespace Ashvale.Mountain
             if (Current == this) Current = null;
             LeadToPack(false);
             Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f;
+            var h = Hero.Current;
+            if (h != null && h.Movement != null && h.Movement.Agent != null) h.Movement.Agent.areaMask = UnityEngine.AI.NavMesh.AllAreas;
         }
 
         /// <summary>
@@ -105,6 +107,8 @@ namespace Ashvale.Mountain
             if (s.Quests.StateOf(GreyspineStory.QuestCrossing) == Quests.QuestState.Unavailable) s.StartQuest(GreyspineStory.QuestCrossing);
             LeaveNyxMapBehind();
             Tiring();
+            // the traders' own ways in under their counters aren't his
+            if (Hero.Current != null && Hero.Current.Movement.Agent != null) Hero.Current.Movement.Agent.areaMask = UnityEngine.AI.NavMesh.AllAreas & ~(1 << EmberfallPeople.StaffArea);
             s.Arrived("The Greyspine", GreyspineStory.RegionName(Region));
             if (fromLake)
             {

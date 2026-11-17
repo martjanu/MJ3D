@@ -141,7 +141,7 @@ namespace Ashvale.Ghost
                 if (mind != null) mind.Drain(0.8f);
                 if (mind != null && mind.Broken)
                 {
-                    hero.Damageable.Health.Drain(hero.Damageable.Health.Max * LightKillPerSecond * Time.deltaTime);
+                    hero.Damageable.Suffer(hero.Damageable.Health.Max * LightKillPerSecond * Time.deltaTime, false);   // (it dies of it now; it used to stand at 0 HP)
                     if (Time.time >= nextColdWarn) { nextColdWarn = Time.time + 4f; UIMessageEvent.Warn("The cold of his light goes into you. Get out of it!"); AudioDirector.Play(SfxKind.HurtHero, 0.6f, 0.7f); }
                 }
             }

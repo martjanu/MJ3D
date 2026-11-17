@@ -140,26 +140,10 @@ def GK_Guest_Base():
     for i in range(int(GW / 0.42)):                                                                # the floor: boards across
         x = -GW / 2 + 0.21 + i * 0.42
         box(p, (x, 0, 0.03), (0.4, GD, 0.06), rnd.choice(("plank", "plank", "plank_old")))
-    # the long hearth down the middle: a stone-lined pit, ash, logs, a spit on two forks
-    box(p, (0, 0, 0.1), (3.2, 1.2, 0.2), "stone_dark")
-    for i in range(14):
-        a = i / 14.0
-        x = -1.5 + (a * 2 % 1) * 3.0; y = -0.55 if a < 0.5 else 0.55
-        lump(p, (x, y, 0.2), (0.2, 0.14, 0.12), rnd.choice(("stone", "stone_grey", "stone_dark")), 2410 + i, 0.2)
-    for x in (-1.6, 1.6): lump(p, (x, 0, 0.2), (0.14, 0.4, 0.12), "stone_grey", 2430 + int(x), 0.2)
-    disc(p, (0, 0, 0.0), 1.35, 0.42, "ash", 2440, 12, 0.1, 0.215)
-    for k in range(4): cyl(p, (-0.8 + k * 0.5, -0.12 + (k % 2) * 0.2, 0.28), (-0.4 + k * 0.5, 0.1 - (k % 2) * 0.2, 0.3), 0.07, "bark_dark" if k % 2 else "char", 5)
-    for x in (-1.25, 1.25):
-        cyl(p, (x, 0, 0.2), (x, 0, 1.15), 0.035, "iron", 5); box(p, (x, 0, 1.18), (0.05, 0.18, 0.08), "iron")
-    cyl(p, (-1.4, 0, 1.2), (1.4, 0, 1.2), 0.02, "iron", 5)
-    cyl(p, (0.2, 0, 0.78), (0.2, 0, 1.0), 0.2, "iron", 8); cyl(p, (0.2, 0, 1.0), (0.2, 0, 1.2), 0.012, "iron", 4)   # the pot hanging from it
-    # four carved posts carrying the roof
-    for x in (-GW / 2 + 2.0, GW / 2 - 2.0):
-        for y in (-GD / 2 + 1.5, GD / 2 - 1.5):
-            cyl(p, (x, y, 0.06), (x, y, GH + 0.3), 0.16, "timber_dark", 8)
-            for z in (0.5, 1.5, 2.3): cyl(p, (x, y, z), (x, y, z + 0.1), 0.2, "beam", 8)             # carved bands
-            box(p, (x, y, 0.14), (0.44, 0.44, 0.16), "stone_dark")
-    for y in (-GD / 2 + 1.5, GD / 2 - 1.5): box(p, (0, y, GH + 0.36), (GW - 3.4, 0.2, 0.2), "timber_dark")   # the purlins they carry
+    # (2026-11-17, the user: "there's no room at all to walk"; "the hearth by a wall, so it reads as one, it looks as if
+    # I'd lit a campfire in the middle of the room"): the long pit and the four posts are gone; the fire is in a stone
+    # fireplace on the left wall (GK_Guest_Fireplace), its chimney in the roof. A rag rug in the middle, by the door.
+    disc(p, (0.3, -0.4, 0.065), 1.5, 1.0, "blanket", 2440, 12, 0.1, 0.02)
     return finish(p)
 
 def _guest_wall(name, c, along_x, length, seed, door=False):
@@ -209,8 +193,8 @@ def GK_Guest_WallLeft():
     x = -GW / 2 - GT / 2
     p = _guest_wall("GK_Guest_WallLeft", (x, 0), False, GD, 33)
     xi = -GW / 2 + 0.02
-    box(p, (xi + 0.04, 0.0, 1.5), (0.06, 2.2, 1.7), "leather"); box(p, (xi + 0.07, 0.0, 1.5), (0.04, 1.6, 1.1), "birch")    # a great hide hung on the wall
-    box(p, (xi + 0.06, 0.0, 2.4), (0.08, 2.4, 0.08), "timber_dark")
+    # (the fireplace stands against the middle of this wall: a hide hangs either side of it)
+    for y in (-2.0, 2.0): box(p, (xi + 0.04, y, 1.55), (0.06, 0.9, 1.3), "leather"); box(p, (xi + 0.07, y, 1.55), (0.04, 0.6, 0.85), "birch")
     return finish(p)
 
 @piece("guest", (46, 170, 0))
@@ -232,6 +216,9 @@ def GK_Guest_Roof():
     for x in (-W / 2 - 0.6, W / 2 + 0.6): _crossed_beams(p, x, D, GH, rise, 0.6)
     box(p, (0, 0, GH + rise + 0.28), (1.4, 0.8, 0.32), "timber_dark"); box(p, (0, 0, GH + rise + 0.5), (1.7, 1.0, 0.1), "slate"); box(p, (0, 0, GH + rise + 0.58), (1.6, 0.9, 0.08), "snow")
     box(p, (0, 0, GH + 0.06), (W, D, 0.1), "plank_old")                                              # the loft's boards, seen from below
+    # the fireplace's chimney, up the left wall and out through the roof, a slate cap and snow on it
+    cyl(p, (-GW / 2 + 0.3, 0, GH), (-GW / 2 + 0.3, 0, GH + rise + 1.0), 0.5, "stone_grey", 6)
+    box(p, (-GW / 2 + 0.3, 0, GH + rise + 1.08), (1.2, 1.2, 0.14), "slate"); box(p, (-GW / 2 + 0.3, 0, GH + rise + 1.17), (1.1, 1.1, 0.06), "snow")
     return finish(p)
 
 @piece("guest", (72, 170, 0))
@@ -276,6 +263,46 @@ def GK_Guest_Chest():
     for x in (-0.4, 0.0, 0.4): box(p, (x, 0, 0.34), (0.06, 0.68, 0.64), "iron")
     box(p, (0, -0.33, 0.48), (0.14, 0.04, 0.14), "brass")
     lump(p, (0.2, 0.05, 0.69), (0.45, 0.3, 0.05), "birch", 2480, 0.25, 1)
+    return finish(p)
+
+@piece("guest", (96, 170, 0))
+def GK_Guest_Door():
+    """the guest house's door leaf (2026-11-17), hinged at its own origin: five planks, two iron straps outside (-Y), two
+    battens inside, an iron ring. It stretches along +X from the hinge."""
+    p = P("GK_Guest_Door"); w, h = GDOOR - 0.08, 2.14
+    for i in range(5): box(p, (w * (i + 0.5) / 5, 0, 0.03 + h / 2), (w / 5 - 0.012, 0.07, h), ("plank", "plank_old")[i % 2])
+    for z in (0.45, 1.75):
+        box(p, (w / 2, -0.045, z), (w - 0.04, 0.02, 0.1), "iron")
+        box(p, (w / 2, 0.045, z), (w - 0.06, 0.03, 0.09), "timber_dark")
+    cyl(p, (w - 0.17, -0.04, 1.1), (w - 0.17, -0.085, 1.1), 0.075, "iron", 8)
+    cyl(p, (w - 0.17, -0.085, 1.1), (w - 0.17, -0.1, 1.1), 0.04, "timber_dark", 8)
+    return finish(p)
+
+@piece("guest", (108, 170, 0))
+def GK_Guest_Fireplace():
+    """the hall's fireplace (2026-11-17), in the hall's own space like its walls: against the left wall's middle, a stone
+    hearth with a raised hearthstone, two jambs, a lintel and a timber mantel with pots on it, logs on iron fire-dogs
+    in a bed of ash, a kettle on a crane. Its chimney is in GK_Guest_Roof."""
+    p = P("GK_Guest_Fireplace"); rnd = random.Random(2490); x0 = -GW / 2
+    box(p, (x0 + 0.62, 0, 0.07), (1.24, 2.3, 0.14), "stone_dark")                                   # the hearthstone
+    for y in (-0.82, 0.82):                                                                          # the jambs, of rough stones
+        for k in range(6):
+            lump(p, (x0 + 0.38 + (k % 2) * 0.06, y, 0.25 + k * 0.24), (0.42, 0.24, 0.15), rnd.choice(("stone", "stone_grey", "stone_grey")), 2491 + k + int(y * 10), 0.15)
+    box(p, (x0 + 0.1, 0, 0.8), (0.2, 1.4, 1.6), "stone_dark")                                       # the back of the firebox, sooted
+    box(p, (x0 + 0.42, 0, 1.68), (0.84, 2.0, 0.3), "stone_grey")                                    # the lintel
+    box(p, (x0 + 0.33, 0, 2.25), (0.66, 1.7, 0.84), "stone_grey")                                   # the breast, up to the roof
+    box(p, (x0 + 0.88, 0, 1.88), (0.26, 2.2, 0.09), "timber_dark")                                  # the mantel
+    cyl(p, (x0 + 0.86, -0.7, 1.93), (x0 + 0.86, -0.7, 2.12), 0.08, "clay", 7); cyl(p, (x0 + 0.86, 0.6, 1.93), (x0 + 0.86, 0.6, 2.05), 0.1, "iron", 7)
+    box(p, (x0 + 0.86, 0.05, 1.98), (0.12, 0.3, 0.08), "birch")
+    disc(p, (x0 + 0.45, 0, 0.14), 0.55, 0.42, "ash", 2497, 10, 0.1, 0.02)                           # the ash bed
+    for y in (-0.32, 0.32):                                                                         # the fire-dogs
+        box(p, (x0 + 0.45, y, 0.24), (0.6, 0.05, 0.05), "iron"); cyl(p, (x0 + 0.72, y, 0.14), (x0 + 0.72, y, 0.42), 0.03, "iron", 5)
+    for k, (yy, zz) in enumerate(((-0.12, 0.3), (0.12, 0.3), (0.0, 0.42))):                         # three logs on them
+        cyl(p, (x0 + 0.2, yy, zz), (x0 + 0.7, yy + (0.05 if k % 2 else -0.05), zz), 0.075, "char" if k == 2 else "bark_dark", 6)
+    cyl(p, (x0 + 0.22, 0.6, 0.15), (x0 + 0.22, 0.6, 1.4), 0.025, "iron", 5)                         # the crane and its kettle
+    cyl(p, (x0 + 0.22, 0.6, 1.3), (x0 + 0.6, 0.15, 1.3), 0.02, "iron", 4)
+    cyl(p, (x0 + 0.58, 0.15, 0.82), (x0 + 0.58, 0.15, 1.05), 0.14, "iron", 8); cyl(p, (x0 + 0.58, 0.15, 1.05), (x0 + 0.58, 0.15, 1.3), 0.01, "iron", 4)
+    for k in range(4): box(p, (x0 + 1.05, 1.25 + (k % 2) * 0.14, 0.2 + k * 0.17), (0.3, 0.13, 0.13), "bark_dark")   # split wood stacked beside it
     return finish(p)
 
 if __name__ == "__main__" and "--" in sys.argv:

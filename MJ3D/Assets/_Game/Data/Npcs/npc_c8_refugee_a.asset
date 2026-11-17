@@ -21,6 +21,12 @@ MonoBehaviour:
   visualPrefab: {fileID: 4592616861373076627, guid: 707f375250ddbc94e8eaff2ffd73493a, type: 3}
   dialogue: {fileID: 11400000, guid: fc1c8f3f106d4ca43a95b91649bd114e, type: 2}
   schedule:
+  - startHour: 6
+    spot: c8_fire_a
+    activity: lighting the square's braziers
+  - startHour: 6.4
+    spot: c8_fire_b
+    activity: lighting the square's braziers
   - startHour: 7
     spot: c8_work_7
     activity: carrying wood

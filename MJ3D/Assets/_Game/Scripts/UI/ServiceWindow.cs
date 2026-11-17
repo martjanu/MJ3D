@@ -98,7 +98,7 @@ namespace Ashvale.UI
                 && e.serviceId != ServicePoint.GalleonTent && e.serviceId != ServicePoint.ManaRoaster && e.serviceId != ServicePoint.WaterFilter && e.serviceId != Ghost.BuddyLife.FeedService && e.serviceId != Ghost.EzraLife.FeedService
                 && e.serviceId != Canopy.CanopyStory.HammockService && e.serviceId != Assault.AssaultStory.CampService && e.serviceId != ServicePoint.RopeBucket && e.serviceId != Wildwood.WildwoodCampfire.Service && e.serviceId != Wildwood.WildwoodManager.HideSleepService && e.serviceId != Ghost.FogStairs.ChoiceService && e.serviceId != Ghost.ShipsBoat.LeaveService
                 && e.serviceId != Mountain.MadeCampfire.Service && e.serviceId != Mountain.MountainSpring.Service
-                && e.serviceId != Mountain.GreyspineStory.HouseBedService && e.serviceId != Mountain.MadeCampfire.LightService && e.serviceId != Mountain.VillageBrazier.Service && e.serviceId != Mountain.GuestHearth.Service) return;   // (the bed's window had a case below but was never let in here: it never opened, 2026-11-17)
+                && e.serviceId != Mountain.GreyspineStory.HouseBedService && e.serviceId != Mountain.MadeCampfire.LightService && e.serviceId != Mountain.VillageBrazier.Service && e.serviceId != Mountain.GuestHearth.Service && e.serviceId != Mountain.EmberfallLoans.Service) return;   // (the bed's window had a case below but was never let in here: it never opened, 2026-11-17)
             service = e.serviceId;
             point = e.point;
             label = e.label;
@@ -371,6 +371,27 @@ namespace Ashvale.UI
                     }
                     bool armed = hero.TryGetComponent(out HeroInventory inv2) && inv2.Gear != null && inv2.Gear.Weapon != null;
                     actions.Add(new Action { label = Assault.JungleCamp.Sharpened ? "Your edge is keen (until the next camp)" : "Sharpen your weapon", enabled = armed && !Assault.JungleCamp.Sharpened, run = () => Assault.JungleCamp.Sharpen(hero) });
+                    break;
+                }
+                case Mountain.EmberfallLoans.Service:
+                {
+                    // Chapter VIII: Bram lends from the village's chest, 50 g at a time, up to 250; 60 back for every 50
+                    int loans = Mountain.EmberfallLoans.Loans, free = Mountain.EmberfallLoans.CanBorrow(loans);
+                    Title.text = "The Village's Chest";
+                    description.text = "Bram lifts the lid of an iron-bound chest. \"The village lends to them that need it. Fifty at a time, " +
+                                       Mountain.EmberfallLoans.Repay + " back for every fifty, and no more than " + Mountain.EmberfallLoans.Loan * Mountain.EmberfallLoans.MaxLoans + " owing.\"\n" +
+                                       (loans > 0 ? "<color=#FFB070>You owe " + Mountain.EmberfallLoans.Owed + " g (" + loans * Mountain.EmberfallLoans.Loan + " g borrowed). Until it's paid, nobody in Emberfall makes you anything.</color>" : "You owe the village nothing.");
+                    for (int k = 1; k <= Mountain.EmberfallLoans.MaxLoans; k++)
+                    {
+                        int n = k;
+                        if (n > free) break;
+                        actions.Add(new Action { label = "Borrow " + n * Mountain.EmberfallLoans.Loan + " g (pay back " + Mountain.EmberfallLoans.Owes(n) + ")", enabled = true, run = () => Mountain.EmberfallLoans.Borrow(hero, n) });
+                    }
+                    if (loans > 0)
+                    {
+                        actions.Add(new Action { label = "Pay back " + Mountain.EmberfallLoans.Repay + " g", enabled = rest.Gold >= Mountain.EmberfallLoans.Repay, run = () => Mountain.EmberfallLoans.PayBack(hero, 1) });
+                        if (loans > 1) actions.Add(new Action { label = "Pay back all of it (" + Mountain.EmberfallLoans.Owed + " g)", enabled = rest.Gold >= Mountain.EmberfallLoans.Owed, run = () => Mountain.EmberfallLoans.PayBack(hero, Mountain.EmberfallLoans.Loans) });
+                    }
                     break;
                 }
                 case Mountain.GuestHearth.Service:

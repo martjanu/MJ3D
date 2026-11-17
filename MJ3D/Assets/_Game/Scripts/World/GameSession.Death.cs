@@ -88,8 +88,19 @@ namespace Ashvale.World
                         if (ex != null && !string.IsNullOrEmpty(snap.expeditionIds[i])) Expeditions[snap.expeditionIds[i]] = ex;
                     }
                 RewindReason = Flags.Has(Mountain.GreyspineStory.ReachedEmberfall)
-                    ? "They carried you in out of the snow. You wake in Emberfall with nothing of what you found out there: as you were when you walked out of the gate."
-                    : "The cold takes you... and you wake at the foot of the mountains, as you were when the climb began.";
+                    ? "They carried you in out of the snow. You wake in Emberfall the next morning with nothing of what you found out there: as you were when you walked out of the gate."
+                    : "The cold takes you... and you wake at the foot of the mountains the next morning, as you were when the climb began.";
+                Clock.SetTotalMinutes(NextMorning(Clock.TotalMinutes));   // (the user, 2026-11-17: "he always wakes in the village, by day")
+                Travel(GreyspineScene, ArriveGreyspineFell);
+                yield break;
+            }
+            // ...and died inside Emberfall (thirst, the cold of a hall with no fire): he loses nothing, the village takes
+            // him in, and he wakes on its square the next morning (asked, 2026-11-17: "nothing is lost")
+            if (died == GreyspineScene && Flags.Has(Mountain.GreyspineStory.ReachedEmberfall) && !StartedInScene && !Cinematics.CutsceneGallery.Testing)
+            {
+                ApplyHeroState(CaptureState());   // (himself as he is: back on his feet, nothing taken)
+                RewindReason = "They found you and carried you in. You wake in Emberfall the next morning, sore but alive.";
+                Clock.SetTotalMinutes(NextMorning(Clock.TotalMinutes));
                 Travel(GreyspineScene, ArriveGreyspineFell);
                 yield break;
             }
@@ -160,6 +171,11 @@ namespace Ashvale.World
             hero.Revive(dm != null ? dm.RespawnPosition : spawn != null ? spawn.transform.position : hero.transform.position);
             WakeAfterDeath();
         }
+
+        /// <summary>Chapter VIII: a death wakes him at <see cref="WakeHour"/> of the next day.</summary>
+        public const float WakeHour = 8f;
+        /// <summary>The clock at <see cref="WakeHour"/> on the day after <paramref name="totalMinutes"/>.</summary>
+        public static double NextMorning(double totalMinutes) => (System.Math.Floor(totalMinutes / Survival.GameClock.MinutesPerDay) + 1) * Survival.GameClock.MinutesPerDay + WakeHour * 60.0;
 
         bool refreshAfterDeath;
         /// <summary>Waking from a death (back at the last save or checkpoint): three quarters of his health, full mana and stamina, the poison halved, and food,

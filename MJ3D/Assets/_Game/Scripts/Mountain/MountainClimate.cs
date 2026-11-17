@@ -50,6 +50,39 @@ namespace Ashvale.Mountain
         int rolledBlock = -1;
         ParticleSystem flakes;
 
+        // ---- the blizzard: a storm of its own, as Chapter II's sandstorm is (the user, 2026-11-17: "a strong blizzard
+        // where it snows harder still and you can see very little, like the sandstorms of Chapter II; then the player is
+        // slow"; how often, how long, how it comes: "like the sandstorm") ----
+        /// <summary>The chance, each day, that a blizzard comes (the sandstorm's own).</summary>
+        public const float StormChancePerDay = 0.3f;
+        /// <summary>How slow he walks in the thick of it without goggles (the sandstorm's own), and with them.</summary>
+        public const float BlizzardSlow = 0.5f, BlizzardSlowGoggles = 0.85f;
+        float stormStart = -1f, stormEnd = -1f;
+        int rolledDay = -1;
+        bool storming;
+
+        /// <summary>
+        /// This day's blizzard, from the world seed: none (false), or the hour it starts (6:00 to 20:00 of that day, in
+        /// hours since the first day) and ends (six hours to two days later). The same rule as the Sunscar's sandstorm.
+        /// </summary>
+        public static bool RollStorm(int worldSeed, int day, float chance, out float start, out float end)
+        {
+            start = end = -1f;
+            var rng = new System.Random(worldSeed * 43 + day * 1009);
+            if (day <= 1 || rng.NextDouble() >= chance) return false;
+            start = (day - 1) * 24f + 6f + (float)rng.NextDouble() * 14f;
+            end = start + 6f + (float)rng.NextDouble() * 42f;
+            return true;
+        }
+
+        /// <summary>Plain snow never slows him (the user, 2026-11-17: "when it just snows, the player doesn't slow
+        /// down"); a blizzard does, as much as it has closed in.</summary>
+        public static float SnowSlow(Snowfall snow, float strength, bool goggles)
+        {
+            if (snow != Snowfall.Blizzard) return 1f;
+            return Mathf.Lerp(1f, goggles ? BlizzardSlowGoggles : BlizzardSlow, Mathf.Clamp01((strength - 0.4f) / 0.6f));
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { Sheltered = false; ColdRoof = false; Forced = null; }
 
@@ -70,8 +103,7 @@ namespace Ashvale.Mountain
                 if (c == null) return 1f;
                 float ice = IceSheet.HeroOnIce && !IceSheet.HasCrampons ? 0.5f : 1f;   // slipping on bare ice
                 if (Sheltered || c.SnowStrength <= 0.01f) return ice;
-                float worst = Desert.DesertClimate.HeroHasStormGear() ? 0.85f : 0.6f;
-                return ice * Mathf.Lerp(1f, worst, Mathf.Clamp01((c.SnowStrength - 0.4f) / 0.6f));
+                return ice * SnowSlow(c.Snow, c.SnowStrength, Desert.DesertClimate.HeroHasStormGear());
             }
         }
 
@@ -84,7 +116,7 @@ namespace Ashvale.Mountain
             float y = hero != null ? hero.transform.position.y - transform.position.y : 0f;
             RollSnow(s, day, hour, y);
             float target = Snow == Snowfall.Blizzard ? 1f : Snow == Snowfall.Light ? 0.4f : 0f;
-            SnowStrength = Mathf.MoveTowards(SnowStrength, Sheltered ? 0f : target, Time.deltaTime * 0.08f);
+            SnowStrength = Mathf.MoveTowards(SnowStrength, Sheltered ? 0f : target, Time.deltaTime * (Snow == Snowfall.Blizzard || SnowStrength > 0.45f ? 0.25f : 0.08f));   // (a blizzard closes in, and lifts, as fast as a sandstorm)
             Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow) + (ColdRoof ? RoofCelsius : 0f);
             FireHeat = hero == null ? 0f : WarmthAura.Active ? 1f : WarmthSource.Heat(hero.transform.position);
             ByFire = FireHeat > 0f;
@@ -99,38 +131,54 @@ namespace Ashvale.Mountain
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
             int day = s != null && s.Clock != null ? s.Clock.Day : 1;
             rolledBlock = day * 8 + Mathf.FloorToInt(hour / 3f);
+            if (snow == Snowfall.Blizzard) { stormStart = (day - 1) * 24f + hour; stormEnd = stormStart + 3f; storming = true; }
             Snow = snow;
             SnowStrength = Mathf.Max(SnowStrength, snow == Snowfall.Blizzard ? 0.7f : 0.3f);
         }
 
-        /// <summary>The snow for this three-hour stretch, rolled from the world seed (higher up, more blizzards).</summary>
+        /// <summary>The weather now. A blizzard is a storm of its own (<see cref="RollStorm"/>: three days in ten, six
+        /// hours to two days long, said as it comes and as it goes); between blizzards each three-hour stretch is clear
+        /// or has plain snow, rolled from the world seed. A region with no blizzard chance (the foothills, the caves)
+        /// has none.</summary>
         void RollSnow(GameSession s, int day, float hour, float y)
         {
             if (Forced.HasValue) { Snow = Forced.Value; return; }
+            int seed = s != null ? s.WorldSeed : 7;
+            float now = (day - 1) * 24f + hour;
+            if (day != rolledDay && now > stormEnd)
+            {
+                rolledDay = day;
+                bool here = blizzardChance > 0f || blizzardChanceHigh > 0.1f;
+                if (!here || !RollStorm(seed, day, StormChancePerDay, out stormStart, out stormEnd)) { stormStart = stormEnd = -1f; }
+            }
+            bool storm = now >= stormStart && now < stormEnd;
+            if (storm != storming)
+            {
+                storming = storm;
+                if (!Cinematics.Cutscene.Active)
+                    Core.UIMessageEvent.Warn(storm ? "A blizzard rolls down off the peaks! You can barely see your own hands." : "The blizzard blows itself out.");
+            }
+            if (storm) { Snow = Snowfall.Blizzard; return; }
             int block = day * 8 + Mathf.FloorToInt(hour / 3f);
-            if (block == rolledBlock) return;
+            if (block == rolledBlock && Snow != Snowfall.Blizzard) return;
             rolledBlock = block;
-            var rng = new System.Random((s != null ? s.WorldSeed : 7) * 41 + block * 7919);
-            float bliz = Mathf.Lerp(blizzardChance, blizzardChanceHigh, Mathf.Clamp01(y / Mathf.Max(1f, highY)));
-            double r = rng.NextDouble();
-            var was = Snow;
-            Snow = r < bliz ? Snowfall.Blizzard : r < bliz + lightChance ? Snowfall.Light : Snowfall.Clear;
-            if (Snow == Snowfall.Blizzard && was != Snowfall.Blizzard && !Cinematics.Cutscene.Active)
-                Core.UIMessageEvent.Warn("A blizzard sweeps down the mountain. You can barely see.");
+            var rng = new System.Random(seed * 41 + block * 7919);
+            Snow = rng.NextDouble() < lightChance ? Snowfall.Light : Snowfall.Clear;
         }
 
         /// <summary>The falling snow around the camera and the white wall of a blizzard.</summary>
         void Look()
         {
-            float fog = Mathf.Clamp01((SnowStrength - 0.3f) / 0.7f);
+            // plain snow leaves him his sight; a blizzard takes it, as a sandstorm does (goggles give most of it back)
+            float fog = Mathf.Clamp01((SnowStrength - 0.45f) / 0.55f);
             bool goggles = Desert.DesertClimate.HeroHasStormGear();
             DayNightLighting.StormColor = new Color(0.86f, 0.89f, 0.94f);
-            DayNightLighting.StormFog = fog * (goggles ? 0.55f : 1f);
+            DayNightLighting.StormFog = fog * (goggles ? 0.3f : 1f);
             var cam = Camera.main;
             var h = Player.Hero.Current;
-            if (cam != null && h != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, h.transform.position) + 4f;
+            if (cam != null && h != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, h.transform.position) + Mathf.Lerp(4f, 0f, fog);
             EnsureFlakes();
-            var em = flakes.emission; em.rateOverTime = SnowStrength * 900f;
+            var em = flakes.emission; em.rateOverTime = SnowStrength * 900f + fog * 2600f * (goggles ? 0.5f : 1f);   // a blizzard: far thicker still
             var vel = flakes.velocityOverLifetime;
             vel.x = new ParticleSystem.MinMaxCurve(1f + SnowStrength * 9f, 2f + SnowStrength * 14f);   // a blizzard drives the snow sideways
             if (cam != null) flakes.transform.position = cam.transform.position + cam.transform.forward * 10f + Vector3.up * 6f;
@@ -144,7 +192,7 @@ namespace Ashvale.Mountain
             flakes = go.AddComponent<ParticleSystem>();
             flakes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var m = flakes.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(3f, 5f); m.startSpeed = 0f;
-            m.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.13f); m.maxParticles = 5000; m.simulationSpace = ParticleSystemSimulationSpace.World;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.13f); m.maxParticles = 16000; m.simulationSpace = ParticleSystemSimulationSpace.World;
             m.startColor = new Color(1f, 1f, 1f, 0.9f);
             var sh = flakes.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(45f, 2f, 45f);
             var vel = flakes.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;

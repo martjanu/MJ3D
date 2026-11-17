@@ -143,5 +143,31 @@ namespace Ashvale.Tests
             }
             finally { Object.DestroyImmediate(db); }
         }
+
+        [Test]
+        public void OneOfGroup_PutsExactlyOneOnTheShelf_AndANewListRollsAgain()
+        {
+            var a = ScriptableObject.CreateInstance<ItemDefinition>(); a.id = "t_cap"; a.maxStack = 5;
+            var b = ScriptableObject.CreateInstance<ItemDefinition>(); b.id = "t_cloak"; b.maxStack = 5;
+            var shop = ScriptableObject.CreateInstance<ShopDefinition>(); shop.id = "t_shop"; shop.refreshDays = 3;
+            shop.stock = new[] { new StockEntry { item = a, min = 1, max = 1, oneOf = "wool" }, new StockEntry { item = b, min = 1, max = 1, oneOf = "wool" } };
+            try
+            {
+                bool sawA = false, sawB = false;
+                for (int day = 1; day < 60; day++)
+                {
+                    var st = new ShopState(shop.id, day); st.Roll(shop, 77, day, 20);
+                    Assert.AreEqual(1, st.Items.Count);
+                    Assert.AreEqual(1, st.Items[0].Count);
+                    if (st.Items[0].Definition == a) sawA = true; else sawB = true;
+                }
+                Assert.IsTrue(sawA && sawB, "both come up, in turn");
+                var s1 = new ShopState(shop.id, 5); s1.Roll(shop, 77, 5, 20);
+                Assert.IsFalse(s1.NeedsRefresh(shop, 6));
+                shop.stockVersion = 2;
+                Assert.IsTrue(s1.NeedsRefresh(shop, 6), "a shelf rolled under the old list is rolled again");
+            }
+            finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); Object.DestroyImmediate(shop); }
+        }
     }
 }

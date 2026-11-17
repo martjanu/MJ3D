@@ -199,6 +199,8 @@ namespace Ashvale.Save
     {
         public string id;
         public int stockDay;
+        /// <summary>The shop's stock list version this shelf was rolled under (0 in older saves).</summary>
+        public int stockVersion;
         public List<ItemData> items = new List<ItemData>();
     }
 

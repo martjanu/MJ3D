@@ -41,7 +41,7 @@ namespace Ashvale.EditorTools
         static void MakeItems()
         {
             Item(StickPile.SticksItem, "Dry Sticks", "Dead wood from under the trees, dry enough to burn. Three of them and a flint make a campfire.",
-                 ItemCategory.Material, "item_junk_driftwood", new Color(0.55f, 0.42f, 0.28f), 1, 0.3f, 30);
+                 ItemCategory.Material, "item_sticks", new Color(0.55f, 0.42f, 0.28f), 1, 0.3f, 30);   // (own icons for the three woods, 2026-11-17)
             var flint = Item(FlintItem, "Flint and Steel", "A striker and a chip of flint in a leather pouch. Use it with three dry sticks in your pack to light a fire where you stand: " +
                  "it warms you, dries you, and you can rest and save by it while it burns.", ItemCategory.Consumable, "item_gunner_flint", new Color(0.6f, 0.6f, 0.62f), 15, 0.2f, 1);
             flint.firestarter = true;
@@ -124,11 +124,11 @@ namespace Ashvale.EditorTools
             // woodcutting (2026-11-16): the felling axe (in the hands, two-handed like the picks), logs and firewood
             var axe = Pick(EmberfallCrafts.FellingAxe, "Felling Axe", "A woodcutter's axe: an ash haft and one good bit. With it in your hands a sound tree comes down, and leaves logs. Two hands.", new Color(0.6f, 0.52f, 0.4f), 70, 10f);
             axe.weight = 2.5f; EditorUtility.SetDirty(axe);
-            Item(EmberfallCrafts.Log, "Log", "A felled tree's trunk, limbed and cut through. Very heavy. Split it on Emberfall's chopping block for firewood.", M, "item_junk_driftwood", new Color(0.42f, 0.3f, 0.2f), 20, 30f, 4);   // (30 kg: the user, 2026-11-16; first 15)
+            Item(EmberfallCrafts.Log, "Log", "A felled tree's trunk, limbed and cut through. Very heavy. Split it on Emberfall's chopping block for firewood.", M, "item_c8_log", new Color(0.42f, 0.3f, 0.2f), 20, 30f, 4);   // (30 kg: the user, 2026-11-16; first 15)
             var hearthScroll = Item(EmberfallCrafts.HearthScroll, "Scroll of the Hearth", "A strip of birch bark written in soot and sealed with pine pitch, the Emberfall way. Read it by a burning fire in the mountains, or by a calm fire in the old mine, and it carries you back to Emberfall's square.",
                                     ItemCategory.Misc, "item_scroll_teleport", new Color(0.6f, 0.8f, 1f), 150, 0.15f, 5);
             hearthScroll.teleportsToTown = true; hearthScroll.shortLabel = "EMB"; EditorUtility.SetDirty(hearthScroll);
-            Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_junk_driftwood", new Color(0.85f, 0.7f, 0.45f), 9, 2.5f, 30);   // (2.5 kg: the six from a log weigh 15 kg, the user, 2026-11-17)
+            Item(EmberfallCrafts.Firewood, "Firewood", "Split, dry firewood. Two pieces and a flint make a campfire.", M, "item_c8_firewood", new Color(0.85f, 0.7f, 0.45f), 9, 2.5f, 30);   // (2.5 kg: the six from a log weigh 15 kg, the user, 2026-11-17)
             Pick(EmberfallCrafts.StonePickaxe, "Stone Pickaxe", "A stone head lashed to a haft. Cuts iron ore and glowstone; breaks on anything harder. Two hands.", new Color(0.5f, 0.48f, 0.45f), 30, 7f);
             Pick(EmberfallCrafts.IronPickaxe, "Iron Pickaxe", "A proper iron head. Cuts silver and the crystal's last shards. Two hands, and it hits like a hammer.", new Color(0.62f, 0.64f, 0.68f), 120, 13f);
         }

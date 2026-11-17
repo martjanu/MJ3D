@@ -1,4 +1,5 @@
 using Ashvale.Npc;
+using Ashvale.World;
 using UnityEngine;
 
 namespace Ashvale.Mountain
@@ -20,6 +21,9 @@ namespace Ashvale.Mountain
         public static string HomeSpot(int i) => "c8_home_" + i;
         /// <summary>Colder than this and nobody starts work before warming up at a brazier.</summary>
         public const float BitterCelsius = -12f;
+        /// <summary>The walking-mesh area of the ways only the village's people take (in under a tent's counter): the
+        /// hero's own walking leaves it out (<see cref="GreyspineManager"/>), so he can't walk into a tent through it.</summary>
+        public const int StaffArea = 5;
 
         [SerializeField] NpcDefinition[] people;
         [SerializeField] Transform[] spots;
@@ -30,10 +34,61 @@ namespace Ashvale.Mountain
         void OnEnable()
         {
             NpcBrain.AdjustSchedule = Cold;
+            NpcBrain.NotNow = Late;
             if (!spawned) StartCoroutine(Spawn());
         }
 
-        void OnDisable() { if (NpcBrain.AdjustSchedule == Cold) NpcBrain.AdjustSchedule = null; }
+        void OnDisable()
+        {
+            if (NpcBrain.AdjustSchedule == Cold) NpcBrain.AdjustSchedule = null;
+            if (NpcBrain.NotNow == Late) NpcBrain.NotNow = null;
+        }
+
+        /// <summary>
+        /// Someone of the village on the way home (the user, 2026-11-17: "if NPCs are going home because it's late you can
+        /// talk to them and stop them, but they'll say it's late and that we'll talk tomorrow"; asked: Emberfall only, and
+        /// a quest matters more): he stops and says so, unless he has business with the hero (<see cref="HasBusiness"/>).
+        /// Null: talk as usual.
+        /// </summary>
+        string Late(NpcBrain npc)
+        {
+            int i = npc != null ? IndexOf(npc.Definition) : -1;
+            if (i < 0 || npc.Activity.spot != HomeSpot(i) || HasBusiness(npc.Definition)) return null;
+            bool storm = (npc.Activity.activity ?? "").Contains("blizzard");
+            string[] lines = storm ? StormWords : LateWords;
+            return lines[(i + (GameSession.Current != null && GameSession.Current.Clock != null ? GameSession.Current.Clock.Day : 0)) % lines.Length];
+        }
+
+        static readonly string[] LateWords =
+        {
+            "It's late, and I'm frozen to the bone. Talk to me tomorrow.",
+            "Not now. My bed's waiting and so's my fire. Find me in the morning.",
+            "The day's done, friend. Tomorrow.",
+            "Ask me again when it's light. I'm going home.",
+        };
+        static readonly string[] StormWords =
+        {
+            "In this? I'm getting indoors. Find me when it's blown over.",
+            "Can't hear myself think in this wind. Later!",
+        };
+
+        /// <summary>Does he have something to settle with the hero (a quest of his to hand in or take up, the crossing's
+        /// list not yet given, a debt to the village)? Then he talks even on his way home.</summary>
+        static bool HasBusiness(NpcDefinition def)
+        {
+            var s = GameSession.Current;
+            if (def == null || s == null) return false;
+            if (def.id == GreyspineStory.WrenNpc) return true;   // (the story is hers)
+            if (def.id == GreyspineStory.BramNpc && (!GreyspineStory.Has(GreyspineStory.ManifestGiven) || EmberfallLoans.InDebt)) return true;
+            if (!Core.Services.TryGet(out Items.GameDatabase db) || db.quests == null) return false;
+            foreach (var q in db.quests)
+            {
+                if (q == null || q.giver != def.id) continue;
+                var st = s.Quests.StateOf(q.id);
+                if (st == Quests.QuestState.Available || st == Quests.QuestState.Complete) return true;
+            }
+            return false;
+        }
 
         System.Collections.IEnumerator Spawn()
         {

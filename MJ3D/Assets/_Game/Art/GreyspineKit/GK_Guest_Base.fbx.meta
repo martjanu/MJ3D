@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: FK_Blanket
+    second: {fileID: 2100000, guid: db14fda2247ae524aadc96001c42bb5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: FK_Char
     second: {fileID: 2100000, guid: 1b9fdb83face77049b238f57300b0142, type: 2}
   - first:

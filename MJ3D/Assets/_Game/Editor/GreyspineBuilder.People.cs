@@ -149,6 +149,7 @@ namespace Ashvale.EditorTools
                 N("hello", "Bram Coldwater. Forty winters on these mountains, most of my toes still on, and headman of Emberfall because nobody else would have it. What do you want of us?", true, null,
                     Ch("I'm trying to get home. Over the mountains.", "manifest", new[] { C(NF, GreyspineStory.ManifestGiven) }),
                     Ch("Tell me about the mine.", "mine"),
+                    Ch("I need money. Will the village lend?", null, null, E(EffectKind.OpenService, EmberfallLoans.Service)),   // (2026-11-17)
                     Ch("Goodbye.", null)),
                 N("manifest", "Then hear it from the man who answers for this village: without the gear you will not get over the high crossing, and you will not get down the far side. " +
                     "Fur from head to foot. An ice axe and crampons for the walls, rope and pitons for the drops, goggles for when the wind turns white. And firewood on your back, a dozen pieces: nothing burns up there but what you carry. " +
@@ -182,7 +183,7 @@ namespace Ashvale.EditorTools
             sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = true;   // (clothes and tools wear now: he mends them, 2026-11-17)
             var stock = new System.Collections.Generic.List<Economy.StockEntry>();
             foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 3, 6), (FlintItem, 1, 2),
-                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), (EmberfallCrafts.WoolCap, 1, 1), (EmberfallCrafts.WoolCloak, 1, 1), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
+                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
                                                  (StickPile.SticksItem, 6, 12), (EmberfallCrafts.Firewood, 6, 12),
                                                  (EmberfallCrafts.HearthScroll, 1, 2),   // the way back to the square (also in the mine's chests)
                                                  (EmberfallCrafts.BookOf(MineBooks.HealSkill), 1, 1) })   // the one healing book, never found in the mine: very dear   // wood is traded: he sells it (firewood dear) and buys it
@@ -192,9 +193,17 @@ namespace Ashvale.EditorTools
             }
             // iron ore: now and then a few lumps come up with a pack train, not to be counted on (the user, 2026-11-17:
             // "what you need to smelt iron can be bought only rarely; most times you must go into the mine")
+            // one piece of wool at a time, never furs (the user, 2026-11-17: "warm clothes: only one of some, not furs"; the
+            // furs are Hilde's to make): the cap or the cloak, one, at each restock
+            foreach (var wool in new[] { EmberfallCrafts.WoolCap, EmberfallCrafts.WoolCloak })
+            {
+                var w = db.FindItem(wool);
+                if (w != null) stock.Add(new Economy.StockEntry { item = w, min = 1, max = 1, chance = 1f, oneOf = "wool" });
+            }
             var ore = db.FindItem(EmberfallCrafts.IronOre);
             if (ore != null) stock.Add(new Economy.StockEntry { item = ore, min = 1, max = 3, chance = OreStockChance, always = false });
             sh.stock = stock.ToArray();
+            sh.stockVersion = 2;   // (2026-11-17: one piece of wool; a shelf saved before is rolled again on load)
             EditorUtility.SetDirty(sh);
             var so = new SerializedObject(db);
             var list = so.FindProperty("shops");
@@ -307,7 +316,15 @@ namespace Ashvale.EditorTools
                 var home = Place(EmberfallPeople.HomeSpot(i), door, Face(door, Vector3.zero), "Home " + defs[i].displayName);
                 home.home = true; home.houseName = houseNames[i];
                 var d = days[i];
-                var day = new List<ScheduleEntry> { new ScheduleEntry { startHour = d.work, spot = EmberfallPeople.WorkSpot(i), activity = d.doing } };
+                var day = new List<ScheduleEntry>();
+                // Tomas lights the square's two braziers at first light, one and then the other, before his day's work
+                // (the user, 2026-11-17: "the village's fires don't light themselves"; each trader lights his own tent's)
+                if (defs[i].id == GreyspineStory.RefugeeANpc)
+                {
+                    day.Add(new ScheduleEntry { startHour = VillageBrazier.LitFrom, spot = EmberfallPeople.FireA, activity = "lighting the square's braziers" });
+                    day.Add(new ScheduleEntry { startHour = VillageBrazier.LitFrom + 0.4f, spot = EmberfallPeople.FireB, activity = "lighting the square's braziers" });
+                }
+                day.Add(new ScheduleEntry { startHour = d.work, spot = EmberfallPeople.WorkSpot(i), activity = d.doing });
                 if (d.fire < d.home) day.Add(new ScheduleEntry { startHour = d.fire, spot = d.fireId, activity = "warming up at the brazier" });
                 day.Add(new ScheduleEntry { startHour = d.home, spot = EmberfallPeople.HomeSpot(i), activity = "at home, in " + houseNames[i] });
                 defs[i].schedule = day.ToArray();

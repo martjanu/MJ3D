@@ -313,10 +313,10 @@ namespace Ashvale.Pit
         public void TakeTorment(float share)
         {
             if (!Data.alive) return;
-            body.Health.Drain(body.Health.Max * share);
+            body.Suffer(body.Health.Max * share, false);   // (a torment that empties him kills him: Kill() at 0 HP did nothing)
             Data.health = body.Health.Max > 0f ? body.Health.Current / body.Health.Max : 0f;
-            if (Random.value < 0.5f) Say("Leave me be!");
-            if (body.Health.Current <= 0.01f) body.Kill();
+            if (Random.value < 0.5f && body.IsAlive) Say("Leave me be!");
+            if (body.IsAlive && body.Health.Current <= 0.01f) body.Kill();
         }
 
         bool Go(Vector3 to)

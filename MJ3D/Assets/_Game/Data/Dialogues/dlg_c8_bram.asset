@@ -32,6 +32,13 @@ MonoBehaviour:
       next: mine
       conditions: []
       effects: []
+    - text: I need money. Will the village lend?
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: c8_lender
+        value: 0
     - text: Goodbye.
       next: 
       conditions: []

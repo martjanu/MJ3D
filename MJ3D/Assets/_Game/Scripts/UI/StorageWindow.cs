@@ -128,10 +128,17 @@ namespace Ashvale.UI
             Bind();
             if (inv == null || stored == null) return;
             EnsureCarried();
-            for (int i = 0; i < stored.Length; i++) stored[i].Set(i < WorldStash.Storage.Count ? WorldStash.Storage[i] : null);
+            // the guest house's chest in Emberfall holds 16 (the user, 2026-11-17: "the chest was very big"); a slot is still
+            // shown for anything stored past that (from the guild's 36), so nothing is ever hidden
+            int shownSlots = Mathf.Max(Capacity, WorldStash.Storage.Count);
+            for (int i = 0; i < stored.Length; i++)
+            {
+                if (stored[i].gameObject.activeSelf != i < shownSlots) stored[i].gameObject.SetActive(i < shownSlots);
+                stored[i].Set(i < WorldStash.Storage.Count ? WorldStash.Storage[i] : null);
+            }
             for (int i = 0; i < carried.Length; i++) carried[i].Set(i < carriedIndex.Count ? inv.Bag[carriedIndex[i]] : null);
             gold.text = inv.Bag.Gold + " gold";
-            leftTitle.text = "Stored (" + WorldStash.Storage.Count + " / " + WorldStash.StorageSlots + "): click to take back";
+            leftTitle.text = "Stored (" + WorldStash.Storage.Count + " / " + Capacity + "): click to take back";
         }
 
         void Deposit(int shown)
@@ -141,7 +148,7 @@ namespace Ashvale.UI
             var it = inv.Bag[bi];
             if (it == null) return;
             if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold.", true); return; }
-            if (WorldStash.Storage.Count >= WorldStash.StorageSlots && !CanMerge(it)) { Say("The chest is full.", true); return; }
+            if (WorldStash.Storage.Count >= Capacity && !CanMerge(it)) { Say("The chest is full.", true); return; }
             var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack, for one fee)
             if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }
             inv.Bag.SpendGold(Economy.HeroTrading.FeeFor(WorldStash.DepositFee));
@@ -150,6 +157,11 @@ namespace Ashvale.UI
             Say("Stored " + taken.Name + " (" + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold).", false);
             Refresh();
         }
+
+        /// <summary>The chest by Emberfall's guest-house wall is a small one.</summary>
+        public const int GuestChestSlots = 16;
+        /// <summary>How many this chest holds: the guild's 36, the guest house's 16.</summary>
+        static int Capacity => Mountain.GreyspineManager.Current != null ? GuestChestSlots : WorldStash.StorageSlots;
 
         static bool CanMerge(ItemInstance it)
         {

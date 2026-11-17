@@ -136,7 +136,7 @@ namespace Ashvale.Combat
             });
 
             Damaged?.Invoke(result, info);
-            if (result.killed) Died?.Invoke();
+            if (result.killed) SignalDeath();
             return result;
         }
 
@@ -148,13 +148,51 @@ namespace Ashvale.Combat
             return healed;
         }
 
+        /// <summary>
+        /// Harm with no blow behind it (thirst, frost, heat, a ghost's light, a floor-mate's torment): past armour and
+        /// resistances, it takes <paramref name="amount"/> HP and, when that empties him, he dies as from a blow
+        /// (<see cref="Died"/>). Until 2026-11-17 these drained the health straight and then called <see cref="Kill"/>,
+        /// which did nothing at 0 HP: the hero stood on at 0 HP and nothing could be used (the user, in Chapter VIII,
+        /// dying of thirst). <paramref name="show"/>: the red number and the hurt cry (off for a drain every frame).
+        /// </summary>
+        public float Suffer(float amount, bool show = true)
+        {
+            if (!IsAlive || amount <= 0f || Invulnerable) return 0f;
+            if (HealthFloor > 0f && Health.Current - amount < HealthFloor) amount = Mathf.Max(0f, Health.Current - HealthFloor);
+            float done = Health.Drain(amount);
+            if (show && done > 0f)
+            {
+                flashTimer = flashDuration;
+                EventBus.Publish(new DamageEvent { position = transform.position + Vector3.up * 2f, amount = done, targetIsPlayer = isPlayer });
+            }
+            if (!IsAlive) SignalDeath();
+            return done;
+        }
+
         /// <summary>Instant death that skips armor and resistances (starving, collapsing next to monsters).</summary>
         public void Kill()
         {
-            if (!IsAlive) return;
+            if (deathSignalled) return;
             Health.Drain(Health.Current);
+            SignalDeath();   // (also when something had already drained him to 0 without a death: then this is that death)
+        }
+
+        /// <summary>
+        /// Every death goes out once, here. A safety net for the whole game, the chapters to come included (the user,
+        /// 2026-11-17: "make sure future chapters can't have this 0 HP problem"): however the health reaches 0 (a blow,
+        /// <see cref="Suffer"/>, <see cref="Kill"/>, or code that drains <see cref="Health"/> straight), the next frame at the
+        /// latest the death is signalled (<see cref="Update"/>), so nobody stands on at 0 HP. Coming back above 0 (a
+        /// revive, a load, a heal by script) makes the next death count again.
+        /// </summary>
+        void SignalDeath()
+        {
+            if (deathSignalled) return;
+            deathSignalled = true;
             Died?.Invoke();
         }
+        bool deathSignalled;
+        /// <summary>Has this death been signalled (0 HP and <see cref="Died"/> sent)?</summary>
+        public bool DeathSignalled => deathSignalled;
 
         /// <summary>Bring back to full health (respawn / reset).</summary>
         public void Revive()
@@ -166,6 +204,12 @@ namespace Ashvale.Combat
 
         void Update()
         {
+            // the safety net: 0 HP is death, always; above 0 the next death will be told again
+            if (Health != null)
+            {
+                if (Health.Current <= 0f) { if (!deathSignalled && Health.Max > 0f) SignalDeath(); }
+                else deathSignalled = false;
+            }
             float dt = Time.deltaTime;
             if (IsAlive) Health.Tick(dt, RegenMultiplier);
 

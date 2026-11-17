@@ -17,7 +17,7 @@ MonoBehaviour:
   description: A felled tree's trunk, limbed and cut through. Very heavy. Split it
     on Emberfall's chopping block for firewood.
   shortLabel: IT
-  icon: {fileID: 21300000, guid: ef9df5b5ccd2bea4380694faebb8bad9, type: 3}
+  icon: {fileID: 21300000, guid: 11cb0abf90eaa4342911f20bd45773b1, type: 3}
   iconColor: {r: 0.42, g: 0.3, b: 0.2, a: 1}
   category: 4
   slot: 0

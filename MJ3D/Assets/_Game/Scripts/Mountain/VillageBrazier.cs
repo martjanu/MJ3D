@@ -19,8 +19,21 @@ namespace Ashvale.Mountain
         public const float OutFrom = 22f, LitFrom = 6f;
         public const float StickSeconds = 90f, FirewoodSeconds = 300f;
 
-        bool lit = true;
-        float fedUntil, nextLook;
+        // ---- who lights it (the user, 2026-11-17: "the village's fires don't light themselves; some NPCs must light them";
+        // asked: each trader his own tent's, the square's by Tomas; at night "they burn out by themselves, but not all at
+        // the same time") ----
+        [Tooltip("The NpcDefinition id of the one who lights it in the morning (empty: it lights itself at dawn, the old way).")]
+        public string keeper;
+        /// <summary>How near its keeper has to come to light it (m).</summary>
+        public const float KindleReach = 3.5f;
+        /// <summary>The longest any brazier burns on past <see cref="OutFrom"/> (h): each its own share of it.</summary>
+        public const float StaggerHours = 1.5f;
+        /// <summary>After this hour, a brazier the hero finds out in daytime on arriving is taken as lit long since (its
+        /// keeper came while he was away).</summary>
+        public const float SurelyLitBy = 8.5f;
+
+        bool lit = true, kept, looked;
+        float fedUntil, nextLook, outHour = OutFrom;
         Light[] lights; LampFlicker[] flickers; WarmthSource[] warmth; Audio.FireSound[] sounds;
 
         /// <summary>The window of a burning brazier: sleep by it, feed it.</summary>
@@ -42,14 +55,60 @@ namespace Ashvale.Mountain
         /// <summary>The hours the village lets its fires go out.</summary>
         public static bool NightHour(float hour) => hour >= OutFrom || hour < LitFrom;
 
+        /// <summary>How long past <see cref="OutFrom"/> this brazier burns before it is ash: its own share of
+        /// <see cref="StaggerHours"/>, from where it stands (so they don't all go out together, and always the same).</summary>
+        public static float Stagger(Vector3 at) => Mathf.Repeat(Mathf.Abs(at.x * 12.9898f + at.z * 78.233f) * 0.731f, 1f) * StaggerHours;
+        /// <summary>The hours its keeper's fire can burn: from first light till its own burning-out hour.</summary>
+        public static bool KeptHour(float hour, float outHour) => hour >= LitFrom && hour < outHour;
+
+        void Start() { outHour = OutFrom + Stagger(transform.position); }
+
+        /// <summary>When a brazier is surely lit if the hero only arrives now: the square's, once Tomas's round is over
+        /// (07:00, he's gone to his work by then: a death that wakes the hero at 08:00 must not find them dead all day);
+        /// a tent's, once its trader has had time to come (<see cref="SurelyLitBy"/>).</summary>
+        public static float LitByHour(string keeper) => keeper == GreyspineStory.RefugeeANpc ? LitFrom + 1f : SurelyLitBy;
+
         void Update()
         {
             if (Time.time < nextLook) return;
             nextLook = Time.time + 0.5f;
             var s = GameSession.Current;
             float hour = s != null && s.Clock != null ? s.Clock.Hour : 12f;
-            bool want = !NightHour(hour) || Time.time < fedUntil;
+            bool day = KeptHour(hour, outHour);
+            if (!day) kept = false;                                       // burned out: tomorrow it wants lighting again
+            else if (!kept)
+            {
+                if (string.IsNullOrEmpty(keeper)) kept = true;              // (no keeper: the old way, it lights itself)
+                else if (!looked && hour >= LitByHour(keeper)) kept = true;   // he's only just come: it was lit while he was away
+                else if (KeeperNear()) Kindle();
+            }
+            looked = true;
+            bool want = kept || Time.time < fedUntil;
             if (want != lit) Set(want);
+        }
+
+        /// <summary>Is its keeper (out of doors, not at home) standing by it?</summary>
+        bool KeeperNear()
+        {
+            foreach (var n in Npc.NpcBrain.All)
+            {
+                if (n == null || n.Definition == null || n.Definition.id != keeper || n.HomeSpotId != null) continue;
+                Vector3 d = n.transform.position - transform.position; d.y = 0f;
+                if (d.magnitude <= KindleReach) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Its keeper lights it: a crackle and a flare if he's near enough to hear it.</summary>
+        void Kindle()
+        {
+            kept = true;
+            var hero = Player.Hero.Current;
+            if (hero != null && (hero.transform.position - transform.position).sqrMagnitude < 400f)
+            {
+                Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 1f, transform.position);
+                VFX.SpellVfx.Burst(transform.position + Vector3.up * 1.1f, 0.4f, new Color(1f, 0.6f, 0.25f));
+            }
         }
 
         void Set(bool on)

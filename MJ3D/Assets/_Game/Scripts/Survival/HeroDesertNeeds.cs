@@ -150,9 +150,11 @@ namespace Ashvale.Survival
             if (hurtTick <= 0f)
             {
                 hurtTick = 1f;
-                if (danger) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.03f);
-                if (Water <= 0f) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.02f);
-                if (!hero.Damageable.IsAlive) { hero.Damageable.Kill(); return; }
+                // (a hurt each second, heard and seen, the user 2026-11-17; and a death when it empties him: it used to
+                // leave him standing at 0 HP)
+                float hurt = (danger ? 0.03f : 0f) + (Water <= 0f ? 0.02f : 0f);
+                if (hurt > 0f) hero.Damageable.Suffer(hero.Damageable.Health.Max * hurt);
+                if (!hero.Damageable.IsAlive) return;
             }
             if (Mathf.Abs(BodyTemp) >= 0.999f)
             {
@@ -173,8 +175,8 @@ namespace Ashvale.Survival
             if (hurtTick <= 0f)
             {
                 hurtTick = 1f;
-                if (Water <= 0f) hero.Damageable.Health.Drain(hero.Damageable.Health.Max * 0.02f);
-                if (!hero.Damageable.IsAlive) { hero.Damageable.Kill(); return; }
+                if (Water <= 0f) hero.Damageable.Suffer(hero.Damageable.Health.Max * 0.02f);
+                if (!hero.Damageable.IsAlive) return;
             }
             int w = Water <= 0f ? 2 : Water < 0.25f ? 1 : 0;
             if (w > warnWater) UIMessageEvent.Warn(w == 2 ? "You're dying of thirst!" : "You're thirsty. Drink something.");

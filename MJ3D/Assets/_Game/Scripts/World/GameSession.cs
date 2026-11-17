@@ -354,7 +354,7 @@ namespace Ashvale.World
             data.pendingRankPoints = Quests.PendingRankPoints;
             foreach (var s in shops.Values)
             {
-                var sd = new ShopData { id = s.ShopId, stockDay = s.StockDay };
+                var sd = new ShopData { id = s.ShopId, stockDay = s.StockDay, stockVersion = s.StockVersion };
                 foreach (var it in s.Items) sd.items.Add(GameStateMapper.ToData(it));
                 data.shops.Add(sd);
             }
@@ -465,6 +465,7 @@ namespace Ashvale.World
                     foreach (var d in sd.items) { var it = GameStateMapper.FromData(d, shopDb); if (it != null) items.Add(it); }
                     var st = new ShopState(sd.id, sd.stockDay);
                     st.Restore(sd.stockDay, items);
+                    st.StockVersion = sd.stockVersion;
                     shops[sd.id] = st;
                 }
             WorldStash.Apply(data);

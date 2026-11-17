@@ -14,6 +14,9 @@ namespace Ashvale.Economy
         [Range(0f, 1f)] public float chance;
         [Tooltip("Always on the shelf after every refresh (listed first, never squeezed out).")]
         public bool always;
+        [Tooltip("Entries sharing this name are one choice: after every refresh exactly one of them is on the shelf (its own " +
+                 "min..max), drawn evenly; 'chance' and 'always' are not used for them. Empty = an entry of its own.")]
+        public string oneOf;
     }
 
     /// <summary>
@@ -35,6 +38,9 @@ namespace Ashvale.Economy
         public StockEntry[] stock;
         [Tooltip("In-game days between stock refreshes.")]
         [Range(1, 14)] public int refreshDays = 3;
+        [Tooltip("Raise it when the stock list changes: a saved shelf rolled under an older list is rolled again at once " +
+                 "(instead of waiting for the next refresh).")]
+        public int stockVersion;
         public bool repairs;
 
         public bool Buys(ItemDefinition def)

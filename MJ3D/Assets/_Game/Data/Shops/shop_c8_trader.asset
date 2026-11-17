@@ -25,75 +25,91 @@ MonoBehaviour:
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: eaf6347b0c3d6c54997d3fb08707b624, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
     min: 3
     max: 6
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 771ef45a296742e468d453a03dea5956, type: 2}
     min: 1
     max: 2
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
     min: 3
     max: 6
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
     min: 2
     max: 4
     chance: 1
     always: 1
-  - item: {fileID: 11400000, guid: 9812325c5d91b8d4a82e4e3177c3eeae, type: 2}
-    min: 1
-    max: 1
-    chance: 1
-    always: 1
-  - item: {fileID: 11400000, guid: 6c3c021a5250963449007fae9a1fd00c, type: 2}
-    min: 1
-    max: 1
-    chance: 1
-    always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
     min: 2
     max: 4
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 7cec3860c6af02b4990e2b66ea280b5b, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: be98eb896b9c6fc48b1200b3aa95dc01, type: 2}
     min: 6
     max: 12
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 34098dad816d6da43bc72d42d37e7be2, type: 2}
     min: 6
     max: 12
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 9ae948309b052dc4594f1410fcaa5f46, type: 2}
     min: 1
     max: 2
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: bff17d45c4c29984088b462369316d55, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
+  - item: {fileID: 11400000, guid: 9812325c5d91b8d4a82e4e3177c3eeae, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 0
+    oneOf: wool
+  - item: {fileID: 11400000, guid: 6c3c021a5250963449007fae9a1fd00c, type: 2}
+    min: 1
+    max: 1
+    chance: 1
+    always: 0
+    oneOf: wool
   - item: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
     min: 1
     max: 3
     chance: 0.2
     always: 0
+    oneOf: 
   refreshDays: 3
+  stockVersion: 2
   repairs: 1
