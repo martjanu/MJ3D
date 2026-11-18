@@ -20,6 +20,33 @@ MonoBehaviour:
     line: "A stranger, in winter. The tower doesn't get many. I buy crystal \u2014
       violet shards from the mine, blue from the deep caves, if you ever find them."
     choices:
+    - text: Need a hand with anything?
+      next: job8_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_8
+        value: 0
+      - kind: 5
+        key: q_ch8_job_7
+        value: 4
+      effects: []
+    - text: 'About the job: Crystal for the Tower.'
+      next: job8_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_8
+        value: 2
+      effects: []
+    - text: I've brought it. (Crystal for the Tower)
+      next: job8_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_8
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_8
+        value: 0
     - text: Sell you crystal.
       next: 
       conditions: []
@@ -59,6 +86,45 @@ MonoBehaviour:
       they say of him down in the cities \u2014 ask his sister what he was. Not me."
     choices:
     - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job8_ask
+    entry: 0
+    entryConditions: []
+    line: The tower's wards are fed with blue crystal, and the last of ours is cracked.
+      Three clear blue crystals from the deep mine. I pay the tower's price.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_8
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job8_wait
+    entry: 0
+    entryConditions: []
+    line: Three blue crystals. They grow in the deepest levels of the mine.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job8_done
+    entry: 0
+    entryConditions: []
+    line: Three, and clear. The wards will hold another winter. The tower thanks
+      you, and pays. (180 g)
+    choices:
+    - text: Glad to help.
       next: 
       conditions: []
       effects: []

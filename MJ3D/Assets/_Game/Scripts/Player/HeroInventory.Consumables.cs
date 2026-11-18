@@ -270,7 +270,7 @@ namespace Ashvale.Player
                     if (target == null || b.Durability01 < target.Durability01) target = b;
                 }
             if (target == null) { UIMessageEvent.Show(held != null && held.Definition.IsOilLamp ? "Your lantern is full." : "No lantern that needs oil."); return false; }
-            float perFlask = target.MaxDurability * ItemDefinition.OilSeconds / target.Definition.burnSeconds;
+            float perFlask = target.MaxDurability * target.Definition.FlaskSeconds / target.Definition.burnSeconds;
             float room = target.MaxDurability - target.Durability;
             const int flasks = 1;   // one at a time, never the whole stack
             if (!Bag.RemoveAt(index, flasks)) return false;

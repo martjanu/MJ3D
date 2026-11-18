@@ -287,7 +287,7 @@ namespace Ashvale.UI
         public static int Flasks(ItemInstance lamp)
         {
             if (lamp == null || !lamp.Definition.IsOilLamp || lamp.Definition.burnSeconds <= 0f) return 0;
-            float perFlask = lamp.MaxDurability * ItemDefinition.OilSeconds / lamp.Definition.burnSeconds;
+            float perFlask = lamp.MaxDurability * lamp.Definition.FlaskSeconds / lamp.Definition.burnSeconds;
             return perFlask <= 0f ? 0 : Mathf.FloorToInt(lamp.Durability / perFlask + 0.001f);
         }
 

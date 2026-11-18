@@ -61,6 +61,7 @@ MonoBehaviour:
   lightIntensity: 1.2
   lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
   burnSeconds: 0
+  secondsPerFlask: 0
   placeable: 0
   revealsMap: 0
   bagSlots: 0

@@ -11,13 +11,20 @@ namespace Ashvale.Economy
             => Mathf.Clamp(1f - cfg.charismaPerPoint * (luck - startingLuck), cfg.bestPriceFactor, cfg.worstPriceFactor);
 
         public static int BuyPrice(EconomyConfig cfg, ItemInstance it, float priceFactor)
-            => Mathf.Max(1, Mathf.RoundToInt(it.UnitValue * cfg.buyMarkup * priceFactor));
+            => Mathf.Max(MinSell(it) + 1, Mathf.RoundToInt(it.UnitValue * cfg.buyMarkup * priceFactor));   // (never as cheap as it sells)
+
+        /// <summary>
+        /// The least anything sells for (the user, 2026-11-18: "it can't be that I sell items for 0 gold; food is always
+        /// worth something, even from other chapters; even sticks are bought for 0; every item must have some value"):
+        /// 1 g, and food 2 g. A trader pays 30 % of an item's worth, so 36 cheap things came to 0.
+        /// </summary>
+        public static int MinSell(ItemInstance it) => it != null && it.Definition != null && it.Definition.restoreHunger > 0f ? 2 : 1;
 
         /// <summary>Spell books cost a fortune to buy but traders pay little for them (a quarter of the usual rate).</summary>
         public const float BookSellShare = 0.25f;
 
         public static int SellPrice(EconomyConfig cfg, ItemInstance it, float priceFactor)
-            => Mathf.Max(0, Mathf.RoundToInt(it.UnitValue * cfg.sellRate / priceFactor * (it.Definition != null && it.Definition.category == ItemCategory.SkillBook ? BookSellShare : 1f)));
+            => Mathf.Max(MinSell(it), Mathf.RoundToInt(it.UnitValue * cfg.sellRate / priceFactor * (it.Definition != null && it.Definition.category == ItemCategory.SkillBook ? BookSellShare : 1f)));
 
         /// <summary>0 when undamaged or unbreakable.</summary>
         public static int RepairCost(EconomyConfig cfg, ItemInstance it, float priceFactor)

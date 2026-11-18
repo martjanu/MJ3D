@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Someone's worn-out woodcutter's axe, the haft cracked and bound with
     wire. A couple of trees left in it, no more. Two hands.
   shortLabel: IT
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: cf7630c13f614fb4e86ec93440d19f49, type: 3}
   iconColor: {r: 0.5, g: 0.45, b: 0.38, a: 1}
   category: 0
   slot: 1
@@ -53,6 +53,7 @@ MonoBehaviour:
   lightIntensity: 1.2
   lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
   burnSeconds: 0
+  secondsPerFlask: 0
   placeable: 0
   revealsMap: 0
   bagSlots: 0

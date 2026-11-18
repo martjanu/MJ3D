@@ -20,6 +20,33 @@ MonoBehaviour:
     line: "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram,
       bear \u2014 and if you're mad enough, yeti."
     choices:
+    - text: Need a hand with anything?
+      next: job5_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_5
+        value: 0
+      - kind: 5
+        key: q_ch8_job_4
+        value: 4
+      effects: []
+    - text: 'About the job: Wolf Pelts.'
+      next: job5_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_5
+        value: 2
+      effects: []
+    - text: I've brought it. (Wolf Pelts)
+      next: job5_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_5
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_5
+        value: 0
     - text: Show me what you make. (and sell to you)
       next: 
       conditions: []
@@ -28,6 +55,45 @@ MonoBehaviour:
         key: c8_craft_furrier
         value: 0
     - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job5_ask
+    entry: 0
+    entryConditions: []
+    line: Winter's coming and the village needs fur. Four wolf pelts. The packs hunt
+      the snowfields at night; you'll not have to look far.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_5
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job5_wait
+    entry: 0
+    entryConditions: []
+    line: Four wolf pelts. The wolves come out at night, further from the palisade.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job5_done
+    entry: 0
+    entryConditions: []
+    line: Four good pelts. Clean work. The children will have warm hoods. Your pay,
+      and gladly. (140 g)
+    choices:
+    - text: Glad to help.
       next: 
       conditions: []
       effects: []

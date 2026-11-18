@@ -52,6 +52,27 @@ def g_felling_axe():   # a woodcutter's axe: a long haft, one broad bit on the f
     poll = box(0.5, 0.16, 0.62, 0.32, 0.02)
     return U(cut(haft, bit), bit, poll)
 
+def g_old_axe():   # the worn-out axe in the guest house's chest: the same shape, its bit chipped, the haft cracked and bound with wire
+    haft = capsule(0.2, 0.88, 0.66, 0.24, 0.035)
+    bit = poly([(0.6, 0.2), (0.86, 0.14), (0.9, 0.42), (0.68, 0.38)])
+    bit = smooth_u(bit, ellipse(0.88, 0.28, 0.05, 0.16), 0.03)
+    chips = U(ellipse(0.9, 0.22, 0.035, 0.03), ellipse(0.91, 0.35, 0.03, 0.035))
+    poll = box(0.5, 0.16, 0.62, 0.32, 0.02)
+    crack = capsule(0.33, 0.7, 0.42, 0.56, 0.008)
+    wire = U(capsule(0.3, 0.66, 0.39, 0.72, 0.045), capsule(0.35, 0.59, 0.44, 0.65, 0.045))
+    gaps = U(capsule(0.3, 0.66, 0.39, 0.72, 0.006), capsule(0.35, 0.59, 0.44, 0.65, 0.006))
+    return U(cut(haft, bit, crack), cut(bit, chips), poll, cut(wire, gaps))
+
+def g_miner_hat():   # a round leather cap with a short brim, an oil lamp on its front: the reflector, the flame's glass, a little chimney
+    crown = cut(ellipse(0.46, 0.58, 0.32, 0.27), box(0, 0.62, 1, 1))
+    band = box(0.14, 0.58, 0.78, 0.68, 0.03)
+    brim = ellipse(0.5, 0.68, 0.38, 0.06)
+    lamp = U(box(0.6, 0.36, 0.82, 0.62, 0.03), ellipse(0.71, 0.48, 0.13, 0.13))
+    glass = ellipse(0.71, 0.48, 0.075, 0.075)
+    chimney = box(0.66, 0.24, 0.76, 0.37, 0.015)
+    seam = capsule(0.24, 0.42, 0.42, 0.33, 0.008)
+    return U(cut(U(crown, band, brim), U(lamp, seam)), cut(lamp, glass), ellipse(0.71, 0.48, 0.035, 0.035), chimney)
+
 def g_glowcap():   # three glowing caps on thin stems, the big one in front, a glow round its rim
     def cap(cx, cy, w):
         c = cut(ellipse(cx, cy, w, w * 0.62), box(0, cy + w * 0.12, 1, 1))
@@ -61,7 +82,7 @@ def g_glowcap():   # three glowing caps on thin stems, the big one in front, a g
     return cut(caps, gills)
 
 CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
-       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_glowcap": g_glowcap}
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_c8_glowcap": g_glowcap}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

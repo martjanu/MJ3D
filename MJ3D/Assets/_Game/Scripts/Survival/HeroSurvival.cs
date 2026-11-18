@@ -74,7 +74,21 @@ namespace Ashvale.Survival
         void OnDisable() => hero.Revived -= OnRevived;
 
         float HungerRate => SurvivalNeeds.VitalityRate(config, hero.Stats.Get(Stat.Vitality), hero.Config.startingAttribute);
-        float FatigueRate => HungerRate * (hero.OverweightMultiplier < 0.999f ? config.overweightFatigueMultiplier : 1f);
+        float FatigueRate => HungerRate * OverweightFatigue(Inv != null ? Inv.CarriedWeight : 0f, Inv != null ? Inv.WeightLimit : 1f);
+        Player.HeroInventory inv;
+        Player.HeroInventory Inv => inv != null ? inv : (inv = GetComponent<Player.HeroInventory>());
+
+        /// <summary>
+        /// How much faster he tires under too much weight: by how far over he is (the user, 2026-11-18: "if I carry too
+        /// much, fatigue scales with how much I'm over"). Twice the share he's over, on top: 10 % over ×1.2, 25 % ×1.5,
+        /// 50 % ×2, and at most ×3 (twice the limit and beyond). Under the limit ×1. Until then a flat ×1.5 for any excess.
+        /// </summary>
+        public static float OverweightFatigue(float carried, float limit)
+        {
+            if (limit <= 0f || carried <= limit) return 1f;
+            return Mathf.Min(MaxOverweightFatigue, 1f + 2f * (carried - limit) / limit);
+        }
+        public const float MaxOverweightFatigue = 3f;
 
         void Update()
         {

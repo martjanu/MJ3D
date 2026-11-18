@@ -169,5 +169,35 @@ namespace Ashvale.Tests
             }
             finally { Object.DestroyImmediate(a); Object.DestroyImmediate(b); Object.DestroyImmediate(shop); }
         }
+
+        [Test]
+        public void EverythingSellsForSomething_FoodForMore_AndNeverBuysAsCheap()
+        {
+            var cfg = ScriptableObject.CreateInstance<EconomyConfig>();
+            var stick = ScriptableObject.CreateInstance<ItemDefinition>(); stick.id = "t_stick"; stick.value = 1;
+            var nothing = ScriptableObject.CreateInstance<ItemDefinition>(); nothing.id = "t_nothing"; nothing.value = 0;
+            var bread = ScriptableObject.CreateInstance<ItemDefinition>(); bread.id = "t_bread"; bread.value = 1; bread.restoreHunger = 0.2f;
+            try
+            {
+                foreach (var d in new[] { stick, nothing, bread })
+                {
+                    var it = new ItemInstance(d, 1);
+                    Assert.GreaterOrEqual(Pricing.SellPrice(cfg, it, 1f), 1, d.id);
+                    Assert.Greater(Pricing.BuyPrice(cfg, it, 1f), Pricing.SellPrice(cfg, it, 1f), d.id + ": bought dearer than sold");
+                }
+                Assert.GreaterOrEqual(Pricing.SellPrice(cfg, new ItemInstance(bread, 1), 1f), 2, "food is worth more");
+            }
+            finally { Object.DestroyImmediate(cfg); Object.DestroyImmediate(stick); Object.DestroyImmediate(nothing); Object.DestroyImmediate(bread); }
+        }
+
+        [Test]
+        public void Overweight_TiresByHowFarOver()
+        {
+            Assert.AreEqual(1f, Ashvale.Survival.HeroSurvival.OverweightFatigue(40f, 50f));
+            Assert.AreEqual(1.2f, Ashvale.Survival.HeroSurvival.OverweightFatigue(55f, 50f), 0.001f);
+            Assert.AreEqual(1.5f, Ashvale.Survival.HeroSurvival.OverweightFatigue(62.5f, 50f), 0.001f);
+            Assert.AreEqual(2f, Ashvale.Survival.HeroSurvival.OverweightFatigue(75f, 50f), 0.001f);
+            Assert.AreEqual(3f, Ashvale.Survival.HeroSurvival.OverweightFatigue(500f, 50f), 0.001f);
+        }
     }
 }

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch8_job_7
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch8_job_7
+  title: Silver for the Edges
+  description: Iron's fine, but the good blades want silver in the edge. Three lumps
+    of silver ore. It's deep, and only an iron pick cuts it.
+  main: 1
+  giver: npc_c8_odran
+  giverName: 
+  turnInHint: Bring it to Odran.
+  objectives:
+  - kind: 1
+    key: item_silver_ore
+    count: 3
+    text: Bring 3 Silver Ore
+  reward:
+    gold: 150
+    xp: 700
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch8_job_6
+  requiresFlag: 
+  endsChapter: 0

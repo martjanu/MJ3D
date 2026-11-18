@@ -61,7 +61,7 @@ namespace Ashvale.UI
 
         protected override void Build(RectTransform content)
         {
-            var hint = UIFactory.Text("Hint", content, "Kept here safe for good. Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold a time; taking back is free. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
+            var hint = UIFactory.Text("Hint", content, "Safe for good. A new stack costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold (the guest house's chest: free); adding to one and taking back are free. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
             UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
             leftTitle = UIFactory.Text("Left", page, "Stored: click to take back", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
@@ -147,14 +147,19 @@ namespace Ashvale.UI
             int bi = carriedIndex[shown];
             var it = inv.Bag[bi];
             if (it == null) return;
-            if (inv.Bag.Gold < Economy.HeroTrading.FeeFor(WorldStash.DepositFee)) { Say(Mountain.EmberfallLoans.WithHint("Storing costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold."), true); return; }
-            if (WorldStash.Storage.Count >= Capacity && !CanMerge(it)) { Say("The chest is full.", true); return; }
-            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack, for one fee)
+            // the fee is for a new place in the chest (a new stack); more of what's already there goes on its stack free
+            // (the user, 2026-11-18: 11 firewood, a click a piece at 5 g a click, and the gold ran out after 6)
+            int fee = Fee;
+            bool onStack = CanMerge(it.Copy(1));
+            if (!onStack && inv.Bag.Gold < fee) { Say(Mountain.EmberfallLoans.WithHint("A new place in the chest costs " + fee + " gold."), true); return; }
+            if (WorldStash.Storage.Count >= Capacity && !onStack) { Say("The chest is full.", true); return; }
+            var taken = StackMove.FromBag(inv.Bag, bi);   // one at a time (Shift: the whole stack)
+            onStack = CanMerge(taken);
             if (!WorldStash.Deposit(taken)) { inv.Add(taken); Say("The chest is full.", true); return; }
-            inv.Bag.SpendGold(Economy.HeroTrading.FeeFor(WorldStash.DepositFee));
+            if (!onStack && fee > 0) inv.Bag.SpendGold(fee);
             inv.NotifyChanged();
-            Audio.AudioDirector.Play(Audio.SfxKind.Coin, 0.7f, 0.9f);
-            Say("Stored " + taken.Name + " (" + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold).", false);
+            Audio.AudioDirector.Play(fee > 0 && !onStack ? Audio.SfxKind.Coin : Audio.SfxKind.Pickup, 0.7f, 0.9f);
+            Say("Stored " + taken.Name + (fee <= 0 ? "." : onStack ? " (on its stack: free)." : " (" + fee + " gold)."), false);
             Refresh();
         }
 
@@ -162,6 +167,9 @@ namespace Ashvale.UI
         public const int GuestChestSlots = 16;
         /// <summary>How many this chest holds: the guild's 36, the guest house's 16.</summary>
         static int Capacity => Mountain.GreyspineManager.Current != null ? GuestChestSlots : WorldStash.StorageSlots;
+        /// <summary>The fee for a new stack: the guild's chest takes it; the guest house's in Emberfall is free, only its bed
+        /// is paid for (the user, 2026-11-18: "the fee is only for the bed; I can put what I like in the chest").</summary>
+        static int Fee => Mountain.GreyspineManager.Current != null ? 0 : Economy.HeroTrading.FeeFor(WorldStash.DepositFee);
 
         static bool CanMerge(ItemInstance it)
         {

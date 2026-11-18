@@ -20,6 +20,33 @@ MonoBehaviour:
     line: "Rope, goggles, masks \u2014 the things that keep you alive when your clothes
       can't. Bring me the makings."
     choices:
+    - text: Need a hand with anything?
+      next: job6_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_6
+        value: 0
+      - kind: 5
+        key: q_ch8_job_5
+        value: 4
+      effects: []
+    - text: 'About the job: Silk for Rope.'
+      next: job6_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_6
+        value: 2
+      effects: []
+    - text: I've brought it. (Silk for Rope)
+      next: job6_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_6
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_6
+        value: 0
     - text: Show me what you make. (and sell to you)
       next: 
       conditions: []
@@ -28,6 +55,45 @@ MonoBehaviour:
         key: c8_craft_gearmaker
         value: 0
     - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job6_ask
+    entry: 0
+    entryConditions: []
+    line: The best rope I make has spider silk twisted into it. The mine's spiders
+      spin it. Five skeins of silk, and I'll pay for every one.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_6
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job6_wait
+    entry: 0
+    entryConditions: []
+    line: Five skeins of spider silk. The mine's spiders carry it.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job6_done
+    entry: 0
+    entryConditions: []
+    line: Five! This'll make rope you could hang a bear from. Here, take it. (120
+      g)
+    choices:
+    - text: Glad to help.
       next: 
       conditions: []
       effects: []

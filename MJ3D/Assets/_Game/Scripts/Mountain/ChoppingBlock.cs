@@ -28,7 +28,10 @@ namespace Ashvale.Mountain
             var inv = hero.GetComponent<HeroInventory>();
             var log = db.FindItem(EmberfallCrafts.Log);
             if (inv == null || log == null) return;
-            if (inv.CountOf(log) < 1) { UIMessageEvent.Show("The village's chopping block, an axe standing in it. Bring a log and you can split it for firewood."); return; }
+            if (inv.CountOf(log) < 1) { UIMessageEvent.Show("The village's chopping block, scarred and split. Bring a log, and an axe in your hands, and you can split it for firewood."); return; }
+            // with his own axe in his hands, or not at all (the user, 2026-11-18: "you can't split firewood without an axe in
+            // your hands"; the block's own axe is gone)
+            if (!FellableTree.HoldsAxe(hero)) { UIMessageEvent.Warn("You need an axe in your hands to split a log. (Felling axe: Odran makes one, Gerd sells one.)"); return; }
             if (hero.Stamina.Current < FellableTree.StrokeStamina) { UIMessageEvent.Show("Too winded to swing an axe. Catch your breath first."); return; }
             StartCoroutine(Split(hero, inv, db, log));
         }
@@ -56,6 +59,8 @@ namespace Ashvale.Mountain
                 yield return new WaitForSeconds(CharacterAnimator.ChopLands);
                 if (hero == null || !hero.IsAlive) { busy = false; yield break; }
                 Audio.AudioDirector.Play(Audio.SfxKind.WoodChop, 0.85f, Random.Range(1.05f, 1.25f), transform.position);
+                // his axe wears at every stroke, as at a tree; if it breaks, the log stays whole
+                if (hero.TryGetComponent(out HeroInventory worn)) { worn.OnWeaponHit(); if (!FellableTree.HoldsAxe(hero)) { UIMessageEvent.Warn("The axe's haft splits in your hands. The log's still whole."); hero.Movement.AcceptInput = hero.IsAlive; busy = false; yield break; } }
                 if (i == Strokes - 1) Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.6f, 0.9f, transform.position);   // it splits
                 VFX.SpellVfx.Burst(top, 0.3f, new Color(0.9f, 0.78f, 0.52f));
                 yield return new WaitForSeconds(CharacterAnimator.ChopSeconds - CharacterAnimator.ChopLands);

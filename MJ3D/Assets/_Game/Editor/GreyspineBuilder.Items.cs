@@ -82,9 +82,12 @@ namespace Ashvale.EditorTools
             Wear(EmberfallCrafts.WoolCap, "Wool Cap", "Knitted, a little thin. Better than nothing.", EquipSlot.Helmet, "item_leather_cap", new Color(0.55f, 0.24f, 0.2f), 40, 0.05f, 0.5f);
             Wear(EmberfallCrafts.WoolCloak, "Wool Cloak", "A plain wool cloak. It keeps a little warmth in, until the wind finds it.", EquipSlot.Chest, "item_wool_wrap", new Color(0.4f, 0.38f, 0.42f), 120, 0.12f, 1f);   // (120: bought, 300 g, dearer than the pelts and fee of a fur cloak; 2026-11-18)
             Wear(EmberfallCrafts.Goggles, "Snow Goggles", "Silver rims, smoked glass. You see further in a blizzard and the snow can't blind you.", EquipSlot.Face, "item_sand_goggles", new Color(0.75f, 0.78f, 0.82f), 70, 0.02f, 0f, true);
-            var hat = Wear(EmberfallCrafts.MinerHat, "Miner's Hat", "A leather cap with an oil lamp on the front. Lights the way while both hands are busy. Refill it with lantern oil.", EquipSlot.Helmet, "item_harbourmaster_cap", new Color(0.5f, 0.38f, 0.22f), 80, 0.04f, 2f);
+            var hat = Wear(EmberfallCrafts.MinerHat, "Miner's Hat", "A leather cap with an oil lamp on the front. Lights the way while both hands are busy. Refill it with lantern oil.", EquipSlot.Helmet, "item_miner_hat", new Color(0.5f, 0.38f, 0.22f), 80, 0.04f, 2f);   // (its own icon, 2026-11-18: the cap's looked like bones)
             // a cone of light ahead (HeroLight's head lamp), burning as long as a lantern on a fill of oil (2026-11-17)
-            hat.lightRange = 11f; hat.lightIntensity = 1.6f; hat.burnSeconds = 1800f; hat.maxDurability = 100f; EditorUtility.SetDirty(hat);
+            // (half a lantern's oil, 2026-11-18, the user: "the miner's hat works like a lantern, only less oil fits"; it doesn't
+            // wear, its bar is its oil)
+            hat.lightRange = 11f; hat.lightIntensity = 1.6f; hat.burnSeconds = 900f; hat.secondsPerFlask = 180f; hat.maxDurability = 100f;   // (a flask: 3 min, the user 2026-11-18)
+            EditorUtility.SetDirty(hat);
 
             ItemDefinition Gear(string id, string name, string desc, string icon, Color c, int value, float weight)
             {

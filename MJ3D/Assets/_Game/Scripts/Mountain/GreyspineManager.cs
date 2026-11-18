@@ -104,7 +104,7 @@ namespace Ashvale.Mountain
             else if (town != null) GameSession.PlaceHero(town.transform.position + WakeInVillage, 135f);   // on the square, by the well
             else PlaceAt(fromMine ? 2 : fromLake ? 3 : 0);
             if (s == null) yield break;
-            if (s.Quests.StateOf(GreyspineStory.QuestCrossing) == Quests.QuestState.Unavailable) s.StartQuest(GreyspineStory.QuestCrossing);
+            CrossingCheck(false);   // (the crossing is the last quest now, given when the rest are done: 2026-11-18)
             LeaveNyxMapBehind();
             Tiring();
             // once: an old axe left in the guest house's chest (the chest is the game's storage)
@@ -147,6 +147,30 @@ namespace Ashvale.Mountain
             bool inside = GreyspineStory.Has(GreyspineStory.ReachedEmberfall) && InsideEmberfall;
             if (inside) { if (s.HasGreyspineHome) s.ClearGreyspineHome(); }
             else if (!s.HasGreyspineHome) s.MarkGreyspineHome();
+        }
+
+        /// <summary>Every main quest of the chapter but the crossing is done: Bram's list, Wren's medallion, Emberfall's
+        /// chain of jobs (<see cref="EmberfallJobs"/>).</summary>
+        public static bool MainsDone(GameSession s) =>
+            s != null && GreyspineStory.Has(GreyspineStory.ManifestDone) && GreyspineStory.Has(GreyspineStory.MedallionBrought) && EmberfallJobs.AllDone(s.Quests);
+
+        /// <summary>
+        /// "Over the Greyspine" (go on to the end) is the chapter's last quest (the user, 2026-11-18: "take out the mission to
+        /// just go to the end; the last quest appears when all the main missions are done"; the arrow comes with it). Given
+        /// once the rest are done; in a save from before, where it was in the log from the start, it is taken out until then.
+        /// </summary>
+        void CrossingCheck(bool say)
+        {
+            var s = GameSession.Current;
+            if (s == null || Cinematics.CutsceneGallery.Testing) return;
+            var st = s.Quests.StateOf(GreyspineStory.QuestCrossing);
+            bool ready = MainsDone(s);
+            if (ready && st == Quests.QuestState.Unavailable)
+            {
+                s.StartQuest(GreyspineStory.QuestCrossing);
+                if (say) UIMessageEvent.Show("Everything Emberfall asked of you is done. The way over the Greyspine is open: the high crossing waits.", new Color(0.85f, 0.9f, 1f));
+            }
+            else if (!ready && st == Quests.QuestState.Active) s.Quests.RemoveWhere(id => id == GreyspineStory.QuestCrossing);
         }
 
         float nextCheck, nextPack;
@@ -260,6 +284,7 @@ namespace Ashvale.Mountain
             if (Time.time >= nextPack) { nextPack = Time.time + 0.5f; TickPackArrow(); if (ready) HomeCheckpoint(); }
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 2f;
+            CrossingCheck(true);
             // Bram's list: each thing is ticked off when it's carried or worn (the quest's to-do lines), then the whole
             if (GreyspineStory.Has(GreyspineStory.ManifestGiven) && !GreyspineStory.Has(GreyspineStory.ManifestDone))
             {

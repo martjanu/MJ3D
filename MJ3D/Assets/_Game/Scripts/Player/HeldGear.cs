@@ -200,6 +200,15 @@ namespace Ashvale.Player
             Clear(armR, "Grip R"); Clear(armL, "Grip L");
             if (weapon != null) { var g = Grip(armR, "Grip R", RightFist, true); float p = Build(weapon, g, true); Align(g, root.transform, p, true); }
             if (offHand != null) { var g = Grip(armL, "Grip L", LeftFist, false); float p = Build(offHand, g, false); Align(g, root.transform, p, false); }
+            // a two-hander is held in both hands, across the body (2026-11-18): the KayKit stance over the arms
+            var anim = root.GetComponentInChildren<Animator>(true);
+            if (anim != null)
+            {
+                bool both = weapon != null && CharacterAnimator.AttackKindFor(weapon) == CharacterAnimator.AttackKind.TwoHanded;
+                var pose = anim.GetComponent<TwoHandPose>();
+                if (both && pose == null) anim.gameObject.AddComponent<TwoHandPose>();
+                else if (!both && pose != null) Destroy(pose);
+            }
         }
 
         /// <summary>Same, by item id (cutscene actors).</summary>

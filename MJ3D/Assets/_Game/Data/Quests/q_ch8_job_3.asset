@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a96159ecde709c54fb39220b6eb81146, type: 3}
+  m_Name: q_ch8_job_3
+  m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
+  id: q_ch8_job_3
+  title: Light Without Oil
+  description: Oil comes up the mountain on someone's back, and it's dear. Glowstone
+    shines for nothing. Five of them, from the mine's walls, and I'll pay you well.
+  main: 1
+  giver: npc_c8_gerd
+  giverName: 
+  turnInHint: Bring it to Gerd.
+  objectives:
+  - kind: 1
+    key: item_glowstone
+    count: 5
+    text: Bring 5 Glowstone
+  reward:
+    gold: 110
+    xp: 400
+    rankPoints: 0
+    item: {fileID: 0}
+    itemCount: 1
+  requires: q_ch8_job_2
+  requiresFlag: 
+  endsChapter: 0

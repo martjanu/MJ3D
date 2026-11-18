@@ -119,6 +119,8 @@ namespace Ashvale.Items
         public Color lightColor = new Color(1f, 0.8f, 0.55f);
         [Tooltip("Seconds of real time it burns while carried in the dungeon (uses durability as fuel). 0 = never burns out.")]
         [Min(0)] public float burnSeconds;
+        [Tooltip("An oil lamp: seconds of light one flask of oil gives it (0 = the usual minute). Added; old assets read 0.")]
+        [Min(0)] public float secondsPerFlask;
         [Tooltip("Can be set down on the floor (L) and picked up again.")]
         public bool placeable;
 
@@ -183,6 +185,8 @@ namespace Ashvale.Items
         /// (one flask = <see cref="OilSeconds"/> of light), never burns away, and can be set down on the ground.</summary>
         public bool IsOilLamp => IsLight && maxDurability > 0f && burnSeconds > 0f && !(id ?? "").Contains("torch");
         public const float OilSeconds = 60f;
+        /// <summary>Seconds of light one flask of oil gives this lamp (<see cref="OilSeconds"/> unless it says otherwise).</summary>
+        public float FlaskSeconds => secondsPerFlask > 0f ? secondsPerFlask : OilSeconds;
 
         /// <summary>An item id pattern with one '*' (e.g. "item_fish_*_raw": any raw fish), or an exact id.</summary>
         public static bool IdMatches(string pattern, string id)

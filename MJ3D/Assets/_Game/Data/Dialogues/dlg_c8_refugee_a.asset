@@ -20,6 +20,30 @@ MonoBehaviour:
     line: They burned Harrowfield in the spring. Said we'd been hiding a rebel. We
       hadn't.
     choices:
+    - text: Need a hand with anything?
+      next: job1_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_1
+        value: 0
+      effects: []
+    - text: 'About the job: Logs for the Square.'
+      next: job1_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_1
+        value: 2
+      effects: []
+    - text: I've brought it. (Logs for the Square)
+      next: job1_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_1
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_1
+        value: 0
     - text: What happened?
       next: more
       conditions: []
@@ -37,6 +61,46 @@ MonoBehaviour:
       \u2014 it's too cold for them."
     choices:
     - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job1_ask
+    entry: 0
+    entryConditions: []
+    line: The square's fires eat wood faster than I can drag it in. Three logs, felled
+      and brought here. I'll pay what I can, and it's more than you'd think.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_1
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job1_wait
+    entry: 0
+    entryConditions: []
+    line: Three logs. Odran makes axes, Gerd sells one. The trees are all round the
+      village.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job1_done
+    entry: 0
+    entryConditions: []
+    line: Three good logs! That's a week of fires. Here, take it, you've earned every
+      coin. (90 g)
+    choices:
+    - text: Glad to help.
       next: 
       conditions: []
       effects: []

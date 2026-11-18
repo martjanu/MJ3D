@@ -20,6 +20,60 @@ MonoBehaviour:
     line: Iron. That's what I need, and that's what you'll need. There's plenty in
       the old mine, and nobody brave enough to dig it.
     choices:
+    - text: Need a hand with anything?
+      next: job4_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_4
+        value: 0
+      - kind: 5
+        key: q_ch8_job_3
+        value: 4
+      effects: []
+    - text: 'About the job: Iron for the Forge.'
+      next: job4_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_4
+        value: 2
+      effects: []
+    - text: I've brought it. (Iron for the Forge)
+      next: job4_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_4
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_4
+        value: 0
+    - text: Need a hand with anything?
+      next: job7_ask
+      conditions:
+      - kind: 5
+        key: q_ch8_job_7
+        value: 0
+      - kind: 5
+        key: q_ch8_job_6
+        value: 4
+      effects: []
+    - text: 'About the job: Silver for the Edges.'
+      next: job7_wait
+      conditions:
+      - kind: 5
+        key: q_ch8_job_7
+        value: 2
+      effects: []
+    - text: I've brought it. (Silver for the Edges)
+      next: job7_done
+      conditions:
+      - kind: 5
+        key: q_ch8_job_7
+        value: 3
+      effects:
+      - kind: 8
+        key: q_ch8_job_7
+        value: 0
     - text: Show me what you make. (and sell to you)
       next: 
       conditions: []
@@ -28,6 +82,83 @@ MonoBehaviour:
         key: c8_craft_smith
         value: 0
     - text: Goodbye.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job4_ask
+    entry: 0
+    entryConditions: []
+    line: My forge is cold more days than it's hot. Six lumps of iron ore from the
+      mine, and I'll pay you better than any trader would.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_4
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job4_wait
+    entry: 0
+    entryConditions: []
+    line: Six iron ore. The mine's full of it, if you've a pick.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job4_done
+    entry: 0
+    entryConditions: []
+    line: Good ore, this. Six. The forge will sing tomorrow. Here's yours. (120 g)
+    choices:
+    - text: Glad to help.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job7_ask
+    entry: 0
+    entryConditions: []
+    line: Iron's fine, but the good blades want silver in the edge. Three lumps of
+      silver ore. It's deep, and only an iron pick cuts it.
+    choices:
+    - text: I'll do it.
+      next: 
+      conditions: []
+      effects:
+      - kind: 7
+        key: q_ch8_job_7
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job7_wait
+    entry: 0
+    entryConditions: []
+    line: Three silver ore. Deep in the mine; you'll need an iron pick.
+    choices:
+    - text: I'm on it.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: job7_done
+    entry: 0
+    entryConditions: []
+    line: Silver! Three. You went deep for this. Here's your pay, and well earned.
+      (150 g)
+    choices:
+    - text: Glad to help.
       next: 
       conditions: []
       effects: []

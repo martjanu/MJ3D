@@ -6977,3 +6977,103 @@ From the user's play, one after another (asked as noted).
   `MineFeatures` (story places, numbered in order) and the mine's random decor (`DungeonManager.SpawnDecorations`, keys from
   100000); kept per floor in `FloorDiff.smashedWood` / `FloorSaveData.smashedWood` (new list, old saves load empty).
   Played: a guard table → 2 firewood pile, stays smashed after floor 2 and back. Test `MineWoodwork_GivesFirewoodBySize_AndNothingElseBreaks`.
+
+## 2026-11-18: two-handed weapons held across both hands (every chapter)
+The user: "a two-handed weapon is carried diagonally across both hands, seen on the model"; asked, "all, in every chapter".
+- `Player/TwoHandPose` (new; on the visual's Animator object, added and removed by `HeldGear.Dress` for any weapon whose
+  `CharacterAnimator.AttackKindFor` is `TwoHanded`: great swords, war axes and hammers, the felling axe, the pickaxes; not
+  staves, spears or bows): while the body is in Idle, Walk or Run it lays the arms of KayKit's two-handed stance over
+  the clip (shoulders to hand slots, 12 bones) and turns the weapon so it runs from the right fist through the left,
+  rising on the slant to the left shoulder, leaning a little out from the chest. A swing, a cast, a fall or a sit lets
+  go (0.18 s blend) and the old one-handed hold comes back for the full-body clips.
+- The stance is baked by bone name into `Resources/HeldModels` (`twoHandBones`, `twoHandRotations`, the first frame of
+  `2H_Melee_Idle` from `V_c1_aldric.fbx`): the hero's own FBX has no such clip, and clips bind by rig path, which differs
+  per body; by name it fits every V-rig body (the hero, cutscene actors, NPCs dressed with a two-hander).
+- Seen in play (slot 4, deleted; saves byte-identical) with the felling axe: standing, the axe across the body, head by the
+  left shoulder; running, both arms stay on it.
+- EditMode 368/368.
+
+## 2026-11-18: the Old Felling Axe's icon
+The user: "give that old axe an icon" (`item_c8_old_axe`, the worn axe in the guest house's chest, had none).
+`Blender/tools/ch8_icons.py` `g_old_axe`: the felling axe's shape with a chipped bit and a cracked haft bound with wire;
+installed as `Art/Resources/Icons/item_c8_old_axe.png` (imported as the other icons) and set on the item (the builder's
+`Pick` already looks for an icon named after the id). Sheet: `Blender/previews/ch8_icons.png` (7th).
+
+## 2026-11-18: goggles and the felling axe at Gerd's
+The user: "make the goggles and the axe buyable"; asked: at Gerd's, dear; the Felling Axe (not the old one).
+- Gerd's shelf always has one pair of Snow Goggles and one Felling Axe, 175 g each (the shop's usual price for their worth
+  of 70; made by Sefa and Odran they cost about 70 and 45 in makings and fee). Making them stays as it was.
+- The flint had slipped into a comment when the lantern was added to the list (another session, 2026-11-17): Gerd
+  stopped selling flint. Put back.
+- `stockVersion` 4: saved shelves are rolled again on the next visit. A roll now holds 16 of the 24 places.
+
+## 2026-11-18: the guest house's chest free; a blizzard is milder in the village; 200 g back
+- **The chest** (the user: "11 firewood, but I could put only 6 in"; then "the fee is only for the bed; I can put what I
+  like in the chest"): every click stored one piece and paid the 5 g fee each time, so his gold ran out. Now the fee is
+  for a new stack only (the guild's chest elsewhere), and in the Greyspine (the guest house's chest) there is no fee at
+  all (`StorageWindow.Fee`). Played: 11 firewood in, one at a time, gold unchanged.
+- **A blizzard inside Emberfall** ("in the village the snow falls thick, but a smaller debuff than outside; outside as it
+  is"): inside the palisade 40 % of the slowing and of the storm fog (`MountainClimate.VillageShare`): slow 0.80, fog
+  0.40 against 0.50 and 1.00 just outside. The falling snow is as thick.
+- **200 g added to his save** (asked: "give my money back" for the chest fees and the monster loot he sold before the
+  2026-11-18 price change; the game keeps no record of either; he chose 200 g, written into his save once): slot 1's
+  `inventory.gold` 33 → 233, nothing else in the file changed; the file before it kept in the scratchpad
+  (`save_before_refund.json`). Checked it loads (on a copy in slot 4). His explicit request; the standing rule is still
+  never to touch his saves.
+- EditMode 368/368.
+
+## 2026-11-18: nothing sells for 0 g; overweight tires by how far over; no lantern at Gerd's
+- **Least prices, every chapter** (the user: "I can't be selling items for 0 gold; food is always worth something, even
+  from other chapters; even sticks are bought for 0; every item must have some value"): a trader pays 30 % of worth, so 36
+  cheap things (sticks, bread, berries, mushrooms, the Pit's rags, buckets, bottles...) sold for 0. `Pricing.MinSell`: 1 g,
+  food 2 g; `BuyPrice` never at or under it. Test `EverythingSellsForSomething_FoodForMore_AndNeverBuysAsCheap`.
+- **Overweight fatigue** (asked: by the excess): `HeroSurvival.OverweightFatigue` ×(1 + 2 × share over), at most ×3:
+  10 % over ×1.2, 25 % ×1.5, 50 % ×2. Was a flat ×1.5. Test `Overweight_TiresByHowFarOver`.
+- **The overweight slow in the guest house** (he says it goes away there): measured in play with 101 kg of a 30 kg limit,
+  walking outside and inside the hall: 1.80 m/s both (4.5 × 0.40); nothing found yet. Asked him what he sees.
+- **Gerd: no lantern** ("take the lantern out of the shop, keep only the miner's hat"): off the list; the oil stays (the
+  hat's lamp burns it). `stockVersion` 5.
+- EditMode 370/370.
+
+## 2026-11-18: a miner's hat put back into his save
+The user: "the miner's hat has no durability, it works like a lantern: run dry it only stops shining; damage didn't wear
+it" and then "put the miner's hat back into my save, and full". His slot 1 had no hat at all (not worn, not in the bag
+or the chest); how it went is not known (a light is never removed by the wear rules, and an oil lamp run dry stays).
+A Miner's Hat, oil full (100), written into an empty bag slot (5) of slot 1, nothing else changed; the file before it
+kept in the scratchpad (`save_before_hat/`). Checked on a copy (slot 4): it loads in the bag, worn it is his head lamp.
+Asked whether the hat should also wear like the other clothes (time and blows) with its oil kept apart: "keep it as
+is" (it wears only by burning oil).
+- Then (the user): "the miner's hat works like a lantern, only less oil fits; it doesn't wear at all, the bar shows how
+  much oil is in it". Half the storm lantern's: a full hat burns 15 min (`burnSeconds` 900, was 1800); a flask still
+  gives a minute (6.7 of its 100). The amount was asked and not answered: half was the proposal.
+- And "a flask of oil adds 3 min": `ItemDefinition.secondsPerFlask` (new, 0 = the usual minute; `FlaskSeconds`), used by
+  the refill and by the buddy's oil count; the hat 180 s: five flasks fill it. Every other lamp unchanged.
+  EditMode 370/370.
+
+## 2026-11-18: the miner's hat's icon; splitting needs an axe; in debt you still sell
+- **Miner's hat icon** ("it looks like bones": it had the harbourmaster's cap's): `ch8_icons.py` `g_miner_hat`, a round
+  cap with a brim and an oil lamp on the front; `Icons/item_miner_hat.png`, set on the item and in the builder.
+- **The chopping block needs an axe in his hands** ("you can't split firewood without an axe in your hands"): refused
+  with a word on where to get one; the block no longer "has an axe standing in it". His axe wears at each stroke, as at a
+  tree (if it breaks, the log stays whole).
+- **In debt** ("if you owe, nobody makes you anything, but you can sell materials to everyone"): already so; played to
+  be sure: owing Bram 60 g, Hilde bought a wolf pelt (110 → 132 g) and refused to make anything.
+- Seen in play (slot 4, deleted; saves byte-identical): no axe → refused, log kept; felling axe in hand → 6 firewood,
+  the axe 1.000 → 0.985.
+- EditMode 370/370.
+
+## 2026-11-18: Emberfall's chain of jobs; the crossing quest comes last
+The user: take out the quest that is just "go to the end" (Bram's to-do list stays); tasks from the people (logs,
+materials from the mine...) for XP and good money, since everything here is dear. Asked: not side quests, "all main, a
+chain, one after another"; the last quest (the crossing) "appears when all the main missions are done", its arrow with it.
+- `Mountain/EmberfallJobs` (8 main quests `q_ch8_job_1..8`, Collect, each `requires` the one before; builder
+  `GreyspineBuilder.Jobs.cs`, talk added to each giver's greeting: "Need a hand with anything?" when the one before is
+  turned in, a reminder while it runs, "I've brought it." when it's in the pack, which hands it over and pays):
+  Tomas 3 logs 90 g/300 XP; Agna 12 firewood 80/300; Gerd 5 glowstone 110/400; Odran 6 iron ore 120/500; Hilde 4 wolf
+  pelts 140/500; Sefa 5 spider silk 120/600; Odran 3 silver ore 150/700; Ilvane 3 blue crystals 180/800.
+- **"Over the Greyspine"** (`q_ch8_crossing`): no longer given on arrival; `GreyspineManager.CrossingCheck` gives it once
+  Bram's list is done, Wren has the medallion and the eight jobs are turned in (a word says the way is open), and takes it
+  out of an older save's log until then. The leading arrow belongs to it, so it too comes then. Ids unchanged.
+- Played on a copy of his save (slot 4, deleted; his files byte-identical): the crossing left his log; Tomas's job taken,
+  3 logs → complete, handed over: +90 g, logs gone; Agna's then on offer, Gerd's not yet. Test `EmberfallJobsTests`.
+- EditMode 371/371.

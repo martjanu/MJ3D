@@ -57,6 +57,10 @@ namespace Ashvale.Mountain
         public const float StormChancePerDay = 0.3f;
         /// <summary>How slow he walks in the thick of it without goggles (the sandstorm's own), and with them.</summary>
         public const float BlizzardSlow = 0.5f, BlizzardSlowGoggles = 0.85f;
+        /// <summary>How much of a blizzard's slowing and blinding reaches him inside Emberfall's palisade (the user,
+        /// 2026-11-18: "in the village in a blizzard the snow falls thick, but the debuff is smaller than outside"). The
+        /// falling snow itself is as thick as anywhere.</summary>
+        public const float VillageShare = 0.4f;
         float stormStart = -1f, stormEnd = -1f;
         int rolledDay = -1;
         bool storming;
@@ -103,7 +107,9 @@ namespace Ashvale.Mountain
                 if (c == null) return 1f;
                 float ice = IceSheet.HeroOnIce && !IceSheet.HasCrampons ? 0.5f : 1f;   // slipping on bare ice
                 if (Sheltered || c.SnowStrength <= 0.01f) return ice;
-                return ice * SnowSlow(c.Snow, c.SnowStrength, Desert.DesertClimate.HeroHasStormGear());
+                float slow = SnowSlow(c.Snow, c.SnowStrength, Desert.DesertClimate.HeroHasStormGear());
+                if (GreyspineManager.InsideEmberfall) slow = Mathf.Lerp(1f, slow, VillageShare);   // (between the houses the wind is broken)
+                return ice * slow;
             }
         }
 
@@ -173,7 +179,7 @@ namespace Ashvale.Mountain
             float fog = Mathf.Clamp01((SnowStrength - 0.45f) / 0.55f);
             bool goggles = Desert.DesertClimate.HeroHasStormGear();
             DayNightLighting.StormColor = new Color(0.86f, 0.89f, 0.94f);
-            DayNightLighting.StormFog = fog * (goggles ? 0.3f : 1f);
+            DayNightLighting.StormFog = fog * (goggles ? 0.3f : 1f) * (GreyspineManager.InsideEmberfall ? VillageShare : 1f);
             var cam = Camera.main;
             var h = Player.Hero.Current;
             if (cam != null && h != null) DayNightLighting.StormViewDistance = Vector3.Distance(cam.transform.position, h.transform.position) + Mathf.Lerp(4f, 0f, fog);
