@@ -323,7 +323,7 @@ namespace Ashvale.Npc
         {
             if (Inside) return;
             Inside = true;
-            if (sound) Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.55f, 1.1f, transform.position);
+            if (sound && Mountain.EmberfallPeople.Heard(transform.position, 22f)) Audio.AudioDirector.Play(Audio.SfxKind.DoorOpen, 0.55f, 1.1f, transform.position);   // (only near: it used to sound half across the map)
             if (agent.isOnNavMesh) agent.ResetPath();
             agent.enabled = false;
             SetVisible(false);

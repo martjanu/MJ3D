@@ -39,7 +39,7 @@ namespace Ashvale.Mountain
             var hero = Player.Hero.Current;
             if (hero == null || Cinematics.Cutscene.Active) return;
             float d = Vector3.Distance(hero.transform.position, transform.position);
-            if (d > HearWithin || !Heard(hour, SomeoneHome())) return;
+            if (d > HearWithin || !Heard(hour, SomeoneHome()) || !EmberfallPeople.Heard(transform.position, HearWithin)) return;   // (not from outside the palisade)
             // through a log wall: quiet, low, and quieter with every step away
             float k = 1f - d / HearWithin;
             float roll = Random.value;

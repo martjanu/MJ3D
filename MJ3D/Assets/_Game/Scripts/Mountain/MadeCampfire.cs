@@ -16,7 +16,10 @@ namespace Ashvale.Mountain
     public class MadeCampfire : MonoBehaviour, IInteractable
     {
         /// <summary>How long it burns: three sticks are soon gone, split firewood lasts (the user, 2026-11-17).</summary>
-        public const float StickBurnSeconds = 150f, FirewoodBurnSeconds = 480f, DieSeconds = 12f;
+        // (by the game's clock, an hour 37.5 s: three sticks about an hour, two pieces of firewood about three, one sleep's
+        // worth and no more. The user, 2026-11-18: "I can sleep and sleep by my fire and it never goes out": two pieces burned
+        // 480 s, thirteen hours.)
+        public const float StickBurnSeconds = 37.5f, FirewoodBurnSeconds = 112.5f, DieSeconds = 12f;
         /// <summary>The window he chooses his fire in when he strikes the flint.</summary>
         public const string LightService = "c8_light_fire";
         /// <summary>What a fire can be built of: (pieces of firewood, sticks), the longest-burning first.</summary>
@@ -27,6 +30,8 @@ namespace Ashvale.Mountain
         public float BurnSeconds = StickBurnSeconds;
         /// <summary>How long it has left to burn (real seconds at the normal pace).</summary>
         public float SecondsLeft => dying ? 0f : Mathf.Max(0f, BurnSeconds - (FireClock.Now - lit));
+        /// <summary>Game hours of fire left.</summary>
+        public float HoursLeft { get { var s = World.GameSession.Current; return s != null && s.Clock != null ? SecondsLeft * s.Clock.MinutesPerSecond / 60f : SecondsLeft / 37.5f; } }
         /// <summary>A sleep by it: two hours at a time (tiredness only comes off with sleep in the mountains).</summary>
         public const float SleepHours = 2f;
         const string PrefabPath = "Mountain/MadeCampfire";

@@ -32,6 +32,9 @@ MonoBehaviour:
     spellPowerPerIntelligence: 0.05
     staffSpellPowerPerIntelligence: 0.03
     bladeCritPerDexterity: 0.004
+    maxManaRegen: 4
+    maxHealthRegen: 5
+    maxStaminaRegen: 15
     staminaBase: 50
     staminaPerEndurance: 10
     staminaPerLevel: 2
@@ -78,4 +81,10 @@ MonoBehaviour:
   armorWearPerHit: 0.5
   magicWearManaLife: 12000
   clothWearFactor: 0.12
+  magicWearCasts: 450
+  clothLifeHours: 0
+  armorLifeHours: 1200
+  jewelLifeHours: 900
+  magicLifeHours: 1500
+  clothHitWear: 0
   minOverweightSpeed: 0.4

@@ -22,5 +22,23 @@ namespace Ashvale.Tests
             }
             Assert.IsFalse(EmberfallJobs.AllDone(null));
         }
+
+        [Test]
+        public void Level2sCrystalsByTheWayIn_AreTheTwoAfterItsOwnVeins()
+        {
+            int own = 0; foreach (var (_, count) in MineFeatures.VeinsFor(2)) own += count;
+            Assert.IsFalse(MineFeatures.IsEarlyCrystal(2, own - 1));
+            Assert.IsTrue(MineFeatures.IsEarlyCrystal(2, own));
+            Assert.IsTrue(MineFeatures.IsEarlyCrystal(2, own + 1));
+            // the deeper, the more bad air (2026-11-18): none on the first level, then 3 more a level
+            Assert.AreEqual(0, MineFeatures.GasPocketsFor(1));
+            Assert.AreEqual(3, MineFeatures.GasPocketsFor(2));
+            Assert.AreEqual(9, MineFeatures.GasPocketsFor(4));
+            Assert.AreEqual(2f, Ashvale.Dungeon.Trap.MineWarning);
+            Assert.AreEqual(5f, Ashvale.Dungeon.Trap.MineWarning + Ashvale.Dungeon.Trap.MineLinger);
+            Assert.IsFalse(MineFeatures.IsEarlyCrystal(3, own), "only level 2");
+            Assert.AreEqual(0.25f, OreVein.CrystalGasChance, 0.001f);
+            Assert.AreEqual(600f, OreVein.CrystalGasSeconds, 0.001f);
+        }
     }
 }

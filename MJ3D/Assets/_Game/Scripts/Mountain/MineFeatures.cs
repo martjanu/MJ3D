@@ -37,7 +37,19 @@ namespace Ashvale.Mountain
             }
         }
 
-        public static int GasPocketsFor(int floor) => floor <= 1 ? 0 : (floor - 1) * 2;
+        // (the deeper, the more: 3, 6, 9, 12 from level 2, the user 2026-11-18; it was 2, 4, 6, 8)
+        public static int GasPocketsFor(int floor) => floor <= 1 ? 0 : (floor - 1) * 3;
+        /// <summary>Level 2's crystal veins near the way in, and how far (cells) from it the bad air keeps.</summary>
+        public const int EarlyCrystals = 2, GasClear = 20;
+        /// <summary>How wide the bad air round the stairs between levels 2 and 3 is (m).</summary>
+        public const float StairsGasRadius = 7f;
+        /// <summary>One of level 2's crystal veins by the way in (they come after the level's own in the numbering).</summary>
+        public static bool IsEarlyCrystal(int floor, int index)
+        {
+            if (floor != 2 || index < 0) return false;
+            int own = 0; foreach (var (_, count) in VeinsFor(2)) own += count;
+            return index >= own;
+        }
 
         const string Lake = "lake";
 
@@ -137,6 +149,33 @@ namespace Ashvale.Mountain
                     if (go.TryGetComponent(out OreVein ov)) { ov.floor = e.floor; ov.index = no; }
                 }
             }
+            // level 2: a crystal vein or two near the way in, short of the bad air (the user, 2026-11-18: "a vein or two
+            // before the gas on level 2: the gas is deadly, so I must have the mask by then", and the mask takes a shard).
+            // Numbered after the level's own veins, so the ones dug in older saves keep their numbers
+            if (e.floor == 2)
+            {
+                var crystal = Resources.Load<GameObject>(Prefix + "Crystal");
+                for (int i = 0; i < EarlyCrystals && crystal != null && spots.Count > 0; i++)
+                {
+                    int best = -1; float bestD = float.MaxValue;
+                    for (int k = 0; k < spots.Count; k++)
+                    {
+                        float d = (spots[k].cell - L.stairsUp).sqrMagnitude;
+                        if (d >= 36f && d < bestD) { bestD = d; best = k; }
+                    }
+                    if (best < 0) break;
+                    var (cell, wall) = spots[best];
+                    spots.RemoveAll(sp => (sp.cell - cell).sqrMagnitude < 9);
+                    Vector3 p = L.CellToWorld(cell) + new Vector3(wall.x, 0f, wall.y) * (L.cellSize * 0.35f);
+                    int no = veinNo++;
+                    if (diff != null && diff.dugVeins.Contains(no)) continue;
+                    var go = Instantiate(crystal, p, Quaternion.LookRotation(new Vector3(-wall.x, 0f, -wall.y)), transform);
+                    placed.Add(go);
+                    if (go.TryGetComponent(out OreVein ov)) { ov.floor = e.floor; ov.index = no; }
+                }
+                // and no bad air near the way in: the first stretch of the level is safe to dig in
+                spots.RemoveAll(sp => (sp.cell - L.stairsUp).sqrMagnitude < GasClear * GasClear);
+            }
             // each level's story places (MineFloors draws the rooms; MineStoryPlaces builds what stands in them)
             var plan = MineFloors.PlanOf(e.floor);
             foreach (var room in plan.rooms)
@@ -165,7 +204,18 @@ namespace Ashvale.Mountain
                     else SmashableWood.Make(w, e.floor, no);
                 }
             }
-            // bad air on the deeper levels: 2, 4, 6, 8 pockets (the gas mask keeps it out)
+            // the way down to level 3 is wrapped in bad air, and so is the foot of the stairs on level 3 (the user, 2026-11-18:
+            // "the way into level 3 is surrounded by gas: the mask is a must; on level 3 there's gas too")
+            if (e.floor == 2 || e.floor == 3)
+            {
+                Vector2Int at = e.floor == 2 ? L.stairsDown : L.stairsUp;
+                var ring = new GameObject("Bad Air (the stairs)");
+                ring.transform.SetParent(transform, false);
+                ring.transform.position = L.CellToWorld(at);
+                ring.AddComponent<GasPocket>().radius = StairsGasRadius;
+                placed.Add(ring);
+            }
+            // bad air on the deeper levels (the gas mask keeps it out)
             for (int i = 0; i < GasPocketsFor(e.floor) && spots.Count > 0; i++)
             {
                 int k = rng.Next(spots.Count);

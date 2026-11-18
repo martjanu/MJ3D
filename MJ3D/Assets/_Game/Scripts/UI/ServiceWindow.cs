@@ -27,6 +27,8 @@ namespace Ashvale.UI
         Text[] sleepLabels;
         static readonly float[] NapHours = { 2f, 4f, 6f, 8f };
         float sleepUntil;
+        /// <summary>The longest sleep this place allows now (a fire's hours left; no limit otherwise).</summary>
+        float sleepCap = float.MaxValue;
         bool sleepAllowed, sleepShown;
         /// <summary>Only the first nap (two hours) is offered: out in the wild he never sleeps longer at a stretch.</summary>
         bool sleepFixed;
@@ -125,7 +127,7 @@ namespace Ashvale.UI
             if (hero == null || !hero.TryGetComponent(out HeroRest rest) || !hero.TryGetComponent(out HeroSurvival sv)) return;
             var cfg = sv.Config;
             actions.Clear();
-            sleepShown = false; sleepFixed = false;
+            sleepShown = false; sleepFixed = false; sleepCap = float.MaxValue;
             switch (service)
             {
                 case ServicePoint.Inn:
@@ -240,7 +242,10 @@ namespace Ashvale.UI
                     actions.Add(new Action { label = "Sit by the fire (save)", enabled = true, run = () => made.Sit() });
                     // out on the mountain he sleeps two hours at a time and no more (as in the wild of Chapter VII)
                     Vector3 fireAt = made.transform.position;
-                    actions.Add(new Action { label = "Sleep by the fire (" + Mountain.MadeCampfire.SleepHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.SleepHidden(fireAt, Mountain.MadeCampfire.SleepHours, true,
+                    // two hours, or as long as the fire has left (it won't keep him warm past that)
+                    float madeLeft = made.HoursLeft, madeSleep = Mathf.Min(Mountain.MadeCampfire.SleepHours, madeLeft);
+                    actions.Add(new Action { label = madeSleep >= Mountain.MadeCampfire.SleepHours - 0.01f ? "Sleep by the fire (" + Mountain.MadeCampfire.SleepHours.ToString("0") + " h)" : "Sleep by the fire (" + madeSleep.ToString("0.#") + " h: as long as it lasts)",
+                        enabled = madeSleep >= 0.25f, run = () => { if (rest.SleepHidden(fireAt, madeSleep, true,
                         "You feed the fire, pull your cloak round you and lie down with your back to it...", "You wake stiff, the fire low. The mountain hasn't moved.")) Close(); } });
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
                     break;
@@ -412,7 +417,7 @@ namespace Ashvale.UI
                     description.text = !gh.Lit
                         ? "The guest house's long hearth, cold: grey ash between the stones. Nobody keeps it. Guests burn their own wood, and warming here costs nothing.\nFor a night's sleep it wants three sticks or two pieces of firewood."
                         : "The long hearth burns: about " + Mathf.Max(1, Mathf.CeilToInt(gh.SecondsLeft / 60f)) + " min of wood on it. The hall is warm.\n" +
-                          (gh.LaidForTheNight ? "It is laid well enough to last a sleep." : "<color=#FF9A80>Too small a fire to sleep by: " + gh.StillWants + ".</color>");
+                          (gh.HoursLeft >= 2f - 0.01f ? "Enough to sleep about " + gh.HoursLeft.ToString("0.#") + " h by it." : "<color=#FF9A80>Too small a fire to sleep by: under two hours left.</color>");
                     actions.Add(new Action { label = "Put a stick on it (" + nSticks + ")", enabled = nSticks > 0, run = () => gh.Feed(hero, true) });
                     actions.Add(new Action { label = "Put a piece of firewood on it (" + nWood + ")", enabled = nWood > 0, run = () => gh.Feed(hero, false) });
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = gh.Lit && rest.RawMeatCount > 0, run = () => rest.CookAll() });
@@ -424,22 +429,27 @@ namespace Ashvale.UI
                     // laid for the night (three sticks, or two pieces of firewood): in a cold hall he doesn't lie down
                     int fee = Mountain.GreyspineStory.GuestHouseFee;
                     var gh = Mountain.GuestHearth.Current;
-                    bool warm = gh == null || gh.LaidForTheNight;
+                    // as long as the hearth burns and no longer (the user, 2026-11-18: "three sticks: I can't sleep 6 h but I can
+                    // sleep till dawn, which is much longer: take the fire's time left into account")
+                    float fireLeft = gh != null ? gh.HoursLeft : float.MaxValue;
+                    bool warm = gh == null || fireLeft >= 2f - 0.01f;
                     Title.text = "A Bed for the Night";
                     description.text = "A box bed against the logs: straw, two blankets and a white fur. A night costs " + fee + " g, left in the bowl by the door. Sleeping here is safe and saves." +
-                                       (!warm ? "\n<color=#FF9A80>" + (gh.Lit ? "The fire is too small to last: lay " + gh.StillWants + " on the hearth first." : "The hall is cold. Lay three sticks or two pieces of firewood on the hearth first: nobody sleeps in this cold.") + "</color>"
-                                        : rest.Gold < fee ? "\n<color=#FF9A80>" + Mountain.EmberfallLoans.WithHint("You haven't the gold. Warming by the hearth costs nothing.") + "</color>" : "");
+                                       (!warm ? "\n<color=#FF9A80>" + (gh.Lit ? "The hearth won't last two hours: put more wood on it first." : "The hall is cold. Light the hearth first: nobody sleeps in this cold.") + "</color>"
+                                        : (gh != null ? "\nThe hearth will burn about " + fireLeft.ToString("0.#") + " h more: you can sleep that long." : "") +
+                                          (rest.Gold < fee ? "\n<color=#FF9A80>" + Mountain.EmberfallLoans.WithHint("You haven't the gold. Warming by the hearth costs nothing.") + "</color>" : ""));
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
                     bool night = HeroRest.IsNightHour(now);
                     Vector3 at = openedAt;
                     ShowSleep(night ? "Until dawn" : "Until dusk", HeroRest.HoursUntil(now, night ? 6f : 18f), warm && rest.Gold >= fee, (h, nap) =>
                     {
-                        if (gh != null && !gh.LaidForTheNight) { Core.UIMessageEvent.Warn("The hall is too cold to sleep in. Build up the hearth first."); return false; }
+                        if (gh != null && gh.HoursLeft + 0.01f < h) { Core.UIMessageEvent.Warn("The hearth won't burn that long. Put more wood on it, or sleep less."); return false; }
                         if (rest.Gold < fee) { Core.UIMessageEvent.Warn(Mountain.EmberfallLoans.WithHint("A night here costs " + fee + " g.")); return false; }
-                        bool slept = rest.SleepHidden(at, h, true, "You leave " + fee + " g in the bowl, pull the blankets up to your chin and watch the hearth burn low...", "You wake under the furs. The hearth is grey ash, and outside the mountains are white.");
-                        if (slept) { hero.GetComponent<HeroInventory>().Bag.SpendGold(fee); if (gh != null) gh.BurnDown(); }
+                        bool slept = rest.SleepHidden(at, h, true, "You leave " + fee + " g in the bowl, pull the blankets up to your chin and watch the hearth burn low...", "You wake under the furs, the hearth low. Outside the mountains are white.");
+                        if (slept) hero.GetComponent<HeroInventory>().Bag.SpendGold(fee);   // (the hearth burns on by the clock: what's left of it is still there)
                         return slept;
                     });
+                    sleepCap = fireLeft;
                     break;
                 }
                 case Voyage.VoyageManager.BunkService:
@@ -684,7 +694,7 @@ namespace Ashvale.UI
                 {
                     bool last = i == NapHours.Length;
                     // a nap must end before the light changes (that's what the last chip is for)
-                    sleepChips[i].interactable = sleepAllowed && (sleepFixed ? i == 0 : last || NapHours[i] < sleepUntil - 0.25f);
+                    sleepChips[i].interactable = sleepAllowed && (sleepFixed ? i == 0 : last || NapHours[i] < sleepUntil - 0.25f) && (last ? sleepUntil : NapHours[i]) <= sleepCap + 0.01f;   // (not longer than the fire lasts)
                     bool chipShown = !sleepFixed || i == 0;
                     if (sleepChips[i].gameObject.activeSelf != chipShown) sleepChips[i].gameObject.SetActive(chipShown);
                 }
@@ -726,6 +736,7 @@ namespace Ashvale.UI
             float h = last ? sleepUntil : NapHours[i];
             if (sleepFixed && i != 0) return;
             if (!last && !sleepFixed && h >= sleepUntil - 0.25f) return;
+            if (h > sleepCap + 0.01f) { Core.UIMessageEvent.Warn("The fire won't last that long. Put more wood on it, or sleep less."); return; }
             if (sleepRun(h, !last)) { Audio.AudioDirector.Play(Audio.SfxKind.Sleep, 0.8f); Close(); }
         }
 

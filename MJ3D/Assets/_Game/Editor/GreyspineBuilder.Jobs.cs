@@ -33,6 +33,18 @@ namespace Ashvale.EditorTools
                 bool there = false;
                 for (int k = 0; k < list.arraySize; k++) if (list.GetArrayElementAtIndex(k).objectReferenceValue == q) there = true;
                 if (!there) { list.arraySize++; list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = q; so.ApplyModifiedPropertiesWithoutUndo(); }
+                // and the little one before it: go and speak with them
+                string tid = EmberfallJobs.TalkId(i), tpath = "Assets/_Game/Data/Quests/" + tid + ".asset";
+                var t = AssetDatabase.LoadAssetAtPath<QuestDefinition>(tpath);
+                if (t == null) { t = ScriptableObject.CreateInstance<QuestDefinition>(); AssetDatabase.CreateAsset(t, tpath); }
+                string who = EmberfallJobs.GiverName(j.giver);
+                t.id = tid; t.title = "Speak with " + who; t.description = who + " in Emberfall has work for you, and pays for it."; t.main = true; t.giver = j.giver; t.turnInHint = "";
+                t.objectives = new[] { new QuestObjective { kind = ObjectiveKind.Talk, key = j.giver, count = 1, text = "Talk to " + who } };
+                t.reward = new QuestReward { itemCount = 1 }; t.requires = null; t.requiresFlag = null; t.endsChapter = false;
+                EditorUtility.SetDirty(t);
+                so = new SerializedObject(db); list = so.FindProperty("quests"); there = false;
+                for (int k = 0; k < list.arraySize; k++) if (list.GetArrayElementAtIndex(k).objectReferenceValue == t) there = true;
+                if (!there) { list.arraySize++; list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = t; so.ApplyModifiedPropertiesWithoutUndo(); }
             }
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: skill_c8m_hearthglow
   displayName: Hearthglow
   description: 'The warmth of a fire you are not sitting by: it closes wounds and
-    takes the ache out, and the dead things of the mine cannot stand its light.'
+    takes the ache out, and it burns whatever stands against you in its light.'
   shortLabel: HG
   color: {r: 1, g: 0.78, b: 0.42, a: 1}
   kind: 4
@@ -39,7 +39,7 @@ MonoBehaviour:
   slowFactor: 1
   slowSeconds: 0
   healAmount: 520
-  damagesTags: 3
+  damagesTags: -1
   delay: 1
   drainShare: 0.5
   style: 0

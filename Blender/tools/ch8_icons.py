@@ -73,6 +73,25 @@ def g_miner_hat():   # a round leather cap with a short brim, an oil lamp on its
     seam = capsule(0.24, 0.42, 0.42, 0.33, 0.008)
     return U(cut(U(crown, band, brim), U(lamp, seam)), cut(lamp, glass), ellipse(0.71, 0.48, 0.035, 0.035), chimney)
 
+def _cloak_body():
+    # a cloak hanging open, wide at the hem, a slit down the front
+    body = poly([(0.36, 0.2), (0.64, 0.2), (0.86, 0.88), (0.14, 0.88)])
+    return cut(body, poly([(0.49, 0.42), (0.51, 0.42), (0.53, 0.88), (0.47, 0.88)]))
+
+def g_fur_cloak():   # the fur cloak: a heavy cloak with a thick shaggy fur collar and a fur hem
+    body = _cloak_body()
+    collar = U(*[ellipse(0.3 + 0.08 * k, 0.24 + (0.03 if k % 2 else 0.0), 0.075, 0.07) for k in range(6)])
+    hem = U(*[ellipse(0.18 + 0.093 * k, 0.88 + (0.02 if k % 2 else 0.0), 0.06, 0.045) for k in range(8)])
+    tufts = U(capsule(0.3, 0.5, 0.26, 0.62, 0.008), capsule(0.7, 0.5, 0.74, 0.62, 0.008), capsule(0.36, 0.68, 0.32, 0.78, 0.008), capsule(0.64, 0.68, 0.68, 0.78, 0.008))
+    return U(cut(body, tufts), collar, hem)
+
+def g_wool_cloak():   # the wool cloak: plain cloth in long folds, a round clasp at the throat
+    body = _cloak_body()
+    folds = U(capsule(0.34, 0.4, 0.26, 0.84, 0.009), capsule(0.66, 0.4, 0.74, 0.84, 0.009), capsule(0.42, 0.5, 0.38, 0.86, 0.008), capsule(0.58, 0.5, 0.62, 0.86, 0.008))
+    clasp = U(ring(0.5, 0.25, 0.06, 0.016), ellipse(0.5, 0.25, 0.025, 0.025))
+    collar = poly([(0.32, 0.2), (0.68, 0.2), (0.6, 0.3), (0.4, 0.3)])
+    return U(cut(U(body, collar), folds, ellipse(0.5, 0.25, 0.085, 0.085)), clasp)
+
 def g_glowcap():   # three glowing caps on thin stems, the big one in front, a glow round its rim
     def cap(cx, cy, w):
         c = cut(ellipse(cx, cy, w, w * 0.62), box(0, cy + w * 0.12, 1, 1))
@@ -82,7 +101,7 @@ def g_glowcap():   # three glowing caps on thin stems, the big one in front, a g
     return cut(caps, gills)
 
 CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
-       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_c8_glowcap": g_glowcap}
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_fur_cloak": g_fur_cloak, "item_wool_cloak": g_wool_cloak, "item_c8_glowcap": g_glowcap}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

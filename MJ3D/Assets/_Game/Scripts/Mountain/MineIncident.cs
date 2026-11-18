@@ -67,11 +67,24 @@ namespace Ashvale.Mountain
             UIMessageEvent.Show("In the shattered crystal of the golem's chest, something glints: a silver medallion on a broken chain. You take it.", new Color(0.95f, 0.85f, 0.6f));
         }
 
-        float nextLook;
+        float nextLook, nextGas;
+        public const float GolemGasRadius = 5f;
 
-        /// <summary>The first time he comes near the golem, it wakes (the scene).</summary>
+        /// <summary>The first time he comes near the golem, it wakes (the scene). And it always breathes bad air round itself
+        /// (the user, 2026-11-18: "the golem boss always gives off gas"): the mask, or keep your distance.</summary>
         void Update()
         {
+            if (Time.time >= nextGas)
+            {
+                nextGas = Time.time + 1f;
+                foreach (var g in AI.EnemyAI.All)
+                    if (g != null && !g.IsDead && g.Definition != null && g.Definition.id == GolemId && g.GetComponentInChildren<GasPocket>() == null)
+                    {
+                        var cloud = new GameObject("Golem's Breath");
+                        cloud.transform.SetParent(g.transform, false);
+                        cloud.AddComponent<GasPocket>().radius = GolemGasRadius;
+                    }
+            }
             if (Time.time < nextLook || GreyspineStory.Has(GreyspineStory.SawGolem) || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing) return;
             nextLook = Time.time + 0.5f;
             var hero = Hero.Current;

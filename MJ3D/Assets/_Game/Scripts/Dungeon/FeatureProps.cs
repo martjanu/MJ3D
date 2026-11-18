@@ -127,6 +127,11 @@ namespace Ashvale.Dungeon
         [Tooltip("Hidden traps (temple, canyon) show nothing until triggered, then warn for a moment so a quick player can dodge.")]
         public bool hidden;
         public const float Warning = 0.55f;
+        /// <summary>The old mine's traps (the user, 2026-11-18: "a trap lasts some 5 s; you must get off it within 2 s or it
+        /// catches you"): the warning lasts <see cref="warnSeconds"/>, then the trap holds for <see cref="lingerSeconds"/>,
+        /// catching anyone who stands in it (once each).</summary>
+        public const float MineWarning = 2f, MineLinger = 3f;
+        public float warnSeconds = -1f, lingerSeconds;
         float armedAt;
         bool spotted, firing;
 
@@ -170,10 +175,23 @@ namespace Ashvale.Dungeon
                 default: c = new Color(1f, 0.4f, 0.3f); warn = "Click! Spikes!"; r = 1.4f; break;
             }
             UIMessageEvent.Warn(warn);
-            float wait = kind == TrapKind.Spikes || kind == TrapKind.Arrows ? Warning : Warning + 0.25f;
+            float wait = warnSeconds > 0f ? warnSeconds : kind == TrapKind.Spikes || kind == TrapKind.Arrows ? Warning : Warning + 0.25f;
             AI.BossTelegraphs.Circle(at, r, wait, c);
             yield return new WaitForSeconds(wait);
             Resolve(at, r);
+            // it holds a while (the mine's): whoever walks into it before it's spent is caught too
+            if (lingerSeconds > 0f)
+            {
+                bool heroCaught = Hero.Current != null && PlayerInteraction.Distance(Hero.Current.transform.position, at) <= r;
+                float until = Time.time + lingerSeconds;
+                AI.BossTelegraphs.Circle(at, r, lingerSeconds, c);
+                while (Time.time < until)
+                {
+                    var h = Hero.Current;
+                    if (!heroCaught && h != null && h.IsAlive && PlayerInteraction.Distance(h.transform.position, at) <= r) { heroCaught = true; Fire(h.Damageable, at); Douse(h); }
+                    yield return null;
+                }
+            }
             armedAt = Time.time + rearm;
             firing = false;
         }

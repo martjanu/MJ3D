@@ -15,6 +15,35 @@ namespace Ashvale.Mountain
         }
 
         public static string QuestId(int i) => "q_ch8_job_" + (i + 1);
+        /// <summary>The little quest before each job: go and speak with the one who has it (the user, 2026-11-18: "when you
+        /// finish a mission, the next is a mini quest to talk to another NPC; he gives the next quest; so you can follow
+        /// whom to talk to"). A Talk objective, done the moment their talk opens, and handed in by itself.</summary>
+        public static string TalkId(int i) => "q_ch8_jobtalk_" + (i + 1);
+
+        /// <summary>The giver's name as the log and the arrow say it.</summary>
+        public static string GiverName(string npc)
+        {
+            switch (npc)
+            {
+                case GreyspineStory.RefugeeANpc: return "Tomas"; case GreyspineStory.RefugeeBNpc: return "Agna"; case GreyspineStory.GerdNpc: return "Gerd";
+                case GreyspineStory.OdranNpc: return "Odran"; case GreyspineStory.HildeNpc: return "Hilde"; case GreyspineStory.SefaNpc: return "Sefa";
+                case GreyspineStory.IlvaneNpc: return "Master Ilvane"; default: return npc;
+            }
+        }
+
+        /// <summary>The talk quest to give now, or -1: the first once Emberfall is reached, then each after the job before
+        /// it is handed in (and only if neither it nor its job is under way or done).</summary>
+        public static int TalkDue(Quests.QuestLog log, bool reachedEmberfall)
+        {
+            if (log == null) return -1;
+            for (int i = 0; i < Chain.Length; i++)
+            {
+                if (log.StateOf(QuestId(i)) != Quests.QuestState.Unavailable || log.StateOf(TalkId(i)) != Quests.QuestState.Unavailable) continue;
+                bool before = i == 0 ? reachedEmberfall : log.StateOf(QuestId(i - 1)) == Quests.QuestState.TurnedIn;
+                return before ? i : -1;
+            }
+            return -1;
+        }
 
         public static readonly Job[] Chain =
         {

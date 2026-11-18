@@ -15,7 +15,7 @@ MonoBehaviour:
   id: item_book_skill_c8m_hearthglow
   displayName: 'Spellbook: Hearthglow'
   description: 'The warmth of a fire you are not sitting by: it closes wounds and
-    takes the ache out, and the dead things of the mine cannot stand its light. Gerd
+    takes the ache out, and it burns whatever stands against you in its light. Gerd
     has had it under his counter for years, and prices it like it. Read it, then
     open the spellbook (K) to put it on a key.'
   shortLabel: SB
@@ -24,7 +24,7 @@ MonoBehaviour:
   category: 5
   slot: 0
   weight: 0.8
-  value: 1800
+  value: 200
   maxStack: 3
   canRollRarity: 0
   maxRarity: 2

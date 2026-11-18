@@ -21,6 +21,20 @@ namespace Ashvale.Mountain
         public static string HomeSpot(int i) => "c8_home_" + i;
         /// <summary>Colder than this and nobody starts work before warming up at a brazier.</summary>
         public const float BitterCelsius = -12f;
+
+        /// <summary>
+        /// May the hero hear a village sound from here (a door, a voice through a wall, a greeting)? Never from outside
+        /// Emberfall's palisade (the user, 2026-11-18: "the village's sounds mustn't be heard outside the town; I heard the
+        /// doors"), and within <paramref name="range"/> m. Elsewhere in the game, the range alone.
+        /// </summary>
+        public static bool Heard(Vector3 at, float range)
+        {
+            var hero = Player.Hero.Current;
+            if (hero == null) return false;
+            if (GreyspineManager.Current != null && !GreyspineManager.InsideEmberfall) return false;
+            Vector3 d = hero.transform.position - at; d.y = 0f;
+            return d.magnitude <= range;
+        }
         /// <summary>The walking-mesh area of the ways only the village's people take (in under a tent's counter): the
         /// hero's own walking leaves it out (<see cref="GreyspineManager"/>), so he can't walk into a tent through it.</summary>
         public const int StaffArea = 5;

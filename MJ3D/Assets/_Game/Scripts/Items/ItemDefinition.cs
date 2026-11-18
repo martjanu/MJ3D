@@ -206,6 +206,7 @@ namespace Ashvale.Items
             { "item_letter_reference", 1 }, { "item_star_chart", 2 }, { "item_sunpriest_rope", 2 },
             { "item_saltreach_sketch", 3 }, { "item_lamp_prism", 3 }, { "item_lamp_burner", 3 }, { "item_lamp_chimney", 3 }, { "item_lamp_reflector", 3 }, { "item_lamp_clockwork", 3 },
             { "item_flint", 8 }, { "item_c8_heart_shard", 8 }, { "item_c8_morne_irons", 8 },
+            { "item_blue_crystal", 8 },   // (the caves hold only seven; "blue crystal can't be dropped", the user 2026-11-18)
         };
 
         /// <summary>A quest item still needed: can't be dropped, stored, sold or lost. The flint and steel is kept like
@@ -215,7 +216,7 @@ namespace Ashvale.Items
         {
             get
             {
-                if (category != ItemCategory.Quest && !firestarter) return false;
+                if (category != ItemCategory.Quest && !firestarter && !questChapters.ContainsKey(id ?? "")) return false;   // (a few others listed above are kept so too)
                 if (!questChapters.TryGetValue(id ?? "", out int ch)) return true;
                 var s = World.GameSession.Current;
                 return s == null || s.Chapter <= ch;

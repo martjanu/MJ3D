@@ -16,6 +16,8 @@ namespace Ashvale.Mountain
         public string ore = EmberfallCrafts.IronOre;
         /// <summary>1 = a stone pick will do, 2 = needs an iron pick.</summary>
         public int tier = 1;
+        /// <summary>The chance a violet crystal vein lets out gas when it's dug, and how long the gas hangs there (real seconds).</summary>
+        public const float CrystalGasChance = 0.25f, CrystalGasSeconds = 600f;
         public int amount = 2;
         public int strikes = 3;
         /// <summary>Which floor's vein this is, and its place in that floor's list (set as it's placed; -1: not tracked).</summary>
@@ -118,6 +120,19 @@ namespace Ashvale.Mountain
             var dmState = Dungeon.DungeonManager.Current != null ? Dungeon.DungeonManager.Current.State : null;
             if (dmState != null && floor > 0 && index >= 0) dmState.Floor(floor).dugVeins.Add(index);   // (for good)
             UIMessageEvent.Show(amount + "× " + def.displayName + " breaks out of the rock and falls at your feet.", new Color(0.85f, 0.85f, 0.75f));
+            // violet crystal sits in pockets of bad air (the user, 2026-11-18: "digging violet crystal, there can be a gas
+            // trap: gas in that place for 10 minutes, and the crystal falls out, I can pick it up; but not the first two on
+            // level 2 by the way in"; asked: 1 in 4, ten real minutes)
+            if (ore == EmberfallCrafts.CrystalShard && !MineFeatures.IsEarlyCrystal(floor, index) && Random.value < CrystalGasChance)
+            {
+                var gas = new GameObject("Crystal Gas");
+                gas.transform.position = transform.position;
+                if (Dungeon.DungeonManager.Current != null) gas.transform.SetParent(Dungeon.DungeonManager.Current.transform, true);
+                gas.AddComponent<GasPocket>();
+                Destroy(gas, CrystalGasSeconds);
+                Audio.AudioDirector.Play(Audio.SfxKind.TrapGas, 1f, 0.8f, transform.position);
+                UIMessageEvent.Warn("The crystal cracks free and gas hisses out of the pocket behind it! Get clear: it will hang here a long while.");
+            }
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
             foreach (var l in GetComponentsInChildren<Light>()) l.enabled = false;
             if (glints != null) glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);

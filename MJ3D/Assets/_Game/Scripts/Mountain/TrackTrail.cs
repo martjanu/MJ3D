@@ -49,7 +49,12 @@ namespace Ashvale.Mountain
             Vector3 den = transform.TransformPoint(points[points.Length - 1]);
             if ((hero.transform.position - den).sqrMagnitude > 26f * 26f) return;
             spawnedDay = s.Clock.Day;
-            if (NavMesh.SamplePosition(den, out var hit, 15f, NavMesh.AllAreas)) den = hit.position;   // where it can stand nearest the den
+            // never twice in the same spot (the user, 2026-11-18: "animals mustn't spawn in the same places; they must spawn
+            // at random places"): each day somewhere else round the trail's end, 10 to 35 m off it
+            float ang = Random.value * Mathf.PI * 2f, dist = Random.Range(10f, 35f);
+            Vector3 roam = den + new Vector3(Mathf.Sin(ang) * dist, 0f, Mathf.Cos(ang) * dist);
+            if (NavMesh.SamplePosition(roam + Vector3.up * 10f, out var rh, 20f, NavMesh.AllAreas)) den = rh.position;
+            else if (NavMesh.SamplePosition(den, out var hit, 15f, NavMesh.AllAreas)) den = hit.position;   // where it can stand nearest the den
             var spawner = GetComponentInParent<MountainSpawner>();
             if (spawner != null) spawner.SpawnAt(enemy, count, den);
         }

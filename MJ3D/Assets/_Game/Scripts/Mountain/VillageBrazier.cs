@@ -17,7 +17,8 @@ namespace Ashvale.Mountain
     public class VillageBrazier : MonoBehaviour, IInteractable
     {
         public const float OutFrom = 22f, LitFrom = 6f;
-        public const float StickSeconds = 90f, FirewoodSeconds = 300f;
+        // (a piece of wood burns as long as on his own fire, 2026-11-18: a stick about 20 game minutes, firewood an hour and a half)
+        public const float StickSeconds = MadeCampfire.StickBurnSeconds / 3f, FirewoodSeconds = MadeCampfire.FirewoodBurnSeconds / 2f;
 
         // ---- who lights it (the user, 2026-11-17: "the village's fires don't light themselves; some NPCs must light them";
         // asked: each trader his own tent's, the square's by Tomas; at night "they burn out by themselves, but not all at

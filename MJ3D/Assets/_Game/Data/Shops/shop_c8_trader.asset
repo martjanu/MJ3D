@@ -116,6 +116,30 @@ MonoBehaviour:
     chance: 1
     always: 0
     oneOf: wool
+  - item: {fileID: 11400000, guid: b1e8eb94bffe3c94aa887945dddfc488, type: 2}
+    min: 1
+    max: 2
+    chance: 0.35
+    always: 0
+    oneOf: 
+  - item: {fileID: 11400000, guid: 9bb6f3f15741ae449a5b52064bfe8b58, type: 2}
+    min: 1
+    max: 2
+    chance: 0.3
+    always: 0
+    oneOf: 
+  - item: {fileID: 11400000, guid: d37888d5d7dc1f545a73d3aa088896da, type: 2}
+    min: 1
+    max: 1
+    chance: 0.25
+    always: 0
+    oneOf: 
+  - item: {fileID: 11400000, guid: 4904f1c5e27ce69408ac45f6939aefdb, type: 2}
+    min: 1
+    max: 1
+    chance: 0.15
+    always: 0
+    oneOf: 
   - item: {fileID: 11400000, guid: 011292c0fc6adc245950ae2ef5d899d3, type: 2}
     min: 1
     max: 3
@@ -123,5 +147,5 @@ MonoBehaviour:
     always: 0
     oneOf: 
   refreshDays: 3
-  stockVersion: 5
+  stockVersion: 6
   repairs: 1

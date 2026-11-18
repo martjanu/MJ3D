@@ -65,9 +65,9 @@ namespace Ashvale.EditorTools
                 (Spell(MineBooks.Bloodletter, "Bloodletter", "A short, mean cut the chained men kept for the overseers: it opens deep, and what it takes from them it gives to you.",
                     "BL", new Color(0.7f, 0.16f, 0.14f), SkillKind.Drain, sk => { sk.element = phys; sk.manaCost = 20f; sk.cooldown = 5f; sk.castTime = 0.1f; sk.baseDamage = 320f; sk.range = 3f; sk.drainShare = 0.35f; sk.style = SpellStyle.Shadow; }),
                  "skill_c11_poison_cut", 220),
-                (Spell(MineBooks.HealSkill, "Hearthglow", "The warmth of a fire you are not sitting by: it closes wounds and takes the ache out, and the dead things of the mine cannot stand its light.",
-                    "HG", new Color(1f, 0.78f, 0.42f), SkillKind.HolyLight, sk => { sk.element = DamageType.Holy; sk.manaCost = 55f; sk.cooldown = 18f; sk.castTime = 0.6f; sk.baseDamage = 140f; sk.radius = 5f; sk.healAmount = 520f; sk.damagesTags = CreatureTag.Undead | CreatureTag.Ghost; }),
-                 "skill_holylight_1", 1800),
+                (Spell(MineBooks.HealSkill, "Hearthglow", "The warmth of a fire you are not sitting by: it closes wounds and takes the ache out, and it burns whatever stands against you in its light.",
+                    "HG", new Color(1f, 0.78f, 0.42f), SkillKind.HolyLight, sk => { sk.element = DamageType.Holy; sk.manaCost = 55f; sk.cooldown = 18f; sk.castTime = 0.6f; sk.baseDamage = 140f; sk.radius = 5f; sk.healAmount = 520f; sk.damagesTags = Ashvale.Skills.SkillEffects.AllCreatures; }),   // (it burns every enemy round him, the user 2026-11-18: "I'll need it against the boss")
+                 "skill_holylight_1", 200),   // (500 g at Gerd's: the user 2026-11-18, "500, not 1000"; it was 4500)
             };
             const string icons = "Assets/_Game/Art/Resources/SkillIcons/";
             foreach (var (sk, icon, price) in made)

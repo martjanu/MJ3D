@@ -290,6 +290,9 @@ namespace Ashvale.Skills
             VFX.SpellVfx.Bolt(origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, false);
         }
 
+        /// <summary>A holy light's <c>damagesTags</c> with every bit set: it burns every enemy in reach, not only the dead.</summary>
+        public const CreatureTag AllCreatures = (CreatureTag)(-1);
+
         static void HolyLight(SkillDefinition s, Hero hero)
         {
             hero.Damageable.Heal(s.healAmount * hero.SpellPower);
@@ -297,7 +300,7 @@ namespace Ashvale.Skills
             var targets = CombatQuery.InSphere(c, s.radius, Layers.EnemyMask);
             var info = Damage(s, hero);
             for (int i = 0; i < targets.Count; i++)
-                if ((targets[i].Tags & s.damagesTags) != 0) targets[i].ApplyDamage(info);
+                if (s.damagesTags == AllCreatures || (targets[i].Tags & s.damagesTags) != 0) targets[i].ApplyDamage(info);   // (every bit set: whatever stands in it)
             VFX.SpellVfx.HolyLight(c, s.radius);
             if (s.style == SpellStyle.SunPillar) hero.StartCoroutine(SunPillar(c, s.radius));
         }

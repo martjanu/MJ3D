@@ -38,7 +38,7 @@ namespace Ashvale.Mountain
                 if (want != open)
                 {
                     open = want;
-                    if (h < 14f) Audio.AudioDirector.Play(open ? Audio.SfxKind.DoorOpen : Audio.SfxKind.Thud, open ? 0.55f : 0.3f, open ? 0.9f : 1.2f, at);
+                    if (h < 14f && EmberfallPeople.Heard(at, 14f)) Audio.AudioDirector.Play(open ? Audio.SfxKind.DoorOpen : Audio.SfxKind.Thud, open ? 0.55f : 0.3f, open ? 0.9f : 1.2f, at);
                 }
             }
             float target = open ? openAngle : 0f;

@@ -34,6 +34,8 @@ namespace Ashvale.Mountain
 
         public bool Lit => lit;
         public float SecondsLeft => lit ? Mathf.Max(0f, burnUntil - FireClock.Now) : 0f;
+        /// <summary>Game hours of fire left.</summary>
+        public float HoursLeft { get { var s = World.GameSession.Current; return s != null && s.Clock != null ? SecondsLeft * s.Clock.MinutesPerSecond / 60f : SecondsLeft / 37.5f; } }
         /// <summary>Enough wood on it, and burning, to last a sleep.</summary>
         public bool LaidForTheNight => lit && Enough(points);
 

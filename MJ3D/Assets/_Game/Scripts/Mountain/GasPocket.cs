@@ -12,14 +12,19 @@ namespace Ashvale.Mountain
     public class GasPocket : MonoBehaviour
     {
         public float radius = 4f;
-        public float poisonPerSecond = 13f;
+        // 400 a second (the user, 2026-11-18: "the gas must take 400 damage a second"): bad air kills; the mask, or keep out
+        public float poisonPerSecond = PoisonPerSecond;
+        public const float PoisonPerSecond = 400f, LingerSeconds = 1f;
 
         static readonly Color Haze = new Color(0.62f, 0.66f, 0.38f, 0.32f);
         float nextHiss, nextTick;
         bool warned;
 
+        AI.EnemyAI owner;
+
         void Start()
         {
+            owner = GetComponentInParent<AI.EnemyAI>();
             var ps = gameObject.AddComponent<ParticleSystem>();
             ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var m = ps.main; m.loop = true; m.startLifetime = new ParticleSystem.MinMaxCurve(4f, 6f); m.startSpeed = new ParticleSystem.MinMaxCurve(0.1f, 0.35f);
@@ -37,6 +42,8 @@ namespace Ashvale.Mountain
 
         void Update()
         {
+            // the golem's own breath goes with it: none once it has fallen
+            if (owner != null && owner.IsDead) { Destroy(gameObject); return; }
             var hero = Hero.Current;
             if (hero == null) return;
             float d = Vector3.Distance(hero.transform.position, transform.position);
@@ -55,7 +62,7 @@ namespace Ashvale.Mountain
                 else UIMessageEvent.Warn("The air tastes of metal and your head swims. Gas! Get out of it.");
             }
             if (masked) return;
-            if (hero.TryGetComponent(out Combat.StatusEffects fx)) fx.ApplyPoison(poisonPerSecond, 2.5f, gameObject);
+            if (hero.TryGetComponent(out Combat.StatusEffects fx)) fx.ApplyPoison(PoisonPerSecond, LingerSeconds, gameObject);   // (the scene's value is old: the constant rules; it stops a second after he's out)
         }
     }
 }

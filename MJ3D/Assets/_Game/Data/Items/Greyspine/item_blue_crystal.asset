@@ -15,13 +15,13 @@ MonoBehaviour:
   id: item_blue_crystal
   displayName: Blue Cave Crystal
   description: A clean blue crystal from caves the mine never reached. The mages
-    prize it.
+    prize it. Light as a feather; you keep it close.
   shortLabel: IT
   icon: {fileID: 21300000, guid: 0d13cd64f2495ba40bc67941fab81a9a, type: 3}
   iconColor: {r: 0.4, g: 0.65, b: 1, a: 1}
   category: 4
   slot: 0
-  weight: 0.3
+  weight: 0.02
   value: 35
   maxStack: 10
   canRollRarity: 0

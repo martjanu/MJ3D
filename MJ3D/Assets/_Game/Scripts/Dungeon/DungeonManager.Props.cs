@@ -256,6 +256,7 @@ namespace Ashvale.Dungeon
                 trap.hidden = trapStyle != TrapStyle.Hollow;
                 if (trap.hidden) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.enabled = false;
                 trap.damage = config.spikeDamage; trap.poisonPerSecond = config.gasPoisonPerSecond; trap.poisonSeconds = config.gasSeconds; trap.rearm = config.trapRearm;
+                if (IsMine) { trap.hidden = true; trap.warnSeconds = Trap.MineWarning; trap.lingerSeconds = Trap.MineLinger; }   // (2 s to get off it; it holds 5 s: the user, 2026-11-18)
             }
             // Resource nodes
             var nodeRng = new SeededRandom(State.MasterSeed, "floor:" + floor + "/nodes").Raw;

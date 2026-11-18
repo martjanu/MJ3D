@@ -173,6 +173,37 @@ namespace Ashvale.Mountain
             else if (!ready && st == Quests.QuestState.Active) s.Quests.RemoveWhere(id => id == GreyspineStory.QuestCrossing);
         }
 
+        /// <summary>The next "go and speak with..." of Emberfall's chain, when it's due (<see cref="EmberfallJobs.TalkDue"/>);
+        /// followed by the arrow from the start.</summary>
+        void JobTalkCheck()
+        {
+            var s = GameSession.Current;
+            if (s == null || Cinematics.CutsceneGallery.Testing || Cinematics.Cutscene.Active) return;
+            int i = EmberfallJobs.TalkDue(s.Quests, GreyspineStory.Has(GreyspineStory.ReachedEmberfall));
+            if (i < 0) return;
+            s.StartQuest(EmberfallJobs.TalkId(i));
+            City.QuestWaypoint.SetTracked(EmberfallJobs.TalkId(i), true);
+            UIMessageEvent.Show(EmberfallJobs.GiverName(EmberfallJobs.Chain[i].giver) + " has work for you. (The gold arrow leads to them.)", new Color(1f, 0.85f, 0.45f));
+        }
+
+        /// <summary>Where Emberfall's chain wants him: the one he's to speak with, or the one to hand a finished job to.</summary>
+        bool JobLead(GameSession s, out Vector3 at, out string title)
+        {
+            at = Vector3.zero; title = null;
+            for (int i = 0; i < EmberfallJobs.Chain.Length; i++)
+            {
+                string talk = EmberfallJobs.TalkId(i), job = EmberfallJobs.QuestId(i);
+                bool toTalk = s.Quests.StateOf(talk) == Quests.QuestState.Active && City.QuestWaypoint.IsTracked(talk);
+                bool toHand = s.Quests.StateOf(job) == Quests.QuestState.Complete && (City.QuestWaypoint.IsTracked(job) || City.QuestWaypoint.IsTracked(talk));
+                if (!toTalk && !toHand) continue;
+                string who = EmberfallJobs.Chain[i].giver;
+                foreach (var n in Npc.NpcBrain.All)
+                    if (n != null && n.Definition != null && n.Definition.id == who && n.gameObject.scene == gameObject.scene)
+                    { at = n.transform.position; title = (toTalk ? "Speak with " : "Bring it to ") + EmberfallJobs.GiverName(who); return true; }
+            }
+            return false;
+        }
+
         float nextCheck, nextPack;
         bool leading;
         FoundItem startPack;
@@ -266,6 +297,9 @@ namespace Ashvale.Mountain
                 want = startPack != null && startPack.gameObject.activeInHierarchy && !HasAll(Flint);
             }
             if (want) { Lead(true, startPack.transform.position, "A traveller's pack"); return; }
+            // Emberfall's chain: whom to speak with next, whom to hand a finished job to
+            var sj = GameSession.Current;
+            if (sj != null && !changing && !Cinematics.Cutscene.Active && JobLead(sj, out var jat, out var jtitle)) { Lead(true, jat, jtitle); return; }
             // then the crossing itself, while he follows it (from the first moment, once; J stops and starts it)
             var s = GameSession.Current;
             if (s == null || changing || Cinematics.Cutscene.Active || s.Quests.StateOf(GreyspineStory.QuestCrossing) != Quests.QuestState.Active) { Lead(false, Vector3.zero, null); return; }
@@ -285,6 +319,7 @@ namespace Ashvale.Mountain
             if (Time.time < nextCheck) return;
             nextCheck = Time.time + 2f;
             CrossingCheck(true);
+            JobTalkCheck();
             // Bram's list: each thing is ticked off when it's carried or worn (the quest's to-do lines), then the whole
             if (GreyspineStory.Has(GreyspineStory.ManifestGiven) && !GreyspineStory.Has(GreyspineStory.ManifestDone))
             {

@@ -29,6 +29,7 @@ namespace Ashvale.Quests
             "q_ch2_mummy_priest", "q_ch2_giant_snake", "q_ch2_find_village", Ghost.HolyBomb.QuestId,
             Ghost.Seals.QuestId, Ghost.Escape.EscortQuest, Ghost.Escape.BoatQuest,
             Mountain.GreyspineStory.QuestManifest, Mountain.GreyspineStory.QuestMedallion,
+            "q_ch8_jobtalk_1", "q_ch8_jobtalk_2", "q_ch8_jobtalk_3", "q_ch8_jobtalk_4", "q_ch8_jobtalk_5", "q_ch8_jobtalk_6", "q_ch8_jobtalk_7", "q_ch8_jobtalk_8",   // Chapter VIII: "go and speak with..." is done when you do
             Canopy.CanopyStory.QuestCamp, Canopy.CanopyStory.QuestIntroduce, Canopy.CanopyStory.QuestMeat, Canopy.CanopyStory.QuestNote, Canopy.CanopyStory.QuestGarrick, Canopy.CanopyStory.QuestBoats, Canopy.CanopyStory.QuestCharm, Canopy.CanopyStory.QuestNews, Canopy.CanopyStory.QuestEmber, Canopy.CanopyStory.QuestCouncil, Canopy.CanopyStory.QuestEvening,   // Chapter X: done = handed in
             Homecoming.HomecomingStory.QuestHome, Homecoming.HomecomingStory.QuestBelow, Homecoming.HomecomingStory.QuestEscape, Homecoming.HomecomingStory.QuestTraining,   // Chapter IX: done = handed in   // Chapter VIII: done the moment the list is complete / the medallion is in Wren's hands
         };

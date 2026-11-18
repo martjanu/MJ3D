@@ -64,6 +64,8 @@ namespace Ashvale.Player
         /// <summary>The head lamp's cone: how wide, how far down it's tipped, how much further it reaches than a lantern's
         /// glow round him, and the faint spill it leaves at his feet.</summary>
         public const float HeadLampAngle = 62f, HeadLampTilt = 28f, HeadLampReach = 1.8f, HeadLampSpill = 0.3f;
+        /// <summary>How much further and brighter the head lamp throws its cone with a full fill of oil (as it runs out, back to 1).</summary>
+        public const float HeadLampFullRange = 2f, HeadLampFullIntensity = 3f;
 
         void Update()
         {
@@ -96,7 +98,12 @@ namespace Ashvale.Player
                 spot.enabled = head && point.enabled;
                 if (head)
                 {
-                    spot.range = point.range * HeadLampReach; spot.intensity = point.intensity * 2.2f; spot.color = point.color;
+                    // full of oil it throws its light hard and far, and fades to what it was as the oil runs out (the user,
+                    // 2026-11-18: "the miner's hat: light 3x as strong and 2x the range; as it is now it should shine when the
+                    // fuel is nearly gone")
+                    float boost = Mathf.Clamp01(fuel);
+                    spot.range = point.range * HeadLampReach * Mathf.Lerp(1f, HeadLampFullRange, boost); spot.intensity = point.intensity * 2.2f * Mathf.Lerp(1f, HeadLampFullIntensity, boost); spot.color = point.color;
+                    point.range *= Mathf.Lerp(1f, HeadLampFullRange, boost);
                     point.range *= 0.45f; point.intensity *= HeadLampSpill;
                 }   // below decks the lamp is all you have: it carries further than in the fog up top
                 bool coastNight = dark && !inDungeon && onCoast;   // Saltreach nights: lanterns burn oil

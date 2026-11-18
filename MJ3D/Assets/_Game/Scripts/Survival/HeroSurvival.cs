@@ -110,7 +110,9 @@ namespace Ashvale.Survival
             if (resting) fatigueWarned = Mathf.Min(fatigueWarned, Level(config.fatigueWarnings, Needs.Fatigue, false));
             UpdatePenalties();
             UpdateWarnings();
-            if (Needs.Starved) { Starve(); return; }
+            // starving: like thirst, it eats at him a second at a time, with a cry he can hear, till it kills him (the user,
+            // 2026-11-18: "when hunger takes damage there must be a sound"; it used to kill outright at 0)
+            if (Needs.Starved) { StarveTick(); if (!hero.IsAlive) return; }
             if (Needs.Exhausted) StartCoroutine(Collapse());
         }
 
@@ -180,6 +182,19 @@ namespace Ashvale.Survival
             for (int i = 0; i < config.fatigueWarnings.Length; i++) if (Needs.Fatigue > config.fatigueWarnings[i]) f = i + 1;
             if (f > fatigueWarned && f <= FatigueMessages.Length) UIMessageEvent.Warn(FatigueMessages[f - 1]);
             fatigueWarned = f;
+        }
+
+        float starveTick;
+        /// <summary>Share of max HP starving takes each second (thirst takes 0.02).</summary>
+        public const float StarveHurt = 0.02f;
+
+        void StarveTick()
+        {
+            starveTick -= Time.deltaTime * Core.GameSpeed.Factor;
+            if (starveTick > 0f) return;
+            starveTick = 1f;
+            hero.Damageable.Suffer(hero.Damageable.Health.Max * StarveHurt);
+            if (!hero.IsAlive) UIMessageEvent.Warn("You starved to death.");
         }
 
         void Starve()

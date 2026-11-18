@@ -201,10 +201,17 @@ namespace Ashvale.EditorTools
                 var w = db.FindItem(wool);
                 if (w != null) stock.Add(new Economy.StockEntry { item = w, min = 1, max = 1, chance = 1f, oneOf = "wool" });
             }
+            // now and then a hunter's pelts come in (the user, 2026-11-18: "sometimes the trader has animal materials to buy:
+            // the animals you need are sometimes hard to find"): each its own chance at a restock, one or two
+            foreach (var (pelt, chance, mx) in new[] { (EmberfallCrafts.WolfPelt, 0.35f, 2), (EmberfallCrafts.RamFleece, 0.3f, 2), (EmberfallCrafts.CatPelt, 0.25f, 1), (EmberfallCrafts.BearPelt, 0.15f, 1) })
+            {
+                var pd = db.FindItem(pelt);
+                if (pd != null) stock.Add(new Economy.StockEntry { item = pd, min = 1, max = mx, chance = chance, always = false });
+            }
             var ore = db.FindItem(EmberfallCrafts.IronOre);
             if (ore != null) stock.Add(new Economy.StockEntry { item = ore, min = 1, max = 3, chance = OreStockChance, always = false });
             sh.stock = stock.ToArray();
-            sh.stockVersion = 5;   // (2: one piece of wool; 3: a lantern; 4, 2026-11-18: goggles, the felling axe, the flint back. A shelf saved before is rolled again on load)
+            sh.stockVersion = 6;   // (2: one piece of wool; 3: a lantern; 4, 2026-11-18: goggles, the felling axe, the flint back. A shelf saved before is rolled again on load)
             EditorUtility.SetDirty(sh);
             var so = new SerializedObject(db);
             var list = so.FindProperty("shops");

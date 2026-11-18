@@ -7077,3 +7077,85 @@ chain, one after another"; the last quest (the crossing) "appears when all the m
 - Played on a copy of his save (slot 4, deleted; his files byte-identical): the crossing left his log; Tomas's job taken,
   3 logs → complete, handed over: +90 g, logs gone; Agna's then on offer, Gerd's not yet. Test `EmberfallJobsTests`.
 - EditMode 371/371.
+
+## 2026-11-18 (evening): clothes don't wear; hunger hurts; "speak with..." between the jobs; pelts at Gerd's
+- **Clothes don't wear after all** (the user): `HeroConfig` `clothLifeHours` 0 and `clothHitWear` 0 (no wear from time or
+  blows, every chapter). Armour, jewellery, magic gear and tools as before.
+- **Hunger hurts, with a cry** ("when hunger takes damage there must be a sound"; asked how, no answer, did the proposal):
+  at 0 % satiety `HeroSurvival.StarveTick` takes 2 % of max HP a second through `Damageable.Suffer` (red number, hurt cry),
+  "You starved to death." when it empties him. Was an instant death at 0. Every chapter.
+- **"Speak with X" before each job** ("after a mission, a mini quest to talk to the next NPC, who gives the next quest, so
+  you can follow whom to talk to"): `q_ch8_jobtalk_1..8` (main, a Talk objective, handed in by itself), given by
+  `GreyspineManager.JobTalkCheck` (the first once Emberfall is reached, each next when the job before is handed in;
+  `EmberfallJobs.TalkDue`), tracked from the start; the gold arrow leads to that person (`JobLead`), and to the giver when a
+  job's things are all in the pack. Played on a copy of his save: job 2 handed in → "Speak with Gerd" active and the arrow
+  on him → his talk opened → done; job 3 then on offer.
+- **Pelts at Gerd's now and then** ("sometimes hard to find the animals you need"): wolf 35 %, ram fleece 30 %, cat 25 %,
+  bear 15 % a restock, 1–2 each. `stockVersion` 6.
+- **Can't walk after waking from death**: not reproduced on a copy of his 20:16 save: died in the village (loaded the save)
+  and outside it (back to the village): both times walking, agent on the mesh, nothing rooting him. Asked for details.
+- **Asked: violet crystal on levels 1–2; gas "400 a second"**: shards come from chests on every level (40 %) and from the
+  crystal beetles from level 2 (40 %); crystal veins from level 3; the gas mask (Sefa) takes one shard. A gas pocket
+  measured 9–13 HP a second on its own (`GasPocket` 13/s poison); the 400 not found yet.
+- **Ilvane "missing"**: his day was 09:00–17:00, at home in the tower otherwise (seen at 08:12 inside). Not changed; asked.
+- EditMode 371/371.
+
+## 2026-11-18 (night): animals at random places; a fire lasts one sleep; village sounds stay in the village
+- **Animals** ("they mustn't spawn in the same places; at random places"): the packs round him were already random; the
+  ones at a track trail's end (`TrackTrail`) came to the same den every day. Now each day somewhere else, 10–35 m round it.
+- **His own fire** ("I can sleep and sleep by it and it never goes out": two pieces burned 480 s, 13 game hours; asked:
+  "one sleep"): `MadeCampfire` sticks 37.5 s, firewood 112.5 s by the game's clock (an hour is 37.5 s): three sticks ≈ 1 h,
+  two pieces ≈ 3 h, one piece and two sticks ≈ 2.2 h. The village braziers burn a piece the same (`VillageBrazier`), and
+  the guest house's hearth (`BurnFor`).
+- **Village sounds outside** ("I heard the doors outside the town"): sounds played at a place were half 2D (heard anywhere).
+  `EmberfallPeople.Heard(at, range)`: in the Greyspine only inside the palisade, and within range; used by the villagers'
+  doors (`NpcBrain.GoInside`, 22 m anywhere else in the game), the voices through house walls and the guest house's door.
+- **His save's clothes put back to full** ("take the clothes' durability off my save", clothes no longer wear): the wool
+  cap 43 → 100 and the snow goggles 99.5 → 100 in slot 1, nothing else; the file before kept in the scratchpad
+  (`save_before_clothes/`). It was rewritten compact (the same data, no indentation); checked it loads (copy in slot 4).
+- EditMode 371/371 (before the wolves below).
+- **Wolves hunt by night, within a scent** ("wolves must move actively by night, toward me, but only sense me from a
+  certain distance, not start for me from the whole region"): `MountainSpawner` by night sets every live wolf within
+  `NightSense` 45 m of him to chase (the pack with it); further off they wait where they are. By day, as before (they
+  notice him only at their own short sight range). Packs still come in 34–60 m round him, by night fewer near the
+  palisade (1 pack, 40 s apart) and more far out (up to 7, 1.5 s apart). Not tried in play.
+- EditMode 371/371 (with the wolves).
+- **The mine's gas takes 400 a second** (the user: "the gas must take 400 damage a second"; an earlier "the gas takes 400
+  a second" was a wish, not a complaint): `GasPocket.PoisonPerSecond` 400 (was 13), lingering 1 s after he's out of it.
+  The gas mask still keeps it out. Not tried in play.
+- **Crystal before the gas on level 2** ("a vein or two before the gas on level 2: the gas is deadly, I must have the
+  mask by then"): `MineFeatures` puts 2 crystal veins at the wall spots nearest level 2's way in (numbered after the
+  level's own, so veins dug in older saves keep their numbers) and keeps the bad air 20 cells (40 m) from the way in.
+  Seen in play (slot 4, deleted; saves byte-identical): crystals 12 and 18 m from the stairs, gas at 78 and 218 m, the
+  path to both clear of it. They want an iron pick, as every crystal vein.
+  EditMode 371/371.
+- **Blue crystal kept and light** ("blue crystal can't be dropped, and they're light crystals"; there are only seven, in
+  the caves): `item_blue_crystal` is kept like a quest item through Chapter VIII (`ItemDefinition.questChapters` now also
+  binds a few non-quest items listed there): no dropping, storing, selling to shops or losing; still used in Ilvane's
+  books, his job and his own buying. Weight 0.02 kg (was 0.3).
+- EditMode 371/371 (with the blue crystal).
+- **Gas from violet crystal** ("digging violet crystals there can be gas traps: gas there for 10 min, the crystal falls
+  out and I can pick it up; not the first two on level 2 by the way in"; asked: 1 in 4, ten real minutes): `OreVein` on a
+  dug violet crystal vein, 25 %: a `GasPocket` (400 a second, the mask keeps it out) at the vein for 600 s, with a hiss
+  and a warning; the shard lies at his feet as always. Never at level 2's two veins by the way in
+  (`MineFeatures.IsEarlyCrystal`). Not tried in play; test added.
+  EditMode 372/372.
+- **The healing book at Gerd's 500 g** ("the skill book should cost 500, not 1000"; in his save it was 4500): Hearthglow's
+  worth 200 (was 1800): 500 g at Gerd's at the starting Luck, less with more Luck. It heals 520 HP (more with spell
+  power) and burns undead and ghosts within 5 m for 140 holy; 55 mana, 18 s between casts.
+- **Hearthglow burns every enemy** ("make it a damage spell, I'll have to fight the boss"; asked: keep the healing, hit
+  everyone): `damagesTags` = `SkillEffects.AllCreatures` (every bit set: the holy light hits whatever enemy is within 5 m,
+  140 holy × spell power; other holy lights keep their own tags). Still heals 520. Description reworded. Not tried in play.
+  EditMode 372/372.
+- **The miner's hat throws its light harder on a full fill** ("x3 brighter and 2x the range; as it is now it should shine
+  when the fuel is nearly out"): `HeroLight` head lamp: cone and spill range × lerp(1, 2, oil), cone brightness × lerp(1,
+  3, oil); at an empty fill as before (and the old gutter below half). Not seen lit in play (the lamp lights in the dark
+  and underground; the test hero was out by day).
+  EditMode 372/372.
+
+## 2026-11-18 — Chapter VIII: fire-limited sleep, cloak icons, more gas, 2 s mine traps
+- **Sleep by a fire is capped by the fire** (`ServiceWindow.sleepCap`): the guest-house bed and the own campfire offer only the hours the fire still has (`GuestHearth.HoursLeft`, `MadeCampfire.HoursLeft`); "until dawn" is refused if dawn is further off than the fire lasts. The hearth no longer burns out at once after a sleep; it burns for its own time.
+- **Cloak icons**: `item_fur_cloak` (also on `item_yeti_cloak`) and `item_wool_cloak` drawn in `Blender/tools/ch8_icons.py`; the scarf keeps its own.
+- **Gas**: a 7 m pocket (`MineFeatures.StairsGasRadius`) round level 2's stairs down and level 3's stairs up (the mask is a must to reach level 3); `GasPocketsFor(floor) = (floor-1)*3` (was *2); the crystal golem always carries a 5 m pocket (`MineIncident`, gone when it dies).
+- **Mine traps** (`Trap.warnSeconds/lingerSeconds`, set for `IsMine` in `DungeonManager.Props`): all hidden, 2 s warning to step off, then the trap holds 3 s more (≈5 s in all) and catches anyone who walks into it (once).
+- Tests: `EmberfallJobsTests` gas counts and trap timing.

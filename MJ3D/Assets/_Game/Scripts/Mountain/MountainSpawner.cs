@@ -65,6 +65,11 @@ namespace Ashvale.Mountain
                 if (e.IsDead) live.RemoveAt(i);
             }
             foreach (Transform c in root) if (c != null && Flat(c.position - hp) > despawn * 1.2f) Destroy(c.gameObject);
+            // by night the wolves hunt: any that catch his scent come for him, but only from within NightSense m, never from
+            // across the region (the user, 2026-11-18). By day an animal notices him only close by, as before
+            if (World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight)
+                foreach (var e in live)
+                    if (e != null && !e.IsDead && Hunts(e) && Flat(e.transform.position - hp) <= NightSense) e.Notice(true);
             Vector3 safe = transform.TransformPoint(safeCenter);
             if (safeRadius > 0f && Flat(hp - safe) < safeRadius) return;
             bool night = World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight;
@@ -82,6 +87,10 @@ namespace Ashvale.Mountain
         /// no village).</summary>
         public static float NightFar(float metresBeyond) => Mathf.Clamp01(metresBeyond / FarOut);
         public const float FarOut = 260f, NearSpawnSeconds = 40f;
+        /// <summary>How far off a hunting animal scents him by night (m).</summary>
+        public const float NightSense = 45f;
+        /// <summary>The night hunters: wolves.</summary>
+        static bool Hunts(EnemyAI e) => e.Definition != null && (e.Definition.id ?? "").Contains("wolf");
 
         /// <summary>A pack of <paramref name="def"/> at a spot (the end of a <see cref="TrackTrail"/>); they go like the rest.</summary>
         public void SpawnAt(EnemyDefinition def, int count, Vector3 at)
