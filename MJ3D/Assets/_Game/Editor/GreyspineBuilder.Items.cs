@@ -99,7 +99,9 @@ namespace Ashvale.EditorTools
             Gear(EmberfallCrafts.Rope, "Climbing Rope", "Thirty fathoms of braided hide. Lets you get down drops and through the places a rope opens.", "item_sunpriest_rope", new Color(0.62f, 0.5f, 0.34f), 70, 2f);
             Gear(EmberfallCrafts.Pitons, "Pitons", "Iron pegs to hammer into the rock and hang a rope from.", "item_iron_ore", new Color(0.6f, 0.6f, 0.62f), 60, 0.8f);
             Gear(EmberfallCrafts.MineChartItem, "Miner's Chart", "A scraped hide on a board, charcoal and a little compass. Carry it in the old mine and you draw each tunnel as you walk it; Tab to look.", "item_saltreach_sketch", new Color(0.72f, 0.62f, 0.45f), 50, 0.5f);
-            Gear(EmberfallCrafts.GasMask, "Gas Mask", "Leather and a glowstone filter. In the mine's poison pockets it breathes for you.", "item_salt_mask", new Color(0.4f, 0.36f, 0.3f), 100, 0.6f);
+            // worn on the face, and only worn it works (the user, 2026-11-19; it used to work from the pack)
+            var mask = Wear(EmberfallCrafts.GasMask, "Gas Mask", "Leather and a glowstone filter, worn over the face. In the mine's poison pockets it breathes for you.", EquipSlot.Face, "item_salt_mask", new Color(0.4f, 0.36f, 0.3f), 100, 0f, 0f);
+            mask.weight = 0.6f; mask.travelGear = false; EditorUtility.SetDirty(mask);
 
             ItemDefinition Pick(string id, string name, string desc, Color c, int value, float damage)
             {

@@ -67,6 +67,12 @@ namespace Ashvale.EditorTools
             log.AddComponent<LogPickup>();
             PrefabUtility.SaveAsPrefabAsset(log, dir + "/LogPickup.prefab");
             Object.DestroyImmediate(log);
+
+            // the old mine's chests: a miners' crate (gk_crate.py; the dungeon gives the root its collider and loot)
+            var crate = new GameObject("MinerCrate");
+            Model("GK_MinerCrate", crate.transform);
+            PrefabUtility.SaveAsPrefabAsset(crate, dir + "/MinerCrate.prefab");
+            Object.DestroyImmediate(crate);
         }
 
         const string ChopBlockName = "Chopping Block";

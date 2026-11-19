@@ -7159,3 +7159,19 @@ chain, one after another"; the last quest (the crossing) "appears when all the m
 - **Gas**: a 7 m pocket (`MineFeatures.StairsGasRadius`) round level 2's stairs down and level 3's stairs up (the mask is a must to reach level 3); `GasPocketsFor(floor) = (floor-1)*3` (was *2); the crystal golem always carries a 5 m pocket (`MineIncident`, gone when it dies).
 - **Mine traps** (`Trap.warnSeconds/lingerSeconds`, set for `IsMine` in `DungeonManager.Props`): all hidden, 2 s warning to step off, then the trap holds 3 s more (≈5 s in all) and catches anyone who walks into it (once).
 - Tests: `EmberfallJobsTests` gas counts and trap timing.
+
+## 2026-11-19 — Chapter VIII: the guest-house hearth wants a night's wood
+- `GuestHearth`: a point is an hour of fire; stick 1, firewood 3, `NightPoints = 9` (nine sticks or three pieces of firewood; was 3 sticks or 2 pieces). `PointsNow` = what was laid less what has burned (an hour's grace).
+- The guest bed opens only when the hearth is `LaidForTheNight`; then every sleep length is allowed (no fire cap there). `KeepThrough(h)` keeps the hall warm through the sleep and takes the hours slept off the wood.
+
+## 2026-11-19 — Chapter VIII: trees stay felled, gas mask worn, pause on top
+- `FellableTree`: a felled tree is marked in the save (`ch8_felled_<x*10>_<z*10>`) and comes back as a stump only, for good. The decorative logs lying by the stump vanish once the logs are taken out of their pile.
+- Gas mask (`item_gas_mask`): now Armor, `EquipSlot.Face`, not travel gear; `GasPocket.MaskOn` counts it only worn on the face (shares the slot with the snow goggles).
+- `PauseMenu` canvas order 50 → `PauseOrder = 970` (over maps 300, prompts 400, overlays 950; under loading 980).
+- Miner hat "can't take it off": not reproduced (a click on the Helmet slot in the Character window puts it back in the pack); the user confirmed 2026-11-19 it works.
+
+## 2026-11-19 — Dungeon maps show both ends; the mine's miners' crates
+- `MapWindow.PlaceIcons`: once a level has any explored cell (`diff.explored.Count > 0`), both its stairs (up/portal and down) are marked, in every dungeon (the user: "always show the start and the end if you've been there"; on Mine 2 the way down sits in gas and wasn't drawn).
+- The old mine's chests are **Miner's Crates**: new Blender piece `GK_MinerCrate` (`Blender/tools/gk_crate.py`, preview `Blender/previews/gk_miner_crate.png`), prefab `Art/Resources/Mountain/MinerCrate.prefab` (built in `GreyspineBuilder.MakeWoodPrefabs`), used by `DungeonManager.Props` when `IsMine` (`MinerCratePath`).
+- `Loot_c8_mine_chest`: lantern oil 55 %, bread 50 %, cooked meat 30 %, waterskin 50 %, 0–30 g (crystal shards and glowstone no longer in chests). `MineBooks.ChestChance` 10 % → 1/6 (+2 % per 10 Luck); the hearth scroll chance unchanged.
+- Checked on a copy of the user's save in slot 4: Mine 2 had three crates (bread, meat, oil, waterskin, gold).

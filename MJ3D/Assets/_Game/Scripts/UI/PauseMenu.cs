@@ -22,11 +22,13 @@ namespace Ashvale.UI
         float previousTimeScale = 1f;
         bool loadArmed, titleArmed;
 
+        public const int PauseOrder = 970;
         public static bool IsOpen { get; private set; }
 
         void Start()
         {
-            var canvas = MenuStyle.CreateCanvas("Pause Canvas", 50, transform);
+            // over every other window, map and prompt (the user, 2026-11-19: "the Escape window must be above all other UI"); under the loading screen
+            var canvas = MenuStyle.CreateCanvas("Pause Canvas", PauseOrder, transform);
             var dim = UIFactory.Image("Pause Menu", canvas.transform, new Color(0.01f, 0.012f, 0.02f, 0.62f), true);
             UIFactory.Fill(dim.rectTransform);
             root = dim.rectTransform;

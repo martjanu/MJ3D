@@ -306,12 +306,15 @@ namespace Ashvale.UI
             int floor = index + 1;
             // the stairs are marked where you use them: in front of a stairway set into the wall, or on loose stairs
             var up = L.UpStand; var dn = L.DownStand;
-            if (L.InBounds(up.x, up.y) && Known(up))
+            // once he has set foot on a level, both its ends are on the map: where he came in and where it goes on (the
+            // user, 2026-11-19: "the dungeon maps must always show the start and the end if you've been on that level")
+            bool been = diff.explored.Count > 0;
+            if (L.InBounds(up.x, up.y) && (been || Known(up)))
             {
                 if (floor == 1) AddIcon(index, L, up, Icon(ref sPortal, "map_portal"), new Color(0.78f, 0.62f, 1f));   // the way out to Ashvale
                 else AddIcon(index, L, up, Icon(ref sStairsUp, "map_stairs_up"), new Color(0.55f, 0.75f, 1f));
             }
-            if (floor < FloorCount && L.InBounds(dn.x, dn.y) && L.stairsDown != L.stairsUp && Known(dn))
+            if (floor < FloorCount && L.InBounds(dn.x, dn.y) && L.stairsDown != L.stairsUp && (been || Known(dn)))
                 AddIcon(index, L, dn, Icon(ref sStairsDown, "map_stairs_down"), new Color(0.5f, 0.95f, 0.6f));
             if (mine) return;   // the chart: only the way up and down (what was in the chests changes every trip)
             foreach (var d in L.doors)

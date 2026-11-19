@@ -19,7 +19,9 @@ namespace Ashvale.Mountain
     public class GuestHearth : MonoBehaviour, IInteractable
     {
         public const string Service = "c8_guest_hearth";
-        public const int StickPoints = 2, FirewoodPoints = 3, NightPoints = 6;
+        // a point is an hour of fire: nine sticks or three pieces of firewood keep the hall warm a whole night (the user,
+        // 2026-11-19; it was 3 sticks or 2 pieces): less, and no bed; that much, and he sleeps as long as he likes
+        public const int StickPoints = 1, FirewoodPoints = 3, NightPoints = 9;
 
         /// <summary>The guest house's hearth in this scene.</summary>
         public static GuestHearth Current { get; private set; }
@@ -37,7 +39,11 @@ namespace Ashvale.Mountain
         /// <summary>Game hours of fire left.</summary>
         public float HoursLeft { get { var s = World.GameSession.Current; return s != null && s.Clock != null ? SecondsLeft * s.Clock.MinutesPerSecond / 60f : SecondsLeft / 37.5f; } }
         /// <summary>Enough wood on it, and burning, to last a sleep.</summary>
-        public bool LaidForTheNight => lit && Enough(points);
+        public bool LaidForTheNight => lit && Enough(PointsNow);
+        /// <summary>The wood still on it, in points: what was laid, less what has burned since (an hour's grace).</summary>
+        public int PointsNow => lit ? Mathf.Min(points, Mathf.CeilToInt(HoursLeft - 0.001f) + 1) : 0;
+        /// <summary>Game hours as fire-clock seconds.</summary>
+        static float HoursToSeconds(float h) { var s = World.GameSession.Current; return s != null && s.Clock != null && s.Clock.MinutesPerSecond > 0f ? h * 60f / s.Clock.MinutesPerSecond : h * 37.5f; }
 
         /// <summary>What wood on the hearth is worth.</summary>
         public static int PointsOf(int sticks, int firewood) => Mathf.Max(0, sticks) * StickPoints + Mathf.Max(0, firewood) * FirewoodPoints;
@@ -51,7 +57,7 @@ namespace Ashvale.Mountain
             int sticks = Mathf.CeilToInt(left / (float)StickPoints), wood = Mathf.CeilToInt(left / (float)FirewoodPoints);
             return sticks + (sticks == 1 ? " more stick" : " more sticks") + " or " + wood + (wood == 1 ? " more piece of firewood" : " more pieces of firewood");
         }
-        public string StillWants => Wants(lit ? points : 0);
+        public string StillWants => Wants(PointsNow);
 
         public float InteractRange => 2.6f;
         public Vector3 InteractPoint => transform.position;
@@ -128,8 +134,9 @@ namespace Ashvale.Mountain
             var def = db.FindItem(stick ? StickPile.SticksItem : EmberfallCrafts.Firewood);
             if (inv == null || def == null || inv.CountOf(def) <= 0 || !inv.RemoveItems(def, 1)) { UIMessageEvent.Warn(stick ? "You've no sticks." : "You've no firewood."); return false; }
             bool was = lit;
-            points = (lit ? points : 0) + (stick ? StickPoints : FirewoodPoints);
-            burnUntil = Mathf.Max(lit ? burnUntil : 0f, FireClock.Now) + (stick ? MadeCampfire.BurnFor(0, 1) : MadeCampfire.BurnFor(1, 0));
+            int add = stick ? StickPoints : FirewoodPoints;
+            points = PointsNow + add;
+            burnUntil = Mathf.Max(lit ? burnUntil : 0f, FireClock.Now) + HoursToSeconds(add);   // (an hour a point)
             if (!lit) Set2(true);
             Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 0.9f, transform.position);
             UIMessageEvent.Show(!was ? "You lay it on the cold stones and blow on the old coals. It catches, and the hall begins to warm."
@@ -142,5 +149,14 @@ namespace Ashvale.Mountain
 
         /// <summary>He slept by it: the night burned the wood, and he wakes to ash.</summary>
         public void BurnDown() { if (lit) Set(false); }
+
+        /// <summary>He lies down by a hearth laid for the night: it keeps the hall warm the whole sleep, however long, and
+        /// what is left of the wood after it is what was laid less the hours slept.</summary>
+        public void KeepThrough(float hours)
+        {
+            if (!lit) return;
+            points = Mathf.Max(0, PointsNow - Mathf.CeilToInt(hours - 0.01f));
+            burnUntil = Mathf.Max(burnUntil, FireClock.Now + HoursToSeconds(hours));
+        }
     }
 }

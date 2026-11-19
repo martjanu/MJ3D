@@ -12,7 +12,8 @@ namespace Ashvale.Mountain
     /// comes down away from him, and where it stood are a stump (Resources/Mountain/TreeStump) and its logs
     /// (<see cref="LogPickup"/>, two or three, 30 kg each: carried to Emberfall's <see cref="ChoppingBlock"/> they're split into
     /// firewood). The tree in the scene is static (batched), so the one that falls is a copy of its model
-    /// (<see cref="model"/>). A felled tree stays felled until the region is loaded again.
+    /// (<see cref="model"/>). A felled tree never grows back: only its stump stands there, in this save for good (the user,
+    /// 2026-11-19), and the logs lying by it go once the logs are taken out of the pile.
     /// </summary>
     public class FellableTree : MonoBehaviour, IInteractable
     {
@@ -31,6 +32,37 @@ namespace Ashvale.Mountain
         public const int Sticks = 10;
 
         bool felled, busy;
+        readonly System.Collections.Generic.List<GameObject> lying = new System.Collections.Generic.List<GameObject>();
+        DroppedPile logPile;
+        float nextLook;
+
+        /// <summary>The save's mark for this tree once it's down (by where it stands: the trees are fixed in the scene).</summary>
+        public string FelledFlag => FlagFor(transform.position);
+        float StumpYaw => Mathf.Repeat(transform.position.x * 73.1f + transform.position.z * 37.7f, 360f);   // (the same every time)
+        public static string FlagFor(Vector3 p) => "ch8_felled_" + Mathf.RoundToInt(p.x * 10f) + "_" + Mathf.RoundToInt(p.z * 10f);
+
+        void Start()
+        {
+            if (!GreyspineStory.Has(FelledFlag)) return;
+            // felled before: the stump alone
+            felled = true;
+            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            Place(StumpPath, transform.position, Quaternion.Euler(0f, StumpYaw, 0f));
+        }
+
+        void Update()
+        {
+            // the logs lying by the stump go when the logs are taken out of the pile
+            if (lying.Count == 0 || Time.time < nextLook) return;
+            nextLook = Time.time + 0.5f;
+            bool logsLeft = false;
+            if (logPile != null && logPile.Container != null)
+                foreach (var it in logPile.Container.Items) if (it != null && it.Definition != null && it.Definition.id == EmberfallCrafts.Log) { logsLeft = true; break; }
+            if (logsLeft) return;
+            foreach (var g in lying) if (g != null) Destroy(g);
+            lying.Clear();
+        }
 
         public float InteractRange => 2.2f;
         public Vector3 InteractPoint => transform.position;
@@ -85,6 +117,7 @@ namespace Ashvale.Mountain
                 yield return new WaitForSeconds(CharacterAnimator.ChopSeconds - CharacterAnimator.ChopLands);
             }
             felled = true;
+            GreyspineStory.Mark(FelledFlag);   // never grows back
             hero.Movement.AcceptInput = hero.IsAlive;
             // the standing tree goes; a copy of it falls
             foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
@@ -115,14 +148,14 @@ namespace Ashvale.Mountain
             yield return new WaitForSeconds(0.9f);
             if (falling != null) Destroy(falling.gameObject);
             // what's left: the stump, and the trunk limbed into logs lying where it fell
-            Place(StumpPath, transform.position, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f));
+            Place(StumpPath, transform.position, Quaternion.Euler(0f, StumpYaw, 0f));
             for (int i = 0; i < logs; i++)
             {
                 Vector3 at = transform.position + away * (1.6f + i * 2.4f) + axis * Random.Range(-0.2f, 0.2f);   // end to end along the fall
                 if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) at = hit.position;
-                var lying = Place(LogPath, at, Quaternion.LookRotation(axis) * Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f));
+                var log = Place(LogPath, at, Quaternion.LookRotation(axis) * Quaternion.Euler(0f, Random.Range(-12f, 12f), 0f));
                 // (only to look at now: the logs themselves are in the pile, 2026-11-18)
-                if (lying != null) { foreach (var lp in lying.GetComponentsInChildren<LogPickup>()) Destroy(lp); foreach (var c in lying.GetComponentsInChildren<Collider>()) Destroy(c); }
+                if (log != null) { foreach (var lp in log.GetComponentsInChildren<LogPickup>()) Destroy(lp); foreach (var c in log.GetComponentsInChildren<Collider>()) Destroy(c); lying.Add(log); }
             }
             // the logs and its limbs' sticks are gathered up from a pile by the trunk, in the loot window (the user, 2026-11-18:
             // "a felled tree must have a loot window too, and you gather the logs"); they used to be picked up one log at a
@@ -131,7 +164,12 @@ namespace Ashvale.Mountain
             {
                 Vector3 pileAt = transform.position + away * 1.2f;
                 var logDef = db.FindItem(EmberfallCrafts.Log); var stickDef = db.FindItem(StickPile.SticksItem);
-                if (logDef != null) Interaction.DroppedPile.Drop(pileAt, away, new Items.ItemInstance(logDef, logs));
+                if (logDef != null)
+                {
+                    Interaction.DroppedPile.Drop(pileAt, away, new Items.ItemInstance(logDef, logs));
+                    float best = float.MaxValue;   // the pile they went into (the nearest)
+                    foreach (var p in DroppedPile.All) { if (p == null) continue; float d = (p.transform.position - pileAt).sqrMagnitude; if (d < best) { best = d; logPile = p; } }
+                }
                 if (stickDef != null) Interaction.DroppedPile.Drop(pileAt, away, new Items.ItemInstance(stickDef, Sticks));
             }
             UIMessageEvent.Show("The tree comes down. You limb it and cut it through: " + logs + (logs == 1 ? " log" : " logs") + " and " + Sticks + " sticks off its branches, by the trunk.", new Color(0.85f, 0.75f, 0.55f));

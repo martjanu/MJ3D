@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_gas_mask
   displayName: Gas Mask
-  description: Leather and a glowstone filter. In the mine's poison pockets it breathes
-    for you.
+  description: Leather and a glowstone filter, worn over the face. In the mine's
+    poison pockets it breathes for you.
   shortLabel: IT
   icon: {fileID: 21300000, guid: 45e4eecc1f314e32a18e660ea5b78f93, type: 3}
   iconColor: {r: 0.4, g: 0.36, b: 0.3, a: 1}
-  category: 7
-  slot: 0
+  category: 1
+  slot: 9
   weight: 0.6
   value: 100
   maxStack: 1
@@ -39,7 +39,7 @@ MonoBehaviour:
   bleedPerSecond: 0
   bleedSeconds: 0
   armor: 0
-  maxDurability: 0
+  maxDurability: 100
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
@@ -61,7 +61,7 @@ MonoBehaviour:
   bagNoGear: 0
   heatProtection: 0
   coldProtection: 0
-  travelGear: 1
+  travelGear: 0
   stormProtection: 0
   restoreWater: 0
   bodyTemperature: 0

@@ -24,9 +24,10 @@ namespace Ashvale.Mountain
 
         public static readonly string[] Skills = { Rockbreaker, TunnelRush, CrystalLance, CaveIn, Chokedust, Bloodletter };
 
-        public const float ChestChance = 0.10f, PerTenLuck = 0.02f;
+        // one crate in six (the user, 2026-11-19; it was one in ten)
+        public const float ChestChance = 1f / 6f, PerTenLuck = 0.02f;
 
-        /// <summary>A mine chest's chance of a book for a hero with this much Luck: 10 %, and 2 % more for every full ten points.</summary>
+        /// <summary>A mine chest's chance of a book for a hero with this much Luck: one in six, and 2 % more for every full ten points.</summary>
         public static float Chance(float luck) => Mathf.Clamp01(ChestChance + Mathf.Floor(Mathf.Max(0f, luck) / 10f) * PerTenLuck);
 
         /// <summary>The book for a roll (any whole number): one of the six, each as likely as another.</summary>

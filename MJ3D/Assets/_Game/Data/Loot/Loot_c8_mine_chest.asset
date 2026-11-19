@@ -15,18 +15,22 @@ MonoBehaviour:
   goldMin: 0
   goldMax: 30
   entries:
-  - item: {fileID: 11400000, guid: bb187b0258c663b48814d5a24d815fac, type: 2}
-    chance: 0.4
-    min: 1
-    max: 2
   - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
-    chance: 0.6
+    chance: 0.55
     min: 1
     max: 2
-  - item: {fileID: 11400000, guid: df1c03446b71b18488c76b66c068cda4, type: 2}
-    chance: 0.4
+  - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
+    chance: 0.5
+    min: 1
+    max: 2
+  - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
+    chance: 0.3
     min: 1
     max: 1
+  - item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}
+    chance: 0.5
+    min: 1
+    max: 2
   gearChance: 0
   gearPool: []
   luck: 0

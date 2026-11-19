@@ -14,6 +14,9 @@ namespace Ashvale.Dungeon
     /// <summary>Building a floor's things: stairs, chests, doors and keys, traps, levers, decorations and their lights.</summary>
     public partial class DungeonManager
     {
+        /// <summary>The old mine's chest: a miners' crate of oil, food and water (Resources; GreyspineBuilder.Wood).</summary>
+        public const string MinerCratePath = "Mountain/MinerCrate";
+
         void SpawnProps()
         {
             // Stairs: set into a wall where StairNiche found one (a stairway / the hold's ladder), else loose as before
@@ -86,6 +89,7 @@ namespace Ashvale.Dungeon
                 float chestYaw = new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chestyaw:" + c.id).Range(0f, 360f);
                 GameObject chestLook;
                 if (IsHold) { root.transform.rotation = Quaternion.Euler(0f, chestYaw, 0f); chestLook = World.PropModels.Local("Galleon/GL_SeaChest", root.transform); }   // the galleon's own sea-chest, turned with its padlock
+                else if (IsMine) { root.transform.rotation = Quaternion.Euler(0f, chestYaw, 0f); chestLook = World.PropModels.Local(MinerCratePath, root.transform); }   // the old mine: a miners' crate (Blender gk_crate.py, 2026-11-19)
                 else chestLook = KitProps.Spawn("Chest", root.transform, Vector3.zero, chestYaw, 1.1f);
                 if (chestLook == null)
                 {
@@ -104,7 +108,7 @@ namespace Ashvale.Dungeon
                 // a vault's chests (behind its door, the key from the floor below): never traps, the richer haul when there is one
                 bool vault = c.id >= FloorFeatures.VaultChestId;
                 if (vault) { trap = false; locked = false; rich = fs.lockedChestLoot != null; }
-                loot.Fill(trap ? null : NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), vault ? "Vault Chest" : locked ? "Locked Chest" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
+                loot.Fill(trap ? null : NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), vault ? "Vault Chest" : locked ? "Locked Chest" : IsMine ? "Miner's Crate" : "Chest", new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/chest:" + c.id).Raw);
                 if (vault) loot.AddRoll(NinthLoot(rich ? fs.lockedChestLoot : fs.chestLoot, rich), new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/vault:" + c.id).Raw);
                 // the old mine (Chapter VIII): a chest may hold one of the mine's skill books (10 %, more with Luck)
                 if (!trap && IsMine) Mountain.MineBooks.MaybeAdd(loot, new SeededRandom(State.MasterSeed, "floor:" + CurrentFloor + "/book:" + c.id).Raw);

@@ -40,6 +40,14 @@ namespace Ashvale.Mountain
             nextHiss = Time.time + Random.Range(0f, 4f);
         }
 
+        /// <summary>The gas mask on his face (the user, 2026-11-19: "worn on the face"; it used to work from the pack).</summary>
+        public static bool MaskOn(Hero hero)
+        {
+            var inv = hero != null ? hero.GetComponent<HeroInventory>() : null;
+            var face = inv != null && inv.Gear != null ? inv.Gear[Items.WornSlot.Face] : null;
+            return face != null && face.Definition != null && face.Definition.id == EmberfallCrafts.GasMask;
+        }
+
         void Update()
         {
             // the golem's own breath goes with it: none once it has fallen
@@ -54,7 +62,7 @@ namespace Ashvale.Mountain
             }
             if (d > radius || !hero.IsAlive || Time.time < nextTick) return;
             nextTick = Time.time + 0.5f;
-            bool masked = GreyspineManager.HasAll(new[] { EmberfallCrafts.GasMask });
+            bool masked = MaskOn(hero);
             if (!warned)
             {
                 warned = true;

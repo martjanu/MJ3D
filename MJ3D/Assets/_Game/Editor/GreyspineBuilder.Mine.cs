@@ -290,7 +290,9 @@ namespace Ashvale.EditorTools
                 new PackTemplate { name = "Beetles", members = new[] { Mb(beetle, 2, 3) }, minFloor = 2, maxFloor = 5, weight = 1.4f, extraPerFloor = 0.5f },
                 new PackTemplate { name = "Shades", members = new[] { Mb(shade, 1, 2), Mb(rat, 1, 2) }, minFloor = 2, maxFloor = 5, weight = 1f, extraPerFloor = 0.4f },
             };
-            var chest = Loot("Loot_c8_mine_chest", 30, (EmberfallCrafts.CrystalShard, 0.4f, 1, 2), ("item_lantern_oil", 0.6f, 1, 2), (EmberfallCrafts.Glowstone, 0.4f, 1, 1));
+            // the miners' crates: what a working man kept by him underground (the user, 2026-11-19: "oil, food, water; now and
+            // then something better, a skill book"): the book is MineBooks' (one crate in six)
+            var chest = Loot("Loot_c8_mine_chest", 30, ("item_lantern_oil", 0.55f, 1, 2), ("item_bread", 0.5f, 1, 2), ("item_cooked_meat", 0.3f, 1, 1), ("item_waterskin", 0.5f, 1, 2));
             var fl = new List<FloorSettings>();
             for (int i = 0; i < 5; i++) fl.Add(new FloorSettings { packsMin = 6 + i, packsMax = 8 + i, chestsMin = 2, chestsMax = 4, chestLoot = chest });   // big levels, still long quiet stretches
             cfg.floors = fl.ToArray();
