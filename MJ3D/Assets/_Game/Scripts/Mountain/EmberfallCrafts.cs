@@ -30,6 +30,8 @@ namespace Ashvale.Mountain
         public const string IronOre = "item_iron_ore", SilverOre = "item_silver_ore", CrystalShard = "item_crystal_shard", BlueCrystal = "item_blue_crystal", Glowstone = "item_glowstone";
         // ---- what they make
         public const string FurHat = "item_fur_hat", FurMittens = "item_fur_mittens", FurBoots = "item_fur_boots", FurCloak = "item_fur_cloak", YetiCloak = "item_yeti_cloak";
+        /// <summary>Fur trousers, for the legs' slot (2026-11-19).</summary>
+        public const string FurTrousers = "item_c8_fur_trousers";
         public const string IronPickaxe = "item_pickaxe_iron", IceAxe = "item_ice_axe", Crampons = "item_crampons", Pitons = "item_pitons";
         public const string Rope = "item_climbing_rope", Goggles = "item_snow_goggles", GasMask = "item_gas_mask";
         public const string MineChartItem = "item_mine_chart";
@@ -66,6 +68,7 @@ namespace Ashvale.Mountain
                     list.Add(new Recipe { key = "fur_hat", title = "Fur Hat", result = FurHat, fee = 20, line = "\"Wolf's warmer than it looks. Ears and all, if you like.\"" }.Needs(WolfPelt, 2));
                     list.Add(new Recipe { key = "fur_mittens", title = "Fur Mittens", result = FurMittens, fee = 15, line = "\"Cat fur inside, so your fingers still work.\"" }.Needs(CatPelt, 2));
                     list.Add(new Recipe { key = "fur_boots", title = "Fur Boots", result = FurBoots, fee = 25, line = "\"Fleece in the boots, two layers. Wet feet up there are dead feet.\"" }.Needs(RamFleece, 4));
+                    list.Add(new Recipe { key = "fur_trousers", title = "Fur Trousers", result = FurTrousers, fee = 30, line = "\"Wolf outside, fleece in. The wind gets up a man's legs first, you'll find.\"" }.Needs(WolfPelt, 2).Needs(RamFleece, 2));
                     list.Add(new Recipe { key = "fur_cloak", title = "Fur Cloak", result = FurCloak, fee = 60, line = "\"A bear's pelt and two wolves' for the hood. That'll see you through most nights.\"" }.Needs(BearPelt, 2).Needs(WolfPelt, 4));
                     list.Add(new Recipe { key = "yeti_cloak", title = "Yeti-Fur Cloak", result = YetiCloak, fee = 120, line = "\"You brought me THAT? Then you'll have the warmest cloak in the Greyspine. Nothing gets through it.\"" }.Needs(YetiFur, 4).Needs(BearPelt, 2));
                     break;
@@ -80,10 +83,10 @@ namespace Ashvale.Mountain
                     list.Add(new Recipe { key = "pitons", title = "Pitons", result = Pitons, fee = 30, line = "\"Iron pegs to drive into the rock. You hang your life on these, so I make them well.\"" }.Needs(IronOre, 2).Needs(SilverOre, 1));
                     break;
                 case Mage:
-                    list.Add(new Recipe { key = "book_warmth", title = "Spellbook: Warmth Aura", result = BookOf(WarmthAuraSkill), fee = 60, line = "\"The first thing every child in the tower learns. Up here it's the difference between a cold night and the last one.\"" }.Needs(BlueCrystal, 2));
-                    list.Add(new Recipe { key = "book_ice_spike", title = "Spellbook: Ice Spike", result = BookOf(IceSpikeSkill), fee = 80, line = "\"Clean crystal holds the cold. I'll write it into the pages for you; the rest is practice.\"" }.Needs(BlueCrystal, 2).Needs(CrystalShard, 1));
+                    list.Add(new Recipe { key = "book_warmth", title = "Spellbook: Warmth Aura", result = BookOf(WarmthAuraSkill), fee = 60, line = "\"The first thing every child in the tower learns. Up here it's the difference between a cold night and the last one.\"" }.Needs(CrystalShard, 3).Needs(Glowstone, 2).Needs("item_ectoplasm", 2));   // (the mine's crystals, not the blue: the user, 2026-11-19, "the blue is only found at the chapter's end")
+                    list.Add(new Recipe { key = "book_ice_spike", title = "Spellbook: Ice Spike", result = BookOf(IceSpikeSkill), fee = 80, line = "\"Clean crystal holds the cold. I'll write it into the pages for you; the rest is practice.\"" }.Needs(CrystalShard, 4).Needs(GlowcapPatch.Item, 2).Needs("item_spirit_dust", 2));   // (and the ghosts' leavings: the user, 2026-11-19)
                     list.Add(new Recipe { key = "crystal_staff", title = "Blue Crystal Staff", result = CrystalStaff, fee = 110, line = "\"Clean crystal on a blackwood staff. Every spell you cast through it comes out stronger.\"" }.Needs(BlueCrystal, 3).Needs(CrystalShard, 2));
-                    list.Add(new Recipe { key = "book_frozen_ground", title = "Spellbook: Frozen Ground", result = BookOf(FrozenGroundSkill), fee = 120, line = "\"Freeze the ground under a charging bear and it stops being your problem. Mostly.\"" }.Needs(BlueCrystal, 3).Needs(CrystalShard, 2));
+                    list.Add(new Recipe { key = "book_frozen_ground", title = "Spellbook: Frozen Ground", result = BookOf(FrozenGroundSkill), fee = 120, line = "\"Freeze the ground under a charging bear and it stops being your problem. Mostly.\"" }.Needs(CrystalShard, 5).Needs(GlowcapPatch.Item, 2).Needs("item_ectoplasm", 3));
                     break;
                 case Gearmaker:
                     list.Add(new Recipe { key = "rope", title = "Climbing Rope", result = Rope, fee = 35, line = "\"Braided hide, thirty fathoms. Strong enough to hold you and your pack over a drop.\"" }.Needs(WolfPelt, 1).Needs(RamFleece, 2));

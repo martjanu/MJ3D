@@ -32,6 +32,21 @@ namespace Ashvale.UI
         }
 
         /// <summary>Walk to the world spot (x, z; the height is found on the ground). False with a message when there's no way.</summary>
+        /// <summary>In a dungeon: is this spot (or a cell next to it) on the explored map? Elsewhere always.</summary>
+        public static bool Known(Vector3 spot)
+        {
+            var dm = Dungeon.DungeonManager.Current;
+            if (dm == null || dm.Layout == null || dm.State == null) return true;
+            var L = dm.Layout;
+            var diff = dm.IsMine ? Mountain.MineChart.Drawing(dm) : dm.State.Floor(dm.CurrentFloor);
+            if (diff == null) return false;
+            int cx = Mathf.FloorToInt(spot.x / L.cellSize), cy = Mathf.FloorToInt(spot.z / L.cellSize);
+            for (int y = cy - 1; y <= cy + 1; y++)
+                for (int x = cx - 1; x <= cx + 1; x++)
+                    if (L.InBounds(x, y) && diff.explored.Contains(y * L.width + x)) return true;
+            return false;
+        }
+
         public static bool To(Vector3 spot)
         {
             var hero = Hero.Current;
@@ -45,6 +60,9 @@ namespace Ashvale.UI
             }
             Vector3 from = hero.transform.position;
             spot.y = from.y;
+            // underground, only where he has been: a click on the black of the map isn't a place he knows (the user,
+            // 2026-11-19: "I clicked on a black spot and he started walking there")
+            if (!Known(spot)) { Core.UIMessageEvent.Show("You haven't been there. Only what's drawn on the map can be walked to.", new Color(1f, 0.75f, 0.55f)); return false; }
             bool found = false; NavMeshHit hit = default;
             foreach (float r in SearchRadii)
                 if (NavMesh.SamplePosition(spot, out hit, r, NavMesh.AllAreas)) { found = true; break; }

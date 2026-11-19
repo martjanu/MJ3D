@@ -7175,3 +7175,46 @@ chain, one after another"; the last quest (the crossing) "appears when all the m
 - The old mine's chests are **Miner's Crates**: new Blender piece `GK_MinerCrate` (`Blender/tools/gk_crate.py`, preview `Blender/previews/gk_miner_crate.png`), prefab `Art/Resources/Mountain/MinerCrate.prefab` (built in `GreyspineBuilder.MakeWoodPrefabs`), used by `DungeonManager.Props` when `IsMine` (`MinerCratePath`).
 - `Loot_c8_mine_chest`: lantern oil 55 %, bread 50 %, cooked meat 30 %, waterskin 50 %, 0–30 g (crystal shards and glowstone no longer in chests). `MineBooks.ChestChance` 10 % → 1/6 (+2 % per 10 Luck); the hearth scroll chance unchanged.
 - Checked on a copy of the user's save in slot 4: Mine 2 had three crates (bread, meat, oil, waterskin, gold).
+
+## 2026-11-19 — Map exit only once reached; oil 10; felled trees and dens survive a death
+- `MapWindow`: the way in is marked once he has been on a level; the way down only once he has reached it (the user took back "both ends").
+- Gerd's lantern oil: always 10 (`stockVersion` 7).
+- A Greyspine death rewinds the flags to the moment he left Emberfall; felled trees (`FellableTree.FlagPrefix`) and the day a trail's animal was out (`TrackTrail.DayPrefix`, new, saved per trail) now survive it (`StoryFlags.Starting`). A trail's animal comes once a day even across loads (it came again on every region load: "the bear by the village keeps coming back").
+- UI "broken everywhere": at 1920x1080 the Character, Inventory and Pause windows looked right on a copy of the user's save; waiting on a screenshot from the user.
+
+## 2026-11-19 — Shop and crafting text kept inside its boxes
+- New `UIFactory.FitInside(text, minSize)`: wraps, truncates and best-fits a line into its rect (UIFactory.Text still overflows by default; only these lines changed).
+- `ShopWindow`: the greeting (590 px, shrinks), both tab labels, and the info line (now 630 x 44 at y 404, two lines: a price with the loan hint ran over the gold and out of the window). `StorageWindow` info the same. `EmberfallCraftWindow` info moved up to y 448 (it sat on the window's bottom edge) and fits.
+- Checked on a copy of the user's save (slot 4, with two loans): Gerd's shop hovering the 500 g book, Odran's window with a long refusal, Bram's chest window, toasts.
+
+## 2026-11-19 — Two-handers seen on the hero, trousers slot, oil, wolves, sticks, cold ring
+- **Two-handed weapons** (`TwoHandPose`): the slant was worked out from `transform.root` (the game's root object, facing the world's +Z), so the weapon leaned the world's way, often up into the hero's big head or behind him. Now from the `Hero` (or the visual's parent for actors). Checked all 10 two-handers on the hero: all show across the body except `item_c12_stroud_hammer`, which has no held model (falls back to a plain stick: Chapter XII follow-up).
+- **Legs slot**: `EquipSlot.Legs`, `WornSlot.Legs` (both appended; `Equipment.SlotCount` 11), "Trousers" in the Character window between gloves and boots. New `item_c8_fur_trousers` (cold 0.12, armour 2; furrier: 2 wolf pelts + 2 ram fleece + 30 g), own icon. No worn visual yet.
+- **Gas mask**: own icon (`item_gas_mask`, ch8_icons.py); it doesn't stop the blizzard (no `stormProtection`; only goggles).
+- **Lantern oil** (shared item): value 12 → 3 (8 g in a shop at 2.5×), weight 0.1 → 0.7 (also Chapter III's 20-flask quest: 14 kg).
+- **Wolves**: `MountainSpawner.NightSense` 45 → 150 m.
+- **Sticks** (`StickPile`): reappear under another standing tree within 45 m of their first place (and somewhere new on every region load).
+- **Cold ring** (`SurvivalHud`): "OK" only at 0 % (was under 15 %), full ring from 99.5 %; frost vignette (`TemperatureVignette.ShowFrom`) from 70 % (was 95 %), fading in from 20 %.
+- **Storage window**: the header line fits (it ran out of the window).
+- Wet ring in the mine checked: shows (60 %) after a soak.
+
+## 2026-11-19: Stroud's War-Hammer has its held model (Chapter XII; found by the Chapter VIII session)
+- `item_c12_stroud_hammer` had no `Resources/HeldWeapons` model, so in the hero's hands it was a plain grey stick.
+- `Blender/tools/ch12_stroud_hammer.py` (ch12_props.py's palette and helpers; `Blender/Ch12_StroudHammer.blend`): "a head like an anvil on a steel haft", a black-steel anvil head with a flat striking face, a horn and the Crown's gold mark on both cheeks, langets, a steel haft with a two-handed dark leather grip between gold bands, a crimson cord and a capped butt. The grip is at the origin, up +Z, 1.6 m long. Exported to `Art/Resources/HeldWeapons/item_c12_stroud_hammer.fbx`; preview `Blender/previews/ch12_stroud_hammer.png` (**approved by the user, 2026-11-19**).
+- Seen on the hero in play (slot 4 rig on the Title, nothing saved): held across the body by `TwoHandPose`, the head by the left shoulder, from the front and the side. Saves byte-identical, slot 1 active, the Title open, sound unmuted.
+- Its icon is still the shared `item_iron_warhammer`.
+
+## 2026-11-19 — Traps back in the old mine (1 s warning, they soak)
+- The mine's levels have had **no traps** since they were hand-drawn (`MineFloors.Build` never placed any; the 2026-11-17/18 trap work only fired in other dungeons). The user ("when a trap hits me no wet ring shows"; asked: bring the traps back): `FloorFeatures.PlaceTrapsOnly` (traps alone, off stairs, chests and monsters), called by `MineFloors.AddTraps` from the save's seed on levels 1–4 (none in the golem's level). The config's 2–4 per level, +1 a level deeper, gas from level 3.
+- Mine traps stay hidden (plates not drawn); a circle shows; it strikes after `Trap.MineWarning` = 1 s (was 2) and holds `MineLinger` = 4 s (5 s in all), and every hit soaks (`Douse`).
+- Checked on a copy of the user's save (slot 4): Mine 1 had 3 traps; standing on one, the circle came, it struck after 1 s, and the wet ring showed 60 %.
+- The ring-then-strike the user saw before was the monsters' own attacks (spiders' venom pools, beetles' slams), which don't wet.
+
+## 2026-11-19 — Tower books from the mine's finds, map walk only where drawn, mine packs move, dark slows, snow greys the sky
+- **Ilvane's books** no longer want the blue crystal (found only at the chapter's end): Warmth Aura 3 violet shards + 2 glowstone + 2 ectoplasm; Ice Spike 4 violet + 2 glowcap + 2 spirit dust; Frozen Ground 5 violet + 2 glowcap + 3 ectoplasm. The Blue Crystal Staff still wants blue.
+- **Craft window**: 600 high; the message line moved under the third row of sell buttons ("Sold 6x Ectoplasm" sat on them).
+- **Map walk** (`MapWalk.Known`): in a dungeon a right-click walks only to a drawn cell (or one next to it); the black is refused ("You haven't been there.").
+- **Mine packs** (`DungeonManager.PackOffsets`): like the hold's, the packs stand somewhere new each time a mine level is entered (never at the stairs, never in the golem's hall).
+- **Dark slows** (new `Mountain.DarkSlow`, in `Hero` speed): in the mine, and on the mountain at night outside Emberfall, with no lit light (torch, or a lamp/hat with oil) and no fire or safe camp near, the hero walks at half pace.
+- **Overcast while it snows** (`MountainClimate`): `DayNightLighting.Overcast` eases to 0.6 in light snow and 1 in a blizzard (sun dimmed, sky and ambient greyed), back to clear after; reset when the region goes.
+- Tests: EmberfallJobsTests (dark slow, overcast, no blue in the tower's books).

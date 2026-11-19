@@ -46,6 +46,14 @@ namespace Ashvale.Dialogue
 
         public List<string> ToList() { var l = new List<string>(flags); l.Sort(); return l; }
 
+        /// <summary>The flags (and numbers, "key#value") whose name starts with one of these.</summary>
+        public List<string> Starting(params string[] prefixes)
+        {
+            var l = new List<string>();
+            foreach (var f in flags) foreach (var p in prefixes) if (f.StartsWith(p)) { l.Add(f); break; }
+            return l;
+        }
+
         public void Restore(IEnumerable<string> list)
         {
             flags.Clear();

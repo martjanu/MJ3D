@@ -20,7 +20,7 @@ namespace Ashvale.UI
         {
             WornSlot.Helmet, WornSlot.Face, WornSlot.Amulet,
             WornSlot.Weapon, WornSlot.Chest, WornSlot.OffHand,
-            WornSlot.Gloves, Blank, WornSlot.Boots,
+            WornSlot.Gloves, WornSlot.Legs, WornSlot.Boots,
             WornSlot.Ring1, Blank, WornSlot.Ring2,
         };
         static readonly string[] attributeHints =

@@ -13,7 +13,7 @@ namespace Ashvale.UI
     {
         static TemperatureVignette instance;
         /// <summary>The edges only show from this much heat or cold (0..1 of the body-temperature scale).</summary>
-        public const float ShowFrom = 0.95f;
+        public const float ShowFrom = 0.7f;   // (0.95 till 2026-11-19, the user: "the cold's frost round the edges comes from 70 %")
         RawImage image;
         float shown;
 
@@ -68,7 +68,7 @@ namespace Ashvale.UI
             bool cutscene = Cinematics.Cutscene.Active;
             // only at the very edge: nothing below 95% heat / cold, then it comes in clearly and pulses
             float t = Mathf.Abs(temp);
-            float strength = cutscene || t < ShowFrom ? 0f : Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(ShowFrom, 1f, t));
+            float strength = cutscene || t < ShowFrom ? 0f : Mathf.Lerp(0.2f, 1f, Mathf.InverseLerp(ShowFrom, 1f, t));
             if (strength > 0f) strength *= 0.85f + 0.15f * Mathf.Sin(Time.unscaledTime * 6f);
             shown = Mathf.MoveTowards(shown, strength, Time.unscaledDeltaTime * 1.5f);
             Color c = temp >= 0f ? new Color(0.95f, 0.22f, 0.08f) : new Color(0.45f, 0.75f, 1f);

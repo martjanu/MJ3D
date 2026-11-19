@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Leather and a glowstone filter, worn over the face. In the mine's
     poison pockets it breathes for you.
   shortLabel: IT
-  icon: {fileID: 21300000, guid: 45e4eecc1f314e32a18e660ea5b78f93, type: 3}
+  icon: {fileID: 21300000, guid: 782c6b6e0ec0c8a479bdf53100e216ca, type: 3}
   iconColor: {r: 0.4, g: 0.36, b: 0.3, a: 1}
   category: 1
   slot: 9

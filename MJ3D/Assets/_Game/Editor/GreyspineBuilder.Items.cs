@@ -76,6 +76,7 @@ namespace Ashvale.EditorTools
             }
             Wear(EmberfallCrafts.FurHat, "Fur Hat", "Snow-wolf fur with ear flaps. Keeps the cold off your head.", EquipSlot.Helmet, "item_leather_cap", new Color(0.86f, 0.86f, 0.88f), 60, 0.12f, 2f);
             Wear(EmberfallCrafts.FurMittens, "Fur Mittens", "Cat fur inside, leather out. Your fingers still work.", EquipSlot.Gloves, "item_leather_gloves", new Color(0.72f, 0.66f, 0.56f), 45, 0.1f, 1f);
+            Wear(EmberfallCrafts.FurTrousers, "Fur Trousers", "Wolf fur over a fleece lining, from waist to boot. The wind can't get up your legs.", EquipSlot.Legs, "item_c8_fur_trousers", new Color(0.6f, 0.52f, 0.42f), 70, 0.12f, 2f);   // (the legs' slot, 2026-11-19)
             Wear(EmberfallCrafts.FurBoots, "Fur Boots", "Fleece-lined to the calf. Dry feet are live feet.", EquipSlot.Boots, "item_furlined_boots", new Color(0.62f, 0.5f, 0.38f), 60, 0.12f, 2f);
             Wear(EmberfallCrafts.FurCloak, "Fur Cloak", "Bear hide with a wolf-fur hood. Sees you through most mountain nights.", EquipSlot.Chest, "item_fur_cloak", new Color(0.45f, 0.34f, 0.24f), 160, 0.3f, 4f);
             Wear(EmberfallCrafts.YetiCloak, "Yeti-Fur Cloak", "Long grey-white hair over a bear's hide. The warmest thing in the Greyspine.", EquipSlot.Chest, "item_fur_cloak", new Color(0.86f, 0.88f, 0.92f), 400, 0.48f, 6f);
@@ -100,7 +101,7 @@ namespace Ashvale.EditorTools
             Gear(EmberfallCrafts.Pitons, "Pitons", "Iron pegs to hammer into the rock and hang a rope from.", "item_iron_ore", new Color(0.6f, 0.6f, 0.62f), 60, 0.8f);
             Gear(EmberfallCrafts.MineChartItem, "Miner's Chart", "A scraped hide on a board, charcoal and a little compass. Carry it in the old mine and you draw each tunnel as you walk it; Tab to look.", "item_saltreach_sketch", new Color(0.72f, 0.62f, 0.45f), 50, 0.5f);
             // worn on the face, and only worn it works (the user, 2026-11-19; it used to work from the pack)
-            var mask = Wear(EmberfallCrafts.GasMask, "Gas Mask", "Leather and a glowstone filter, worn over the face. In the mine's poison pockets it breathes for you.", EquipSlot.Face, "item_salt_mask", new Color(0.4f, 0.36f, 0.3f), 100, 0f, 0f);
+            var mask = Wear(EmberfallCrafts.GasMask, "Gas Mask", "Leather and a glowstone filter, worn over the face. In the mine's poison pockets it breathes for you.", EquipSlot.Face, "item_gas_mask", new Color(0.4f, 0.36f, 0.3f), 100, 0f, 0f);   // (its own icon, 2026-11-19: the salt mask looked like carnival glasses)
             mask.weight = 0.6f; mask.travelGear = false; EditorUtility.SetDirty(mask);
 
             ItemDefinition Pick(string id, string name, string desc, Color c, int value, float damage)

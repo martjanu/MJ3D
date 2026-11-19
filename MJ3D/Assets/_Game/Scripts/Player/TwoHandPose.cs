@@ -19,6 +19,8 @@ namespace Ashvale.Player
         const float BlendSeconds = 0.18f;
         /// <summary>How far the weapon's head leans forward off the body's line (the chest is round).</summary>
         public const float Lean = 0.45f;
+        /// <summary>How steeply it rises from the right fist to the left.</summary>
+        public const float Rise = 0.75f;
 
         Animator anim;
         Transform handR, handL, body;
@@ -42,7 +44,10 @@ namespace Ashvale.Player
             var byName = new Dictionary<string, Transform>();
             foreach (var t in GetComponentsInChildren<Transform>(true)) if (IsArm(t.name) && !byName.ContainsKey(t.name)) byName[t.name] = t;
             byName.TryGetValue("hand.r", out handR); byName.TryGetValue("hand.l", out handL);
-            body = transform.root != null ? transform.root : transform;
+            // the hero (or actor) itself, not the scene's root: the hero hangs under the game's root object, whose forward
+            // is the world's, so the weapon leaned the world's way and often into his head or behind him (2026-11-19)
+            var who = GetComponentInParent<Hero>();
+            body = who != null ? who.transform : transform.parent != null ? transform.parent : transform;
             for (int i = 0; i < m.twoHandBones.Length && i < m.twoHandRotations.Length; i++)
                 if (byName.TryGetValue(m.twoHandBones[i], out var t)) { bones.Add(t); pose.Add(m.twoHandRotations[i]); }
         }
@@ -68,7 +73,7 @@ namespace Ashvale.Player
             if (grip == null || handR == null || handL == null) return;
             if (aligner != null && aligner.enabled) aligner.enabled = false;
             Vector3 across = handL.position - handR.position;
-            Vector3 dir = (across.normalized + body.up * 0.75f + body.forward * Lean).normalized;   // (leaning out a little: clear of the chest)
+            Vector3 dir = (across.normalized + body.up * Rise + body.forward * Lean).normalized;   // (leaning out a little: clear of the chest)
             Vector3 fwd = Vector3.ProjectOnPlane(body.forward, dir);
             var target = Quaternion.LookRotation(fwd.sqrMagnitude > 0.001f ? fwd.normalized : body.forward, dir);
             grip.rotation = weight >= 0.999f ? target : Quaternion.Slerp(grip.rotation, target, weight);

@@ -88,7 +88,7 @@ namespace Ashvale.Mountain
         public static float NightFar(float metresBeyond) => Mathf.Clamp01(metresBeyond / FarOut);
         public const float FarOut = 260f, NearSpawnSeconds = 40f;
         /// <summary>How far off a hunting animal scents him by night (m).</summary>
-        public const float NightSense = 45f;
+        public const float NightSense = 150f;   // (45 till 2026-11-19, the user: "at night I met no wolves at all; widen their scent to 150 m")
         /// <summary>The night hunters: wolves.</summary>
         static bool Hunts(EnemyAI e) => e.Definition != null && (e.Definition.id ?? "").Contains("wolf");
 

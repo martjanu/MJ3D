@@ -163,11 +163,20 @@ namespace Ashvale.Dungeon
                 L.seed = StableHash.Derive(masterSeed, "mine:" + floor + "/attempt:" + attempt);
                 CaveGenerator.PlaceContent(cfg, L, new SeededRandom(masterSeed, "mine:" + floor + "/attempt:" + attempt + "/content"), hasSafeZone);
                 if (floor == Levels) ClearHall(L);
-                if (CaveGenerator.Validate(cfg, L, hasSafeZone, out _)) return L;
+                if (CaveGenerator.Validate(cfg, L, hasSafeZone, out _)) { AddTraps(cfg, L, masterSeed, floor); return L; }
                 last = L;
             }
             Debug.LogError("[Dungeon] Mine level " + floor + " failed validation; using the last attempt.");
+            if (last != null) AddTraps(cfg, last, masterSeed, floor);
             return last;
+        }
+
+        /// <summary>The level's hidden traps (none in the golem's level: its hall is the fight). From the save's seed, so the
+        /// same each time the level is built.</summary>
+        static void AddTraps(DungeonConfig cfg, FloorLayout L, int masterSeed, int floor)
+        {
+            if (floor >= Levels) return;
+            FloorFeatures.PlaceTrapsOnly(cfg, L, new SeededRandom(masterSeed, "mine:" + floor + "/traps"));
         }
 
         /// <summary>Only the rock: chambers, drifts, the stairs and the walking distances (no content).</summary>

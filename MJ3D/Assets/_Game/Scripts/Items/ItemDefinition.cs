@@ -8,7 +8,8 @@ namespace Ashvale.Items
 
     /// <summary>Where an item is worn. Rings fit either ring slot.</summary>
     /// <summary>Serialized by index in item assets: only append.</summary>
-    public enum EquipSlot { None, Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring, Amulet, Face }
+    // (Legs added at the end, 2026-11-19: saved assets keep their numbers)
+    public enum EquipSlot { None, Weapon, OffHand, Helmet, Chest, Gloves, Boots, Ring, Amulet, Face, Legs }
 
     public enum Rarity { Common, Uncommon, Rare, Epic, Legendary }
 

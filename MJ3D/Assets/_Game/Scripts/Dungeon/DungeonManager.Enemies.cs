@@ -157,12 +157,16 @@ namespace Ashvale.Dungeon
         readonly int visitSeed = System.Environment.TickCount ^ 0x5bd1e995;
 
         /// <summary>Where each pack stands this trip (the hold): its own spot on the deck, away from the stairs you
-        /// came down and the safe corner, and apart from the other packs. Elsewhere: where the floor put them.</summary>
+        /// came down and the safe corner, and apart from the other packs. The old mine: the same, anew every time the
+        /// level is entered. Elsewhere: where the floor put them.</summary>
         Dictionary<int, Vector2Int> PackOffsets()
         {
             var offsets = new Dictionary<int, Vector2Int>();
-            if (!IsHold) return offsets;
-            var rng = new System.Random(visitSeed ^ (CurrentFloor * 7919));
+            if (!IsHold && !IsMine) return offsets;
+            // the old mine: somewhere new every time the level is entered (the user, 2026-11-19: "monsters mustn't spawn in
+            // the same places; they must be in different places every time")
+            var rng = IsMine ? new System.Random() : new System.Random(visitSeed ^ (CurrentFloor * 7919));
+            bool golemHall = IsMine && CurrentFloor >= MineFloors.Levels && Layout.departureChamber >= 0 && Layout.departureChamber < Layout.chambers.Count;
             var centres = new Dictionary<int, Vector2Int>();
             foreach (var s in Layout.enemies) if (!centres.ContainsKey(s.pack)) centres[s.pack] = s.cell;
             var spots = new List<Vector2Int>();
@@ -173,6 +177,7 @@ namespace Ashvale.Dungeon
                     if (!Layout.IsOpen(c) || Layout.Distance(c) < 0) continue;
                     if ((c - Layout.stairsUp).sqrMagnitude < 12 * 12) continue;   // never right where you come down
                     if (Layout.HasSafeZone && (c - Layout.safeZoneCell).sqrMagnitude < 7 * 7) continue;
+                    if (golemHall && Vector2.Distance(c, Layout.chambers[Layout.departureChamber].center) < Layout.chambers[Layout.departureChamber].radius * 1.3f) continue;   // the golem's alone
                     spots.Add(c);
                 }
             var placed = new List<Vector2Int>();

@@ -39,7 +39,8 @@ namespace Ashvale.Mountain
         /// <summary>The save's mark for this tree once it's down (by where it stands: the trees are fixed in the scene).</summary>
         public string FelledFlag => FlagFor(transform.position);
         float StumpYaw => Mathf.Repeat(transform.position.x * 73.1f + transform.position.z * 37.7f, 360f);   // (the same every time)
-        public static string FlagFor(Vector3 p) => "ch8_felled_" + Mathf.RoundToInt(p.x * 10f) + "_" + Mathf.RoundToInt(p.z * 10f);
+        public const string FlagPrefix = "ch8_felled_";
+        public static string FlagFor(Vector3 p) => FlagPrefix + Mathf.RoundToInt(p.x * 10f) + "_" + Mathf.RoundToInt(p.z * 10f);
 
         void Start()
         {

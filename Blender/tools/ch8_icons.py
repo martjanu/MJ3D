@@ -100,8 +100,28 @@ def g_glowcap():   # three glowing caps on thin stems, the big one in front, a g
     gills = U(capsule(0.2, 0.5, 0.64, 0.5, 0.008), capsule(0.6, 0.6, 0.84, 0.6, 0.007))
     return cut(caps, gills)
 
+def g_gas_mask():   # a miner's gas mask seen from the front: a rounded leather face-piece, two round glass eyes in rims,
+    # a snout running down to a fat round filter canister with grooves, straps going back at the sides
+    face = smooth_u(ellipse(0.5, 0.42, 0.3, 0.28), ellipse(0.5, 0.6, 0.18, 0.16), 0.06)
+    eyes = U(ellipse(0.37, 0.38, 0.09, 0.09), ellipse(0.63, 0.38, 0.09, 0.09))
+    glass = U(ellipse(0.37, 0.38, 0.06, 0.06), ellipse(0.63, 0.38, 0.06, 0.06))
+    can = ellipse(0.5, 0.76, 0.14, 0.12)
+    grooves = U(capsule(0.4, 0.73, 0.6, 0.73, 0.009), capsule(0.4, 0.79, 0.6, 0.79, 0.009))
+    straps = U(capsule(0.2, 0.36, 0.06, 0.3, 0.03), capsule(0.8, 0.36, 0.94, 0.3, 0.03), capsule(0.24, 0.52, 0.08, 0.58, 0.026), capsule(0.76, 0.52, 0.92, 0.58, 0.026))
+    seam = capsule(0.5, 0.18, 0.5, 0.28, 0.008)
+    return U(cut(face, U(eyes, seam)), cut(eyes, glass), cut(can, grooves), straps)
+
+def g_fur_trousers():   # fur trousers from the front: a waistband with a drawstring, two legs flaring a little, fur cuffs
+    legs = U(poly([(0.26, 0.2), (0.74, 0.2), (0.78, 0.84), (0.56, 0.84), (0.5, 0.42), (0.44, 0.84), (0.22, 0.84)]))
+    band = box(0.25, 0.16, 0.75, 0.26, 0.02)
+    cord = U(capsule(0.48, 0.25, 0.44, 0.34, 0.01), capsule(0.52, 0.25, 0.56, 0.34, 0.01))
+    cuffs = U(*[ellipse(0.25 + 0.07 * k, 0.86 + (0.015 if k % 2 else 0.0), 0.045, 0.04) for k in range(4)],
+              *[ellipse(0.59 + 0.07 * k, 0.86 + (0.015 if k % 2 else 0.0), 0.045, 0.04) for k in range(4)])
+    tufts = U(capsule(0.33, 0.4, 0.3, 0.52, 0.008), capsule(0.67, 0.4, 0.7, 0.52, 0.008), capsule(0.36, 0.6, 0.33, 0.72, 0.008), capsule(0.64, 0.6, 0.67, 0.72, 0.008))
+    return U(cut(legs, U(band, tufts)), cut(band, ellipse(0.5, 0.21, 0.02, 0.02)), cord, cuffs)
+
 CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
-       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_fur_cloak": g_fur_cloak, "item_wool_cloak": g_wool_cloak, "item_c8_glowcap": g_glowcap}
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_fur_cloak": g_fur_cloak, "item_wool_cloak": g_wool_cloak, "item_c8_glowcap": g_glowcap, "item_gas_mask": g_gas_mask, "item_c8_fur_trousers": g_fur_trousers}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

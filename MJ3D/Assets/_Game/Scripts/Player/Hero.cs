@@ -166,7 +166,7 @@ namespace Ashvale.Player
             float cheat = Survival.SurvivalNeeds.CheatNoHunger && !Cinematics.Cutscene.Active ? 3f : 1f;   // Ctrl+Shift+F / F10 explorer cheat (never in cutscenes: they play at normal speed)
             Movement.Agent.speed = Movement.BaseSpeed * Stats.Get(Stat.MoveSpeed) * OverweightMultiplier * loadSlow * Status.SpeedMultiplier * cheat * (IsRunning ? RunSpeed : 1f)
                                   * (Desert.DesertClimate.Current != null ? Desert.DesertClimate.Current.StormSlow : 1f) * Coast.CoastWeather.RainSlow
-                                  * Mountain.MountainClimate.Slow * Canopy.BridgeSway.Slow * Pit.PitHero.WaterSlow;
+                                  * Mountain.MountainClimate.Slow * Mountain.DarkSlow.Slow * Canopy.BridgeSway.Slow * Pit.PitHero.WaterSlow;   // (DarkSlow: no light in the dark, 2026-11-19)
             if (baseAcceleration <= 0f) baseAcceleration = Movement.Agent.acceleration;
             Movement.Agent.acceleration = baseAcceleration * cheat;
             Movement.Rooted = Status.IsRooted || (OutOfBreath && !Cinematics.Cutscene.Active);

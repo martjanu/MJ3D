@@ -34,7 +34,13 @@ namespace Ashvale.Tests
             Assert.AreEqual(0, MineFeatures.GasPocketsFor(1));
             Assert.AreEqual(3, MineFeatures.GasPocketsFor(2));
             Assert.AreEqual(9, MineFeatures.GasPocketsFor(4));
-            Assert.AreEqual(2f, Ashvale.Dungeon.Trap.MineWarning);
+            Assert.AreEqual(1f, Ashvale.Dungeon.Trap.MineWarning);
+            // 2026-11-19: dark without a light halves the pace; snow greys the sky; the tower's books want the mine's crystals and ghost leavings, not the blue
+            Assert.AreEqual(0.5f, DarkSlow.For(true)); Assert.AreEqual(1f, DarkSlow.For(false));
+            Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Blizzard));
+            Assert.AreEqual(0f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Clear));
+            foreach (var r in EmberfallCrafts.For(EmberfallCrafts.Mage))
+                if (r.key.StartsWith("book_")) foreach (var n in r.needs) Assert.AreNotEqual(EmberfallCrafts.BlueCrystal, n.item, r.key);
             Assert.AreEqual(5f, Ashvale.Dungeon.Trap.MineWarning + Ashvale.Dungeon.Trap.MineLinger);
             Assert.IsFalse(MineFeatures.IsEarlyCrystal(3, own), "only level 2");
             Assert.AreEqual(0.25f, OreVein.CrystalGasChance, 0.001f);

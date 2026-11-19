@@ -16,7 +16,7 @@ namespace Ashvale.UI
     /// </summary>
     public class EmberfallCraftWindow : GameWindow
     {
-        const float W = 820f, H = 560f, ListW = 250f;
+        const float W = 820f, H = 600f, ListW = 250f;   // (600 since 2026-11-19: three rows of things they buy, and the line under them)
 
         readonly List<Button> listButtons = new List<Button>();
         readonly List<ItemSlotView> needSlots = new List<ItemSlotView>();
@@ -96,8 +96,8 @@ namespace Ashvale.UI
             UIFactory.TopLeft(sellCap.rectTransform, 2f, 348f, 200f, 24f);
             sellRoot = UIFactory.Rect("Sell", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -376f), new Vector2(W - 40f, 100f));
             info = UIFactory.Text("Info", content, "", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
-            info.horizontalOverflow = HorizontalWrapMode.Wrap;
-            UIFactory.TopLeft(info.rectTransform, 2f, 470f, W - 40f, 40f);
+            UIFactory.TopLeft(info.rectTransform, 2f, 488f, W - 40f, 40f);   // (under the third row of sell buttons: "Sold..." sat on it)
+            UIFactory.FitInside(info, 11);   // (it sat on the window's bottom edge, and a long one ran out of it)
         }
 
         protected override void Update()

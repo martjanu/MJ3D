@@ -62,7 +62,8 @@ namespace Ashvale.UI
         protected override void Build(RectTransform content)
         {
             var hint = UIFactory.Text("Hint", content, "Safe for good. A new stack costs " + Economy.HeroTrading.FeeFor(WorldStash.DepositFee) + " gold (the guest house's chest: free); adding to one and taking back are free. " + StackMove.Hint, 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
-            UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 800f, 24f);
+            UIFactory.TopLeft(hint.rectTransform, 2f, 0f, 806f, 26f);
+            UIFactory.FitInside(hint, 10);   // (it ran out past the window's right edge: the user, 2026-11-19)
             page = UIFactory.Rect("Page", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
             leftTitle = UIFactory.Text("Left", page, "Stored: click to take back", 15, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
             UIFactory.TopLeft(leftTitle.rectTransform, 0f, 0f, 400f, 22f);
@@ -78,7 +79,8 @@ namespace Ashvale.UI
                 stored[i] = s;
             }
             info = UIFactory.Text("Info", content, "", 16, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
-            UIFactory.TopLeft(info.rectTransform, 2f, 420f, 640f, 26f);
+            UIFactory.TopLeft(info.rectTransform, 2f, 404f, 630f, 44f);
+            UIFactory.FitInside(info, 11);   // (a long line ran on over the gold: 2026-11-19)
             gold = UIFactory.Text("Gold", content, "", 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleRight);
             UIFactory.TopLeft(gold.rectTransform, 640f, 420f, 172f, 26f);
         }

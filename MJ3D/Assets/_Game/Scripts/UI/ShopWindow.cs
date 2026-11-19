@@ -70,11 +70,14 @@ namespace Ashvale.UI
         protected override void Build(RectTransform content)
         {
             greeting = UIFactory.Text("Greeting", content, "", 15, new Color(0.9f, 0.86f, 0.78f), TextAnchor.UpperLeft);
-            UIFactory.TopLeft(greeting.rectTransform, 2f, 0f, 560f, 24f);
+            UIFactory.TopLeft(greeting.rectTransform, 2f, 0f, 590f, 26f);
+            UIFactory.FitInside(greeting, 10);   // (a long greeting ran on under the Trade tab)
             tradeTab = UIFactory.Button("Trade Tab", content, "Trade", 15, () => SetMode(false));
             UIFactory.TopLeft((RectTransform)tradeTab.transform, 600f, -2f, 90f, 26f);
             repairTab = UIFactory.Button("Repair Tab", content, "Repair & upgrade", 15, () => SetMode(true));
             UIFactory.TopLeft((RectTransform)repairTab.transform, 696f, -2f, 116f, 26f);
+            UIFactory.FitInside(tradeTab.GetComponentInChildren<Text>(), 10);
+            UIFactory.FitInside(repairTab.GetComponentInChildren<Text>(), 10);   // ("Repair & upgrade" ran over its edges)
 
             // ---- trade page ----
             tradePage = UIFactory.Rect("Trade", content, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, -GridY), new Vector2(812f, 380f));
@@ -118,7 +121,8 @@ namespace Ashvale.UI
             UIFactory.TopLeft((RectTransform)repairAll.transform, 340f, RepairRows * 38f + 4f, 472f, 34f);
 
             info = UIFactory.Text("Info", content, "", 16, new Color(1f, 0.92f, 0.75f), TextAnchor.MiddleLeft);
-            UIFactory.TopLeft(info.rectTransform, 2f, 420f, 640f, 26f);
+            UIFactory.TopLeft(info.rectTransform, 2f, 404f, 630f, 44f);
+            UIFactory.FitInside(info, 11);   // (a price with the loan hint ran on over the gold, out of the window)
             gold = UIFactory.Text("Gold", content, "", 17, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleRight);
             UIFactory.TopLeft(gold.rectTransform, 640f, 420f, 172f, 26f);
         }

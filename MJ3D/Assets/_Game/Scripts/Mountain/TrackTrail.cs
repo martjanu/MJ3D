@@ -21,6 +21,10 @@ namespace Ashvale.Mountain
         public Vector3[] points = new Vector3[0];
 
         static Material printMat;
+        /// <summary>The day this trail's animal was last out, kept in the save (the user, 2026-11-19: "the bear by the
+        /// village keeps coming back"; it came again every time the region was loaded).</summary>
+        public const string DayPrefix = "ch8_den_";
+        string DayKey => DayPrefix + Mathf.RoundToInt(transform.position.x * 10f) + "_" + Mathf.RoundToInt(transform.position.z * 10f);
         int spawnedDay = -1;
         readonly List<AI.EnemyAI> pack = new List<AI.EnemyAI>();
 
@@ -46,9 +50,11 @@ namespace Ashvale.Mountain
             var hero = Hero.Current;
             var s = World.GameSession.Current;
             if (hero == null || s == null || s.Clock == null || spawnedDay == s.Clock.Day) return;
+            if (s.Flags.Number(DayKey, -1) == s.Clock.Day) { spawnedDay = s.Clock.Day; return; }   // out already today (before a load)
             Vector3 den = transform.TransformPoint(points[points.Length - 1]);
             if ((hero.transform.position - den).sqrMagnitude > 26f * 26f) return;
             spawnedDay = s.Clock.Day;
+            s.Flags.SetNumber(DayKey, s.Clock.Day);
             // never twice in the same spot (the user, 2026-11-18: "animals mustn't spawn in the same places; they must spawn
             // at random places"): each day somewhere else round the trail's end, 10 to 35 m off it
             float ang = Random.value * Mathf.PI * 2f, dist = Random.Range(10f, 35f);

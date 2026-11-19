@@ -5,13 +5,18 @@ using UnityEngine;
 
 namespace Ashvale.Mountain
 {
-    /// <summary>Dry fallen wood under the trees: a handful of sticks for a fire. It's there again a day later.</summary>
+    /// <summary>Dry fallen wood under the trees: a handful of sticks for a fire. It's there again a day later, under another
+    /// tree nearby (the user, 2026-11-19: "the sticks mustn't come back in the same places").</summary>
     public class StickPile : MonoBehaviour, IInteractable
     {
         public const string SticksItem = "item_sticks";
         public int count = 3;
         float readyAtHour = -1f;
         Renderer[] looks;
+        Vector3 home;
+        bool waiting;
+        /// <summary>How far from where it was first laid a pile may turn up again (m).</summary>
+        public const float Wander = 45f;
 
         public float InteractRange => 2.4f;
         public Vector3 InteractPoint => transform.position;
@@ -46,6 +51,27 @@ namespace Ashvale.Mountain
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             glints.Play();
             VeinHover.Ensure();
+            home = transform.position;
+        }
+
+        void Start() => Relocate();   // (not where it lay last time the region was loaded either)
+
+        /// <summary>Under a standing tree near its first place, on the walkable ground; where it was if there's none.</summary>
+        void Relocate()
+        {
+            var trees = new System.Collections.Generic.List<FellableTree>();
+            foreach (var t in FindObjectsByType<FellableTree>(FindObjectsSortMode.None))
+                if (t != null && t.CanInteract && (t.transform.position - home).sqrMagnitude < Wander * Wander) trees.Add(t);
+            Vector3 at = home;
+            if (trees.Count > 0)
+            {
+                var t = trees[Random.Range(0, trees.Count)];
+                float a = Random.value * Mathf.PI * 2f, d = Random.Range(1.4f, 3f);
+                at = t.transform.position + new Vector3(Mathf.Sin(a) * d, 0f, Mathf.Cos(a) * d);
+            }
+            else at = home + new Vector3(Random.Range(-6f, 6f), 0f, Random.Range(-6f, 6f));
+            if (UnityEngine.AI.NavMesh.SamplePosition(at + Vector3.up * 2f, out var hit, 4f, UnityEngine.AI.NavMesh.AllAreas)) transform.position = hit.position;
+            transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
         }
 
         /// <summary>The hover label.</summary>
@@ -56,6 +82,7 @@ namespace Ashvale.Mountain
         void Update()
         {
             bool show = Now() >= readyAtHour;
+            if (show && waiting) { waiting = false; Relocate(); }   // back, but somewhere else
             if (looks != null && looks.Length > 0 && looks[0].enabled != show) foreach (var r in looks) r.enabled = show;
             if (glints != null) { if (show && !glints.isPlaying) glints.Play(); else if (!show && glints.isPlaying) glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); }
         }
@@ -69,6 +96,7 @@ namespace Ashvale.Mountain
             if (def == null || inv == null) return;
             if (inv.Add(new Items.ItemInstance(def, count)) <= 0) return;
             readyAtHour = Now() + 24f;
+            waiting = true;
             UIMessageEvent.Show("You gather an armful of dry sticks (" + count + ").", new Color(0.85f, 0.75f, 0.55f));
             Audio.AudioDirector.Play(Audio.SfxKind.WoodSnap, 0.5f, 1.1f);
         }

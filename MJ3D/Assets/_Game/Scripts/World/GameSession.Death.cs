@@ -76,7 +76,12 @@ namespace Ashvale.World
             if (greyspineHome != null && (died == GreyspineScene || died == Mountain.MineEntrance.Scene || died == Mountain.MineIncident.CavesScene))
             {
                 var snap = greyspineHome;
+                // the world itself doesn't go back with him: a felled tree stays down, and the animal at a trail's end
+                // that was out today doesn't come again today (the user, 2026-11-19: "the bear and the tree by the village
+                // keep coming back")
+                var kept = Flags.Starting(Mountain.FellableTree.FlagPrefix, Mountain.TrackTrail.DayPrefix);
                 Flags.Restore(snap.flags);
+                foreach (var f in kept) { int hash = f.IndexOf('#'); if (hash > 0) Flags.SetNumber(f.Substring(0, hash), int.Parse(f.Substring(hash + 1))); else Flags.Set(f, true); }
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
                 MineChart = GameStateMapper.RestoreDungeon(snap.mineChart);

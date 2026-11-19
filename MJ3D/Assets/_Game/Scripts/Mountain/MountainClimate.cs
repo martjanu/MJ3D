@@ -93,6 +93,7 @@ namespace Ashvale.Mountain
         void Awake() => Current = this;
         void OnDestroy()
         {
+            World.DayNightLighting.Overcast = 0f;
             if (Current != this) return;
             Current = null; Sheltered = false; ColdRoof = false;
             DayNightLighting.StormFog = 0f;
@@ -123,12 +124,20 @@ namespace Ashvale.Mountain
             RollSnow(s, day, hour, y);
             float target = Snow == Snowfall.Blizzard ? 1f : Snow == Snowfall.Light ? 0.4f : 0f;
             SnowStrength = Mathf.MoveTowards(SnowStrength, Sheltered ? 0f : target, Time.deltaTime * (Snow == Snowfall.Blizzard || SnowStrength > 0.45f ? 0.25f : 0.08f));   // (a blizzard closes in, and lifts, as fast as a sandstorm)
+            // a grey sky while it snows (the user, 2026-11-19: "when it snows it must be overcast"): the sun dims and the sky
+            // greys over as the snow comes in, the more the heavier, and clears as it stops (indoors too: it's the weather)
+            cloud = Mathf.MoveTowards(cloud, OvercastFor(Snow), Time.deltaTime * 0.12f);
+            World.DayNightLighting.Overcast = cloud;
             Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow) + (ColdRoof ? RoofCelsius : 0f);
             FireHeat = hero == null ? 0f : WarmthAura.Active ? 1f : WarmthSource.Heat(hero.transform.position);
             ByFire = FireHeat > 0f;
             Ambient = Sheltered && !ColdRoof || ByFire ? 0f : MountainWeather.Ambient(Celsius);
             Look();
         }
+
+        float cloud;
+        /// <summary>How grey the sky is for this snow (0 clear .. 1 a blizzard's).</summary>
+        public static float OvercastFor(Snowfall snow) => snow == Snowfall.Blizzard ? 1f : snow == Snowfall.Light ? 0.6f : 0f;
 
         /// <summary>Snow starts now and keeps on for the rest of this three-hour stretch (the first snow).</summary>
         public void BeginSnow(Snowfall snow)

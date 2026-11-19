@@ -54,6 +54,19 @@ namespace Ashvale.UI
             return img;
         }
 
+        /// <summary>Keep a line inside its box: it wraps, and shrinks (down to <paramref name="minSize"/>) rather than run out
+        /// over whatever lies beside or below it (the user, 2026-11-19: "the text doesn't fit in the box, or sticks out").</summary>
+        public static Text FitInside(Text t, int minSize = 11)
+        {
+            if (t == null) return t;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = Mathf.Min(minSize, t.fontSize);
+            t.resizeTextMaxSize = t.fontSize;
+            return t;
+        }
+
         public static Text Text(string name, Transform parent, string value, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter)
         {
             var rt = Rect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 40));

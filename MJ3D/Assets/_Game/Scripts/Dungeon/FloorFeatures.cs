@@ -291,6 +291,18 @@ namespace Ashvale.Dungeon
 
         // ---------------- traps ----------------
 
+        /// <summary>Traps alone, on a level drawn by hand (the old mine: the user, 2026-11-19, "bring the traps back to the
+        /// mine"; its levels had none since they were hand-drawn). Kept off the stairs, the chests and the monsters.</summary>
+        public static void PlaceTrapsOnly(DungeonConfig cfg, FloorLayout L, SeededRandom rng)
+        {
+            var used = new HashSet<Vector2Int>();
+            foreach (var e in L.enemies) used.Add(e.cell);
+            foreach (var c in L.chests) used.Add(c.cell);
+            used.Add(L.stairsUp); used.Add(L.stairsDown);
+            if (L.HasSafeZone) used.Add(L.safeZoneCell);
+            PlaceTraps(cfg, L, rng, used);
+        }
+
         static void PlaceTraps(DungeonConfig cfg, FloorLayout L, SeededRandom rng, HashSet<Vector2Int> used)
         {
             int count = rng.RangeInclusive(cfg.trapsMin, Mathf.Max(cfg.trapsMin, cfg.trapsMax)) + Mathf.Max(0, L.floor - 1);

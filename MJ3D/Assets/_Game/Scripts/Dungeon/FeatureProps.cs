@@ -130,7 +130,8 @@ namespace Ashvale.Dungeon
         /// <summary>The old mine's traps (the user, 2026-11-18: "a trap lasts some 5 s; you must get off it within 2 s or it
         /// catches you"): the warning lasts <see cref="warnSeconds"/>, then the trap holds for <see cref="lingerSeconds"/>,
         /// catching anyone who stands in it (once each).</summary>
-        public const float MineWarning = 2f, MineLinger = 3f;
+        // (1 s to get off it, then it holds 4 s more: the user, 2026-11-19, "it activates after 1 s: that's how it should be"; it was 2 + 3)
+        public const float MineWarning = 1f, MineLinger = 4f;
         public float warnSeconds = -1f, lingerSeconds;
         float armedAt;
         bool spotted, firing;

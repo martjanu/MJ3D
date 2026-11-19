@@ -101,10 +101,12 @@ namespace Ashvale.UI
                 water.Set(desert.Water, Pct(desert.Water));
                 water.FillImage.color = desert.Water < 0.2f ? Color.Lerp(WaterColor, DangerColor, pulse) : WaterColor;
                 float b = desert.BodyTemp;
-                temp.Set(Mathf.Abs(b), b > 0.15f || b < -0.15f ? Pct(Mathf.Abs(b)) : "OK");
-                var c = b > 0.15f ? HotColor : b < -0.15f ? ColdColor : FineColor;
+                // "OK" only at nothing at all; 1 % is already a number (the user, 2026-11-19: "up to 10 % it says OK")
+                bool off = Mathf.RoundToInt(Mathf.Abs(b) * 100f) > 0;
+                temp.Set(Mathf.Abs(b) >= 0.995f ? 1f : Mathf.Abs(b), off ? Pct(Mathf.Abs(b)) : "OK");   // (full to the end at 100 %)
+                var c = off && b > 0f ? HotColor : off ? ColdColor : FineColor;
                 temp.FillImage.color = Mathf.Abs(b) >= HeroDesertNeeds.Danger ? Color.Lerp(c, DangerColor, pulse) : c;
-                bool cold = b < -0.15f;
+                bool cold = off && b < 0f;
                 if (cold != showingCold) { showingCold = cold; temp.SetIcon(cold ? "hud_cold" : "hud_heat"); }
             }
 
