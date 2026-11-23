@@ -7218,3 +7218,13 @@ chain, one after another"; the last quest (the crossing) "appears when all the m
 - **Dark slows** (new `Mountain.DarkSlow`, in `Hero` speed): in the mine, and on the mountain at night outside Emberfall, with no lit light (torch, or a lamp/hat with oil) and no fire or safe camp near, the hero walks at half pace.
 - **Overcast while it snows** (`MountainClimate`): `DayNightLighting.Overcast` eases to 0.6 in light snow and 1 in a blizzard (sun dimmed, sky and ambient greyed), back to clear after; reset when the region goes.
 - Tests: EmberfallJobsTests (dark slow, overcast, no blue in the tower's books).
+
+## 2026-11-23 — Gas off the rock, frying sound, two firewood a night, wet ring in the caves, boss bar colours, chart kept through death, the golem's moves
+- **Gas**: the deeper levels' pockets go only on cells with open drift 2 cells all round (`MineFeatures.Clear`/`GasClearance`); a dug crystal's gas sits on the walkable ground in front of the vein; the haze's spawn circle 0.55 of the radius (was 0.8). The user: "gas can't be in the wall".
+- **Cooking**: new `SfxKind.Sizzle` (synth: a hiss with fat popping, appended), played whenever food is cooked (`HeroRest.CookAll`).
+- **Guest-house hearth**: `NightPoints` 9 → 6: two pieces of firewood (or six sticks) warm the hall for any length of sleep.
+- **Wetness in the caves under the mine**: `HeroWetness` runs there too (the river soaks), and the HUD shows the ring (`HeroWetness.Active`).
+- **Boss bar** (`BossBar.ColourFor`): green while healthy, yellow from half, orange from a quarter, red the last tenth (pulsing).
+- **Death in the mountains/mine/caves** no longer rewinds the miner's chart (what was drawn stays).
+- **The crystal golem** has moves now (new `Mountain.GolemSkills`, attached by id in `EnemySkillSet.Attach`): a telegraphed crystal slam round itself, shard spikes bursting under the hero from afar; cracked under 60 % (roar, its gas breath spreads ×1.3, a charge across the hall, spikes three at once with one where he's heading); breaking under 25 % (faster, breath ×1.6, a ring of shards after each slam). Checked on a copy of the user's save: it attacks with its moves and the bar shows; without the mask the golem's breath kills in seconds.
+- Open question to the user: dying in the caves still rewinds to leaving Emberfall (the golem comes back); not changed.

@@ -415,7 +415,7 @@ namespace Ashvale.UI
                     if (Core.Services.TryGet(out Items.GameDatabase hdb)) { stickDef = hdb.FindItem(Mountain.StickPile.SticksItem); woodDef = hdb.FindItem(Mountain.EmberfallCrafts.Firewood); }
                     int nSticks = pack != null && stickDef != null ? pack.CountOf(stickDef) : 0, nWood = pack != null && woodDef != null ? pack.CountOf(woodDef) : 0;
                     description.text = !gh.Lit
-                        ? "The guest house's long hearth, cold: grey ash between the stones. Nobody keeps it. Guests burn their own wood, and warming here costs nothing.\nFor a night's sleep it wants nine sticks or three pieces of firewood."
+                        ? "The guest house's long hearth, cold: grey ash between the stones. Nobody keeps it. Guests burn their own wood, and warming here costs nothing.\nFor a night's sleep it wants six sticks or two pieces of firewood."
                         : "The long hearth burns: about " + Mathf.Max(1, Mathf.CeilToInt(gh.SecondsLeft / 60f)) + " min of wood on it. The hall is warm.\n" +
                           (gh.LaidForTheNight ? "It's laid for the night: the hall will stay warm however long you sleep." : "<color=#FF9A80>Not enough for a night's sleep: it wants " + gh.StillWants + ".</color>");
                     actions.Add(new Action { label = "Put a stick on it (" + nSticks + ")", enabled = nSticks > 0, run = () => gh.Feed(hero, true) });
@@ -435,7 +435,7 @@ namespace Ashvale.UI
                     bool warm = gh == null || gh.LaidForTheNight;
                     Title.text = "A Bed for the Night";
                     description.text = "A box bed against the logs: straw, two blankets and a white fur. A night costs " + fee + " g, left in the bowl by the door. Sleeping here is safe and saves." +
-                                       (!warm ? "\n<color=#FF9A80>" + (gh.Lit ? "The hearth won't last the night: it wants " + gh.StillWants + "." : "The hall is cold. Light the hearth first (nine sticks or three pieces of firewood): nobody sleeps in this cold.") + "</color>"
+                                       (!warm ? "\n<color=#FF9A80>" + (gh.Lit ? "The hearth won't last the night: it wants " + gh.StillWants + "." : "The hall is cold. Light the hearth first (six sticks or two pieces of firewood): nobody sleeps in this cold.") + "</color>"
                                         : (gh != null ? "\nThe hearth is laid for the night: sleep as long as you like." : "") +
                                           (rest.Gold < fee ? "\n<color=#FF9A80>" + Mountain.EmberfallLoans.WithHint("You haven't the gold. Warming by the hearth costs nothing.") + "</color>" : ""));
                     float now = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;

@@ -45,6 +45,8 @@ namespace Ashvale.AI
                 case "c12_kestrel": e.gameObject.AddComponent<Throne.KestrelSkills>(); break;
                 case "c12_mire": e.gameObject.AddComponent<Throne.MireSkills>(); break;
                 case "c12_vane": e.gameObject.AddComponent<Throne.VaneSkills>(); break;
+                // Chapter VIII: the crystal golem under the old mine (2026-11-19)
+                case Mountain.MineIncident.GolemId: e.gameObject.AddComponent<Mountain.GolemSkills>(); break;
             }
         }
 

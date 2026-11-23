@@ -44,6 +44,25 @@ namespace Ashvale.UI
         public static string ScriptedLabel = "";
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; ScriptedOn = false; }
 
+        /// <summary>The bar's colour for this much health left (the user, 2026-11-19: "the boss bar must show not only numbers
+        /// but different colours by the health left"): green while healthy, yellow from half, orange from a quarter, red
+        /// at the last tenth.</summary>
+        public static Color ColourFor(float ratio)
+        {
+            ratio = Mathf.Clamp01(ratio);
+            if (ratio > 0.5f) return Color.Lerp(new Color(0.95f, 0.8f, 0.2f), new Color(0.3f, 0.75f, 0.3f), (ratio - 0.5f) / 0.5f);
+            if (ratio > 0.25f) return Color.Lerp(new Color(0.95f, 0.5f, 0.15f), new Color(0.95f, 0.8f, 0.2f), (ratio - 0.25f) / 0.25f);
+            return Color.Lerp(new Color(0.85f, 0.12f, 0.1f), new Color(0.95f, 0.5f, 0.15f), Mathf.Clamp01((ratio - 0.1f) / 0.15f));
+        }
+
+        void SetBar(float current, float max)
+        {
+            bar.Set(current, max);
+            var c = ColourFor(max > 0f ? current / max : 0f);
+            if (current / Mathf.Max(1f, max) <= 0.1f) c = Color.Lerp(c, Color.white, 0.25f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f)));   // the last tenth beats
+            bar.FillImage.color = c;
+        }
+
         void Update()
         {
             if (bar == null) return;
@@ -61,7 +80,7 @@ namespace Ashvale.UI
                 bar.SetVisible(alive); name_.enabled = alive;
                 if (alive)
                 {
-                    bar.Set(Custom.Damageable.Health.Current, Custom.Damageable.Health.Max);
+                    SetBar(Custom.Damageable.Health.Current, Custom.Damageable.Health.Max);
                     string wormLabel = Desert.Sandworm.DisplayName + "  ·  " + Custom.PhaseLabel + (Custom.Surfaced ? "" : " · under the sand");
                     if (name_.text != wormLabel) name_.text = wormLabel;
                 }
@@ -73,7 +92,7 @@ namespace Ashvale.UI
                 bar.SetVisible(near); name_.enabled = near;
                 if (near)
                 {
-                    bar.Set(Expedition.Damageable.Health.Current, Expedition.Damageable.Health.Max);
+                    SetBar(Expedition.Damageable.Health.Current, Expedition.Damageable.Health.Max);
                     if (name_.text != Expedition.Definition.displayName) name_.text = Expedition.Definition.displayName;
                 }
                 return;
@@ -82,7 +101,7 @@ namespace Ashvale.UI
             bar.SetVisible(show);
             name_.enabled = show;
             if (!show) return;
-            bar.Set(boss.Damageable.Health.Current, boss.Damageable.Health.Max);
+            SetBar(boss.Damageable.Health.Current, boss.Damageable.Health.Max);
             string label = boss.Definition.displayName + "  ·  " + boss.PhaseLabel;
             if (name_.text != label) name_.text = label;
         }

@@ -126,7 +126,11 @@ namespace Ashvale.Mountain
             if (ore == EmberfallCrafts.CrystalShard && !MineFeatures.IsEarlyCrystal(floor, index) && Random.value < CrystalGasChance)
             {
                 var gas = new GameObject("Crystal Gas");
-                gas.transform.position = transform.position;
+                // out on the walkable ground in front of the vein, not in the rock it was cut from (2026-11-19)
+                Vector3 at = transform.position;
+                if (UnityEngine.AI.NavMesh.SamplePosition(at, out var ground, 4f, UnityEngine.AI.NavMesh.AllAreas)) at = ground.position + (ground.position - transform.position).normalized * 1.5f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(at, out var g2, 2f, UnityEngine.AI.NavMesh.AllAreas)) at = g2.position;
+                gas.transform.position = at;
                 if (Dungeon.DungeonManager.Current != null) gas.transform.SetParent(Dungeon.DungeonManager.Current.transform, true);
                 gas.AddComponent<GasPocket>();
                 Destroy(gas, CrystalGasSeconds);

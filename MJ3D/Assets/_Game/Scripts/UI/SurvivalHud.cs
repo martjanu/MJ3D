@@ -123,7 +123,7 @@ namespace Ashvale.UI
                 thermo.FillImage.color = Color.Lerp(ThermoColor, ThermoColdColor, Mathf.InverseLerp(0f, -20f, celsius));
             }
             HeroWetness wetness = null;
-            if (air && Hero.Current != null) Hero.Current.TryGetComponent(out wetness);
+            if ((air || HeroWetness.Active) && Hero.Current != null) Hero.Current.TryGetComponent(out wetness);   // (the caves under the mine too: 2026-11-19)
             bool showWet = wetness != null && wetness.Value > 0.02f;
             wet.SetVisible(showWet);
             if (showWet)

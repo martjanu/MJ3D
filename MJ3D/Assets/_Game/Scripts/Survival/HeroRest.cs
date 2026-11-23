@@ -164,6 +164,7 @@ namespace Ashvale.Survival
             if (burned > 0) UIMessageEvent.Warn("Inventory full: " + burned + " cooked food burned.");
             UIMessageEvent.Show(counts.Count == 1 && Cfg.rawMeat != null && counts.ContainsKey(Cfg.rawMeat) ? "You cook " + n + " raw meat." : "You cook " + n + " pieces of raw food.");
             if (done > 0) EventBus.Publish(new FoodCookedEvent { count = done });
+            if (done > 0) Audio.AudioDirector.Play(Audio.SfxKind.Sizzle, 0.8f, Random.Range(0.95f, 1.05f), transform.position);   // the meat frying on the fire (2026-11-19)
             return done;
         }
 

@@ -41,6 +41,16 @@ namespace Ashvale.Mountain
         public static int GasPocketsFor(int floor) => floor <= 1 ? 0 : (floor - 1) * 3;
         /// <summary>Level 2's crystal veins near the way in, and how far (cells) from it the bad air keeps.</summary>
         public const int EarlyCrystals = 2, GasClear = 20;
+        /// <summary>How many cells of open drift a pocket of bad air keeps all round it (so its haze stays off the rock).</summary>
+        public const int GasClearance = 2;
+        /// <summary>Every cell within <paramref name="r"/> of <paramref name="c"/> is open.</summary>
+        public static bool Clear(Dungeon.FloorLayout L, Vector2Int c, int r)
+        {
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                    if (!L.IsOpen(c.x + dx, c.y + dy)) return false;
+            return true;
+        }
         /// <summary>How wide the bad air round the stairs between levels 2 and 3 is (m).</summary>
         public const float StairsGasRadius = 7f;
         /// <summary>One of level 2's crystal veins by the way in (they come after the level's own in the numbering).</summary>
@@ -216,11 +226,20 @@ namespace Ashvale.Mountain
                 placed.Add(ring);
             }
             // bad air on the deeper levels (the gas mask keeps it out)
-            for (int i = 0; i < GasPocketsFor(e.floor) && spots.Count > 0; i++)
+            // ...out in the open drift, never against or in the rock (the user, 2026-11-19: "gas can't be in the wall")
+            var open = new List<Vector2Int>();
+            for (int y = 3; y < L.height - 3; y++)
+                for (int x = 3; x < L.width - 3; x++)
+                {
+                    var c = new Vector2Int(x, y);
+                    if ((c - L.stairsUp).sqrMagnitude < 16 || (c - L.stairsDown).sqrMagnitude < 16 || !Clear(L, c, GasClearance)) continue;
+                    open.Add(c);
+                }
+            for (int i = 0; i < GasPocketsFor(e.floor) && open.Count > 0; i++)
             {
-                int k = rng.Next(spots.Count);
-                var (cell, _) = spots[k];
-                spots.RemoveAll(s => (s.cell - cell).sqrMagnitude < 36);
+                int k = rng.Next(open.Count);
+                var cell = open[k];
+                open.RemoveAll(c => (c - cell).sqrMagnitude < 36);
                 var gas = new GameObject("Bad Air");
                 gas.transform.SetParent(transform, false);
                 gas.transform.position = L.CellToWorld(cell);

@@ -31,7 +31,7 @@ namespace Ashvale.Mountain
             m.startSize = new ParticleSystem.MinMaxCurve(2f, 3.6f); m.startColor = Haze; m.maxParticles = 120; m.prewarm = true;
             m.simulationSpace = ParticleSystemSimulationSpace.World;
             var em = ps.emission; em.rateOverTime = 14f;
-            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = radius * 0.8f; sh.rotation = new Vector3(-90f, 0f, 0f);
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Circle; sh.radius = radius * 0.55f;   // (the haze kept inside the drift: it showed in the rock, 2026-11-19) sh.rotation = new Vector3(-90f, 0f, 0f);
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.y = new ParticleSystem.MinMaxCurve(0.02f, 0.12f);
             var r = GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = VFX.VfxAssets.Mat(VFX.VfxAssets.Smoke, VFX.VfxBlend.Alpha, 1f);

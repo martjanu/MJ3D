@@ -32,15 +32,15 @@ namespace Ashvale.Tests
         [Test]
         public void GuestHearth_ThreeSticksOrTwoFirewood_LastASleep()
         {
-            // nine sticks or three pieces of firewood a night (2026-11-19)
-            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(9, 0)));
-            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 3)));
-            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(3, 2)));
-            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(8, 0)));
-            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 2)));
-            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(2, 2)));
-            StringAssert.Contains("1 more stick or 1 more piece", Ashvale.Mountain.GuestHearth.Wants(8));
-            Assert.AreEqual("", Ashvale.Mountain.GuestHearth.Wants(9));
+            // six sticks or two pieces of firewood a night (2026-11-19)
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(6, 0)));
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 2)));
+            Assert.IsTrue(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(3, 1)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(5, 0)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(0, 1)));
+            Assert.IsFalse(Ashvale.Mountain.GuestHearth.Enough(Ashvale.Mountain.GuestHearth.PointsOf(2, 1)));
+            StringAssert.Contains("1 more stick or 1 more piece", Ashvale.Mountain.GuestHearth.Wants(5));
+            Assert.AreEqual("", Ashvale.Mountain.GuestHearth.Wants(6));
         }
 
         [Test]

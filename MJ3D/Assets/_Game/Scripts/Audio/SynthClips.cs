@@ -45,7 +45,9 @@ namespace Ashvale.Audio
         // 2026-11-16 (append only), Chapter VII: a star more on him (two low drum strokes, the second harder)
         StarUp,
         // 2026-11-16 (append only), Chapter VIII: an axe biting into wood (felling a tree, splitting a log)
-        WoodChop
+        WoodChop,
+        // 2026-11-19 (append only), Chapter VIII: meat frying over a fire (a hiss, fat spitting and popping)
+        Sizzle
     }
 
     /// <summary>Only append: Chapter II kinds come after the Chapter I ones.</summary>
@@ -308,6 +310,9 @@ namespace Ashvale.Audio
                 // something hard dragged over stone: a gritty stroke
                 case SfxKind.Scratch: return Make("sfx_scratch", 0.45f, (d, r, rng) => { float y = 0f, y2 = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float env = Mathf.Clamp01(t / 0.04f) * Mathf.Clamp01((0.45f - t) / 0.12f); float x = Noise(rng) * (rng.NextDouble() < 0.02 ? 3f : 1f); y += (x - y) * 0.45f; y2 += (y - y2) * 0.6f; d[i] += (y - y2) * env * 0.9f; } return d; });
                 case SfxKind.Bell: return Make("sfx_bell", 1.6f, (d, r, rng) => { Tone(d, r, 0f, 1.6f, 880f, 0.45f, 0.002f, 0.6f); Tone(d, r, 0f, 1.4f, 880f * 2.76f, 0.2f, 0.002f, 0.35f); Tone(d, r, 0f, 1.0f, 880f * 5.4f, 0.1f, 0.002f, 0.2f); Tone(d, r, 0f, 1.6f, 440f, 0.12f, 0.004f, 0.8f); return d; });
+                // meat on a fire: a bright hiss that swells and settles, fat spitting in quick high pops (the user, 2026-11-19:
+                // "a nice frying sound on the fire")
+                case SfxKind.Sizzle: return Make("sfx_sizzle", 3.2f, (d, r, rng) => { float y = 0f, prev = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; float n = Noise(rng); y += (n - y) * 0.55f; float hp = y - prev; prev = y; float env = Mathf.Clamp01(t / 0.25f) * (1f - Mathf.Clamp01((t - 2.6f) / 0.6f)); d[i] += hp * 0.55f * env * (0.8f + 0.2f * Mathf.Sin(t * 7.3f)); } for (int k = 0; k < 90; k++) { float t = 0.1f + (float)rng.NextDouble() * 2.9f; NoiseBurst(d, r, rng, t, 0.012f, 0.2f + (float)rng.NextDouble() * 0.45f, 0.0003f, 0.004f, 0.95f); } return d; });
                 case SfxKind.Fire: return Make("sfx_fire", 6f, (d, r, rng) => { float y = 0f; for (int i = 0; i < d.Length; i++) { float t = i / (float)r; y += (Noise(rng) - y) * 0.03f; d[i] += y * (0.5f + 0.15f * Mathf.Sin(t * 2.3f)); } for (int k = 0; k < 70; k++) { float t = (float)rng.NextDouble() * 5.9f; NoiseBurst(d, r, rng, t, 0.03f, 0.25f + (float)rng.NextDouble() * 0.5f, 0.0005f, 0.006f, 0.7f); } return d; });
                 // Chapter VII: the owl is synthesised (a tawny owl's soft hoo... hoo-hoo-hooo); the rest are recordings, these the fallbacks
                 case SfxKind.Owl: return Make("sfx_owl", 2.4f, (d, r, rng) => { Tone(d, r, 0f, 0.55f, 410f, 0.4f, 0.08f, 0.3f, 0, -0.05f); Tone(d, r, 0.95f, 0.18f, 400f, 0.25f, 0.03f, 0.1f); Tone(d, r, 1.2f, 1.1f, 405f, 0.38f, 0.05f, 0.7f, 0, -0.08f); Tone(d, r, 1.2f, 1.1f, 810f, 0.05f, 0.05f, 0.7f); return d; });

@@ -19,9 +19,10 @@ namespace Ashvale.Mountain
     public class GuestHearth : MonoBehaviour, IInteractable
     {
         public const string Service = "c8_guest_hearth";
-        // a point is an hour of fire: nine sticks or three pieces of firewood keep the hall warm a whole night (the user,
-        // 2026-11-19; it was 3 sticks or 2 pieces): less, and no bed; that much, and he sleeps as long as he likes
-        public const int StickPoints = 1, FirewoodPoints = 3, NightPoints = 9;
+        // a point is an hour of fire: six sticks or two pieces of firewood keep the hall warm a whole night (the user,
+        // 2026-11-19: "two pieces of firewood are enough to warm the house and sleep in the bed without limits"; it was
+        // nine or three earlier that day): less, and no bed; that much, and he sleeps as long as he likes
+        public const int StickPoints = 1, FirewoodPoints = 3, NightPoints = 6;
 
         /// <summary>The guest house's hearth in this scene.</summary>
         public static GuestHearth Current { get; private set; }

@@ -37,6 +37,11 @@ namespace Ashvale.Tests
             Assert.AreEqual(1f, Ashvale.Dungeon.Trap.MineWarning);
             // 2026-11-19: dark without a light halves the pace; snow greys the sky; the tower's books want the mine's crystals and ghost leavings, not the blue
             Assert.AreEqual(0.5f, DarkSlow.For(true)); Assert.AreEqual(1f, DarkSlow.For(false));
+            // the golem's moods (2026-11-19): whole, cracked from 60 %, breaking from 25 %; the boss bar green -> red
+            Assert.AreEqual(0, GolemSkills.MoodFor(0.9f)); Assert.AreEqual(1, GolemSkills.MoodFor(0.6f)); Assert.AreEqual(2, GolemSkills.MoodFor(0.2f));
+            Assert.Greater(Ashvale.UI.BossBar.ColourFor(1f).g, Ashvale.UI.BossBar.ColourFor(1f).r);
+            Assert.Greater(Ashvale.UI.BossBar.ColourFor(0.05f).r, Ashvale.UI.BossBar.ColourFor(0.05f).g);
+            Assert.IsTrue(MineFeatures.GasClearance >= 1);
             Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Blizzard));
             Assert.AreEqual(0f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Clear));
             foreach (var r in EmberfallCrafts.For(EmberfallCrafts.Mage))

@@ -84,7 +84,8 @@ namespace Ashvale.World
                 foreach (var f in kept) { int hash = f.IndexOf('#'); if (hash > 0) Flags.SetNumber(f.Substring(0, hash), int.Parse(f.Substring(hash + 1))); else Flags.Set(f, true); }
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
-                MineChart = GameStateMapper.RestoreDungeon(snap.mineChart);
+                // (the miner's chart keeps what he drew: what he saw down there he still knows, the user 2026-11-19: "if I died in
+                // the dungeon, the map of where I'd been stays")
                 Expeditions.Clear();   // the mine as it was when he left the village
                 if (snap.expeditionIds != null && snap.expeditions != null)
                     for (int i = 0; i < snap.expeditionIds.Count && i < snap.expeditions.Count; i++)
