@@ -93,7 +93,7 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(0.8f);
             eyes.gameObject.SetActive(true);
             AudioDirector.Play(SfxKind.Whisper, 0.5f, 1.2f, eyes.position);
-            yield return cs.Say("Nyx", N("Hello, farm boy."), nPitch, 0.5f);
+            yield return cs.Say("Nyx", N("Hello, farm {boy}."), nPitch, 0.5f);
             yield return cs.Say(heroName, "Nyx?! How long have you been standing there?", HeroPitch, 0.3f);
             var nyx = Actor("V5_nyx", "Nyx", HomeBase.NyxCorner, Color.white);
             Face(nyx, hero.position);

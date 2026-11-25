@@ -593,7 +593,7 @@ namespace Ashvale.EditorTools
             Wall(new Vector3(-(0.55f + 1.0f), H / 2f, D / 2f + 0.1f), new Vector3(2.0f, H, 0.4f));              // front (+Z), each side of the door
             Wall(new Vector3(0.55f + 1.0f, H / 2f, D / 2f + 0.1f), new Vector3(2.0f, H, 0.4f));
             void In(string n, Vector3 at, float y) { var g = Kit(n, ht, at, y, 1f); if (g != null) g.transform.localPosition = at; }
-            In("FK_HutBed", new Vector3(1.8f, 0.1f, -0.8f), 0f);
+            SolidBed(Kit("FK_HutBed", ht, new Vector3(1.8f, 0.1f, -0.8f), 0f, 1f), new Vector3(1.8f, 0.1f, -0.8f));
             In("FK_HutTable", new Vector3(-0.4f, 0.1f, 0.5f), 0f);
             In("FK_HutShelf", new Vector3(0.4f, 0.1f, -1.75f), 0f);
             In("FK_HutChest", new Vector3(1.9f, 0.1f, 1.3f), 90f);
@@ -639,6 +639,32 @@ namespace Ashvale.EditorTools
             go.transform.localPosition = local; go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); go.transform.localScale = Vector3.one * scale;
             go.isStatic = isStatic;
             return go;
+        }
+
+        /// <summary>A bed one can't walk through (the user, 2026-11-25): a wall box round the frame, sized from the model as
+        /// it lies in the hut. The sleep spot beside it ("Hut Bed") is clicked from a few metres away, so it stays usable.</summary>
+        static void SolidBed(GameObject g, Vector3 local)
+        {
+            if (g == null) return;
+            g.transform.localPosition = local;
+            // the frame's box in the bed's own space (the hut may stand at any yaw, so not the world bounds)
+            bool any = false; var b = new Bounds();
+            foreach (var mf in g.GetComponentsInChildren<MeshFilter>())
+            {
+                if (mf.sharedMesh == null) continue;
+                var mb = mf.sharedMesh.bounds;
+                var m = g.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1)));
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            if (!any) { Solid(g, new Vector3(1.0f, 0.6f, 2.05f)); return; }
+            var block = new GameObject("Block"); block.transform.SetParent(g.transform, false);
+            block.transform.localPosition = b.center;
+            block.layer = wallLayer; block.isStatic = true;
+            block.AddComponent<BoxCollider>().size = b.size;
         }
 
         /// <summary>A box collider standing on the piece's foot (it gets in the way; the NavMesh goes round it).</summary>
@@ -906,7 +932,7 @@ namespace Ashvale.EditorTools
                 N("end", "Go on, then. Mind the passes, and the people on them.", true, new[] { C(F, WildwoodStory.Done) }, Ch("Goodbye, Maren.", null)),
                 N("ready", "Packed? Good. Sit a moment before you go. Where is it you're going, Traveler?", true, new[] { C(F, HamletStory.GearTaken) },
                   Ch("Home. To Ashvale.", "home"), Ch("Not yet.", null)),
-                N("home", "Home. ...After all this? Most men in your boots would want blood.", false, null,
+                N("home", "Home. ...After all this? Most {men} in your boots would want blood.", false, null,
                   Ch("I've had enough adventure for a lifetime. I want my quiet life back.", "way")),
                 N("way", "Then listen. The next stretch is all mountains. The old road would get you there in half the time, but you can't set foot on a road, not with your face on every post from here to the coast. So it's over the Greyspine. Longer. Harder. It'll do you good.", false, null,
                   Ch("Over the mountains, then.", "map")),
@@ -938,7 +964,7 @@ namespace Ashvale.EditorTools
             N("sorry", "Don't be sorry. Be careful.", false, null, Ch("I will.", null)));
 
         static Ashvale.Dialogue.DialogueGraph Thief() => Graph("dlg_ch7_thief",
-            N("hi", "You're him, aren't you? From the posters! I— sorry. I'm Sorrel. I ran from Vellmark when they started hanging pickpockets. They say you walked right out of the Pit.", true, null,
+            N("hi", "You're {him}, aren't you? From the posters! I— sorry. I'm Sorrel. I ran from Vellmark when they started hanging pickpockets. They say you walked right out of the Pit.", true, null,
               Ch("Something like that.", "t2")),
             N("t2", "...I won't tell anyone. Not a soul. Promise.", false, null, Ch("I believe you, Sorrel.", null)));
 

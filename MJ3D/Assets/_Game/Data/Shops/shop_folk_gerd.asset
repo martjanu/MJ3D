@@ -24,25 +24,31 @@ MonoBehaviour:
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
     min: 2
     max: 5
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 62988965f416944418f19efb8a914f40, type: 2}
     min: 2
     max: 5
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: f742a44b7d57c2647a79e30ec475f73f, type: 2}
     min: 2
     max: 5
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
     min: 2
     max: 5
     chance: 1
     always: 1
+    oneOf: 
   refreshDays: 2
+  stockVersion: 0
   repairs: 0

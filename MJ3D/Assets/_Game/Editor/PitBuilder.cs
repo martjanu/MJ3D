@@ -181,7 +181,7 @@ namespace Ashvale.EditorTools
                 N("after", "You brought someone up with you. I can see it in your face. Go — while the two of you still can.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.NyxUp) }),
                 // unfed for a week he grows weak, and dies if nobody feeds him (2026-11-07, the user; PitWorld.CorvinAges)
-                N("weak", "...You. Good. I haven't eaten in days, lad. The slab's no use to an old man; they push me off it. A portion would keep me going.", true,
+                N("weak", "...You. Good. I haven't eaten in days, {lad}. The slab's no use to an old man; they push me off it. A portion would keep me going.", true,
                   new[] { C(ConditionKind.FlagSet, PitStory.MetCorvin), C(ConditionKind.FlagSet, PitStory.CorvinWeakFlag) },
                   Ch("Here. Eat something.", null, null, E(EffectKind.Custom, "corvin_feed")),
                   Ch("That rope on your belt — would you part with it?", "rope", new[] { C(ConditionKind.FlagNotSet, PitStory.GotRope) }),

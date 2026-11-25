@@ -163,6 +163,22 @@ namespace Ashvale.Quests
             }
         }
 
+        /// <summary>A Flag objective undone again (Bram's list: a thing on it sold or dropped, 2026-11-24): its line opens again,
+        /// and a quest that was complete goes back to active.</summary>
+        public void OnKeyCleared(ObjectiveKind kind, string key)
+        {
+            foreach (var q in Snapshot())
+            {
+                if (q.State != QuestState.Active && q.State != QuestState.Complete) continue;
+                for (int i = 0; i < q.Counts.Length; i++)
+                {
+                    var o = q.Def.objectives[i];
+                    if (o.kind == kind && o.key == key && q.Counts[i] > 0) { q.Counts[i] = 0; Changed?.Invoke(q, i); }
+                }
+                Refresh(q);
+            }
+        }
+
         /// <summary>Items changed: re-check Collect objectives.</summary>
         public void OnInventoryChanged() { foreach (var q in Snapshot()) if (q.State == QuestState.Active || q.State == QuestState.Complete) Refresh(q); }
 

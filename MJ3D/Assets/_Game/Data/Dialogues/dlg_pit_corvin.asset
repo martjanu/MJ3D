@@ -33,7 +33,7 @@ MonoBehaviour:
     - kind: 0
       key: ch6_corvin_weak
       value: 0
-    line: ...You. Good. I haven't eaten in days, lad. The slab's no use to an old
+    line: ...You. Good. I haven't eaten in days, {lad}. The slab's no use to an old
       man; they push me off it. A portion would keep me going.
     choices:
     - text: Here. Eat something.

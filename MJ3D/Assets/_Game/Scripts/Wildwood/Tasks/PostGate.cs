@@ -100,7 +100,7 @@ namespace Ashvale.Wildwood
             {
                 said = Time.time + 12f;
                 UIMessageEvent.Show(hunted ? "The bar stays down. Not with the whole road shouting your name."
-                                  : WildTasks.DisguisedNow ? "Gate warden: “What's the hurry? Walk up like a man with nothing to hide.”"
+                                  : WildTasks.DisguisedNow ? World.HeroPronouns.Fill("Gate warden: “What's the hurry? Walk up like a {man} with nothing to hide.”")
                                   : Warden() != null ? "The bar is down, and chained on the far side. Its warden lifts it for his own, and for nobody else."
                                   : "The bar is down and nobody's at it. You could lift it yourself.", new Color(0.9f, 0.88f, 0.75f));
             }

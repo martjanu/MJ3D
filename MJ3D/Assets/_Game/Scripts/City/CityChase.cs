@@ -150,7 +150,7 @@ namespace Ashvale.City
             g.Damageable.Damaged += (r, i) => Angered();
             g.Notice(false);
             guards.Add(g);
-            if (guards.Count == 1 || Random.value < 0.3f) UIMessageEvent.Show(Random.value < 0.5f ? "\"There! Stop him!\"" : "\"This way — he's here!\"", new Color(1f, 0.75f, 0.6f));
+            if (guards.Count == 1 || Random.value < 0.3f) UIMessageEvent.Show(Random.value < 0.5f ? "\"There! Stop {him}!\"" : "\"This way — {he}'s here!\"", new Color(1f, 0.75f, 0.6f));
         }
 
         /// <summary>Hit a guard and the street fills up.</summary>
@@ -158,7 +158,7 @@ namespace Ashvale.City
         {
             angered = Mathf.Min(angered + 1, 4);
             nextSpawn = Time.time;
-            UIMessageEvent.Show("\"He struck a guardsman! More men — MORE MEN!\"", new Color(1f, 0.6f, 0.45f));
+            UIMessageEvent.Show("\"{He} struck a guardsman! More men — MORE MEN!\"", new Color(1f, 0.6f, 0.45f));
         }
 
         IEnumerator Caught()

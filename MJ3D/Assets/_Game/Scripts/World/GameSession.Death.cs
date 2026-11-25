@@ -82,6 +82,7 @@ namespace Ashvale.World
                 var kept = Flags.Starting(Mountain.FellableTree.FlagPrefix, Mountain.TrackTrail.DayPrefix);
                 Flags.Restore(snap.flags);
                 foreach (var f in kept) { int hash = f.IndexOf('#'); if (hash > 0) Flags.SetNumber(f.Substring(0, hash), int.Parse(f.Substring(hash + 1))); else Flags.Set(f, true); }
+                Mountain.YetiLair.UndoUnsafeKill(Flags);   // (killed out there but never got home with it: it's back, 2026-11-24)
                 RestoreQuests(snap);
                 ApplyHeroState(snap);
                 // (the miner's chart keeps what he drew: what he saw down there he still knows, the user 2026-11-19: "if I died in
@@ -104,6 +105,7 @@ namespace Ashvale.World
             // him in, and he wakes on its square the next morning (asked, 2026-11-17: "nothing is lost")
             if (died == GreyspineScene && Flags.Has(Mountain.GreyspineStory.ReachedEmberfall) && !StartedInScene && !Cinematics.CutsceneGallery.Testing)
             {
+                Mountain.YetiLair.UndoUnsafeKill(Flags);   // (a kill not carried home doesn't stand, 2026-11-24)
                 ApplyHeroState(CaptureState());   // (himself as he is: back on his feet, nothing taken)
                 RewindReason = "They found you and carried you in. You wake in Emberfall the next morning, sore but alive.";
                 Clock.SetTotalMinutes(NextMorning(Clock.TotalMinutes));

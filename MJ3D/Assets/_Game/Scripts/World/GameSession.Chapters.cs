@@ -25,8 +25,12 @@ namespace Ashvale.World
         public Pit.PitData PitState { get; set; }
 
         /// <summary>New game from the title screen: name the hero and walk out in front of the guild.</summary>
-        public void BeginNewGame(string heroName)
+        public void BeginNewGame(string heroName) => BeginNewGame(heroName, Player.HeroLooks.Default);
+
+        /// <summary>A new game as this hero (<see cref="Player.HeroLooks"/>, chosen on the title's New Game screen).</summary>
+        public void BeginNewGame(string heroName, int heroLook)
         {
+            SetHeroLook(heroLook);
             HeroName = string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName;
             Epithet = "";   // signed at the Vellmark guild (Chapter V)
             WorldStash.Clear();

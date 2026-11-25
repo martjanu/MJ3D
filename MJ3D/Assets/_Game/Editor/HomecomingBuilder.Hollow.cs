@@ -43,8 +43,8 @@ namespace Ashvale.EditorTools
             var traveller = MakeTraveller();
             var vaelor = Person(TravellerFight.VaelorNpc, "Vaelor", "The Traveller", "V5_c1_aldric", VaelorTalk());
             var her = HerTalk();
-            Person("npc_c9_elin", "Elin", "Stayed behind in Ashvale", "V5_c1_elin", her);
-            Person("npc_c9_lira", "Lira", "Stayed behind in Ashvale", "V5_c1_lira", her);
+            HerDay(Person("npc_c9_elin", "Elin", "Stayed behind in Ashvale", "V5_c1_elin", her));
+            HerDay(Person("npc_c9_lira", "Lira", "Stayed behind in Ashvale", "V5_c1_lira", her));
             AssetDatabase.SaveAssets();
             var paths = new Dictionary<Object, string>();
             foreach (var o in new Object[] { chest, rich, traveller, vaelor }) paths[o] = AssetDatabase.GetAssetPath(o);
@@ -260,17 +260,26 @@ namespace Ashvale.EditorTools
                 N("after2", "Read it when you've a quiet minute. Now — up. She'll be worried.", false, null, Ch("Let's go.", null)));
         }
 
-        /// <summary>Her, at the Hollow's mouth after the meeting (either girl: the lines fit both).</summary>
+        /// <summary>Her, about the town after the meeting (either girl: the lines fit both). She has the shops' keys
+        /// (the user, 2026-11-25): asked, she walks him to the alchemist's or the smithy and serves from behind the counter
+        /// (<see cref="HerErrands"/>).</summary>
         static DialogueGraph HerTalk()
         {
             var F = ConditionKind.FlagSet;
+            var Custom = EffectKind.Custom;
             return Graph("dlg_c9_her",
                 N("back", "You're back! Did you find out who it is?", true, new[] { C(F, HomecomingStory.TalkedToVaelor) },
                   Ch("I did. Come and see.", null)),
-                N("waiting", "Be careful down there. Whatever came up out of it in the spring is still about. I'll be right here.", true, null,
+                N("waiting", "Be careful down there. Whatever came up out of it in the spring is still about. I'll be around the town if you need me.", true, null,
+                  Ch("I need to buy a few things.", "shop"),
                   Ch("What happened to everyone?", "town"),
                   Ch("I'll be back.", null)),
+                N("shop", "The shopkeepers left me their keys. What do you need: the alchemist's, or Garrick's smithy? Come with me.", false, null,
+                  Ch("The alchemist's.", null, null, E(Custom, HerErrands.ToAlchemist)),
+                  Ch("The smithy.", null, null, E(Custom, HerErrands.ToSmith)),
+                  Ch("Nothing, after all.", "waiting")),
                 N("town", "Sent south, to the river towns. The guild went with them, what's left of it. They'll come back when it's safe. If it's ever safe.", false, null,
+                  Ch("I need to buy a few things.", "shop"),
                   Ch("I'll be back.", null)));
         }
     }

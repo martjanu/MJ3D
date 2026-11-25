@@ -364,7 +364,7 @@ def boot(item, m):
             P("shin_dark_" + side, "lowerleg." + side, lambda bm, x=x: [torus(bm, Vector((x, 0.0, 0.155 + 0.07 * k)), 0.135, 0.02, 16, 4) for k in range(3)], m["dark"])
             P("end_" + side, "lowerleg." + side, lambda bm, x=x, s=s: box(bm, Vector((x + s * 0.13, 0.04, 0.3)), (0.03, 0.06, 0.16), rot=(0, s * 0.3, 0)), m["dark"])
         return
-    tall = {"item_sea_boots": 0.46, "item_boarding_boots": 0.42, "item_fur_boots": 0.36, "item_iron_greaves": 0.46, "item_c11_guard_boots": 0.42,
+    tall = {"item_sea_boots": 0.46, "item_boarding_boots": 0.42, "item_fur_boots": 0.36, "item_crampons": 0.36, "item_iron_greaves": 0.46, "item_c11_guard_boots": 0.42,
             "item_c9_deepguard_boots": 0.44, "item_c5_fest_riding_boots": 0.46, "item_furlined_boots": 0.32, "item_leather_boots": 0.28, "item_warden_boots": 0.4, "item_swift_boots": 0.3, "item_soft_slippers": 0.0}[i]
     for s, side in ((1, "l"), (-1, "r")):
         x = s * 0.17
@@ -372,8 +372,14 @@ def boot(item, m):
         P("sole_" + side, "foot." + side, lambda bm, x=x: box(bm, Vector((x, -0.08, 0.012)), (0.26, 0.4, 0.025)), m["dark"] if i != "item_soft_slippers" else m["light"])
         if tall > 0:
             P("shaft_" + side, "lowerleg." + side, lambda bm, x=x: cyl(bm, Vector((x, 0.0, 0.06)), Vector((x, 0.0, tall)), 0.14, 0.15 if i != "item_sea_boots" else 0.17, 16), m["main"])
-            top = m["fur"] if "fur" in i else m["dark"]
-            P("top_" + side, "lowerleg." + side, lambda bm, x=x: torus(bm, Vector((x, 0.0, tall)), 0.15, 0.04 if "fur" not in i else 0.07, 16, 6), top)
+            furry = "fur" in i or i == "item_crampons"
+            top = m["fur"] if furry else m["dark"]
+            P("top_" + side, "lowerleg." + side, lambda bm, x=x, furry=furry: torus(bm, Vector((x, 0.0, tall)), 0.15, 0.04 if not furry else 0.07, 16, 6), top)
+        if i == "item_crampons":   # Chapter VIII (2026-11-25): the fur boots with Odran's crampons riveted under them
+            P("frame_" + side, "foot." + side, lambda bm, x=x: box(bm, Vector((x, -0.08, -0.005)), (0.24, 0.38, 0.02)), m["steel"])
+            P("spikes_" + side, "foot." + side, lambda bm, x=x: [cyl(bm, Vector((x + dx, -0.08 + dy, -0.01)), Vector((x + dx, -0.08 + dy, -0.07)), 0.022, 0.0, 6) for dx in (-0.09, 0.09) for dy in (-0.15, -0.05, 0.05, 0.15)], m["steel"])
+            P("front_" + side, "foot." + side, lambda bm, x=x: [cyl(bm, Vector((x + dx, -0.27, 0.0)), Vector((x + dx, -0.33, -0.04)), 0.02, 0.0, 6) for dx in (-0.05, 0.05)], m["steel"])
+            P("straps_" + side, "foot." + side, lambda bm, x=x: [box(bm, Vector((x, -0.08 + dy, 0.13)), (0.31, 0.05, 0.035)) for dy in (-0.12, 0.06)], m["leather_dark"])
         if i == "item_warden_boots":   # Chapter VII: heavy road boots, nailed soles, an olive turn-down at the knee
             olive = wmat("WG_warden_olive", (0.26, 0.31, 0.15), 0.9)
             P("fold_" + side, "lowerleg." + side, lambda bm, x=x: cyl(bm, Vector((x, 0.0, 0.3)), Vector((x, 0.0, 0.41)), 0.165, 0.175, 16), olive)

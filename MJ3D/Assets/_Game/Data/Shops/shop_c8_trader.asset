@@ -62,12 +62,6 @@ MonoBehaviour:
     chance: 1
     always: 1
     oneOf: 
-  - item: {fileID: 11400000, guid: 7cec3860c6af02b4990e2b66ea280b5b, type: 2}
-    min: 1
-    max: 1
-    chance: 1
-    always: 1
-    oneOf: 
   - item: {fileID: 11400000, guid: be98eb896b9c6fc48b1200b3aa95dc01, type: 2}
     min: 6
     max: 12
@@ -104,18 +98,6 @@ MonoBehaviour:
     chance: 1
     always: 1
     oneOf: 
-  - item: {fileID: 11400000, guid: 9812325c5d91b8d4a82e4e3177c3eeae, type: 2}
-    min: 1
-    max: 1
-    chance: 1
-    always: 0
-    oneOf: wool
-  - item: {fileID: 11400000, guid: 6c3c021a5250963449007fae9a1fd00c, type: 2}
-    min: 1
-    max: 1
-    chance: 1
-    always: 0
-    oneOf: wool
   - item: {fileID: 11400000, guid: b1e8eb94bffe3c94aa887945dddfc488, type: 2}
     min: 1
     max: 2

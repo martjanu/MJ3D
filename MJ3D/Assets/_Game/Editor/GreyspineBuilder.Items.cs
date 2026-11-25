@@ -11,6 +11,7 @@ namespace Ashvale.EditorTools
     {
         const string ItemDir = "Assets/_Game/Data/Items/Greyspine";
         public const string FlintItem = "item_flint";
+        public const string CaveFishRaw = "item_c8_cave_fish_raw", CaveFishCooked = "item_c8_cave_fish_cooked";
 
         static ItemDefinition Item(string id, string name, string desc, ItemCategory cat, string icon, Color c, int value, float weight, int stack)
         {
@@ -64,6 +65,13 @@ namespace Ashvale.EditorTools
             Item(EmberfallCrafts.CrystalShard, "Violet Crystal Shard", "A sliver of the bad crystal the government mined out. It hums faintly and stings the skin. The mages pay for it.", M, "item_glow_crystal", new Color(0.62f, 0.3f, 0.85f), 25, 0.3f, 10);
             Item(EmberfallCrafts.BlueCrystal, "Blue Cave Crystal", "A clean blue crystal from caves the mine never reached. The mages prize it. Light as a feather; you keep it close.", M, "item_glow_crystal", new Color(0.4f, 0.65f, 1f), 35, 0.02f, 10);   // (light, and kept: 2026-11-18)
             Item(GlowcapPatch.Item, "Glowcap", "A cap of the pale fungus that grows in the mine's grottos. It glows a soft blue-green, even picked. The tower pays for them.", M, GlowcapPatch.Item, new Color(0.55f, 0.95f, 0.9f), 18, 0.1f, 30);   // (18 g since 2026-11-17: "too cheap" next to pelts and wood)   // (picked by hand, 2026-11-17)
+            // the blind fish of the cave river are food (the user, 2026-11-24): raw, cook it at a fire like the trout
+            var caveFishCooked = Item(CaveFishCooked, "Cooked Cave Fish", "A pale cave fish done over the fire. Soft, white and a little sweet. Better than it looks.",
+                 ItemCategory.Consumable, CaveFishCooked, new Color(0.9f, 0.8f, 0.62f), 6, 0.3f, 100);
+            caveFishCooked.restoreHunger = 0.22f; EditorUtility.SetDirty(caveFishCooked);
+            var caveFishRaw = Item(CaveFishRaw, "Raw Cave Fish", "A blind white fish from the river under the mountain, no eyes at all. Cook it at a fire before you eat it.",
+                 M, CaveFishRaw, new Color(0.84f, 0.87f, 0.93f), 3, 0.4f, 20);
+            caveFishRaw.cooksInto = caveFishCooked; EditorUtility.SetDirty(caveFishRaw);
             Item(EmberfallCrafts.Glowstone, "Glowstone", "A lump of rock that glows a soft blue-white on its own.", M, "item_glow_crystal", new Color(0.6f, 0.9f, 1f), 18, 0.8f, 10);
 
             ItemDefinition Wear(string id, string name, string desc, EquipSlot slot, string icon, Color c, int value, float cold, float armor, bool storm = false)
@@ -79,7 +87,9 @@ namespace Ashvale.EditorTools
             Wear(EmberfallCrafts.FurTrousers, "Fur Trousers", "Wolf fur over a fleece lining, from waist to boot. The wind can't get up your legs.", EquipSlot.Legs, "item_c8_fur_trousers", new Color(0.6f, 0.52f, 0.42f), 70, 0.12f, 2f);   // (the legs' slot, 2026-11-19)
             Wear(EmberfallCrafts.FurBoots, "Fur Boots", "Fleece-lined to the calf. Dry feet are live feet.", EquipSlot.Boots, "item_furlined_boots", new Color(0.62f, 0.5f, 0.38f), 60, 0.12f, 2f);
             Wear(EmberfallCrafts.FurCloak, "Fur Cloak", "Bear hide with a wolf-fur hood. Sees you through most mountain nights.", EquipSlot.Chest, "item_fur_cloak", new Color(0.45f, 0.34f, 0.24f), 160, 0.3f, 4f);
-            Wear(EmberfallCrafts.YetiCloak, "Yeti-Fur Cloak", "Long grey-white hair over a bear's hide. The warmest thing in the Greyspine.", EquipSlot.Chest, "item_fur_cloak", new Color(0.86f, 0.88f, 0.92f), 400, 0.48f, 6f);
+            // (trousers since 2026-11-24, the user: "it's like trousers: a trousers icon and name, not a cloak"; the id stays
+            // item_yeti_cloak for the saves. The warmest legs on the mountain: more than the fur trousers' 0.12.)
+            Wear(EmberfallCrafts.YetiCloak, "Yeti-Fur Trousers", "Long grey-white hair over a bear's hide, waist to boot. Nothing in the Greyspine keeps your legs warmer.", EquipSlot.Legs, "item_yeti_cloak", new Color(0.86f, 0.88f, 0.92f), 400, 0.2f, 4f);
             Wear(EmberfallCrafts.WoolCap, "Wool Cap", "Knitted, a little thin. Better than nothing.", EquipSlot.Helmet, "item_leather_cap", new Color(0.55f, 0.24f, 0.2f), 40, 0.05f, 0.5f);
             Wear(EmberfallCrafts.WoolCloak, "Wool Cloak", "A plain wool cloak. It keeps a little warmth in, until the wind finds it.", EquipSlot.Chest, "item_wool_cloak", new Color(0.4f, 0.38f, 0.42f), 120, 0.12f, 1f);   // (120: bought, 300 g, dearer than the pelts and fee of a fur cloak; 2026-11-18)
             Wear(EmberfallCrafts.Goggles, "Snow Goggles", "Silver rims, smoked glass. You see further in a blizzard and the snow can't blind you.", EquipSlot.Face, "item_sand_goggles", new Color(0.75f, 0.78f, 0.82f), 70, 0.02f, 0f, true);
@@ -96,7 +106,8 @@ namespace Ashvale.EditorTools
                 d.travelGear = true; EditorUtility.SetDirty(d); return d;
             }
             Gear(EmberfallCrafts.IceAxe, "Ice Axe", "A short haft with a pick and an adze. With it you can climb ice walls.", "item_boarding_axe", new Color(0.6f, 0.62f, 0.66f), 90, 1.2f);
-            Gear(EmberfallCrafts.Crampons, "Crampons", "Iron spikes strapped under your boots. Ice won't throw you any more.", "item_boarding_boots", new Color(0.55f, 0.56f, 0.6f), 90, 1f);
+            // the fur boots with Odran's spikes riveted on (2026-11-25): worn on the feet, as warm as the fur boots
+            Wear(EmberfallCrafts.Crampons, "Fur Boots with Crampons", "Your fur boots with iron spikes riveted under the soles. As warm as ever, and the ice won't throw you any more.", EquipSlot.Boots, "item_crampons", new Color(0.62f, 0.52f, 0.42f), 150, 0.12f, 2.5f);
             Gear(EmberfallCrafts.Rope, "Climbing Rope", "Thirty fathoms of braided hide. Lets you get down drops and through the places a rope opens.", "item_sunpriest_rope", new Color(0.62f, 0.5f, 0.34f), 70, 2f);
             Gear(EmberfallCrafts.Pitons, "Pitons", "Iron pegs to hammer into the rock and hang a rope from.", "item_iron_ore", new Color(0.6f, 0.6f, 0.62f), 60, 0.8f);
             Gear(EmberfallCrafts.MineChartItem, "Miner's Chart", "A scraped hide on a board, charcoal and a little compass. Carry it in the old mine and you draw each tunnel as you walk it; Tab to look.", "item_saltreach_sketch", new Color(0.72f, 0.62f, 0.45f), 50, 0.5f);

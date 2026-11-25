@@ -215,7 +215,7 @@ namespace Ashvale.Wildwood
                     Ai.Passive = true;   // walking back he looks with his own eyes again (not "anyone in range")
                     Ai.GiveUp();
                     string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
-                    UIMessageEvent.Show(who + ": “Lost him... He can't have gone far.”", new Color(0.9f, 0.8f, 0.6f));
+                    UIMessageEvent.Show(who + World.HeroPronouns.Fill(": “Lost {him}... {He} can't have gone far.”"), new Color(0.9f, 0.8f, 0.6f));
                 }
                 return;
             }
@@ -286,7 +286,7 @@ namespace Ashvale.Wildwood
             {
                 blockedSaid = Time.time + 25f;
                 string who = Ai.Definition.displayName;
-                UIMessageEvent.Show(who + ": “He's on the far side! Round the other way — cut him off!”", new Color(1f, 0.7f, 0.5f));
+                UIMessageEvent.Show(who + World.HeroPronouns.Fill(": “{He}'s on the far side! Round the other way — cut {him} off!”"), new Color(1f, 0.7f, 0.5f));
             }
             return true;
         }
@@ -302,7 +302,7 @@ namespace Ashvale.Wildwood
             {
                 Ai.Passive = true; Ai.GiveUp(); Spotted = false; Awareness = 0.4f;
                 string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
-                if (Kind != HunterKind.Hound) UIMessageEvent.Show(who + ": “Not in there. The bog can have him.”", new Color(0.9f, 0.8f, 0.6f));
+                if (Kind != HunterKind.Hound) UIMessageEvent.Show(who + World.HeroPronouns.Fill(": “Not in there. The bog can have {him}.”"), new Color(0.9f, 0.8f, 0.6f));
             }
             // back toward the nearest firm ground: south of the belt or north of it, whichever is nearer
             float toZ = p.y - WildwoodMap.BogSouth < WildwoodMap.BogNorth - p.y ? WildwoodMap.BogSouth - 8f : WildwoodMap.BogNorth + 8f;
@@ -512,7 +512,7 @@ namespace Ashvale.Wildwood
             {
                 shoutedInFire = true;
                 string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
-                UIMessageEvent.Show(who + ": “There — the Traveler! ...Forget him, the fire's coming! RUN!”", new Color(1f, 0.7f, 0.45f));
+                UIMessageEvent.Show(who + World.HeroPronouns.Fill(": “There — the Traveler! ...Forget {him}, the fire's coming! RUN!”"), new Color(1f, 0.7f, 0.45f));
             }
         }
 
@@ -571,9 +571,9 @@ namespace Ashvale.Wildwood
         {
             string who = Ai.Definition != null ? Ai.Definition.displayName : "Someone";
             string[] lines = fleeing
-                ? new[] { "It's him — the one on the posters! Guards! GUARDS!", "Murderer! He's here! Help!", "It's the Traveler! Run!" }
-                : new[] { "There! In the trees — that's him!", "Over here! I've got him!", "Wanted man! Take him!", "It's " + World.HeroEpithet.Lower + "! Take him!" };
-            return who + ": “" + lines[Random.Range(0, lines.Length)] + "”";
+                ? new[] { "It's {him} — the one on the posters! Guards! GUARDS!", "Murderer! {He}'s here! Help!", "It's the Traveler! Run!" }
+                : new[] { "There! In the trees — that's {him}!", "Over here! I've got {him}!", "Wanted {man}! Take {him}!", "It's " + World.HeroEpithet.Lower + "! Take {him}!" };
+            return who + ": “" + World.HeroPronouns.Fill(lines[Random.Range(0, lines.Length)]) + "”";
         }
 
         /// <summary>A body of his own kind in his cone: found once (the whole wood hears of it).</summary>
@@ -593,7 +593,7 @@ namespace Ashvale.Wildwood
                 if (wm != null) wm.ReportBodyFound();
                 Awareness = Mathf.Max(Awareness, 0.6f); lookAt = bp; lookTimer = 3f;
                 string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
-                UIMessageEvent.Show(who + ": “" + (b.KnockedOut ? "Someone's down — he's close! Search the brush!" : "Gods, he's dead. Find the one who did this!") + "”", new Color(1f, 0.7f, 0.5f));
+                UIMessageEvent.Show(who + ": “" + (b.KnockedOut ? World.HeroPronouns.Fill("Someone's down — {he}'s close! Search the brush!") : "Gods, he's dead. Find the one who did this!") + "”", new Color(1f, 0.7f, 0.5f));
                 return;
             }
         }
@@ -691,7 +691,7 @@ namespace Ashvale.Wildwood
                 wm.Search.Add(wm.Tuning.wakeShout);
                 wm.Persist();
                 string who = Ai.Definition != null ? Ai.Definition.displayName : "A hunter";
-                UIMessageEvent.Show(who + ": “He was here! He's still close — after him!”", new Color(1f, 0.6f, 0.45f));
+                UIMessageEvent.Show(who + World.HeroPronouns.Fill(": “{He} was here! {He}'s still close — after {him}!”"), new Color(1f, 0.6f, 0.45f));
                 lookAt = hero.transform.position; lookTimer = 3f;
             }
         }

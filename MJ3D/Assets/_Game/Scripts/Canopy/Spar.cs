@@ -33,7 +33,7 @@ namespace Ashvale.Canopy
         /// <paramref name="day"/> the game day, <paramref name="lastDay"/> the day they last sparred (0 = never).</summary>
         public static string Refusal(string npc, float hour, int day, int lastDay, int phase, bool emberTried)
         {
-            if (lastDay == day) return npc == CanopyStory.Ezra ? "Ezra: “Once a day, farm boy. My knees aren't what they were. Tomorrow.”"
+            if (lastDay == day) return npc == CanopyStory.Ezra ? "Ezra: “Once a day, farm {boy}. My knees aren't what they were. Tomorrow.”"
                                      : npc == CanopyStory.Nyx ? "Nyx: “Tomorrow.”" : "Vaelor: “Once is enough for one day. Tomorrow.”";
             if (npc == CanopyStory.Ezra)
             {

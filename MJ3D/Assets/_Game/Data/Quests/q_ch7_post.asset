@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'One bridge crosses the Cleft, and the road wardens hold it: a bar
     across its far end, lifted only for their own. Take a warden down where the others
     can''t see (a blow from behind knocks him out; or kill him), search him for his
-    cap, tabard, gloves and boots, put them on, and walk up to the bar like a man
+    cap, tabard, gloves and boots, put them on, and walk up to the bar like a {man}
     with nothing to hide.'
   main: 1
   giver: 

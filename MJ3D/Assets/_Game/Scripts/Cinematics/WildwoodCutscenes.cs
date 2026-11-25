@@ -301,9 +301,9 @@ namespace Ashvale.Cinematics
             yield return cs.Title("Wanted", "Every road. Every post.", 1.2f);
             // from beside the board: the readers' faces, the notice, the warden behind them
             StartCoroutine(cs.Shot(() => p + front * 4.2f + side * 4.6f + Up(2.2f), () => p + front * 3.8f + side * 4.0f + Up(2.0f), () => p + front * 0.8f + Up(1.2f), () => p + front * 1.0f + Up(1.2f), 42f, 40f, 6f, 0.003f));
-            yield return cs.Say("Traveller", N("{Epithet}? Five hundred crowns, for one man..."), 1.05f, 0.6f);
-            yield return cs.Say("Villager", "They say he walked the Governor's killer out of his chains with his own hands.", 0.95f, 0.6f);
-            yield return cs.Say("Road Warden", "Move along. And keep your eyes open: he's out here somewhere, and the Shadow with him.", 0.85f, 1.0f);
+            yield return cs.Say("Traveller", N("{Epithet}? Five hundred crowns, for one {man}..."), 1.05f, 0.6f);
+            yield return cs.Say("Villager", N("They say {he} walked the Governor's killer out of his chains with {his} own hands."), 0.95f, 0.6f);
+            yield return cs.Say("Road Warden", N("Move along. And keep your eyes open: {he}'s out here somewhere, and the Shadow with {him}."), 0.85f, 1.0f);
             yield return cs.Fade(Color.black, 1f, 1.2f);
         }
 
@@ -539,9 +539,9 @@ namespace Ashvale.Cinematics
             Player.AnimCue.Fire(varek, "SitFloor", "Sit");
             StartCoroutine(cs.Shot(() => varek.position + new Vector3(2.6f, 1.7f, 4.2f), () => varek.position + new Vector3(2.2f, 1.6f, 3.6f), () => varek.position + Up(1.0f), () => varek.position + Up(1.1f), 38f, 35f, 7f, 0.003f));
             string[] lines = ForRegion == WildwoodStory.Pines
-                ? new[] { "A man's weight, going north. He stopped here to listen... and here he ran.", "He's learning, Ash. Good. I like it when they learn." }
+                ? new[] { N("A {man}'s weight, going north. {He} stopped here to listen... and here {he} ran."), N("{He}'s learning, Ash. Good. I like it when they learn.") }
                 : ForRegion == WildwoodStory.Marsh
-                ? new[] { "Into the water. Clever. The dog loses him in water.", "But you can't walk a fen without bending the reeds. North-east, still." }
+                ? new[] { N("Into the water. Clever. The dog loses {him} in water."), "But you can't walk a fen without bending the reeds. North-east, still." }
                 : new[] { "The old wood. Nobody walks into the old wood unless they're going somewhere.", N("Where are you going, {epithet}? ...We'll see.") };
             yield return cs.Say("Varek Thorne", lines[0], VarekPitch, 0.6f);
             AudioDirector.Play(SfxKind.VoiceU, 0.4f, 0.6f, dog.position);   // the dog whines
@@ -584,9 +584,9 @@ namespace Ashvale.Cinematics
             // from behind him, low in the reeds, the party's torches out ahead
             StartCoroutine(cs.Shot(() => hero.position - toCamp * 2.4f + side * 1.2f + Up(1.4f), () => hero.position - toCamp * 1.8f + side * 1.0f + Up(1.3f), () => c + Up(1.2f), () => c + Up(1.2f), 38f, 34f, 6f, 0.003f));
             yield return Cutscene.Wait(1.2f);
-            yield return cs.Say("Road Warden", "I'm telling you, he went east. Across the water.", 0.85f, 0.4f);
+            yield return cs.Say("Road Warden", N("I'm telling you, {he} went east. Across the water."), 0.85f, 0.4f);
             StartCoroutine(cs.Shot(() => c + side * 6f + toCamp * -3f + Up(2f), () => c + side * 5f + toCamp * -2.5f + Up(1.8f), () => c + Up(1.3f), () => c + Up(1.3f), 40f, 38f, 8f, 0.002f));
-            yield return cs.Say("Tracker", "East is bog up to your neck. The dog had him going north.", 1.0f, 0.4f);
+            yield return cs.Say("Tracker", N("East is bog up to your neck. The dog had {him} going north."), 1.0f, 0.4f);
             yield return cs.Say("Village Volunteer", "Can we argue somewhere drier? My boots are full of the fen.", 1.1f, 0.4f);
             var ganim = Anim(guard); if (ganim != null) ganim.SetTrigger("Attack");   // he waves the torch at the north
             yield return cs.Say("Road Warden", "You want north? Then go north, and take your mangy—", 0.85f, 0.1f);

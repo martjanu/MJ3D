@@ -20,6 +20,9 @@ namespace Ashvale.Save
         /// <summary>The hero's epithet word, signed at the Vellmark guild ("Wolf" = "the Wolf"). Empty in old saves and
         /// before the guild (<see cref="World.HeroEpithet"/>).</summary>
         public string heroEpithet;
+        /// <summary>Which of the ten heroes was chosen at New Game (<see cref="Player.HeroLooks"/>: 0–4 men, 5–9 women).
+        /// 0 in old saves = the hero as he always was (backlog 1, 2026-11-25).</summary>
+        public int heroLook;
         public string scene;
         /// <summary>Dungeon floor the hero is on (0 = not in the dungeon).</summary>
         public int floor;

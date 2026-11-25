@@ -52,7 +52,7 @@ namespace Ashvale.Tests
             }
             Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(21f)); Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(23.9f)); Assert.IsTrue(Ashvale.Mountain.HomeLife.LampLit(6.5f));
             Assert.IsFalse(Ashvale.Mountain.HomeLife.LampLit(12f));
-            Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(22f, true)); Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(13f, true));
+            Assert.IsFalse(Ashvale.Mountain.HomeLife.Heard(22f, true)); Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(18f, true));   // (gone to bed from 20:00, 2026-11-24) Assert.IsTrue(Ashvale.Mountain.HomeLife.Heard(13f, true));
             Assert.IsFalse(Ashvale.Mountain.HomeLife.Heard(22f, false));
         }
 

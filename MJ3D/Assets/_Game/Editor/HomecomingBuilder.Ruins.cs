@@ -14,7 +14,8 @@ namespace Ashvale.EditorTools
     /// Chapter IX's Ashvale (build plan step 4): Scenes/Chapter9 Ashvale/AshvaleRuins.unity, made from a copy of Chapter
     /// I's Town scene. Everyone gone (no residents, no trade); some houses fallen in (broken walls, burnt beams, rubble,
     /// a thread of smoke), the standing ones scorched; food, water, potions and torches to find; the Hollow's mouth
-    /// half buried but open (once she has sent him down); the south gate shut behind him. The scene's manager is
+    /// half buried but open (once she has sent him down); the south gate broken open, a stretch of the road outside it
+    /// to walk in by (HomecomingBuilder.RuinsHer.cs, with her places and the counters she keeps). The scene's manager is
     /// <see cref="AshvaleRuins"/>. Menu "Ashvale/Chapter 9/Build Ashvale in ruins (scene)".
     /// </summary>
     public static partial class HomecomingBuilder
@@ -99,13 +100,8 @@ namespace Ashvale.EditorTools
                     Kit(i % 2 == 0 ? "FK_Boulder" : "FK_RockB", ruins, p, i * 51f, 0.8f + (i % 3) * 0.2f, true);
                 }
             }
-            // the south gate: the way he came; nothing back that way now
-            var gate = town.Find("South Gate");
-            if (gate != null)
-            {
-                var door = gate.GetComponentInChildren<Doorway>();
-                if (door != null) { door.kind = Doorway.Kind.Message; door.message = "Nothing back that way now but two days of road and the people looking for you."; EditorUtility.SetDirty(door); }
-            }
+            // the south gate: broken open, the road he walks in by (and nothing back that way now)
+            SouthRoad(town, ruins);
 
             // what's left to take: food, water, potions, torches
             Stash(ruins, "c9_ashvale_inn", new Vector3(20f, 0f, 5.5f), new[] { "item_bread", "item_waterskin", "item_cooked_meat" }, new[] { 3, 2, 2 }, 0);
@@ -117,12 +113,17 @@ namespace Ashvale.EditorTools
             var mgrGo = new GameObject("Ashvale In Ruins");
             var mgr = mgrGo.AddComponent<AshvaleRuins>();
             var her = new GameObject("Her Spot").transform; her.SetParent(mgrGo.transform, false);
-            her.position = new Vector3(23f, 0f, 25f);
-            her.rotation = Quaternion.LookRotation(new Vector3(-0.45f, 0f, -1f));
+            her.position = HerRoadAt;   // on the road inside the gate until they meet (the user, 2026-11-25)
+            her.rotation = Quaternion.LookRotation(GateLineAt - HerRoadAt);
             var so = new SerializedObject(mgr);
             so.FindProperty("elin").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/_Game/Data/Npcs/npc_c9_elin.asset");
             so.FindProperty("lira").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/_Game/Data/Npcs/npc_c9_lira.asset");
             so.FindProperty("herSpot").objectReferenceValue = her;
+            var mouthSpot = new GameObject("Hollow Mouth").transform; mouthSpot.SetParent(mgrGo.transform, false);
+            mouthSpot.position = new Vector3(23f, 0f, 25f); mouthSpot.rotation = Quaternion.LookRotation(new Vector3(-0.45f, 0f, -1f));
+            so.FindProperty("hollowSpot").objectReferenceValue = mouthSpot;
+            var line = new GameObject("Gate Line").transform; line.SetParent(mgrGo.transform, false); line.position = GateLineAt;
+            so.FindProperty("gateLine").objectReferenceValue = line;
             // the betrayal and the assault
             so.FindProperty("vaelor").objectReferenceValue = AssetDatabase.LoadAssetAtPath<NpcDefinition>("Assets/_Game/Data/Npcs/" + TravellerFight.VaelorNpc + ".asset");
             so.FindProperty("enemyPrefab").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AI.EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
@@ -154,13 +155,17 @@ namespace Ashvale.EditorTools
                 }
             var sp = new GameObject("Spawn - " + HomecomingStory.ArriveFromRoad).AddComponent<SpawnPoint>();
             sp.id = HomecomingStory.ArriveFromRoad; sp.transform.SetParent(mgrGo.transform, false);
-            sp.transform.position = new Vector3(24f, 0.1f, -37f); sp.transform.rotation = Quaternion.Euler(0f, -10f, 0f);
+            sp.transform.position = RoadArrivalAt; sp.transform.rotation = Quaternion.identity;   // outside the gate, facing it
             var gsp = new GameObject("Spawn - gallery_ashvale_ruins").AddComponent<SpawnPoint>();
             gsp.id = "gallery_ashvale_ruins"; gsp.transform.SetParent(mgrGo.transform, false);
             gsp.transform.position = new Vector3(20f, 0.1f, 18f);
 
             // the interiors: Ashvale's own furniture (copied in from Town), damaged (the interiors audit, 2026-11-09)
+            // her day's places first (the debris keeps clear of her spots and her bedroll)
+            HerPlaces(mgrGo.transform, buildings);
             Debug.Log("[Ruins] " + AshvaleRuinsDamage.Run());
+            // the two counters left standing: hers to open (after the damage, which keeps clear of the service points)
+            KeepCounters(buildings);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, RuinsPath);

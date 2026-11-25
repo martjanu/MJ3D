@@ -85,7 +85,7 @@ namespace Ashvale.Cinematics
             yield return Cutscene.Wait(1.6f);
             AudioDirector.Play(SfxKind.Rumble, 0.6f, 1.1f, at + Vector3.down * 10f);
             cs.Shake(0.25f);
-            yield return cs.Say("Ezra", "...That's him. Under the street. Noisy little farm boy.", 0.82f, 0.8f);
+            yield return cs.Say("Ezra", N("...That's {him}. Under the street. Noisy little farm {boy}."), 0.82f, 0.8f);
             StartCoroutine(cs.Shot(() => at + Up(1.6f), () => at + Up(1.7f), () => nyx.position + Up(1.4f), () => nyx.position + Up(1.4f), 22f, 14f, 5f, 0.001f));
             yield return Cutscene.Wait(1.4f);
             var a = Anim(nyx); if (a != null) a.SetTrigger("Interact");

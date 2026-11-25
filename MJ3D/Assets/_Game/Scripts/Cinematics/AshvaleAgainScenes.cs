@@ -32,10 +32,10 @@ namespace Ashvale.Cinematics
             yield return cs.Fade(Color.black, 1f, 1f);
         }
 
-        protected override void Finish() => Core.UIMessageEvent.Show("Look around. Someone might still be here — try the way to the Hollow.", new Color(0.95f, 0.85f, 0.6f));
+        protected override void Finish() => Core.UIMessageEvent.Show("Look around. Someone might still be here.", new Color(0.95f, 0.85f, 0.6f));
     }
 
-    /// <summary>She's at the Hollow's mouth (Elin or Lira): he's very glad to see her; the monsters came up out of the
+    /// <summary>She's on the road into town (Elin or Lira; at the Hollow's mouth before 2026-11-25): he's very glad to see her; the monsters came up out of the
     /// Hollow, everyone else was sent away, she stayed to finish something; someone's been digging at the bottom.</summary>
     public class MeetHerScene : WildScene
     {

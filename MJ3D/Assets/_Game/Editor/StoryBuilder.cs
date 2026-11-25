@@ -306,7 +306,7 @@ namespace Ashvale.EditorTools
                 "There you are. Put the drink down. No, mine. Come outside with me, I want you to see something.",
                 Choice("Follow him outside.", "", null, Fx(EffectKind.PlayCutscene, "rune", 0))));
             mine.Add(Node("story_rune_hint", true, new[] { m3, noRune },
-                "That pale traveller by the fire keeps asking about you. Aldric, he calls himself. Help the man out, lad. Strangers remember favours, and you'll want every favour you can get before the fifth floor.",
+                "That pale traveller by the fire keeps asking about you. Aldric, he calls himself. Help the man out, {lad}. Strangers remember favours, and you'll want every favour you can get before the fifth floor.",
                 Choice("I'll talk to him.", "")));
             // the Letter of Trust: Fennick's tale
             var active = new DialogueCondition { kind = ConditionKind.QuestState, key = QTrust, value = (int)QuestState.Active };
@@ -320,7 +320,7 @@ namespace Ashvale.EditorTools
                 "A Queen. Brannoc's old nest on the fifth floor had one egg left, and it hatched. Corwin went down with a torch and his old sword and said he'd be back for supper. I kept his chair warm. I'm still keeping it warm.",
                 Choice("I'm sorry.", "story_tale3")));
             mine.Add(Node("story_tale3", false, null,
-                "Don't be sorry. Be careful. Fire, lad. She hates fire. And if you ever find his cloak down there... bring me back a scrap of it. There. You listened. That's more than most. My name's on your letter.",
+                "Don't be sorry. Be careful. Fire, {lad}. She hates fire. And if you ever find his cloak down there... bring me back a scrap of it. There. You listened. That's more than most. My name's on your letter.",
                 Choice("Thank you, Fennick.", "", null, Fx(EffectKind.SetFlag, TrustFennick, 0))));
             g.nodes = Merge(g.nodes, mine, front: true);
             EditorUtility.SetDirty(g);

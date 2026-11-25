@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: item_yeti_cloak
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_yeti_cloak
-  displayName: Yeti-Fur Cloak
-  description: Long grey-white hair over a bear's hide. The warmest thing in the
-    Greyspine.
+  displayName: Yeti-Fur Trousers
+  description: Long grey-white hair over a bear's hide, waist to boot. Nothing in
+    the Greyspine keeps your legs warmer.
   shortLabel: IT
-  icon: {fileID: 21300000, guid: 2fbacc231861b534a915078b5bdea7b5, type: 3}
+  icon: {fileID: 21300000, guid: 89a2d515b6e0986458f79ce5ecf581e8, type: 3}
   iconColor: {r: 0.86, g: 0.88, b: 0.92, a: 1}
   category: 1
-  slot: 4
+  slot: 10
   weight: 1
   value: 400
   maxStack: 1
@@ -38,7 +38,7 @@ MonoBehaviour:
   bleedChance: 0
   bleedPerSecond: 0
   bleedSeconds: 0
-  armor: 6
+  armor: 4
   maxDurability: 100
   restoreHealth: 0
   restoreMana: 0
@@ -60,7 +60,7 @@ MonoBehaviour:
   bagWeightFactor: 1
   bagNoGear: 0
   heatProtection: 0
-  coldProtection: 0.48
+  coldProtection: 0.2
   travelGear: 0
   stormProtection: 0
   restoreWater: 0

@@ -14,6 +14,10 @@ namespace Ashvale.Mountain
     public class HomeLife : MonoBehaviour
     {
         public const float QuietFrom = 0f, QuietUntil = 6f, LampFrom = 16.5f, MorningLampUntil = 8f;
+        /// <summary>From this hour whoever is at home has gone to bed: no voice through the wall till <see cref="QuietUntil"/>
+        /// (the user, 2026-11-24: "people make no sound at night till 6 once they've gone to sleep: I hear laughing").
+        /// Everyone's home hour in Emberfall is 20:00 or later; the mage's tower, home from 17:00, talks till then.</summary>
+        public const float AsleepFrom = 20f;
         const float HearWithin = 13f;
 
         public Light lamp;
@@ -24,7 +28,7 @@ namespace Ashvale.Mountain
         /// <summary>Is the window lit at this hour? (Never in the quiet hours; in the evening, and at first light.)</summary>
         public static bool LampLit(float hour) => !Quiet(hour) && (hour >= LampFrom || hour < MorningLampUntil);
         /// <summary>Can the people indoors be heard at this hour?</summary>
-        public static bool Heard(float hour, bool someoneHome) => someoneHome && !Quiet(hour);
+        public static bool Heard(float hour, bool someoneHome) => someoneHome && !Quiet(hour) && hour < AsleepFrom;
 
         void Update()
         {

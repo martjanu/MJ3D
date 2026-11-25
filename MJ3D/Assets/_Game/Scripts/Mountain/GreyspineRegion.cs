@@ -11,7 +11,8 @@ namespace Ashvale.Mountain
     {
         [Range(1, 4)] public int index = 1;
         /// <summary>Where he arrives: [0] coming up from below (or the chapter's start), [1] coming back down from above;
-        /// the Snowfields also [2] out of the mine's mouth, [3] out of the lake below the waterfall.</summary>
+        /// the Snowfields also [2] out of the mine's mouth, [3] out of the lake below the waterfall
+        /// (the Foothills' own [3] since 2026-11-24).</summary>
         public Transform[] entries = new Transform[2];
         public float[] entryYaws = new float[2];
     }

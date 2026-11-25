@@ -26,6 +26,7 @@ namespace Ashvale.Audio
             foreach (var n in NpcBrain.All)
             {
                 if (n == null || !n.isActiveAndEnabled || n.Talking) continue;
+                if (n.Inside || n.Asleep) continue;   // (indoors or in bed: no laugh out of nowhere in the night street, 2026-11-24)
                 if ((n.transform.position - at).sqrMagnitude > Near * Near) continue;
                 if (Random.Range(0, ++seen) == 0) pick = n;   // any one of them, evenly
             }

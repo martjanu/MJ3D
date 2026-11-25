@@ -8,8 +8,8 @@ namespace Ashvale.Mountain
 {
     /// <summary>
     /// The end of the caves (Chapter VIII): the underground river pours over a lip into the dark. Jump into its current
-    /// and it carries you out — down through the mountain and out into the lake below Emberfall, soaked to the bone
-    /// (the Snowfields, entry 3).
+    /// and it carries you out — down through the mountain and out into the lake at the foot of the mountain, soaked to the
+    /// bone (the Foothills, entry 3, since 2026-11-24; it was below Emberfall).
     /// </summary>
     public class WaterfallExit : MonoBehaviour, IInteractable
     {

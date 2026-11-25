@@ -81,10 +81,10 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => c + new Vector3(2.8f, 2.2f, -2.4f), () => c + new Vector3(2.4f, 2.0f, -2.0f), () => rulers[2].position + Up(1.4f), () => rulers[2].position + Up(1.4f), 34f, 32f, 5f, 0.003f));
             yield return cs.Say("A third", "A circle on the floor of her box. The Traveller's work.", dry, 1.0f);
             yield return cs.Say("The fourth", "Then how do we take him a second time? He knows our faces now. He won't walk into a cell again.", sharp * 0.95f, 0.8f);
-            yield return cs.Say("A voice in the dark", N("We have the one who freed him, at least. {Epithet}. Hask's men took him in the alleys."), cold, 1.0f);
+            yield return cs.Say("A voice in the dark", N("We have the one who freed him, at least. {Epithet}. Hask's men took {him} in the alleys."), cold, 1.0f);
             StartCoroutine(cs.Shot(() => c + new Vector3(1.1f, 2.1f, -1.3f), () => c + new Vector3(0.9f, 2.0f, -0.9f), () => head.position + Up(1.4f), () => head.position + Up(1.4f), 34f, 32f, 4f, 0.003f));
-            yield return cs.Say("At the head of the table", "Then put him where nobody comes back from. The Pit.", deep, 0.8f);
-            yield return cs.Say("At the head of the table", "If the Sword cares for him, let the Sword come and look for him there.", deep, 1.4f);
+            yield return cs.Say("At the head of the table", N("Then put {him} where nobody comes back from. The Pit."), deep, 0.8f);
+            yield return cs.Say("At the head of the table", N("If the Sword cares for {him}, let the Sword come and look for {him} there."), deep, 1.4f);
             yield return cs.Fade(Color.black, 1f, 1.5f);
         }
 

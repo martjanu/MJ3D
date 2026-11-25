@@ -35,6 +35,10 @@ namespace Ashvale.UI
         RectTransform saveDetail;
         Text saveLine1, saveLine2, nameError, saveWarning;
         InputField nameField;
+        /// <summary>The hero being chosen on the New Game screen (<see cref="Player.HeroLooks"/>).</summary>
+        int heroLook;
+        Text heroCaption;
+        HeroPreview preview;
         Image fade;
         float fadeAlpha = 1f, fadeTarget = 1f, shownAt;
         bool starting;
@@ -142,6 +146,7 @@ namespace Ashvale.UI
                 saveLine2 = MenuStyle.Label("Line 2", saveDetail, SaveLine2(save), MenuStyle.BodyItalic, 17, MenuStyle.TextMuted);
                 MenuStyle.At(saveLine2, 0f, 23f, ColW - 28f, 24f);
                 MenuStyle.Line("Rule", saveDetail, 0f, 54f, ColW - 28f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.5f));
+                Player.HeroLooks.PortraitImage(saveDetail, save.heroLook, -28f - 62f, -2f, 56f);   // the hero of this save, left of its lines
                 y += 66f;
             }
             if (save != null) { mainGroup.Add(MenuStyle.MenuItem(mainView, "Load Game", 0f, y, ColW, () => ShowSlots(false))); y += ItemH + 2f; }
@@ -160,11 +165,17 @@ namespace Ashvale.UI
             newView = View("New Game View");
             newGroup = new MenuGroup();
             Heading(newView, "New Game");
+            // the hero: ten to choose from, browsed with the arrows (the body turns beside the panel; backlog 1)
+            const float PickY = 46f, Sh = 50f;
+            newGroup.Add(MenuStyle.MenuItem(newView, "\u25C0", 0f, PickY, 52f, () => StepHero(-1), 20, 40f));
+            heroCaption = MenuStyle.Label("Hero", newView, "", MenuStyle.Display, 19, MenuStyle.TextBright, TextAnchor.MiddleCenter);
+            MenuStyle.At(heroCaption, 56f, PickY, ColW - 112f, 40f);
+            newGroup.Add(MenuStyle.MenuItem(newView, "\u25B6", ColW - 52f, PickY, 52f, () => StepHero(1), 20, 40f));
             var q = MenuStyle.Label("Question", newView, "What is your name, adventurer?", MenuStyle.BodyItalic, 21, MenuStyle.TextBody);
-            MenuStyle.At(q, 0f, 44f, ColW, 30f);
+            MenuStyle.At(q, 0f, 44f + Sh, ColW, 30f);
 
             var box = UIFactory.Image("Name Field", newView, new Color(0.02f, 0.024f, 0.04f, 0.9f), true);
-            MenuStyle.At(box, 0f, 84f, ColW, 46f);
+            MenuStyle.At(box, 0f, 84f + Sh, ColW, 46f);
             MenuStyle.Frame(box.rectTransform, 0.6f, 4f);
             var text = MenuStyle.Label("Text", box.transform, "", MenuStyle.Display, 20, MenuStyle.TextBright);
             UIFactory.Fill(text.rectTransform, 0f);
@@ -185,14 +196,35 @@ namespace Ashvale.UI
             nameField.onSubmit.AddListener(_ => OnBegin());
 
             nameError = MenuStyle.Label("Error", newView, "", MenuStyle.BodyItalic, 17, MenuStyle.Danger);
-            MenuStyle.At(nameError, 0f, 134f, ColW, 24f);
+            MenuStyle.At(nameError, 0f, 134f + Sh, ColW, 24f);
             saveWarning = MenuStyle.Label("Warning", newView, "", MenuStyle.BodyItalic, 16, MenuStyle.TextMuted);
             saveWarning.horizontalOverflow = HorizontalWrapMode.Wrap;
-            MenuStyle.At(saveWarning, 0f, 160f, ColW, 44f);
+            MenuStyle.At(saveWarning, 0f, 160f + Sh, ColW, 44f);
             saveWarning.text = "";
 
-            newGroup.Add(MenuStyle.MenuItem(newView, "Begin", 0f, 214f, ColW, OnBegin));
-            newGroup.Add(MenuStyle.MenuItem(newView, "Back", 0f, 260f, ColW, () => ShowSlots(true)));
+            newGroup.Add(MenuStyle.MenuItem(newView, "Begin", 0f, 214f + Sh, ColW, OnBegin));
+            newGroup.Add(MenuStyle.MenuItem(newView, "Back", 0f, 260f + Sh, ColW, () => ShowSlots(true)));
+
+            // the body itself, standing beside the panel over the backdrop
+            preview = HeroPreview.Create(panel.parent, new Vector2(520f, 700f));
+            var prt = (RectTransform)preview.transform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0f, 0.5f); prt.pivot = new Vector2(0f, 0.5f);
+            prt.anchoredPosition = new Vector2(PanelW + 40f, -10f);
+            preview.gameObject.SetActive(false);
+            ShowHero();
+        }
+
+        /// <summary>The next or previous of the ten heroes (wraps round).</summary>
+        void StepHero(int d)
+        {
+            heroLook = (heroLook + d + Player.HeroLooks.Count) % Player.HeroLooks.Count;
+            ShowHero();
+        }
+
+        void ShowHero()
+        {
+            heroCaption.text = MenuStyle.Spaced(Player.HeroLooks.Sex(heroLook).ToUpperInvariant()) + "   " + (heroLook % 5 + 1) + " / 5";
+            if (preview != null) preview.Show(heroLook);
         }
 
         // ---------------- save slots ----------------
@@ -223,6 +255,7 @@ namespace Ashvale.UI
                 info.horizontalOverflow = HorizontalWrapMode.Overflow;
                 MenuStyle.At(info, 28f, y + 38f, ColW - 28f, 22f);
                 if (full) slotsGroup.Add(MenuStyle.MenuItem(slotsView, "Delete", ColW - DeleteW, y, DeleteW, () => AskDelete(slot, d), 15, 38f));
+                if (full) Player.HeroLooks.PortraitImage(slotsView, d.heroLook, -58f, y + 4f, 52f);   // the slot's hero
                 y += SlotRowH;
             }
             slotsGroup.Add(MenuStyle.MenuItem(slotsView, "Back", 0f, y + 4f, ColW, () => Show(mainView, mainGroup)));
@@ -393,6 +426,7 @@ namespace Ashvale.UI
             current = view;
             activeGroup = group;
             group.SelectFirst();
+            if (preview != null) preview.gameObject.SetActive(view == newView);
             if (view == newView)
             {
                 nameError.text = "";
@@ -426,7 +460,7 @@ namespace Ashvale.UI
             string n = nameField.text != null ? nameField.text.Trim() : "";
             if (n.Length == 0) { nameError.text = "Enter a name first."; nameField.ActivateInputField(); return; }
             SaveSystem.ActiveSlot = newSlot;   // the new game saves into the slot picked for it
-            StartCoroutine(StartGame(false, n));
+            StartCoroutine(StartGame(false, n, heroLook));
         }
 
         void Quit()
@@ -449,7 +483,7 @@ namespace Ashvale.UI
             UnityEngine.SceneManagement.SceneManager.LoadScene(Cinematics.CutsceneGallery.SceneName);
         }
 
-        IEnumerator StartGame(bool load, string heroName)
+        IEnumerator StartGame(bool load, string heroName, int look = 0)
         {
             if (starting) yield break;
             starting = true;
@@ -475,7 +509,7 @@ namespace Ashvale.UI
             yield return null;
             if (session == null) yield break;
             if (load && session.LoadGame()) yield break;
-            session.BeginNewGame(string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName);
+            session.BeginNewGame(string.IsNullOrEmpty(heroName) ? "Adventurer" : heroName, look);
         }
 
         void Update()
@@ -496,6 +530,13 @@ namespace Ashvale.UI
             }
             if (starting || fadeAlpha > 0.5f) return;
             if (GameInput.PausePressed && current != mainView) { Back(); return; }
+            // the arrow keys (or A / D) browse the heroes while the name box isn't being typed in
+            if (current == newView && !nameField.isFocused && UnityEngine.InputSystem.Keyboard.current != null)
+            {
+                var kb = UnityEngine.InputSystem.Keyboard.current;
+                if (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame) StepHero(-1);
+                else if (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame) StepHero(1);
+            }
             activeGroup?.Tick();
         }
     }

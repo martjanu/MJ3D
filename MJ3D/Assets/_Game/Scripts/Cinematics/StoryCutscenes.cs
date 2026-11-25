@@ -81,7 +81,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => OverShoulder(fennick, hero, -1.5f, 2.5f, 1.9f), () => OverShoulder(fennick, hero, -1.3f, 2.1f, 1.85f),
                                    () => Head(hero), () => Head(hero), 36f, 32f, 9f, 0.015f));
             yield return cs.Say(heroName, "What is it?", HeroPitch, 0.8f);
-            yield return cs.Say("Old Fennick", "Nobody knows, lad. Nobody. And Brannoc wants you down on the fifth floor.", Pitch("npc_fennick"), 1.1f);
+            yield return cs.Say("Old Fennick", N("Nobody knows, {lad}. Nobody. And Brannoc wants you down on the fifth floor."), Pitch("npc_fennick"), 1.1f);
             yield return cs.Say(heroName, "Then I'll go down and see. If she's tied to that thing, killing her might end it.", HeroPitch, 1.2f);
             yield return cs.Say("Old Fennick", "Aye. Go. I'll keep my eyes on the sky... and my hand on a bottle.", Pitch("npc_fennick"), 1.1f);
 
@@ -184,7 +184,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(SayAfter(1.4f, Romance.Name, "Come back in one piece, {name}. That's an order.".Replace("{name}", heroName), Pitch(lp), 1.2f));
             yield return cs.Shot(() => hero.position + new Vector3(2.2f, 1.4f, -3.4f), () => hero.position + new Vector3(1.8f, 1.4f, -2.9f),
                                  () => love.position + Vector3.up * 1.2f, () => love.position + Vector3.up * 1.2f, 40f, 36f, 6f, 0.01f);
-            yield return cs.Title("", "He didn't hear a word Fennick said all " + (IsNight ? "evening." : "day."), 1.6f);
+            yield return cs.Title("", N("{He} didn't hear a word Fennick said all " + (IsNight ? "evening." : "day.")), 1.6f);
             yield return cs.Fade(Color.black, 1f, 1.2f);
         }
 

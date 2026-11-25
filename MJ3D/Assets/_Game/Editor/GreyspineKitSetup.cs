@@ -22,7 +22,7 @@ namespace Ashvale.EditorTools
 
         static readonly Dictionary<string, Color> Glows = new Dictionary<string, Color>
         {
-            { "LampGlass", new Color(1f, 0.7f, 0.35f) * 2.2f }, { "Glow", new Color(0.45f, 0.85f, 1f) * 2.4f }, { "Crystal", new Color(0.55f, 0.2f, 0.85f) * 1.4f },
+            { "LampGlass", new Color(1f, 0.7f, 0.35f) * 2.2f }, { "Glow", new Color(0.45f, 0.85f, 1f) * 2.4f }, { "Crystal", new Color(0.55f, 0.2f, 0.85f) * 1.4f }, { "CaveCrystal", new Color(0.35f, 0.6f, 1f) * 1.6f },
         };
         static readonly string[] Trunks = { "Bark", "BarkDark", "BarkGrey", "FrostBark", "Wither", "WitherDark", "SnowTree" };
         static readonly string[] Flex = { "Pine", "PineLight", "DeadGrass" };

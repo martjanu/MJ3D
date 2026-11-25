@@ -78,6 +78,11 @@ namespace Ashvale.Ghost
             lamp = new GameObject("Cold Light").AddComponent<Light>();
             lamp.transform.SetParent(transform, false); lamp.transform.localPosition = modelled ? new Vector3(0f, 2.0f, -0.4f) : new Vector3(-1.5f, 3.2f, 0.9f);
             lamp.type = LightType.Point; lamp.color = new Color(0.5f, 0.8f, 1f); lamp.intensity = 2.4f; lamp.range = 12f; lamp.shadows = LightShadows.None;
+            // the game-wide bar over every monster (2026-11-25): his life is the holy bombs he can still take
+            float top = 4f;
+            foreach (var r in vis.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
+            UI.EnemyHealthBars.TrackScripted(this, "The Chaplain", () => transform.position + Vector3.up * (top + 0.4f),
+                () => HitsToKill - Hits, () => HitsToKill, () => !Dead);
             Phase();
         }
 

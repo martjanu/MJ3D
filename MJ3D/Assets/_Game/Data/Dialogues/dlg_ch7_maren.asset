@@ -47,7 +47,7 @@ MonoBehaviour:
   - id: home
     entry: 0
     entryConditions: []
-    line: Home. ...After all this? Most men in your boots would want blood.
+    line: Home. ...After all this? Most {men} in your boots would want blood.
     choices:
     - text: I've had enough adventure for a lifetime. I want my quiet life back.
       next: way

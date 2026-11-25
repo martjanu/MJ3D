@@ -13,15 +13,16 @@ MonoBehaviour:
   m_Name: item_crampons
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_crampons
-  displayName: Crampons
-  description: Iron spikes strapped under your boots. Ice won't throw you any more.
+  displayName: Fur Boots with Crampons
+  description: Your fur boots with iron spikes riveted under the soles. As warm as
+    ever, and the ice won't throw you any more.
   shortLabel: IT
-  icon: {fileID: 21300000, guid: f025a982b5c14f309250f9b43174c210, type: 3}
-  iconColor: {r: 0.55, g: 0.56, b: 0.6, a: 1}
-  category: 7
-  slot: 0
+  icon: {fileID: 21300000, guid: f070fcc11f55e7244bf6d90c15782d27, type: 3}
+  iconColor: {r: 0.62, g: 0.52, b: 0.42, a: 1}
+  category: 1
+  slot: 6
   weight: 1
-  value: 90
+  value: 150
   maxStack: 1
   canRollRarity: 0
   maxRarity: 2
@@ -37,8 +38,8 @@ MonoBehaviour:
   bleedChance: 0
   bleedPerSecond: 0
   bleedSeconds: 0
-  armor: 0
-  maxDurability: 0
+  armor: 2.5
+  maxDurability: 100
   restoreHealth: 0
   restoreMana: 0
   restoreStamina: 0
@@ -59,8 +60,8 @@ MonoBehaviour:
   bagWeightFactor: 1
   bagNoGear: 0
   heatProtection: 0
-  coldProtection: 0
-  travelGear: 1
+  coldProtection: 0.12
+  travelGear: 0
   stormProtection: 0
   restoreWater: 0
   bodyTemperature: 0

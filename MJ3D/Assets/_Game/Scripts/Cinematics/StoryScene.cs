@@ -115,6 +115,7 @@ namespace Ashvale.Cinematics
                 var v = Instantiate(prefab, root);
                 v.transform.localPosition = Vector3.zero; v.transform.localRotation = Quaternion.identity;
                 KayKitRig.Ensure(v);
+                if (prefabName == "HeroVisual") HeroLooks.Apply(v, HeroLooks.Current);   // the hero the player chose
                 TalkingMouth.Attach(v);
                 if (tint != Color.white && !own && prefabName != "HeroVisual") CharacterVisual.Tint(v, tint);
                 var anim = root.gameObject.AddComponent<CharacterAnimator>();

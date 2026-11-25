@@ -41,7 +41,7 @@ namespace Ashvale.Audio
         /// twig snaps, far more often when running (the design's "branches cracking underfoot, louder when running").</summary>
         bool ForestStep(Vector3 p, SfxKind kind)
         {
-            if (Wildwood.WildwoodWater.HeroIn) { AudioDirector.Play(SfxKind.Splash, 0.22f, Random.Range(1.2f, 1.45f), p); return true; }
+            if (Wildwood.WildwoodWater.HeroIn) { AudioDirector.Play(SfxKind.Splash, 0.42f, Random.Range(1.2f, 1.45f), p); return true; }   // (louder: wading is heard, 2026-11-19)
             if (kind != SfxKind.StepGrass && kind != SfxKind.StepDirt) return false;
             if (hero == null) hero = GetComponent<Player.Hero>();
             bool running = hero != null && hero.IsRunning;

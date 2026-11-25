@@ -69,7 +69,7 @@ namespace Ashvale.Wildwood
                 {
                     nextWord = Time.time + 2f;
                     Audio.AudioDirector.Play(Audio.SfxKind.Refuse, 0.6f, 0.9f, transform.position);
-                    UIMessageEvent.Warn("Locked: barred from inside. She won't open to a man the whole fen is looking for. Lose your stars first.");
+                    UIMessageEvent.Warn(World.HeroPronouns.Fill("Locked: barred from inside. She won't open to a {man} the whole fen is looking for. Lose your stars first."));
                 }
                 return;
             }

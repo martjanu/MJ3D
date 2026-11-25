@@ -42,6 +42,9 @@ namespace Ashvale.Tests
             Assert.Greater(Ashvale.UI.BossBar.ColourFor(1f).g, Ashvale.UI.BossBar.ColourFor(1f).r);
             Assert.Greater(Ashvale.UI.BossBar.ColourFor(0.05f).r, Ashvale.UI.BossBar.ColourFor(0.05f).g);
             Assert.IsTrue(MineFeatures.GasClearance >= 1);
+            Assert.AreEqual(-10f, Ashvale.Survival.MountainWeather.CavesCelsius, "the caves are -10 C (2026-11-24)");
+            // wool is gone (2026-11-24): an old save's wool cap and cloak load as the fur ones; everything else as itself
+            Assert.AreEqual("item_fur_hat", Ashvale.Save.GameStateMapper.CurrentId("item_wool_cap")); Assert.AreEqual("item_fur_cloak", Ashvale.Save.GameStateMapper.CurrentId("item_wool_cloak")); Assert.AreEqual("item_fur_hat", Ashvale.Save.GameStateMapper.CurrentId("item_fur_hat"));
             Assert.AreEqual(1f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Blizzard));
             Assert.AreEqual(0f, Ashvale.Mountain.MountainClimate.OvercastFor(Ashvale.Survival.Snowfall.Clear));
             foreach (var r in EmberfallCrafts.For(EmberfallCrafts.Mage))

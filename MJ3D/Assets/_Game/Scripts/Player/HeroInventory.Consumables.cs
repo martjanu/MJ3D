@@ -242,6 +242,9 @@ namespace Ashvale.Player
         public bool LightCampfireWith(int firewood, int sticks)
         {
             if (!CanLightHere(out string why)) { UIMessageEvent.Show(why); return false; }
+            // nor with the fire's place in the water in front of him (the user, 2026-11-19: "I mustn't be able to make a fire in water")
+            var spot = transform.position + transform.forward * 1.4f;
+            foreach (var w in Wildwood.WildwoodWater.Everything) if (w != null && w.Contains(spot)) { UIMessageEvent.Show("Not in the water. Find dry ground for the fire."); return false; }
             if (!CanBuild(firewood, sticks) || !Services.TryGet(out GameDatabase db)) { UIMessageEvent.Show("You haven't the wood for that fire."); return false; }
             if (sticks > 0 && !RemoveItems(db.FindItem(Mountain.StickPile.SticksItem), sticks)) return false;
             if (firewood > 0 && !RemoveItems(db.FindItem(Mountain.EmberfallCrafts.Firewood), firewood)) return false;

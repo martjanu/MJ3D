@@ -22,6 +22,10 @@ namespace Ashvale.Mountain
         public int strikes = 3;
         /// <summary>Which floor's vein this is, and its place in that floor's list (set as it's placed; -1: not tracked).</summary>
         [System.NonSerialized] public int floor = -1, index = -1;
+        /// <summary>A story flag kept once it's dug, so it stays dug for good (the caves' crystals; empty: not kept).</summary>
+        public string persistId = "";
+        /// <summary>What shows once it's dug (the caves' crystal: broken, dull stumps); null: it's simply gone.</summary>
+        public GameObject dugModel;
 
         bool dug, digging;
         ParticleSystem glints;
@@ -46,6 +50,7 @@ namespace Ashvale.Mountain
         void Start()
         {
             VeinHover.Ensure();
+            if (!string.IsNullOrEmpty(persistId) && GreyspineStory.Has(persistId)) { dug = true; ShowDug(); }
             var go = new GameObject("Glints"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, 0.6f, 0f);
             glints = go.AddComponent<ParticleSystem>();
             glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -117,6 +122,7 @@ namespace Ashvale.Mountain
             // the ore falls at his feet, to be gathered up like any loot (the user, 2026-11-17)
             Interaction.DroppedPile.Drop(hero.transform.position, hero.transform.forward, new Items.ItemInstance(def, amount));
             dug = true;
+            if (!string.IsNullOrEmpty(persistId)) GreyspineStory.Mark(persistId);
             var dmState = Dungeon.DungeonManager.Current != null ? Dungeon.DungeonManager.Current.State : null;
             if (dmState != null && floor > 0 && index >= 0) dmState.Floor(floor).dugVeins.Add(index);   // (for good)
             UIMessageEvent.Show(amount + "× " + def.displayName + " breaks out of the rock and falls at your feet.", new Color(0.85f, 0.85f, 0.75f));
@@ -137,8 +143,17 @@ namespace Ashvale.Mountain
                 Audio.AudioDirector.Play(Audio.SfxKind.TrapGas, 1f, 0.8f, transform.position);
                 UIMessageEvent.Warn("The crystal cracks free and gas hisses out of the pocket behind it! Get clear: it will hang here a long while.");
             }
-            foreach (var r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            ShowDug();
+        }
+
+        /// <summary>Dug out: the ore is gone, its light with it (the caves' crystal: "once mined it doesn't glow", the user
+        /// 2026-11-24), and the broken rock left behind if it has one.</summary>
+        void ShowDug()
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>()) if (dugModel == null || !r.transform.IsChildOf(dugModel.transform)) r.enabled = false;
             foreach (var l in GetComponentsInChildren<Light>()) l.enabled = false;
+            if (dugModel != null) dugModel.SetActive(true);
+            if (TryGetComponent(out CrystalAura aura)) aura.GoOut();   // its warmth goes with it (the user, 2026-11-24)
             if (glints != null) glints.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }

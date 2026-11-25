@@ -47,7 +47,7 @@ MonoBehaviour:
       key: rune_given
       value: 0
     line: That pale traveller by the fire keeps asking about you. Aldric, he calls
-      himself. Help the man out, lad. Strangers remember favours, and you'll want
+      himself. Help the man out, {lad}. Strangers remember favours, and you'll want
       every favour you can get before the fifth floor.
     choices:
     - text: I'll talk to him.
@@ -99,7 +99,7 @@ MonoBehaviour:
   - id: story_tale3
     entry: 0
     entryConditions: []
-    line: Don't be sorry. Be careful. Fire, lad. She hates fire. And if you ever
+    line: Don't be sorry. Be careful. Fire, {lad}. She hates fire. And if you ever
       find his cloak down there... bring me back a scrap of it. There. You listened.
       That's more than most. My name's on your letter.
     choices:

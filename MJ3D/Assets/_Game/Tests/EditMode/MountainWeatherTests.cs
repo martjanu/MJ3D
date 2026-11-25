@@ -131,8 +131,9 @@ namespace Ashvale.Tests
         [Test]
         public void Water_Soaks_AFireDries_SnowDoesNotWet()
         {
-            float w = MountainWeather.WetStep(0f, 2f, true, Snowfall.Clear, false, false);
-            Assert.AreEqual(1f, w, 0.0001f, "two seconds in the water soak him through");
+            Assert.Less(MountainWeather.WetStep(0f, 2f, true, Snowfall.Clear, false, false), 0.25f, "two seconds of wading only start to wet him");
+            Assert.AreEqual(1f, MountainWeather.WetStep(0f, 12f, true, Snowfall.Clear, false, false), 0.0001f, "twelve soak him through");
+            Assert.AreEqual(0f, MountainWeather.WetStep(1f, 40f, false, Snowfall.Clear, true, false), 0.0001f, "forty seconds right by a fire dry him");
             float byFire = MountainWeather.WetStep(1f, 10f, false, Snowfall.Blizzard, true, false);
             float indoors = MountainWeather.WetStep(1f, 10f, false, Snowfall.Blizzard, false, true);
             float outdoors = MountainWeather.WetStep(1f, 10f, false, Snowfall.Clear, false, false);
@@ -140,6 +141,9 @@ namespace Ashvale.Tests
             Assert.AreEqual(0f, MountainWeather.WetStep(0f, 600f, false, Snowfall.Light, false, false), "falling snow doesn't wet him");
             Assert.AreEqual(0f, MountainWeather.WetStep(0f, 600f, false, Snowfall.Blizzard, false, false), "nor a blizzard");
             Assert.AreEqual(0f, MountainWeather.WetStep(0.01f, 60f, false, Snowfall.Clear, true, false));
+            // warm clothes warm him up a little faster by a fire, dry only (2026-11-23)
+            Assert.Less(MountainWeather.ColdStep(0.8f, 5f, -10f, 0.8f, 0f, 1f), MountainWeather.ColdStep(0.8f, 5f, -10f, 0f, 0f, 1f) + 0.0001f);
+            Assert.AreEqual(1.5f, MountainWeather.WarmFaster(1f), 0.0001f); Assert.AreEqual(1f, MountainWeather.WarmFaster(0f), 0.0001f);
         }
     }
 }

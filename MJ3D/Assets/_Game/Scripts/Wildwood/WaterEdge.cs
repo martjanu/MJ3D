@@ -37,6 +37,9 @@ namespace Ashvale.Wildwood
         public float InteractRange => 3f;
         public Vector3 InteractPoint => transform.position;
         public bool CanInteract => water != null;
+        /// <summary>The caves' river (the user, 2026-11-24: "make the water's click area smaller: if I light a fire I can't click
+        /// on it"): only a click on the drop itself counts, its collider no bigger than the drop, and no near misses.</summary>
+        public bool ExactOnly => water != null && water.dryAbove > 0f;
 
         /// <summary>The water beside the hero is the fen's (foul unless boiled).</summary>
         public static bool FoulNear => instance != null && instance.water != null && instance.water.foul && instance.mr.enabled;
@@ -98,6 +101,9 @@ namespace Ashvale.Wildwood
                     }
                     if (water != null) transform.position = new Vector3(at.x, Mathf.Max(at.y, WildwoodGround.Y(at)), at.z);
                 }
+                // (the caves' river is everywhere: standing in it, the mark would sit on his head the whole way. He drinks and
+                // fills from the edge, up on an islet or the planks, 2026-11-24)
+                if (water != null && water.dryAbove > 0f && WildwoodWater.HeroIn) water = null;
                 bool show = water != null;
                 if (mr.enabled != show) { mr.enabled = show; col.enabled = show; }
             }
@@ -109,7 +115,8 @@ namespace Ashvale.Wildwood
             float size = Mathf.Clamp(far / 15f, 1f, 70f);
             badge.localScale = Vector3.one * size * (0.85f + Mathf.Sin(Time.time * 2.2f) * 0.05f);
             badge.localPosition = Vector3.up * (1.5f + (size - 1f) * 0.5f);
-            col.radius = 1.1f * Mathf.Min(size, 4f); col.center = badge.localPosition - Vector3.up * 0.9f;
+            if (ExactOnly) { col.radius = 0.4f * size; col.center = badge.localPosition; }   // (the caves: only the drop itself, 2026-11-24)
+            else { col.radius = 1.1f * Mathf.Min(size, 4f); col.center = badge.localPosition - Vector3.up * 0.9f; }
         }
 
         public void Interact(Hero hero)

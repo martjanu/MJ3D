@@ -73,6 +73,20 @@ namespace Ashvale.Player
             if (neck != null && !Model(bones, neck)) Neck(Holder(torso, "Neck"), neck);
             if (gloves != null && !Model(bones, gloves) && armR != null && armL != null) { Glove(Holder(armR, "Glove"), gloves, true); Glove(Holder(armL, "Glove"), gloves, false); }
             if (boots != null && !Model(bones, boots) && legR != null && legL != null) { Boot(Holder(legR, "Boot"), boots); Boot(Holder(legL, "Boot"), boots); }
+            MarkHat(root, helmet != null);
+            HeroLooks.HatOn(root, helmet != null);   // a chosen hero's curls on the crown go under a hat (backlog 1)
+        }
+
+        const string HatMarker = "WornHatMarker";
+
+        /// <summary>Does this body wear a hat or helmet now (as last dressed)?</summary>
+        public static bool WearsHeadItem(GameObject root) => root != null && root.transform.Find(HatMarker) != null;
+
+        static void MarkHat(GameObject root, bool hat)
+        {
+            var m = root.transform.Find(HatMarker);
+            if (hat && m == null) new GameObject(HatMarker).transform.SetParent(root.transform, false);
+            else if (!hat && m != null) { m.SetParent(null, false); Destroy(m.gameObject); }
         }
 
         // ------------------------------------------------------------------ the Blender models

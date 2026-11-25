@@ -28,6 +28,9 @@ GK_SPEC = {
     "silver_ore": ((0.72, 0.74, 0.78), 0.3, 0.7), "iron_ore": ((0.45, 0.3, 0.24), 0.8),
     # the springs (gk_spring.py, 2026-11-16): clean water, and the crystal's runoff
     "spring_water": ((0.3, 0.58, 0.74), 0.08), "spring_water_bad": ((0.46, 0.28, 0.66), 0.08),
+    # the caves under the mine (gk_cave.py, 2026-11-24): blue crystal (dull once dug), wet planks, the falls
+    "cave_crystal": ((0.36, 0.62, 1.0), 0.12), "cave_crystal_dull": ((0.3, 0.33, 0.38), 0.7), "cave_rock": ((0.2, 0.21, 0.24), 0.85),
+    "plank_wet": ((0.23, 0.17, 0.12), 0.65), "falls": ((0.7, 0.84, 0.95), 0.06), "foam": ((0.9, 0.95, 1.0), 0.5),
 }
 SPEC.update(GK_SPEC)
 

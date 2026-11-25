@@ -104,6 +104,7 @@ namespace Ashvale.Skills
                 VFX.WaterVfx.Whirlpool(c, s.radius, 1.1f);
                 hero.StartCoroutine(PullIn(targets, c, 1.6f, 0.45f));
             }
+            else if (VFX.SpellLooks.Nova(s.id, c, s.radius)) { }   // its own look (2026-11-24)
             else if (s.element == DamageType.Ice || s.element == DamageType.Water) VFX.SpellVfx.FrostNova(c, s.radius);
             else CombatFx.Burst(c + Vector3.up * 0.3f, s.radius, s.color, 0.35f);
             if (s.style == SpellStyle.ShardRing) hero.StartCoroutine(ShardRing(c, s.radius, s.color));
@@ -163,7 +164,8 @@ namespace Ashvale.Skills
             {
                 chainHit.Add(current);
                 Vector3 to = current.transform.position + Vector3.up * 1f;
-                if (s.style == SpellStyle.WhiteArc)
+                if (VFX.SpellLooks.ChainHop(s.id, from, to)) { }   // its own look (2026-11-24)
+                else if (s.style == SpellStyle.WhiteArc)
                 {
                     VFX.SpellVfx.Bolt(from, to, Color.Lerp(s.color, Color.white, 0.7f), true);
                     CombatFx.Line(from, to, Color.white, 0.25f);
@@ -193,7 +195,7 @@ namespace Ashvale.Skills
             else if (NavMesh.SamplePosition(target, out var sample, 1.5f, NavMesh.AllAreas)) target = sample.position;
             hero.Movement.Warp(target);
             if (dir.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(dir);
-            VFX.SpellVfx.Blink(start, target);
+            if (!VFX.SpellLooks.Dash(s.id, start, target)) VFX.SpellVfx.Blink(start, target);   // its own look, or the blink (2026-11-24)
         }
 
         /// <summary>A burning circle at the cursor (within range), then the meteor: big area damage and a short stun.</summary>
@@ -215,6 +217,15 @@ namespace Ashvale.Skills
                 yield break;
             }
             AI.BossTelegraphs.Circle(at, s.radius, s.delay, new Color(1f, 0.45f, 0.1f));
+            if (VFX.SpellLooks.NoRock(s.id))
+            {
+                // no burning rock: the roof comes down, the bell tolls (its own look, 2026-11-24)
+                yield return new WaitForSeconds(Mathf.Max(0.1f, s.delay));
+                VFX.SpellLooks.MeteorLanding(s.id, at, s.radius);
+                var hitNow = CombatQuery.InSphere(at, s.radius, Layers.EnemyMask);
+                for (int i = 0; i < hitNow.Count; i++) hitNow[i].ApplyDamage(info);
+                yield break;
+            }
             // the rock falls in from high up during the delay
             var rock = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Object.Destroy(rock.GetComponent<Collider>());
@@ -256,6 +267,7 @@ namespace Ashvale.Skills
             Vector3 a = target.transform.position + Vector3.up * 1f, b = origin + Vector3.up * 1.2f;
             // a dark, smoky thread: almost black with a dull blood-red glow
             Color dark = new Color(0.28f, 0.02f, 0.1f);
+            if (VFX.SpellLooks.Drain(s.id, a, b, hero)) return;   // its own look (2026-11-24)
             VFX.ShadowThread.Play(target.transform, hero.transform, a, b, 0.75f);
             VFX.SpellVfx.Burst(a, 1.1f, new Color(0.1f, 0.09f, 0.1f));          // black smoke torn out of the victim
             VFX.SpellVfx.Impact(a, DamageType.Necrotic, 0.9f, dark);
@@ -286,6 +298,7 @@ namespace Ashvale.Skills
                 VFX.SpellVfx.Impact(all[i].transform.position + Vector3.up * 1f, s.element, 0.8f, s.color);
             }
             if (s.style == SpellStyle.Riptide) { VFX.WaterVfx.Wave(origin + dir * 0.8f, end, s.projectileRadius * 2f); return; }
+            if (VFX.SpellLooks.Lance(s.id, origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, hero)) return;   // its own look (2026-11-24)
             CombatFx.StraightLine(origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, 0.3f);
             VFX.SpellVfx.Bolt(origin + Vector3.up * 1.1f + dir * 0.6f, end + Vector3.up * 1.1f, s.color, false);
         }
@@ -301,7 +314,7 @@ namespace Ashvale.Skills
             var info = Damage(s, hero);
             for (int i = 0; i < targets.Count; i++)
                 if (s.damagesTags == AllCreatures || (targets[i].Tags & s.damagesTags) != 0) targets[i].ApplyDamage(info);   // (every bit set: whatever stands in it)
-            VFX.SpellVfx.HolyLight(c, s.radius);
+            if (!VFX.SpellLooks.Holy(s.id, c, s.radius)) VFX.SpellVfx.HolyLight(c, s.radius);   // its own look, or the holy light (2026-11-24)
             if (s.style == SpellStyle.SunPillar) hero.StartCoroutine(SunPillar(c, s.radius));
         }
 
@@ -309,7 +322,7 @@ namespace Ashvale.Skills
         static System.Collections.IEnumerator SunPillar(Vector3 c, float radius)
         {
             Color gold = new Color(1f, 0.82f, 0.35f);
-            VFX.SpellVfx.Bolt(c + Vector3.up * 16f, c + Vector3.up * 0.2f, gold, false);
+            VFX.SpellLooks.SunShaft(c, radius);   // a shaft of sunlight (it was a lightning bolt, 2026-11-24)
             VFX.SpellVfx.Burst(c + Vector3.up * 0.3f, radius * 0.5f, gold);
             const int Rays = 8;
             for (int step = 1; step <= 4; step++)

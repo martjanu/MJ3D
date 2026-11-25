@@ -40,6 +40,17 @@ namespace Ashvale.AI
         /// <summary>A bark: the head and chest jerk up and forward, twice (a hound baying at him did it stock-still: the
         /// user, 2026-11-16, "the dogs do no barking animation when they bark").</summary>
         public void Bark() { bark = 1f; }
+
+        // ---- the Model Viewer (editor tool, Ashvale > Model Viewer) drives a creature with no AI ----
+        /// <summary>Stand-in speed for the walk cycle (m/s); below 0 the real movement is used.</summary>
+        [System.NonSerialized] public float PreviewSpeed = -1f;
+        /// <summary>The attack: the rear-back, then the lunge, as a wind-up and a strike would.</summary>
+        public void PreviewAttack() { if (!dead) StartCoroutine(PreviewAttackRun()); }
+        System.Collections.IEnumerator PreviewAttackRun() { OnWindUp(); yield return new WaitForSeconds(RearTime + 0.1f); OnStruck(); }
+        /// <summary>A flinch, as from a hit.</summary>
+        public void PreviewHit() { if (!dead) flinch = 1f; }
+        /// <summary>The kind's own fall.</summary>
+        public void PreviewDie() => OnDied();
         bool dead;
         Vector3 bodyBase;
         Vector3 prev;
@@ -604,7 +615,8 @@ namespace Ashvale.AI
                 queen = GetComponentInParent<SpiderQueen>();
                 if (queen != null) Hook(queen.Damageable);
             }
-            float speed = agent != null && agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : (transform.position - prev).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
+            float speed = PreviewSpeed >= 0f ? PreviewSpeed
+                        : agent != null && agent.enabled && agent.isOnNavMesh ? agent.velocity.magnitude : (transform.position - prev).magnitude / Mathf.Max(Time.deltaTime, 0.0001f);
             prev = transform.position;
             float stride = Mathf.Clamp01(speed / 3f);
             phase += Time.deltaTime * (4f + speed * 3f);

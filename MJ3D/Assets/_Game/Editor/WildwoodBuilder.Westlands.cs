@@ -198,6 +198,7 @@ namespace Ashvale.EditorTools
                     break;
             }
             foreach (var p in paths) for (int i = 0; i + 1 < p.Length; i++) Strip(t, "Road", p[i] + Vector3.up * 0.02f, p[i + 1] + Vector3.up * 0.02f, flight ? 2.5f : 5f, mDirt, false);
+            WestBelt(t, index, paths, flight ? 2.5f : 5f);
             if (!flight)
             {
                 // the road's refugees (out of the burnt villages toward the mountains): peaceful; harm one and the stars climb
@@ -270,6 +271,110 @@ namespace Ashvale.EditorTools
             ex.gameObject.layer = triggerLayer;
             ex.gameObject.AddComponent<RegionExit>();
             return surface;
+        }
+
+        /// <summary>How far the scenery runs on past a region's edge, and how high its hills climb at the far side (m).</summary>
+        const float BeltWidth = 110f, BeltRise = 30f;
+
+        /// <summary>Past the edge (the user, 2026-11-25: "no black at the region's edge, real ground or scenery there"): a
+        /// ring of ground that rises into hills, and a forest on it, that only the camera sees. No colliders: the edge's
+        /// walls keep him in, and neither the NavMesh nor the hunters' sight sees any of it. Along the Long River a valley
+        /// is left open and its water runs on into the hills, and every road that leaves the region runs on out through a
+        /// valley of its own (the user, 2026-11-25).</summary>
+        static void WestBelt(Transform t, int index, List<Vector3[]> paths, float roadWidth)
+        {
+            var root = new GameObject("Scenery Belt").transform; root.SetParent(t, false);
+            bool river = index == HomecomingStory.River;
+            float outer = Half + BeltWidth;
+            // the roads' ends on the edge, and which way they go on (straight out of that side)
+            var ways = new List<(Vector3 at, Vector3 dir)>();
+            foreach (var p in paths)
+                foreach (var end in new[] { p[0], p[p.Length - 1] })
+                {
+                    if (Mathf.Max(Mathf.Abs(end.x), Mathf.Abs(end.z)) < Half - 0.5f) continue;
+                    Vector3 dir = Mathf.Abs(end.x) >= Mathf.Abs(end.z) ? new Vector3(Mathf.Sign(end.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(end.z));
+                    ways.Add((new Vector3(end.x, 0f, end.z), dir));
+                }
+            float ToRoad(float x, float z)
+            {
+                float best = float.MaxValue;
+                foreach (var w in ways)
+                {
+                    var rel = new Vector3(x - w.at.x, 0f, z - w.at.z);
+                    float along = Vector3.Dot(rel, w.dir);
+                    if (along < -2f) continue;
+                    best = Mathf.Min(best, (rel - w.dir * along).magnitude);
+                }
+                return best;
+            }
+            float Height(float x, float z)
+            {
+                float d = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) - Half;
+                if (d <= 0f) return -0.03f;
+                float k = Mathf.Clamp01(d / BeltWidth);
+                float h = BeltRise * k * k * (3f - 2f * k) * (0.7f + 0.6f * Mathf.PerlinNoise(x * 0.012f + index * 7.1f, z * 0.012f));
+                h += 3f * Mathf.PerlinNoise(x * 0.05f, z * 0.05f + index) * k;
+                if (river && Mathf.Abs(x) > Mathf.Abs(z)) h *= Mathf.SmoothStep(0f, 1f, (Mathf.Abs(z) - 9f) / 26f);   // the river's valley
+                h *= Mathf.SmoothStep(0f, 1f, (ToRoad(x, z) - roadWidth) / 22f);                                    // the roads' valleys
+                return Mathf.Max(h, d < 2f ? -0.03f : 0f);
+            }
+            // the ground: a square ring, 5 m cells, from just inside the edge out to the belt's far side
+            const float Cell = 5f;
+            float inner = Half - 2f;
+            int n = Mathf.CeilToInt(outer * 2f / Cell);
+            var verts = new List<Vector3>(); var uvs = new List<Vector2>(); var tris = new List<int>();
+            var at = new Dictionary<int, int>();
+            int V(int i, int j)
+            {
+                int key = i * (n + 1) + j;
+                if (at.TryGetValue(key, out int v)) return v;
+                float x = -outer + i * Cell, z = -outer + j * Cell;
+                at[key] = verts.Count; verts.Add(new Vector3(x, Height(x, z), z)); uvs.Add(new Vector2(x / 8f, z / 8f));
+                return at[key];
+            }
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                {
+                    float x0 = -outer + i * Cell, z0 = -outer + j * Cell;
+                    if (x0 > -inner && x0 + Cell < inner && z0 > -inner && z0 + Cell < inner) continue;   // the region's own ground
+                    int a = V(i, j), b = V(i, j + 1), c = V(i + 1, j + 1), d = V(i + 1, j);
+                    tris.Add(a); tris.Add(b); tris.Add(c); tris.Add(a); tris.Add(c); tris.Add(d);
+                }
+            var mesh = new Mesh { name = "Westlands Belt " + index, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.SetUVs(0, uvs); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            string meshPath = HomecomingBuilder.SceneDir + "/Westlands-Belt-" + index + ".asset";
+            AssetDatabase.DeleteAsset(meshPath);
+            AssetDatabase.CreateAsset(mesh, meshPath);
+            var ground = new GameObject("Hills"); ground.transform.SetParent(root, false);
+            ground.AddComponent<MeshFilter>().sharedMesh = mesh;
+            ground.AddComponent<MeshRenderer>().sharedMaterial = index == HomecomingStory.Woods ? mMoss : index == HomecomingStory.Farmsteads ? mGrass : mField;
+            ground.isStatic = true;
+            foreach (var w in ways)
+                Strip(root, "Road On", w.at + Vector3.up * 0.02f, w.at + w.dir * (outer - Half + 2f) + Vector3.up * 0.02f, roadWidth, mDirt, false);
+            if (river)
+            {
+                // the Long River runs on into the hills both ways
+                Strip(root, "River On", new Vector3(-outer, 0.03f, 0f), new Vector3(-Half, 0.03f, 0f), 18f, mWater, false);
+                Strip(root, "River On", new Vector3(Half, 0.03f, 0f), new Vector3(outer, 0.03f, 0f), 18f, mWater, false);
+            }
+            // the forest on the hills: thicker in the woods, copses on the meadows
+            var rng = new System.Random(9100 + index);
+            int look = WestLook(index);
+            int want = index == HomecomingStory.Meadows ? 260 : index == HomecomingStory.Farmsteads ? 320 : 480, placed = 0;
+            for (int i = 0; i < want * 8 && placed < want; i++)
+            {
+                float x = (float)(rng.NextDouble() * 2 - 1) * (outer - 4f), z = (float)(rng.NextDouble() * 2 - 1) * (outer - 4f);
+                float d = Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) - Half;
+                if (d < 3f) continue;
+                if (river && Mathf.Abs(x) > Mathf.Abs(z) && Mathf.Abs(z) < 12f) continue;   // not in the water
+                if (ToRoad(x, z) < roadWidth + 3f) continue;                                // nor on the road
+                // meadows and farmland: in clumps, open between
+                if (index <= HomecomingStory.Farmsteads && Mathf.PerlinNoise(x * 0.03f + 3f, z * 0.03f) < 0.45f) continue;
+                var kind = PickTree(rng, look);
+                var tree = Kit(kind.name, root, new Vector3(x, Height(x, z) - 0.1f, z), (float)rng.NextDouble() * 360f, 0.85f + (float)rng.NextDouble() * 0.5f);
+                if (tree != null) placed++;
+            }
         }
 
         /// <summary>An empty farm: the hut (searchable, nobody home), a fenced field gone to seed, a well, a log pile, an

@@ -12,6 +12,9 @@ namespace Ashvale.EditorTools
     /// </summary>
     public static partial class GreyspineBuilder
     {
+        /// <summary>The thick pond's fishing hole: off since 2026-11-24 (the user: "take the fishing rods out of Chapter VIII").</summary>
+        static readonly bool IceFishing = false;
+
         /// <summary>The frozen ponds, set where the terrain is shaped (the pass: thin; the Snowfields: thick, a fishing hole).</summary>
         static void AddPonds(Shape[] shapes)
         {
@@ -77,7 +80,7 @@ namespace Ashvale.EditorTools
                     w.transform.SetParent(pond.transform, false); w.halfSize = new Vector2(p.z, p.z);
                     var ti = pond.AddComponent<ThinIce>(); ti.radius = p.z; ti.sheet = ice; ti.water = w;
                 }
-                else
+                else if (IceFishing)   // (no fishing in Chapter VIII, the user 2026-11-24: the thick pond stays frozen over)
                 {
                     // the hole: open water in a ring of broken ice, and a fishing spot over it
                     var hole = new GameObject("Ice Hole"); hole.transform.SetParent(pond.transform, false);

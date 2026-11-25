@@ -20,33 +20,6 @@ MonoBehaviour:
     line: "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram,
       bear \u2014 and if you're mad enough, yeti."
     choices:
-    - text: Need a hand with anything?
-      next: job5_ask
-      conditions:
-      - kind: 5
-        key: q_ch8_job_5
-        value: 0
-      - kind: 5
-        key: q_ch8_job_4
-        value: 4
-      effects: []
-    - text: 'About the job: Wolf Pelts.'
-      next: job5_wait
-      conditions:
-      - kind: 5
-        key: q_ch8_job_5
-        value: 2
-      effects: []
-    - text: I've brought it. (Wolf Pelts)
-      next: job5_done
-      conditions:
-      - kind: 5
-        key: q_ch8_job_5
-        value: 3
-      effects:
-      - kind: 8
-        key: q_ch8_job_5
-        value: 0
     - text: Show me what you make. (and sell to you)
       next: 
       conditions: []
@@ -54,46 +27,33 @@ MonoBehaviour:
       - kind: 6
         key: c8_craft_furrier
         value: 0
+    - text: Where would I find a yeti?
+      next: ask
+      conditions: []
+      effects: []
     - text: Goodbye.
       next: 
       conditions: []
       effects: []
     onEnter: []
-  - id: job5_ask
+  - id: ask
     entry: 0
     entryConditions: []
-    line: Winter's coming and the village needs fur. Four wolf pelts. The packs hunt
-      the snowfields at night; you'll not have to look far.
+    line: Up on the High Crossing, the last stretch before the far side. Between
+      the two ice walls, just off the way, there's a heap of boulders with a hollow
+      under it. That's its bed. There's always one there. Kill it and another comes
+      down out of the high snow inside five days, as if the mountain sends it. Four
+      of its furs and two bear pelts, and I'll make you trousers no cold gets into.
+      Go with a fire in your pack and your best blade.
     choices:
-    - text: I'll do it.
+    - text: Show me what you make.
       next: 
       conditions: []
       effects:
-      - kind: 7
-        key: q_ch8_job_5
+      - kind: 6
+        key: c8_craft_furrier
         value: 0
-    - text: Not now.
-      next: 
-      conditions: []
-      effects: []
-    onEnter: []
-  - id: job5_wait
-    entry: 0
-    entryConditions: []
-    line: Four wolf pelts. The wolves come out at night, further from the palisade.
-    choices:
-    - text: I'm on it.
-      next: 
-      conditions: []
-      effects: []
-    onEnter: []
-  - id: job5_done
-    entry: 0
-    entryConditions: []
-    line: Four good pelts. Clean work. The children will have warm hoods. Your pay,
-      and gladly. (140 g)
-    choices:
-    - text: Glad to help.
+    - text: Goodbye.
       next: 
       conditions: []
       effects: []

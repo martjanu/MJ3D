@@ -166,7 +166,7 @@ namespace Ashvale.UI
                 sb.Append("<color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append("><i>Finished</i></color>\n");
                 foreach (var q in done) sb.Append("   <color=#").Append(UIFactory.Hex(MenuStyle.TextMuted)).Append(">✓  ").Append(q.Def.title).Append("</color>\n");
             }
-            body.text = sb.ToString();
+            body.text = World.HeroEpithet.Fill(sb.ToString());   // the hero's pronoun and epithet tokens in quest text
             MenuStyle.At(body, 0f, y, ColW, 10f);
             float bodyH = done.Count > 0 || hint.Length > 0 ? body.preferredHeight + 12f : 0f;
             body.rectTransform.sizeDelta = new Vector2(ColW, Mathf.Max(10f, bodyH));

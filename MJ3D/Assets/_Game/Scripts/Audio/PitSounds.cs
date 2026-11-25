@@ -6,7 +6,7 @@ namespace Ashvale.Audio
     /// Chapter VI, the Pit: one call per thing that makes a noise down there (2026-10-28, the real-world-sounds rule).
     /// The Pit's scripts call these at the moment it happens; each picks its sounds (recordings where there are any,
     /// the synth otherwise) and varies the pitch so nothing repeats exactly. Positional, so a thing far up or down the
-    /// shaft is quieter. The ambience bed is <see cref="AmbienceKind.Pit"/>; the music is MusicKind.Pit / PitBottom / PitEscape.
+    /// shaft is quieter. The ambience bed is <see cref="AmbienceKind.Pit"/>; the music is one track per depth zone (<see cref="AudioDirector.PitMusic(Pit.PitWorld, int)"/>: PitFloor0, PitLedge, PitDrip, PitRot, PitHungry, PitBelow) and PitEscape.
     /// </summary>
     public static class PitSounds
     {

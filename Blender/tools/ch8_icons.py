@@ -120,8 +120,41 @@ def g_fur_trousers():   # fur trousers from the front: a waistband with a drawst
     tufts = U(capsule(0.33, 0.4, 0.3, 0.52, 0.008), capsule(0.67, 0.4, 0.7, 0.52, 0.008), capsule(0.36, 0.6, 0.33, 0.72, 0.008), capsule(0.64, 0.6, 0.67, 0.72, 0.008))
     return U(cut(legs, U(band, tufts)), cut(band, ellipse(0.5, 0.21, 0.02, 0.02)), cord, cuffs)
 
+def g_vaelor_map():   # Vaelor's map, a magic one (the user, 2026-11-24: it had the medallion's icon): a sheet rolled at top and
+    # bottom, peaks and his route marked on it, a circle of runes glowing in one corner, sparks of light off its edge
+    sheet = box(0.24, 0.22, 0.74, 0.8, 0.02)
+    rolls = U(capsule(0.2, 0.21, 0.78, 0.21, 0.05), capsule(0.2, 0.81, 0.78, 0.81, 0.05))
+    peaks = U(capsule(0.3, 0.5, 0.37, 0.38, 0.012), capsule(0.37, 0.38, 0.44, 0.5, 0.012), capsule(0.42, 0.46, 0.49, 0.35, 0.012), capsule(0.49, 0.35, 0.56, 0.47, 0.012))
+    route = U(*[ellipse(0.32 + 0.045 * k, 0.66 - 0.012 * k + (0.02 if k % 2 else 0.0), 0.013, 0.013) for k in range(7)])
+    runes = U(ring(0.6, 0.64, 0.075, 0.012), capsule(0.6, 0.58, 0.6, 0.7, 0.009), capsule(0.55, 0.64, 0.65, 0.64, 0.009))
+    sparks = U(ellipse(0.84, 0.36, 0.05, 0.012), ellipse(0.84, 0.36, 0.012, 0.05), ellipse(0.88, 0.58, 0.035, 0.009), ellipse(0.88, 0.58, 0.009, 0.035),
+               ellipse(0.13, 0.5, 0.03, 0.008), ellipse(0.13, 0.5, 0.008, 0.03))
+    return U(cut(U(sheet, rolls), U(peaks, route, runes)), sparks)
+
+def g_yeti_trousers():   # the yeti-fur trousers (the user, 2026-11-24: "it's trousers, not a cloak"): wider and shaggier than the
+    # fur trousers: long hair hanging in locks down both legs, a thick ragged fringe at the cuffs, a hide band at the waist
+    legs = U(poly([(0.24, 0.22), (0.76, 0.22), (0.82, 0.8), (0.57, 0.8), (0.5, 0.44), (0.43, 0.8), (0.18, 0.8)]))
+    band = box(0.23, 0.15, 0.77, 0.25, 0.02)
+    locks = U(*[capsule(x, y, x + dx, y + 0.13, 0.008) for (x, y, dx) in ((0.3, 0.32, -0.02), (0.36, 0.48, -0.015), (0.27, 0.56, -0.02),
+                                                                        (0.7, 0.32, 0.02), (0.64, 0.48, 0.015), (0.73, 0.56, 0.02), (0.45, 0.3, 0.0), (0.55, 0.3, 0.0))])
+    fringe = U(*[poly([(0.17 + 0.05 * k, 0.79), (0.22 + 0.05 * k, 0.79), (0.195 + 0.05 * k, 0.9 + (0.03 if k % 2 else 0.0))]) for k in range(9) if 0.17 + 0.05 * k < 0.43],
+               *[poly([(0.57 + 0.05 * k, 0.79), (0.62 + 0.05 * k, 0.79), (0.595 + 0.05 * k, 0.9 + (0.03 if k % 2 else 0.0))]) for k in range(6) if 0.57 + 0.05 * k < 0.83])
+    knots = U(ellipse(0.32, 0.2, 0.025, 0.025), ellipse(0.68, 0.2, 0.025, 0.025))
+    return U(cut(legs, U(band, locks)), cut(band, knots), fringe)
+
+def g_crampon_boots():   # the fur boots with crampons (2026-11-25): a fur boot from the side, a shaggy cuff at the top, two straps
+    # over the foot, and a row of iron spikes under the sole with two points jutting out at the toe
+    shaft = box(0.36, 0.2, 0.62, 0.62, 0.04)
+    foot = smooth_u(box(0.36, 0.5, 0.8, 0.7, 0.06), shaft, 0.04)
+    cuff = U(*[ellipse(0.35 + 0.055 * k, 0.2 + (0.015 if k % 2 else 0.0), 0.04, 0.05) for k in range(6)])
+    straps = U(box(0.5, 0.52, 0.53, 0.7, 0.0), box(0.64, 0.52, 0.67, 0.7, 0.0))
+    frame = box(0.34, 0.72, 0.84, 0.75, 0.0)
+    spikes = U(*[poly([(0.37 + 0.09 * k, 0.75), (0.43 + 0.09 * k, 0.75), (0.40 + 0.09 * k, 0.86)]) for k in range(5)],
+               poly([(0.82, 0.71), (0.84, 0.75), (0.93, 0.8)]), poly([(0.8, 0.66), (0.83, 0.69), (0.92, 0.7)]))
+    return U(cut(foot, straps), cuff, frame, spikes)
+
 CH8 = {"item_sticks": g_sticks, "item_c8_firewood": g_firewood, "item_c8_log": g_log,
-       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_fur_cloak": g_fur_cloak, "item_wool_cloak": g_wool_cloak, "item_c8_glowcap": g_glowcap, "item_gas_mask": g_gas_mask, "item_c8_fur_trousers": g_fur_trousers}
+       "item_pickaxe_stone": g_pick_stone, "item_pickaxe_iron": g_pick_iron, "item_c8_felling_axe": g_felling_axe, "item_c8_old_axe": g_old_axe, "item_miner_hat": g_miner_hat, "item_fur_cloak": g_fur_cloak, "item_wool_cloak": g_wool_cloak, "item_c8_glowcap": g_glowcap, "item_gas_mask": g_gas_mask, "item_c8_fur_trousers": g_fur_trousers, "item_vaelor_map": g_vaelor_map, "item_yeti_cloak": g_yeti_trousers, "item_crampons": g_crampon_boots}
 
 def run8(install=False):
     out = os.path.join(PREV, "ch8_icons"); os.makedirs(out, exist_ok=True)

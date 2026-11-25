@@ -125,7 +125,7 @@ namespace Ashvale.Wildwood
             aware = sees ? aware + Stealth.AwarenessRate(dist, range, hero.IsRunning) * dt : Mathf.Max(0f, aware - Stealth.Forget * dt);
             if (aware < 1f) return;
             aware = 0f; shoutCooldown = 25f;
-            UIMessageEvent.Show("Carter: “That's him — the man on the posters! Wardens! WARDENS!”", new Color(1f, 0.7f, 0.5f));
+            UIMessageEvent.Show(HeroPronouns.Fill("Carter: “That's {him} — the {man} on the posters! Wardens! WARDENS!”"), new Color(1f, 0.7f, 0.5f));
             wm.ReportSeen(true);
             HunterSenses.AlertAround(transform.position, 35f, hp);
         }

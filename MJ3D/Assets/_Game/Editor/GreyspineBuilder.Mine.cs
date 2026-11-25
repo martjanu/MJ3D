@@ -250,7 +250,7 @@ namespace Ashvale.EditorTools
                 case GreyspineStory.Foothills: return new[] { P(wolf, 2, 3, 0.9f), P(ram, 1, 2, 1.4f), P(mouse, 3, 5, 1f), P(cat, 1, 1, 0.5f, true) };
                 case GreyspineStory.HighPass: return new[] { P(wolf, 2, 3, 1.1f), P(ram, 1, 2, 1f), P(cat, 1, 2, 0.8f), P(bear, 1, 1, 0.4f), P(mouse, 3, 4, 0.5f) };
                 case GreyspineStory.Plateau: return new[] { P(wolf, 2, 3, 1.1f), P(cat, 1, 2, 1f), P(bear, 1, 1, 0.6f), P(ram, 2, 3, 0.8f) };
-                default: return new[] { P(wolf, 2, 4, 1f), P(cat, 1, 2, 0.8f), P(yeti, 1, 1, 0.35f) };
+                default: return new[] { P(wolf, 2, 4, 1f), P(cat, 1, 2, 0.8f) };   // (the yeti lives in its lair now, always: YetiLair, 2026-11-24)
             }
         }
 

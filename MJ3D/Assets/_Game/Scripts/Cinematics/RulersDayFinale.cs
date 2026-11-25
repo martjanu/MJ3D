@@ -133,7 +133,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(cs.Shot(() => heroAt + gateDir * 5f + Vector3.up * 2.4f, () => heroAt + gateDir * 4f + Vector3.up * 2f,
                                    () => Head(hero, 1.1f), () => Head(hero, 1.1f), 46f, 40f, 4f, 0.004f));
             yield return cs.Say("A voice in the stands", "Freed him? FREED him?!", 1.2f, 0.3f);
-            yield return cs.Say(GuardCaptain, "Seize the champion's opponent! In the name of the Governor — take him alive!", 0.8f, 0.6f);
+            yield return cs.Say(GuardCaptain, N("Seize the champion's opponent! In the name of the Governor — take {him} alive!"), 0.8f, 0.6f);
             yield return Cutscene.Wait(0.4f);
         }
 
@@ -235,7 +235,7 @@ namespace Ashvale.Cinematics
             StartCoroutine(DownTheLadder(onLadder, rungs - toWall * 0.35f, ladderFoot, heroAt));
             StartCoroutine(cs.Shot(() => heroAt + fwd * 0.6f + side * 0.7f + Vector3.up * 3.8f, () => heroAt + fwd * 0.4f + side * 0.6f + Vector3.up * 3.6f,
                                    () => heroAt - fwd * 3.5f + Vector3.up * 0.8f, () => heroAt - fwd * 2.5f + Vector3.up * 0.8f, 46f, 42f, 2.6f, 0.004f));
-            yield return cs.Say("City Guard", "Got him! Hold the end of the alley!", 0.9f, 0.4f);
+            yield return cs.Say("City Guard", N("Got {him}! Hold the end of the alley!"), 0.9f, 0.4f);
             // 4 — he tries to break through them; they bring him down
             yield return Walk(hero, heroAt, Ground(heroAt - fwd * 1.0f), 0.35f);
             Player.AnimCue.Fire(guards[0], "Attack");
@@ -243,7 +243,7 @@ namespace Ashvale.Cinematics
             Player.AnimCue.Fire(hero, "Sit");   // forced down onto the stones (a death fall would throw him out of the shot)
             AudioDirector.Play(SfxKind.ChainRattle, 0.9f, 1.0f, heroAt);
             yield return Cutscene.Wait(0.6f);
-            yield return cs.Say("City Guard", "Hold him! Hold him there!", 0.95f, 0.4f);
+            yield return cs.Say("City Guard", N("Hold {him}! Hold {him} there!"), 0.95f, 0.4f);
             Vector3 downAt = hero.position;
             // they stand back in a ring round him (spears down at him), so he can be seen on the stones
             Vector3[] ring = { (side - fwd * 0.4f).normalized, (-side - fwd * 0.4f).normalized, (-side + fwd * 0.7f).normalized };   // to his sides: the open end stays clear for the camera
@@ -257,7 +257,7 @@ namespace Ashvale.Cinematics
             yield return cs.Say(heroName, "I didn't know. He was chained under the sea — I set him free. I didn't know who he was!", HeroPitch, 0.5f);
             yield return cs.Say(Hask, "Maybe so. Then say it to the magistrate. Twenty years I've kept this city's law, and I don't hang anyone in the street.", hp, 0.6f);
             // 5 — irons, properly this time: wrists and ankles
-            yield return cs.Say(Hask, "And this time chain him properly. Wrists and ankles.", hp, 0.3f);
+            yield return cs.Say(Hask, N("And this time chain {him} properly. Wrists and ankles."), hp, 0.3f);
             Player.AnimCue.Fire(guards[1], "Interact"); Player.AnimCue.Fire(guards[2], "Interact");
             for (int i = 0; i < 4; i++) { AudioDirector.Play(i % 2 == 0 ? SfxKind.ChainSnap : SfxKind.ChainRattle, 0.75f, 1.4f + i * 0.06f, downAt); yield return Cutscene.Wait(0.35f); }
             yield return cs.Say(Hask, "Take everything. Blade, bag, purse — all of it, for the court.", hp, 0.5f);

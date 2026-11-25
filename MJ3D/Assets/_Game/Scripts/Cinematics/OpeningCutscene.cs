@@ -287,6 +287,7 @@ namespace Ashvale.Cinematics
 
             // the newcomer and the cart
             hero = Actor(heroPrefab, heroName, GateOutside, Color.white);
+            HeroLooks.Apply(hero.gameObject, HeroLooks.Current);   // the hero the player chose (Corwin keeps the old look)
             Player.HeldGear.Dress(hero.gameObject, "item_worn_shortsword", null);
             hero.gameObject.SetActive(false);
             var wagon = Resources.Load<GameObject>("Visuals/Wagon");

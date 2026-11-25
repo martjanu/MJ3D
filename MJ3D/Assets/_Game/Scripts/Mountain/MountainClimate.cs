@@ -34,6 +34,8 @@ namespace Ashvale.Mountain
         public const float RoofCelsius = 10f;
         /// <summary>Cutscenes and tests: force the snow. Null = the weather decides.</summary>
         public static Snowfall? Forced { get; set; }
+        /// <summary>The air's temperature set from outside (the caves under the mine), or null for the mountain's own.</summary>
+        public static float? ForcedCelsius { get; set; }
 
         /// <summary>The outside temperature where the hero is (°C).</summary>
         public float Celsius { get; private set; } = 5f;
@@ -88,7 +90,7 @@ namespace Ashvale.Mountain
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { Sheltered = false; ColdRoof = false; Forced = null; }
+        static void ResetStatics() { Sheltered = false; ColdRoof = false; Forced = null; ForcedCelsius = null; }
 
         void Awake() => Current = this;
         void OnDestroy()
@@ -128,7 +130,7 @@ namespace Ashvale.Mountain
             // greys over as the snow comes in, the more the heavier, and clears as it stops (indoors too: it's the weather)
             cloud = Mathf.MoveTowards(cloud, OvercastFor(Snow), Time.deltaTime * 0.12f);
             World.DayNightLighting.Overcast = cloud;
-            Celsius = MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow) + (ColdRoof ? RoofCelsius : 0f);
+            Celsius = (ForcedCelsius ?? MountainWeather.Celsius(baseAltitude + y * altitudePerMeter, hour, day, Snow)) + (ColdRoof ? RoofCelsius : 0f);
             FireHeat = hero == null ? 0f : WarmthAura.Active ? 1f : WarmthSource.Heat(hero.transform.position);
             ByFire = FireHeat > 0f;
             Ambient = Sheltered && !ColdRoof || ByFire ? 0f : MountainWeather.Ambient(Celsius);

@@ -77,7 +77,7 @@ namespace Ashvale.Cinematics
             Face(bram, at);
             // over the hero's shoulder, so the four don't hide him
             StartCoroutine(cs.Shot(() => OverShoulder(hero, bram, 1.1f, 2.0f), () => OverShoulder(hero, bram, 1.0f, 1.7f), () => Head(bram), () => Head(bram), 42f, 40f, 7f, 0.002f));
-            yield return cs.Say("Bram Coldwater", N("Vaelor Morne! You're late. Three days late. And you've brought... ha. Him. {Epithet} himself."), Pitch(CanopyStory.Bram), 0.6f);
+            yield return cs.Say("Bram Coldwater", N("Vaelor Morne! You're late. Three days late. And you've brought... ha. {Him}. {Epithet} {himself}."), Pitch(CanopyStory.Bram), 0.6f);
             yield return cs.Say("Bram Coldwater", "Welcome to the camp, all of you. Come and find me when you've got your legs.", Pitch(CanopyStory.Bram), 1.0f);
             yield return cs.Fade(Color.black, 1f, 1f);
         }

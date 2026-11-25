@@ -75,7 +75,10 @@ namespace Ashvale.Audio
         Keep, KeepRising, KeepSummit, ShadowHost, Morwen, MorwenPast, EzraFarewell, Montage, Cemetery, FinalTheme,
         // Vellmark's rooms (2026-11-01, append only; the user: each kind of building its own music): the inns, the Grand
         // Hotel, the flophouse, the cathedral, the city hall and the magistracy, the smithy and the warehouses, the Guild
-        VmInn, VmHotel, VmFlophouse, VmCathedral, VmHall, VmWorks, VmGuildHall }
+        VmInn, VmHotel, VmFlophouse, VmCathedral, VmHall, VmWorks, VmGuildHall,
+        // the Pit's floors by zone (backlog, 2026-11-25; append only): floor 0 (the guards), the Ledge, the Drip, the Rot,
+        // the Hungry, and below the last floor, darker the deeper (CC0 recordings in Resources/Audio/Music)
+        PitFloor0, PitLedge, PitDrip, PitRot, PitHungry, PitBelow }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -586,6 +589,9 @@ namespace Ashvale.Audio
                 // the cave score in C, deeper and sparser at the Bottom, and a driving C-minor pulse for the escape
                 case MusicKind.Pit: return Cave("music_pit", 48, new[] { 0, 2, 3, 5, 7, 8, 10 }, 40f, false);
                 case MusicKind.PitBottom: return Cave("music_pit_bottom", 43, new[] { 0, 1, 3, 7, 8 }, 44f, true);
+                // the zones' own tracks are recorded; with no file, the shaft's (and the Bottom's) fallback
+                case MusicKind.PitFloor0: case MusicKind.PitLedge: case MusicKind.PitDrip: case MusicKind.PitRot: case MusicKind.PitHungry: return Music(MusicKind.Pit);
+                case MusicKind.PitBelow: return Music(MusicKind.PitBottom);
                 case MusicKind.PitEscape: return Pad("music_pit_escape", new[] { "36,48,51,55", "32,44,48,51", "34,46,50,53", "31,43,47,50" }, 1.8f, 0.36f, 0.45f, 2,
                     "72:1,75:0.5,79:0.5,80:1,79:1,77:0.5,75:0.5,74:1,72:2,79:0.5,80:0.5,82:1,84:1,82:0.5,80:0.5,79:1,77:1,79:2", 3);
                 // Chapter VII, the Wildwood: recorded (Tools/render_dark_music.py, forest()); these are the fallbacks

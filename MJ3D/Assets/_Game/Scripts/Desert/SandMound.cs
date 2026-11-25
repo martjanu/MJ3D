@@ -74,6 +74,8 @@ namespace Ashvale.Desert
             mat.SetColor("_BaseColor", new Color(0.6f, 0.43f, 0.25f)); mat.SetFloat("_Smoothness", 0.05f);   // churned, darker sand: easy to spot
             mound.GetComponent<Renderer>().sharedMaterial = mat;
             Damageable.CacheRenderers();
+            // the game-wide bar over every monster (2026-11-25), above the racing mound
+            UI.EnemyHealthBars.Track(Damageable, "Sandworm", () => transform.position + Vector3.up * 2.4f, () => !Done);
         }
 
         void OnHit(DamageResult r, DamageInfo info)

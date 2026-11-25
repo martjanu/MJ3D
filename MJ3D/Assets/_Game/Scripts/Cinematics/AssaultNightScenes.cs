@@ -48,7 +48,7 @@ namespace Ashvale.Cinematics
             yield return null;
             // always the same: the shaft, the hero lowered into it
             StartCoroutine(cs.Shot(() => pipe - fwd * 6f + right * 3f + Up(2.6f), () => pipe - fwd * 5f + right * 2.4f + Up(2.2f), () => pipe + Up(1f), () => pipe + Up(0.6f), 42f, 38f, 6f, 0.002f));
-            yield return cs.Say("Ezra", "Down you go, farm boy. Try not to swallow any.", 0.82f, 0.4f);
+            yield return cs.Say("Ezra", N("Down you go, farm {boy}. Try not to swallow any."), 0.82f, 0.4f);
             for (float t = 0f; t < 1.4f; t += Time.deltaTime) { hero.position = pipe + right * 0.6f + Vector3.down * (t * 1.2f); yield return null; }
             AudioDirector.Play(SfxKind.Splash, 0.6f, 1f, pipe);
             yield return cs.Say("Vaelor", "The Iron Gate. We'll meet you there.", 0.95f, 0.6f);

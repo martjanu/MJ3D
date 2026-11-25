@@ -169,6 +169,7 @@ namespace Ashvale.Dungeon
             var d = go.AddComponent<Damageable>();
             d.Configure(hp, 0f, 0f, null, CreatureTag.None);
             go.AddComponent<EggSacPulse>();
+            UI.EnemyHealthBars.Track(d, "Egg Sac", () => go.transform.position + Vector3.up * 2.3f);   // the bar over every foe (2026-11-25)
             return d;
         }
     }

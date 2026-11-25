@@ -70,7 +70,8 @@ namespace Ashvale.EditorTools
                            ItemCategory.Quest, "item_captain_compass", gold, 0, 0.1f, 1);
             med.shortLabel = "Q"; EditorUtility.SetDirty(med);
             var vmap = Item(GreyspineStory.VaelorMapItem, "Vaelor's Map", "His own drafts of the way over the high crossing: every wall, every safe drop marked in his small hand, and a line running on, down, west — to Ashvale.",
-                            ItemCategory.Quest, "item_captain_compass", gold, 0, 0.1f, 1);
+                            ItemCategory.Quest, GreyspineStory.VaelorMapItem, new Color(0.78f, 0.62f, 1f),   // its own magic map icon (it had the medallion's), 2026-11-24
+                            0, 0.1f, 1);
             vmap.shortLabel = "Q"; EditorUtility.SetDirty(vmap);
             // what the ice axe and the crampons are made with (2026-11-17): from the golem, and from Wren
             var shard = Item(EmberfallCrafts.HeartShard, "Heart-Crystal Shard", "A splinter of the crystal golem's heart, still faintly warm, harder than any steel. Odran can set it as the point of an ice axe or the teeth of crampons.",
@@ -89,7 +90,7 @@ namespace Ashvale.EditorTools
             // Chapter II's, a to-do list of what to gather"). Each line is a flag GreyspineManager sets when he carries or
             // wears the thing; nothing is taken from him when it's done.
             SideQuest(GreyspineStory.QuestManifest, "What the Crossing Takes", "Bram Coldwater, Emberfall's headman, says it plainly: without the gear you won't get over the high crossing, and you won't get down the far side. " +
-                      "Warm clothes from head to foot, the climbing gear, and firewood enough to keep a fire going up there. Hilde, Odran and Sefa make it — bring them what it's made of. " +
+                      "Warm clothes from head to foot, and the climbing gear. Hilde, Odran and Sefa make it — bring them what it's made of. " +
                       "The ice axe and the crampons need more than iron: something as hard as the mine's golem, and old climbing iron.",
                       GreyspineStory.BramNpc, GreyspineStory.ManifestDone, "Gather everything on the list", 400);
             {
@@ -99,11 +100,11 @@ namespace Ashvale.EditorTools
                 q.objectives = new[]
                 {
                     Line(EmberfallCrafts.FurHat, "A fur hat (Hilde)"), Line(EmberfallCrafts.FurMittens, "Fur mittens (Hilde)"), Line(EmberfallCrafts.FurBoots, "Fur boots (Hilde)"),
-                    Line(EmberfallCrafts.FurCloak, "A fur cloak, or the yeti's (Hilde)"),
+                    Line(EmberfallCrafts.FurCloak, "A fur cloak (Hilde)"),
                     Line(EmberfallCrafts.Rope, "A climbing rope (Sefa)"), Line(EmberfallCrafts.Goggles, "Snow goggles (Sefa)"), Line(EmberfallCrafts.Pitons, "Pitons (Odran)"),
                     Line(EmberfallCrafts.IceAxe, "An ice axe (Odran: iron, a heart-crystal shard, old climbing irons)"),
-                    Line(EmberfallCrafts.Crampons, "Crampons (Odran: iron, a heart-crystal shard, old climbing irons)"),
-                    Line(EmberfallCrafts.Firewood, EmberfallCrafts.ManifestFirewood + " pieces of firewood (fell a tree, split the logs on the block)"),
+                    Line(EmberfallCrafts.Crampons, "Crampons on your fur boots (Odran: the boots, iron, a heart-crystal shard, old climbing irons)"),
+                    // (the firewood line taken off the list, the user 2026-11-24)
                 };
                 EditorUtility.SetDirty(q);
             }
@@ -152,7 +153,7 @@ namespace Ashvale.EditorTools
                     Ch("I need money. Will the village lend?", null, null, E(EffectKind.OpenService, EmberfallLoans.Service)),   // (2026-11-17)
                     Ch("Goodbye.", null)),
                 N("manifest", "Then hear it from the man who answers for this village: without the gear you will not get over the high crossing, and you will not get down the far side. " +
-                    "Fur from head to foot. An ice axe and crampons for the walls, rope and pitons for the drops, goggles for when the wind turns white. And firewood on your back, a dozen pieces: nothing burns up there but what you carry. " +
+                    "Fur from head to foot. An ice axe and crampons for the walls, rope and pitons for the drops, goggles for when the wind turns white. " +
                     "I'll write it down. Hilde, Odran and Sefa make it all — bring them the makings and a few coins.", false, null,
                     Ch("Thank you.", null, null, E(EffectKind.SetFlag, GreyspineStory.ManifestGiven), E(EffectKind.StartQuest, GreyspineStory.QuestManifest))),
                 N("mine", "The government dug violet crystal out of that hill for twenty years. Sent people down to do it — ours, and prisoners in chains. " +
@@ -160,12 +161,21 @@ namespace Ashvale.EditorTools
                     Ch("Goodbye.", null)));
         }
 
-        static DialogueGraph Crafter(string id, string who, string hello)
+        static DialogueGraph Crafter(string id, string who, string hello, string ask = null, string answer = null)
         {
-            return Graph("dlg_c8_" + who, N("hello", hello, true, null,
-                Ch("Show me what you make. (and sell to you)", null, null, E(EffectKind.OpenService, EmberfallCrafts.ServicePrefix + who)),
-                Ch("Goodbye.", null)));
+            var choices = new System.Collections.Generic.List<DialogueChoice> { Ch("Show me what you make. (and sell to you)", null, null, E(EffectKind.OpenService, EmberfallCrafts.ServicePrefix + who)) };
+            if (ask != null) choices.Add(Ch(ask, "ask"));
+            choices.Add(Ch("Goodbye.", null));
+            var nodes = new System.Collections.Generic.List<DialogueNode> { N("hello", hello, true, null, choices.ToArray()) };
+            if (ask != null) nodes.Add(N("ask", answer, false, null, Ch("Show me what you make.", null, null, E(EffectKind.OpenService, EmberfallCrafts.ServicePrefix + who)), Ch("Goodbye.", null)));
+            return Graph("dlg_c8_" + who, nodes.ToArray());
         }
+
+        /// <summary>Hilde knows where the yeti lives (the user, 2026-11-24: "the NPC who makes clothes can say it's in region 4").</summary>
+        public const string HildeYetiAsk = "Where would I find a yeti?",
+            HildeYetiAnswer = "Up on the High Crossing, the last stretch before the far side. Between the two ice walls, just off the way, there's a heap of boulders with a hollow under it. That's its bed. " +
+                              "There's always one there. Kill it and another comes down out of the high snow inside five days, as if the mountain sends it. " +
+                              "Four of its furs and two bear pelts, and I'll make you trousers no cold gets into. Go with a fire in your pack and your best blade.";
 
         public const string TraderShop = "shop_c8_trader";
         const float OreStockChance = 0.2f;
@@ -183,7 +193,7 @@ namespace Ashvale.EditorTools
             sh.buys = new ItemCategory[0]; sh.refreshDays = 3; sh.repairs = true;   // (clothes and tools wear now: he mends them, 2026-11-17)
             var stock = new System.Collections.Generic.List<Economy.StockEntry>();
             foreach (var (id, mn, mx) in new[] { (EmberfallCrafts.StonePickaxe, 1, 1), (EmberfallCrafts.MinerHat, 1, 1), ("item_lantern_oil", 10, 10), (FlintItem, 1, 2),   // (the lantern of 2026-11-17 taken off again 2026-11-18, the user: "take the lantern out of the shop, keep only the miner's hat"; the oil is for the hat's lamp; ten flasks always, 2026-11-19)
-                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), ("item_torch", 2, 4), ("item_fishing_rod", 1, 1),
+                                                 ("item_bread", 3, 6), ("item_cooked_meat", 2, 4), ("item_torch", 2, 4),   // (no fishing rod in Chapter VIII, the user 2026-11-24)
                                                  (StickPile.SticksItem, 6, 12), (EmberfallCrafts.Firewood, 6, 12),
                                                  (EmberfallCrafts.HearthScroll, 1, 2),   // the way back to the square (also in the mine's chests)
                                                  (EmberfallCrafts.Goggles, 1, 1), (EmberfallCrafts.FellingAxe, 1, 1),   // ready-made and dear (the user, 2026-11-18: "make the goggles and the axe buyable"; asked: Gerd, dear; Sefa and Odran still make them for less)
@@ -194,13 +204,8 @@ namespace Ashvale.EditorTools
             }
             // iron ore: now and then a few lumps come up with a pack train, not to be counted on (the user, 2026-11-17:
             // "what you need to smelt iron can be bought only rarely; most times you must go into the mine")
-            // one piece of wool at a time, never furs (the user, 2026-11-17: "warm clothes: only one of some, not furs"; the
-            // furs are Hilde's to make): the cap or the cloak, one, at each restock
-            foreach (var wool in new[] { EmberfallCrafts.WoolCap, EmberfallCrafts.WoolCloak })
-            {
-                var w = db.FindItem(wool);
-                if (w != null) stock.Add(new Economy.StockEntry { item = w, min = 1, max = 1, chance = 1f, oneOf = "wool" });
-            }
+            // (the wool cap and cloak he sold are gone from the game, the user 2026-11-24: "only the fur hat and cloak; wool
+            // doesn't exist". Old saves' wool becomes fur: GameStateMapper.Retired. The furs stay Hilde's to make.)
             // now and then a hunter's pelts come in (the user, 2026-11-18: "sometimes the trader has animal materials to buy:
             // the animals you need are sometimes hard to find"): each its own chance at a restock, one or two
             foreach (var (pelt, chance, mx) in new[] { (EmberfallCrafts.WolfPelt, 0.35f, 2), (EmberfallCrafts.RamFleece, 0.3f, 2), (EmberfallCrafts.CatPelt, 0.25f, 1), (EmberfallCrafts.BearPelt, 0.15f, 1) })
@@ -261,7 +266,7 @@ namespace Ashvale.EditorTools
                 NpcDef(GreyspineStory.WrenNpc, "Wren Morne", "Vaelor's younger sister", "V5_wren", Wren()),
                 NpcDef(GreyspineStory.BramNpc, "Bram Coldwater", "Headman of Emberfall, mountain guide", "V5_c8_bram", Bram()),
                 NpcDef(GreyspineStory.HildeNpc, "Hilde Varn", "Furrier", "V5_c8_hilde", Crafter("dlg_c8_hilde", EmberfallCrafts.Furrier,
-                    "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram, bear — and if you're mad enough, yeti.")),
+                    "Cold, aren't you? Bring me pelts and I'll make you warm. Wolf, cat, ram, bear — and if you're mad enough, yeti.", HildeYetiAsk, HildeYetiAnswer)),
                 NpcDef(GreyspineStory.OdranNpc, "Odran Kell", "Smith", "V5_c8_odran", Crafter("dlg_c8_odran", EmberfallCrafts.Smith,
                     "Iron. That's what I need, and that's what you'll need. There's plenty in the old mine, and nobody brave enough to dig it.")),
                 NpcDef(GreyspineStory.SefaNpc, "Sefa Lind", "Gear-maker", "V5_c8_sefa", Crafter("dlg_c8_sefa", EmberfallCrafts.Gearmaker,

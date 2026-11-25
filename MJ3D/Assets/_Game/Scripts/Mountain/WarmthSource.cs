@@ -9,6 +9,10 @@ namespace Ashvale.Mountain
     public class WarmthSource : MonoBehaviour
     {
         public float radius = 3.5f;
+        /// <summary>How strong its heat is: 1 a fire; the caves' blue crystal more (<see cref="CrystalAura"/>).</summary>
+        public float power = 1f;
+        /// <summary>A real fire (one can't be lit beside it); the crystal's aura is not.</summary>
+        public bool isFire = true;
 
         static readonly List<WarmthSource> All = new List<WarmthSource>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -26,14 +30,15 @@ namespace Ashvale.Mountain
         }
         public const float FullShare = 0.3f;
 
-        /// <summary>The heat felt at this point, 0..1: the most any one lit fire gives it.</summary>
+        /// <summary>The heat felt at this point: the most any one source gives it (0..1 from a fire; up to its
+        /// <see cref="power"/> from a stronger one).</summary>
         public static float Heat(Vector3 p)
         {
             float best = 0f;
             foreach (var w in All)
             {
                 Vector3 d = w.transform.position - p; d.y *= 0.5f;
-                float h = HeatAt(d.magnitude, w.radius);
+                float h = HeatAt(d.magnitude, w.radius) * w.power;
                 if (h > best) best = h;
             }
             return best;
@@ -44,6 +49,7 @@ namespace Ashvale.Mountain
         {
             foreach (var w in All)
             {
+                if (!w.isFire) continue;
                 Vector3 d = w.transform.position - p; d.y *= 0.5f;
                 if (d.sqrMagnitude <= w.radius * w.radius) return true;
             }

@@ -42,6 +42,17 @@ namespace Ashvale.EditorTools
                                                        "c11_battle_mage", "c11_iron_captain", "c11_warden_knight", "c11_warden_mage", "c11_warden_archer", "c11_runner" };
         public static readonly string[] Chapter12 = { "c12_royal_guard", "c12_guard_captain", "c12_caddoc", "c12_severine", "c12_kestrel", "c12_vane", "c12_juror",
                                                        "c12_morwen_ember", "c12_morwen_young", "c12_morwen_forty", "c12_morwen_girl", "c12_nyx_scarred" };
+        /// <summary>The heroes to choose from (backlog 1, 2026-11-25; Blender/tools/heroes.py, approved by the user): looks 2–10;
+        /// look 1 is V5_hero. The game re-skins the hero's own body with them (Player/HeroLooks).</summary>
+        public static readonly string[] Heroes = { "hero_02", "hero_03", "hero_04", "hero_05", "hero_06", "hero_07", "hero_08", "hero_09", "hero_10" };
+
+        [MenuItem("Ashvale/Build the ten heroes (choose your hero)")]
+        public static void BuildHeroes()
+        {
+            if (EditorApplication.isPlaying) { Debug.LogWarning("Stop play mode first."); return; }
+            BuildSome(Heroes);
+        }
+
         /// <summary>Chapter VI's people (built by <see cref="BuildSome"/> from the Pit's menu as well).</summary>
         public static readonly string[] Chapter6 = { "nyx", "pr_worn_1", "pr_worn_2", "pr_worn_3", "pr_worn_4", "pr_worn_5", "pr_beaten_1", "pr_beaten_2", "pr_beaten_3", "pr_beaten_4", "pr_beaten_5",
             "pr_mad_1", "pr_mad_2", "pr_mad_3", "pr_mad_4", "pr_mad_5", "pr_killer_1", "pr_killer_2", "pr_killer_3", "pr_killer_4", "pr_killer_5",
@@ -209,6 +220,13 @@ namespace Ashvale.EditorTools
                 ["bandage"] = (new Color(0.8f, 0.76f, 0.66f), 0.1f, 0f, null), ["blood_dry"] = (new Color(0.33f, 0.07f, 0.06f), 0.2f, 0f, null), ["bruise"] = (new Color(0.25f, 0.16f, 0.3f), 0.2f, 0f, null),
                 ["iron_rust"] = (new Color(0.3f, 0.21f, 0.15f), 0.45f, 0.5f, null), ["hair_dark"] = (new Color(0.1f, 0.08f, 0.07f), 0.1f, 0f, null), ["hair_grey"] = (new Color(0.58f, 0.57f, 0.55f), 0.1f, 0f, null),
                 ["bone_old"] = (new Color(0.8f, 0.75f, 0.62f), 0.2f, 0f, null), ["paint_black"] = (new Color(0.04f, 0.04f, 0.05f), 0.3f, 0f, null),
+                // the ten heroes (backlog 1, Blender/tools/heroes.py): each one's hair pieces in its texture's hair colour, lashes, freckles
+                ["hair_hero_02"] = (new Color(0.07f, 0.06f, 0.06f), 0.05f, 0f, null), ["hair_hero_03"] = (new Color(0.86f, 0.68f, 0.36f), 0.05f, 0f, null),
+                ["hair_hero_04"] = (new Color(0.07f, 0.06f, 0.06f), 0.05f, 0f, null), ["hair_hero_05"] = (new Color(0.62f, 0.22f, 0.08f), 0.05f, 0f, null),
+                ["hair_hero_06"] = (new Color(0.07f, 0.06f, 0.06f), 0.05f, 0f, null), ["hair_hero_07"] = (new Color(0.86f, 0.68f, 0.36f), 0.05f, 0f, null),
+                ["hair_hero_08"] = (new Color(0.45f, 0.16f, 0.08f), 0.05f, 0f, null), ["hair_hero_09"] = (new Color(0.07f, 0.06f, 0.06f), 0.05f, 0f, null),
+                ["hair_hero_10"] = (new Color(0.86f, 0.86f, 0.88f), 0.05f, 0f, null),
+                ["lash"] = (new Color(0.03f, 0.03f, 0.03f), 0.1f, 0f, null), ["freckle"] = (new Color(0.55f, 0.3f, 0.18f), 0.1f, 0f, null),
             };
             foreach (var kv in acc) d[kv.Key] = Lit("V5_" + kv.Key, kv.Value.Item1, kv.Value.Item2, kv.Value.Item3, null, kv.Value.Item4);
             // the Chapter I–III people brought their own accessory materials: Blender wrote their colours to mats_c123.json

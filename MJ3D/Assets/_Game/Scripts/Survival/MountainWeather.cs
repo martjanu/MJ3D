@@ -88,6 +88,9 @@ namespace Ashvale.Survival
         /// <see cref="MineCelsius"/>, each level below 4 °C colder.</summary>
         public const float MineColderPerLevel = 4f;   // (4, 0, -4, -8, -12 °C: the user, 2026-11-17; first 2 a level)
         public static float MineCelsiusAt(int level) => MineCelsius - MineColderPerLevel * Mathf.Max(0, level - 1);
+        /// <summary>The caves under the mine ("level 6"): -10 °C (the user, 2026-11-24: "make the cave -10"; it was 2 °C colder
+        /// than the golem's level, -14), the same day and night (no sky down there).</summary>
+        public const float CavesCelsius = -10f;
 
         /// <summary>How hard the air chills: 0 at <see cref="Comfortable"/> or warmer, 1 at <see cref="Freezing"/>, and on
         /// up without a ceiling as it gets colder still.</summary>
@@ -123,16 +126,24 @@ namespace Ashvale.Survival
         {
             float heat = Mathf.Clamp01(fireHeat);
             float up = ColdPerSecond(celsius, protection, wetness) * (1f - heat);
-            float next = heat <= 0f && up <= 0f ? Mathf.Max(0f, cold - WarmInMildAirPerSecond * dt) : Mathf.Clamp01(cold + (up - WarmByFirePerSecond * heat) * dt);
+            float warm = WarmFaster(protection);   // warm clothes hold the heat: he warms up quicker in them (dry only: below)
+            // (a source stronger than a fire, the caves' blue crystal, warms him faster still: its heat over 1 counts)
+            float next = heat <= 0f && up <= 0f ? Mathf.Max(0f, cold - WarmInMildAirPerSecond * warm * dt) : Mathf.Clamp01(cold + (up - WarmByFirePerSecond * warm * Mathf.Max(heat, fireHeat)) * dt);
             // wet through, he doesn't warm: the cold only starts to come off once he's dry, though it can still climb
             // (the user, 2026-11-17)
             return wetness > 0.001f ? Mathf.Max(cold, next) : next;
         }
 
-        public const float SoakPerSecond = 0.5f;
+        /// <summary>How much faster he warms up in his clothes (the user, 2026-11-23: "the warmer my clothes, the faster I should
+        /// warm up: just a small multiplier, when I'm not wet"): x1 bare, up to x1.5 in the warmest gear.</summary>
+        public static float WarmFaster(float protection) => 1f + 0.5f * Mathf.Clamp01(protection);
+
+        // (soaked through after some 12 s of wading, the user 2026-11-23: "wetness mustn't rise so fast stepping into water"; it was 2 s)
+        public const float SoakPerSecond = 1f / 12f;
         // (slower since 2026-11-17, the user: "wetness must not dry quickly": soaked to dry takes about two minutes right by a
         // fire (was 25 s), eight under a roof (was 2), half an hour in the cold open air or the mine (was under 7))
-        public const float DryByFirePerSecond = 1f / 120f, DryIndoorsPerSecond = 1f / 480f, DryOutdoorsPerSecond = 1f / 1800f;
+        // (by a fire three times faster than it was, 2026-11-23: dry from soaked in 40 s right by it)
+        public const float DryByFirePerSecond = 1f / 40f, DryIndoorsPerSecond = 1f / 480f, DryOutdoorsPerSecond = 1f / 1800f;
 
         /// <summary>Wetness after dt seconds: water soaks him fast; a fire dries him quickly, shelter slowly, the open air
         /// very slowly. Falling snow neither wets nor dries him (<paramref name="snow"/> is kept for the callers).</summary>
@@ -144,7 +155,7 @@ namespace Ashvale.Survival
         public static float WetStep(float wet, float dt, bool inWater, Snowfall snow, float fireHeat, bool sheltered)
         {
             if (inWater) return Mathf.Clamp01(wet + SoakPerSecond * dt);
-            if (fireHeat > 0f) return Mathf.Max(0f, wet - DryByFirePerSecond * Mathf.Max(0.25f, Mathf.Clamp01(fireHeat)) * dt);
+            if (fireHeat > 0f) return Mathf.Max(0f, wet - DryByFirePerSecond * Mathf.Max(0.25f, fireHeat) * dt);   // (over 1: the crystal's aura)
             if (sheltered) return Mathf.Max(0f, wet - DryIndoorsPerSecond * dt);
             if (snow != Snowfall.Clear) return wet;
             return Mathf.Max(0f, wet - DryOutdoorsPerSecond * dt);

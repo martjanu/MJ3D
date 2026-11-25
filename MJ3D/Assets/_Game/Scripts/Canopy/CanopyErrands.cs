@@ -75,7 +75,7 @@ namespace Ashvale.Canopy
             inv.NotifyChanged();
             CanopyStory.Mark(CanopyStory.NoteOpened);
             Audio.AudioDirector.Play(Audio.SfxKind.UiTick, 0.7f, 0.6f);
-            UIMessageEvent.Show("You break the wax. Inside, in a soldier's square hand: \"Merrow — see if he opens it. A.\"", new Color(0.9f, 0.8f, 0.6f));
+            UIMessageEvent.Show("You break the wax. Inside, in a soldier's square hand: \"Merrow — see if {he} opens it. A.\"", new Color(0.9f, 0.8f, 0.6f));
         }
 
         // ---------------------------------------------------------------- the phases

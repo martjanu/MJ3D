@@ -78,5 +78,24 @@ namespace Ashvale.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(go); }
         }
+
+        [Test]
+        public void Roads_StarsShutTheWay_FlightDoesNot_HerErrandEnds_ShopsUnderHerName()
+        {
+            // the two roads to Ashvale: no crossing with a star; the flight's five stars never fall, so not there
+            Assert.IsTrue(Ashvale.Wildwood.RegionExit.StarsRefuse(1, false, true));
+            Assert.IsFalse(Ashvale.Wildwood.RegionExit.StarsRefuse(0, false, true));
+            Assert.IsFalse(Ashvale.Wildwood.RegionExit.StarsRefuse(5, false, false), "the flight goes on with its stars");
+            Assert.IsTrue(Ashvale.Wildwood.RegionExit.StarsRefuse(2, true, false), "Chapter VII as before");
+            // her errand: over once he has walked off for a while, or left the shop shut long enough
+            Assert.IsFalse(HerErrands.ErrandOver(0f, 0f));
+            Assert.IsTrue(HerErrands.ErrandOver(HerErrands.WalkedOffSeconds, 0f));
+            Assert.IsTrue(HerErrands.ErrandOver(0f, HerErrands.IdleSeconds));
+            Assert.Less(HerErrands.HeroAtCounter, HerErrands.WalkedOff);
+            // each girl her own shelf, the two counters distinct
+            Assert.AreEqual("shop_c9_alchemist_elin", KeptCounter.ShopFor(KeptCounter.Alchemist, false));
+            Assert.AreEqual("shop_c9_smith_lira", KeptCounter.ShopFor(KeptCounter.Smith, true));
+            Assert.AreNotEqual(KeptCounter.Alchemist, KeptCounter.Smith);
+        }
     }
 }

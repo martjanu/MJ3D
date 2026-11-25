@@ -48,6 +48,14 @@ namespace Ashvale.World
             if (newest > 0) Save.SaveSystem.ActiveSlot = newest;
         }
 
+        /// <summary>The hero chosen in the save the title follows (<see cref="Player.HeroLooks"/>; 0 with none or an old save).</summary>
+        public static int SavedHeroLook()
+        {
+            if (!Save.SaveSystem.Exists()) return Player.HeroLooks.Default;
+            var d = Save.SaveSystem.Read();
+            return d != null ? Player.HeroLooks.Clamp(d.heroLook) : Player.HeroLooks.Default;
+        }
+
         /// <summary>The chapter the save is in (0 = the homestead … 5 = Vellmark); -1 with no save.</summary>
         public static int SavedChapter()
         {
@@ -547,7 +555,7 @@ namespace Ashvale.World
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             var nyxSrc = Resources.Load<GameObject>("Visuals/" + Throne.ThroneLooks.NyxScarred);
             var heroSrc = Player.CharacterVisuals.Hero;
-            if (heroSrc != null) { var h = Instantiate(heroSrc, c - right * 0.32f, Quaternion.LookRotation(fwd) * Quaternion.Euler(0f, 6f, 0f)); Player.KayKitRig.Ensure(h); Throne.ThroneProps.Wear(h.transform, Throne.ThroneProps.Crown); }
+            if (heroSrc != null) { var h = Instantiate(heroSrc, c - right * 0.32f, Quaternion.LookRotation(fwd) * Quaternion.Euler(0f, 6f, 0f)); Player.KayKitRig.Ensure(h); Player.HeroLooks.Apply(h, SavedHeroLook()); Throne.ThroneProps.Wear(h.transform, Throne.ThroneProps.Crown); }
             if (nyxSrc != null) { var n = Instantiate(nyxSrc, c + right * 0.32f, Quaternion.LookRotation(fwd) * Quaternion.Euler(0f, -10f, 3f)); Player.KayKitRig.Ensure(n); }
         }
 

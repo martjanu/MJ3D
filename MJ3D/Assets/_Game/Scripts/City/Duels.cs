@@ -34,7 +34,7 @@ namespace Ashvale.City
             winFlag = MiraWonFlag, center = ArenaCenter, startGap = 10f,
             // the guild's adventurers came to watch the newcomer get thrown out
             crowdFavourite = "Mira Vesk",
-            crowdCheers = new[] { "Laughter from the stands.", "\"Two coppers says he doesn't last a minute!\"", "\"Go on, Mira — teach the newcomer!\"", "\"Rank E! Rank E!\"" },
+            crowdCheers = new[] { "Laughter from the stands.", "\"Two coppers says {he} doesn't last a minute!\"", "\"Go on, Mira — teach the newcomer!\"", "\"Rank E! Rank E!\"" },
             crowdGasps = new[] { "The laughing stops.", "\"Did the newcomer just hit Mira?\"", "Someone in the stands whistles.", "\"Huh. Not bad.\"" },
         };
 
@@ -81,8 +81,8 @@ namespace Ashvale.City
             winLine = "Stay down, friend. There is no shame in it.",
             center = ArenaCenter, startGap = 12f, intro = true, introTitle = "Rank A · the Wall of the High Ward", introBeat = "shield", introLine = "Sir Otto Grell, of the High Ward. May the better shield win — and it will be mine.",
             crowdFavourite = "Sir Otto Grell",
-            crowdCheers = new[] { "\"The Wall of the High Ward!\"", "\"Otto! Otto!\"", "\"Break him, Sir Otto!\"", "Polite applause from the noble seats." },
-            crowdGasps = new[] { "\"Round the shield — he went round the shield!\"", "A murmur in the stands.", "\"Who IS that?\"", "Someone cheers for you." },
+            crowdCheers = new[] { "\"The Wall of the High Ward!\"", "\"Otto! Otto!\"", "\"Break {him}, Sir Otto!\"", "Polite applause from the noble seats." },
+            crowdGasps = new[] { "\"Round the shield — {he} went round the shield!\"", "A murmur in the stands.", "\"Who IS that?\"", "Someone cheers for you." },
         };
 
         /// <summary>The quarter-final, Day 2 noon: Old Mordecai Venn, the ice mage.</summary>
@@ -102,7 +102,7 @@ namespace Ashvale.City
             winLine = "There. Now you are still. Think about it.",
             center = ArenaCenter, startGap = 14f, intro = true, introTitle = "Rank A · forty Ruler's Days", introBeat = "runes", introLine = "Forty years I have walked out onto this sand. Let us see if you are the one who sends me home early.",
             crowdFavourite = "Old Mordecai Venn",
-            crowdCheers = new[] { "\"Freeze him, old man!\"", "\"Mordecai! Mordecai!\"", "The front rows pull their cloaks tight.", "\"Forty years and never out in the first round!\"" },
+            crowdCheers = new[] { "\"Freeze {him}, old man!\"", "\"Mordecai! Mordecai!\"", "The front rows pull their cloaks tight.", "\"Forty years and never out in the first round!\"" },
             crowdGasps = new[] { "\"The old man's bleeding!\"", "A gasp from the stands.", "\"Hit him again!\"", "Steam rises off the sand." },
         };
 

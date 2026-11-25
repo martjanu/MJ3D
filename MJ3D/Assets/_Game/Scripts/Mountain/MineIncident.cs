@@ -41,10 +41,18 @@ namespace Ashvale.Mountain
             running = true;
             GreyspineStory.Mark(GreyspineStory.MineCleared);
             yield return new WaitForSeconds(1.5f);
-            GiveMedallion();   // straight into the pack: the cave-in must never cost him it
-            MineBooks.GiveGolemBook();   // and one of the mine's skill books, always
-            GreyspineManager.GiveHeartShards();   // and the two shards the ice axe and the crampons are made with
-            yield return new WaitForSeconds(9f);   // the golem's light dies; time to pick up what else it dropped
+            // what it leaves is looted from its body like any creature's, not put in his pack (the user, 2026-11-23: "when the
+            // golem dies the things mustn't go straight to you: a loot window; once the medallion and the rest are taken,
+            // the cave-in begins"): the medallion, one of the mine's books, the two heart shards, with its own crystal and ore
+            var body = GolemBody();
+            if (body != null) FillBody(body);
+            else { GiveMedallion(); MineBooks.GiveGolemBook(); GreyspineManager.GiveHeartShards(); }   // (no body to loot: as before)
+            UIMessageEvent.Show("The golem's chest lies split open, violet light dying in the cracks. Something silver glints in there.", new Color(0.85f, 0.75f, 1f));
+            // the cave-in waits till its body is emptied, the medallion first of all
+            while (body != null && !body.IsEmpty) yield return new WaitForSeconds(0.25f);
+            while (!GreyspineManager.HasAll(new[] { GreyspineStory.MedallionItem })) { GiveMedallion(); yield return new WaitForSeconds(0.5f); }   // (never without it)
+            GreyspineStory.Mark(GreyspineManager.ShardsGiven); GreyspineStory.Mark(GolemBookGiven);
+            yield return new WaitForSeconds(1.2f);   // a creak in the rock as he straightens up
             while (Cinematics.Cutscene.Active) yield return null;
             Cinematics.CaveInScene.Play(() =>
             {
@@ -52,6 +60,32 @@ namespace Ashvale.Mountain
                 if (s == null || !Application.CanStreamedLevelBeLoaded(CavesScene)) { running = false; return; }
                 s.Travel(CavesScene, CavesArrival);
             });
+        }
+
+        /// <summary>Set once the golem's book has been taken from its body (a save made between its death and the cave-in
+        /// gets it in the caves instead).</summary>
+        public const string GolemBookGiven = "ch8_golem_book_given";
+
+        /// <summary>The golem's body (its loot), if it's still lying here.</summary>
+        static Interaction.Corpse GolemBody()
+        {
+            foreach (var c in FindObjectsByType<Interaction.Corpse>(FindObjectsSortMode.None))
+            {
+                var ai = c.GetComponent<AI.EnemyAI>();
+                if (ai != null && ai.Definition != null && ai.Definition.id == GolemId) return c;
+            }
+            return null;
+        }
+
+        /// <summary>Into the golem's body: the medallion (if he hasn't it), a book, the two heart shards (if not had).</summary>
+        static void FillBody(Interaction.Corpse body)
+        {
+            if (!Services.TryGet(out Items.GameDatabase db)) return;
+            var med = db.FindItem(GreyspineStory.MedallionItem);
+            if (med != null && !GreyspineManager.HasAll(new[] { GreyspineStory.MedallionItem })) body.AddItem(new Items.ItemInstance(med, 1));
+            if (!GreyspineStory.Has(GolemBookGiven)) { var book = db.FindItem(MineBooks.BookFor(Random.Range(0, MineBooks.Skills.Length))); if (book != null) body.AddItem(new Items.ItemInstance(book, 1)); }
+            var shard = db.FindItem(EmberfallCrafts.HeartShard);
+            if (shard != null && !GreyspineStory.Has(GreyspineManager.ShardsGiven)) body.AddItem(new Items.ItemInstance(shard, 2));
         }
 
         /// <summary>Vaelor's medallion, out of the golem's broken chest (once; the story needs it in Chapter IX too).</summary>

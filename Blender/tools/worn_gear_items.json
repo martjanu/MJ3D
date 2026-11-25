@@ -700,5 +700,14 @@
    0.2,
    0.12
   ]
+ },
+ "item_crampons": {
+  "slot": 6,
+  "name": "Fur Boots with Crampons",
+  "color": [
+   0.62,
+   0.52,
+   0.42
+  ]
  }
 }

@@ -16,10 +16,9 @@ MonoBehaviour:
   title: What the Crossing Takes
   description: "Bram Coldwater, Emberfall's headman, says it plainly: without the
     gear you won't get over the high crossing, and you won't get down the far side.
-    Warm clothes from head to foot, the climbing gear, and firewood enough to keep
-    a fire going up there. Hilde, Odran and Sefa make it \u2014 bring them what it's
-    made of. The ice axe and the crampons need more than iron: something as hard
-    as the mine's golem, and old climbing iron."
+    Warm clothes from head to foot, and the climbing gear. Hilde, Odran and Sefa
+    make it \u2014 bring them what it's made of. The ice axe and the crampons need
+    more than iron: something as hard as the mine's golem, and old climbing iron."
   main: 1
   giver: npc_c8_bram
   giverName: Bram Coldwater
@@ -40,7 +39,7 @@ MonoBehaviour:
   - kind: 5
     key: ch8_got_item_fur_cloak
     count: 1
-    text: A fur cloak, or the yeti's (Hilde)
+    text: A fur cloak (Hilde)
   - kind: 5
     key: ch8_got_item_climbing_rope
     count: 1
@@ -60,11 +59,8 @@ MonoBehaviour:
   - kind: 5
     key: ch8_got_item_crampons
     count: 1
-    text: 'Crampons (Odran: iron, a heart-crystal shard, old climbing irons)'
-  - kind: 5
-    key: ch8_got_item_c8_firewood
-    count: 1
-    text: 12 pieces of firewood (fell a tree, split the logs on the block)
+    text: 'Crampons on your fur boots (Odran: the boots, iron, a heart-crystal shard,
+      old climbing irons)'
   reward:
     gold: 0
     xp: 400

@@ -39,6 +39,7 @@ namespace Ashvale.UI
         void OnMessage(UIMessageEvent e)
         {
             if (root == null) return;
+            e.text = World.HeroPronouns.Fill(e.text);   // the hero's {he}/{his}... tokens (a hero can be a woman)
             for (int i = 0; i < lines.Count; i++)
                 if (lines[i].text.text == e.text) { lines[i].start = Time.time; Layout(); return; }
             int letters = e.text != null ? e.text.Length : 0;

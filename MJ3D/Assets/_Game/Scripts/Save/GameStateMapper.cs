@@ -167,9 +167,19 @@ namespace Ashvale.Save
             return s;
         }
 
+        /// <summary>Items taken out of the game, and what an old save's copy becomes (the user, 2026-11-24: "the wool cap and
+        /// cloak don't exist: where I have wool, make it fur"). The ids stay in the database for old saves.</summary>
+        public static readonly Dictionary<string, string> Retired = new Dictionary<string, string>
+        {
+            { "item_wool_cap", "item_fur_hat" }, { "item_wool_cloak", "item_fur_cloak" },
+        };
+
+        /// <summary>The id an old save's item loads as (itself, unless it was retired).</summary>
+        public static string CurrentId(string id) => id != null && Retired.TryGetValue(id, out var now) ? now : id;
+
         public static ItemInstance FromData(ItemData d, GameDatabase db)
         {
-            var def = db != null ? db.FindItem(d.id) : null;
+            var def = db != null ? db.FindItem(CurrentId(d.id)) : null;
             if (def == null) { Debug.LogWarning("[Save] Unknown item id '" + d.id + "' skipped."); return null; }
             return new ItemInstance(def, d.count, (Rarity)d.rarity, d.affixes != null ? new List<Stats.StatBonus>(d.affixes) : null, d.durability, d.upgrade) { Tag = d.tag };
         }

@@ -168,8 +168,35 @@ namespace Ashvale.AI
         public void ReadyAttack() { nextAttack = Time.time; if (state == State.Recover) stateEnd = Time.time; }
         public NavMeshAgent Agent => agent;
         /// <summary>Drawn at all (not hidden on another floor of a house or the lighthouse).</summary>
-        public bool Visible { get { if (bodyRenderer == null) bodyRenderer = (Renderer)GetComponentInChildren<SkinnedMeshRenderer>() ?? GetComponentInChildren<MeshRenderer>(); return bodyRenderer == null || (bodyRenderer.enabled && bodyRenderer.gameObject.activeInHierarchy); } }
-        Renderer bodyRenderer;
+        /// Any of its body's renderers counts: a creature model stands in for the graybox body, whose own renderer is
+        /// switched off (the Giant Rat read as hidden, so it got no health bar: 2026-11-25). The wind-up ring, effects
+        /// and name plates (which stay on when a house hides its other floors) don't count.
+        public bool Visible
+        {
+            get
+            {
+                if (bodyRenderers == null || (bodyRenderers.Count > 0 && bodyRenderers[0] == null)) CacheBodyRenderers();
+                if (bodyRenderers.Count == 0) return true;
+                for (int i = 0; i < bodyRenderers.Count; i++)
+                {
+                    var r = bodyRenderers[i];
+                    if (r != null && r.enabled && r.gameObject.activeInHierarchy) return true;
+                }
+                return false;
+            }
+        }
+        List<Renderer> bodyRenderers;
+
+        void CacheBodyRenderers()
+        {
+            bodyRenderers = new List<Renderer>();
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == telegraph || r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
+                if (r.GetComponent<World.Billboard>() != null) continue;
+                bodyRenderers.Add(r);
+            }
+        }
         public StatusEffects Status => status;
 
         /// <summary>In the Pit nobody goes for the hero while a scene plays, nor for 3 s after (backlog 60, 2026-11-08).</summary>
@@ -420,6 +447,9 @@ namespace Ashvale.AI
         public Vector3? ChasePoint { get; set; }
         /// <summary>Lost the hero (Chapter VII: out of sight long enough, hidden): stop the chase and walk back.</summary>
         public void GiveUp() { ChasePoint = null; if (IsAggro) { if (telegraph != null) telegraph.enabled = false; GoHome(); } }
+
+        /// <summary>Off home now, whatever it was doing (an animal at Emberfall's palisade turns back: <c>MountainSpawner</c>).</summary>
+        public void GoBackHome() { if (IsDead || state == State.Return) return; ChasePoint = null; if (telegraph != null) telegraph.enabled = false; GoHome(); }
 
         void GoHome()
         {

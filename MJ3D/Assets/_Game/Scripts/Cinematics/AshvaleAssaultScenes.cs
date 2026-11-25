@@ -19,7 +19,7 @@ namespace Ashvale.Cinematics
             cs.Letterbox(true);
             yield return null;
             var ruins = AshvaleRuins.Current;
-            Vector3 mouth = ruins != null && ruins.HerSpot != null ? ruins.HerSpot.position : new Vector3(23f, 0f, 25f);
+            Vector3 mouth = ruins != null && ruins.HollowSpot != null ? ruins.HollowSpot.position : new Vector3(23f, 0f, 25f);
             Vector3 toTown = new Vector3(-0.5f, 0f, -1f).normalized, side = Vector3.Cross(Vector3.up, toTown);
             string love = Romance.Name;
             float pitch = Pitch(Romance.NpcId);

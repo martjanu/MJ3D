@@ -7,6 +7,41 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: HS_ChestBrass
+    second: {fileID: 2100000, guid: 93b7cdeca87ceb64dbf81c6940104a5a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestFoot
+    second: {fileID: 2100000, guid: 47ee3f15643c2d44e98223acd28251f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestIron
+    second: {fileID: 2100000, guid: 1d955c4908c66c342965c9c4067e14bb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestLeaf
+    second: {fileID: 2100000, guid: bd507b67d4a70a145a8eaba8c68e2139, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestPaint
+    second: {fileID: 2100000, guid: 788e65fbda34fa1468568bb4c1f25c8b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestPetal
+    second: {fileID: 2100000, guid: 77155c15aaf38424c9017d946410d712, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: HS_ChestSeam
+    second: {fileID: 2100000, guid: fc8d7ce54e0868c43a1836bbfb8fd9db, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Prop_Cloth
     second: {fileID: 2100000, guid: c5d39250e13eafc41a591ac94f129189, type: 2}
   - first:

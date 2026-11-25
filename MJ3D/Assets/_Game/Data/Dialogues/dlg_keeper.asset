@@ -161,7 +161,7 @@ MonoBehaviour:
     - kind: 1
       key: ch3_keeper_home
       value: 0
-    line: "Keep them off me, lad! Not far now \u2014 not far!"
+    line: "Keep them off me, {lad}! Not far now \u2014 not far!"
     choices:
     - text: I'm right here.
       next: 
@@ -529,7 +529,7 @@ MonoBehaviour:
     line: "I've been thinking. Up here, with a full belly, a man thinks. That lamp
       \u2014 she's half blind. The prism cracked years back, the burner's gone, the
       clockwork's seized. If she burned properly, a passing ship would see her and
-      put in. A ship, lad. Five parts \u2014 and I know where folk took them. Here,
+      put in. A ship, {lad}. Five parts \u2014 and I know where folk took them. Here,
       I'll draw you a map."
     choices:
     - text: I'll find them.

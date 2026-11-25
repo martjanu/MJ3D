@@ -1095,7 +1095,7 @@ namespace Ashvale.Pit
                 var e = Dungeon.EnemyFactory.Spawn(enemyPrefab, def, FloorCenter(0) + spots[i], 0f, actors, staging);
                 e.gameObject.AddComponent<DestroyDefinition>().def = def;
             }
-            UIMessageEvent.Show(alone ? "\u201COne of them got out! Kill him!\u201D" : "\u201CWho let — \u201D Nyx is already moving.", new Color(0.9f, 0.6f, 0.5f));
+            UIMessageEvent.Show(alone ? Ashvale.World.HeroPronouns.Fill("\u201COne of them got out! Kill {him}!\u201D") : "\u201CWho let — \u201D Nyx is already moving.", new Color(0.9f, 0.6f, 0.5f));
         }
 
         /// <summary>Living staff on floor 0.</summary>

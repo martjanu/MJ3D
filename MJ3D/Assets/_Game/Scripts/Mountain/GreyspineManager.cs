@@ -93,11 +93,18 @@ namespace Ashvale.Mountain
             bool fellHome = (fell || scrolled) && GreyspineStory.Has(GreyspineStory.ReachedEmberfall);
             if (fellHome) { s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Plateau); Activate(GreyspineStory.Plateau); }
             else if (fell) { s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Foothills); Activate(GreyspineStory.Foothills); }
-            if (fromMine || fromLake)
+            if (fromMine)
             {
-                // back up out of the mine (entry 2, at the mouth) or out of the lake below the waterfall (entry 3)
+                // back up out of the mine (entry 2, at the mouth)
                 s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Plateau);
                 Activate(GreyspineStory.Plateau);
+            }
+            else if (fromLake)
+            {
+                // out of the lake below the waterfall (entry 3): at the foot of the mountain since 2026-11-24 (the user: "at
+                // the start of chapter VIII a lake with a waterfall: through the whole cave, you come down into that pond")
+                s.Flags.SetNumber(GreyspineStory.RegionKey, GreyspineStory.Foothills);
+                Activate(GreyspineStory.Foothills);
             }
             var town = fellHome && ActiveRegion != null ? ActiveRegion.GetComponentInChildren<EmberfallPeople>() : null;
             if (loading) GameSession.PlaceHero(s.LoadPosition, s.LoadYaw);
@@ -118,7 +125,7 @@ namespace Ashvale.Mountain
             s.Arrived("The Greyspine", GreyspineStory.RegionName(Region));
             if (fromLake)
             {
-                UIMessageEvent.Show("The current spits you out into a mountain lake. Emberfall's lights are close. You're soaked — get to a fire.", new Color(0.75f, 0.85f, 1f));
+                UIMessageEvent.Show("The current carries you through the mountain and spits you out over the falls into a pond at its foot, near where the climb began. You're soaked — get to a fire.", new Color(0.75f, 0.85f, 1f));
                 if (Hero.Current != null && Hero.Current.TryGetComponent(out Survival.HeroWetness w)) w.Soak(1f);
             }
             if (fell && !string.IsNullOrEmpty(s.RewindReason)) { UIMessageEvent.Warn(s.RewindReason); s.RewindReason = null; }
@@ -145,7 +152,7 @@ namespace Ashvale.Mountain
             var s = GameSession.Current; var hero = Hero.Current;
             if (s == null || hero == null || !hero.IsAlive || changing || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing) return;
             bool inside = GreyspineStory.Has(GreyspineStory.ReachedEmberfall) && InsideEmberfall;
-            if (inside) { if (s.HasGreyspineHome) s.ClearGreyspineHome(); }
+            if (inside) { YetiLair.KillCarriedHome(s.Flags); if (s.HasGreyspineHome) s.ClearGreyspineHome(); }
             else if (!s.HasGreyspineHome) s.MarkGreyspineHome();
         }
 
@@ -323,17 +330,23 @@ namespace Ashvale.Mountain
             // Bram's list: each thing is ticked off when it's carried or worn (the quest's to-do lines), then the whole
             if (GreyspineStory.Has(GreyspineStory.ManifestGiven) && !GreyspineStory.Has(GreyspineStory.ManifestDone))
             {
+                // (a line is ticked only while he has the thing, carried or worn: sold or dropped, it's open again, and the
+                // list is done only when all of it is with him at once; the user, 2026-11-24. No firewood on it any more.)
                 bool all = true;
+                var flags = GameSession.Current != null ? GameSession.Current.Flags : null;
                 foreach (var item in EmberfallCrafts.Manifest)
                 {
                     string flag = EmberfallCrafts.GotFlag(item);
-                    if (GreyspineStory.Has(flag)) continue;
-                    // (the yeti's cloak is a fur cloak and more)
-                    bool have = Count(item) > 0 || (item == EmberfallCrafts.FurCloak && Count(EmberfallCrafts.YetiCloak) > 0);
-                    if (have) GreyspineStory.Mark(flag); else all = false;
+                    // (the yeti's fur is trousers since 2026-11-24: it doesn't stand in for the cloak any more)
+                    // (the fur boots with crampons are fur boots too, 2026-11-25)
+                    bool have = Count(item) > 0 || (item == EmberfallCrafts.FurBoots && Count(EmberfallCrafts.Crampons) > 0);
+                    if (have != GreyspineStory.Has(flag))
+                    {
+                        if (have) GreyspineStory.Mark(flag);
+                        else if (flags != null) { flags.Set(flag, false); GameSession.Current.Quests.OnKeyCleared(Quests.ObjectiveKind.Flag, flag); }
+                    }
+                    if (!have) all = false;
                 }
-                string wood = EmberfallCrafts.GotFlag(EmberfallCrafts.Firewood);
-                if (!GreyspineStory.Has(wood)) { if (Count(EmberfallCrafts.Firewood) >= EmberfallCrafts.ManifestFirewood) GreyspineStory.Mark(wood); else all = false; }
                 if (all)
                 {
                     GreyspineStory.Mark(GreyspineStory.ManifestDone);
@@ -440,20 +453,28 @@ namespace Ashvale.Mountain
             StartCoroutine(Change(region, entry));
         }
 
+        /// <summary>Up on to the high crossing he climbs (the user, 2026-11-25: "going up into region 4 he must play a climbing
+        /// animation"): the climb up as the region ends, and again as he comes over the edge on to the crossing.</summary>
+        public static bool ClimbsInto(int from, int to) => to == GreyspineStory.Crossing && from < to;
+        const float ClimbSeconds = 2.4f, ClimbOverSeconds = 1.6f;
+
         IEnumerator Change(int region, int entry)
         {
             changing = true;
             var s = GameSession.Current;
             var hero = Hero.Current;
             if (hero != null) { hero.Movement.Stop(); hero.Movement.AcceptInput = false; }
+            bool climb = hero != null && ClimbsInto(Region, region);
+            if (climb) yield return Climb(hero, ClimbSeconds, true);
             EventBus.Publish(new FadeRequestEvent { dark = true });
             yield return new WaitForSeconds(1.2f);
             if (s != null) s.Flags.SetNumber(GreyspineStory.RegionKey, region);
             Activate(region);
             PlaceAt(entry);
             yield return null;
-            if (hero != null) hero.Movement.AcceptInput = true;
             EventBus.Publish(new FadeRequestEvent { dark = false });
+            if (climb) yield return Climb(hero, ClimbOverSeconds, false);   // over the top on to the crossing
+            if (hero != null) hero.Movement.AcceptInput = true;
             changing = false;
             if (s != null) { s.Arrived("The Greyspine", GreyspineStory.RegionName(region)); s.SaveCheckpoint(); }
             if (region == GreyspineStory.HighPass && !GreyspineStory.Has(GreyspineStory.FirstSnow) && !Cinematics.CutsceneGallery.Testing)
@@ -461,6 +482,22 @@ namespace Ashvale.Mountain
                 GreyspineStory.Mark(GreyspineStory.FirstSnow);
                 Cinematics.FirstSnowScene.Play();
             }
+        }
+        /// <summary>The climbing move for a while, with the scrape of boots and hands on rock, then back on his feet.</summary>
+        IEnumerator Climb(Hero hero, float seconds, bool firstLeg)
+        {
+            if (hero == null) yield break;
+            var anim = hero.GetComponentInChildren<Animator>();
+            // (still climbing from the first leg: don't queue the move again, or it climbs on after "Stand")
+            bool climbing = anim != null && (anim.GetCurrentAnimatorStateInfo(0).IsName(CutsceneMoves.ClimbUp) || anim.GetNextAnimatorStateInfo(0).IsName(CutsceneMoves.ClimbUp));
+            if (!climbing) AnimCue.Fire(anim, CutsceneMoves.ClimbUp, "Interact");
+            if (firstLeg) UIMessageEvent.Show("The way ends in a wall of rock and ice. You find holds for your hands and start to climb.", new Color(0.85f, 0.9f, 1f));
+            for (float t = 0f; t < seconds; t += 0.6f)
+            {
+                Audio.AudioDirector.Play(Audio.SfxKind.Gather, 0.4f, Random.Range(0.7f, 0.9f), hero.transform.position);   // boots and hands on rock
+                yield return new WaitForSeconds(Mathf.Min(0.6f, seconds - t));
+            }
+            if (!firstLeg && anim != null) { anim.ResetTrigger(CutsceneMoves.ClimbUp); AnimCue.Fire(anim, "Stand"); }   // up and on his feet
         }
     }
 }

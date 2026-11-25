@@ -205,6 +205,9 @@ namespace Ashvale.Cinematics
             for (int i = 0; i < 30 && GameSession.Current == null; i++) yield return null;
             if (GameSession.Current == null) GameSession.CreateRig();
             yield return null;
+            // the scenes star the hero of the save the title follows (backlog 1); the hero row on the chapters page changes it
+            if (GameSession.Current != null) GameSession.Current.SetHeroLook(TitleScene.SavedHeroLook());
+            ShowHeroChoice();
             OnGalleryLoaded();
         }
 
@@ -318,7 +321,7 @@ namespace Ashvale.Cinematics
             Add("The semi-final: Kael Draven", "Vellmark · the arena", "The semi-final: someone you've beaten before comes out for more", () => OnVellmark(festive: true, start: () => Intro(City.Duels.KaelRematch(), "V5_kael")));
             Add("The final: Rennick Hale", "Vellmark · the arena", "The herald brings out the city's champion for the last bout of the lists", () => OnVellmark(festive: true, start: () => Intro(City.Duels.RennickFinal(), "V5_rennick")));
             Add("The Fall", "Vellmark · the arena", "The final: the great gate bursts, Ezra walks in, and the Governor dies", () => OnVellmark(festive: true, start: () => EzraAttackCutscene.Play()));
-            Add("The Irons", "Vellmark · the arena", "The guards get the irons on him; he breaks free with the chain on his wrists and runs", () => OnVellmark(festive: true, start: () => ArenaIronsCutscene.Play()));
+            Add("The Irons", "Vellmark · the arena", "The guards get the irons on {him}; {he} breaks free with the chain on {his} wrists and runs", () => OnVellmark(festive: true, start: () => ArenaIronsCutscene.Play()));
             Add("Taken", "Vellmark · the alley behind the roofs", "The dead end, Captain Hask, the irons, and the cart to the Pit", () => OnVellmark(festive: true, start: () => CaptureCutscene.Play()));
             Add("Chapter V ending screen", "Vellmark", "Statistics card at the end of the chapter", EndingScreen5);
 
@@ -326,8 +329,8 @@ namespace Ashvale.Cinematics
             // the user's notes for Chapter VI (2026-10-28)
             Add("The Crown Council", "The Pit · the opening", "In shadow, the Crown Council: the governor dead, the Sword gone, and the one who freed him for the Pit", () => OnPit(6, pm => PitCouncilScene.Play()));
             Add("The Ride In", "The Pit · the opening", "Hask walks the cart up to one small stone house; a joke, a cudgel, black", () => OnPit(6, pm => PitRideScene.Play()));
-            Add("The Pit", "The Pit · floor 6", "He comes to on the cold stone and tries to understand where he is", () => OnPit(6, pm => PitArrivalScene.Play()));
-            Add("Gassed", "The Pit · floor 24", "After the gas: he comes to on another floor and finds its number on the wall", () => OnPit(24, pm => PitWokenScene.Play()));
+            Add("The Pit", "The Pit · floor 6", "{He} comes to on the cold stone and tries to understand where {he} is", () => OnPit(6, pm => PitArrivalScene.Play()));
+            Add("Gassed", "The Pit · floor 24", "After the gas: {he} comes to on another floor and finds its number on the wall", () => OnPit(24, pm => PitWokenScene.Play()));
             Add("Over the Edge", "The Pit · the hole", "One look down the hole: the drop, floor after floor, to the Bottom and two eyes", () => OnPit(6, pm => PitDiveScene.Play()));
             Add("The First Platform", "The Pit · floor 6", "The slab comes down the shaft on its chains, the food laid out on it", () => OnPit(6, pm => { pm.StagePlatform(6); PitFirstPlatformScene.Play(); }));
             Add("A Rider", "The Pit · floor 6", "Someone riding the slab on down, past the food", () => OnPit(6, pm => { pm.StagePlatform(6); pm.AddTestRider(); PitRiderScene.Play(); }));
@@ -337,19 +340,19 @@ namespace Ashvale.Cinematics
             Add("The Bottom", "The Pit · the Bottom", "Below the last floor: the black", () => OnPit(81, pm => PitStageScene.Play(Pit.PitScenes.StageBottom)));
             Add("In the Dark", "The Pit · the Bottom", "Two eyes in the black; a light; a woman sitting against the wall", () => OnPit(81, pm => { NearNyx(pm); NyxFoundScene.Play(); }));
             Add("Nyx Stands", "The Pit · the Bottom", "Fed and clean, Nyx gets to her feet", () => OnPit(81, pm => { NearNyx(pm); NyxStandsScene.Play(); }));
-            Add("Out", "The Pit · floor 0", "The guards go for him; Nyx kills them all, and kicks the staff door open", () => OnPit(0, pm => { pm.EnsureNyx(true); PitEscapeScene.Play(); }));
+            Add("Out", "The Pit · floor 0", "The guards go for {him}; Nyx kills them all, and kicks the staff door open", () => OnPit(0, pm => { pm.EnsureNyx(true); PitEscapeScene.Play(); }));
             Add("Chapter VI ending screen", "The Pit", "Statistics card at the end of the chapter", EndingScreen6);
 
             chapterOf = 7;
             Add("The Council", "A hall far from anywhere", "Four rulers in the dark; two messengers: the Sword still not found, the Shadow out of the Pit", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => CouncilScene.Play()));
-            Add("Wanted", "The Wildwood · the crossroads", "His face on the post, wardens on the road", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => WantedScene.Play()));
+            Add("Wanted", "The Wildwood · the crossroads", "{His} face on the post, wardens on the road", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => WantedScene.Play()));
             Add("Across the River", "The Wildwood · the river", "By night, out of Vellmark with Nyx: across the water and in under the trees", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => FlightScene.Play()));
             Add("Nyx's Map", "The Wildwood · the River Road", "A map, a sealed letter, the words for their chief; then she goes her own way", () => OnWildwood(Wildwood.WildwoodStory.Road, null, () => NyxFarewellScene.Play()));
-            Add("The Bridge Post", "The Wildwood · the Cleft's bridge", "He looks the wardens' post over, and the bar at the bridge's far end", () => OnWildwood(Wildwood.WildwoodStory.Road, NearBridgePost, () => BridgePostScene.Play()));
-            Add("The Pinewood", "The Wildwood · the pines", "The second region, and Varek Thorne reading his tracks", () => OnWildwood(Wildwood.WildwoodStory.Pines, null, () => RegionScene.Play(Wildwood.WildwoodStory.Pines)));
-            Add("The Fenmire", "The Wildwood · the fen", "The third region; Varek loses him in the water, and finds the reeds", () => OnWildwood(Wildwood.WildwoodStory.Marsh, null, () => RegionScene.Play(Wildwood.WildwoodStory.Marsh)));
+            Add("The Bridge Post", "The Wildwood · the Cleft's bridge", "{He} looks the wardens' post over, and the bar at the bridge's far end", () => OnWildwood(Wildwood.WildwoodStory.Road, NearBridgePost, () => BridgePostScene.Play()));
+            Add("The Pinewood", "The Wildwood · the pines", "The second region, and Varek Thorne reading {his} tracks", () => OnWildwood(Wildwood.WildwoodStory.Pines, null, () => RegionScene.Play(Wildwood.WildwoodStory.Pines)));
+            Add("The Fenmire", "The Wildwood · the fen", "The third region; Varek loses {him} in the water, and finds the reeds", () => OnWildwood(Wildwood.WildwoodStory.Marsh, null, () => RegionScene.Play(Wildwood.WildwoodStory.Marsh)));
             Add("The Fen Fire", "The Wildwood · the fen, by night", "A hunting party's torch falls in the dry reeds, and the fen goes up", () => OnWildwood(Wildwood.WildwoodStory.Marsh, NearFenCamp, () => FenFireScene.Play()));
-            Add("The Old Wood", "The Wildwood · the old wood", "The fourth region; Varek wonders where he's going", () => OnWildwood(Wildwood.WildwoodStory.OldForest, null, () => RegionScene.Play(Wildwood.WildwoodStory.OldForest)));
+            Add("The Old Wood", "The Wildwood · the old wood", "The fourth region; Varek wonders where {he}'s going", () => OnWildwood(Wildwood.WildwoodStory.OldForest, null, () => RegionScene.Play(Wildwood.WildwoodStory.OldForest)));
             Add("Varek Thorne", "The Wildwood · the clearing before the hill", "The bounty hunter and his hound step out of the trees", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearVarek, () => VarekArrivalScene.Play(null)));
             Add("The Door in the Hill", "The Wildwood · the hill", "Nyx's marks in the right order: the boulder rolls aside", () => OnWildwood(Wildwood.WildwoodStory.OldForest, NearDoor, () => { var d = FindFirstObjectByType<Wildwood.HiddenDoor>(); if (d != null) d.Replay(); }));
             Add("The Letter", "The hidden hamlet", "Maren Grau reads Nyx's letter and burns it", () => OnWildwood(Wildwood.WildwoodStory.Village, NearMaren, () => MarenLetterScene.Play()));
@@ -362,7 +365,7 @@ namespace Ashvale.Cinematics
             Add("Emberfall", "The Greyspine · the Snowfields", "The last town under the crossing, and Wren Morne", () => OnGreyspine(Mountain.GreyspineStory.Plateau, () => NearEmberfall(30f), () => EmberfallArrivalScene.Play()));
             Add("The Crystal Golem", "The old mine · level 5", "The heap of violet crystal in the hall stands up", () => OnMine(g => GolemWakesScene.Play(g)));
             Add("The Cave-in", "The old mine · level 5", "The government's charges go off, and the floor gives way", () => OnMine(g => { g.gameObject.SetActive(false); CaveInScene.Play(null); }));
-            Add("The Waterfall", "Under the mine", "The river goes over the edge into the dark, and so does he", OnWaterfall);
+            Add("The Waterfall", "Under the mine", "The river goes over the edge into the dark, and so does {he}", OnWaterfall);
             Add("The Secret Room", "Emberfall · his house", "Under the boards, Vaelor's room: the truth about the Three, and his map of the way down", () => OnGreyspine(Mountain.GreyspineStory.Plateau, null, () => SecretRoomScene.Play()));
             Add("Leaving Emberfall", "The Greyspine · the way up to the crossing", "A last look back at the town's lights", () => OnGreyspine(Mountain.GreyspineStory.Plateau, () => NearEmberfall(60f), () => LeaveEmberfallScene.Play(null)));
             Add("The Way Down", "The Greyspine · the far edge", "Ropes and pitons, and down Vaelor's line into the cloud", () => OnGreyspine(Mountain.GreyspineStory.Crossing, NearEdge, () => DescentScene.Play(Edge())));
@@ -370,8 +373,8 @@ namespace Ashvale.Cinematics
             Add("Chapter VIII ending screen", "The Greyspine", "Statistics card at the end of the chapter", EndingScreen8);
 
             chapterOf = 9;
-            Add("The Fourth Villain", "A hall far from anywhere", "The council names him before the world, and has a plan for the Traveller", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => CouncilNineScene.Play()));
-            Add("The News Goes Round", "Vellmark · the Wildwood · Emberfall · Saltreach · Sunwell", "The posters go up, and everyone who knew him has something to say", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => FourthVillainMontage.Play()));
+            Add("The Fourth Villain", "A hall far from anywhere", "The council names {him} before the world, and has a plan for the Traveller", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => CouncilNineScene.Play()));
+            Add("The News Goes Round", "Vellmark · the Wildwood · Emberfall · Saltreach · Sunwell", "The posters go up, and everyone who knew {him} has something to say", () => OnWestlands(Homecoming.HomecomingStory.Meadows, () => FourthVillainMontage.Play()));
             Add("Ashvale Again", "Ashvale · the south gate", "Home after two days on the road: half the roofs gone, and nobody answers", () => OnAshvaleRuins(() => AshvaleArrivalScene.Play()));
             Add("At the Hollow's Mouth", "Ashvale · the way down", "She stayed behind; someone's been digging at the bottom", () => OnAshvaleRuins(() => MeetHerScene.Play()));
             Add("The One Who Digs", "Mossfang Hollow · the collapsed hall", "Aldric, of all people, and he doesn't want to talk", () => OnHollowNine(() => TravellerIntroScene.Play()));
@@ -380,7 +383,7 @@ namespace Ashvale.Cinematics
             Add("She Stands in the Way", "Ashvale · the south gate", "The army breaks; she doesn't, and the chains come out", () => OnAshvaleRuins(() => { GameSession.PlaceHero(new Vector3(24f, 0f, -27f), 180f); InTheWayScene.Play(); }));
             Add("Vane Sees Everything", "Ashvale · the south gate", "Proud to the last", () => OnAshvaleRuins(() => { GameSession.PlaceHero(new Vector3(24f, 0f, -35f), 180f); HerDeathScene.Play(new Vector3(24f, 0f, -37f)); }));
             Add("The Invitation", "Ashvale · the south gate", "An old house past the farms, three days on foot, and the whole country after them", () => OnAshvaleRuins(() => InvitationScene.Play()));
-            Add("Home, Sweet Base", "The homestead", "Sacks on his fence, crates in his yard, and a map on his table", () => OnHomeBase(() => HomeArrivalScene.Play(false)));
+            Add("Home, Sweet Base", "The homestead", "Sacks on {his} fence, crates in {his} yard, and a map on {his} table", () => OnHomeBase(() => HomeArrivalScene.Play(false)));
             Add("Feet on the Table", "The homestead · inside", "Ezra's boots on the table, and a pair of eyes in the dark", () => OnHomeBase(() => FeetOnTheTableScene.Play()));
             Add("The War Council", "The Keep · level 1", "The governors close the book on Ashvale, and a messenger opens it again", () => OnHomeBase(() => WarCouncilScene.Play()));
             Add("The Horizon", "The homestead · the road", "All four out through the gate; Vaelor's circle, and the horizon", () => OnHomeBase(() => HorizonScene.Play()));
@@ -403,7 +406,7 @@ namespace Ashvale.Cinematics
             Add("In the Reeds", "The Capital · the Water Gate", "Ezra in the reeds: the tremor under the water, and a wave from the wall", () => OnCapital(() => { PlaceHere(Assault.CapitalLayout.Polar(246f, 174f)); InTheReedsScene.Play(); }));
             Add("The Bell Guard", "The Capital · the bell tower", "Her hand over his mouth, and the rope caught before it sways", () => OnCapital(() => { BellGuardScene.At = Assault.CapitalLayout.Polar(Assault.CapitalLayout.HarbourR, 160f) + Vector3.up * 10.2f; BellGuardScene.Play(); }));
             Add("The Pull", "The Capital · a drain in Ring II", "Vaelor opens a portal down into the flooding tunnel", () => OnCapital(() => { ThePullScene.At = new Vector3(100f, 0f, -62f); ThePullScene.Play(); }));
-            Add("Pulled Out", "The Capital · under the streets", "The water over his head, a violet light, a hand", () => OnCapital(() => { PulledOutScene.At = new Vector3(60f, -30f, -118f); PulledOutScene.To = null; PulledOutScene.Play(); }));
+            Add("Pulled Out", "The Capital · under the streets", "The water over {his} head, a violet light, a hand", () => OnCapital(() => { PulledOutScene.At = new Vector3(60f, -30f, -118f); PulledOutScene.To = null; PulledOutScene.Play(); }));
             Add("Through the Iron Gate", "The Capital · the Iron Gate", "Ezra in the wreck, Nyx off the wall, and no sign of the Traveller", () => OnCapital(() => ThroughTheIronGateScene.Play()));
             Add("The Traveller's Last Fold", "The Capital · the Iron Gate", "Vaelor out of the air, burning; the ward's price, paid at a gate", () => OnCapital(() => TravellersLastFoldScene.Play()));
             Add("The Wardens", "The Capital · the Golden Gate", "Three come out of the last gate to meet them", () => OnCapital(() => TheWardensScene.Play()));
@@ -1273,6 +1276,17 @@ namespace Ashvale.Cinematics
             if (reachedY + 76f > view) chapterList.anchoredPosition = new Vector2(chapterList.anchoredPosition.x, Mathf.Min(reachedY + 76f - view, y + 4f - view));
             MenuStyle.Line("Rule", chaptersPage.transform, 50f, PanelH - 110f, PanelW - 100f, 1f, new Color(MenuStyle.GoldLine.r, MenuStyle.GoldLine.g, MenuStyle.GoldLine.b, 0.35f));
             MenuStyle.MenuItem(chaptersPage.transform, "Quit to title", 50f, PanelH - 96f, 300f, Quit, 16, 34f);
+            // which of the ten heroes plays the scenes (backlog 1)
+            MenuStyle.MenuItem(chaptersPage.transform, "◀", PanelW - 360f, PanelH - 96f, 44f, () => StepHero(-1), 16, 34f);
+            heroLabel = MenuStyle.Label("Hero", chaptersPage.transform, "", MenuStyle.Body, 16, MenuStyle.TextSoft, TextAnchor.MiddleCenter);
+            MenuStyle.At(heroLabel, PanelW - 312f, PanelH - 96f, 180f, 34f);
+            MenuStyle.MenuItem(chaptersPage.transform, "▶", PanelW - 128f, PanelH - 96f, 44f, () => StepHero(1), 16, 34f);
+            heroFace = new GameObject("Hero Face", typeof(RectTransform)).AddComponent<RawImage>();
+            heroFace.transform.SetParent(chaptersPage.transform, false);
+            var hf = heroFace.rectTransform; hf.anchorMin = hf.anchorMax = hf.pivot = new Vector2(0f, 1f);
+            hf.anchoredPosition = new Vector2(PanelW - 78f, -(PanelH - 104f)); hf.sizeDelta = new Vector2(50f, 50f);
+            heroFace.raycastTarget = false;
+            ShowHeroChoice();
 
             // page 2: the scenes of one chapter (scrolls)
             listPage = new GameObject("Scenes", typeof(RectTransform));
@@ -1288,6 +1302,22 @@ namespace Ashvale.Cinematics
             status = MenuStyle.Label("Status", panel.transform, "", MenuStyle.BodyItalic, 16, MenuStyle.Danger, TextAnchor.MiddleCenter);
             MenuStyle.At(status, 0f, PanelH - 52f, PanelW, 26f);
             ShowChapters();
+        }
+
+        Text heroLabel; RawImage heroFace;
+
+        void StepHero(int d)
+        {
+            var s = GameSession.Current; if (s == null) return;
+            s.SetHeroLook((s.HeroLook + d + HeroLooks.Count) % HeroLooks.Count);
+            ShowHeroChoice();
+        }
+
+        void ShowHeroChoice()
+        {
+            int look = HeroLooks.Current;
+            if (heroLabel != null) heroLabel.text = "Hero: " + HeroLooks.Sex(look) + " " + (look % 5 + 1) + " / 5";
+            if (heroFace != null) heroFace.texture = HeroLooks.Portrait(look);
         }
 
         static void Fill(RectTransform r) { r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero; }
@@ -1316,7 +1346,7 @@ namespace Ashvale.Cinematics
                 bool open = Unlocked(e);
                 var item = MenuStyle.MenuItem(listContent, n + ".  " + (open ? e.title : "? ? ?"), 0f, y, PanelW - 110f, () => Play(idx, false), 19, 34f);
                 item.Interactable = open;
-                var note = MenuStyle.Label("Note " + i, listContent, open ? e.where + "  ·  " + e.note : "Not seen yet", MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
+                var note = MenuStyle.Label("Note " + i, listContent, open ? e.where + "  ·  " + World.HeroPronouns.Fill(e.note) : "Not seen yet", MenuStyle.Body, 14, MenuStyle.TextMuted, TextAnchor.UpperLeft);
                 MenuStyle.At(note, 34f, y + 31f, PanelW - 150f, 20f);
                 y += 58f;
             }

@@ -18,6 +18,10 @@ namespace Ashvale.Wildwood
         public string label = "the water";
         /// <summary>The fen's standing water: it sickens unless boiled (<see cref="WaterEdge"/>).</summary>
         public bool foul;
+        /// <summary>Ground higher than the water's surface by more than this (m) is dry rock that only hides the water's
+        /// edge, not water (0 = the whole area is water). The caves' pools lie in a rock gorge: half their box was the
+        /// banks, and he counted as wading on dry stone (the user, 2026-11-24: "why does it say I'm in water here?").</summary>
+        public float dryAbove;
 
         /// <summary>Every water area that's switched on.</summary>
         public static IReadOnlyList<WildwoodWater> Everything => All;
@@ -36,7 +40,55 @@ namespace Ashvale.Wildwood
                 float d = Mathf.Sqrt(x * x + z * z);
                 if (hole > 0f && d < hole + 0.5f) { float k = (hole + 0.5f) / Mathf.Max(0.01f, d); x *= k; z *= k; }
             }
+            if (dryAbove > 0f && !WetAt(x, z)) NearestWet(ref x, ref z, l.x * sx, l.z * sz);
             return transform.TransformPoint(new Vector3(x / sx, 0f, z / sz));
+        }
+
+        // the wet part of the box, on a metre grid (built the first time it's asked)
+        bool[,] wet;
+        const float Cell = 1f;
+
+        bool WetAt(float x, float z)
+        {
+            if (dryAbove <= 0f) return true;
+            var g = WetGrid();
+            if (g == null) return true;
+            int i = Mathf.Clamp(Mathf.RoundToInt((x + halfSize.x) / Cell), 0, g.GetLength(0) - 1);
+            int j = Mathf.Clamp(Mathf.RoundToInt((z + halfSize.y) / Cell), 0, g.GetLength(1) - 1);
+            return g[i, j];
+        }
+
+        bool[,] WetGrid()
+        {
+            if (wet != null) return wet;
+            var t = Terrain.activeTerrain;
+            if (t == null) return null;
+            int nx = Mathf.Max(1, Mathf.CeilToInt(2f * halfSize.x / Cell) + 1), nz = Mathf.Max(1, Mathf.CeilToInt(2f * halfSize.y / Cell) + 1);
+            wet = new bool[nx, nz];
+            float sx = Mathf.Max(0.0001f, transform.lossyScale.x), sz = Mathf.Max(0.0001f, transform.lossyScale.z), top = transform.position.y + dryAbove;
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    Vector3 w = transform.TransformPoint(new Vector3((-halfSize.x + i * Cell) / sx, 0f, (-halfSize.y + j * Cell) / sz));
+                    wet[i, j] = t.SampleHeight(w) + t.transform.position.y <= top;
+                }
+            return wet;
+        }
+
+        /// <summary>The wet cell nearest a spot (local metres); leaves it as it is if there is none.</summary>
+        void NearestWet(ref float x, ref float z, float fromX, float fromZ)
+        {
+            var g = WetGrid();
+            if (g == null) return;
+            float best = float.MaxValue, bx = x, bz = z;
+            for (int i = 0; i < g.GetLength(0); i++)
+                for (int j = 0; j < g.GetLength(1); j++)
+                {
+                    if (!g[i, j]) continue;
+                    float cx = -halfSize.x + i * Cell, cz = -halfSize.y + j * Cell, d = (cx - fromX) * (cx - fromX) + (cz - fromZ) * (cz - fromZ);
+                    if (d < best) { best = d; bx = cx; bz = cz; }
+                }
+            x = bx; z = bz;
         }
 
         static readonly List<WildwoodWater> All = new List<WildwoodWater>();
@@ -64,12 +116,13 @@ namespace Ashvale.Wildwood
 
         public bool Contains(Vector3 world)
         {
+            if (dryAbove > 0f && world.y > transform.position.y + dryAbove) return false;   // up on planks or a rock over it
             Vector3 l = transform.InverseTransformPoint(world);
             float x = l.x * transform.lossyScale.x, z = l.z * transform.lossyScale.z;   // back to metres
             if (hole > 0f && x * x + z * z < hole * hole) return false;
-            if (box) return Mathf.Abs(x) <= halfSize.x && Mathf.Abs(z) <= halfSize.y;
+            if (box) return Mathf.Abs(x) <= halfSize.x && Mathf.Abs(z) <= halfSize.y && WetAt(x, z);
             float nx = x / Mathf.Max(0.01f, halfSize.x), nz = z / Mathf.Max(0.01f, halfSize.y);
-            return nx * nx + nz * nz <= 1f;
+            return nx * nx + nz * nz <= 1f && WetAt(x, z);
         }
     }
 }

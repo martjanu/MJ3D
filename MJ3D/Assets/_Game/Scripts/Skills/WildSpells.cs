@@ -31,12 +31,7 @@ namespace Ashvale.Skills
             {
                 hero.Damageable.Heal(total / ticks);
                 Vector3 c = hero.transform.position;
-                for (int k = 0; k < 3; k++)
-                {
-                    Vector2 r = Random.insideUnitCircle * 1.1f;
-                    VFX.SpellVfx.Bolt(c + new Vector3(r.x, 3.2f, r.y), c + new Vector3(r.x, 0.1f, r.y), s.color, false);
-                }
-                VFX.SpellVfx.Burst(c + Vector3.up * 0.1f, 1.2f, s.color);
+                VFX.SpellLooks.HealingRain(c);   // soft glowing raindrops and green-gold ripples, not lightning (2026-11-24)
                 yield return new WaitForSeconds(Tick);
             }
         }
@@ -46,7 +41,7 @@ namespace Ashvale.Skills
             var ward = hero.GetComponent<ThornWard>();
             if (ward == null) ward = hero.gameObject.AddComponent<ThornWard>();
             ward.Raise(s.healAmount * hero.SpellPower, Mathf.Max(1f, s.duration), s.baseDamage * hero.SpellPower, s.color);
-            VFX.SpellVfx.Burst(hero.transform.position + Vector3.up, 1.4f, s.color);
+            if (!VFX.SpellLooks.Ward(s.id, hero.transform)) VFX.SpellVfx.Burst(hero.transform.position + Vector3.up, 1.4f, s.color);   // its own look (2026-11-24)
             Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.6f, 0.7f, hero.transform.position);
         }
 
@@ -66,7 +61,7 @@ namespace Ashvale.Skills
                 {
                     Vector2 r = Random.insideUnitCircle * s.radius;
                     Vector3 p = at + new Vector3(r.x, 0f, r.y);
-                    VFX.SpellVfx.Bolt(p + new Vector3(-0.6f, 6f, -0.4f), p + Vector3.up * 0.05f, s.color, false);
+                    VFX.SpellLooks.Hail(p, s.color);   // hailstones, not lightning bolts (2026-11-24)
                 }
                 var info = DamageInfo.Simple(s.baseDamage * (hero != null ? hero.SpellPower : 1f) / ticks, s.element, hero != null ? hero.gameObject : null);
                 info.critChance = s.critChance; info.critMultiplier = 1.5f; info.slowFactor = s.slowFactor; info.slowSeconds = s.slowSeconds;

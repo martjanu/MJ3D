@@ -50,10 +50,9 @@ MonoBehaviour:
     line: "Then hear it from the man who answers for this village: without the gear
       you will not get over the high crossing, and you will not get down the far
       side. Fur from head to foot. An ice axe and crampons for the walls, rope and
-      pitons for the drops, goggles for when the wind turns white. And firewood on
-      your back, a dozen pieces: nothing burns up there but what you carry. I'll
-      write it down. Hilde, Odran and Sefa make it all \u2014 bring them the makings
-      and a few coins."
+      pitons for the drops, goggles for when the wind turns white. I'll write it
+      down. Hilde, Odran and Sefa make it all \u2014 bring them the makings and a
+      few coins."
     choices:
     - text: Thank you.
       next: 

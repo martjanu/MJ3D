@@ -20,7 +20,22 @@ MonoBehaviour:
   height: 1
   visualPrefab: {fileID: 6471105044855308936, guid: 579a200aaf24dad4793d18a2d408dc12, type: 3}
   dialogue: {fileID: 11400000, guid: 8d920b2caf0995543bffc7e7d358d0b1, type: 2}
-  schedule: []
+  schedule:
+  - startHour: 6.5
+    spot: c9_her_square
+    activity: about the town
+  - startHour: 12
+    spot: c9_her_inn_table
+    activity: eating at the inn
+  - startHour: 13.5
+    spot: c9_her_square
+    activity: about the town
+  - startHour: 18.5
+    spot: c9_her_hollow
+    activity: listening at the Hollow
+  - startHour: 21.5
+    spot: c9_her_bed
+    activity: asleep at the inn
   runsService: 
   appearsWithFlag: 
   goneWithFlag: 

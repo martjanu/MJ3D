@@ -37,7 +37,11 @@ namespace Ashvale.EditorTools
             public bool dropNorth;
             /// <summary>Frozen ponds (x, z, radius): a level basin at the way's height there.</summary>
             public Vector3[] ponds = new Vector3[0];
-            public bool OnPond(float x, float z, float margin) { foreach (var p in ponds) if (new Vector2(x - p.x, z - p.y).magnitude < p.z + margin) return true; return false; }
+            public bool OnPond(float x, float z, float margin) { foreach (var p in ponds) if (new Vector2(x - p.x, z - p.y).magnitude < p.z + margin) return true; return lake.z > 0f && new Vector2(x - lake.x, z - lake.y).magnitude < lake.z + margin + 4f; }
+            /// <summary>The lake under the falls the caves' river comes out by (x, z, radius; 0 = none): a level basin (the
+            /// Foothills, by the chapter's start: the user, 2026-11-24).</summary>
+            public Vector3 lake;
+            public float LakeY => Mathf.Lerp(y0, y1, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-RegionHalf, RegionHalf, lake.y))) + 1.5f;
             public float PondY(Vector3 p) => Mathf.Lerp(y0, y1, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-RegionHalf, RegionHalf, p.y))) - 0.3f;
 
             public float WayX(float z) => wayX + Mathf.Sin(z * wayFreq + wayPhase) * wayAmp;
@@ -69,6 +73,11 @@ namespace Ashvale.EditorTools
                     float d = new Vector2(x - p.x, z - p.y).magnitude;
                     y = Mathf.Lerp(PondY(p), y, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(p.z, p.z + 16f, d)));
                 }
+                if (lake.z > 0f)
+                {
+                    float d = new Vector2(x - lake.x, z - lake.y).magnitude;
+                    y = Mathf.Lerp(LakeY - 0.25f + (Mathf.PerlinNoise(x * 0.2f, z * 0.2f) - 0.5f) * 0.2f, y, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lake.z + 1f, lake.z + 15f, d)));
+                }
                 if (dropNorth) y = Mathf.Lerp(y, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(H - 27f, H - 22f, z)));
                 return y;
             }
@@ -92,6 +101,8 @@ namespace Ashvale.EditorTools
             // the way's line is the runtime table's (the map of the Greyspine draws the same one)
             foreach (var sh in shapes) { var l = GreyspineWay.Of(sh.index); sh.wayX = l.x; sh.wayAmp = l.amp; sh.wayFreq = l.freq; sh.wayPhase = l.phase; }
             AddPonds(shapes);
+            // the lake below the falls, west of the way near the chapter's start (it was on the Plateau below Emberfall)
+            var foot = shapes[0]; foot.lake = new Vector3(foot.WayX(-92f) - 28f, -92f, 11f);
             return shapes;
         }
 
@@ -103,7 +114,7 @@ namespace Ashvale.EditorTools
             if (EditorApplication.isPlaying) { Debug.LogWarning("[Greyspine] stop play mode first"); return; }
             if (!MountainTextureBaker.Ready) MountainTextureBaker.Bake();
             if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder("Assets/_Game/Scenes", "Chapter8 Greyspine");
-            groundLayer = LayerMask.NameToLayer("Ground");
+            groundLayer = LayerMask.NameToLayer("Ground"); wallLayer = LayerMask.NameToLayer("Wall"); interactLayer = LayerMask.NameToLayer("Interactable");
             MakeHudIcons();
             MakeQuests();
             MakeItems();
@@ -192,7 +203,9 @@ namespace Ashvale.EditorTools
                 t.localPosition = new Vector3(sh.WayX(z), sh.HeightAt(sh.WayX(z), z) + 0.2f, z);
                 region.entries[e] = t;
             }
-            if (sh.index == GreyspineStory.Plateau) { MineMouth(root.transform, sh, region); Lake(root.transform, sh, region); }
+            if (sh.index == GreyspineStory.Plateau) MineMouth(root.transform, sh, region);
+            if (sh.lake.z > 0f) LakeFalls(root.transform, sh, region);
+            if (sh.index == GreyspineStory.Crossing) YetiLairIn(root.transform, sh);
             Climbs(root.transform, sh);
             Winter(root.transform, sh);
             Springs(root.transform, sh);
@@ -209,22 +222,67 @@ namespace Ashvale.EditorTools
             return surf;
         }
 
-        /// <summary>The mountain lake below the waterfall, west of Emberfall: where the river out of the caves comes up
-        /// (the Snowfields' entry 3). The forest kit's dark pool, wide; wadeable at its edge.</summary>
-        static void Lake(Transform region, Shape sh, GreyspineRegion reg)
+        /// <summary>
+        /// The lake at the foot of the falls (the Foothills, west of the way near the chapter's start; the user, 2026-11-24:
+        /// "at the start of chapter VIII a lake with a waterfall: when you've gone through the whole cave you come down that
+        /// waterfall into the pond; it isn't deep, you can walk in it; once you've unlocked it you can climb up and it takes
+        /// you back to level 6"). The caves' river falls out of a dark mouth high in the rock (GK_WaterfallCliff) into a
+        /// shallow pond (wadeable); steps and rungs up its side lead back in (<see cref="LakeFalls"/>), once he's been down.
+        /// Entry 3 of the region: where the falls drop him.
+        /// </summary>
+        static void LakeFalls(Transform region, Shape sh, GreyspineRegion reg)
         {
-            float x = -90f, z = -25f, y = sh.HeightAt(x, z);
-            var pool = Kit("FK_MarshPool", region, new Vector3(x, y + 0.05f, z), 20f, 1f);
-            if (pool != null) pool.transform.localScale = new Vector3(2.6f, 1f, 2.2f);
+            interactLayer = LayerMask.NameToLayer("Interactable");
+            float x = sh.lake.x, z = sh.lake.y, r = sh.lake.z, y = sh.LakeY;
+            var root = new GameObject("Lake Below The Falls").transform; root.SetParent(region, false); root.localPosition = new Vector3(x, y, z);
+            var pool = Kit("FK_MarshPool", root, new Vector3(0f, 0.05f, 0f), 0f, 1f);
+            if (pool != null) pool.transform.localScale = new Vector3(r / 4f, 1f, r * 0.85f / 2.9f);
             var w = new GameObject("Lake Water").AddComponent<Wildwood.WildwoodWater>();
-            w.transform.SetParent(region, false); w.transform.localPosition = new Vector3(x, y, z); w.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
-            w.halfSize = new Vector2(4f * 2.6f, 2.9f * 2.2f);
+            w.transform.SetParent(root, false); w.halfSize = new Vector2(r * 0.95f, r * 0.8f); w.label = "the lake";
+            w.gameObject.AddComponent<Ashvale.Audio.WaterSound>().half = w.halfSize;
+            // the falls, on the pond's north side, falling toward the camera (on the west side they stood between it and him)
+            float back = r * 0.85f;
+            var cliff = Kit("GK_WaterfallCliff", root, new Vector3(0f, -0.2f, back + 1.2f), 180f, 1.15f);
+            if (cliff != null)
+            {
+                var block = new GameObject("Rock"); block.transform.SetParent(cliff.transform, false); block.layer = wallLayer;
+                var bc = block.AddComponent<BoxCollider>(); bc.center = new Vector3(0f, 7f, -2.6f); bc.size = new Vector3(13f, 14f, 3.6f);   // (behind its face: the model's front is +Z; at +2.6 it stood in the pond and shut him in, 2026-11-24)
+            }
+            var spray = new GameObject("Spray").AddComponent<ParticleSystem>(); spray.transform.SetParent(root, false); spray.transform.localPosition = new Vector3(0f, 0.3f, back - 0.3f);
+            { var m = spray.main; m.startLifetime = 1.8f; m.startSpeed = 1.6f; m.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.5f); m.startColor = new Color(0.9f, 0.95f, 1f, 0.3f); m.maxParticles = 250;
+              var em = spray.emission; em.rateOverTime = 45f; var shp = spray.shape; shp.shapeType = ParticleSystemShapeType.Box; shp.scale = new Vector3(3.2f, 0.4f, 1.2f);
+              spray.GetComponent<ParticleSystemRenderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(SceneDir + "/Snowflake.mat"); }
+            { var ws = spray.gameObject.AddComponent<Ashvale.Audio.WaterSound>(); ws.half = new Vector2(2f, 3f); ws.outer = 55f; ws.loud = 0.85f; }   // the falls roar
+            // the way back up, beside the falls (steps and rungs on the cliff's right side as you face it)
+            var up = new GameObject("Up Beside The Falls"); up.transform.SetParent(root, false); up.layer = interactLayer;
+            up.transform.localPosition = new Vector3(-3.9f, 0f, back - 0.3f);
+            var uc = up.AddComponent<SphereCollider>(); uc.radius = 1.3f; uc.center = Vector3.up * 0.8f; uc.isTrigger = false;
+            up.AddComponent<LakeFalls>();
+            // where the falls drop him: in the pond under them, facing the way
             var e = new GameObject("Entry From The Lake").transform; e.SetParent(region, false);
-            float ex = x + 14f, ez = z + 4f; e.localPosition = new Vector3(ex, sh.HeightAt(ex, ez) + 0.2f, ez);
+            e.localPosition = new Vector3(x, y + 0.2f, z + back - 3.5f);
             var list = new System.Collections.Generic.List<Transform>(reg.entries); while (list.Count < 4) list.Add(null);
             list[3] = e; reg.entries = list.ToArray();
             var yaws = new System.Collections.Generic.List<float>(reg.entryYaws); while (yaws.Count < 4) yaws.Add(0f);
-            yaws[3] = 90f; reg.entryYaws = yaws.ToArray();
+            yaws[3] = 180f; reg.entryYaws = yaws.ToArray();
+        }
+
+        /// <summary>Where the yeti lives on the High Crossing, by the way between the two ice walls: always one there, back five
+        /// days after it's killed (<see cref="YetiLair"/>; the user, 2026-11-24). Boulders heaped round a hollow in the snow.</summary>
+        public const float YetiLairZ = 0f, YetiLairSide = 16f;
+        static void YetiLairIn(Transform region, Shape sh)
+        {
+            float z = YetiLairZ, x = sh.WayX(z) + YetiLairSide, y = sh.HeightAt(x, z);
+            var root = new GameObject("Yeti Lair").transform; root.SetParent(region, false); root.localPosition = new Vector3(x, y, z);
+            root.localRotation = Quaternion.Euler(0f, -90f, 0f);   // facing the way
+            Kit("GK_SnowBoulder", root, new Vector3(3.5f, -0.3f, 2.5f), 30f, 1.3f);
+            Kit("GK_SnowBoulder", root, new Vector3(-3.8f, -0.3f, 2f), 160f, 1.1f);
+            Kit("GK_SnowBoulder", root, new Vector3(0.5f, -0.4f, 4.5f), 80f, 1.5f);
+            Kit("GK_IceRock", root, new Vector3(-2.5f, 0f, -2.5f), 20f, 0.9f);
+            Kit("GK_SnowDrift", root, new Vector3(1.5f, 0f, -3f), 0f, 1.2f);
+            var lair = root.gameObject.AddComponent<YetiLair>();
+            lair.yeti = AssetDatabase.LoadAssetAtPath<AI.EnemyDefinition>(EnemyDir + "/c8_yeti.asset");
+            lair.enemyPrefab = AssetDatabase.LoadAssetAtPath<AI.EnemyAI>("Assets/_Game/Prefabs/Enemy.prefab");
         }
 
         /// <summary>Where the mountain needs gear: a rope shortcut in regions 1–3 (between two bends of the way), the ice

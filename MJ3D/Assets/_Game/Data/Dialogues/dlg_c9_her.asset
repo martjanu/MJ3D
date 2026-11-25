@@ -31,8 +31,12 @@ MonoBehaviour:
     entry: 1
     entryConditions: []
     line: Be careful down there. Whatever came up out of it in the spring is still
-      about. I'll be right here.
+      about. I'll be around the town if you need me.
     choices:
+    - text: I need to buy a few things.
+      next: shop
+      conditions: []
+      effects: []
     - text: What happened to everyone?
       next: town
       conditions: []
@@ -42,12 +46,41 @@ MonoBehaviour:
       conditions: []
       effects: []
     onEnter: []
+  - id: shop
+    entry: 0
+    entryConditions: []
+    line: 'The shopkeepers left me their keys. What do you need: the alchemist''s,
+      or Garrick''s smithy? Come with me.'
+    choices:
+    - text: The alchemist's.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c9_shop_alchemist
+        value: 0
+    - text: The smithy.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c9_shop_smith
+        value: 0
+    - text: Nothing, after all.
+      next: waiting
+      conditions: []
+      effects: []
+    onEnter: []
   - id: town
     entry: 0
     entryConditions: []
     line: Sent south, to the river towns. The guild went with them, what's left of
       it. They'll come back when it's safe. If it's ever safe.
     choices:
+    - text: I need to buy a few things.
+      next: shop
+      conditions: []
+      effects: []
     - text: I'll be back.
       next: 
       conditions: []

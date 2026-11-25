@@ -222,9 +222,10 @@ namespace Ashvale.Audio
             }
             else if (scene == World.GameSession.PitScene)
             {
-                // the Pit's own tracks: the floors, the near-silence of the Bottom, and the drums from the rising slab out
+                // the Pit's own tracks: one for each depth zone, darker the deeper, floor 0's (the guards) and below the
+                // last floor's; the drums from the rising slab out
                 var pit = Pit.PitManager.Current;
-                m = pit != null && pit.Escaping ? MusicKind.PitEscape : pit != null && pit.World != null && pit.HeroFloor >= pit.World.Bottom ? MusicKind.PitBottom : MusicKind.Pit;
+                m = pit != null && pit.Escaping ? MusicKind.PitEscape : PitMusic(pit);
                 a = AmbienceKind.Pit;
             }
             else if (scene == World.GameSession.WildwoodScene || scene == World.GameSession.WestlandsScene)
@@ -432,6 +433,25 @@ namespace Ashvale.Audio
             else if (e.what == "phase") Play(SfxKind.BossRoar, 0.8f, 1.15f);
             else if (e.what == "dead") { bossFight = false; nextCheck = 0f; Play(SfxKind.Victory); }
             else if (e.what == "gone") { bossFight = false; nextCheck = 0f; }   // it gave up (no victory fanfare)
+        }
+
+        /// <summary>The Pit's music for the floor in view (backlog, 2026-11-25): floor 0 (the guards), then one track for each
+        /// depth zone, darker the deeper, and below the last floor its own. The zone comes from <see cref="Pit.PitWorld.Zone"/>.</summary>
+        public static MusicKind PitMusic(Pit.PitManager pit) => pit == null ? MusicKind.PitLedge : PitMusic(pit.World, pit.ViewFloor);
+
+        /// <summary>The Pit's music for <paramref name="floor"/> (see <see cref="PitMusic(Pit.PitManager)"/>).</summary>
+        public static MusicKind PitMusic(Pit.PitWorld world, int floor)
+        {
+            if (world == null) return MusicKind.PitLedge;
+            if (floor <= 0) return MusicKind.PitFloor0;
+            switch (world.Zone(floor))
+            {
+                case Pit.PitZone.Ledge: return MusicKind.PitLedge;
+                case Pit.PitZone.Drip: return MusicKind.PitDrip;
+                case Pit.PitZone.Rot: return MusicKind.PitRot;
+                case Pit.PitZone.Hungry: return MusicKind.PitHungry;
+                default: return MusicKind.PitBelow;
+            }
         }
 
         /// <summary>A Vellmark room's own tune by the kind of building (the user, 2026-11-01); else <paramref name="fallback"/>.</summary>

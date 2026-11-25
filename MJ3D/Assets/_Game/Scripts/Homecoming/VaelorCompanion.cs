@@ -125,7 +125,7 @@ namespace Ashvale.Homecoming
             foreach (var e in EnemyAI.All.ToArray())
                 if (e != null && !e.IsDead && (e.transform.position - at).sqrMagnitude <= 2.6f * 2.6f)
                     e.Damageable.ApplyDamage(DamageInfo.Simple(GeyserDamage, DamageType.Fire, hero.gameObject));
-            if (Time.time >= nextBark && Random.value < 0.4f) { nextBark = Time.time + 14f; UIMessageEvent.Show("Vaelor: “" + Lines[Random.Range(0, Lines.Length)] + "”", new Color(0.85f, 0.75f, 1f)); }
+            if (Time.time >= nextBark && Random.value < 0.4f) { nextBark = Time.time + 14f; UIMessageEvent.Show("Vaelor: “" + World.HeroPronouns.Fill(Lines[Random.Range(0, Lines.Length)]) + "”", new Color(0.85f, 0.75f, 1f)); }
         }
 
         /// <summary>Whatever is fighting the hero, nearest to Vaelor first (never the peaceful).</summary>
@@ -141,6 +141,6 @@ namespace Ashvale.Homecoming
             return best;
         }
 
-        static readonly string[] Lines = { "Down they go.", "Keep moving, I've got your back.", "Not bad — for a farm boy.", "Mind the archers!" };
+        static readonly string[] Lines = { "Down they go.", "Keep moving, I've got your back.", "Not bad — for a farm {boy}.", "Mind the archers!" };
     }
 }

@@ -15,8 +15,8 @@ MonoBehaviour:
   goldMin: 0
   goldMax: 0
   entries:
-  - item: {fileID: 11400000, guid: 1ab6f350596027c4cbdb6ec8de7b0d9e, type: 2}
-    chance: 0.8
+  - item: {fileID: 11400000, guid: fe00b9eb474e9b7409ed3931668986a2, type: 2}
+    chance: 0.9
     min: 1
     max: 1
   - item: {fileID: 11400000, guid: 48d1878075dbfb845bf5d05927f742a4, type: 2}

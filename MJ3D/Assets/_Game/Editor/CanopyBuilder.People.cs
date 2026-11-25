@@ -336,7 +336,7 @@ namespace Ashvale.EditorTools
                 HealerShop, 7f, "c10_healer", "at the healer's shelf", 21f, "c10_huts", "asleep"));
 
             CampPeople.Add(Person(CanopyStory.Kip, "Kip", "Runner and scout", "V5_c10_kip", Graph("dlg_c10_kip",
-                Meet("kip", "You're HIM. {Epithet}! Can you really fold the air? Can you do it now? ...Later? Promise?", Bye("Later.")),
+                Meet("kip", "You're {HIM}. {Epithet}! Can you really fold the air? Can you do it now? ...Later? Promise?", Bye("Later.")),
                 N("news", "You're running the news? I'm the runner! ...Fine, you run it, I'll run next to you. Faster than you, though.", true,
                     When(QS(CanopyStory.QuestNews, QuestState.Active)), Bye()),
                 N("hello", "I've been down to the deep branches twice. Three times. Don't tell Bram.", true, null, Bye())),

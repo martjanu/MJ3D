@@ -114,7 +114,7 @@ namespace Ashvale.UI
         bool CanMake(EmberfallCrafts.Recipe r)
         {
             if (inv == null) return false;
-            foreach (var n in r.needs) { var d = Def(n.item); if (d == null || inv.CountOf(d) < n.count) return false; }
+            foreach (var n in r.needs) { var d = Def(n.item); if (d == null || Have(d) < n.count) return false; }
             return inv.Bag.Gold >= r.fee;
         }
 
@@ -153,13 +153,14 @@ namespace Ashvale.UI
                     var n = r.needs[i]; var d = Def(n.item);
                     needSlots[i].gameObject.SetActive(true); needTexts[i].gameObject.SetActive(true);
                     needSlots[i].Set(d != null ? new ItemInstance(d, n.count) : null);
-                    int have = d != null && inv != null ? inv.CountOf(d) : 0;
+                    int have = d != null && inv != null ? Have(d) : 0;
                     needTexts[i].text = (d != null ? d.displayName : n.item) + "   " + have + " / " + n.count;
                     needTexts[i].color = have >= n.count ? new Color(0.75f, 0.95f, 0.7f) : new Color(1f, 0.5f, 0.45f);
                 }
                 int gold = inv != null ? inv.Bag.Gold : 0;
-                fee.text = "For the work: " + r.fee + " g  (you have " + gold + " g)";
-                fee.color = gold >= r.fee ? MenuStyle.Gold : new Color(1f, 0.5f, 0.45f);
+                bool room = res == null || inv == null || inv.Bag.SpaceFor(new ItemInstance(res, r.count)) >= r.count;
+                fee.text = "For the work: " + r.fee + " g  (you have " + gold + " g)" + (room ? "" : "   · Your bags are full");
+                fee.color = gold >= r.fee && room ? MenuStyle.Gold : new Color(1f, 0.5f, 0.45f);
                 make.interactable = CanMake(r);
             }
             // what they buy
@@ -194,14 +195,46 @@ namespace Ashvale.UI
             if (!CanMake(r)) { Say(inv.Bag.Gold < r.fee ? Mountain.EmberfallLoans.WithHint("You haven't the fee: " + r.fee + " g.") : "You haven't brought what it takes.", true); return; }
             var res = Def(r.result);
             if (res == null) return;
-            if (inv.Bag.SpaceFor(new ItemInstance(res, r.count)) < r.count) { Say("No room in your bags.", true); return; }
-            foreach (var n in r.needs) inv.RemoveItems(Def(n.item), n.count);
+            if (inv.Bag.SpaceFor(new ItemInstance(res, r.count)) < r.count) { Say(NoRoom, true); Core.UIMessageEvent.Warn(NoRoom); return; }
+            bool tookWorn = false;
+            foreach (var n in r.needs) tookWorn |= Take(Def(n.item), n.count, res);
             inv.Bag.SpendGold(r.fee);
-            inv.Add(new ItemInstance(res, r.count));
+            // (made from what he had on, the fur boots under the crampons: he gets them back on his feet, 2026-11-25)
+            if (tookWorn && r.count == 1 && res.IsEquippable) inv.WearNow(res);
+            else inv.Add(new ItemInstance(res, r.count));
             inv.NotifyChanged();
             Audio.AudioDirector.Play(Audio.SfxKind.Pickup, 0.8f, 1f);
             Say(r.title + ": done. It's yours.", false);
             Refresh();
+        }
+
+        /// <summary>How many he has, carried or worn (the crampons are made on the fur boots he may be wearing, 2026-11-25).</summary>
+        int Have(ItemDefinition d)
+        {
+            int n = inv.CountOf(d);
+            if (inv.Gear != null) foreach (WornSlot s in System.Enum.GetValues(typeof(WornSlot))) { var it = inv.Gear[s]; if (it != null && it.Definition == d) n += it.Count; }
+            return n;
+        }
+
+        /// <summary>Takes <paramref name="count"/> from the bag first, then off his body; true if a worn piece of the same
+        /// slot as <paramref name="result"/> went.</summary>
+        bool Take(ItemDefinition d, int count, ItemDefinition result)
+        {
+            if (d == null) return false;
+            int fromBag = Mathf.Min(count, inv.CountOf(d));
+            if (fromBag > 0) inv.RemoveItems(d, fromBag);
+            count -= fromBag;
+            bool worn = false;
+            if (count > 0 && inv.Gear != null)
+                foreach (WornSlot s in System.Enum.GetValues(typeof(WornSlot)))
+                {
+                    if (count <= 0) break;
+                    var it = inv.Gear[s];
+                    if (it == null || it.Definition != d) continue;
+                    inv.TakeOffNow(s); count--;
+                    if (result != null && result.slot == d.slot) worn = true;
+                }
+            return worn;
         }
 
         void Sell(int row, bool all)
@@ -218,6 +251,10 @@ namespace Ashvale.UI
             Say("Sold " + n + "× " + d.displayName + " for " + (n * buys[row].price) + " g.", false);
             Refresh();
         }
+
+        /// <summary>(Said in the window's line only, it went unseen: the user, 2026-11-24, "I can't craft at the mage: am I in
+        /// debt?" with a full bag. Now a warning on the screen too, and the fee line says it before he tries.)</summary>
+        const string NoRoom = "No room in your bags: make space first (sell something, or put it in the guest house chest).";
 
         void Say(string msg, bool bad)
         {

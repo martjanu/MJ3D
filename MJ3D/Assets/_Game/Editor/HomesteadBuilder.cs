@@ -400,7 +400,16 @@ namespace Ashvale.EditorTools
             Box("Cellar Wall E", cl, c + new Vector3(W / 2f + T / 2f, H / 2f, 0f), new Vector3(T, H, D), mStone, wallLayer);
             var roof = Box("Cellar Roof", cl, c + new Vector3(0f, H + T / 2f, 0f), new Vector3(W + 2f * T, T, D + 2f * T), mDark, 0, 0f, false);   // (hidden while inside, see the manager)
             mgr.CellarRoof = roof;   // hidden while the hero is down there (the camera looks down into the room)
-            var chest = Dungeon.KitProps.Spawn("Chest", cl, HomesteadMap.CellarChest, 180f, 1f) ?? Box("Chest", cl, HomesteadMap.CellarChest + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 0.7f), mWood, wallLayer);
+            // the homestead's own painted dowry chest (Blender/tools/hs_gran_chest.py; it was the dungeons' Kenney chest until 2026-11-25)
+            var chestSrc = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Props/Homestead/HS_GranChest.fbx");
+            GameObject chestModel = null;
+            if (chestSrc != null)
+            {
+                chestModel = (GameObject)PrefabUtility.InstantiatePrefab(chestSrc, cl);
+                chestModel.name = "Chest"; chestModel.transform.position = HomesteadMap.CellarChest; chestModel.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                chestModel.transform.localScale = Vector3.one * 0.85f; chestModel.isStatic = true;
+            }
+            var chest = chestModel ?? Box("Chest", cl, HomesteadMap.CellarChest + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 0.7f), mWood, wallLayer);
             foreach (var col in chest.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(col);
             Thing(chest, "chest", "Grandmother's chest", 2.2f);
             var ladder = Box("Ladder", cl, HomesteadMap.CellarLadder + new Vector3(0f, H / 2f, -D / 2f + 0.25f), new Vector3(0.9f, H, 0.12f), mWood, wallLayer);

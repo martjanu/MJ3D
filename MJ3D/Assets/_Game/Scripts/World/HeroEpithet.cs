@@ -32,7 +32,8 @@ namespace Ashvale.World
         public static bool Chosen => GameSession.Current != null && !string.IsNullOrEmpty(GameSession.Current.Epithet);
 
         /// <summary>A line's epithet tokens filled in.</summary>
-        public static string Fill(string text) => Fill(text, Word);
+        /// <summary>(The hero's pronoun tokens, {he} {him} {his}…, are filled here too: <see cref="HeroPronouns"/>.)</summary>
+        public static string Fill(string text) => Fill(HeroPronouns.Fill(text), Word);
 
         public static string Fill(string text, string word)
         {

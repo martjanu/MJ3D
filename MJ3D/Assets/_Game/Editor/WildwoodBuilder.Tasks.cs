@@ -20,7 +20,7 @@ namespace Ashvale.EditorTools
         {
             Quest(WildTasks.QRiver, "The Alder", "The river is too deep and too fast to wade. Nyx's map says the deer know where to cross; and an old ferry landing is marked upstream. Get across.",
                   "", WildTasks.RiverCrossed, "Cross the Alder", 250);
-            Quest(WildTasks.QPost, "The Bridge Post", "One bridge crosses the Cleft, and the road wardens hold it: a bar across its far end, lifted only for their own. Take a warden down where the others can't see (a blow from behind knocks him out; or kill him), search him for his cap, tabard, gloves and boots, put them on, and walk up to the bar like a man with nothing to hide.",
+            Quest(WildTasks.QPost, "The Bridge Post", "One bridge crosses the Cleft, and the road wardens hold it: a bar across its far end, lifted only for their own. Take a warden down where the others can't see (a blow from behind knocks him out; or kill him), search him for his cap, tabard, gloves and boots, put them on, and walk up to the bar like a {man} with nothing to hide.",
                   "", WildTasks.PostPassed, "Take a warden's gear and cross the Cleft's bridge as one of them", 300);
             Quest(WildTasks.QBridge, "Splitrock", "The rope bridge over Splitrock hangs in ribbons. Its ropes hold; it wants new planks, and rope to lash them down. Woodcutters would have both.",
                   "", WildTasks.BridgeMended, "Mend the rope bridge", 250);
@@ -302,8 +302,8 @@ namespace Ashvale.EditorTools
                 var ob = butt.AddComponent<UnityEngine.AI.NavMeshObstacle>(); ob.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule; ob.radius = 0.5f; ob.height = 1.4f; ob.center = Vector3.up * 0.7f; ob.carving = true;
             }
             // her bed in the back corner, a spare one along the left wall; the table, the shelves
-            In("FK_HutBed", new Vector3(-4.3f, 0.1f, -2.7f), 0f);
-            In("FK_HutBed", new Vector3(-4.3f, 0.1f, 0.4f), 0f);
+            SolidBed(In("FK_HutBed", new Vector3(-4.3f, 0.1f, -2.7f), 0f), new Vector3(-4.3f, 0.1f, -2.7f));
+            SolidBed(In("FK_HutBed", new Vector3(-4.3f, 0.1f, 0.4f), 0f), new Vector3(-4.3f, 0.1f, 0.4f));
             In("FK_HutTable", new Vector3(-0.6f, 0.1f, -0.9f), 0f);
             In("FK_HutShelf", new Vector3(-1.2f, 0.1f, -3.78f), 0f);
             In("FK_HutShelf", new Vector3(4.78f, 0.1f, 0.2f), 90f);

@@ -904,6 +904,23 @@ namespace Ashvale.Tests
         }
 
         [Test]
+        public void Music_OneTrackPerZone_DarkerTheDeeper()
+        {
+            var w = NewWorld(11);
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitFloor0, Ashvale.Audio.AudioDirector.PitMusic(w, 0));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitLedge, Ashvale.Audio.AudioDirector.PitMusic(w, 1));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitLedge, Ashvale.Audio.AudioDirector.PitMusic(w, w.Tuning.ledgeEnd));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitDrip, Ashvale.Audio.AudioDirector.PitMusic(w, w.Tuning.ledgeEnd + 1));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitRot, Ashvale.Audio.AudioDirector.PitMusic(w, w.Tuning.dripEnd + 1));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitHungry, Ashvale.Audio.AudioDirector.PitMusic(w, w.Tuning.rotEnd + 1));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitHungry, Ashvale.Audio.AudioDirector.PitMusic(w, w.Bottom - 1));
+            Assert.AreEqual(Ashvale.Audio.MusicKind.PitBelow, Ashvale.Audio.AudioDirector.PitMusic(w, w.Bottom));
+            // each has its own recording
+            foreach (var k in new[] { "PitFloor0", "PitLedge", "PitDrip", "PitRot", "PitHungry", "PitBelow" })
+                Assert.IsNotEmpty(Resources.LoadAll<AudioClip>("Audio/Music/" + k), k);
+        }
+
+        [Test]
         public void GasFloors_FollowTheOrder_ThenGoRandom_NeverWhereHeIs()
         {
             var w = NewWorld(4242);

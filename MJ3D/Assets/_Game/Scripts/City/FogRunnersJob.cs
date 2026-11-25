@@ -89,7 +89,7 @@ namespace Ashvale.City
                 var e = Dungeon.EnemyFactory.Spawn(vm.enemyPrefab, def, at, spot.eulerAngles.y + 180f, transform, transform);
                 lookouts.Add(e);
             }
-            UIMessageEvent.Show("Shapes in the fog by the breakwater — a boat, crates, and men with cudgels. \"Watch! Get him!\"", new Color(0.95f, 0.75f, 0.5f));
+            UIMessageEvent.Show("Shapes in the fog by the breakwater — a boat, crates, and men with cudgels. \"Watch! Get {him}!\"", new Color(0.95f, 0.75f, 0.5f));
         }
 
         void Clear()

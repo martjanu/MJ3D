@@ -24,7 +24,7 @@ namespace Ashvale.Voyage
         public float length = 36f, curl = 0.6f, facing, sway = 1f;
         public float rise;   // 0 under the water .. 1 fully out
         readonly Transform[] joints = new Transform[Segments];
-        float phase, speed, hitAt = -10f;
+        float phase, speed;
         public bool Striking { get; set; }
         /// <summary>How much of the idle writhing still plays during a strike or a grab (0 = held to the pose).</summary>
         public float Hold { get; set; }
@@ -37,8 +37,7 @@ namespace Ashvale.Voyage
         public bool Up => !Dead && gameObject.activeSelf && rise > 0.9f;
         public event System.Action<Tentacle> Killed;
 
-        static Material skin, sucker, barBack, barFill;
-        Transform bar, barPivot;
+        static Material skin, sucker;
 
         public static Tentacle Make(Transform parent, Vector3 basePos, float yaw, float len, float hp = 0f)
         {
@@ -48,9 +47,6 @@ namespace Ashvale.Voyage
                 skin.EnableKeyword("_EMISSION"); skin.SetColor("_EmissionColor", new Color(0.16f, 0.03f, 0.08f));
                 sucker = new Material(Core.ShaderLibrary.Lit); sucker.SetColor("_BaseColor", new Color(0.85f, 0.6f, 0.6f)); sucker.SetFloat("_Smoothness", 0.5f);
                 sucker.EnableKeyword("_EMISSION"); sucker.SetColor("_EmissionColor", new Color(0.25f, 0.14f, 0.15f));
-                var unlit = Core.ShaderLibrary.Unlit;
-                barBack = new Material(unlit); barBack.SetColor("_BaseColor", new Color(0.05f, 0.03f, 0.04f));
-                barFill = new Material(unlit); barFill.SetColor("_BaseColor", new Color(0.85f, 0.15f, 0.3f));
             }
             var go = new GameObject("Tentacle");
             go.transform.SetParent(parent, false);
@@ -104,31 +100,17 @@ namespace Ashvale.Voyage
             bool mortal = hp > 0f;
             Body.Configure(mortal ? hp : 100000f, 0f, 0f, null, CreatureTag.None);
             if (!mortal) Body.HealthFloor = 99000f;
-            Body.Damaged += (r, i) => { FlinchUntil = Time.time + 0.35f; hitAt = Time.time; };
+            Body.Damaged += (r, i) => { FlinchUntil = Time.time + 0.35f; };
             Body.Died += OnKilled;
-            if (mortal) BuildBar();
+            // a mortal arm carries the game-wide monster bar (2026-11-25; it had its own red bar in the world before)
+            // over the point that can be hit, while it is up out of the sea in the fight
+            if (mortal) UI.EnemyHealthBars.Track(Body, "Kraken's Arm", () => Body.transform.position + Vector3.up * 3.2f, BarShown);
         }
 
-        void BuildBar()
+        bool BarShown()
         {
-            bar = new GameObject("Tentacle Health").transform;
-            bar.SetParent(transform.parent, false);
-            var back = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(back.GetComponent<Collider>());
-            back.transform.SetParent(bar, false);
-            back.transform.localScale = new Vector3(2.4f, 0.26f, 1f);
-            back.GetComponent<Renderer>().sharedMaterial = barBack;
-            barPivot = new GameObject("Fill").transform;
-            barPivot.SetParent(bar, false);
-            barPivot.localPosition = new Vector3(-1.12f, 0f, -0.01f);
-            var fill = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            Destroy(fill.GetComponent<Collider>());
-            fill.transform.SetParent(barPivot, false);
-            fill.transform.localPosition = new Vector3(1.12f, 0f, 0f);
-            fill.transform.localScale = new Vector3(2.24f, 0.18f, 1f);
-            fill.GetComponent<Renderer>().sharedMaterial = barFill;
-            foreach (var r in bar.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            bar.gameObject.SetActive(false);
+            var ph = VoyageAttack.State;
+            return !Dead && isActiveAndEnabled && rise > 0.5f && (ph == VoyageAttack.Phase.Hold || ph == VoyageAttack.Phase.Escape);
         }
 
         public void Retarget(float len) { length = len; for (int i = 1; i < Segments; i++) joints[i].localPosition = Vector3.up * (length / Segments); }
@@ -185,16 +167,6 @@ namespace Ashvale.Voyage
                 }
             }
             Body.transform.position = at;
-            if (bar == null) return;
-            var ph = VoyageAttack.State;
-            bool show = !Dead && rise > 0.5f && (Stuck || Time.time - hitAt < 4f) && !Cinematics.Cutscene.Active
-                        && (ph == VoyageAttack.Phase.Hold || ph == VoyageAttack.Phase.Escape);
-            if (bar.gameObject.activeSelf != show) bar.gameObject.SetActive(show);
-            if (!show) return;
-            bar.position = at + Vector3.up * 3.2f;
-            var cam = Camera.main;
-            if (cam != null) bar.rotation = cam.transform.rotation;
-            barPivot.localScale = new Vector3(Mathf.Clamp01(Body.Health.Current / Mathf.Max(1f, Body.Health.Max)), 1f, 1f);
         }
 
         void OnKilled()
@@ -203,7 +175,6 @@ namespace Ashvale.Voyage
             Dead = true;
             Stuck = false;
             var c = Body.GetComponent<Collider>(); if (c != null) c.enabled = false;
-            if (bar != null) bar.gameObject.SetActive(false);
             Killed?.Invoke(this);
             StartCoroutine(Collapse());
         }
@@ -227,12 +198,9 @@ namespace Ashvale.Voyage
             gameObject.SetActive(false);
         }
 
-        void OnDisable() { if (bar != null) bar.gameObject.SetActive(false); }
-
         void OnDestroy()
         {
-            if (Body != null) Destroy(Body.gameObject);
-            if (bar != null) Destroy(bar.gameObject);
+            if (Body != null) { UI.EnemyHealthBars.Untrack(Body); Destroy(Body.gameObject); }
         }
 
         /// <summary>The tip's world position.</summary>

@@ -75,6 +75,7 @@ namespace Ashvale.Player
             if (GetComponent<Survival.HeroSanity>() == null) gameObject.AddComponent<Survival.HeroSanity>();
             if (GetComponent<Survival.HeroPoison>() == null) gameObject.AddComponent<Survival.HeroPoison>();
             if (GetComponent<Audio.Footsteps>() == null) gameObject.AddComponent<Audio.Footsteps>();
+            if (GetComponent<HeroWading>() == null) gameObject.AddComponent<HeroWading>();   // knee-deep in water (2026-11-19)
         }
 
         void OnDestroy() { if (Stats != null) Stats.Changed -= ApplyStats; }

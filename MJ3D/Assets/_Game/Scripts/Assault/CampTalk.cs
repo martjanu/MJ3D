@@ -92,7 +92,7 @@ namespace Ashvale.Assault
                 L(E, "A ship. Mine again. A long way from anybody's walls."),
                 L(N, "...I'll find who sold me. Then I'll sleep for a week."),
                 L(V, "I'd like to see my mother's grave with nobody hunting me. Just once."),
-                L(E, "And you, farm boy?"),
+                L(E, "And you, farm {boy}?"),
                 L(H, "My house. Somebody owes me a table."),
                 L(E, "Fair."),
             } },

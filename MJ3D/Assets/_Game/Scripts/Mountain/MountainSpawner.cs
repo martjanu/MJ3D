@@ -51,9 +51,35 @@ namespace Ashvale.Mountain
 
         static float Flat(Vector3 v) { v.y = 0f; return v.magnitude; }
 
+        /// <summary>
+        /// No animal comes into Emberfall (the user, 2026-11-24: "animals can't wander into the village"): one that reaches
+        /// <see cref="safeRadius"/> (a few metres out from the palisade) gives up whatever it was after and turns back, its
+        /// home set outside the circle so it doesn't wander in again.
+        /// </summary>
+        void KeepOut()
+        {
+            Vector3 safe = transform.TransformPoint(safeCenter);
+            for (int i = 0; i < live.Count; i++)
+            {
+                var e = live[i];
+                if (e == null || e.IsDead) continue;
+                Vector3 d = e.transform.position - safe; d.y = 0f;
+                if (d.magnitude >= safeRadius) continue;
+                Vector3 outward = d.sqrMagnitude > 0.01f ? d.normalized : Vector3.forward;
+                Vector3 home = safe + outward * (safeRadius + 14f);
+                if (NavMesh.SamplePosition(home, out var h, 10f, NavMesh.AllAreas)) home = h.position;
+                e.SetHome(home);
+                e.GoBackHome();
+            }
+        }
+
+        /// <summary>Is this point inside the circle no animal enters (the pure rule)?</summary>
+        public static bool KeptOut(Vector3 at, Vector3 centre, float radius) { at.y = 0f; centre.y = 0f; return radius > 0f && (at - centre).magnitude < radius; }
+
         void Update()
         {
             var hero = Hero.Current;
+            if (safeRadius > 0f) KeepOut();
             if (hero == null || enemyPrefab == null || packs == null || packs.Length == 0 || Time.time < nextSpawn) return;
             nextSpawn = Time.time + 1.5f;
             Vector3 hp = hero.transform.position;
@@ -67,7 +93,8 @@ namespace Ashvale.Mountain
             foreach (Transform c in root) if (c != null && Flat(c.position - hp) > despawn * 1.2f) Destroy(c.gameObject);
             // by night the wolves hunt: any that catch his scent come for him, but only from within NightSense m, never from
             // across the region (the user, 2026-11-18). By day an animal notices him only close by, as before
-            if (World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight)
+            bool heroInside = safeRadius > 0f && Flat(hp - transform.TransformPoint(safeCenter)) < safeRadius;
+            if (World.GameSession.Current != null && World.GameSession.Current.Clock.IsNight && !heroInside)   // (not into the village after him)
                 foreach (var e in live)
                     if (e != null && !e.IsDead && Hunts(e) && Flat(e.transform.position - hp) <= NightSense) e.Notice(true);
             Vector3 safe = transform.TransformPoint(safeCenter);

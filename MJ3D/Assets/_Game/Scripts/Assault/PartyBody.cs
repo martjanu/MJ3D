@@ -46,6 +46,7 @@ namespace Ashvale.Assault
             if (src == null) return;
             look = Instantiate(src, transform);
             look.transform.localPosition = Vector3.zero;
+            if (m == PartyMember.Hero) HeroLooks.Apply(look, HeroLooks.Current);
             foreach (var c in look.GetComponentsInChildren<Collider>(true)) Destroy(c);
             var ca = GetComponent<CharacterAnimator>();
             var a = look.GetComponentInChildren<Animator>();

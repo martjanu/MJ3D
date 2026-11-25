@@ -48,7 +48,7 @@ namespace Ashvale.Skills
             hero.Movement.Warp(to);
             Vector3 dir = to - from; dir.y = 0f;
             if (dir.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(dir);
-            VFX.SpellVfx.Blink(from, to);
+            VFX.SpellLooks.FoldAir(from, to);   // the air folds shut behind him and open in front (its own look, 2026-11-24)
             Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.8f, 0.7f, to);
         }
     }

@@ -59,7 +59,7 @@ namespace Ashvale.Cinematics
             Face(m, stroud.position);
             yield return cs.Say("Messenger", "My lords... Ashvale. The assault failed. The commander is dead, and so is your agent.", 1.08f, 0.8f);
             yield return cs.Say("Marshal Stroud", "Dead? A hundred men, and the Traveller still walks?", loud, 0.5f);
-            yield return cs.Say("Messenger", N("He wasn't alone, my lord. {Epithet} was with him. He stood between us and the Traveller, and he cut his way out."), 1.08f, 0.9f);
+            yield return cs.Say("Messenger", N("He wasn't alone, my lord. {Epithet} was with him. {He} stood between us and the Traveller, and {he} cut {his} way out."), 1.08f, 0.9f);
 
             // the table takes the fist
             StartCoroutine(cs.Shot(() => c + new Vector3(1.7f, 2.4f, -2.4f), () => c + new Vector3(1.4f, 2.3f, -2.0f), () => stroud.position + Up(1.3f), () => stroud.position + Up(1.2f), 36f, 33f, 3f, 0.002f));

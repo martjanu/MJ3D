@@ -33,6 +33,12 @@ namespace Ashvale.Npc
         NpcSpot spot;
         string spotId;
         float nextCheck, stuckFor;
+        double lastMinutes = -1;
+        /// <summary>The clock jumped further than this between two looks (game minutes): he slept, rested or waited, and
+        /// everyone is where their hour says, not still on the way (the user, 2026-11-24: "I slept the whole night, and the
+        /// people who hadn't got to bed went to bed at dawn: they must come out into the village as the time says").</summary>
+        public const double JumpMinutes = 45.0;
+        public static bool Jumped(double before, double now) => before >= 0 && now - before > JumpMinutes;
         Vector3 stuckFrom;
         bool talking;
 
@@ -184,7 +190,11 @@ namespace Ashvale.Npc
             if (Time.time >= nextCheck)
             {
                 nextCheck = Time.time + 0.5f;
-                UpdateSchedule(false);
+                var clock = GameSession.Current != null ? GameSession.Current.Clock : null;
+                double now = clock != null ? clock.TotalMinutes : -1;
+                bool jumped = clock != null && Jumped(lastMinutes, now);
+                lastMinutes = now;
+                UpdateSchedule(jumped);
             }
             if (spot == null || Inside || Asleep) return;
             float d = PlayerInteraction.Distance(transform.position, SpotPos);
@@ -363,26 +373,39 @@ namespace Ashvale.Npc
             var entry = definition.Current(hour);
             if (AdjustSchedule != null) entry = AdjustSchedule(definition, hour, entry);
             Activity = entry;
-            if (entry.spot == spotId && spot != null) { if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(SpotPos); return; }
+            if (entry.spot == spotId && spot != null)
+            {
+                if (teleport && !Inside && !Asleep && !AtSpot) { Arrive(); return; }   // (the hours went by while he was still on the way)
+                if (!Inside && !AtSpot && agent.isOnNavMesh && !agent.hasPath) agent.SetDestination(SpotPos);
+                return;
+            }
             if (Inside) ComeOut();
-            if (Asleep) { if (!waking) StartCoroutine(WakeUp()); return; }
+            if (Asleep)
+            {
+                if (teleport) { Asleep = false; if (zzz != null) Destroy(zzz); agent.enabled = true; }   // (a night slept through: up and about already)
+                else { if (!waking) StartCoroutine(WakeUp()); return; }
+            }
             spotId = entry.spot;
             spot = NpcSpot.Find(spotId);
             if (spot != null && spot.roam != null && spot.roam.Length > 0 && spot.roam[0] != null) spot = spot.roam[0];   // potter about, starting with the first
             AtSpot = false;
             Hold(false); roamUntil = 0f;
             if (spot == null) return;
-            if (teleport || !agent.isOnNavMesh)
-            {
-                var p = SpotPos;
-                if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) p = hit.position;
-                agent.Warp(p);
-                transform.rotation = spot.transform.rotation;
-                AtSpot = true;
-                if (spot.lieAt != null) LieDown();   // loaded while they sleep: already in bed
-                else if (spot.home) GoInside(false);   // the town loads at night: already in bed
-            }
+            if (teleport || !agent.isOnNavMesh) Arrive();
             else agent.SetDestination(SpotPos);
+        }
+
+        /// <summary>Straight to the spot, as if he'd walked there long ago (a load, or hours gone by in a moment).</summary>
+        void Arrive()
+        {
+            var p = SpotPos;
+            if (NavMesh.SamplePosition(p, out var hit, 2f, NavMesh.AllAreas)) p = hit.position;
+            if (!agent.enabled) agent.enabled = true;
+            agent.Warp(p);
+            transform.rotation = spot.transform.rotation;
+            AtSpot = true;
+            if (spot.lieAt != null) LieDown();   // loaded while they sleep: already in bed
+            else if (spot.home) GoInside(false);   // the town loads at night: already in bed
         }
 
         /// <summary>Where to stand at the current spot: the spot itself, or — at one many share (<see cref="NpcSpot.spread"/>)

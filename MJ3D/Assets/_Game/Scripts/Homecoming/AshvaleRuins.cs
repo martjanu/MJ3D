@@ -9,14 +9,20 @@ namespace Ashvale.Homecoming
 {
     /// <summary>
     /// Chapter IX's Ashvale (the scene AshvaleRuins: Chapter I's town, damaged and empty). Places the hero by his
-    /// arrival (the south road, back up out of the Hollow, a load), keeps hunger and thirst on, brings her out at the
-    /// Hollow's mouth (Elin or Lira, whoever the save loved) until the betrayal, plays the arrival the first time and
-    /// the meeting when he comes near her. Story saves: arriving, and once she's sent him down (the dungeon's mouth).
+    /// arrival (the road outside the south gate, back up out of the Hollow, a load), keeps hunger and thirst on, brings
+    /// her out (Elin or Lira, whoever the save loved) until the betrayal: on the road inside the gate until they meet,
+    /// then about the town on her own day (<see cref="HerErrands"/>, the shops' keys with her). The arrival plays the
+    /// first time he walks in through the gate (the user, 2026-11-25: "only when you really come into the town"), the
+    /// meeting when he comes near her. Story saves: arriving, and once she's sent him down (the dungeon's mouth).
     /// </summary>
     public class AshvaleRuins : MonoBehaviour
     {
         [SerializeField] NpcDefinition elin, lira;
         [SerializeField] Transform herSpot;
+        [Tooltip("At the Hollow's mouth, where the betrayal happens (her spot until 2026-11-25).")]
+        [SerializeField] Transform hollowSpot;
+        [Tooltip("The south gate's line: walking north past it, he's in the town (the arrival plays the first time).")]
+        [SerializeField] Transform gateLine;
         [Header("The betrayal and the assault")]
         [SerializeField] NpcDefinition vaelor;
         [SerializeField] AI.EnemyAI enemyPrefab;
@@ -29,9 +35,11 @@ namespace Ashvale.Homecoming
 
         public static AshvaleRuins Current { get; private set; }
         public Transform HerSpot => herSpot;
+        /// <summary>The Hollow's mouth (the betrayal's place); her spot in a scene built before it had its own.</summary>
+        public Transform HollowSpot => hollowSpot != null ? hollowSpot : herSpot;
         /// <summary>She, standing at the Hollow (null once she's gone).</summary>
         public NpcBrain Her { get; private set; }
-        bool ready, meeting;
+        bool ready, meeting, arrivalPending;
 
         void Awake() => Current = this;
 
@@ -60,14 +68,14 @@ namespace Ashvale.Homecoming
             if (!HomecomingStory.Has(HomecomingStory.TalkedToVaelor)) SpawnHer();
             else if (!HomecomingStory.Has(HomecomingStory.Invited)) VaelorCompanion.Join(vaelor, transform);   // up out of the Hollow with him
             s.Arrived("Ashvale", "Empty, and half in ruins");
-            bool first = !HomecomingStory.Has(HomecomingStory.ReachedAshvale);
-            HomecomingStory.Mark(HomecomingStory.ReachedAshvale);
             if (id != GameSession.ArriveLoad)
             {
                 yield return null;
                 if (s.SaveGame()) UIMessageEvent.Show("Game saved", new Color(0.8f, 0.9f, 0.7f));
             }
-            if (first && !Cinematics.CutsceneGallery.Testing) Cinematics.AshvaleArrivalScene.Play();
+            // the arrival waits at the gate (a save made outside it still has it to come)
+            arrivalPending = !HomecomingStory.Has(HomecomingStory.ReachedAshvale) && !Cinematics.CutsceneGallery.Testing;
+            if (arrivalPending && InTown(Hero.Current)) Arrive();
             ready = true;
             if (Cinematics.CutsceneGallery.Testing || !HomecomingStory.Has(HomecomingStory.TalkedToVaelor)) yield break;
             // up from the Hollow with Vaelor: the betrayal, the assault, her, the invitation (each resumes where it was)
@@ -82,12 +90,31 @@ namespace Ashvale.Homecoming
             var def = Cinematics.Romance.IsLira ? lira : elin;
             if (def == null || herSpot == null) return;
             Her = NpcSpawner.Spawn(def, transform, herSpot.position, false);
-            if (Her != null) Her.transform.rotation = herSpot.rotation;
+            if (Her == null) return;
+            Her.transform.rotation = herSpot.rotation;
+            Her.gameObject.AddComponent<HerErrands>().Begin(herSpot);
+        }
+
+        /// <summary>North of the gate's line: inside the walls.</summary>
+        bool InTown(Hero h) => h != null && (gateLine == null || gateLine.InverseTransformPoint(h.transform.position).z > 0f);
+
+        void Arrive()
+        {
+            arrivalPending = false;
+            HomecomingStory.Mark(HomecomingStory.ReachedAshvale);
+            Cinematics.AshvaleArrivalScene.Play();
         }
 
         void Update()
         {
-            if (!ready || meeting || Her == null || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing) return;
+            if (!ready || Cinematics.Cutscene.Active || Cinematics.CutsceneGallery.Testing) return;
+            if (arrivalPending)
+            {
+                var hero = Hero.Current;
+                if (hero != null && hero.IsAlive && InTown(hero)) Arrive();
+                return;   // (nobody to meet before he's through the gate)
+            }
+            if (meeting || Her == null) return;
             if (HomecomingStory.Has(HomecomingStory.MetHer)) return;
             var h = Hero.Current;
             if (h == null || !h.IsAlive) return;

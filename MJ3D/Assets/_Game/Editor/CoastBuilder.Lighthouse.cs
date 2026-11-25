@@ -310,7 +310,7 @@ namespace Ashvale.EditorTools
                 new DialogueNode { id = "ship_here", entry = true, entryConditions = Fl(Chapter3Story.ShipHere, true),
                     line = "So she came. A real ship, at my quay. ...Go with them. Don't argue — someone has to keep the light, and it isn't going to be you. I'll be at the window when you sail.", choices = ask },
                 new DialogueNode { id = "homeward_on", entry = true, entryConditions = And(Fl(Chapter3Story.Homeward, true), Fl(Chapter3Story.Home, false)),
-                    line = "Keep them off me, lad! Not far now — not far!", choices = new[] { C("I'm right here.", "") } },
+                    line = "Keep them off me, {lad}! Not far now — not far!", choices = new[] { C("I'm right here.", "") } },
                 new DialogueNode { id = "home_done", entry = true, entryConditions = Fl(Chapter3Story.Home, true),
                     line = "Never again. Not for all the fish in the sea. ...Still. What a night, eh? What a sea. Keep an eye out at dawn — a light like ours, somebody's bound to see it.", choices = ask },
                 new DialogueNode { id = "stay", entry = true, entryConditions = And(Fl(Chapter3Story.NightDone, true), Fl(Chapter3Story.Homeward, false)),
@@ -342,7 +342,7 @@ namespace Ashvale.EditorTools
                 new DialogueNode { id = "parts_on", entry = true, entryConditions = QS(Chapter3Story.PartsQuest, Quests.QuestState.Active),
                     line = "A prism, a burner, a chimney glass, a reflector and the clockwork. Five pieces. Look at my map — I've circled the houses. People took things home when the light went dim.", choices = ask },
                 new DialogueNode { id = "lamp_idea", entry = true, entryConditions = And(QS(fish, Quests.QuestState.TurnedIn), QS(Chapter3Story.PartsQuest, Quests.QuestState.Unavailable)),
-                    line = "I've been thinking. Up here, with a full belly, a man thinks. That lamp — she's half blind. The prism cracked years back, the burner's gone, the clockwork's seized. If she burned properly, a passing ship would see her and put in. A ship, lad. Five parts — and I know where folk took them. Here, I'll draw you a map.",
+                    line = "I've been thinking. Up here, with a full belly, a man thinks. That lamp — she's half blind. The prism cracked years back, the burner's gone, the clockwork's seized. If she burned properly, a passing ship would see her and put in. A ship, {lad}. Five parts — and I know where folk took them. Here, I'll draw you a map.",
                     choices = new[] { C("I'll find them.", "", null, Fx(EffectKind.StartQuest, Chapter3Story.PartsQuest), new DialogueEffect { kind = EffectKind.GiveItem, key = UI.SketchMap.ItemId, value = 1 }), C("Later.", "") } },
                 // the first meeting, and coming back before he has shown you
                 new DialogueNode { id = "first", entry = true, entryConditions = firstTime, onEnter = met,

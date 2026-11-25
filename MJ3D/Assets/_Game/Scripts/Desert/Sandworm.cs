@@ -76,6 +76,10 @@ namespace Ashvale.Desert
             SetRise(0f);
             Hide(true);
             nextSnap = Time.unscaledTime + Random.Range(1.5f, 3f);
+            // the game-wide bar over every monster (2026-11-25), over its head while it is up out of the sand; the
+            // boss bar at the top stays as well
+            UI.EnemyHealthBars.Track(Damageable, DisplayName, () => head.position + Vector3.up * 2.6f,
+                () => head != null && head.gameObject.activeInHierarchy);
         }
 
         void OnEnable() => Current = this;

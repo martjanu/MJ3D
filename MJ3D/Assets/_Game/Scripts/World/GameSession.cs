@@ -111,6 +111,25 @@ namespace Ashvale.World
         public bool IsTraveling { get; private set; }
         /// <summary>The name the player gave the hero (New Game).</summary>
         public string HeroName { get; set; } = "Adventurer";
+        /// <summary>Which of the ten heroes the player chose (<see cref="Player.HeroLooks"/>; 0 = the hero of old saves).</summary>
+        public int HeroLook { get; private set; }
+
+        /// <summary>Put a look on the hero: the session's choice, and the in-game body re-skinned to it.</summary>
+        public void SetHeroLook(int look)
+        {
+            HeroLook = Player.HeroLooks.Clamp(look);
+            DressHeroLook();
+        }
+
+        /// <summary>The in-game hero's body as the chosen look (again after a dressing that rebuilt it).</summary>
+        public void DressHeroLook()
+        {
+            if (Hero.Current == null) return;
+            var vis = Hero.Current.transform.Find("Visual");
+            if (vis == null) return;
+            Player.HeroLooks.Apply(vis.gameObject, HeroLook);
+            if (Hero.Current.Damageable != null) Hero.Current.Damageable.CacheRenderers();   // the hit flash knows the new pieces (and not the old ones)
+        }
         /// <summary>The epithet word he signed at the Vellmark guild (empty until then; see <see cref="HeroEpithet"/>). Never changes once set.</summary>
         public string Epithet { get; private set; } = "";
 
@@ -349,6 +368,7 @@ namespace Ashvale.World
             data.worldSeed = WorldSeed;
             data.heroName = HeroName;
             data.heroEpithet = Epithet;
+            data.heroLook = HeroLook;
             data.flags = Flags.ToList();
             Quests.Capture(data.questIds, data.questStates, data.questCounts, out data.rankPoints);
             data.pendingRankPoints = Quests.PendingRankPoints;
@@ -455,6 +475,7 @@ namespace Ashvale.World
             if (!string.IsNullOrEmpty(data.heroName)) HeroName = data.heroName;
             Flags.Restore(data.flags);
             RestoreEpithet(data.heroEpithet);
+            SetHeroLook(data.heroLook);   // 0 in an old save: the hero as he always was
             RestoreQuests(data);
             shops.Clear();
             Services.TryGet(out GameDatabase shopDb);
@@ -462,7 +483,7 @@ namespace Ashvale.World
                 foreach (var sd in data.shops)
                 {
                     var items = new List<ItemInstance>();
-                    foreach (var d in sd.items) { var it = GameStateMapper.FromData(d, shopDb); if (it != null) items.Add(it); }
+                    foreach (var d in sd.items) { if (GameStateMapper.Retired.ContainsKey(d.id)) continue; var it = GameStateMapper.FromData(d, shopDb); if (it != null) items.Add(it); }   // (a retired item off the shelf, not turned into another)
                     var st = new ShopState(sd.id, sd.stockDay);
                     st.Restore(sd.stockDay, items);
                     st.StockVersion = sd.stockVersion;
@@ -559,6 +580,7 @@ namespace Ashvale.World
         {
             if (Current != null || FindAnyObjectByType<Hero>() != null) return;
             if (SceneManager.GetActiveScene().name == TitleScene) return;   // the title screen creates the rig itself
+            if (SceneManager.GetActiveScene().name == "ModelViewer") return;   // the editor's Model Viewer: no game, just the models
             // Play pressed in a game scene (Town, Coast, a test level...): a throwaway new game. It must never
             // autosave over the real save slot.
             StartedInScene = true;

@@ -43,7 +43,7 @@ namespace Ashvale.Homecoming
             new Topic { label = Revolutionaries, lines = new[]
             {
                 L(V, "A few hundred people, all over the world, who don't think one man should own it."),
-                L(E, "Plus a ship's worth of pirates, a hamlet full of cutthroats, and — as of tonight — one farm boy."),
+                L(E, "Plus a ship's worth of pirates, a hamlet full of cutthroats, and — as of tonight — one farm {boy}."),
                 L(N, "Fewer than they think. More than they'd like."),
                 L(H, "And the government calls that villainy."),
                 L(V, "The government calls everything it can't buy villainy."),

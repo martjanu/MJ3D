@@ -7228,3 +7228,345 @@ chain, one after another"; the last quest (the crossing) "appears when all the m
 - **Death in the mountains/mine/caves** no longer rewinds the miner's chart (what was drawn stays).
 - **The crystal golem** has moves now (new `Mountain.GolemSkills`, attached by id in `EnemySkillSet.Attach`): a telegraphed crystal slam round itself, shard spikes bursting under the hero from afar; cracked under 60 % (roar, its gas breath spreads ×1.3, a charge across the hall, spikes three at once with one where he's heading); breaking under 25 % (faster, breath ×1.6, a ring of shards after each slam). Checked on a copy of the user's save: it attacks with its moves and the bar shows; without the mask the golem's breath kills in seconds.
 - Open question to the user: dying in the caves still rewinds to leaving Emberfall (the golem comes back); not changed.
+
+## 2026-11-23 — Cave water wets, wading, no fires in water
+- **Cave pools** (`GreyspineCaves.unity` + `GreyspineBuilder.Caves`): each `WildwoodWater` now covers the whole visible pool (`PoolHalf` 16.5 x 5 m, was 13.6 x 4.35); the waterfall's pool got its own (`LakeHalf` 9.5 x 4). Checked on a copy of the user's save: standing in Pool 1 the wet ring showed 100 %.
+- **Wading** (new `Player.HeroWading`, added by `Hero`): in wadeable water the body sinks 0.45 m (by deltas, so other moves of the body still work), a splash on stepping in and out, rings spreading while moving; the wading steps' splash louder (0.22 → 0.42).
+- **No campfire in water**: refused if the fire's spot (1.4 m ahead) is in any water, not only when he stands in it.
+- **The reported crash** (lighting a fire in the caves after the second golem kill): not reproduced (a fire lit fine on a copy of the save in the caves); nothing in the editor log. A fire placed in the water is now refused.
+
+## 2026-11-23 — Coming down into the caves: into water, cold kept
+- `GreyspineCaves.unity` (+ builder): a pool under the hole (`Landing Pool`, `LandingHalf` 9.5 x 5.3, its own FK_MarshPool water and sound); on arriving by the fall (not on a load), `CavesManager` soaks him through, splashes, and says so.
+- The user: "before killing the boss my cold was higher; it mustn't restart". Checked on a copy of his save: body at -0.6 in the mine, the golem's death event, the cave-in, the travel to the caves: -0.66 in the caves (kept, and going on cooling). What does reset it is a death out there (the rewind to leaving Emberfall restores the body as it was then); asked the user if that's where he saw it.
+
+## 2026-11-23 — The caves a little colder than the mine's last level
+- `MountainWeather.CavesCelsius` = mine level 5 (-11.9 °C) - 2 = -13.9 °C, the same day and night; `CavesManager` sets it through the new `MountainClimate.ForcedCelsius` (cleared when the caves go). The caves' air used to come from the region's altitude (about 0 °C).
+
+## 2026-11-23 — The golem's gifts lie in its body; the cave-in waits
+- `MineIncident.Run`: the medallion (if not had), one of the mine's books (`GolemBookGiven`, new flag) and the two heart shards (`ShardsGiven`) go into the golem's own loot with its crystal and ore, not the pack (the user: "a loot window; once the medallion and the rest are taken, the cave-in begins"). The cave-in starts only once the body is emptied (and he has the medallion), then marks both flags.
+- Safety: arriving in the caves still hands over the medallion, the book (if `GolemBookGiven` isn't set) and the shards (once), for a save made between the death and the emptying.
+- Checked on a copy of the user's save (golem alive again in memory): its body held 3 crystal shards, 3 silver ore, the medallion, a book (Chokedust) and 2 heart shards; 13 s later nothing had happened; after taking all, the cave-in scene began.
+
+## 2026-11-23 — Wetness slower in, faster out by a fire; warm clothes warm quicker
+- `MountainWeather.SoakPerSecond` 0.5 → 1/12 (wading soaks him through in about 12 s, was 2 s; a fall into the caves' pool still soaks at once).
+- `DryByFirePerSecond` 1/120 → 1/40 (three times faster: dry from soaked in 40 s right by a fire).
+- `WarmFaster(protection)` = 1 + 0.5 x protection: the warming by a fire and in mild air goes up to 1.5x in the warmest gear; only when dry (wet, he still doesn't warm).
+
+## 2026-11-24 — Every spell its own icon and effect (Ice Spike first)
+The user (via the Game coding session; standing rule in memory `unique-spell-icons-effects`): Chapter VIII's Ice Spike looked exactly like the lightning bolts. Every spell must have its own icon and its own VFX, never reused, not a recolour.
+- **Audit** (all 50 SkillDefinitions): 9 groups shared one icon file byte-for-byte (21 spells; the builders copy a stand-in icon when none exists), and many shared a kind's one stock effect (every plain Lance drew `SpellVfx.Bolt`, a lightning bolt; 8 novas the same burst; 3 dashes the blink; 4 drains the shadow thread; Hailstorm drew its hail as lightning bolts; Radiance's pillar was a bolt).
+- **Icons**: 21 new glyphs (`Blender/tools/spell_icons_unique.py`, pit_icons spell badge; preview `Blender/previews/spell_icons_unique.png`), installed in `Art/Resources/SkillIcons`: charge, tunnel rush, fold, poison cut, bloodletter, ice spike, crystal lance, shadow lance, hearthglow, mending rain, war cry, hailstorm, ground slam, frozen ground, rockbreaker, smoke, chokedust, soul tether, portal shield, cave-in, warmth aura. A hash check now finds no two spells with the same icon. The user approved the sheet (2026-11-24).
+- **Effects**: new `VFX/SpellLooks.cs` (+ `FadeLight`, `MoteFlight`), picked by spell id, hooked into `SkillEffects` (Lance, Nova, Chain, Blink, Meteor, Drain, HolyLight, SunPillar) and `WildSpells` (Hailstorm, Ward). Ice Spike: a flying ice spear (stretched shards, frost motes, mist, light) bursting in a frost ring, splinters and flakes; Frost Lance: ice crystals growing along a ray; Crystal Lance: violet spikes out of the floor; Salt Lance: a salt-grain spray; Shadow Lance: a black smoke spear; novas: ground slam (fiery cracks, dust, chips), smoke bomb, war cry (three shockwaves), frozen ground (rime sheet, ice spikes), chokedust, rockbreaker, lamplight; drains: poison cut, bloodletter, soul tether; dashes: charge (fire streak), tunnel rush (dust and stones); Hearthglow (ember ring); cave-in (falling stones, no burning rock), Drowned Bell (water rings, spray, bell); Corposant (St Elmo's fire); Portal Shield (violet rings); Hailstorm (hailstones); Radiance (a light column). Checked in play (slow motion) in the caves.
+- The Chapter VII session had briefly started the same job and overwrote the icon script's preview; restored (it changed nothing under MJ3D/Assets).
+- Also (same day): Mending Rain drew its rain as lightning bolts → `SpellLooks.HealingRain` (glowing drops, ripples, a green-gold shimmer); Fold the Air used the stock blink → `SpellLooks.FoldAir` (a violet seam folding shut and opening, swirling air). Every hero spell now has its own effect.
+- **Not done (follow-up):** enemy and companion moves still borrow `SpellVfx.Bolt`/`Blink` for things that aren't lightning: `ArmySkills` (mend), `HerSkills` (gold strip), `TravellerSkills` (violet), `VaelorCompanion` (fire), `Throne/KeepBossSkills`, `MorwenBoss`, `BalconyShooter`, and the Chapter IV/XII cutscene bolts; fireball_1 and spiritbolt share the projectile trail code (tinted).
+
+## 2026-11-24 — Chapter VIII caves: pitch black, river water, cave fish; no fishing rods
+- **Pitch black (level 6, the caves)**: the caves have no DayNightLighting, so the scene's flat ambient (0.12/0.14/0.2), the faint sun and the sky reflections lit the whole gorge. `CavesManager.Start` now sets ambient black, reflection intensity 0, black fog/background and switches the directional light off; only crystals, glowstone, fires and the hero's own light show the way (`Underground` = 1).
+- **"In water" on dry rock**: the cave pools' boxes (33×10 m) reach into the gorge's rock banks (more than half of each box was dry stone, up to 30 m above the surface). New `WildwoodWater.dryAbove` (opt-in, metres): ground higher than surface + that is not water, for `Contains` and `Nearest` (a 1 m wet grid, built lazily from `Terrain.activeTerrain`). Cave pools use `GreyspineBuilder.PoolDryAbove` = 0.3; checked: 0 rock cells counted wet.
+- **Water from the pools**: `CavesManager` calls `WaterEdge.Ensure`, so the drop mark leads to the nearest pool and opens drink / fill the waterskin. River pools are labelled "the river".
+- **Fish are food**: Blind Cave Fish drop `item_c8_cave_fish_raw` (90 %, was raw meat), which cooks into `item_c8_cave_fish_cooked` (hunger 0.22, like trout). Own icons (pale/white recolour of the herring icons).
+- **No fishing rods in Chapter VIII**: off Gerd's stock (`shop_c8_trader`); the Snowfields pond's ice hole and fishing spot removed (the pond stays frozen; builder flag `IceFishing` = false). Old rods in saves still load.
+- Not done (asked): the caves' darkness doesn't yet slow the hero without a light by day (`DarkSlow` applies there only at night).
+
+## 2026-11-24 (later) — Level 6 rebuilt: a kilometre of underground river; the lake and falls moved to the Foothills
+The user: "level 6 all water, only islets where the crystals are, here and there planks"; "longer, many more monsters";
+"the sides a cave with a roof, oval-ish and uneven, not mountains"; "no going round the water by the edges: steep at once";
+"blue crystals couldn't be mined; mined, a crystal stops glowing"; "a lake with a waterfall at the start of Chapter VIII:
+through the whole cave you come down that waterfall into the pond; not deep; once unlocked you can climb up back into level 6"
+(unlocked = fallen into the caves once); "reset me into the cave".
+- **`GreyspineBuilder.BuildCaves` rewritten** (`GreyspineBuilder.Caves.cs`): a 1000 m winding river (`CaveX(z)`, width ~18–33 m),
+  terrain strip 260 × 1000 m (`Terrain-Greyspine-6`), rock at +60 m outside the walls so the sides rise at once (no navmesh path
+  round the water; the spawner can't reach the top). A procedural vaulted rock shell (`CaveWalls_*.asset`, faces inward: the roof
+  and near wall are back faces from the camera, so only the far wall shows, rising and curving over), `CaveRock.mat`.
+  River surface ribbons (`CaveRiver_*.asset`, the forest pool water), 49 `WildwoodWater` boxes with `dryAbove` 0.3.
+  22 islets with 31 mineable blue crystals (`GK_CaveCrystal`, point light; `OreVein` ore Blue Cave Crystal, tier 1, 2 each),
+  driftwood (StickPile) on most, plank walks (`GK_CavePlanks`, walkable deck colliders) between two of every three.
+  Finds `caves_2`, `caves_3` (ids kept) + new `caves_5`. Spawner: budget 12 (was 6), packs bigger. Path landing → falls 1034 m.
+- **Crystals**: `OreVein.persistId` (story flag, stays dug for good) and `dugModel` (`GK_CaveCrystalMined`, dull stumps); dug: light off.
+- **Water on planks/islets**: `WildwoodWater.Contains` is false above surface + `dryAbove` (on the planks). `WaterEdge` hides its mark
+  while he stands in a `dryAbove` water (it sat on his head the whole way); he drinks from an islet or the planks.
+- **Lake + falls moved** from the Snowfields (below Emberfall; deleted there) to the **Foothills**, west of the way near the start
+  (`Shape.lake`, a level basin; `LakeFalls` builder): `GK_WaterfallCliff` on the pond's north side, spray, roar, shallow pond
+  (wadeable), entry 3 of region 1 (`GreyspineManager`: from the lake → Foothills). Scene patched in place (heights round the lake,
+  16 trees/sticks removed, 11 reseated, region 1 navmesh rebaked).
+- **Way back in**: `LakeFalls` (Scripts/Mountain) beside the falls → `CavesManager.BackArrival` ("caves_back") at `backIn`, near the
+  caves' falls; open once `CavesManager.Reached` ("c8_caves_reached", set on any arrival in the caves) or, for older saves,
+  `MineIncident.GolemBookGiven`. Checkpoint saved on coming back in.
+- New Blender kit `Blender/tools/gk_cave.py`: GK_CavePlanks, GK_CaveCrystal, GK_CaveCrystalMined, GK_WaterfallCliff (preview
+  `Blender/previews/forestkit_cave.png`); colours in `greyspine_kit.py` GK_SPEC; `CaveCrystal` glow in `GreyspineKitSetup`.
+- Tested in play: landing, islets/planks, mining (flag, dull model, light off, loot pile), falls → Foothills pond, climb back in.
+  The user's slot 1 was moved into the caves at the landing (backup in the session scratchpad, savebak_1124c).
+- Note: with 12 blind creatures at once the river is dangerous (a test hero went down fast); tune if the user finds it too much.
+
+## 2026-11-24 (evening) — Caves at -10 °C, warming crystal auras, campfire opens on an exact click only
+- **Caves -10 °C** (the user: "make the cave -10"): `MountainWeather.CavesCelsius` is now a constant -10 (was the golem's level -2 = -14);
+  `CavesColderThanMine` removed; the EmberfallJobs test checks -10.
+- **Blue crystals warm** ("an aura that warms more than a campfire"; "mined, the aura is gone"; "the aura should be visible"):
+  new `CrystalAura` (Scripts/Mountain) on every cave crystal, with a `WarmthSource` of `power` 1.6 over 5 m (`isFire` false, so a
+  campfire can still be lit beside it). `WarmthSource.Heat` now multiplies by `power`; `MountainWeather.ColdStep` warms by the heat
+  over 1 too, `WetStep` dries by it. Seen: motes drifting up, a soft glow on the ground and rings swelling to its edge.
+  `OreVein.ShowDug` → `CrystalAura.GoOut()` (warmth off, the glow fades). Builder and the caves scene both have it (31 crystals).
+- **Campfire window only on a click on the fire** ("otherwise it's very hard to stand close to the fire"): `CursorPick`'s near-miss
+  sphere cast skips `MadeCampfire` and `WildwoodCampfire`; only an exact ray hit picks them.
+- Tested in play (slot 4): -10 °C, heat 1.14 beside a crystal, aura visible; a click 0.9 m beside the fire no longer picks it.
+
+## 2026-11-24 (night) — Stuck in the falls' pond fixed; the caves' water mark clicks only on the drop
+- **Couldn't leave the pond under the falls** (the user's save stood in it): the cliff's rock collider was set 2.6 m *in front* of
+  `GK_WaterfallCliff` (its front is +Z), over the pond, and the navmesh round the arrival spot was cut off. Now behind the face
+  (`LakeFalls` builder: center z -2.6); scene patched, region 1 navmesh rebaked. Checked: the user's spot, entry 3 and the climb
+  point all path out to the way; walked out in play.
+- **Caves' water mark too easy to hit** ("if I light a fire I can't click on it"): `WaterEdge.ExactOnly` (a `dryAbove` water):
+  its collider is just the drop (0.4 × its size, at the drop) and `CursorPick` gives it no near misses. Checked: a fire lit right
+  beside the mark is picked by a click on it.
+
+## 2026-11-24 (late) — Emberfall: no animals inside, people where their hour says after a sleep, a full bag said plainly
+- **"Can't craft at the mage: am I in debt?"** No debt (`ch8_debt_loans` 0) and every material there: the bag was full (24/24),
+  and "No room in your bags." showed only in the window's own small line. Now also a warning on the screen (sell, or the guest
+  house chest), and the fee line says "Your bags are full" in red before he tries (`EmberfallCraftWindow`).
+- **Animals never come into Emberfall**: `MountainSpawner.KeepOut` each frame: any of its animals inside `safeRadius` (palisade + 6 m)
+  gets a home 14 m outside and turns back (`EnemyAI.GoBackHome`, new); wolves no longer scent him by night while he's inside.
+  Tested: two wolves set down in the square walked out past 45 m in 8 s.
+- **After a night slept through, nobody walks to bed at dawn**: `NpcBrain` notices the clock jumping more than `JumpMinutes` (45)
+  between two looks and puts everyone where their hour says at once (`Arrive`: their spot, indoors, in bed or up), also those
+  still on the way to the same spot, and wakes the sleepers straight up. All chapters' townsfolk. Tested: 21:30 → 08:00, all nine
+  of Emberfall's people at their morning spots.
+
+## 2026-11-24 (later still) — Quiet nights, Bram's list ticks only what you hold, no firewood on it, Vaelor's map icon
+- **No voices from people gone to bed** ("people make no sound at night till 6 once they're asleep: I hear laughing"):
+  `HomeLife.Heard` is silent from `AsleepFrom` 20:00 (everyone's home hour in Emberfall is 20–22; the tower's mage, home from 17,
+  still talks till 20) to 06:00; `PeopleSounds` never picks someone indoors or asleep. Test updated (22:00 silent, 18:00 heard).
+- **Bram's list (q_ch8_manifest)**: a line is ticked only while the thing is carried or worn; sold or dropped, the line opens
+  again (`QuestLog.OnKeyCleared`, new; the flag is cleared), and the list is done only when all of it is held at once.
+  Tested: a rope ticked, taken away → open again within the 2 s check.
+- **Firewood off the list**: the objective, the quest text and Bram's line about "a dozen pieces" removed (builder and assets);
+  old saves' counts still load (it was the last line).
+- **Vaelor's Map** had the medallion's (captain's compass) icon: its own magic map icon (`ch8_icons.py g_vaelor_map`: a rolled sheet,
+  peaks, a dotted route, a rune circle, sparks), tinted violet.
+
+## 2026-11-24 (night, later) — The yeti's lair; Yeti-Fur Trousers
+- **The yeti always in its lair** ("make it always be there; the NPC who makes clothes can say it's in region 4; dead, back after
+  5 days"; "the first kill drops enough fur for the yeti item"): new `YetiLair` (Scripts/Mountain) on the High Crossing, between the
+  two ice walls, 16 m off the way at z 0 (`GreyspineBuilder.YetiLairIn`: snow boulders round a hollow). One yeti, spawned when
+  he's not within 40 m (or as the region opens); killed → `ch8_yeti_killed_day`, back `RespawnDays` 5 later. The first body is
+  topped up to `FirstFur` 4 Yeti Fur (`ch8_yeti_first_kill`). Taken out of region 4's random packs (scene and builder).
+  Tested: present on arrival, reachable from the way past the first wall (17–70 m), killed → 4 furs, none on day +4, back on day +5.
+- **Hilde says where**: her talk has "Where would I find a yeti?" (`GreyspineBuilder.Crafter` takes an extra question;
+  `dlg_c8_furrier` rebuilt).
+- **Yeti-Fur Cloak → Yeti-Fur Trousers** ("it's like trousers: change the icon and the name"): same id `item_yeti_cloak` (saves),
+  now the Legs slot, cold 0.2 (fur trousers 0.12), armour 4, its own icon (`ch8_icons.py g_yeti_trousers`: shaggy locks, a ragged
+  fringe at the cuffs). Hilde's recipe renamed; it no longer stands in for the fur cloak on Bram's list ("A fur cloak (Hilde)").
+  A save with the old cloak worn on the chest puts it on the legs when loaded.
+
+## 2026-11-24 (night, last) — A yeti kill counts only once carried home
+- The user: "if I kill it but die on the way, what was killed must come back, here the yeti". The Greyspine death rewind goes back
+  to the snapshot taken leaving Emberfall, but a snapshot taken after a kill (the user's save: killed day 140, the home snapshot
+  of day 141 already had it) kept the yeti dead. Now `YetiLair` sets `ch8_yeti_kill_pending` (1 first kill, 2 later) with the
+  kill; it's cleared only when he's inside Emberfall alive (`GreyspineManager.HomeCheckpoint` → `YetiLair.KillCarriedHome`).
+  Any Greyspine/mine/caves death (both the rewind and the "carried in" branch) calls `YetiLair.UndoUnsafeKill`: the kill day
+  (and, for the first, the first-kill flag with its full body of fur) is undone, so the yeti stands in its lair again.
+- Tested (slot 4): kill → die → killed 0, pending 0, first-kill unset; kill → walk into the square → pending 0, kill kept.
+- The user's own save still has the old kill (day 140, no pending): the yeti is back on day 145 unless the save is changed.
+- (same evening) On the user's yes, the user's slot 1 save had `ch8_yeti_killed_day#140` taken out (flags and the home snapshot;
+  `ch8_yeti_first_kill` kept, the 6 furs already in hand stay). Checked through a slot 4 copy: loads, the yeti stands in its lair.
+  Backup in the session scratchpad (savebak_1124k).
+
+## 2026-11-24 (end) — No more wool cap and cloak; old wool becomes fur
+- The user: "only the fur hat and cloak remain; the wool cap and cloak don't exist; where I have wool, make it fur; keep the
+  fur hat and cloak as they were to get". Gerd no longer stocks them (`shop_c8_trader`, builder). The item ids stay in the
+  database; `GameStateMapper.Retired` maps `item_wool_cap` → `item_fur_hat`, `item_wool_cloak` → `item_fur_cloak` for every
+  saved item (bag, worn, storage, piles, the home snapshot…); a shop's saved stock just drops them. Fur stays Hilde's to make.
+  (`item_wool_wrap`, Chapter II's, is another item: untouched.) Test added in EmberfallJobsTests.
+- Checked with a slot 4 copy of the user's save: the hero's wool cap and cloak load as the Fur Hat and Fur Cloak.
+
+## 2026-11-25 — Crampons made on the fur boots; the climb up to the High Crossing
+(Asked through the Game coding session.)
+- **Crampons need the winter boots, and are one item with them**: Odran's recipe now takes the Fur Boots too
+  (+ 3 iron ore, a heart-crystal shard, Vaelor's climbing irons, 45 g) and gives **Fur Boots with Crampons** (id kept:
+  `item_crampons`): worn on the feet (Boots), cold 0.12 like the fur boots, armour 2.5, no longer bag gear. The craft window
+  counts and takes what he's wearing too (bag first) and, if the boots came off his feet, puts the new ones straight back on
+  (`EmberfallCraftWindow.Have/Take`). Bram's list: "Crampons on your fur boots (Odran: …)", and the crampon boots also tick
+  "Fur boots". Ice still only needs them carried or worn.
+  Own icon (`ch8_icons.py g_crampon_boots`) and worn model (`worn_gear.py`: the fur boots + a steel frame, spikes under the
+  sole and at the toe, two straps; `worn_gear_items.json`; `Art/Resources/Worn/item_crampons.fbx`).
+- **Climbing up into region 4**: `GreyspineManager.Change` plays the climbing move (`CutsceneMoves.ClimbUp`, Mixamo) for 2.4 s
+  with scraping sounds before the fade, then 1.6 s over the edge on to the crossing, then "Stand" (`ClimbsInto`: only going up
+  into the Crossing). Tested: climbing state on both legs, back on his feet with control after.
+- Tested with a slot 4 copy: wearing fur boots → made → wearing "Fur Boots with Crampons", no fur boots left over.
+- Art: `Blender/previews/ch8_icons/item_crampons.png`, `Blender/previews/worn_item_crampons.png` — approved by the user (2026-11-25).
+
+## 2026-11-25: the Pit's music by zone (backlog 2, was 62; Chapter VI session, the user let it pick)
+- Six CC0 tracks from `Docs/Ashvale/MusicCandidates/`, chosen by measured brightness (spectral centroid) and feel,
+  loudness-matched to the game's music (-19 LUFS; the Bottom -23), import `normalize` off so the match holds:
+  - floor 0 (the guards): *Cage of the Cryptid* (Joth) → `Music/PitFloor0`
+  - Ledge 1–12: *Dungeon Ambience* (yd) → `Music/PitLedge`
+  - Drip 13–32: *Dark Cavern Ambient*, loop (Paul Wortmann) → `Music/PitDrip`
+  - Rot 33–56: *The Surreal Truth* (Joth) → `Music/PitRot`
+  - Hungry 57–80: *The Depths of Hell* (Joth) → `Music/PitHungry`
+  - below 80: *Searching* (OGA node 10684) → `Music/PitBelow`
+- New MusicKinds appended: `PitFloor0, PitLedge, PitDrip, PitRot, PitHungry, PitBelow`; `AudioDirector.PitMusic`
+  picks by the floor in view (`PitWorld.Zone`); the escape keeps `PitEscape`; the Pit title backdrop keeps `Pit`.
+  Synth fallbacks map to the old Pit/PitBottom scores. Test `Music_OneTrackPerZone_DarkerTheDeeper`.
+- The design's zones are 5 counting the Bottom, so with floor 0 that makes 6 tracks, not 7.
+- Not picked: *Loopable Dungeon Ambience* (already the Pit's ambience bed), *Infestation…* and *Final Captain's Log*
+  (bright sci-fi), *Horror Cliche* (spare). **The user listened and kept all six (2026-11-25)**; job removed from the
+  backlog, the rest renumbered; the candidates folder deleted.
+
+## 2026-11-25: the interiors audit's renders approved (backlog 3)
+- Review page `Docs/Ashvale/Sheets/interiors_audit.html` (its in-game shots in `Sheets/interiors_audit/`). The user
+  approved all 10 items as they are ("Approve all"):
+  - Chapter I: `av_own_counters`, `av_own_room`, `av_own_small`, `av_own_arms`;
+  - Chapter III: `sr_own_stone`, `sr_own_hall`;
+  - Chapter V: `vi_catacombs_own`;
+  - the Crown Council Hall: `ck_hall_furniture`, `ck_hall_walls`;
+  - Chapter IX: `av_ruin_debris`.
+- Not shown, because nothing uses them any more: Emberfall's GK_Cabin* (the guest house of 2026-11-17 replaced the
+  cabin).
+- The work handed to Chapters IV, X, XI and XII was done and approved on 2026-11-09. Still open: Chapter 0
+  (Homestead), with 4 Kenney chests and 176 primitive cubes not yet sorted; waiting for the user.
+
+## 2026-11-25: Chapter 0's own chest (interiors audit, backlog 3)
+- The user: "Yes, do Chapter 0". Checked Homestead.unity in the editor: of its primitives, only flat surfaces are
+  drawn (Ground/Grass plane, Yard Path, Road x3, the pond's shore and water). Every other cube is a collider or a
+  hidden stand-in under a Blender prop (HomesteadDressing, PrimitiveRemesh's HS_* pieces). Kept as is, like the
+  other chapters' ground surfaces.
+- The one borrowed interior piece was Grandmother's chest in the cellar (Kenney chest from `Dungeon.KitProps`).
+  New `Blender/tools/hs_gran_chest.py` → `Art/Props/Homestead/HS_GranChest.fbx` (Blender/Homestead_Chest.blend):
+  an old painted dowry chest, faded green-blue boards, folk flowers, domed lid, iron straps and corners, a lock
+  plate with a brass keyhole, side handles, worn feet. Its colours are in `HomesteadDressing.Palette` (HS_Chest*).
+- `HomesteadBuilder`: the cellar chest loads HS_GranChest (scale 0.85, faces the ladder; the Kenney chest and the
+  box are fallbacks). The saved scene: the chest object keeps its HomesteadThing ("chest") and its collider (resized
+  to the model, 0.97 x 0.85 x 0.64); the Kenney model is kept switched off as EditorOnly, the new one is
+  "Model [own]".
+- Outdoors Homestead still uses Kenney nature (trees, fence_simple, bushes, rocks, logs); that was never part of
+  the interiors audit.
+- Not play-tested (the interaction is unchanged: same object, id and range).
+- **Approved by the user** ("Approve", 2026-11-25). With that, backlog job 3 (the interiors' batch approval, was 1) is
+  done and off the backlog; the open jobs were numbered again (3–13, was 4–14).
+
+
+## 2026-11-25: Choose your hero from 10 (backlog 1, was 74)
+The user's decisions (2026-11-25): 5 men and 5 women; today's hero is man #1; all ten on today's hero's own body
+(the KayKit Rogue body on the shared V rig), so every move, cutscene and the 62 worn-gear models fit them unchanged;
+the player types the name; one New Game screen; pronouns follow the hero's sex in all text, the romance line stays;
+each hero has a synth voice of their own now (real voices at the voice-over stage).
+- **Models** (`Blender/tools/heroes.py`, approved by the user from `Blender/previews/heroes_{34,face,back}.png`):
+  hero_02–hero_10 = V_hero re-coloured cell by cell (hair, skin, coat, leather, trousers of the 8×8 palette) plus hair
+  and beard pieces on the head bone. Men: 2 black hair + short beard, 3 blond + moustache, 4 curls + full beard,
+  5 red hair + red beard. Women (lashes): 6 black braid, 7 blonde ponytail, 8 auburn bun + freckles, 9 curls,
+  10 silver long hair. Exported to `Art/Chapter5/V_hero_NN.fbx` + `Textures/vm_hero_NN.png`; prefabs
+  `Resources/Visuals/V5_hero_NN` by **Ashvale › Build the ten heroes (choose your hero)**
+  (`VellmarkVisualsBuilder.Heroes`; hair colours in its accessory table). Portraits `Art/Resources/HeroPortraits/hero_NN.png`
+  (`portraits()` in the tool).
+- **How a look goes on** (`Player/HeroLooks`): the hero's body (V5_hero) is re-skinned, not swapped: its renderers take
+  the look prefab's materials and the look's pieces (`A_hero_NN_*`) are copied onto the same bones. Nothing that holds
+  the animator or bones changes. Crown pieces ("hairtop", the curls) hide under a hat or helmet
+  (`WornGearVisuals.Dress` → `HeroLooks.HatOn`). Used by the in-game hero (`GameSession.SetHeroLook` /
+  `DressHeroLook`, which re-caches the hit flash), every StoryScene hero actor, the Opening (not Corwin), the party
+  body (Chapter XI), the title's finished-game couple and the New Game preview.
+- **Save**: `SaveData.heroLook` (int; 0 in old saves = the hero as he always was). Nothing renamed.
+  `GameSession.BeginNewGame(name, look)`; the old one-argument call starts look 0.
+- **Pronouns** (`World/HeroPronouns`, filled inside `HeroEpithet.Fill`, so everywhere {name}/{epithet} are filled):
+  `{he} {him} {his} {hers} {himself}`, a capital gives a capital (`{He}`), all capitals shout (`{HIM}`), and the
+  nouns `{man} {men} {lad} {lads} {boy} {son} {sir} {brother} {mister} {fellow} {king} {lord} {husband} {father}
+  {nephew} {grandson} {gentleman}`. **Rule for every session from now on: lines about the hero use the tokens.**
+  New fills: toasts (`Toasts.OnMessage`), the quest window, the gallery notes. Converted about 80 lines across the
+  chapters' cutscenes, toasts, the Wildwood hunters, dialogue assets with their builders (`dlg_fennick`,
+  `dlg_keeper`, `dlg_pit_corvin`, `dlg_ch7_thief`, `dlg_ch7_maren`, `dlg_c10_kip`, `q_ch7_post`). Reports per slice in
+  the shared notes folder (pronouns-*.md). Left as they are (generic sayings): Emberfall's "you want to know a man…",
+  Stroud's "better men than you", Kael's comedian line, Vaelor's "farm boys".
+- **Voices** (`Audio/VoiceAccent`): accents `HeroBase` (11) … 20, one shape per look; look 0 is exactly the old
+  Ashvale voice; the women's are higher (f0 190–240). `ForSpeaker` gives the hero `VoiceAccent.Hero()`.
+- **Title**: New Game shows ◀ MAN 1 / 5 ▶ (arrows, A/D, or the buttons) over the name box; the chosen body turns beside
+  the panel (`UI/HeroPreview`, its own camera on layer 31 into a RenderTexture). Continue's save line and every save
+  slot show the save's hero portrait.
+- **Cutscene Gallery**: starts with the hero of the save the title follows; a Hero ◀ ▶ row with the portrait on the
+  chapters page changes it.
+- Tests: `HeroChoiceTests` (7).
+
+## 2026-11-25: release build and shader warm-up check (Publishment, backlog job "Shader warm-up")
+- **Release build** (`Ashvale/Build/Windows Release`): **31 scenes, 1,477 MB, 13.5 min**, no build errors. Built
+  with every session out of the editor; Chapter IX's Westlands and AshvaleRuins were rebuilt *after* it, so the build
+  has their older versions. Shader warnings only from Unity packages (URP FallbackLoading, Recorder, probe volumes).
+- **Launched with no flags** up to the title (no clicks), then the process was killed (nothing saved on quit):
+  Direct3D 11.0 (D3D12 refused by Unity's device filter on the Intel UHD 630), `Player.log` 35 lines with **no
+  errors, no "incompatible keyword space", no shader or variant messages**; only "[Steam] Not running through Steam".
+  The boot warm-up of `ShaderWarmup.shadervariants` raised nothing.
+- **Picture:** the title (Chapter IX backdrop, the dusk HDRI sky through `Ashvale Sky.mat`) has no pink or missing
+  materials. The Windows Magnifier was running in inverted-colour mode again, so the screenshot came out as a
+  negative; inverted back it is correct (gold title, green trees, orange sky).
+- Saves: slots 1 and `.bak`, `seen_cutscenes.json` and the slot pref (1) byte-identical before and after.
+  `ashvale_save_4.json` (present at 08:16) was Chapter VIII's play-test copy of slot 1, made at 08:13 and removed
+  by its test's `SaveSystem.Delete(4)`; never a user slot, not restored.
+- **Left:** re-run *Ashvale › Shader Warm-up › Save Tracked Variants* after long editor play-throughs (still in the
+  backlog). `Builds/Windows/Ashvale_BurstDebugInformation_DoNotShip` must not go to Steam.
+
+## 2026-11-25: Chapter IX: the user's six notes (edges, stars, the arrival, beds, her shops, the map)
+- **Region edges** (`WildwoodBuilder.Westlands.WestBelt`): each Westlands region has a 110 m belt past its edge: a
+  ground ring rising into hills of up to 30 m (`Westlands-Belt-<n>.asset`), with trees on it. There are no colliders;
+  the edge walls still keep him in. Along the Long River a valley is left open and the water runs on into it. No more
+  black at the edge.
+- **Stars at a crossing** (`RegionExit.StarsRefuse(stars, ch7, ninthRoad)`): on the two roads to Ashvale (regions
+  1–2), no crossing with any star, with the message "You can't go on while they're searching for you (the stars)…".
+  The flight (3–5) is as before: only a close chase blocks.
+- **The arrival** (`AshvaleRuins`, `HomecomingBuilder.RuinsHer.cs`): the south gate is broken open (its leaf is gone),
+  with a burnt beam and rubble beside it. A 22 m stretch of walkable road lies outside it, with invisible edges; the old
+  gate doorway now stands at the road's end ("Nothing back that way now…"). He arrives on that road (`ch9_from_road` at
+  24, -58). `ch9_reached_ashvale` and the arrival cutscene come only when he walks north past the gate line. A save
+  made outside the gate still has the arrival to come.
+- **Beds** (`WildwoodBuilder.SolidBed`): the hut bed (`FK_HutBed`) has a wall box sized from its mesh, in the hut
+  builder that Chapter IX and Chapter VII share, and in the eel-catcher's hut. Westlands is rebuilt; Chapter VII's
+  scenes get it on their next rebuild (that session was told). Ruined Ashvale has no beds.
+- **Her, the only shopkeeper** (`Homecoming/HerErrands`, `Homecoming/KeptCounter`,
+  `HomecomingBuilder.Shops.cs`, menu "Ashvale/Chapter 9/Build her shops and her day (data)"):
+  - Until they meet she stands on the road inside the gate (`c9_her_road`). The meeting plays there; the betrayal
+    keeps the Hollow's mouth (`AshvaleRuins.hollowSpot`).
+  - After the meeting she keeps her own day: the square, the well, the guild and the road (6:30); a meal at the inn
+    (12:00); about again (13:30); the Hollow's mouth (18:30); asleep on a bedroll (`HB_Bedroll`) in the inn (21:30).
+  - The alchemist's and the smithy's counters are `KeptCounter`s: locked, with a message, unless she stands behind
+    them. Her talk adds "I need to buy a few things" → the alchemist's or the smithy. She walks there and he goes
+    with her. The shop opens when he reaches the counter, under her name. When he walks off (14 m for 4 s), or leaves
+    it shut for 90 s, she goes back to her day.
+  - New shops (new ids): `shop_c9_alchemist_elin/_lira` (potions, regen, stamina, **the Hollow map**, and sometimes
+    the Rootheart Staff and the Rootweave Robe) and `shop_c9_smith_elin/_lira` (the 80–90 weapons and the Deepguard
+    set, torches, repairs).
+- **The map**: the Hollow map (`item_hollow_map`) is sold only at her alchemist's counter. Before this it was only on
+  Chapter I's trader shelf, which is under the fallen General Trader.
+- **Checked in play** (slot 4, then deleted; the user's saves byte-identical; the editor muted, then unmuted):
+  - he arrives outside the gate, and the arrival plays as he walks through;
+  - the meeting plays on the road, and after it she goes to the inn at noon;
+  - the smithy: she walks behind the counter, and the shop opens with Lira's name;
+  - walking off sends her back to her day, and at night she sleeps on the bedroll;
+  - the Westlands edges show ground and trees;
+  - a star keeps him in region 1 at the exit.
+  - Not watched: the alchemist in play (data checked); the new message itself on screen.
+- **Known:** the roads' painted road strips end at the region edge; the belt has none.
+- EditMode **384/384** (new: `HomecomingTests.Roads_StarsShutTheWay_…`). The Title scene is open.
+
+## 2026-11-25 — A health bar over every monster (backlog session)
+The user: "there must be a health bar above every monster in the whole game"; bosses keep their boss bar too. Asked and
+answered: **always when near** (calm or fighting, also those fighting an ally), and **as today** (name, red bar with
+"cur / max", the yellow wind-up mark), the same for every monster.
+- `UI/EnemyHealthBars` (on GameRoot, so every chapter): every living `EnemyAI` within 28 m gets the bar, no longer only
+  one chasing the hero. Left out: `Peaceful` ones (Old Corvin Ash, Chapter VII's travellers) and friendly bodies. A calm
+  one behind a wall gets none (a Wall-layer line from the hero, cached 0.25 s per monster); one after the hero always
+  shows. Night: only within the hero's light, as before. Cutscenes hide the HUD canvas and the bars with it. Wild
+  animals (deer, boar) are EnemyAI and get bars too.
+- Monsters that aren't an EnemyAI join through `EnemyHealthBars.Track(body, name, barAt, shown)`: the sandworm (over its
+  head while it is out of the sand; the boss bar stays), the siege's sand mounds, the kraken's mortal arms (their own
+  red world-space bar is gone; shown while risen in the fight) and the Spider Queen's egg sacs. The Chaplain (Chapter
+  IV, five holy bombs, no Damageable) through `TrackScripted`: his bar shows the bombs he can still take ("3 / 5").
+- **Bug found and fixed:** `EnemyAI.Visible` looked at the first MeshRenderer, which for creature-model enemies is the
+  graybox body EnemyFactory switches off, so the Giant Rat (and others like it) read as hidden: no bar even when it
+  attacked, and the Chapter IV ship escape and the voyage crew skipped them too. It now counts any of the body's
+  renderers (not the wind-up ring, effects or name plates, which stay on when a house hides its other floors).
+- Test `EnemyHealthBarTests`: GameRoot carries the bars; every script that puts something on the Enemy layer by hand
+  also calls `EnemyHealthBars.Track` (so a new hand-made monster can't be forgotten); tracked ones drop out when
+  destroyed or untracked. EditMode 384/384.
+- Play-tested (slot 4, muted, the user's saves read-only and byte-identical after): dungeon top floor, 7 monsters near
+  the hero all with bars (4 Giant Rats attacking, 2 Skeleton Warriors and a Skeleton Archer calm at 13–19 m), and an
+  egg sac spawned beside him showed "110 / 150 Egg Sac". Not seen in play: the sandworm, the mounds, the kraken and the
+  Chaplain (the first three use the egg sac's `Track` path; the Chaplain's `TrackScripted` is only covered by the
+  test).
+- Files: `UI/EnemyHealthBars.cs`, `AI/EnemyAI.cs`, `Desert/Sandworm.cs`, `Desert/SandMound.cs`, `Voyage/Kraken.cs`,
+  `Dungeon/BossArena.cs`, `Ghost/GreatGhost.cs`, `Tests/EditMode/EnemyHealthBarTests.cs`.

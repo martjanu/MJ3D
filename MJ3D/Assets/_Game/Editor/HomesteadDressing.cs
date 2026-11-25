@@ -23,6 +23,10 @@ namespace Ashvale.EditorTools
             { "Prop_Sack", new Color(0.60f, 0.50f, 0.35f) }, { "Prop_Cloth", new Color(0.55f, 0.13f, 0.09f) }, { "Prop_Linen", new Color(0.85f, 0.80f, 0.68f) },
             { "Prop_Water", new Color(0.20f, 0.35f, 0.45f) }, { "Prop_Rope", new Color(0.55f, 0.45f, 0.30f) }, { "Prop_Dirt", new Color(0.30f, 0.20f, 0.12f) },
             { "Prop_Shingle", new Color(0.30f, 0.12f, 0.07f) }, { "Prop_Fire", new Color(1f, 0.45f, 0.1f) },
+            // Grandmother's chest (HS_GranChest, 2026-11-25): faded green-blue paint, folk flowers, iron and brass
+            { "HS_ChestFoot", new Color(0.30f, 0.20f, 0.12f) }, { "HS_ChestPaint", new Color(0.32f, 0.45f, 0.44f) }, { "HS_ChestSeam", new Color(0.20f, 0.28f, 0.28f) },
+            { "HS_ChestPetal", new Color(0.72f, 0.28f, 0.22f) }, { "HS_ChestLeaf", new Color(0.40f, 0.50f, 0.25f) }, { "HS_ChestBrass", new Color(0.75f, 0.58f, 0.28f) },
+            { "HS_ChestIron", new Color(0.14f, 0.14f, 0.15f) },
         };
 
         [MenuItem("Ashvale/Chapter 0/Dress the homestead with the Blender props")]
@@ -45,7 +49,7 @@ namespace Ashvale.EditorTools
                 var m = AssetDatabase.LoadAssetAtPath<Material>(p);
                 if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
                 m.SetColor("_BaseColor", kv.Value);
-                m.SetFloat("_Smoothness", kv.Key == "Prop_Water" ? 0.85f : kv.Key == "Prop_Iron" ? 0.35f : 0.12f);
+                m.SetFloat("_Smoothness", kv.Key == "Prop_Water" ? 0.85f : kv.Key == "Prop_Iron" || kv.Key == "HS_ChestIron" ? 0.35f : kv.Key == "HS_ChestBrass" ? 0.45f : 0.12f);
                 if (kv.Key == "Prop_Fire") { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", kv.Value * 2.5f); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
                 EditorUtility.SetDirty(m); mats[kv.Key] = m;
             }
