@@ -7540,7 +7540,9 @@ each hero has a synth voice of their own now (real voices at the voice-over stag
   - the Westlands edges show ground and trees;
   - a star keeps him in region 1 at the exit.
   - Not watched: the alchemist in play (data checked); the new message itself on screen.
-- **Known:** the roads' painted road strips end at the region edge; the belt has none.
+- **Roads past the edge** (the user, same day): every road that leaves a region runs on through the belt to its far
+  side ("Road On"), down a flat valley of its own (the hills fall away within 22 m of it, no trees on it). 8 roads.
+  Seen in play: region 1's road runs on north past the edge.
 - EditMode **384/384** (new: `HomecomingTests.Roads_StarsShutTheWay_…`). The Title scene is open.
 
 ## 2026-11-25 — A health bar over every monster (backlog session)
