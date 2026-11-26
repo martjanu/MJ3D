@@ -26,6 +26,14 @@ namespace Ashvale.EditorTools
         const float RoadHalf = 3.4f, RoadEnd = -64f;
         const string RuinsArt = "Assets/_Game/Art/Props/Ashvale/Ruins/";
 
+        /// <summary>The square's well still draws water (the user, 2026-11-26).</summary>
+        static void SquareWell(Transform town)
+        {
+            foreach (var t in town.GetComponentsInChildren<Transform>(true))
+                if (t.name == "Well" && t.gameObject.activeInHierarchy) { WildwoodBuilder.WellWater(t); return; }
+            Debug.LogWarning("[Homecoming] no Well in the town");
+        }
+
         static void SouthRoad(Transform town, Transform ruins)
         {
             int ground = LayerMask.NameToLayer("Ground"), wall = LayerMask.NameToLayer("Wall");

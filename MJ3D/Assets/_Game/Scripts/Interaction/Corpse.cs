@@ -113,6 +113,8 @@ namespace Ashvale.Interaction
                 UIMessageEvent.Show("The key grinds round in the rusted lock, and snaps off in it. The lid comes up.", new Color(0.95f, 0.88f, 0.7f));
             }
             if (sprung != null) { var s = sprung; sprung = null; s(this, hero); Notify(); return; }
+            // Chapter IX: the fallen aren't searched while the rest are still coming (the user, 2026-11-26)
+            if (hero != null && TryGetComponent(out AI.EnemyAI _) && Homecoming.HomecomingStory.LootWaits(hero.transform.position)) return;
             EventBus.Publish(new OpenLootEvent { corpse = this });
         }
 

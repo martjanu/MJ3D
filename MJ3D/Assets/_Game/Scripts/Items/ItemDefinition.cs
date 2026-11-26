@@ -220,7 +220,9 @@ namespace Ashvale.Items
                 if (category != ItemCategory.Quest && !firestarter && !questChapters.ContainsKey(id ?? "")) return false;   // (a few others listed above are kept so too)
                 if (!questChapters.TryGetValue(id ?? "", out int ch)) return true;
                 var s = World.GameSession.Current;
-                return s == null || s.Chapter <= ch;
+                // (the chapter by its start flags: GameSession.Chapter counts only to III, so the flint stayed bound for good;
+                // the user, 2026-11-26: "I must be able to sell the flint")
+                return s == null || World.ChapterItems.Current(s.Flags) <= ch;
             }
         }
         public bool IsBag => bagSlots > 0;

@@ -182,7 +182,8 @@ namespace Ashvale.UI
                 case ServicePoint.Fountain:
                 {
                     string where = string.IsNullOrEmpty(label) ? "the fountain" : label;
-                    Title.text = Wildwood.WildwoodManager.Current != null ? "The Water's Edge" : "Fountain";   // (Chapter VII and IX: a river, a stream, a pool)
+                    Title.text = where == ServicePoint.WellLabel ? "The Well"   // (Chapter IX's wells, 2026-11-26)
+                               : Wildwood.WildwoodManager.Current != null ? "The Water's Edge" : "Fountain";   // (Chapter VII and IX: a river, a stream, a pool)
                     var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
                     var bag = hero.GetComponent<HeroInventory>();
                     int skins = 0, empty = 0;

@@ -102,6 +102,7 @@ namespace Ashvale.EditorTools
             }
             // the south gate: broken open, the road he walks in by (and nothing back that way now)
             SouthRoad(town, ruins);
+            SquareWell(town);
 
             // what's left to take: food, water, potions, torches
             Stash(ruins, "c9_ashvale_inn", new Vector3(20f, 0f, 5.5f), new[] { "item_bread", "item_waterskin", "item_cooked_meat" }, new[] { 3, 2, 2 }, 0);

@@ -27,7 +27,12 @@ namespace Ashvale.World
         /// <summary>Chapter IV, the galleon's deck: the tent, the mana roaster and the water filter.</summary>
         public const string GalleonTent = "c4_tent", ManaRoaster = "c4_roaster", WaterFilter = "c4_filter", RopeBucket = "c4_rope_bucket";
 
+        /// <summary>A well's label: its water window is "The Well" (Chapter IX, 2026-11-26).</summary>
+        public const string WellLabel = "the well";
+
         public string serviceId;
+        [Tooltip("What the window calls the place (\"the well\"); empty: the service's own word.")]
+        public string label;
         [TextArea] public string message;
         public float range = 2.4f;
         [Tooltip("Closed while the keeper who runs this service is away (shops at night).")]
@@ -44,7 +49,7 @@ namespace Ashvale.World
                 UIMessageEvent.Show("Closed. Come back in the morning.");
                 return;
             }
-            if (!string.IsNullOrEmpty(serviceId)) EventBus.Publish(new ServiceRequestedEvent { serviceId = serviceId, point = this });
+            if (!string.IsNullOrEmpty(serviceId)) EventBus.Publish(new ServiceRequestedEvent { serviceId = serviceId, point = this, label = string.IsNullOrEmpty(label) ? null : label });
             else if (!string.IsNullOrEmpty(message)) UIMessageEvent.Show(message);
         }
     }

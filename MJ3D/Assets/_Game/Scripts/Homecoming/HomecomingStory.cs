@@ -56,6 +56,33 @@ namespace Ashvale.Homecoming
         /// <summary>Vaelor's teleport spellbook (activate: a second later you stand at the cursor; only where you could walk).</summary>
         public const string TeleportBook = "item_book_skill_c9_fold", TeleportSkill = "skill_c9_fold";
 
+        /// <summary>A fight on near him: a monster after him within this (m).</summary>
+        public const float FightNear = 25f;
+        static float lootSaidAt = -99f;
+
+        /// <summary>Chapter IX (the user, 2026-11-26: "when the guards attack and die, there must be no window to take
+        /// their loot"): while a fight is on near him, a click on one of the fallen opens nothing (it was a click meant
+        /// for the next one); once it's over they are searched as usual. True: hold the loot back (said now and then).</summary>
+        public static bool LootWaits(UnityEngine.Vector3 heroAt)
+        {
+            if (S == null || World.ChapterItems.Current(S.Flags) != 9) return false;
+            if (!FightOn(heroAt)) return false;
+            if (UnityEngine.Time.time - lootSaidAt > 4f)
+            {
+                lootSaidAt = UnityEngine.Time.time;
+                Core.UIMessageEvent.Show("Not now — the rest are still coming. Search them when it's over.", new UnityEngine.Color(1f, 0.8f, 0.6f));
+            }
+            return true;
+        }
+
+        /// <summary>Is any living monster after him within <see cref="FightNear"/>?</summary>
+        public static bool FightOn(UnityEngine.Vector3 heroAt)
+        {
+            foreach (var e in AI.EnemyAI.All)
+                if (e != null && !e.IsDead && e.IsAggro && (e.transform.position - heroAt).sqrMagnitude <= FightNear * FightNear) return true;
+            return false;
+        }
+
         public static int Region => S != null ? UnityEngine.Mathf.Clamp(S.Flags.Number(RegionKey, Meadows), Meadows, LakeShore) : Meadows;
         /// <summary>The flight (regions 3–5): five stars, always.</summary>
         public static bool InFlight => Region >= Woods;

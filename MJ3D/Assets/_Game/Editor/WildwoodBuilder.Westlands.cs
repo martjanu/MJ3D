@@ -273,6 +273,17 @@ namespace Ashvale.EditorTools
             return surface;
         }
 
+        /// <summary>A well one can drink from and fill a waterskin at (the water window, as at a fountain).</summary>
+        public static void WellWater(Transform well)
+        {
+            // beside the well, not under it: a well's model is scaled (the town's one unevenly)
+            var go = new GameObject("Well Water"); go.transform.SetParent(well.parent, false);
+            go.transform.position = new Vector3(well.position.x, well.parent != null ? well.parent.position.y : 0f, well.position.z);
+            go.layer = LayerMask.NameToLayer("Interactable");
+            var col = go.AddComponent<SphereCollider>(); col.radius = 1.1f; col.center = Vector3.up * 0.6f;
+            var sp = go.AddComponent<ServicePoint>(); sp.serviceId = ServicePoint.Fountain; sp.label = ServicePoint.WellLabel; sp.range = 2.8f;
+        }
+
         /// <summary>How far the scenery runs on past a region's edge, and how high its hills climb at the far side (m).</summary>
         const float BeltWidth = 110f, BeltRise = 30f;
 
@@ -392,7 +403,9 @@ namespace Ashvale.EditorTools
                 Kit("FK_Fence", t, field + rot * new Vector3(-7.5f + k * 3.1f, 0f, -6f), yaw, 1f);
                 if (k != 2) Kit("FK_Fence", t, field + rot * new Vector3(-7.5f + k * 3.1f, 0f, 6f), yaw, 1f);
             }
-            Solid(Fit("Assets/_Game/Art/Props/Homestead/Well.fbx", t, at + rot * new Vector3(7f, 0f, 3f), yaw, 2.2f), new Vector3(1.6f, 1.2f, 1.6f));
+            var well = Fit("Assets/_Game/Art/Props/Homestead/Well.fbx", t, at + rot * new Vector3(7f, 0f, 3f), yaw, 2.2f);
+            Solid(well, new Vector3(1.6f, 1.2f, 1.6f));
+            if (well != null) WellWater(well.transform);   // drink, fill the waterskin (the user, 2026-11-26)
             Solid(Kit("FK_LogPile", t, at + rot * new Vector3(-6f, 0f, 1.5f), yaw + 90f, 0.9f), new Vector3(2.2f, 1.1f, 2.6f));
             Solid(Fit(FT + "cart.fbx", t, at + rot * new Vector3(6f, 0f, 9f), yaw + 120f, 1.6f), new Vector3(1.6f, 1.4f, 2.6f));
             keepClear.Add(new Vector4(at.x, at.z, 12f, 0f));

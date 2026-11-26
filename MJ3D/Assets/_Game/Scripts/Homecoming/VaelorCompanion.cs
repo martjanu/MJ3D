@@ -29,14 +29,16 @@ namespace Ashvale.Homecoming
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Current = null;
 
-        /// <summary>Bring him out beside the hero (or move him there if he's already about).</summary>
-        public static VaelorCompanion Join(NpcDefinition def, Transform parent)
+        /// <summary>Bring him out beside the hero (or move him there if he's already about). <paramref name="ownParent"/>:
+        /// only one under this parent counts as about (a dungeon floor's props are destroyed at the frame's end, with the
+        /// Vaelor of the floor just left among them).</summary>
+        public static VaelorCompanion Join(NpcDefinition def, Transform parent, bool ownParent = false)
         {
             var hero = Hero.Current;
             if (def == null || hero == null) return null;
             Vector3 at = hero.transform.position - hero.transform.forward * 1.6f;
             if (NavMesh.SamplePosition(at, out var hit, 3f, NavMesh.AllAreas)) at = hit.position;
-            if (Current != null) { Current.Warp(at); return Current; }
+            if (Current != null && (!ownParent || Current.transform.IsChildOf(parent))) { Current.Warp(at); return Current; }
             var npc = NpcSpawner.Spawn(def, parent, at, false);
             return npc != null ? npc.gameObject.AddComponent<VaelorCompanion>() : null;
         }
@@ -57,8 +59,16 @@ namespace Ashvale.Homecoming
 
         void OnDestroy() { if (Current == this) Current = null; }
 
+        /// <summary>He's beside the hero again, out of thin air: from afar it's his own fold (the air shut where he stood
+        /// and opened here; the user, 2026-11-26: "when Vaelor teleports next to me there must be an effect").</summary>
         public void Warp(Vector3 at)
         {
+            Vector3 from = transform.position;
+            if ((at - from).sqrMagnitude > 9f)
+            {
+                VFX.SpellLooks.FoldAir(from, at);
+                Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.7f, 0.7f, at);
+            }
             transform.position = at;
             if (agent != null && agent.enabled && agent.isOnNavMesh) agent.Warp(at);
         }
@@ -111,7 +121,7 @@ namespace Ashvale.Homecoming
             }
             // follow, a few steps behind
             float toHero = Vector3.Distance(transform.position, hero.transform.position);
-            if (toHero > 18f && NavMesh.SamplePosition(hero.transform.position - hero.transform.forward * 1.6f, out var near, 3f, NavMesh.AllAreas)) agent.Warp(near.position);
+            if (toHero > 18f && NavMesh.SamplePosition(hero.transform.position - hero.transform.forward * 1.6f, out var near, 3f, NavMesh.AllAreas)) Warp(near.position);
             else if (toHero > 2.8f) agent.SetDestination(hero.transform.position - hero.transform.forward * 1.5f);
             else agent.ResetPath();
         }

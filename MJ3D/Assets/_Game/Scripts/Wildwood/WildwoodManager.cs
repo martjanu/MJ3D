@@ -89,6 +89,7 @@ namespace Ashvale.Wildwood
             if (Current == this) Current = null;
             UnityEngine.AI.NavMesh.pathfindingIterationsPerFrame = pathIterationsBefore;
             WildWay.Clear();
+            Homecoming.NinthWay.Clear();
             if (StarTiers.On) { Survival.HeroSurvival.NoRestHere = false; Survival.HeroSurvival.FatigueRateScale = 1f; }
             Survival.HeroDesertNeeds.ThirstOnly = false;
             AI.EnemyAI.GlobalDamageMultiplier = 1f;
@@ -170,6 +171,12 @@ namespace Ashvale.Wildwood
 
         /// <summary>The army's and hunters' blows in the flight (five stars pinned).</summary>
         public const float FlightDamage = 0.6f;
+        /// <summary>The flight's hunt (the user, 2026-11-26: "many more who chase us and see where we are"): searchers out
+        /// at once, and how often (s) and how near (m) word of where he is reaches them.</summary>
+        public const int FlightSearchers = 16;
+        public const float FlightWordEvery = 5f, FlightWordError = 4f;
+        /// <summary>Chapter IX's flight with its five stars still pinned (until the river by night).</summary>
+        public bool FlightHunt => Ninth && Homecoming.HomecomingStory.InFlight && !Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.LostThem);
 
         /// <summary>One of a story item into the bag, unless he has it already.</summary>
         static void Give(string id)
@@ -273,6 +280,7 @@ namespace Ashvale.Wildwood
             Hints(hero);
             GearWord(hero);
             WildWay.Tick(this);   // the arrow to a task he has chosen to follow (J)
+            if (Ninth) Homecoming.NinthWay.Tick(this);   // Chapter IX: the arrow to the way on
             // hunted, he doesn't mend (the user, 2026-11-10: "with stars on me, my health doesn't come back"): Chapter VII only
             if (hero != null) hero.NoHealthRegen = HealthHeldBack(Search.Stars, StarTiers.On);
             WordGetsRound(hero);
@@ -437,12 +445,13 @@ namespace Ashvale.Wildwood
 
         void WordGetsRound(Hero hero)
         {
-            if (!StarTiers.On || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside || DellRefuge.HeroIn) return;
-            float every = StarTiers.WordEvery(Search.Stars);
+            bool flight = FlightHunt;
+            if ((!StarTiers.On && !flight) || hero == null || !hero.IsAlive || changing || BossFight || FenFire.Burning || RoadCart.Riding != null || HidingPlace.Inside != null || EelDoor.HeroInside || DellRefuge.HeroIn) return;
+            float every = flight ? FlightWordEvery : StarTiers.WordEvery(Search.Stars);
             if (every <= 0f) { nextWord = Time.time + 6f; return; }
             if (Time.time < nextWord) return;
             nextWord = Time.time + every;
-            Vector2 off = Random.insideUnitCircle * StarTiers.WordError(Search.Stars);
+            Vector2 off = Random.insideUnitCircle * (flight ? FlightWordError : StarTiers.WordError(Search.Stars));
             LastKnown = WildwoodGround.Snap(hero.transform.position + new Vector3(off.x, 0f, off.y));
             LastKnownTime = Time.time;
         }

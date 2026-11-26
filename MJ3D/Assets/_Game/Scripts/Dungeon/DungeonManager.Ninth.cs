@@ -48,6 +48,33 @@ namespace Ashvale.Dungeon
             return s.Dungeon;
         }
 
+        /// <summary>A floor key he took whose gate is still shut, and that is in neither his pack nor the storage, lies where
+        /// he found it again. (The chapter-item purge of 2026-11-25 took Chapter I's key out of Chapter IX packs, the user's
+        /// among them, and left him shut out; it no longer does, and this gives those keys back.) Not the vaults' keys:
+        /// their doors are a floor up.</summary>
+        void ReturnLostKeys(FloorDiff diff)
+        {
+            var hero = Player.Hero.Current;
+            var inv = hero != null ? hero.GetComponent<Player.HeroInventory>() : null;
+            foreach (var k in Layout.keys)
+            {
+                if (!diff.takenKeys.Contains(k.id) || k.keyId == null || k.keyId.StartsWith("vault:")) continue;
+                bool open = false;
+                foreach (var d in Layout.doors) if (d.keyId == k.keyId && diff.openedDoors.Contains(d.id)) open = true;
+                if (open || Carried(inv, k.keyId)) continue;
+                diff.takenKeys.Remove(k.id);
+                Debug.Log("[Hollow IX] a lost key put back on floor " + CurrentFloor + " (" + k.keyId + ")");
+                Core.UIMessageEvent.Show("The key to this floor's gate lies where you found it — look for its glow.", new Color(0.95f, 0.85f, 0.55f));
+            }
+        }
+
+        static bool Carried(Player.HeroInventory inv, string keyId)
+        {
+            if (inv != null) foreach (var it in inv.AllItems()) if (it != null && it.Tag == keyId) return true;
+            foreach (var it in WorldStash.Storage) if (it != null && it.Tag == keyId) return true;
+            return false;
+        }
+
         // ---------------- the fifth floor: the one who digs
 
         void SpawnTraveller()

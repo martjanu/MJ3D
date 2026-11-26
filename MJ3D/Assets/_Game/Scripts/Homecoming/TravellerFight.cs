@@ -29,6 +29,8 @@ namespace Ashvale.Homecoming
         EnemyAI boss;
         TravellerSkills skills;
         NpcDefinition vaelorDef;
+        /// <summary>Vaelor standing in the hall after the medallion (to talk to), until he falls in behind the hero.</summary>
+        NpcBrain vaelorHere;
         Vector3 home, entry, center;
         float radius, readyUntil;
         int shownSeconds = -1;
@@ -75,6 +77,10 @@ namespace Ashvale.Homecoming
         void Update()
         {
             var hero = Hero.Current;
+            // the talk done, he goes up with the hero ("Lead the way — I'm right behind you"; the user, 2026-11-26)
+            if (state == State.Over && vaelorHere != null && !vaelorHere.Talking && !Cinematics.Cutscene.Active && WalksUp
+                && vaelorHere.GetComponent<VaelorCompanion>() == null)
+                vaelorHere.gameObject.AddComponent<VaelorCompanion>();
             switch (state)
             {
                 case State.Waiting:
@@ -123,6 +129,9 @@ namespace Ashvale.Homecoming
             Cinematics.MedallionScene.Play();
         }
 
+        /// <summary>After his talk and until the betrayal at the top, Vaelor walks with the hero, floor by floor.</summary>
+        public static bool WalksUp => HomecomingStory.Has(HomecomingStory.TalkedToVaelor) && !HomecomingStory.Has(HomecomingStory.Betrayed);
+
         /// <summary>The medallion scene's end: the boss gives way to Vaelor, who can be talked to.</summary>
         public void BecomeVaelor()
         {
@@ -137,6 +146,7 @@ namespace Ashvale.Homecoming
             if (vaelorDef == null) return;
             var npc = NpcSpawner.Spawn(vaelorDef, transform, home, false);
             if (npc == null) return;
+            vaelorHere = npc;
             Vector3 look = entry - home; look.y = 0f;
             if (look.sqrMagnitude > 0.01f) npc.transform.rotation = Quaternion.LookRotation(look);
         }

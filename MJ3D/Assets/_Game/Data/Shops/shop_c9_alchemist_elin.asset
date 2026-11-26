@@ -17,7 +17,7 @@ MonoBehaviour:
   keeper: Elin
   greeting: "Selwyn left in a hurry. Take what you need \u2014 I'll write it in his
     book."
-  buys: 03000000040000000200000005000000
+  buys: 
   buysMageGear: 1
   stock:
   - item: {fileID: 11400000, guid: eb6a0da3890964b4e91ac0c08f69fe60, type: 2}
@@ -50,6 +50,12 @@ MonoBehaviour:
     chance: 1
     always: 1
     oneOf: 
+  - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
+    min: 12
+    max: 18
+    chance: 1
+    always: 0
+    oneOf: 
   - item: {fileID: 11400000, guid: e4d9691ced463094d99de36ae8e83d32, type: 2}
     min: 1
     max: 1
@@ -63,5 +69,5 @@ MonoBehaviour:
     always: 0
     oneOf: 
   refreshDays: 3
-  stockVersion: 0
+  stockVersion: 3
   repairs: 0

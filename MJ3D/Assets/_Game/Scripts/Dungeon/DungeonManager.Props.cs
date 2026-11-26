@@ -228,6 +228,7 @@ namespace Ashvale.Dungeon
                 door.Opened += _ => State.Floor(floor).openedDoors.Add(id);
             }
             // Keys (or, in the temple, levers and pressure plates that open the doors from afar)
+            if (Ninth) ReturnLostKeys(diff);
             foreach (var k in Layout.keys)
             {
                 if (diff.takenKeys.Contains(k.id)) continue;

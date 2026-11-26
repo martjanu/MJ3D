@@ -32,18 +32,34 @@ namespace Ashvale.World
             // ...and what only the galleon needed (the user, 2026-11-01): the sanity tea, the holy bombs for its dead, the
             // pitch and planks for the boat
             { "item_salt_tea", 4 }, { "item_holy_bomb", 4 }, { "item_ship_pitch", 4 }, { "item_ship_plank", 4 },
+            // the later chapters' maps (the user, 2026-11-26: "the old maps must go"): Vellmark's, Nyx's of the Wildwood, and
+            // the Greyspine's (the hamlet's, Bram's, the mine's chart, Vaelor's way down)
+            { "item_vellmark_map", 5 }, { "item_nyx_map", 7 },
+            { "item_greyspine_map", 8 }, { "item_bram_mountain_map", 8 }, { "item_mine_chart", 8 }, { "item_vaelor_map", 8 },
         };
-        /// <summary>Raised when the list grows, so saves past a chapter's purge are cleaned again (v2: Chapter IV's consumables).</summary>
-        const int Version = 2;
+        /// <summary>Items of an earlier chapter that a later one uses again: Chapter IX goes back down the Mossfang Hollow,
+        /// with its floor keys and its map (the user, 2026-11-26: the key he picked up there was taken from his pack).</summary>
+        static readonly Dictionary<string, int> AlsoIn = new Dictionary<string, int>
+        {
+            { "item_dungeon_key", 9 }, { "item_hollow_map", 9 },
+        };
+
+        /// <summary>Raised when the list grows, so saves past a chapter's purge are cleaned again (v2: Chapter IV's consumables;
+        /// v3: the later chapters' maps, and the chapters past V counted).</summary>
+        const int Version = 3;
 
         /// <summary>The chapter the save is in (by the chapter-start flags).</summary>
-        public static int Current(Dialogue.StoryFlags f) =>
-            f.Has("chapter5_started") ? 5 : f.Has("chapter4_started") ? 4 : f.Has("chapter3_started") ? 3 : f.Has("chapter2_started") ? 2 : 1;
+        public static int Current(Dialogue.StoryFlags f)
+        {
+            for (int ch = 12; ch >= 2; ch--) if (f.Has("chapter" + ch + "_started")) return ch;
+            return 1;
+        }
 
         /// <summary>Does this item belong to a chapter that's over?</summary>
         public static bool Stale(ItemDefinition d, int chapter)
         {
             if (d == null || string.IsNullOrEmpty(d.id)) return false;
+            if (AlsoIn.TryGetValue(d.id, out int again) && again == chapter) return false;
             return Owner.TryGetValue(d.id, out int ch) && ch < chapter;
         }
 

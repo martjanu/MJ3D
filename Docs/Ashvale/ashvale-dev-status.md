@@ -7572,3 +7572,92 @@ answered: **always when near** (calm or fighting, also those fighting an ally), 
   test).
 - Files: `UI/EnemyHealthBars.cs`, `AI/EnemyAI.cs`, `Desert/Sandworm.cs`, `Desert/SandMound.cs`, `Voyage/Kraken.cs`,
   `Dungeon/BossArena.cs`, `Ghost/GreatGhost.cs`, `Tests/EditMode/EnemyHealthBarTests.cs`.
+
+## 2026-11-26: Chapter IX: water from the wells; the old maps gone
+- **Wells** (the user: "from the well I should be able to fill water and drink"): Ashvale's well in the square and
+  the three farm wells on the roads each have a water point (`WildwoodBuilder.WellWater`): the fountain's window
+  titled "The Well", with Drink and Fill your waterskin. It is a `ServicePoint` with the new `label` field
+  (`ServicePoint.WellLabel`), which is passed on in `ServiceRequestedEvent.label`. Both scenes are rebuilt. Only
+  `item_refill_waterskin` can be filled; the plain `item_waterskin` is a drink.
+- **Old maps** (the user: "the old maps must go"): `ChapterItems` now counts chapters up to XII (it stopped at V) and
+  owns the later maps: `item_vellmark_map` (V), `item_nyx_map` (VII), and `item_greyspine_map`,
+  `item_bram_mountain_map`, `item_mine_chart` and `item_vaelor_map` (VIII). `Version` 3, so a save already in Chapter
+  IX (or later) is cleaned once on load. This applies to every chapter from VI on: each one drops the earlier
+  chapters' listed items.
+- Checked in play (slot 4, then deleted; the user's saves, newer since yesterday, backed up again and byte-identical):
+  - four old maps were gone on arrival in ruined Ashvale, and the waterskin stayed;
+  - the well opens "The Well", and an empty refillable waterskin filled.
+- New test `HomecomingTests.OldMaps_GoByChapterNine_TheirOwnChapterKeepsThem`.
+- EditMode **385/385**. The Title scene is open.
+
+## 2026-11-26 (later): Chapter IX: the lost cave key, the flint, selling to her
+- **The cave key vanished** (the user: "I took a cave key somewhere, it vanished from the inventory, now I can't pass the
+  gate"). The cause was the morning's purge (`ChapterItems` v3): it counted Chapter IX and removed Chapter I's
+  `item_dungeon_key`, which the Hollow's floor gates use again in IX.
+  - `ChapterItems.AlsoIn`: `item_dungeon_key` and `item_hollow_map` are kept in Chapter IX and go in X.
+  - `DungeonManager.ReturnLostKeys` (Chapter IX's Hollow): a floor key he took, whose gate is still shut and which is
+    in neither his pack nor the storage, lies where he found it again, with a message. Vault keys are skipped.
+  - Checked in play: on floor 1 the key was marked taken but not carried; re-entering the floor put it back.
+- **The flint can be sold** (the user): `ItemDefinition.IsBoundQuestItem` read `GameSession.Chapter`, which only counts
+  to III, so the flint (bound through VIII) and the other chapter-bound story items were bound for good. It now uses
+  `ChapterItems.Current` (chapters up to XII). Checked: in IX the flint is free and her counters buy it.
+- **She buys everything** (the user: "I must be able to sell all items to Elin"): both of her shops buy any category
+  (`buys` empty); bound story items still can't be sold.
+- **Torches**: the alchemist's counter sells them too (the smithy already did). `stockVersion` 1, so shelves rolled
+  before are rolled again.
+- The user's own save (in IX, down the Hollow, already purged) gets its key back the next time he enters that floor.
+- EditMode **385/385**; the user's saves byte-identical (backed up again: changed at 12:02). The Title scene is open.
+
+## 2026-11-26 (afternoon): Chapter IX: thirst in the Hollow, the keys on every floor, many torches
+- **Thirst kept in the Hollow** (the user: "in the cave the water need disappears"). Ruined Ashvale turns
+  `HeroDesertNeeds.ThirstOnly` on, and Chapter IX's Hollow didn't. `DungeonManager` now turns it on in the Hollow when
+  `Ninth`, and off on leaving. Checked on floors 1–4: the need stays on.
+- **Keys checked on every floor** (slot 4, a fresh Hollow):
+  - floor 1: only a vault door (`vault:1:0`); its key lay on floor 2, was carried up, and opened it (the key was spent);
+  - floor 3: nothing locked;
+  - floor 4: the floor key was taken and opened its gate.
+  - Layouts are per game, so the user's floors differ, but every key and gate goes through the same code.
+- **Torches** (the user: "Elin must sell many torches, not one at a time"): an `always` shelf entry puts one stack on
+  the shelf, and a torch's stack is 1, so both shelves showed a single torch. Her torch entries are now ordinary
+  entries with chance 1, 12–18 each, every torch in its own slot. `stockVersion` 3. Rolled: 13–17 torches per shelf,
+  and the map is still on the alchemist's.
+- Not changed: other shops' `always` entries of items that don't stack still show one (not Chapter IX's).
+- EditMode **385/385**; the user's saves byte-identical (backed up again: changed at 12:33). The Title scene is open.
+
+## 2026-11-26 (later): Chapter IX: Vaelor climbs up through the Hollow with you (the user)
+- Before this, after his talk on floor 5 ("Lead the way — I'm right behind you") Vaelor stayed there, and was at the
+  hero's side again only in Ashvale.
+- `TravellerFight.WalksUp` (talked to him, and no betrayal yet):
+  - On floor 5 the fight's Vaelor gets `VaelorCompanion` once the talk is closed. He follows, fights with fire bolts
+    and geysers, and can't die (as in the assault).
+  - On floors 1–4 `DungeonManager` brings him out beside the hero on every floor entered
+    (`VaelorCompanion.Join(…, ownParent: true)`: a fresh one under the new floor's props, since the old floor's are
+    destroyed only at the frame's end).
+- Checked in play (slot 4, then deleted; the user's saves, changed at 14:40, backed up again and byte-identical):
+  - floor 1: Vaelor beside the hero on arrival;
+  - floor 2: one Vaelor, following;
+  - floor 5: one Vaelor, following after the talk.
+- EditMode **385/385**. The Title scene is open.
+
+## 2026-11-26 (evening): health bars in the dark, Vaelor's fold, the flight's hunt, the way-on arrow, no looting mid-fight
+- **Health bars in the dark** (the user; the scope he chose: every dark place, every chapter): `NightNames` counts
+  underground as night at every hour (any `DungeonManager` scene and the caves). Monster bars and name plates show
+  only within the light's reach (a little beyond it), or 6 m without a light. Checked in the Hollow at noon: range
+  13 m with a torch; none of the 15 monsters further off had a bar.
+- **Vaelor's fold**: when he jumps to the hero's side (more than 3 m away: the catch-up beyond 18 m, a reused
+  companion), it plays Fold the Air's own look (`SpellLooks.FoldAir`) and a sound. Checked: from 30 m he was at the
+  hero's side within a second. The effect itself was not seen (a tree crown covered the shot).
+- **The flight's hunt** (the user's choice: 16, every 5 s): while the five stars are pinned (`WildwoodManager.FlightHunt`,
+  until the river by night), 16 searchers are out at once (it was 8). Word of where he is reaches them every 5 s,
+  within 4 m (`WordGetsRound`, as at Chapter VII's five stars; not while he hides). Checked: 16 out, word 2 s old.
+- **The way-on arrow** (`Homecoming/NinthWay`, the user's choice: all of IX's roads): on every Westlands region the
+  compass's leading arrow points at the region's way out: "The way on", "Ashvale" from the farmsteads, "Home" from
+  the lake shore. Checked: "The way on, 220 m" in the Ashwood.
+- **No loot window mid-fight** (the user: "when guards attack and die, there must be no window to take their loot";
+  his choice: hold it back while a fight is on, in all of Chapter IX): `Corpse.Interact` → `HomecomingStory.LootWaits`.
+  In Chapter IX, a fallen monster's body opens nothing while any monster after him is within 25 m ("Not now — the
+  rest are still coming…", at most every 4 s); once it's over, bodies are searched as usual. Chests are unaffected.
+  Checked: with a hunter on him the body stayed shut; with none it opened.
+- New test `HomecomingTests.TheWayOn_FlightHunt_LootWaitsOutsideChapterNine`. Saves byte-identical (backed up again:
+  changed at 15:00).
+- EditMode **386/386**. The Title scene is open.

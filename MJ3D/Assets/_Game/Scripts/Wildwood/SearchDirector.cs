@@ -253,6 +253,7 @@ namespace Ashvale.Wildwood
             float hour = GameSession.Current != null ? GameSession.Current.Clock.Hour : 12f;
             if (StarTiers.On) Shifts(hero, hour);
             int want = wm.BossFight || FenFire.Burning ? 0 : SearchParties.Wanted(wm.Search, wm.Eased, hour);   // nobody comes looking while the fen burns
+            if (wm.FlightHunt) want = WildwoodManager.FlightSearchers;   // Chapter IX's flight: the whole country out after him
             int active = 0;
             foreach (var h in searchers) if (!h.KnockedOut) active++;
             if (active < want) SendParty(wm, hero, want - active);

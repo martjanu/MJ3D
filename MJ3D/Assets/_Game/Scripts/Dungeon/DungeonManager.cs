@@ -124,6 +124,7 @@ namespace Ashvale.Dungeon
             if (regionPromptShown) UI.ScreenPrompt.Hide();
             EnemyAI.GlobalDamageMultiplier = 1f;
             if (!IsHollow && !IsHold) Survival.HeroDesertNeeds.OverrideAmbient = null;
+            if (IsHollow && Ninth) Survival.HeroDesertNeeds.ThirstOnly = false;
             if (IsHold)
             {
                 Survival.HeroSanity.LeaveZone(); Survival.HeroDesertNeeds.ThirstOnly = false;
@@ -143,7 +144,11 @@ namespace Ashvale.Dungeon
             bool fromTown = session != null && session.ArrivalId == GameSession.ArriveDungeonTop;
             bool lostState = false;   // a save from before expeditions kept their state: its spot may be behind a gate now shut
             if (IsHollow) State = session != null ? session.GetOrCreateDungeon(seed, config.safeZoneCount) : new DungeonState(seed, config.safeZoneCount);
-            if (IsHollow && Ninth && session != null) State = NinthState(session);
+            if (IsHollow && Ninth && session != null)
+            {
+                State = NinthState(session);
+                Survival.HeroDesertNeeds.ThirstOnly = true;   // Chapter IX keeps food and water down here as in the town above (the user, 2026-11-26)
+            }
             else
             {
                 // expeditions: generated once per new game from the world seed, always the same layout afterwards
@@ -341,6 +346,9 @@ namespace Ashvale.Dungeon
                         if (ez != null) ez.HealFully();
                         if (fell) UIMessageEvent.Warn("...You come to on the gallery of the Chained Hall, Ezra beside you, both of you breathing. Start the climb again — and keep them off him.");
                     }
+                    // Chapter IX: after his talk, Vaelor climbs up through the Hollow with you (on the fifth floor the
+                    // fight's own Vaelor falls in behind you)
+                    if (Ninth && !IsBossFloor && Homecoming.TravellerFight.WalksUp) Homecoming.VaelorCompanion.Join(vaelorNpc, propsRoot, true);
                 }
             }
             finally { IsLoading = false; }

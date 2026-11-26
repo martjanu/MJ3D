@@ -97,5 +97,46 @@ namespace Ashvale.Tests
             Assert.AreEqual("shop_c9_smith_lira", KeptCounter.ShopFor(KeptCounter.Smith, true));
             Assert.AreNotEqual(KeptCounter.Alchemist, KeptCounter.Smith);
         }
+
+        [Test]
+        public void OldMaps_GoByChapterNine_TheirOwnChapterKeepsThem()
+        {
+            var d = UnityEngine.ScriptableObject.CreateInstance<Ashvale.Items.ItemDefinition>();
+            try
+            {
+                foreach (var id in new[] { "item_vellmark_map", "item_nyx_map", "item_greyspine_map", "item_bram_mountain_map", "item_mine_chart", "item_vaelor_map" })
+                {
+                    d.id = id;
+                    Assert.IsTrue(Ashvale.World.ChapterItems.Stale(d, 9), id + " is gone in Chapter IX");
+                }
+                d.id = "item_vaelor_map";
+                Assert.IsFalse(Ashvale.World.ChapterItems.Stale(d, 8), "Chapter VIII still needs Vaelor's map");
+                d.id = "item_waterskin";
+                Assert.IsFalse(Ashvale.World.ChapterItems.Stale(d, 9));
+                // the Hollow's floor key and its map are Chapter IX's again (the user's key was taken), gone after it
+                foreach (var id in new[] { "item_dungeon_key", "item_hollow_map" })
+                {
+                    d.id = id;
+                    Assert.IsFalse(Ashvale.World.ChapterItems.Stale(d, 9), id + " is kept in Chapter IX");
+                    Assert.IsTrue(Ashvale.World.ChapterItems.Stale(d, 10), id + " goes in Chapter X");
+                    Assert.IsTrue(Ashvale.World.ChapterItems.Stale(d, 2), id + " goes after Chapter I as before");
+                }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(d); }
+        }
+
+        [Test]
+        public void TheWayOn_FlightHunt_LootWaitsOutsideChapterNine()
+        {
+            Assert.AreEqual("Ashvale", NinthWay.Title(HomecomingStory.Farmsteads));
+            Assert.AreEqual("Home", NinthWay.Title(HomecomingStory.LakeShore));
+            Assert.AreEqual("The way on", NinthWay.Title(HomecomingStory.Woods));
+            // the flight: twice the old five-star searchers, word of where he is every few seconds, near enough to find him
+            Assert.GreaterOrEqual(Ashvale.Wildwood.WildwoodManager.FlightSearchers, 16);
+            Assert.LessOrEqual(Ashvale.Wildwood.WildwoodManager.FlightWordEvery, 5f);
+            Assert.Less(Ashvale.Wildwood.WildwoodManager.FlightWordError, 8f);
+            // no game, no Chapter IX: loot is never held back
+            Assert.IsFalse(HomecomingStory.LootWaits(UnityEngine.Vector3.zero));
+        }
     }
 }
