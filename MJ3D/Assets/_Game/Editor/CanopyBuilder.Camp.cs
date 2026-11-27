@@ -85,6 +85,11 @@ namespace Ashvale.EditorTools
             hammock.transform.position = CanopyMap.Hammock + Vector3.up * 0.7f;
             hammock.layer = interact; hammock.AddComponent<BoxCollider>().size = new Vector3(1.2f, 1.2f, 2.2f);
             var sp = hammock.AddComponent<ServicePoint>(); sp.serviceId = HammockService; sp.range = 2.4f;
+            // rain barrels, the camp's only water (thirst counts up here): by the kitchen, the hammocks and the spar ring,
+            // clear of the bridges
+            RainBarrel(props, CanopyMap.Kitchen.Point(110f, 6.4f), interact);
+            RainBarrel(props, CanopyMap.Huts.Point(225f, 7f), interact);
+            RainBarrel(props, CanopyMap.Training.Point(20f, 8.5f), interact);
             // Vaelor's hut: walls on three sides and a roof, open toward the trunk
             Vector3 vh = CanopyMap.VaelorHut;
             var rot = Quaternion.LookRotation(CanopyMap.Huts.Deck - vh);
@@ -135,11 +140,28 @@ namespace Ashvale.EditorTools
 
         static void Fire(Transform parent, Vector3 at)
         {
+            // anyone may cook over it (the hearth's window: "Cook raw food")
+            var cook = new GameObject("Kitchen Fire (click)"); cook.transform.SetParent(parent, false);
+            cook.transform.position = at + Vector3.up * 0.4f;
+            cook.layer = LayerMask.NameToLayer("Interactable"); cook.AddComponent<BoxCollider>().size = new Vector3(1.4f, 0.8f, 1.4f);
+            var sp = cook.AddComponent<ServicePoint>(); sp.serviceId = ServicePoint.Hearth; sp.label = CanopyStory.KitchenFireLabel; sp.range = 2.4f;
             LookOr("CK_KitchenFire", Vector3.one, PrimitiveType.Cylinder, "Kitchen Fire Pit", parent, HasKit ? at : at + Vector3.up * 0.15f, new Vector3(1.2f, 0.15f, 1.2f), bark);
             var l = new GameObject("Kitchen Fire Light").AddComponent<Light>();
             l.transform.SetParent(parent, false); l.transform.position = at + Vector3.up * 1f;
             l.type = LightType.Point; l.range = 8f; l.intensity = 1.6f; l.color = new Color(1f, 0.6f, 0.3f); l.shadows = LightShadows.None;
             l.gameObject.AddComponent<Audio.FireSound>();
+        }
+
+        /// <summary>A rain barrel to drink from or fill a waterskin at (the water window).</summary>
+        static void RainBarrel(Transform parent, Vector3 at, int interact)
+        {
+            var g = new GameObject("Rain Barrel"); g.transform.SetParent(parent, false); g.transform.position = at;
+            if (Kit("CK_RainBarrel", g.transform, at, Quaternion.identity, Vector3.one) == null)
+                Look(PrimitiveType.Cylinder, "Rain Barrel", g.transform, at + Vector3.up * 0.5f, new Vector3(0.9f, 0.5f, 0.9f), plank);
+            var click = new GameObject("Rain Barrel (click)"); click.transform.SetParent(g.transform, false);
+            click.transform.position = at + Vector3.up * 0.6f;
+            click.layer = interact; click.AddComponent<BoxCollider>().size = new Vector3(1f, 1.2f, 1f);
+            var sp = click.AddComponent<ServicePoint>(); sp.serviceId = ServicePoint.Fountain; sp.label = CanopyStory.RainBarrelLabel; sp.range = 2.4f;
         }
 
         static void Lamp(Transform parent, Vector3 at)

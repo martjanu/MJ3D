@@ -487,6 +487,8 @@ namespace Ashvale.AI
 
         /// <summary>Summoned spawns (the Queen's spiderlings) drop nothing; their bodies sink away.</summary>
         public bool NoLoot { get; set; }
+        /// <summary>No XP for this one either (Chapter IX's endless crowd in the flight: fighting it gains nothing).</summary>
+        public bool NoReward { get; set; }
 
         System.Collections.IEnumerator FadeAway()
         {
@@ -530,7 +532,7 @@ namespace Ashvale.AI
             EventBus.Publish(new EnemyKilledEvent
             {
                 enemyId = definition.id, displayName = definition.displayName, position = transform.position,
-                xp = definition.xp, masteryKills = definition.masteryKills
+                xp = NoReward ? 0 : definition.xp, masteryKills = NoReward ? 0 : definition.masteryKills
             });
             if (NoLoot && Stolen == null) { StartCoroutine(FadeAway()); return; }   // summoned spawn: nothing to loot, the body melts away
             if (!TryGetComponent(out Interaction.Corpse corpse)) corpse = gameObject.AddComponent<Interaction.Corpse>();

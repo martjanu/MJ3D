@@ -226,9 +226,12 @@ namespace Ashvale.EditorTools
             var Custom = EffectKind.Custom;
             return Graph("dlg_c9_vaelor",
                 // at the homestead (the base): setting off once the three lessons are done; the lessons; the table
-                N("set_off", "That's all three. You're strong enough now — are we going?", true,
-                  new[] { C(F, HomecomingStory.ReachedHome), C(F, HomecomingStory.TrainedCourse), C(F, HomecomingStory.TrainedDuel), C(F, HomecomingStory.TrainedFocus) },
+                N("set_off", "That's all nine. You're strong enough now — are we going?", true,
+                  System.Array.ConvertAll(HomecomingStory.AllLessons, f => C(F, f)),
                   Ch("Let's go.", null, null, E(Custom, "c9_setoff")), Ch("Not yet.", null)),
+                N("others", "Mine are done. Ezra and Nyx have three each for you as well — find them about the place.", true,
+                  new[] { C(F, HomecomingStory.ReachedHome), C(F, HomecomingStory.TrainedCourse), C(F, HomecomingStory.TrainedDuel), C(F, HomecomingStory.TrainedFocus) },
+                  Ch("All right.", null)),
                 N("lessons", "Which one, then? Mind — no one's dying in my yard, but you'll wish you had.", true, new[] { C(F, HomecomingStory.Talked) },
                   Ch("The fold course.", null, new[] { C(NF, HomecomingStory.TrainedCourse) }, E(Custom, "c9_course")),
                   Ch("A duel with you.", null, new[] { C(NF, HomecomingStory.TrainedDuel) }, E(Custom, "c9_duel")),
@@ -254,7 +257,7 @@ namespace Ashvale.EditorTools
                   Ch("She sent me down here.", "her2")),
                 N("her2", "Did she? ...It was her that told me my medallion might be down here, in the rubble. Funny, the way things turn out. Well. She's been right before.", false, null,
                   Ch("Funny.", "hello")),
-                N("posters", "So do yours, these days. A fourth villain, they're calling you. Welcome. The company's better than the pay.", false, null, Ch("Wonderful.", "hello")),
+                N("posters", "So do yours, these days. {Epithet}, the fourth villain, they're calling you. Welcome. The company's better than the pay.", false, null, Ch("Wonderful.", "hello")),
                 N("teach", "One thing, for the road. My own trick: fold the air between here and there, and step through. It drinks mana like a horse drinks water — mind that.", false, null,
                   Ch("Thank you, Vaelor.", "after2", null, E(EffectKind.GiveItem, HomecomingStory.TeleportBook), E(EffectKind.SetFlag, HomecomingStory.TalkedToVaelor))),
                 N("after2", "Read it when you've a quiet minute. Now — up. She'll be worried.", false, null, Ch("Let's go.", null)));

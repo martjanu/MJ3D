@@ -32,6 +32,7 @@ namespace Ashvale.Homecoming
         public const string DownTheHollow = "ch9_down_hollow";         // she sent him below
         public const string SawTraveller = "ch9_saw_traveller";        // the boss intro on level 5
         public const string MedallionFell = "ch9_medallion_fell";      // 30 % of his HP gone: the medallion, the recognition
+        public const string MedallionGiven = "ch9_medallion_given";    // the medallion handed back to him (out of the pack)
         public const string TalkedToVaelor = "ch9_talked_vaelor";      // the main-quest talk; the teleport book given
         public const string Betrayed = "ch9_betrayed";                 // the army at the Hollow's mouth
         public const string CommanderDead = "ch9_commander_dead";
@@ -43,7 +44,13 @@ namespace Ashvale.Homecoming
         public const string Talked = "ch9_table_talk";                 // the four-way talk ("I'm with you")
         public const string TrainedCourse = "ch9_train_course", TrainedDuel = "ch9_train_duel", TrainedFocus = "ch9_train_focus";
         /// <summary>All three of Vaelor's lessons passed (the achievement; set with the third).</summary>
-        public const string TrainedAll = "ch9_trained_all";
+        public const string TrainedAll = "ch9_trained_all";            // Vaelor's three (his achievement)
+        // Ezra's and Nyx's three each (the user, 2026-11-27): all nine before they set off
+        public const string TrainedEzraDuel = "ch9_train_ezra_duel", TrainedEzraKnives = "ch9_train_ezra_knives", TrainedEzraBoarding = "ch9_train_ezra_boarding";
+        public const string TrainedNyxUnseen = "ch9_train_nyx_unseen", TrainedNyxKey = "ch9_train_nyx_key", TrainedNyxTail = "ch9_train_nyx_tail";
+        /// <summary>Every lesson at the base, Vaelor's, Ezra's and Nyx's.</summary>
+        public static readonly string[] AllLessons = { TrainedCourse, TrainedDuel, TrainedFocus, TrainedEzraDuel, TrainedEzraKnives, TrainedEzraBoarding, TrainedNyxUnseen, TrainedNyxKey, TrainedNyxTail };
+        public static bool AllNine { get { foreach (var f in AllLessons) if (!Has(f)) return false; return true; } }
         public const string Teleported = "ch9_teleported";
 
         // ---------------- quests (ids permanent)

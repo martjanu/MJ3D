@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: q_ch9_training
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Quests.QuestDefinition
   id: q_ch9_training
-  title: Vaelor's Lessons
-  description: 'Vaelor won''t take you anywhere until you can keep up. Three lessons:
-    the fold, a duel, and holding your focus while the air fights you.'
+  title: Lessons at the Base
+  description: Nobody's taking you anywhere until you can keep up. Three lessons
+    each from Vaelor, Ezra and Nyx.
   main: 0
   giver: npc_c9_vaelor
   giverName: Vaelor
@@ -33,6 +33,30 @@ MonoBehaviour:
     key: ch9_train_focus
     count: 1
     text: Hold your focus
+  - kind: 5
+    key: ch9_train_ezra_duel
+    count: 1
+    text: 'Ezra: the sabre'
+  - kind: 5
+    key: ch9_train_ezra_knives
+    count: 1
+    text: 'Ezra: the knife drill'
+  - kind: 5
+    key: ch9_train_ezra_boarding
+    count: 1
+    text: 'Ezra: boarding'
+  - kind: 5
+    key: ch9_train_nyx_unseen
+    count: 1
+    text: 'Nyx: unseen'
+  - kind: 5
+    key: ch9_train_nyx_key
+    count: 1
+    text: 'Nyx: the key'
+  - kind: 5
+    key: ch9_train_nyx_tail
+    count: 1
+    text: 'Nyx: tail her'
   reward:
     gold: 0
     xp: 2000

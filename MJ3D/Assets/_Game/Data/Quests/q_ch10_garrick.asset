@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Bram says the smith at the armoury asked after you.
   main: 0
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

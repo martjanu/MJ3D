@@ -25,15 +25,20 @@ MonoBehaviour:
     max: 8
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 9c469af60b4654d4fb65f7704b90fd04, type: 2}
     min: 4
     max: 8
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 73430eb00fe15024fb91ff7c475b412d, type: 2}
     min: 2
     max: 4
     chance: 1
     always: 1
+    oneOf: 
   refreshDays: 2
+  stockVersion: 0
   repairs: 0
+  buyMarkup: 1

@@ -20,6 +20,8 @@ namespace Ashvale.EditorTools
         const string ItemDir = DataDir + "/Items/Canopy", QuestDir = DataDir + "/Quests", NpcDir = DataDir + "/Npcs", DlgDir = DataDir + "/Dialogues", ShopDir = DataDir + "/Shops";
         const string Visuals = "Assets/_Game/Prefabs/Resources/Visuals/";
         public const string ArmouryShop = "shop_c10_armoury", HealerShop = "shop_c10_healer", KitchenShop = "shop_c10_kitchen";
+        /// <summary>Dora's kitchen before you've fed it: the same food at a stranger's price (the user, 2026-11-27).</summary>
+        public const string KitchenShopEarly = "shop_c10_kitchen_early";
         public const string HammockService = CanopyStory.HammockService;
 
         [MenuItem("Ashvale/Chapter 10/Build data")]
@@ -84,7 +86,9 @@ namespace Ashvale.EditorTools
         static void Items()
         {
             Color q = new Color(0.85f, 0.7f, 0.35f);
-            Item(CanopyStory.BoarMeat, "Boar Haunch", "A heavy haunch off a climbing boar, still warm. Dora wants five, and she'll take more.", ItemCategory.Material, "item_raw_meat", new Color(0.75f, 0.35f, 0.3f), 12, 1.2f, 10);
+            var haunch = Item(CanopyStory.BoarMeat, "Boar Haunch", "A heavy haunch off a climbing boar, still warm. Dora wants five, and she'll take more. Raw: cook it at the kitchen fire.", ItemCategory.Material, "item_raw_meat", new Color(0.75f, 0.35f, 0.3f), 12, 1.2f, 10);
+            haunch.cooksInto = AssetDatabase.LoadAssetAtPath<GameDatabase>(DataDir + "/GameDatabase.asset").FindItem("item_cooked_meat");
+            EditorUtility.SetDirty(haunch);
             Item(CanopyStory.SealedNote, "Aldren's Sealed Note", "A folded note under a blob of grey wax, for Merrow. Aldren watched you put it away. (Use it to break the seal.)", ItemCategory.Quest, "item_letter_reference", q, 0, 0.05f, 1);
             Item(CanopyStory.OpenedNote, "Aldren's Note (opened)", "The seal's broken. Inside, in a soldier's square hand: \"Merrow — see if he opens it. A.\"", ItemCategory.Quest, "item_letter_reference", q, 0, 0.05f, 1);
             Item(CanopyStory.ApeResin, "Howler Resin", "A lump of amber resin from the howler apes' tree. Old Fenn seals his boats with it.", ItemCategory.Quest, "item_spirit_dust", new Color(0.9f, 0.6f, 0.2f), 0, 0.4f, 1);
@@ -177,6 +181,11 @@ namespace Ashvale.EditorTools
             Shop(KitchenShop, "Dora's Kitchen", "Dora Quell", "Eat. You look like something the apes left.", false,
                  new[] { ItemCategory.Material },
                  ("item_cooked_meat", 4, 8), ("item_bread", 4, 8), ("item_waterskin", 2, 4));
+            Shop(KitchenShopEarly, "Dora's Kitchen", "Dora Quell", "Strangers pay double. Bring me meat and we'll talk.", false,
+                 new[] { ItemCategory.Material },
+                 ("item_cooked_meat", 3, 5), ("item_bread", 3, 5), ("item_waterskin", 1, 2));
+            AssetDatabase.LoadAssetAtPath<Economy.ShopDefinition>(ShopDir + "/" + KitchenShopEarly + ".asset").buyMarkup = 2f;
+            EditorUtility.SetDirty(AssetDatabase.LoadAssetAtPath<Economy.ShopDefinition>(ShopDir + "/" + KitchenShopEarly + ".asset"));
         }
 
         // ---------------------------------------------------------------- people
@@ -289,7 +298,8 @@ namespace Ashvale.EditorTools
                 N("meat", "That's five. Look at that, you can hunt. Fine. You're fed from now on — and I'll tell you this: I left Lowtown because the Governor's men took my brother for a song he sang. Sit.", true,
                     When(QS(CanopyStory.QuestMeat, QuestState.Active), Has(CanopyStory.BoarMeat, 5)),
                     Ch("Thank you, Dora.", null, null, E(EffectKind.TakeItem, CanopyStory.BoarMeat, 5), Set(CanopyStory.MeatBrought))),
-                N("wait", "Five haunches. I can count.", true, When(Not(CanopyStory.MeatBrought)), Bye()),
+                N("wait", "Five haunches. I can count.", true, When(Not(CanopyStory.MeatBrought)),
+                    Ch("Can I buy something to eat meanwhile?", null, null, E(EffectKind.OpenService, KitchenShopEarly)), Bye()),
                 N("hello", "Eat. More meat's always welcome.", true, null,
                     Ch("What's cooking?", null, null, E(EffectKind.OpenService, KitchenShop)),
                     Ch("Here's another haunch.", null, When(Has(CanopyStory.BoarMeat, 1)), E(EffectKind.TakeItem, CanopyStory.BoarMeat, 1), E(EffectKind.GiveGold, null, 30), E(EffectKind.GiveXp, null, 120)),

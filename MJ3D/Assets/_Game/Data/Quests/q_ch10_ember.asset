@@ -18,6 +18,7 @@ MonoBehaviour:
     He won't say what it's for.
   main: 1
   giver: Vaelor Morne
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

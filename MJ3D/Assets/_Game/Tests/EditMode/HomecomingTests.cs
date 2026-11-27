@@ -58,9 +58,18 @@ namespace Ashvale.Tests
         [Test]
         public void FoldCourse_ClockBeatsRunning()
         {
-            float run = 90f / 5f;
-            Assert.Less(VaelorLessons.CourseTime(90f, 5f), run, "running the course is too slow: you have to fold it");
-            Assert.Greater(VaelorLessons.CourseTime(90f, 5f), run * 0.5f, "but not impossibly tight");
+            float limit = VaelorLessons.CourseTime(90f, 5f, 22f, 6f, 1f);
+            // folding each time the 6 s cooldown allows (a second's wait, 80 % of the 22 m used) makes it with half the
+            // time to spare: the cooldown can't hold him back (the user, 2026-11-26)
+            float folded = 90f / ((5f * 5f + 22f * VaelorLessons.FoldUse) / 6f);
+            Assert.GreaterOrEqual(limit, folded * 1.9f, "a run that folds whenever it can makes it easily");
+            // every mark is its own fold: five folds' cooldowns and waits always fit
+            Assert.Greater(VaelorLessons.CourseTime(30f, 5f, 22f, 6f, 1f, 5), 4f * 6f + 5f * 1f);
+            // a mark counts only for a fold that just set him down on it
+            var m = new UnityEngine.Vector3(10f, 0f, 10f);
+            Assert.IsTrue(VaelorLessons.FoldedOnto(m, m + new UnityEngine.Vector3(1.5f, 0f, 0f), 0.1f));
+            Assert.IsFalse(VaelorLessons.FoldedOnto(m, m + new UnityEngine.Vector3(4f, 0f, 0f), 0.1f), "landed too far off");
+            Assert.IsFalse(VaelorLessons.FoldedOnto(m, m, 3f), "an old landing: he walked there since");
             Assert.AreEqual(5, VaelorLessons.CourseMarks.Length);
         }
 
@@ -137,6 +146,50 @@ namespace Ashvale.Tests
             Assert.Less(Ashvale.Wildwood.WildwoodManager.FlightWordError, 8f);
             // no game, no Chapter IX: loot is never held back
             Assert.IsFalse(HomecomingStory.LootWaits(UnityEngine.Vector3.zero));
+        }
+
+        [Test]
+        public void Skills_ChangeAnywhereButUnderground()
+        {
+            Assert.IsTrue(Ashvale.UI.SkillAssignPanel.ChangeHere(false, false, false), "above ground: anywhere");
+            Assert.IsFalse(Ashvale.UI.SkillAssignPanel.ChangeHere(true, false, false), "not in a dungeon");
+            Assert.IsFalse(Ashvale.UI.SkillAssignPanel.ChangeHere(false, true, false), "not in the caves");
+            Assert.IsTrue(Ashvale.UI.SkillAssignPanel.ChangeHere(true, false, true), "the hold's safe corners still do");
+        }
+
+        [Test]
+        public void HomeDays_AndWatchFans()
+        {
+            // before the talk they sit at the table; after it each keeps a day of his own
+            Assert.AreEqual("c9_seat_vaelor", HomeDay.SpotFor(HomeDay.Vaelor, 14f, false));
+            Assert.AreEqual("c9_yard", HomeDay.SpotFor(HomeDay.Vaelor, 14f, true));
+            Assert.AreEqual("c9_bed_vaelor", HomeDay.SpotFor(HomeDay.Vaelor, 23.5f, true));
+            Assert.AreEqual("c9_pier", HomeDay.SpotFor(HomeDay.Ezra, 15f, true));
+            Assert.AreEqual("c9_gate", HomeDay.SpotFor(HomeDay.Nyx, 21f, true));
+            Assert.IsNull(HomeDay.SpotFor("npc_somebody", 12f, true));
+            // a watcher's fan: in reach and angle sees, behind or too far doesn't
+            var eye = UnityEngine.Vector3.zero; var fwd = UnityEngine.Vector3.forward;
+            Assert.IsTrue(WatchFan.InFan(eye, fwd, new UnityEngine.Vector3(1f, 0f, 5f), 8f, 70f));
+            Assert.IsFalse(WatchFan.InFan(eye, fwd, new UnityEngine.Vector3(0f, 0f, -5f), 8f, 70f), "behind him");
+            Assert.IsFalse(WatchFan.InFan(eye, fwd, new UnityEngine.Vector3(0f, 0f, 9f), 8f, 70f), "too far");
+            Assert.IsFalse(WatchFan.InFan(eye, fwd, new UnityEngine.Vector3(5f, 0f, 2f), 8f, 70f), "off to the side");
+            // all nine lessons are distinct flags
+            Assert.AreEqual(9, new System.Collections.Generic.HashSet<string>(HomecomingStory.AllLessons).Count);
+        }
+
+        [Test]
+        public void Light_EasesAfterTheClockLeaps()
+        {
+            // a night slept (2:00 to 6:30): the light starts where it was and closes in over a few seconds
+            float shown = Ashvale.World.DayNightLighting.Follow(2f, 6.5f, 0.016f);
+            Assert.Greater(shown, 2f); Assert.Less(shown, 6.5f);
+            float t = 2f; for (int i = 0; i < 400; i++) t = Ashvale.World.DayNightLighting.Follow(t, 6.5f, 0.016f);
+            Assert.AreEqual(6.5f, t, 0.001f, "it arrives");
+            // ordinary time and steps back go straight through; midnight is crossed the short way
+            Assert.AreEqual(10.001f, Ashvale.World.DayNightLighting.Follow(10f, 10.001f, 0.016f), 0.0001f);
+            Assert.AreEqual(8f, Ashvale.World.DayNightLighting.Follow(14f, 8f, 0.016f), 0.0001f, "a load back in time");
+            float m = Ashvale.World.DayNightLighting.Follow(23f, 5f, 0.5f);
+            Assert.IsTrue(m > 23f || m < 5f, "over midnight, not back through the day");
         }
     }
 }

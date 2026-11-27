@@ -25,55 +25,68 @@ MonoBehaviour:
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: ca6e07f10dd2c7a47951a46017d35d30, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: d00c8a53147ceb54da29864e4ed7fe6e, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: e4d9691ced463094d99de36ae8e83d32, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 82b7aeea47c6e8c4287f35ada0a07544, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: b72e55c4850c18d41abde3acde2c63d4, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: e990f3285ce2788459d9dd4ee3be4b50, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: a387e728099b58f4d87c28b41e82d712, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 409c988b8826d82479cf6077be6c21bc, type: 2}
     min: 1
     max: 1
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 5e0a326f4407c2543b4e6f9db0dcfcc0, type: 2}
     min: 3
     max: 6
     chance: 1
     always: 1
+    oneOf: 
   - item: {fileID: 11400000, guid: 492d6ef2fb8447b40b02d9556d62fc54, type: 2}
     min: 2
     max: 4
     chance: 1
     always: 1
+    oneOf: 
   refreshDays: 2
+  stockVersion: 0
   repairs: 1
+  buyMarkup: 1

@@ -18,6 +18,7 @@ MonoBehaviour:
     every rebel of the camp and say who you are.'
   main: 1
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

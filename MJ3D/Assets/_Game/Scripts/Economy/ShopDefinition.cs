@@ -42,6 +42,8 @@ namespace Ashvale.Economy
                  "(instead of waiting for the next refresh).")]
         public int stockVersion;
         public bool repairs;
+        [Tooltip("Times the usual buy price (1 = usual). Chapter X: Dora's kitchen before you've fed it.")]
+        [Min(1f)] public float buyMarkup = 1f;
 
         public bool Buys(ItemDefinition def)
         {

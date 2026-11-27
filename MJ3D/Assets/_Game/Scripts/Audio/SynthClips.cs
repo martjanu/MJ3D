@@ -78,7 +78,10 @@ namespace Ashvale.Audio
         VmInn, VmHotel, VmFlophouse, VmCathedral, VmHall, VmWorks, VmGuildHall,
         // the Pit's floors by zone (backlog, 2026-11-25; append only): floor 0 (the guards), the Ledge, the Drip, the Rot,
         // the Hungry, and below the last floor, darker the deeper (CC0 recordings in Resources/Audio/Music)
-        PitFloor0, PitLedge, PitDrip, PitRot, PitHungry, PitBelow }
+        PitFloor0, PitLedge, PitDrip, PitRot, PitHungry, PitBelow,
+        // Chapter IX, home as the base (2026-11-27, append only; the user: the farm's tune went "ti ti ti" and wore on him):
+        // a slow, quiet piece of its own by day and by night
+        HomeBase, HomeBaseNight }
     public enum AmbienceKind { None, Village, Night, Cave, Sea, Rain, SeaNight, SeaVoyage, DesertWind,
         // Chapter VI (append only): the Pit's shaft — a cold draught and water dripping down the stone
         Pit,
@@ -583,6 +586,11 @@ namespace Ashvale.Audio
                 // title's version of it when the save is still at home
                 case MusicKind.HomesteadDay: return Pad("music_homestead_day", new[] { "43,50,55,59", "40,47,52,55", "36,43,48,52", "38,45,50,54" }, 5f, 0.17f, 0.05f, 0,
                     "67:2,71:1,74:1,72:2,71:2,69:4,0:2,67:2,69:1,71:1,72:2,74:2,71:4,0:6", 0);
+                // Chapter IX, the base at home: eight slow chords in D, a sparse melody with long rests (no repeated plucks)
+                case MusicKind.HomeBase: return Pad("music_home_base", new[] { "50,57,62,66", "47,54,59,62", "43,50,55,59", "45,52,57,61", "50,57,62,66", "42,49,54,57", "43,50,55,59", "45,52,57,61" }, 7f, 0.15f, 0f, 0,
+                    "74:4,0:2,73:1,71:1,69:4,0:4,66:3,67:1,69:4,0:2,71:2,69:4", 0);
+                case MusicKind.HomeBaseNight: return Pad("music_home_base_night", new[] { "43,50,55,59", "45,52,57,61", "47,54,59,62", "43,50,55,59", "40,47,52,55", "45,52,57,61", "43,50,55,59", "50,57,62,66" }, 8f, 0.12f, 0f, 0,
+                    "69:8,0:8,66:6,0:2,62:8", 0);
                 case MusicKind.HomesteadNight: return Pad("music_homestead_night", new[] { "40,47,52,55", "36,43,48,52", "43,50,55,59", "38,45,50,54" }, 6.5f, 0.14f, 0f, 0,
                     "64:3,0:3,67:2,66:2,64:6,0:8", 0);
                 // Chapter VI, the Pit: recorded with real instruments (Tools/render_dark_music.py); these are the fallbacks —

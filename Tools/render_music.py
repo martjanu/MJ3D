@@ -55,6 +55,8 @@ ARR = {
     "VmRookery":      dict(pads=[SLOW_STR], pulse=PIZZ, lead=PIZZ),
     "HomesteadDay":   dict(pads=[SLOW_STR], pulse=None, lead=FLUTE),
     "HomesteadNight": dict(pads=[WARM_PAD], lead=FLUTE),
+    "HomeBase":       dict(pads=[WARM_PAD, SLOW_STR], lead=CELLO),
+    "HomeBaseNight":  dict(pads=[WARM_PAD], lead=PIANO),
     "TitleHomestead": dict(pads=[SLOW_STR], lead=HARP),
     # Chapter IX (2026-10-30): Ashvale's tune in a minor key for the ruined town; the assault's drums
     "AshvaleRuined":  dict(pads=[SLOW_STR, WARM_PAD], lead=OBOE),

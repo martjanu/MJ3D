@@ -118,9 +118,34 @@ namespace Ashvale.World
                 if (PreviewHour >= 0f) Apply(PreviewHour, 6f, 20f);
                 return;
             }
+            float hour = ShownHour(s.Clock.Hour, Time.unscaledDeltaTime);
             // Saltreach keeps its own day: the sun sets at 18:00 into a long dusk, then a short pitch-black night
-            if (pitchBlackNights) Apply(s.Clock.Hour, Coast.CoastTime.DayStart, Coast.CoastTime.DuskStart);
-            else Apply(s.Clock.Hour, s.Clock.DayStartHour, s.Clock.NightStartHour);
+            if (pitchBlackNights) Apply(hour, Coast.CoastTime.DayStart, Coast.CoastTime.DuskStart);
+            else Apply(hour, s.Clock.DayStartHour, s.Clock.NightStartHour);
+        }
+
+        /// <summary>The hour the light shows. When the clock leaps forward (a night slept, an hour waited) the light
+        /// follows over a couple of seconds instead of switching (the user, 2026-11-27: "at dawn the light doesn't fade,
+        /// it just turns on", waking after sleep). Ordinary time and anything backwards (a load) are shown as they are.</summary>
+        float shownHour = -1f;
+        float ShownHour(float clockHour, float dt)
+        {
+            if (shownHour < 0f) { shownHour = clockHour; return clockHour; }
+            shownHour = Follow(shownHour, clockHour, dt);
+            return shownHour;
+        }
+
+        /// <summary>How long a leap of the clock takes to show (s), and the smallest leap that is eased (hours).</summary>
+        public const float LeapSeconds = 2.5f, LeapHours = 0.02f;   // (a frame of ordinary time is far less)
+
+        /// <summary>The shown hour one frame on (plain rule, for the tests): straight to the clock for small steps and
+        /// for steps back; eased toward it, the short way round midnight, for a leap forward.</summary>
+        public static float Follow(float shown, float clock, float dt)
+        {
+            float ahead = Mathf.Repeat(clock - shown, 24f);
+            if (ahead <= LeapHours || ahead >= 18f) return clock;   // ordinary time; or behind (a load, a cutscene's hour)
+            float step = Mathf.Max(ahead * Mathf.Clamp01(dt * 3f / LeapSeconds), dt * 0.5f);
+            return step >= ahead ? clock : Mathf.Repeat(shown + step, 24f);
         }
 
         /// <summary>Daylight 0..1 for an hour (0 at night, rises quickly after sunrise).</summary>

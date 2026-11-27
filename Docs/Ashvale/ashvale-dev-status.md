@@ -7661,3 +7661,170 @@ answered: **always when near** (calm or fighting, also those fighting an ally), 
 - New test `HomecomingTests.TheWayOn_FlightHunt_LootWaitsOutsideChapterNine`. Saves byte-identical (backed up again:
   changed at 15:00).
 - EditMode **386/386**. The Title scene is open.
+
+## 2026-11-26 (late): Chapter IX: the flight's endless crowd, Vaelor runs with you, the user's flight reset
+- **An endless crowd** (the user: "always about 150 NPCs round me, as many guards as there are; fight and they never
+  end, so all that's left is to run"; his choices: 150 measured, nothing for killing them, until the river by night):
+  - `WildwoodManager.FlightSearchers` 150, refilled 6 parties a second (`FlightPartiesPerTick`), so the fallen are
+    replaced as fast as they fall. Word of where he is still comes every 5 s.
+  - The crowd's searchers give no XP and no loot (`EnemyAI.NoReward`, new; `NoLoot`), and their bodies fade.
+  - When the river by night unpins the stars, the crowd is called off as before.
+  - Cost measured in the editor (ProfilerRecorder, 161 alive against none): scripts 3.5 ms against 0.8, navigation
+    1.6 ms against 0.1, about 4 ms a frame added. The editor's whole frame was 37–47 ms either way (an unfocused
+    editor), so the full frame rate wants a check in a build.
+- **Vaelor runs with him** (`VaelorCompanion.Leash` 5 m): beyond 5 m he leaves the fight and catches up, shooting on
+  the way. He chases a target only while close to the hero; beyond 18 m he folds to his side.
+- **The user's save reset** (his choice: slot 1, with a backup): loaded in play, `ch9_lost_them` cleared, the region set to
+  the Ashwood (3), the stars and their peak zeroed, then `AshvaleRuins.BeginFlight` → the game's own save at the
+  Ashwood's start (16:38). The previous save (the Lake Shore, after the river) is the `.bak`, and a copy is in the
+  session's scratchpad (`savebackup7`).
+- EditMode **386/386**. The Title scene is open; the remembered slot is 1.
+
+## 2026-11-26 (night): Chapter IX: home (voices, text, no horse, the well, the stable's larder), Vaelor's pace
+- **Voices in the table talk** (the user: "at home their voices must be heard when they talk"): `TableTalkWindow`
+  says each line as the cutscenes do, letter by letter, with a syllable of the speaker's own accented voice every few
+  letters (`VoiceAccent`, `Cutscene.VoicePitch("npc_c9_<name>")`; the hero's own). A click finishes the line, the
+  next click goes on.
+- **Text kept in its box**: the line (best fit, down to 14 pt) and the topic buttons (down to 12 pt) shrink to fit.
+- **No horse** at Chapter IX's home: `HomeBase` hides her (the meadow stays). Chapter 0 keeps her.
+- **The well draws water** at home: its `HomesteadThing` becomes a fountain `ServicePoint` labelled the well ("The
+  Well": drink, fill a waterskin).
+- **The stable is walk-in** (the user approved the previews `Blender/previews/c9_stable_*.png`):
+  - `Homestead_Props.blend`: the stable's shell is split into Floor, Inside, Wall_Back, Wall_L and Wall_R, with a
+    doorway and frame in the back wall (toward the house). Re-exported as `Stable.fbx`.
+  - New Chapter IX prop `HB_Larder` (`Art/Resources/HomeBase`): a shelf of crocks, jars, bread, cheese and apples,
+    with hams and sausages.
+  - `HomesteadDressing.WalkInStable` (also in `Apply`): the back box is split around a 1.6 m door (Back L, Back R,
+    Lintel), and a `BuildingInterior` sits on the model (three walls and the roof lift away inside). Homestead.unity
+    is saved and its NavMesh rebaked: the way in through the door is 11.7 m against 9.8 m straight. The Chapter 0
+    session was told.
+  - `HomeBase.Larder`: in Chapter IX the larder stands against the stable's east wall, as a hut stash
+    (`c9_larder`): 4 bread, 4 smoked meat, 6 apples, 2 water. What's taken is remembered; each new day (from 6:00,
+    while he's home, or on arrival) it's full again (`ch9_larder_day`).
+- **Vaelor's pace** (the user: "he's so slow he falls behind at once"): he matches the hero's speed (×1.05; ×1.25
+  when beyond 5 m), accelerates faster, and folds to his side from 12 m (was 18). Checked in the flight: 4–7 m behind
+  a running hero.
+- Checked in play (slot 4, then deleted; the user's saves, changed at 16:51, backed up again and byte-identical):
+  - no horse; one well;
+  - the larder full;
+  - walked in through the door, and the roof and near walls lifted;
+  - a table talk line spoken out and fitted in its box;
+  - Vaelor keeping up.
+- EditMode **386/386**. The Title scene is open.
+
+## 2026-11-26 (late night): skills can be changed anywhere but underground (every chapter; the user)
+- The user: "only in a dungeon can't I change my skills; everywhere else I can". `SkillAssignPanel.InTown` used to
+  be a list of towns and safe places. It is now `ChangeHere(inDungeon, inCaves, holdSafeCorner)`: allowed anywhere
+  except a `DungeonManager` scene (the Hollow, the catacombs, the hold, the mine…) or the caves. The galleon hold's
+  safe corners still allow it.
+- So the Snowfields outside Emberfall, Saltreach's streets, Chapter IX's roads and the city chase now allow it too.
+  Everywhere underground the message reads "You can't change your spells down here: only above ground."
+- `GreyspineManager.SkillsChangeHere` is no longer read by the panel (left in place).
+- Test `HomecomingTests.Skills_ChangeAnywhereButUnderground`. Not checked by hand in play.
+- EditMode **387/387**. The Title scene is open.
+
+## 2026-11-26 (late night): Chapter IX: Vaelor's fold course can be made (the user)
+- The user: "impossible to pass: the spell's cooldown takes longer than the time given". The course allowed 72 % of
+  the time it takes to run it. With Fold the Air's 6 s cooldown and its 1 s wait, that needed near-perfect folds
+  along a winding course.
+- `VaelorLessons.CourseTime(length, speed, reach, cooldown, delay)`: the time a run takes that folds each time the
+  spell is ready (80 % of its 22 m used), ×1.5 (`CourseSpare`), but never more than 90 % of the running time
+  (`CourseMaxShare`): you still have to fold. The lesson reads the hero's own Fold the Air (reach, cooldown, delay).
+- The home's course is 101 m: running it takes 22.5 s, the limit is 20.2 s, and folding whenever ready takes about
+  15 s. One good fold (about 4 s saved) is enough. The start line now says to fold every time the spell is ready.
+- The user's hero (level 61, 2,065 mana) has mana for about six folds.
+- A script-driven run failed, but its 2–3 s per call wasted the time (it was on the old 1.25 margin). Not run by
+  hand. Saves byte-identical (backed up again: changed at 21:06).
+- EditMode **387/387**. The Title scene is open.
+- **Later the same night** (the user: "I manage only 4; the cooldown alone holds me back"; his choice: more time):
+  `CourseSpare` 2 (twice a run that folds whenever it can), and the cap below the running time is gone. The home's
+  101 m course now gives **30.2 s**. It can be run without folding (22.5 s); the user chose this over a shorter
+  cooldown in the lesson.
+- **Then: marks only by folding** (the user: "the bubbles should count only if you land on them with the spell"):
+  - `FoldSpell` remembers its last landing (`LastLanding`, `LastLandingTime`).
+  - A course mark counts only if a fold set him down within 2.4 m of it in the last 0.6 s (`VaelorLessons.FoldedOnto`).
+    Walking onto it says "Walked onto it? That doesn't count. Step back and fold onto it."
+  - The time always allows five folds: 4 × 6 s cooldown + 5 × 1 s wait + 8 s to aim, so **37 s** at home.
+  - The start line says so. Not tried by hand.
+  - EditMode **387/387**. The Title scene is open.
+
+## 2026-11-27: Chapter X, thirst stays on (the user: "C10 troskulys neturi dingti")
+- `CanopyManager` had set `HeroDesertNeeds.ThirstOnly = false`, so in the canopy the water bar went away and stopped
+  draining, against the build plan ("hunger and thirst on; rain barrels for water"). It is now `true` (food and water,
+  no heat or cold), and set back to false when the scene unloads.
+- **Three rain barrels**, the camp's water: the approved kit's `CK_RainBarrel` by the kitchen fire (Kitchen 110°), by the
+  hammocks (Sleeping Tree 225°) and by the spar ring (Training 20°), clear of the bridges. Each is the water window
+  (`ServicePoint.Fountain`, label `CanopyStory.RainBarrelLabel`): drink, or fill a waterskin. The window says
+  "Rain Barrel" / "Rainwater, caught off the leaves above."
+- Canopy rebuilt. Every barrel is within 0.5 m of the NavMesh. The scene build's material pass also made materials
+  for the forest kit's newer colours in `Art/Resources/Canopy/Materials` (unused, harmless).
+- Not played by hand: the thirst rate over a day in the camp, and the fire night / fall with the water bar on.
+
+## 2026-11-27: Chapter X food (the user: Dora's kitchen open from the start, haunches cooked at the fire)
+- **Dora sells before her quest**, at double price: new shop `shop_c10_kitchen_early` ("Strangers pay double", less
+  stock). Her "Five haunches" line now has "Can I buy something to eat meanwhile?". After the five haunches she sells
+  at the usual price (`shop_c10_kitchen`), as before.
+  - New shop field `ShopDefinition.buyMarkup` (1 = the usual price; every other shop unchanged). The shop window sets
+    `HeroTrading.ShopMarkup` when it opens and puts it back to 1 when it closes, so prices and tooltips show it.
+- **The kitchen fire cooks:** the Boar Haunch now cooks into `item_cooked_meat` (`cooksInto`), and the fire on the
+  Kitchen Tree has the hearth window ("Kitchen Fire", "Cook raw food").
+- Canopy rebuilt; checked in the editor: the early shop (x2, 3 items, in the database), Dora's new choice, the haunch's
+  `cooksInto`, the kitchen fire's window. EditMode 386/387: the one failure is Chapter IX's `dlg_c9_vaelor/posters`
+  epithet (their own rebuild; they were told). Not played by hand.
+
+## 2026-11-27: Chapter IX: the base's nine lessons, their days, a home tune, and the user's other notes
+- **Home music** (the user: the farm's tune went "ti ti ti" and wore on him; his choice: a new calm tune for IX,
+  approved after listening): `MusicKind.HomeBase`/`HomeBaseNight` (appended), eight slow chords with a sparse melody
+  (`SynthClips`). Rendered with FluidSynth (`Tools/render_music.py`: day with a cello lead over a warm pad and slow
+  strings; night with a piano over a warm pad) to `Resources/Audio/Music/HomeBase|HomeBaseNight`. `AudioDirector`
+  plays them at the homestead in a Chapter IX save; Chapter 0 keeps the farm's tune.
+- **Ezra's and Nyx's lessons** (the user: three each, all nine required; the six as proposed):
+  - `Homecoming/EzraLessons`: the sabre (a duel to half his health, `c9_ezra_duel`), the knife drill (he throws for
+    40 s; more than 5 hits fails; hits count, they don't wound; `c9_ezra_knives`), and boarding (put 12 of Vaelor's
+    shades down inside the ring within 90 s). On the open ground past the gate, where Ezra walks out first and the
+    lesson waits for the hero.
+  - `Homecoming/NyxLessons` + `WatchFan` (a watcher's sight drawn on the ground; red when it has him; walls and the
+    house block it):
+    - unseen: the gate to the apple tree past three turning watchers;
+    - the key: get to a sleeping watcher by the stable unseen, take his key, open her crates inside;
+    - tail her: keep within 22 m and never nearer than 3.5 m, and out of her look when she glances back every 7 s.
+  - Flags `ch9_train_ezra_duel|knives|boarding`, `ch9_train_nyx_unseen|key|tail` (`HomecomingStory.AllLessons`,
+    `AllNine`).
+  - Vaelor's "set off" needs all nine. With his three done he says Ezra and Nyx have three each.
+    `TrainedAll` still means his three (his achievement).
+  - The quest `q_ch9_training` is now "Lessons at the Base" with nine objectives. Ezra's and Nyx's talks list their
+    lessons once the table talk is done. `HomesteadManager.ezraDuel/ezraKnives` are wired by "Build the home base".
+  - One lesson at a time across the three.
+- **Their days** (`Homecoming/HomeDay`, via `NpcBrain.AdjustSchedule` while the base is loaded):
+  - before the talk they sit at the table;
+  - Vaelor: the yard (with the dummy and the well), meals at the table, the fire pit at dusk, asleep in the hero's
+    bed;
+  - Ezra: the woodpile and the gate, a meal, the pier all afternoon, the yard, dice at the table, a bedroll in the
+    stable's stall;
+  - Nyx: the farm's edges (the apple tree, the berries, the garden, the meadow gate), a meal in her corner, the gate
+    at night, a few hours' sleep in the stable.
+- **The duel's walk** (the user: Vaelor just teleported there and back): he and Ezra walk out to the lesson ground at
+  a brisk pace ("Follow me"); the lesson begins when the hero is within 9 m; afterwards they walk back and return to
+  their day.
+- **The fold course's clock has no bar** (`BossBar.ScriptedNoBar`): just the label. Ezra's drill and boarding and all
+  of Nyx's lessons use it too.
+- **The assault's fires** (the user's choice: too few caught): any fire impact (`SpellVfx.Impact` with Fire, so the
+  hero's and Vaelor's fire spells) and Vaelor's geysers now set Ashvale's houses alight, not only the battle mages.
+- **The medallion goes back to Vaelor**: once `ch9_medallion_fell`, `ChapterItems.Tick` removes `item_vaelor_medallion`
+  from the pack and storage once (`ch9_medallion_given`), with "You give Vaelor back his mother's medallion."
+- **Dawn at home**: measured. The sun and ambient rise smoothly from 6:00 to 7:30 (about a minute of real time), and
+  the sky blends smoothly. No hard switch was found; asked the user where they saw it.
+  - The user: on waking after sleep. Now `DayNightLighting` shows an eased hour: when the clock leaps ahead (sleep, a
+    wait, a load) by more than `LeapHours` (0.02 h), the light follows it over about `LeapSeconds` (2.5 s, real time)
+    instead of switching; ordinary time and backward jumps (over 18 h ahead) apply at once. It is global, every chapter.
+    Test `Light_EasesAfterTheClockLeaps`.
+- Also: my rebuild of `dlg_c9_vaelor` had reverted Chapter X's `{Epithet}` posters line. The builder text now carries
+  it (Chapter X told).
+- **Checked in play** (slot 4, then deleted; saves byte-identical):
+  - the new tunes by day and night;
+  - the three at their morning spots and in bed or on watch at night;
+  - the medallion flag;
+  - Ezra walking out and the sabre lesson starting and ending;
+  - Nyx's watchers with their fans and the bar-less clock.
+  - Not played through by hand: winning each of the six lessons.
+- EditMode **389/389** (with the light test). The Title scene is open.

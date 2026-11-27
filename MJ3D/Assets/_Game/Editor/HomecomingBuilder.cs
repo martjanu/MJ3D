@@ -39,12 +39,18 @@ namespace Ashvale.EditorTools
                   "", Obj(HomecomingStory.TalkedToVaelor, "Find out who is digging at the bottom of the Hollow"), 1500);
             Quest(HomecomingStory.QuestEscape, true, "Out of Ashvale", "The government's army at the Hollow's mouth, and her laughing. Cut your way out, and lose the hunters on the long way to the place Vaelor named.",
                   "", Obj(HomecomingStory.ReachedHome, "Get away alive, and reach the meeting place"), 2500);
-            Quest(HomecomingStory.QuestTraining, false, "Vaelor's Lessons", "Vaelor won't take you anywhere until you can keep up. Three lessons: the fold, a duel, and holding your focus while the air fights you.",
+            Quest(HomecomingStory.QuestTraining, false, "Lessons at the Base", "Nobody's taking you anywhere until you can keep up. Three lessons each from Vaelor, Ezra and Nyx.",
                   "npc_c9_vaelor", new[]
                   {
                       new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedCourse, count = 1, text = "Run the teleport course" },
                       new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedDuel, count = 1, text = "Duel Vaelor" },
                       new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedFocus, count = 1, text = "Hold your focus" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedEzraDuel, count = 1, text = "Ezra: the sabre" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedEzraKnives, count = 1, text = "Ezra: the knife drill" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedEzraBoarding, count = 1, text = "Ezra: boarding" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedNyxUnseen, count = 1, text = "Nyx: unseen" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedNyxKey, count = 1, text = "Nyx: the key" },
+                      new QuestObjective { kind = ObjectiveKind.Flag, key = HomecomingStory.TrainedNyxTail, count = 1, text = "Nyx: tail her" },
                   }, 2000);
         }
 

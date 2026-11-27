@@ -65,6 +65,9 @@ namespace Ashvale.VFX
         /// <summary>Small elemental hit (non-exploding projectile, lightning strike on a target).</summary>
         public static void Impact(Vector3 point, DamageType type, float scale = 1f, Color tint = default(Color))
         {
+            // Chapter IX's assault: any fire landing on a house of Ashvale sets it alight, the hero's and Vaelor's too
+            // (the user, 2026-11-27); nothing burns where there are no such houses
+            if (type == DamageType.Fire) Homecoming.BurningHouse.FireballAt(point);
             if (Instance == null) return;
             Instance.Play("impact_" + type, point, Quaternion.identity, scale, tint, type == DamageType.Physical && tint.a > 0f);
         }

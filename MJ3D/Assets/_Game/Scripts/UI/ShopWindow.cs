@@ -62,6 +62,7 @@ namespace Ashvale.UI
         {
             base.OnDestroy();
             if (Current == this) Current = null;
+            HeroTrading.ShopMarkup = 1f;
             if (inv != null) inv.Changed -= MarkDirty;
         }
 
@@ -136,6 +137,7 @@ namespace Ashvale.UI
             BindHero();
             if (shop == null || session == null || trading == null) return;
             def = shop;
+            HeroTrading.ShopMarkup = Mathf.Max(1f, def.buyMarkup);
             counter = e.point;
             openedAt = Hero.Current != null ? Hero.Current.transform.position : Vector3.zero;   // opened by talking to the keeper: no counter
             state = session.GetShop(def, trading.Config.maxShopStock);
@@ -160,7 +162,7 @@ namespace Ashvale.UI
             return "Sells for " + trading.SellLabel(it) + (it.Count > 1 ? " each" : "");
         }
 
-        public override void Close() { base.Close(); if (Current == this) Current = null; }
+        public override void Close() { base.Close(); if (Current == this) Current = null; HeroTrading.ShopMarkup = 1f; }
 
         public override void Open()
         {

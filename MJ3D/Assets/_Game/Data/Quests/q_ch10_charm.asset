@@ -18,6 +18,7 @@ MonoBehaviour:
     of the low branches, and she''ll make a charm of them.'
   main: 0
   giver: Agna
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

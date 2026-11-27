@@ -97,6 +97,13 @@ namespace Ashvale.Homecoming
             DialogueActions.Register("c9_duel", () => { if (VaelorLessons.Current != null) VaelorLessons.Current.Duel(); });
             DialogueActions.Register("c9_focus", () => { if (VaelorLessons.Current != null) VaelorLessons.Current.Focus(); });
             DialogueActions.Register("c9_setoff", () => { if (HomeBase.Current != null) HomeBase.Current.SetOff(); });
+            // Ezra's and Nyx's lessons (2026-11-27)
+            DialogueActions.Register("c9_ezra_duel", () => { if (EzraLessons.Current != null) EzraLessons.Current.Sabre(); });
+            DialogueActions.Register("c9_ezra_knives", () => { if (EzraLessons.Current != null) EzraLessons.Current.Knives(); });
+            DialogueActions.Register("c9_ezra_boarding", () => { if (EzraLessons.Current != null) EzraLessons.Current.Boarding(); });
+            DialogueActions.Register("c9_nyx_unseen", () => { if (NyxLessons.Current != null) NyxLessons.Current.Unseen(); });
+            DialogueActions.Register("c9_nyx_key", () => { if (NyxLessons.Current != null) NyxLessons.Current.Key(); });
+            DialogueActions.Register("c9_nyx_tail", () => { if (NyxLessons.Current != null) NyxLessons.Current.Tail(); });
         }
     }
 }

@@ -50,6 +50,8 @@ namespace Ashvale.Homestead
         [Header("Chapter IX: the revolutionaries' base")]
         public Npc.NpcDefinition ezraBase, nyxBase, vaelorBase;
         public AI.EnemyDefinition vaelorDuel, illusion;
+        /// <summary>Chapter IX: Ezra's sabre in the duel lesson, and his knives in the drill (2026-11-27).</summary>
+        public AI.EnemyDefinition ezraDuel, ezraKnives;
 
         GameSession S => GameSession.Current;
         bool ready, inCellar;
@@ -95,7 +97,7 @@ namespace Ashvale.Homestead
             if (s != null && Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.Started))
             {
                 // Chapter IX: not the tutorial — the house as somebody's base
-                gameObject.AddComponent<Homecoming.HomeBase>().Configure(ezraBase, nyxBase, vaelorBase, enemyPrefab, vaelorDuel, illusion);
+                gameObject.AddComponent<Homecoming.HomeBase>().Configure(ezraBase, nyxBase, vaelorBase, enemyPrefab, vaelorDuel, illusion, ezraDuel, ezraKnives);
                 yield break;
             }
             string id = s != null && !string.IsNullOrEmpty(s.ArrivalId) ? s.ArrivalId : GameSession.ArriveChapter0;

@@ -17,6 +17,7 @@ MonoBehaviour:
   description: Everyone at the plans table at dusk. Tell Bram when you're ready.
   main: 1
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

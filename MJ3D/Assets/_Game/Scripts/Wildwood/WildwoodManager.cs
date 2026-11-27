@@ -171,9 +171,13 @@ namespace Ashvale.Wildwood
 
         /// <summary>The army's and hunters' blows in the flight (five stars pinned).</summary>
         public const float FlightDamage = 0.6f;
-        /// <summary>The flight's hunt (the user, 2026-11-26: "many more who chase us and see where we are"): searchers out
-        /// at once, and how often (s) and how near (m) word of where he is reaches them.</summary>
-        public const int FlightSearchers = 16;
+        /// <summary>The flight's hunt (the user, 2026-11-26: "many more who chase us and see where we are"; then "always
+        /// about 150 round me, no end to them: fight and they keep coming, so all that's left is to run"): searchers out at
+        /// once, each fallen one replaced from out of sight; how often (s) and how near (m) word of where he is reaches
+        /// them. They give no XP and no loot (<see cref="AI.EnemyAI.NoReward"/>).</summary>
+        public const int FlightSearchers = 150;
+        /// <summary>Parties sent a second while the crowd is short (it fills in about a minute, and refills as fast).</summary>
+        public const int FlightPartiesPerTick = 6;
         public const float FlightWordEvery = 5f, FlightWordError = 4f;
         /// <summary>Chapter IX's flight with its five stars still pinned (until the river by night).</summary>
         public bool FlightHunt => Ninth && Homecoming.HomecomingStory.InFlight && !Homecoming.HomecomingStory.Has(Homecoming.HomecomingStory.LostThem);

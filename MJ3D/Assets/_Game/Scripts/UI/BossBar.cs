@@ -42,7 +42,10 @@ namespace Ashvale.UI
         public static bool ScriptedOn;
         public static float ScriptedValue;
         public static string ScriptedLabel = "";
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; ScriptedOn = false; }
+        /// <summary>A scripted label with no bar under it (a lesson's clock: the user, 2026-11-27, "the fold training
+        /// mustn't show a health bar").</summary>
+        public static bool ScriptedNoBar;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { Expedition = null; Custom = null; ScriptedOn = false; ScriptedNoBar = false; }
 
         /// <summary>The bar's colour for this much health left (the user, 2026-11-19: "the boss bar must show not only numbers
         /// but different colours by the health left"): green while healthy, yellow from half, orange from a quarter, red
@@ -69,8 +72,8 @@ namespace Ashvale.UI
             var hero = Player.Hero.Current;
             if (ScriptedOn && !Cinematics.Cutscene.Active)
             {
-                bar.SetVisible(true); name_.enabled = true;
-                bar.Set(ScriptedValue * 100f, 100f);
+                bar.SetVisible(!ScriptedNoBar); name_.enabled = true;
+                if (!ScriptedNoBar) bar.Set(ScriptedValue * 100f, 100f);
                 if (name_.text != ScriptedLabel) name_.text = ScriptedLabel;
                 return;
             }

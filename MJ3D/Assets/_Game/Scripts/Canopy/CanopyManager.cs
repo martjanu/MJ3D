@@ -44,6 +44,7 @@ namespace Ashvale.Canopy
             if (Current == this) Current = null;
             CanopyErrands.Unregister();
             DayNightLighting.Underground = 0f;
+            Survival.HeroDesertNeeds.ThirstOnly = false;
             if (cam != null && oldFar > 0f) cam.farClipPlane = oldFar;
         }
 
@@ -51,7 +52,7 @@ namespace Ashvale.Canopy
         {
             yield return null;   // the hero rig and UI finish their Start
             var s = GameSession.Current;
-            Survival.HeroDesertNeeds.ThirstOnly = false;
+            Survival.HeroDesertNeeds.ThirstOnly = true;   // food and water count (rain barrels in the camp); no heat or cold up here
             cam = Camera.main;
             if (cam != null) { oldFar = cam.farClipPlane; cam.farClipPlane = viewDistance; }
             var hero = Hero.Current;

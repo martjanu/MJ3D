@@ -18,6 +18,7 @@ MonoBehaviour:
     of two things: resin from the howler apes'' tree, and rope from Tomas.'
   main: 0
   giver: Old Fenn Rusk
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

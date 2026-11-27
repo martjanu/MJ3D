@@ -18,6 +18,7 @@ MonoBehaviour:
     your way out, and lose the hunters on the long way to the place Vaelor named.
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

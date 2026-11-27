@@ -18,6 +18,7 @@ MonoBehaviour:
     Fenn, Fenn''s count of boats to Vaelor, Vaelor''s timing back to Bram.'
   main: 1
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

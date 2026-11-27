@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.ItemDefinition
   id: item_c10_boar_meat
   displayName: Boar Haunch
-  description: A heavy haunch off a climbing boar, still warm. Dora wants five, and
-    she'll take more.
+  description: 'A heavy haunch off a climbing boar, still warm. Dora wants five,
+    and she''ll take more. Raw: cook it at the kitchen fire.'
   shortLabel: IT
   icon: {fileID: 21300000, guid: b8159b1249fd00f498d911ba93491a29, type: 3}
   iconColor: {r: 0.75, g: 0.35, b: 0.3, a: 1}
@@ -53,6 +53,7 @@ MonoBehaviour:
   lightIntensity: 1.2
   lightColor: {r: 1, g: 0.8, b: 0.55, a: 1}
   burnSeconds: 0
+  secondsPerFlask: 0
   placeable: 0
   revealsMap: 0
   bagSlots: 0
@@ -66,7 +67,7 @@ MonoBehaviour:
   bodyTemperature: 0
   refillable: 0
   refuelLight: 0
-  cooksInto: {fileID: 0}
+  cooksInto: {fileID: 11400000, guid: df540bb21c5c6a249bb5cf5ae5b058dd, type: 2}
   restoreSanity: 0
   rainHat: 0
   rainCoat: 0

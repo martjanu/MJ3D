@@ -170,7 +170,13 @@ namespace Ashvale.Audio
                 m = TitleIsEnd() ? MusicKind.FinalTheme : TitleIsKeep() ? MusicKind.Keep : TitleIsJungle() ? MusicKind.None : TitleIsCanopy() ? MusicKind.Canopy : TitleIsAshvale() ? MusicKind.AshvaleRuined : TitleIsGreyspine() ? MusicKind.Greyspine : TitleIsWildwood() ? MusicKind.Wildwood : TitleIsPit() ? MusicKind.Pit : TitleIsHomestead() ? MusicKind.TitleHomestead : TitleIsVellmark() ? MusicKind.TitleVellmark : TitleIsGalleon() ? MusicKind.GhostShip : TitleIsCoast() ? MusicKind.TitleCoast : TitleIsDesert() ? MusicKind.TitleDesert : MusicKind.Title;
                 a = TitleIsEnd() ? AmbienceKind.DesertWind : TitleIsKeep() ? AmbienceKind.Village : TitleIsJungle() ? AmbienceKind.Rain : TitleIsCanopy() ? AmbienceKind.Forest : TitleIsAshvale() ? AmbienceKind.Night : TitleIsGreyspine() ? AmbienceKind.DesertWind : TitleIsWildwood() ? AmbienceKind.ForestNight : TitleIsPit() ? AmbienceKind.Pit : TitleIsHomestead() ? AmbienceKind.Village : TitleIsVellmark() ? AmbienceKind.Night : TitleIsGalleon() ? AmbienceKind.Sea : TitleIsCoast() ? AmbienceKind.SeaNight : AmbienceKind.Night;
             }
-            else if (scene == GameSession.HomesteadScene) { m = night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay; a = night ? AmbienceKind.Night : AmbienceKind.Village; }
+            else if (scene == GameSession.HomesteadScene)
+            {
+                // Chapter IX's base has its own quiet tune; Chapter 0 keeps the farm's
+                bool ninth = GameSession.Current != null && World.ChapterItems.Current(GameSession.Current.Flags) == 9;
+                m = ninth ? (night ? MusicKind.HomeBaseNight : MusicKind.HomeBase) : night ? MusicKind.HomesteadNight : MusicKind.HomesteadDay;
+                a = night ? AmbienceKind.Night : AmbienceKind.Village;
+            }
             else if (scene == GameSession.DesertScene) { m = night ? MusicKind.DesertNight : MusicKind.DesertDay; a = night ? AmbienceKind.Night : AmbienceKind.DesertWind; }
             else if (scene == GameSession.CoastScene)
             {

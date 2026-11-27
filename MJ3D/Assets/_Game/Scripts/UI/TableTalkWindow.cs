@@ -82,7 +82,8 @@ namespace Ashvale.UI
             speaker = UIFactory.Text("Speaker", box, "", 26, MenuStyle.TextMuted, TextAnchor.UpperLeft);
             UIFactory.TopLeft(speaker.rectTransform, 30f, 18f, 1040f, 34f);
             line = UIFactory.Text("Line", box, "", 22, Color.white, TextAnchor.UpperLeft);
-            UIFactory.TopLeft(line.rectTransform, 30f, 58f, 1040f, 100f);
+            UIFactory.TopLeft(line.rectTransform, 30f, 58f, 1040f, 92f);
+            UIFactory.FitInside(line, 14);   // a long line shrinks to stay in its box (the user, 2026-11-26)
             hint = UIFactory.Text("Hint", box, "click to go on", 15, MenuStyle.TextMuted, TextAnchor.LowerRight);
             UIFactory.TopLeft(hint.rectTransform, 30f, 154f, 1040f, 26f);
             // the topics: a column on the right
@@ -104,6 +105,8 @@ namespace Ashvale.UI
                 var topic = t;
                 var b = UIFactory.Button("Topic " + t.label, list, t.label, 20, () => Take(topic));
                 UIFactory.TopLeft((RectTransform)b.transform, 24f, y, 470f, 52f);
+                var label = b.GetComponentInChildren<Text>();
+                if (label != null) UIFactory.FitInside(label, 12);
                 y += 60f;
             }
         }
@@ -126,14 +129,16 @@ namespace Ashvale.UI
 
         void Advance()
         {
+            // a click while a line is still being spoken shows the rest of it at once
+            if (speaking != null) { StopCoroutine(speaking); speaking = null; line.text = full; return; }
             if (queue != null && queue.Count > 0)
             {
                 var l = queue.Dequeue();
                 string who = l.who == "{hero}" ? HeroName : l.who;
                 speaker.text = who;
                 speaker.color = colours.TryGetValue(l.who, out var c) ? c : MenuStyle.TextMuted;
-                line.text = World.HeroEpithet.Fill(l.text.Replace("{name}", HeroName).Replace("{love}", Cinematics.Romance.Name));
-                Audio.AudioDirector.Play(Audio.SfxKind.UiTick, 0.4f, 1f, Vector3.zero);
+                full = World.HeroEpithet.Fill(l.text.Replace("{name}", HeroName).Replace("{love}", Cinematics.Romance.Name));
+                speaking = StartCoroutine(Speak(full, l.who == "{hero}" ? "hero_" + HeroName : "npc_c9_" + l.who.ToLowerInvariant()));
                 return;
             }
             if (current == null) return;
@@ -143,6 +148,32 @@ namespace Ashvale.UI
             onTopic?.Invoke(finished.label);
             if (finished.closes) { onClosed?.Invoke(); Destroy(gameObject); return; }
             ShowTopics();
+        }
+
+        Coroutine speaking;
+        string full;
+
+        /// <summary>The line comes out as it's said: letter by letter, each few letters a syllable of the speaker's own
+        /// voice, as in the cutscenes (the user, 2026-11-26: "at home their voices must be heard when they talk").</summary>
+        System.Collections.IEnumerator Speak(string text, string voiceId)
+        {
+            line.text = "";
+            int accent = Audio.VoiceAccent.ForSpeaker(voiceId), per = Audio.VoiceAccent.Of(accent).lettersPerSyllable + 1;
+            float pitch = Cinematics.Cutscene.VoicePitch(voiceId), acc = 0f;
+            int shown = 0, since = 0;
+            while (shown < text.Length)
+            {
+                acc += Time.unscaledDeltaTime * 34f;
+                while (acc >= 1f && shown < text.Length)
+                {
+                    acc -= 1f;
+                    char ch = text[shown++];
+                    if (char.IsLetter(ch) && ++since >= per) { since = 0; Audio.AudioDirector.PlayVoice(accent, ch, 0.66f, pitch * Random.Range(0.94f, 1.06f)); }
+                }
+                line.text = text.Substring(0, shown);
+                yield return null;
+            }
+            speaking = null;
         }
 
         static string HeroName => World.GameSession.Current != null && !string.IsNullOrEmpty(World.GameSession.Current.HeroName) ? World.GameSession.Current.HeroName : "Adventurer";

@@ -18,6 +18,50 @@ MonoBehaviour:
     entry: 1
     entryConditions:
     - kind: 0
+      key: ch9_train_course
+      value: 0
+    - kind: 0
+      key: ch9_train_duel
+      value: 0
+    - kind: 0
+      key: ch9_train_focus
+      value: 0
+    - kind: 0
+      key: ch9_train_ezra_duel
+      value: 0
+    - kind: 0
+      key: ch9_train_ezra_knives
+      value: 0
+    - kind: 0
+      key: ch9_train_ezra_boarding
+      value: 0
+    - kind: 0
+      key: ch9_train_nyx_unseen
+      value: 0
+    - kind: 0
+      key: ch9_train_nyx_key
+      value: 0
+    - kind: 0
+      key: ch9_train_nyx_tail
+      value: 0
+    line: "That's all nine. You're strong enough now \u2014 are we going?"
+    choices:
+    - text: Let's go.
+      next: 
+      conditions: []
+      effects:
+      - kind: 11
+        key: c9_setoff
+        value: 0
+    - text: Not yet.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: others
+    entry: 1
+    entryConditions:
+    - kind: 0
       key: ch9_reached_home
       value: 0
     - kind: 0
@@ -29,16 +73,10 @@ MonoBehaviour:
     - kind: 0
       key: ch9_train_focus
       value: 0
-    line: "That's all three. You're strong enough now \u2014 are we going?"
+    line: "Mine are done. Ezra and Nyx have three each for you as well \u2014 find
+      them about the place."
     choices:
-    - text: Let's go.
-      next: 
-      conditions: []
-      effects:
-      - kind: 11
-        key: c9_setoff
-        value: 0
-    - text: Not yet.
+    - text: All right.
       next: 
       conditions: []
       effects: []
@@ -250,8 +288,8 @@ MonoBehaviour:
   - id: posters
     entry: 0
     entryConditions: []
-    line: "So do yours, these days. {Epithet}, the fourth villain, they're calling
-      you. Welcome. The company's better than the pay."
+    line: So do yours, these days. {Epithet}, the fourth villain, they're calling
+      you. Welcome. The company's better than the pay.
     choices:
     - text: Wonderful.
       next: hello

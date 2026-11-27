@@ -18,6 +18,7 @@ MonoBehaviour:
     west over the meadows by the little roads: two days to Ashvale.'
   main: 1
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

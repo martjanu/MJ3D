@@ -17,6 +17,10 @@ namespace Ashvale.Homecoming
     public class VaelorCompanion : MonoBehaviour
     {
         public const float BoltDamage = 95f, BoltEvery = 1.3f, Sight = 16f, GeyserDamage = 260f, GeyserEvery = 11f, DownSeconds = 5f;
+        /// <summary>Further from the hero than this, he leaves the fight and catches up (shooting on the way).</summary>
+        public const float Leash = 5f;
+        /// <summary>Further than this, he folds to the hero's side.</summary>
+        public const float CatchUp = 12f;
         public static VaelorCompanion Current { get; private set; }
         static readonly Color Fire = new Color(1f, 0.5f, 0.15f);
 
@@ -102,12 +106,22 @@ namespace Ashvale.Homecoming
                 nextThink = Time.time + 0.3f;
                 if (target == null || !target.IsAlive) target = PickTarget(hero);
             }
+            float toHero = Vector3.Distance(transform.position, hero.transform.position);
+            // as quick as the hero, a little quicker when behind (the user, 2026-11-26: "he's so slow he falls behind at
+            // once and I don't see him again in the flight")
+            var heroAgent = hero.Movement != null ? hero.Movement.Agent : null;
+            float heroSpeed = heroAgent != null ? Mathf.Max(heroAgent.speed, heroAgent.velocity.magnitude) : 4.4f;
+            agent.speed = Mathf.Max(4.4f, heroSpeed * (toHero > Leash ? 1.25f : 1.05f));
+            agent.acceleration = 20f;
+            if (toHero > CatchUp && NavMesh.SamplePosition(hero.transform.position - hero.transform.forward * 1.6f, out var near, 3f, NavMesh.AllAreas)) { Warp(near.position); return; }
+            // he runs with the hero (the user, 2026-11-26): never further than a few steps behind, fighting as he goes
+            bool keepUp = toHero > Leash;
+            if (keepUp) agent.SetDestination(hero.transform.position - hero.transform.forward * 1.5f);
             if (target != null && target.IsAlive)
             {
                 Vector3 to = target.transform.position - transform.position; to.y = 0f;
                 float d = to.magnitude;
-                if (d > Sight * 0.8f) agent.SetDestination(target.transform.position);
-                else agent.ResetPath();
+                if (!keepUp) { if (d > Sight * 0.8f && toHero < Leash * 0.6f) agent.SetDestination(target.transform.position); else agent.ResetPath(); }
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), Time.deltaTime * 8f);
                 if (d <= Sight && Time.time >= nextGeyser) { nextGeyser = Time.time + GeyserEvery; Geyser(target.transform.position, hero); return; }
                 if (d <= Sight && Time.time >= nextBolt)
@@ -120,9 +134,7 @@ namespace Ashvale.Homecoming
                 return;
             }
             // follow, a few steps behind
-            float toHero = Vector3.Distance(transform.position, hero.transform.position);
-            if (toHero > 18f && NavMesh.SamplePosition(hero.transform.position - hero.transform.forward * 1.6f, out var near, 3f, NavMesh.AllAreas)) Warp(near.position);
-            else if (toHero > 2.8f) agent.SetDestination(hero.transform.position - hero.transform.forward * 1.5f);
+            if (toHero > 2.8f) agent.SetDestination(hero.transform.position - hero.transform.forward * 1.5f);
             else agent.ResetPath();
         }
 
@@ -130,6 +142,7 @@ namespace Ashvale.Homecoming
         void Geyser(Vector3 at, Hero hero)
         {
             BossTelegraphs.Circle(at, 2.6f, 0.8f, Fire);
+            BurningHouse.FireballAt(at);   // his geyser of fire lights a house it bursts against
             VFX.SpellVfx.Burst(at + Vector3.up * 0.2f, 2.6f, Fire);
             VFX.SpellVfx.Explosion(at + Vector3.up * 0.3f, 2.6f);
             foreach (var e in EnemyAI.All.ToArray())

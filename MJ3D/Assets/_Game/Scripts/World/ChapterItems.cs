@@ -75,6 +75,15 @@ namespace Ashvale.World
                 int back = WorldStash.ReturnPitCache(hero);
                 if (back > 0) Core.UIMessageEvent.Show("The things you hid when they took you are back in your hands (" + back + ").", new Color(0.95f, 0.85f, 0.55f));
             }
+            // Chapter IX: Wren's medallion goes back to Vaelor once it has fallen at his feet (the user, 2026-11-27)
+            if (s.Flags.Has(Homecoming.HomecomingStory.MedallionFell) && !s.Flags.Has(Homecoming.HomecomingStory.MedallionGiven) && !Cinematics.Cutscene.Active)
+            {
+                s.Flags.Set(Homecoming.HomecomingStory.MedallionGiven, true);
+                int gone = inv.RemoveWhere(d => d != null && d.id == Mountain.GreyspineStory.MedallionItem);
+                for (int i = WorldStash.Storage.Count - 1; i >= 0; i--)
+                    if (WorldStash.Storage[i].Definition != null && WorldStash.Storage[i].Definition.id == Mountain.GreyspineStory.MedallionItem) { WorldStash.Storage.RemoveAt(i); gone++; }
+                if (gone > 0) Core.UIMessageEvent.Show("You give Vaelor back his mother's medallion.", new Color(0.95f, 0.85f, 0.55f));
+            }
             int ch = Current(s.Flags);
             string flag = "items_purged_ch" + ch + (Version > 1 ? "_v" + Version : "");
             if (ch <= 1 || s.Flags.Has(flag)) return;

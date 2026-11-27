@@ -18,6 +18,7 @@ MonoBehaviour:
     note to Merrow.'
   main: 0
   giver: Aldren Voss
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

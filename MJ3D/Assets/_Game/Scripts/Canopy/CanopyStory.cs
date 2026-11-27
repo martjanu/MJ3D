@@ -85,6 +85,10 @@ namespace Ashvale.Canopy
 
         /// <summary>The hero's hammock on the Sleeping Tree: sleep and save.</summary>
         public const string HammockService = "c10_hammock";
+        /// <summary>The camp's rain barrels: the water window's label (drink, fill a waterskin).</summary>
+        public const string RainBarrelLabel = "the rain barrel";
+        /// <summary>The kitchen fire: the hearth window's label (cook raw food).</summary>
+        public const string KitchenFireLabel = "the kitchen fire";
 
         /// <summary>Phase 1 → 2 → 3 by the flags (1 before anything).</summary>
         public static int Phase => Has(Phase3) ? 3 : Has(Phase2) ? 2 : 1;

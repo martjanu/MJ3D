@@ -19,6 +19,7 @@ MonoBehaviour:
     haunches.'
   main: 0
   giver: Dora Quell
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

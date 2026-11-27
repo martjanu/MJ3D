@@ -66,6 +66,13 @@ MonoBehaviour:
       value: 0
     line: Five haunches. I can count.
     choices:
+    - text: Can I buy something to eat meanwhile?
+      next: 
+      conditions: []
+      effects:
+      - kind: 6
+        key: shop_c10_kitchen_early
+        value: 0
     - text: Later.
       next: 
       conditions: []

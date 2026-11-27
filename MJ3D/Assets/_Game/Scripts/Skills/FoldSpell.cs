@@ -13,6 +13,13 @@ namespace Ashvale.Skills
     /// </summary>
     public static class FoldSpell
     {
+        /// <summary>Where and when the last fold set him down (Vaelor's course counts a mark only when a fold lands on it).</summary>
+        public static Vector3 LastLanding { get; private set; }
+        public static float LastLandingTime { get; private set; } = -99f;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLanding() { LastLandingTime = -99f; }
+
         /// <summary>How far from the clicked point the landing may be found (a click on a wall's foot still lands).</summary>
         public const float Snap = 1.2f;
 
@@ -49,6 +56,7 @@ namespace Ashvale.Skills
             Vector3 dir = to - from; dir.y = 0f;
             if (dir.sqrMagnitude > 0.01f) hero.transform.rotation = Quaternion.LookRotation(dir);
             VFX.SpellLooks.FoldAir(from, to);   // the air folds shut behind him and open in front (its own look, 2026-11-24)
+            LastLanding = to; LastLandingTime = Time.time;
             Audio.AudioDirector.Play(Audio.SfxKind.HitMagic, 0.8f, 0.7f, to);
         }
     }

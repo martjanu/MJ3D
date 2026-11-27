@@ -18,6 +18,7 @@ MonoBehaviour:
     through the rubble where the ceiling came down. She wants to know who.
   main: 0
   giver: 
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

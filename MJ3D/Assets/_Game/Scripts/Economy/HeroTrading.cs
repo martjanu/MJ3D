@@ -36,7 +36,11 @@ namespace Ashvale.Economy
         public int SellPrice(ItemInstance it) { int b = SellBase(it); return b - Mathf.Min(b, CityTax.Amount(b, CityTax.TradeLevy)); }
         public int RepairCost(ItemInstance it) { int b = RepairBase(it); return b + CityTax.Amount(b, CityTax.WorksTax); }
         /// <summary>The trader's own prices, before any tax.</summary>
-        public int BuyBase(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor);
+        public int BuyBase(ItemInstance it) => Pricing.BuyPrice(config, it, PriceFactor * ShopMarkup);
+        /// <summary>The open shop's <see cref="ShopDefinition.buyMarkup"/> (1 when none is open): set by the shop window.</summary>
+        public static float ShopMarkup { get; set; } = 1f;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { ShopMarkup = 1f; }
         public int SellBase(ItemInstance it) => Pricing.SellPrice(config, it, PriceFactor);
         public int RepairBase(ItemInstance it) => Pricing.RepairCost(config, it, PriceFactor);
         /// <summary>"Buy for 34 g (30 g + 4 g Food Duty)" — the tax always written out in the city.</summary>

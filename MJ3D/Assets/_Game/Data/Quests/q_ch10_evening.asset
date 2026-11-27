@@ -17,6 +17,7 @@ MonoBehaviour:
   description: The assault is at dawn. Eat with the others, spar, sleep in your hammock.
   main: 1
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

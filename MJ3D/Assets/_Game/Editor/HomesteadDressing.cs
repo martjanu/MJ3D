@@ -95,9 +95,50 @@ namespace Ashvale.EditorTools
             {
                 var roofBox = stable.Find("Roof");   // carries the stable's OcclusionGroup: the model's roof goes under it and fades with it
                 n += Dress(stable, new[] { "Floor", "Back", "Side L", "Side R", "Roof", "Stall", "Hay" }, "Stable", HomesteadMap.Stable, HomesteadMap.StableYaw, roofBox);
+                WalkInStable(stable);
             }
             n += AddChores(root);
             return n;
+        }
+
+        /// <summary>The stable as a walk-in building (2026-11-26, the Chapter IX session; the user: "the little house by the
+        /// paddock: I should be able to go inside"): the model's back wall (toward the house) has a doorway, so the back
+        /// box's collider is cut in two with a lintel over the gap; inside, the walls toward the camera and the roof lift
+        /// away (<see cref="BuildingInterior"/> on the model). The NavMesh is baked again afterwards by the caller.</summary>
+        public static void WalkInStable(Transform stable)
+        {
+            var model = stable.Find("Stable (model)");
+            if (model == null) return;
+            const float Gap = 1.6f, DoorH = 2.45f;
+            var back = stable.Find("Back");
+            if (back != null && stable.Find("Back L") == null)
+            {
+                Vector3 right = back.rotation * Vector3.right;
+                float w = back.localScale.x, h = back.localScale.y, seg = (w - Gap) / 2f;
+                foreach (var (name, offset, size, y) in new[] { ("Back L", -(Gap + seg) / 2f, seg, h / 2f), ("Back R", (Gap + seg) / 2f, seg, h / 2f) })
+                {
+                    var part = Object.Instantiate(back.gameObject, stable).transform;
+                    part.name = name; part.rotation = back.rotation;
+                    part.position = new Vector3(back.position.x, y, back.position.z) + right * offset;
+                    part.localScale = new Vector3(size, h, back.localScale.z);
+                }
+                var lintel = Object.Instantiate(back.gameObject, stable).transform;
+                lintel.name = "Lintel"; lintel.rotation = back.rotation;
+                lintel.position = new Vector3(back.position.x, DoorH + (h - DoorH) / 2f, back.position.z);
+                lintel.localScale = new Vector3(Gap + 0.1f, h - DoorH, back.localScale.z);
+                Object.DestroyImmediate(back.gameObject);
+            }
+            var bi = model.GetComponent<Ashvale.World.BuildingInterior>();
+            if (bi == null) bi = model.gameObject.AddComponent<Ashvale.World.BuildingInterior>();
+            bi.interiorSize = new Vector3(HomesteadMap.StableW - 0.4f, HomesteadMap.StableH, HomesteadMap.StableD - 0.4f);
+            Renderer R(Transform t) => t != null ? t.GetComponent<Renderer>() : null;
+            var walls = new List<Renderer>(); var normals = new List<Vector3>();
+            foreach (var (n, normal) in new[] { ("Wall_Back", Vector3.forward), ("Wall_L", Vector3.right), ("Wall_R", Vector3.left) })
+            { var r = R(model.Find(n)); if (r != null) { walls.Add(r); normals.Add(normal); } }
+            bi.walls = walls.ToArray(); bi.wallNormals = normals.ToArray();
+            var roof = stable.Find("Roof/Roof");   // the model's roof, under the box that carries the occlusion group
+            bi.roof = roof != null && R(roof) != null ? new[] { R(roof) } : new Renderer[0];
+            EditorUtility.SetDirty(bi);
         }
 
         /// <summary>The optional chores: a broken section of the yard fence to mend, the woodpile to split. Each is a

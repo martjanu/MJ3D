@@ -256,7 +256,12 @@ namespace Ashvale.Wildwood
             if (wm.FlightHunt) want = WildwoodManager.FlightSearchers;   // Chapter IX's flight: the whole country out after him
             int active = 0;
             foreach (var h in searchers) if (!h.KnockedOut) active++;
-            if (active < want) SendParty(wm, hero, want - active);
+            if (active < want)
+            {
+                // the flight's crowd: several parties a second, so the fallen are replaced as fast as they fall
+                int parties = wm.FlightHunt ? WildwoodManager.FlightPartiesPerTick : 1;
+                for (int i = 0; i < parties && active < want; i++) { int before = searchers.Count; SendParty(wm, hero, want - active); active += searchers.Count - before; if (searchers.Count == before) break; }
+            }
             else if (active > want) CallOff(hero, active - want);
             WatchTheExit(wm, hero);
         }
@@ -314,6 +319,7 @@ namespace Ashvale.Wildwood
                 if (h.nose) p.FollowTrail();
                 if (strong > 1.001f) { h.Ai.Damageable.Health.SetMax(h.Ai.Damageable.Health.Max * strong, true); h.Ai.Damageable.Health.Fill(); }   // sent at these stars: hardier
                 if (wm.Eased) h.Ai.Damageable.Health.Drain(h.Ai.Damageable.Health.Max * (1f - wm.Tuning.easedStrength));
+                if (wm.FlightHunt) { h.Ai.NoLoot = true; h.Ai.NoReward = true; }   // the endless crowd: nothing to gain, the bodies fade
                 searchers.Add(h);
             }
         }

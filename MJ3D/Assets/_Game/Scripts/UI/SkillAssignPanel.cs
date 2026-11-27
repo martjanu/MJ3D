@@ -94,18 +94,20 @@ namespace Ashvale.UI
             get { if (caster == null && Hero.Current != null) caster = Hero.Current.GetComponent<SkillCaster>(); return caster; }
         }
 
-        /// <summary>Spells change only where it's safe: Ashvale, or Sunwell in Chapter II.</summary>
-        static bool InTown => TownManager.Current != null || (Desert.DesertClimate.Current != null && Desert.DesertClimate.Current.InVillage)
-                              || InSaltreachSquare || Voyage.VoyageManager.Current != null   // ...and aboard the Kittiwake
-                              || Ghost.GhostShipManager.Current != null                      // Chapter IV: the galleon's deck
-                              || (City.VellmarkManager.Current != null && City.CityChase.Current == null)   // Chapter V: anywhere in Vellmark, not on the run (2026-10-31)
-                              || Pit.PitManager.Current != null                              // Chapter VI: the Pit isn't a dungeon, he sets his spells anywhere in it (2026-11-08, the user)
-                              || Mountain.GreyspineManager.SkillsChangeHere                  // Chapter VIII: anywhere in the mountains; on the Snowfields only inside Emberfall (2026-11-16, the user)
-                              || (Wildwood.WildwoodManager.Current != null && !Wildwood.WildwoodStory.Ch9)   // Chapter VII: anywhere in the Wildwood, there's no town to go back to (2026-11-10, the user)
-                              || (Dungeon.DungeonManager.Current != null && Dungeon.DungeonManager.Current.IsHold && Player.Hero.Current != null && Player.Hero.Current.InSafeZone);   // ...and the hold's safe corners
+        /// <summary>Spells change anywhere but underground (the user, 2026-11-26: "only in a dungeon can't I change my
+        /// skills; everywhere else I can"): not in a dungeon, the old mine or the caves; the galleon hold's safe corners
+        /// still allow it. (Before, only towns and a list of safe places did.)</summary>
+        public static bool ChangeHere(bool inDungeon, bool inCaves, bool holdSafeCorner) => holdSafeCorner || (!inDungeon && !inCaves);
 
-        /// <summary>Saltreach (Chapter III): spells can be changed anywhere in the town.</summary>
-        static bool InSaltreachSquare => Coast.CoastManager.Current != null;
+        static bool InTown
+        {
+            get
+            {
+                var dm = Dungeon.DungeonManager.Current;
+                bool holdSafe = dm != null && dm.IsHold && Player.Hero.Current != null && Player.Hero.Current.InSafeZone;
+                return ChangeHere(dm != null, Mountain.CavesManager.Current != null, holdSafe);
+            }
+        }
 
         public void Refresh()
         {
@@ -115,8 +117,7 @@ namespace Ashvale.UI
             note.text = hoverText != null ? hoverText
                       : learned.Count == 0 ? "You don't know any spells yet. Skill books teach them."
                       : inTown ? "Pick the four spells you take out with you. Hover a spell to read it."
-                               : (Coast.CoastManager.Current != null ? "<color=#FF9A80>You can only change your spells in the safety of the town square.</color> Read new skill books from your bag." : Mountain.GreyspineManager.Current != null ? "<color=#FF9A80>On the Snowfields you can only change your spells inside Emberfall.</color> Read new skill books from your bag."
-                               : "<color=#FF9A80>You can only change your spells in town.</color> Read new skill books from your bag.");
+                               : "<color=#FF9A80>You can't change your spells down here: only above ground.</color> Read new skill books from your bag.";
             for (int k = 0; k < 4; k++)
             {
                 slotIcons[k].Refresh();
@@ -159,7 +160,7 @@ namespace Ashvale.UI
         void Assign(int key, SkillDefinition s)
         {
             if (Caster == null || key < 0) return;
-            if (!InTown) { UIMessageEvent.Warn(Coast.CoastManager.Current != null ? "You can only change your spells in the town square (behind the walls)." : Mountain.GreyspineManager.Current != null ? "On the Snowfields you can only change your spells inside Emberfall." : "You can only change your spells in a town or a safe place."); return; }
+            if (!InTown) { UIMessageEvent.Warn("You can't change your spells down here: only above ground."); return; }
             caster.Assign(key, s);
             Audio.AudioDirector.Play(Audio.SfxKind.UiConfirm, 0.5f, 1.1f);
             Refresh();

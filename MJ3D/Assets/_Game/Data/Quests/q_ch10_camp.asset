@@ -18,6 +18,7 @@ MonoBehaviour:
     Capital. Earn their trust, carry their news, sit at the war council.
   main: 1
   giver: Bram Coldwater
+  giverName: 
   turnInHint: 
   objectives:
   - kind: 5

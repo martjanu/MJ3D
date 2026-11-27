@@ -151,8 +151,10 @@ namespace Ashvale.UI
                         actions.Add(new Action { label = "Wash dishes for a free night (" + cfg.workHours.ToString("0") + " h)", enabled = true, run = () => { if (rest.WorkForRoom(City.RulersDay.InnTax)) { City.VellmarkStory.SleptAtInn(); Close(); } } });
                     break;
                 case ServicePoint.Hearth:
-                    Title.text = "Hearth";
-                    description.text = Mountain.GreyspineManager.Current != null
+                    Title.text = label == Canopy.CanopyStory.KitchenFireLabel ? "Kitchen Fire" : "Hearth";
+                    description.text = label == Canopy.CanopyStory.KitchenFireLabel
+                        ? "Dora's fire, banked in a clay pit on the planks. She lets anyone cook over it, if they don't burn her deck."   // (Chapter X, 2026-11-27)
+                        : Mountain.GreyspineManager.Current != null
                         ? "The guest house's long hearth, a fire pit down the middle of the hall. It keeps the cold out, and anyone may cook over it."
                         : "The inn's big fireplace. Tobin lets guests cook here.";
                     actions.Add(new Action { label = "Cook raw food (" + rest.RawMeatCount + ")", enabled = rest.RawMeatCount > 0, run = () => rest.CookAll() });
@@ -182,13 +184,15 @@ namespace Ashvale.UI
                 case ServicePoint.Fountain:
                 {
                     string where = string.IsNullOrEmpty(label) ? "the fountain" : label;
+                    bool barrel = where == Canopy.CanopyStory.RainBarrelLabel;   // (Chapter X's camp, 2026-11-27)
                     Title.text = where == ServicePoint.WellLabel ? "The Well"   // (Chapter IX's wells, 2026-11-26)
+                               : barrel ? "Rain Barrel"
                                : Wildwood.WildwoodManager.Current != null ? "The Water's Edge" : "Fountain";   // (Chapter VII and IX: a river, a stream, a pool)
                     var dn = hero.GetComponent<Survival.HeroDesertNeeds>();
                     var bag = hero.GetComponent<HeroInventory>();
                     int skins = 0, empty = 0;
                     if (bag != null) foreach (var it in bag.AllItems()) if (it.Definition.refillable) { skins++; if (it.Durability01 < 0.999f) empty++; }
-                    description.text = "Water still runs clear from " + where + ", cold and clean.\n" +
+                    description.text = (barrel ? "Rainwater, caught off the leaves above. Cool and clean enough.\n" : "Water still runs clear from " + where + ", cold and clean.\n") +
                                        (skins == 0 ? "You have nothing to carry water in." : empty > 0 ? "Your waterskin could use filling." : "Your waterskins are full.");
                     actions.Add(new Action { label = "Drink", enabled = dn != null && dn.Water < 0.995f, run = () => { if (Desert.WaterSource.DrinkHere(hero, where)) { } } });
                     actions.Add(new Action { label = skins == 0 ? "Fill a waterskin (you have none)" : "Fill your waterskin" + (skins > 1 ? "s" : ""), enabled = empty > 0, run = () => Desert.WaterSource.FillHere(hero, where) });
