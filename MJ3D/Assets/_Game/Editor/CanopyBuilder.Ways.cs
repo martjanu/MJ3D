@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashvale.Canopy;
 using Unity.AI.Navigation;
 using UnityEngine;
@@ -39,6 +40,7 @@ namespace Ashvale.EditorTools
             float r = t.deck + 1.4f, drop = fromY - toY, perStep = 0.55f;
             int steps = Mathf.CeilToInt(drop / (perStep * 0.5f));
             float degPerStep = perStep / (2f * Mathf.PI * r) * 360f;
+            endDeg = ClearEnd(t, fromY, toY, endDeg, steps, degPerStep, perStep * 0.5f);
             float startDeg = endDeg - steps * degPerStep;
             Landing(root, t.Point(startDeg, t.deck - 0.8f, fromY), t.Point(startDeg, r, fromY));
             for (int i = 0; i < steps; i++)
@@ -50,6 +52,28 @@ namespace Ashvale.EditorTools
                 Skin(w, "CK_StairStep", (p0 + p1) / 2f, Quaternion.LookRotation(p1 - p0) * Quaternion.Euler(0f, 90f, 0f), Vector3.one);
             }
             Landing(root, t.Point(endDeg, r, toY), t.Point(endDeg, ringR - 0.8f, toY));
+        }
+
+        /// <summary>The nearest end angle to <paramref name="wanted"/> at which no stair passes under a bridge while it's
+        /// still within head height of the deck (the Mess stairs ran under the Kitchen bridge 2 m down and the hero couldn't
+        /// get past: the user, 2026-11-27), and no stair near the foot crosses a branch leaving the ring.</summary>
+        static float ClearEnd(CanopyMap.Tree t, float fromY, float toY, float wanted, int steps, float degPerStep, float dropPerStep)
+        {
+            const float Headroom = 3.2f, Clear = 12f;
+            int near = Mathf.CeilToInt(Headroom / dropPerStep);
+            bool Free(float a, IEnumerable<float> ways) { foreach (var w in ways) if (Mathf.Abs(Mathf.DeltaAngle(a, w)) < Clear) return false; return true; }
+            for (int k = 0; k <= 180; k++)
+                foreach (float end in k == 0 ? new[] { wanted } : new[] { wanted + k, wanted - k })
+                {
+                    float start = end - steps * degPerStep;
+                    bool ok = true;
+                    for (int i = 0; i <= near && ok; i++) ok = Free(start + i * degPerStep, LeavingAt(t, fromY)) && Free(end - i * degPerStep, LeavingAt(t, toY));
+                    if (!ok) continue;
+                    if (k > 0) Debug.Log("[Canopy] " + t.name + " stairs: end turned from " + wanted.ToString("0") + "° to " + Mathf.Repeat(end, 360f).ToString("0") + "° to clear the bridges and branches");
+                    return end;
+                }
+            Debug.LogWarning("[Canopy] " + t.name + " stairs: no end angle clears every bridge and branch; kept " + wanted);
+            return wanted;
         }
 
         static void Landing(Transform root, Vector3 a, Vector3 b) => Boards(Walkway(root, "Stair Landing", a, b, 1.6f, plank, 0.12f), a, b, 1.6f);

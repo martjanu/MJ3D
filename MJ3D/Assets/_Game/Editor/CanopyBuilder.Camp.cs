@@ -109,9 +109,8 @@ namespace Ashvale.EditorTools
             // ---------------- things to take below
             Pickup(walk, "Howler Resin", "CK_ResinLump", CanopyStory.ApeResin, "ch10_took_resin", CanopyStory.QuestBoats, CanopyMap.ApeTree.Point(200f, CanopyMap.ApeTree.trunk + 0.3f, CanopyMap.MidY + 5.2f),
                    CanopyMap.ApeTree, "You prise a fist of amber resin out of the bark. Something above you howls.", "Amber resin oozes from the bark. Someone in camp might want it.", new Color(0.95f, 0.6f, 0.15f));
-            var hol = CanopyMap.Hollow.at;
-            var fA = new CanopyMap.Tree { at = hol + new Vector2(-30f, -16f), trunk = 2.6f };
-            var fB = new CanopyMap.Tree { at = hol + new Vector2(28f, -22f), trunk = 2.6f };
+            var fA = CanopyMap.GlowRoots;
+            var fB = CanopyMap.WebbedFork;
             string take = "You cut a cap of glow-fungus. It lights your fingers green.", wait = "Glow-fungus, cold and green. Nobody's asked for any.";
             Pickup(walk, "Glow-fungus", "CK_GlowFungus", CanopyStory.GlowFungus, "ch10_took_fungus_1", CanopyStory.QuestEmber, fA.Point(40f, 3.4f, CanopyMap.DeepY - 1.6f), fA, take, wait, new Color(0.4f, 1f, 0.75f));
             Pickup(walk, "Glow-fungus", "CK_GlowFungus", CanopyStory.GlowFungus, "ch10_took_fungus_2", CanopyStory.QuestEmber, fA.Point(250f, 3.4f, CanopyMap.DeepY - 1.6f), fA, take, wait, new Color(0.4f, 1f, 0.75f));

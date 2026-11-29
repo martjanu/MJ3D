@@ -50,22 +50,22 @@ namespace Ashvale.EditorTools
             if (!AssetDatabase.IsValidFolder("Assets/_Game/Data/Loot")) AssetDatabase.CreateFolder("Assets/_Game/Data", "Loot");
             if (!AssetDatabase.IsValidFolder(LootDir)) AssetDatabase.CreateFolder("Assets/_Game/Data/Loot", "Canopy");
             boar = Creature("c10_climbing_boar", "Wildwood/ww_boar", "Climbing Boar", 470f, 40f, 140, new Color(0.45f, 0.33f, 0.25f), 1f,
-                Loot("Loot_c10_boar", 6, (CanopyStory.BoarMeat, 1f, 1, 1)));
+                Loot("Loot_c10_boar", 0, (CanopyStory.BoarMeat, 1f, 1, 1)));
             viper = Creature("c10_tree_viper", "Wildwood/ww_snake", "Tree Viper", 280f, 34f, 110, new Color(0.35f, 0.6f, 0.25f), 1.1f,
-                Loot("Loot_c10_viper", 4), null, 14f);
+                Loot("Loot_c10_viper", 0, (CanopyStory.ViperSkin, 0.9f, 1, 1), (CanopyStory.ViperFang, 0.3f, 1, 1)), null, 14f);
             ape = Creature("c10_howler_ape", "Wildwood/ww_bear", "Howler Ape", 520f, 38f, 170, new Color(0.38f, 0.26f, 0.18f), 0.75f,
-                Loot("Loot_c10_ape", 8), "HowlerApe");
+                Loot("Loot_c10_ape", 0, (CanopyStory.HowlerPelt, 0.9f, 1, 1), (CanopyStory.ApeTusk, 0.3f, 1, 2)), "HowlerApe");
             ape.isRanged = true; ape.attackRange = 9f; ape.projectileSpeed = 16f; ape.projectileColor = new Color(0.9f, 0.6f, 0.2f);
             ape.attackCooldown = 1.8f; ape.packAlertRadius = 18f; EditorUtility.SetDirty(ape);
-            bird = Creature("c10_giant_bird", "Vulture", "Giant Bird", 380f, 44f, 150, new Color(0.7f, 0.6f, 0.45f), 1.8f, Loot("Loot_c10_bird", 5, (CanopyStory.Feather, 0.8f, 1, 2)));
+            bird = Creature("c10_giant_bird", "Vulture", "Giant Bird", 380f, 44f, 150, new Color(0.7f, 0.6f, 0.45f), 1.8f, Loot("Loot_c10_bird", 0, (CanopyStory.Feather, 0.8f, 1, 2)));
             bird.moveSpeed = 7f; EditorUtility.SetDirty(bird);
             bat = Creature("c10_giant_bat", "Pit/pit_bat", "Giant Bat", 300f, 36f, 120, new Color(0.35f, 0.28f, 0.32f), 2.5f,
-                Loot("Loot_c10_bat", 3, (CanopyStory.BatWing, 0.9f, 1, 1)));
+                Loot("Loot_c10_bat", 0, (CanopyStory.BatWing, 0.9f, 1, 1)));
             bat.moveSpeed = 6.5f; EditorUtility.SetDirty(bat);
             spider = Creature("c10_web_spider", "Wildwood/ww_spider", "Web Spider", 430f, 40f, 160, new Color(0.25f, 0.22f, 0.2f), 1.6f,
-                Loot("Loot_c10_spider", 4, (CanopyStory.Silk, 0.8f, 1, 2)), "Spider", 10f);
+                Loot("Loot_c10_spider", 0, (CanopyStory.Silk, 0.8f, 1, 2)), "Spider", 10f);
             moth = Creature("c10_giant_moth", "Pit/pit_bat", "Giant Moth", 280f, 30f, 110, new Color(0.85f, 0.82f, 0.65f), 2.2f,
-                Loot("Loot_c10_moth", 3, (CanopyStory.GlowDust, 0.8f, 1, 2)));
+                Loot("Loot_c10_moth", 0, (CanopyStory.GlowDust, 0.8f, 1, 2)));
             moth.creatureModel = "GiantMoth";
             moth.aggroRange = 22f; EditorUtility.SetDirty(moth);   // drawn to light from further off
 
@@ -87,10 +87,9 @@ namespace Ashvale.EditorTools
         static CanopyCreatures.Den[] Dens()
         {
             float mid = CanopyMap.MidY, deep = CanopyMap.DeepY;
-            var hol = CanopyMap.Hollow.at;
-            var fA = new CanopyMap.Tree { at = hol + new Vector2(-30f, -16f), trunk = 2.6f };
-            var fB = new CanopyMap.Tree { at = hol + new Vector2(28f, -22f), trunk = 2.6f };
-            CanopyCreatures.Den D(string id, EnemyDefinition k, Vector3 at, int n, bool night = false) => new CanopyCreatures.Den { id = id, kind = k, at = at, count = n, nightOnly = night };
+            var fA = CanopyMap.GlowRoots;
+            var fB = CanopyMap.WebbedFork;
+            CanopyCreatures.Den D(string id, EnemyDefinition k, Vector3 at, int n, bool night = false) => new CanopyCreatures.Den { id = id, kind = k, at = at, count = n, nightOnly = night, flies = k == bird };
             return new[]
             {
                 D("boars_fig", boar, CanopyMap.BoarTree.Point(90f, 6f, mid - 2f), 3),

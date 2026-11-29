@@ -42,6 +42,11 @@ namespace Ashvale.Canopy
         public static readonly Tree BoarTree = new Tree { id = "boars", name = "The Old Fig", at = new Vector2(-52f, -46f), trunk = 3.6f, deck = 0f };
         public static readonly Tree Hollow = new Tree { id = "hollow", name = "The Dark Hollow", at = new Vector2(2f, -66f), trunk = 4f, deck = 0f };
         public static readonly Tree BatTree = new Tree { id = "bats", name = "The Bat Tree", at = new Vector2(58f, 34f), trunk = 3.2f, deck = 0f };
+        /// <summary>The deep band's two fungus trees off the Dark Hollow.</summary>
+        public static readonly Tree GlowRoots = new Tree { id = "fungus_a", name = "The Glow Roots", at = Hollow.at + new Vector2(-30f, -16f), trunk = 2.6f, deck = 0f };
+        public static readonly Tree WebbedFork = new Tree { id = "fungus_b", name = "The Webbed Fork", at = Hollow.at + new Vector2(28f, -22f), trunk = 2.6f, deck = 0f };
+        /// <summary>Every giant trunk of the canopy (they all stand from the jungle floor up past the camp).</summary>
+        public static readonly Tree[] AllTrees = { Command, Mess, Training, Kitchen, Armoury, Huts, ApeTree, BoarTree, Hollow, BatTree, GlowRoots, WebbedFork };
 
         // ---------------- places on the decks
         public static Vector3 ArrivalSpot => Command.Point(100f, 7f);

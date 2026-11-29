@@ -13,8 +13,16 @@ MonoBehaviour:
   m_Name: Loot_c10_viper
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
-  goldMax: 4
-  entries: []
+  goldMax: 0
+  entries:
+  - item: {fileID: 11400000, guid: 2ee45cde6fe6690419cb3bc8dc06fe2c, type: 2}
+    chance: 0.9
+    min: 1
+    max: 1
+  - item: {fileID: 11400000, guid: f73e8ab1eab3b0d4a997406ed87d056c, type: 2}
+    chance: 0.3
+    min: 1
+    max: 1
   gearChance: 0
   gearPool: []
   luck: 0

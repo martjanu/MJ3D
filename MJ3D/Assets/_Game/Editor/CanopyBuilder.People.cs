@@ -93,14 +93,19 @@ namespace Ashvale.EditorTools
             Item(CanopyStory.OpenedNote, "Aldren's Note (opened)", "The seal's broken. Inside, in a soldier's square hand: \"Merrow — see if he opens it. A.\"", ItemCategory.Quest, "item_letter_reference", q, 0, 0.05f, 1);
             Item(CanopyStory.ApeResin, "Howler Resin", "A lump of amber resin from the howler apes' tree. Old Fenn seals his boats with it.", ItemCategory.Quest, "item_spirit_dust", new Color(0.9f, 0.6f, 0.2f), 0, 0.4f, 1);
             Item(CanopyStory.BoatRope, "Coil of Boat Rope", "Tomas's rope: tarred, tight, enough for four boats.", ItemCategory.Quest, "item_sunpriest_rope", q, 0, 1f, 1);
-            Item(CanopyStory.BatWing, "Giant Bat Wing", "A leathery wing off one of the giant bats of the low branches.", ItemCategory.Material, "item_vulture_feather", new Color(0.4f, 0.3f, 0.35f), 8, 0.3f, 10);
+            Item(CanopyStory.BatWing, "Giant Bat Wing", "A leathery wing off one of the giant bats of the low branches.", ItemCategory.Material, "item_vulture_feather", new Color(0.4f, 0.3f, 0.35f), 40, 0.3f, 10);
             var charm = Item(CanopyStory.BatCharm, "Agna's Bat-wing Charm", "Three bat wings stitched round a bead of resin by Agna. \"So everyone knows you fought for us.\"", ItemCategory.Quest, "item_voy_charm", new Color(0.6f, 0.45f, 0.5f), 0, 0.1f, 1);
             charm.shortLabel = "Q"; EditorUtility.SetDirty(charm);
             Item(CanopyStory.PatrolNotes, "Aldren's Patrol Notes", "Aldren's notes on the Capital's patrols: who walks the Water Gate, when the watch changes, where the lake inlet is dark.", ItemCategory.Quest, "item_letter_reference", q, 0, 0.1f, 1);
             Item(CanopyStory.GlowFungus, "Glow-fungus", "A cap of fungus from the deep branches that glows a cold green in the dark. Vaelor wants three.", ItemCategory.Quest, "item_spirit_dust", new Color(0.4f, 1f, 0.75f), 0, 0.1f, 5);
-            Item(CanopyStory.Feather, "Giant Feather", "A flight feather as long as your arm, off one of the great birds of the crown.", ItemCategory.Material, "item_vulture_feather", new Color(0.8f, 0.75f, 0.6f), 10, 0.2f, 10);
-            Item(CanopyStory.Silk, "Web Silk", "A sticky skein from the spiders of the deep branches.", ItemCategory.Material, "item_spider_silk", new Color(0.85f, 0.85f, 0.8f), 9, 0.2f, 10);
-            Item(CanopyStory.GlowDust, "Glow Dust", "The shimmering dust off a giant moth's wings. It still glows a little.", ItemCategory.Material, "item_spirit_dust", new Color(0.8f, 0.9f, 0.6f), 10, 0.1f, 10);
+            Item(CanopyStory.Feather, "Giant Feather", "A flight feather as long as your arm, off one of the great birds of the crown.", ItemCategory.Material, "item_vulture_feather", new Color(0.8f, 0.75f, 0.6f), 45, 0.2f, 10);
+            Item(CanopyStory.Silk, "Web Silk", "A sticky skein from the spiders of the deep branches.", ItemCategory.Material, "item_spider_silk", new Color(0.85f, 0.85f, 0.8f), 45, 0.2f, 10);
+            Item(CanopyStory.GlowDust, "Glow Dust", "The shimmering dust off a giant moth's wings. It still glows a little.", ItemCategory.Material, "item_spirit_dust", new Color(0.8f, 0.9f, 0.6f), 55, 0.1f, 10);
+            Item(UI.KipMap.ItemId, "Kip's Map of the Branches", "Three pages in a boy's careful hand: the camp's decks, the middle branches, the deep ones round the Dark Hollow. Every branch he's walked, and a few he fell off. Press Tab to study it.", ItemCategory.Misc, "item_hollow_map", new Color(0.8f, 0.72f, 0.5f), 150, 0.1f, 1);
+            Item(CanopyStory.ViperSkin, "Tree Viper Skin", "A long green skin, scaled like fresh leaves. Leatherworkers pay well for it.", ItemCategory.Material, "item_snake_skin", new Color(0.4f, 0.65f, 0.3f), 70, 0.3f, 10);
+            Item(CanopyStory.ViperFang, "Tree Viper Fang", "A hooked fang, still beaded with venom. Handle it by the root.", ItemCategory.Material, "item_worm_tooth", new Color(0.9f, 0.95f, 0.7f), 140, 0.05f, 10);
+            Item(CanopyStory.HowlerPelt, "Howler Pelt", "A shaggy brown pelt off a howler ape, rough and warm.", ItemCategory.Material, "item_jackal_pelt", new Color(0.45f, 0.3f, 0.2f), 90, 1f, 10);
+            Item(CanopyStory.ApeTusk, "Howler Tusk", "A yellowed canine as long as your finger. The camp's children would trade anything for one.", ItemCategory.Material, "item_worm_tooth", new Color(0.85f, 0.75f, 0.5f), 160, 0.1f, 10);
             // Vaelor's book: the Pit's own Ember (one spell), or its upgrade for those who have it
             var ember = AssetDatabase.LoadAssetAtPath<Skills.SkillDefinition>("Assets/_Game/Data/Skills/Pit/" + CanopyStory.EmberSkill + ".asset");
             var book = Item(CanopyStory.EmberBook, "Spellbook: Vaelor's Ember", "Vaelor's pages on a flame kept burning on your palm: light in the dark that singes whoever comes close, at a cost in mana every second. If you know Ember already, his pages make it burn wider and cheaper.",
@@ -349,7 +354,12 @@ namespace Ashvale.EditorTools
                 Meet("kip", "You're {HIM}. {Epithet}! Can you really fold the air? Can you do it now? ...Later? Promise?", Bye("Later.")),
                 N("news", "You're running the news? I'm the runner! ...Fine, you run it, I'll run next to you. Faster than you, though.", true,
                     When(QS(CanopyStory.QuestNews, QuestState.Active)), Bye()),
-                N("hello", "I've been down to the deep branches twice. Three times. Don't tell Bram.", true, null, Bye())),
+                N("hello", "I've been down to the deep branches twice. Three times. Don't tell Bram.", true, null,
+                    Ch("Have you drawn the branches?", "map", When(Not(CanopyStory.KipMapBought))), Bye()),
+                N("map", "Every one! Three pages: the camp, the middle, the deep. " + CanopyStory.KipMapPrice + " gold, because it took me ages. And I nearly fell twice.", false, null,
+                    Ch("Here's " + CanopyStory.KipMapPrice + " gold.", "sold", null, E(EffectKind.SpendGold, null, CanopyStory.KipMapPrice), E(EffectKind.GiveItem, UI.KipMap.ItemId, 1), Set(CanopyStory.KipMapBought)),
+                    Bye("Not now.")),
+                N("sold", "Don't lose it. The red bits are where things bite. Press Tab to look.", false, null, Bye())),
                 null, 6f, "c10_bram_platform", "running errands", 12f, "c10_mess", "eating", 14f, "c10_kitchen", "pestering Dora", 20f, "c10_huts", "asleep"));
 
             CampPeople.Add(Person(CanopyStory.Tomas, "Tomas", "Refugee from the lowlands", "V5_commoner_m", Graph("dlg_c10_tomas",

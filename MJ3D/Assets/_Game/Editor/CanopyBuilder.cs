@@ -48,7 +48,14 @@ namespace Ashvale.EditorTools
             var deco = new GameObject("Jungle").transform; deco.SetParent(root.transform, false);
 
             foreach (var t in CanopyMap.Camp) CampTree(walk, deco, t);
-            for (int i = 0; i < CanopyMap.Bridges.GetLength(0); i++) Bridge(walk, CanopyMap.Camp[CanopyMap.Bridges[i, 0]], CanopyMap.Camp[CanopyMap.Bridges[i, 1]]);
+            leaving.Clear();
+            for (int i = 0; i < CanopyMap.Bridges.GetLength(0); i++)
+            {
+                CanopyMap.Tree a = CanopyMap.Camp[CanopyMap.Bridges[i, 0]], b = CanopyMap.Camp[CanopyMap.Bridges[i, 1]];
+                Vector3 d = new Vector3(b.at.x - a.at.x, 0f, b.at.y - a.at.y);
+                Leaves(a.id + CanopyMap.DeckY, d); Leaves(b.id + CanopyMap.DeckY, -d);
+                Bridge(walk, a, b);
+            }
             Crown(walk);
             LowBranches(walk, deco);
             FarJungle(deco);
@@ -303,6 +310,17 @@ namespace Ashvale.EditorTools
         // ---------------------------------------------------------------- the low branches
 
         static readonly Dictionary<string, float> ringR = new Dictionary<string, float>();
+        /// <summary>Which ways (degrees, as <see cref="CanopyMap.Tree.Point"/> counts them) branches and bridges leave each
+        /// ring or deck, keyed by tree id + height: the spiral stairs keep their ends clear of them.</summary>
+        static readonly Dictionary<string, List<float>> leaving = new Dictionary<string, List<float>>();
+
+        static void Leaves(string ring, Vector3 dir)
+        {
+            if (!leaving.TryGetValue(ring, out var list)) leaving[ring] = list = new List<float>();
+            list.Add(Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg);
+        }
+
+        static IEnumerable<float> LeavingAt(CanopyMap.Tree t, float y) => leaving.TryGetValue(t.id + y, out var l) ? l : new List<float>();
 
         static void LowRing(Transform walk, CanopyMap.Tree t, float y, float radius)
         {
@@ -316,6 +334,7 @@ namespace Ashvale.EditorTools
         static void Branch(Transform walk, CanopyMap.Tree a, float ya, CanopyMap.Tree b, float yb, float gap = 3.2f)
         {
             Vector3 dir = new Vector3(b.at.x - a.at.x, 0f, b.at.y - a.at.y).normalized;
+            Leaves(a.id + ya, dir); Leaves(b.id + yb, -dir);
             Vector3 s = new Vector3(a.at.x, ya, a.at.y) + dir * (ringR[a.id + ya] - 0.8f);
             Vector3 e = new Vector3(b.at.x, yb, b.at.y) - dir * (ringR[b.id + yb] - 0.8f);
             Vector3 mid = (s + e) / 2f;
@@ -355,8 +374,8 @@ namespace Ashvale.EditorTools
             // the dark storeroom by the lift's foot: a closed hut with one doorway
             Storeroom(walk);
             // the deep band, down a vine ladder in the Dark Hollow: two fungus rings
-            var fungusA = new CanopyMap.Tree { id = "fungus_a", name = "The Glow Roots", at = CanopyMap.Hollow.at + new Vector2(-30f, -16f), trunk = 2.6f };
-            var fungusB = new CanopyMap.Tree { id = "fungus_b", name = "The Webbed Fork", at = CanopyMap.Hollow.at + new Vector2(28f, -22f), trunk = 2.6f };
+            var fungusA = CanopyMap.GlowRoots;
+            var fungusB = CanopyMap.WebbedFork;
             LowRing(walk, CanopyMap.Hollow, deep, 7.5f);
             LowRing(walk, fungusA, deep - 2f, 6.5f);
             LowRing(walk, fungusB, deep + 1f, 6.5f);
@@ -468,6 +487,26 @@ namespace Ashvale.EditorTools
                 var p = new UnityEngine.AI.NavMeshPath();
                 UnityEngine.AI.NavMesh.CalculatePath(h0.position, h.position, -1, p);
                 sb.Append(kv.Key + ": " + (p.status == UnityEngine.AI.NavMeshPathStatus.PathComplete ? "ok" : p.status.ToString()) + "; ");
+            }
+            // every tread of the spiral stairs must be on the NavMesh and joined to the next
+            foreach (var t in new[] { CanopyMap.Command, CanopyMap.Mess })
+            {
+                var stairs = GameObject.Find(t.name + " Stairs");
+                if (stairs == null) continue;
+                int off = 0, broken = 0; bool have = false; var prev = new UnityEngine.AI.NavMeshHit();
+                foreach (var bc in stairs.GetComponentsInChildren<BoxCollider>())
+                {
+                    Vector3 top = bc.transform.TransformPoint(bc.center + Vector3.up * bc.size.y * 0.5f);
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(top, out var h, 0.4f, -1)) { off++; have = false; continue; }
+                    if (have)
+                    {
+                        var p = new UnityEngine.AI.NavMeshPath();
+                        UnityEngine.AI.NavMesh.CalculatePath(prev.position, h.position, -1, p);
+                        if (p.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) broken++;
+                    }
+                    prev = h; have = true;
+                }
+                sb.Append(t.name + " stairs: " + (off + broken == 0 ? "ok" : off + " treads off the NavMesh, " + broken + " not joined") + "; ");
             }
             foreach (var l in Object.FindObjectsByType<NavMeshLink>(FindObjectsSortMode.None))
             {

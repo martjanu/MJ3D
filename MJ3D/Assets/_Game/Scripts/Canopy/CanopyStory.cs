@@ -82,6 +82,11 @@ namespace Ashvale.Canopy
         /// <summary>Vaelor's Ember book: teaches the Pit's Ember (one spell), or upgrades it for those who know it.</summary>
         public const string EmberBook = "item_book_skill_c10_ember", EmberSkill = "skill_pit_ember";
         public const string Feather = "item_c10_feather", Silk = "item_c10_silk", GlowDust = "item_c10_glow_dust";
+        /// <summary>What the viper and the ape leave (2026-11-27: animals carry no coin; each leaves something to sell).</summary>
+        /// <summary>Kip's map of the branches: bought (a save id) and its price.</summary>
+        public const string KipMapBought = "ch10_kip_map_bought";
+        public const int KipMapPrice = 150;
+        public const string ViperSkin = "item_c10_viper_skin", ViperFang = "item_c10_viper_fang", HowlerPelt = "item_c10_howler_pelt", ApeTusk = "item_c10_ape_tusk";
 
         /// <summary>The hero's hammock on the Sleeping Tree: sleep and save.</summary>
         public const string HammockService = "c10_hammock";

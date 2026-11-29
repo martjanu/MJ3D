@@ -22,6 +22,8 @@ namespace Ashvale.Canopy
             public Vector3 at;
             public int count;
             public bool nightOnly;
+            /// <summary>The giant birds: off the NavMesh, flying in from anywhere (<see cref="CanopyFlyer"/>).</summary>
+            public bool flies;
         }
 
         public const string DayKeyPrefix = "ch10_den_day_", KilledKeyPrefix = "ch10_den_killed_";
@@ -67,7 +69,7 @@ namespace Ashvale.Canopy
                     Vector3 p = d.at + Quaternion.Euler(0f, k * 360f / Mathf.Max(1, left), 0f) * Vector3.forward * 2.2f;
                     var e = m.Spawn(d.kind, p, Random.Range(0f, 360f));
                     if (e == null) continue;
-                    LinkJumper.Ensure(e.gameObject);
+                    if (d.flies) CanopyFlyer.Take(e); else LinkJumper.Ensure(e.gameObject);
                     list.Add(e);
                 }
             }

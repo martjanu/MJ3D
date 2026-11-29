@@ -7828,3 +7828,49 @@ answered: **always when near** (calm or fighting, also those fighting an ally), 
   - Nyx's watchers with their fans and the bar-less clock.
   - Not played through by hand: winning each of the six lessons.
 - EditMode **389/389** (with the light test). The Title scene is open.
+
+## 2026-11-27: Chapter X, flying birds, no coin from animals, Kip's map (the user)
+- **Giant birds fly** (`Canopy/CanopyFlyer`; the user: "they needn't be on the NavMesh, they can come from anywhere;
+  if one dies over the NavMesh I take the loot, if not it falls"). The bird den (`Den.flies`) puts each bird high
+  over the camp's edge. It wanders from tree to tree between the middle band and 20 m above the decks. It swoops on
+  the hero within 32 m, hangs 1.3 s while it strikes (the window to hit it), climbs away and comes round again (its
+  attack cooldown). Its NavMesh agent is off and its EnemyAI stands aside (`SkillBusy`, so it is still targetable).
+  Death, loot and XP still go through EnemyAI. Killed with ground and NavMesh within 6 m below, it drops there as a
+  corpse with its loot; otherwise it tumbles into the depths with a line, and the loot is lost.
+- **No coin from animals:** all seven canopy loot tables give 0 gold. The viper now leaves `item_c10_viper_skin`
+  (90 %) and `item_c10_viper_fang` (30 %); the ape `item_c10_howler_pelt` (90 %) and `item_c10_ape_tusk` (30 %).
+  Values were raised so hunting pays (a trader pays 30 %): feather 45, bat wing 40, silk 45, glow dust 55,
+  viper skin 70, fang 140, pelt 90, tusk 160.
+- **Kip's map** (`UI/KipMap`, item `item_c10_kip_map`). Kip sells it for 150 g ("Have you drawn the branches?",
+  flag `ch10_kip_map_bought`). Tab in the canopy opens it. It has three sheets (the camp, the middle branches, the
+  deep branches), each inked from the scene's walkable ground the first time it's opened (0.3 s for all three);
+  trunks come from `CanopyMap.AllTrees`. It marks tree names, water, your hammock, Dora's fire, things to take, and
+  creature haunts (not the birds). Red ring, turns with the camera, right-click to walk (on your own band).
+  - `CanopyMap.GlowRoots` / `WebbedFork` now hold the two deep fungus trees; the builders use them instead of their
+    own copies.
+- Canopy rebuilt and checked in the editor: loot tables, the flying den, the map item, Kip's dialogue, the three
+  sheets drawn.
+- **Play-tested** (slot 4, muted, the user's saves read-only and byte-identical after, the remembered slot back on 1,
+  Title open):
+  - Both birds flew in, dived in turn and hit for 40-46 about every 7 s each, then climbed away.
+  - A bird killed above the Command deck landed on it (y 1000.1) with a feather and no gold.
+  - One killed over a gap fell and was gone.
+  - Tab without the map: refused; with it, the map opens on the hero's band.
+  - Fixed after the first look: the sheet was smaller than the window, so turned with the camera its corners showed.
+    It is now 2x and slides to keep the ring in the middle (like Maren's map). The labels are bigger and bold.
+  - Not tried by hand: buying from Kip in dialogue, hitting a bird with the hero's own attacks.
+
+## 2026-11-27: Chapter X, the Mess Tree stairs blocked (the user: "the player can't get past; check every path")
+- **Cause:** the Mess Tree's spiral stairs started at 170° and, in their first metres down, ran under the Mess-Kitchen
+  rope bridge (199°) only about 2 m below it. Treads 7-10 had no NavMesh (no headroom), so the hero stopped there.
+- **Fix** (`CanopyBuilder.Ways.ClearEnd`): bridges and branches now record which way they leave each deck and ring
+  (`leaving`). Each spiral turns its end to the nearest angle where no tread in the top 3.2 m of drop is within 12° of
+  a bridge, and none in the bottom 3.2 m is within 12° of a branch. Command: 60° to 54°; Mess: 290° to 266°
+  (logged at build).
+- **`CanopyBuilder.CheckReach`** now also walks every tread of both spirals (on the NavMesh and joined to the next).
+- **Checked after the rebuild:**
+  - `CheckReach`: all 14 places reachable from the arrival and both stairs ok;
+  - 2,004 points along every walkable piece (decks, rings, bridges, branches, stairs, landings, storeroom walk and
+    floor) on the NavMesh with a full path from the arrival. The only miss is the spot under the Mess table.
+  - Play-tested (slot 4, muted, saves read-only and byte-identical after, slot back on 1): the hero walked both
+    spirals from deck to ring by himself (Mess to y 959, Command to y 955), straight through the old blocked spot.

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Loot_c10_bird
   m_EditorClassIdentifier: Ashvale.Runtime::Ashvale.Items.LootTable
   goldMin: 0
-  goldMax: 5
+  goldMax: 0
   entries:
   - item: {fileID: 11400000, guid: 122c2140e8e8ddb4a92c60f9f31329a5, type: 2}
     chance: 0.8

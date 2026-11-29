@@ -50,6 +50,47 @@ MonoBehaviour:
     entryConditions: []
     line: I've been down to the deep branches twice. Three times. Don't tell Bram.
     choices:
+    - text: Have you drawn the branches?
+      next: map
+      conditions:
+      - kind: 1
+        key: ch10_kip_map_bought
+        value: 0
+      effects: []
+    - text: Later.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: map
+    entry: 0
+    entryConditions: []
+    line: 'Every one! Three pages: the camp, the middle, the deep. 150 gold, because
+      it took me ages. And I nearly fell twice.'
+    choices:
+    - text: Here's 150 gold.
+      next: sold
+      conditions: []
+      effects:
+      - kind: 2
+        key: 
+        value: 150
+      - kind: 4
+        key: item_c10_kip_map
+        value: 1
+      - kind: 0
+        key: ch10_kip_map_bought
+        value: 0
+    - text: Not now.
+      next: 
+      conditions: []
+      effects: []
+    onEnter: []
+  - id: sold
+    entry: 0
+    entryConditions: []
+    line: Don't lose it. The red bits are where things bite. Press Tab to look.
+    choices:
     - text: Later.
       next: 
       conditions: []
