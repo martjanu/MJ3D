@@ -7874,3 +7874,8 @@ answered: **always when near** (calm or fighting, also those fighting an ally), 
     floor) on the NavMesh with a full path from the arrival. The only miss is the spot under the Mess table.
   - Play-tested (slot 4, muted, saves read-only and byte-identical after, slot back on 1): the hero walked both
     spirals from deck to ring by himself (Mess to y 959, Command to y 955), straight through the old blocked spot.
+
+## 2026-11-29: GitHub README (the user: "a nice GitHub description with screenshots for the game's vibe")
+- `README.md` at the repo root: banner, pitch, the chapters table (spoiler-light: no deaths, no twist), what you do, made by hand, tech.
+- Pictures in `Docs/Media/` (16 JPGs, 1280 px, 1.8 MB): the title menu (Chapter I, save info hidden) and the title backdrops of chapters 0–5, 7, 9–11, captured in Play mode with `TitleScene.DebugChapter` (no save touched). The pictures with people are older Chapter VII captures from `MJ3D/Assets/Screenshots` (git-ignored).
+- Backdrops VI, VIII, XII and the epilogue were left out: they read poorly without context. When the trailer/Steam page shots exist, swap better ones in.
